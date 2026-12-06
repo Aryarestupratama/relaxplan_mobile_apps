@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:relaxplan/core/config/app_config_provider.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
+import 'package:relaxplan/core/theme/rb_context.dart';
+import 'package:relaxplan/features/startup/ui/design_preview_section.dart';
 
 /// Layar sementara sampai layar pembuka dan Beranda dibangun.
 class StartupPlaceholderScreen extends ConsumerWidget {
@@ -10,25 +12,25 @@ class StartupPlaceholderScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final bool isDev = ref.watch(appConfigProvider).flavor.isDev;
-    final TextTheme textTheme = Theme.of(context).textTheme;
+    final text = context.rbText;
+    final space = context.rbSpace;
 
     return Scaffold(
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: EdgeInsets.all(space.screenPadding),
           child: Column(
-            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              Text(AppTexts.appName, style: textTheme.headlineMedium),
-              const SizedBox(height: 8),
-              Text(
-                AppTexts.startupPlaceholder,
-                style: textTheme.bodyLarge,
-                textAlign: TextAlign.center,
-              ),
+              SizedBox(height: space.xl),
+              Text(AppTexts.appName, style: text.h1),
+              SizedBox(height: space.sm),
+              Text(AppTexts.startupPlaceholder, style: text.body),
               if (isDev) ...<Widget>[
-                const SizedBox(height: 16),
-                Text(AppTexts.devBadge, style: textTheme.labelLarge),
+                SizedBox(height: space.sm),
+                Text(AppTexts.devBadge, style: text.caption),
+                SizedBox(height: space.sectionGap),
+                const DesignPreviewSection(),
               ],
             ],
           ),

@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Progress
-Version: 0.3 | Status: Living document | Last updated: 2026-12-06
+Version: 0.5 | Status: Living document | Last updated: 2026-12-06
 Owner: Founder (solo developer)
 
 Dokumen ini dibaca pertama setiap mulai bekerja (RULE-P001). Perbarui di akhir setiap task atau sesi (RULE-P005). Catatan pemeriksaan per task dan log sesi ditulis di sini, bukan di Rules.
@@ -10,13 +10,13 @@ Dokumen ini dibaca pertama setiap mulai bekerja (RULE-P001). Perbarui di akhir s
 
 | Hal | Status terbaru |
 |---|---|
-| Tahap | Persiapan hampir selesai. TASK-P004 (fondasi proyek) **Done**: flavor dev dan prod, `AppConfig`, router dasar, bahasa Indonesia, analisis statis ketat. Belum ada kode fitur. |
+| Tahap | Fondasi selesai. TASK-P004 dan TASK-P025 **Done**: flavor, `AppConfig`, router, token `Rb*`, `RbTheme`, font Plus Jakarta Sans, komponen dasar, pratinjau desain di flavor dev. Belum ada kode fitur. |
 | Identitas | Paket Dart `relaxplan`; ID aplikasi `id.my.relaxboss.relaxplan`; Android dulu. Nama final masih menunggu OQ-P9 (TASK-P002). |
-| Berikutnya | **TASK-P025** (tema dan token desain, `Next`). |
+| Berikutnya | **TASK-P020** (`ApiClient`, galat, penyimpanan token, `Next`). |
 | Pemblokir | OQ-P1 (metode pembagian) memblokir TASK-P013; OQ-P2 (consent AI) memblokir TASK-P022; OQ-P6 dan OQ-S1 harus diputuskan sebelum TASK-P010. |
 | Keputusan terbaru | Kuota AI 10 permintaan per pengguna per hari, terpisah dari kuota chat; kunci Groq dari `GROQ_KEYS_TODO` (ADR-P14). |
 | Alur kerja | Kerja di `main`, commit lalu push, pesan commit bahasa Inggris. Dokumen di `docs/` ikut di-commit. Manual test wajib; tanpa CI. |
-| Versi dokumen | PRD 0.2, Architecture 0.3, Schema 0.1, Design 0.1, Rules 0.1, progress 0.3. |
+| Versi dokumen | PRD 0.2, Architecture 0.4, Schema 0.1, Design 0.2, Rules 0.1, progress 0.5. |
 
 > Task yang butuh uji manual atau konfirmasi founder tidak dianggap terverifikasi hanya karena catatannya sudah ditulis.
 
@@ -68,12 +68,12 @@ Status: `Next`, `Todo`, `Doing`, `Done`, `Blocked`. Satu task `Doing` pada satu 
 
 | ID | Task | Rujukan | Status |
 |---|---|---|---|
-| TASK-P020 | `ApiClient` (dio), pemetaan galat, penyimpanan token aman | Architecture 5, 7 | Todo |
+| TASK-P020 | `ApiClient` (dio), pemetaan galat, penyimpanan token aman | Architecture 5, 7 | **Next** |
 | TASK-P021 | Daftar, verifikasi email, masuk, keluar, reset sandi | FR-P001 | Todo |
 | TASK-P022 | Consent AI (widget pembungkus hanya untuk Bagi dengan AI) | FR-P002, ADR-P12 | Blocked (OQ-P2) |
 | TASK-P023 | Cek versi minimum dan layar "Perbarui aplikasi" | FR-P052 | Todo |
 | TASK-P024 | Hapus akun dengan konfirmasi sandi; tautan Privasi dan Ketentuan | FR-P003 | Todo |
-| TASK-P025 | Tema dan token desain (`RbColors`, `RbText`, `RbSpace`, `RbRadius`, `RbSize`, `RbShadow`, `RbMotion`, `RbTheme.light()`), font Plus Jakarta Sans, komponen dasar (`Snack`, `EmptyState`, `ErrorAlert`) | Design 2 s.d. 5, RULE-P050 s.d. P053, ADR-P09 | **Next** |
+| TASK-P025 | Tema dan token desain (`RbColors`, `RbText`, `RbSpace`, `RbRadius`, `RbSize`, `RbShadow`, `RbMotion`, `RbTheme.light()`), font Plus Jakarta Sans, komponen dasar (`SurfaceCard`, `EmptyState`, `ErrorAlert`, `Snack`) | Design 2 s.d. 5, RULE-P050 s.d. P053, ADR-P09 | Done |
 
 ### P1c - Mobile inti
 
@@ -132,6 +132,9 @@ Ditutup: **OQ-P3** (kuota AI) diputuskan 2026-12-06: 10 permintaan per pengguna 
 
 - Dart SDK `^3.13.1` (dari Flutter terpasang) kini tertulis di Architecture 2. Android minimum 26 diterapkan di `build.gradle.kts`.
 - Flavor: `flutter run --flavor dev -t lib/main_dev.dart --dart-define=API_BASE_URL=http://10.0.2.2:8000`. Flavor dev memakai ID `id.my.relaxboss.relaxplan.dev` dan nama "Relaxplan Dev"; cleartext hanya di manifest debug; `allowBackup=false`.
+- Tema: token ada di `lib/core/theme` (`RbColors`, `RbText`, `RbSpace` sebagai ThemeExtension; `RbRadius`, `RbSize`, `RbShadow`, `RbMotion` sebagai kelas konstanta). Widget memakai `context.rbColors`, `context.rbText`, `context.rbSpace`. Pastel sky, mint, dan peach masih beralias lavender (OQ-DP1, OQ-P7). Tombol memakai tema Material; komponen tombol bernama (CMP-P01) tidak dibuat.
+- Font Plus Jakarta Sans (400 s.d. 800) dibundel di `assets/fonts` (lisensi SIL OFL, berkas `OFL.txt` disertakan).
+- Komponen dasar menerima `IconData` dari pemanggil. Ikon Lucide (`lucide_icons_flutter`) dipasang pada layar nyata pertama (TASK-P032); pratinjau desain memakai ikon Material sementara dan dihapus di TASK-P034.
 - Izin manifest selain `INTERNET` (notifikasi, alarm tepat waktu, boot) sengaja belum ditambahkan; diputuskan setelah TASK-P003.
 - Kuota AI dihitung per permintaan pembagian (tabel `relaxplan_split_requests`), bukan per pesan chat. Batas Groq berlaku per akun atau organisasi, jadi respons `busy` dan fallback tanpa AI tetap wajib (ADR-P04, ADR-P14).
 - Belum diputuskan: apakah permintaan yang gagal atau berakhir fallback mengurangi kuota harian (usulan: hanya yang berhasil dihitung). Putuskan di TASK-P013.
@@ -142,6 +145,8 @@ Ditutup: **OQ-P3** (kuota AI) diputuskan 2026-12-06: 10 permintaan per pengguna 
 
 | Tanggal | Ringkasan |
 |---|---|
+| 2026-12-06 | TASK-P025 **Done**: `pub get`, `analyze`, `test`, dan uji manual di emulator (font, tombol, kartu, `ErrorAlert`, `EmptyState`, Snack, layar galat konfigurasi) lulus (dikonfirmasi founder). |
+| 2026-12-06 | TASK-P025: token `Rb*`, `RbTheme`, font, komponen dasar, pratinjau dev, dan tes ditulis; **belum dijalankan** (`analyze`, `test`, `run`). |
 | 2026-12-06 | TASK-P004 **Done**: `pub get`, `analyze`, `test`, build debug flavor dev, dan uji jalan (dev, tanpa `API_BASE_URL`, prod http, prod https) lulus tanpa galat (dikonfirmasi founder). |
 | 2026-12-06 | TASK-P004: kode fondasi ditulis (flavor, `AppConfig`, router, locale id, lint ketat, tes `AppConfig`); **belum dijalankan** (`pub get`, `analyze`, `test`, `build apk`, `run`). TASK-P025 (tema) ditambahkan ke board karena token desain belum punya task. |
 | 2026-12-06 | Repo mobile dan docs dibuat (TASK-P001). Kuota AI diputuskan 10 per hari dan `GROQ_KEYS_TODO` dipilih (PRD 0.2, Architecture 0.2). `progress.md` disusun dari PRD dan Architecture; task berikutnya TASK-P004. |

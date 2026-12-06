@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
+import 'package:relaxplan/core/theme/rb_space.dart';
+import 'package:relaxplan/core/theme/rb_theme.dart';
 
 /// Layar galat saat konfigurasi build tidak valid. [reason] hanya
 /// ditampilkan pada flavor dev.
@@ -10,27 +12,39 @@ class ConfigErrorApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    const RbSpace space = RbSpace.standard;
     final String? detail = reason;
+    final ThemeData theme = RbTheme.light();
+
     return MaterialApp(
       title: AppTexts.appName,
       debugShowCheckedModeBanner: false,
+      theme: theme,
       home: Scaffold(
         body: Center(
           child: Padding(
-            padding: const EdgeInsets.all(24),
+            padding: EdgeInsets.all(space.guestPadding),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
                 Text(
                   AppTexts.configErrorTitle,
-                  style: Theme.of(context).textTheme.titleLarge,
+                  style: theme.textTheme.titleLarge,
                   textAlign: TextAlign.center,
                 ),
-                const SizedBox(height: 8),
-                Text(AppTexts.configErrorBody, textAlign: TextAlign.center),
+                SizedBox(height: space.sm),
+                Text(
+                  AppTexts.configErrorBody,
+                  style: theme.textTheme.bodyLarge,
+                  textAlign: TextAlign.center,
+                ),
                 if (detail != null) ...<Widget>[
-                  const SizedBox(height: 16),
-                  Text(detail, textAlign: TextAlign.center),
+                  SizedBox(height: space.lg),
+                  Text(
+                    detail,
+                    style: theme.textTheme.bodyMedium,
+                    textAlign: TextAlign.center,
+                  ),
                 ],
               ],
             ),

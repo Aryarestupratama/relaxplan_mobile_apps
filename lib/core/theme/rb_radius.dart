@@ -1,0 +1,19 @@
+import 'package:flutter/material.dart';
+
+/// Token radius sudut (Design bagian 2).
+abstract final class RbRadius {
+  /// Input dan kontrol kecil.
+  static const BorderRadius input = BorderRadius.all(Radius.circular(8));
+
+  /// Kartu.
+  static const BorderRadius card = BorderRadius.all(Radius.circular(12));
+
+  /// Gelembung.
+  static const BorderRadius bubble = BorderRadius.all(Radius.circular(20));
+
+  /// Panel, sheet, dialog, wadah ilustrasi besar.
+  static const BorderRadius panel = BorderRadius.all(Radius.circular(24));
+
+  /// Pil penuh: chip, tombol, saklar.
+  static const BorderRadius pill = BorderRadius.all(Radius.circular(999));
+}

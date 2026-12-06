@@ -3,8 +3,9 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:relaxplan/core/router/router_provider.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
+import 'package:relaxplan/core/theme/rb_theme.dart';
 
-/// Akar aplikasi. Tema dan token desain menyusul di TASK-P025.
+/// Akar aplikasi.
 class RelaxplanApp extends ConsumerWidget {
   const RelaxplanApp({super.key});
 
@@ -13,6 +14,7 @@ class RelaxplanApp extends ConsumerWidget {
     return MaterialApp.router(
       title: AppTexts.appName,
       debugShowCheckedModeBanner: false,
+      theme: RbTheme.light(),
       routerConfig: ref.watch(routerProvider),
       locale: const Locale('id'),
       supportedLocales: const <Locale>[Locale('id')],

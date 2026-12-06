@@ -1,0 +1,57 @@
+import 'package:flutter/material.dart';
+import 'package:relaxplan/core/theme/rb_context.dart';
+import 'package:relaxplan/core/theme/rb_size.dart';
+
+/// Keadaan kosong: ikon di lingkaran pastel, pesan hangat, dan satu aksi
+/// opsional (Design bagian 4). [icon] diberikan pemanggil.
+class EmptyState extends StatelessWidget {
+  const EmptyState({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.message,
+    this.actionLabel,
+    this.onAction,
+  });
+
+  final IconData icon;
+  final String title;
+  final String message;
+  final String? actionLabel;
+  final VoidCallback? onAction;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.rbColors;
+    final text = context.rbText;
+    final space = context.rbSpace;
+    final String? label = actionLabel;
+    final VoidCallback? onTap = onAction;
+
+    return Padding(
+      padding: EdgeInsets.all(space.screenPadding),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Container(
+            width: RbSize.illustration,
+            height: RbSize.illustration,
+            decoration: BoxDecoration(
+              color: colors.softLavender,
+              shape: BoxShape.circle,
+            ),
+            child: Icon(icon, size: RbSize.icon, color: colors.primary),
+          ),
+          SizedBox(height: space.lg),
+          Text(title, style: text.h2, textAlign: TextAlign.center),
+          SizedBox(height: space.sm),
+          Text(message, style: text.small, textAlign: TextAlign.center),
+          if (label != null && onTap != null) ...<Widget>[
+            SizedBox(height: space.xl),
+            FilledButton(onPressed: onTap, child: Text(label)),
+          ],
+        ],
+      ),
+    );
+  }
+}

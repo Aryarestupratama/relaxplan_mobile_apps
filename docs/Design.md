@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Design System dan Spesifikasi Layar
-Version: 0.1 | Status: Draft | Last updated: 2026-12-06
+Version: 0.2 | Status: Draft | Last updated: 2026-12-06
 Depends on: PRD Relaxplan Mobile, Architecture Relaxplan Mobile, Design RelaxMate Mobile, Design RelaxBoss (web) | Owner: Founder (solo developer)
 
 Label: `[Verified]` ada sumber, `[Assumption]` bisa diubah. Kedalaman: **Lite**. Platform: Android (phone) dulu, mode terang, portrait saja. Tata letak layar yang tidak tertulis dibangun sederhana (fungsi dulu) memakai token dan komponen di dokumen ini (RULE-P007). **Belum ada layar yang dibangun.**
@@ -80,7 +80,7 @@ Plus Jakarta Sans (400 sampai 800), dibundel sebagai aset (`assets/fonts`, lisen
 | Tombol | 16 | 700 | 1,2 |
 | Angka timer (Fase 2) | 56 | 700 | 1,1, angka tabular |
 
-Pemetaan ke `TextTheme` Material sama dengan RelaxMate. Teks layar penting tidak lebih kecil dari 16sp. Judul tugas dipotong 2 baris dengan elipsis.
+Pemetaan ke `TextTheme` Material (diterapkan di `RbTheme`, TASK-P025): `headlineMedium` = H1, `titleLarge` = H2, `titleMedium` = H3, `bodyLarge` = teks isi, `bodyMedium` = teks kecil, `bodySmall` = keterangan, `labelLarge` = tombol. Peran lain memakai bawaan Material. Warna teks: isi dan judul `primary`, teks kecil `textSecondary`, keterangan `textMuted`. Teks layar penting tidak lebih kecil dari 16sp. Judul tugas dipotong 2 baris dengan elipsis.
 
 ### Jarak, bentuk, bayangan, gerak
 
@@ -304,3 +304,4 @@ Jangan memakai: "gagal", "malas", "buruk", "terlambat!", hitungan streak, atau k
 | Versi | Tanggal | Perubahan |
 |---|---|---|
 | 0.1 | 2026-12-06 | Draf awal: token mengikuti kode, selisih terhadap mockup Stitch, komponen CMP-P01 s.d. P27, status standar, inventaris SCR-P01 s.d. P46, catatan membangun dari mockup, bank teks, aksesibilitas, aset. Menggantikan `Relaxplan_Design.md` sebagai acuan implementasi (file itu tetap dipakai sebagai masukan Stitch). |
+| 0.2 | 2026-12-06 | TASK-P025: pemetaan `TextTheme` dicatat; token diimplementasikan di `core/theme`. |
