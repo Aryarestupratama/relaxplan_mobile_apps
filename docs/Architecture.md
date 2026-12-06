@@ -1,0 +1,409 @@
+# Relaxplan Mobile - Architecture
+Version: 0.1 | Status: Draft | Last updated: 2026-12-06
+Depends on: PRD Relaxplan Mobile, Architecture RelaxMate Mobile, Architecture RelaxBoss (web), Schema Relaxplan Mobile, Rules Relaxplan Mobile | Owner: Founder (solo developer)
+
+Label: `[Verified]` ada sumber (untuk bagian yang disalin dari RelaxMate: Architecture RelaxMate Mobile), `[Inference]` kesimpulan, `[Assumption]` bisa diubah. **Belum ada kode Relaxplan**; semua yang tidak berlabel `[Verified]` adalah rencana dan harus diperbarui mengikuti kode begitu ada (bila berbeda dari kode, kode yang benar). Kedalaman: **Lite**. Dokumen ini hanya mengatur sisi mobile dan tambahan di backend. Subsistem AI (rotasi key, `ChatCompletionClient`, `CrisisDetector`), enkripsi, dan admin tetap di Architecture web dan tidak diulang.
+
+---
+
+## 1. Prinsip
+
+1. **Satu backend, tiga produk.** Web, RelaxMate, dan Relaxplan memakai Service dan akun yang sama; controller API hanya lapisan tipis (ADR-001 web, RULE-022 web).
+2. **Offline-first.** Basis data lokal adalah sumber yang dibaca UI; server adalah sumber kebenaran antarperangkat. Semua fitur inti bekerja tanpa internet.
+3. **Aplikasi tidak memegang secret.** Tidak ada API key Groq di APK (RULE-030, RULE-043 web).
+4. **Pengingat lokal.** Tanpa FCM dan tanpa push server (RULE-034 web); pengingat dijadwalkan di perangkat.
+5. **Server menghitung hal yang harus konsisten** (porsi pembagian AI, batas, kuota, validasi); klien menghitung hal yang harus bekerja offline (statistik, deteksi bentrok, jadwal pengingat).
+6. **Data pribadi tidak bocor ke log, analitik, atau cadangan.** Judul tugas, catatan, dan data tidur diperlakukan sebagai data pribadi.
+7. **Sederhana dulu.** Build lokal, tanpa CI, kerja di `main`. Setiap paket punya alasan satu kalimat (bagian 12).
+
+---
+
+## 2. Stack
+
+| Lapisan | Pilihan | Alasan | Label |
+|---|---|---|---|
+| Klien | Flutter (Dart), Android dulu | Pengalaman founder; sama dengan RelaxMate | Keputusan; Dart SDK `^3.5.0` `[Verified: RelaxMate]` |
+| Android minimum | API 26 (Android 8.0) | Saluran notifikasi tersedia sejak 26; sama dengan RelaxMate | `[Assumption]` |
+| State | `flutter_riverpod` | Sederhana; sama dengan RelaxMate | Versi mengikuti RelaxMate saat dipasang |
+| Navigasi | `go_router` | Deep link ke tugas dan timer dari notifikasi | Sama |
+| Jaringan | `dio` | Interceptor token, versi, dan pemetaan galat | Sama |
+| Token | `flutter_secure_storage` | Keystore Android | Sama |
+| Basis data lokal | `drift` (SQLite) | Kueri bertipe, migrasi bernomor, aliran data reaktif untuk UI offline-first | `[Assumption]` ADR-P01; cek versi saat pasang |
+| Notifikasi | `flutter_local_notifications` + `timezone` + `flutter_timezone` | Pengingat lokal terjadwal tanpa server | `[Assumption]` ADR-P06 |
+| Ikon | `lucide_icons_flutter` | Satu set ikon (RULE-P051) | Sama |
+| Gerak | `flutter_animate` | Dart murni | Sama |
+| Analisis statis | `flutter_lints` + lint tambahan | Sama dengan RelaxMate | Sama |
+| Server | Laravel yang sama, `/api/v1/relaxplan/*`, Sanctum | ADR-P02 | `[Verified: RelaxMate]` Laravel dan Sanctum terpasang |
+
+---
+
+## 3. Konteks dan Container
+
+| Container | Teknologi | Tanggung jawab |
+|---|---|---|
+| App Flutter | Dart | UI, basis data lokal, antrean mutasi, mesin sinkron, penjadwal pengingat, timer, statistik |
+| Basis data lokal | SQLite via Drift | Tugas, subtugas, kategori, catatan, sesi, pengaturan, antrean, riwayat notifikasi |
+| Notifikasi lokal | Android AlarmManager lewat plugin | Pengingat tenggat, jeda fokus, tidur |
+| API Laravel `/api/v1` | Laravel + Sanctum | Autentikasi token, sinkron, pembagian tugas AI, lampiran |
+| Groq | Lewat `ChatCompletionClient` | Hanya menyusun teks bagian tugas; tidak pernah diakses langsung oleh aplikasi |
+
+Aliran data tugas: `UI → Repository → Drift (tulis lokal) + outbox → SyncEngine → HTTPS → API → Action/Service → database`. Aliran AI: `App → API (/relaxplan/split) → TaskSplitPlanner (hitung porsi) → ChatCompletionClient → Groq (hanya teks)`. Tidak ada jalur lain keluar dari perangkat kecuali ke domain API sendiri.
+
+---
+
+## 4. Struktur Folder (Flutter)
+
+Rencana `[Assumption]`, mengikuti pola RelaxMate (RULE-P024):
+
+```
+relaxplan-mobile-apps/              # nama repo; paket Dart: relaxplan
+  pubspec.yaml, pubspec.lock, analysis_options.yaml, README.md, .gitignore
+  docs/                             # PRD, Architecture, Schema, Design, Rules, progress, TODO-LATER (ikut di-commit)
+  tool/                             # alat bantu pengembangan (mock_api.mjs, privacy_audit.mjs), tanpa dependensi
+  assets/                           # fonts (Plus Jakarta Sans), texts, ilustrasi, kontak bantuan fallback
+  lib/
+    main_dev.dart, main_prod.dart   # titik masuk per flavor
+    bootstrap.dart, app.dart, config_error_app.dart
+    core/
+      config/     # AppFlavor, AppConfig, AppConstants, AppVersion, AppAssets
+      api/        # ApiClient (dio), api_providers, JsonMap, SessionExpiredSignal
+      error/      # ApiException, ApiErrorKind, error_mapper
+      storage/    # TokenStorage, LocalFlags (shared_preferences)
+      db/         # AppDatabase (Drift), tabel, DAO, migrasi
+      sync/       # Outbox, SyncEngine, SyncStatus, SyncClient (push/pull), conflict rules
+      notifications/ # ReminderPlanner (murni), ReminderScheduler, channel, permission helper
+      time/       # DayClock (jam awal hari), floating date/time helpers, formatter id
+      theme/      # RbColors, RbText, RbSpace (ThemeExtension); RbRadius, RbSize, RbShadow, RbMotion; RbTheme.light()
+      router/     # AppRoutes, authRedirect, routerProvider
+      texts/      # AppTexts (bank teks UI)
+    features/
+      startup/    # cek versi, splash, perbarui aplikasi
+      onboarding/ # slide, penyiapan notifikasi dan jam tidur
+      auth/       # masuk, daftar, lupa sandi, cek email
+      consent/    # gerbang consent AI
+      home/       # Beranda, kartu progres, kartu AI
+      tasks/      # data/ state/ ui/: daftar, tambah, detail, subtugas, prioritas, kategori
+      planner/    # Bagi dengan AI: input, loading, pratinjau, terapkan, batalkan
+      schedule/   # (Fase 2) minggu, bulan, timeline, bentrok
+      focus/      # (Fase 2) Pomodoro, jeda, ringkasan sesi
+      sleep/      # (Fase 2) pengingat tidur, dialog bentrok jam tidur
+      inbox/      # (Fase 2) riwayat notifikasi lokal
+      search/     # (Fase 2) pencarian
+      notes/      # (Fase 3) catatan, tracker
+      attachments/# (Fase 3) lampiran
+      stats/      # (Fase 3) statistik dan rekap
+      categories/ # (Fase 3) kategori kustom
+      matrix/     # (Fase 4) Eisenhower
+      kanban/     # (Fase 4) Kanban
+      settings/   # pengaturan, profil, hapus akun
+      crisis/     # kontak bantuan (cache + aset fallback)
+  shared/widgets/ # satu widget publik per berkas
+```
+
+Setiap fitur: `data/` (model, repository), `state/` (controller/provider), `ui/` (layar dan widget). Widget tidak memanggil `dio` atau Drift langsung (RULE-P022).
+
+---
+
+## 5. Kontrak API `/api/v1`
+
+Semua endpoint JSON, HTTPS saja. Format sukses `{ "data": {...} }`, gagal `{ "error": { "code": "...", "message": "..." } }` (ADR-M11 RelaxMate), `message` berbahasa Indonesia dan aman ditampilkan. Header: `Authorization: Bearer {token}`, `Accept: application/json`, `X-App-Version`, dan `X-App-Id: relaxplan` (menentukan nama dan kemampuan token saat masuk; ADR-P02). Tidak ada kolom yang membedakan data per aplikasi di pengguna.
+
+**Dipakai ulang dari RelaxMate tanpa perubahan bentuk** `[Verified: Architecture RelaxMate 5]`
+
+| ID | Method dan path | Dipakai untuk |
+|---|---|---|
+| API-M001 | `POST /auth/register` | Daftar |
+| API-M002 | `POST /auth/login` | Masuk (token bernama menurut `X-App-Id`) |
+| API-M003 | `POST /auth/logout` | Keluar |
+| API-M004 | `POST /auth/forgot-password` | Lupa sandi |
+| API-M005 | `POST /auth/resend-verification` | Kirim ulang verifikasi |
+| API-M006 | `GET /me` | Profil, status consent, batas |
+| API-M007 | `GET /config` | `min_app_version` dan, ditambah untuk Relaxplan, `limits.relaxplan` (bagian bawah) |
+| API-M008 | `GET /consent` | Teks consent (lihat OQ-P2) |
+| API-M009 | `POST /relaxmate/consent` | Catat consent AI; nama rute bagi Relaxplan: OQ-P2 |
+| API-M010 | `POST /account/training-consent` | Persetujuan pelatihan |
+| API-M011 | `GET /crisis-contacts` | Kontak bantuan (di-cache) |
+| API-M017 | `DELETE /account` | Hapus akun |
+
+**Baru untuk Relaxplan**
+
+| ID | Method dan path | Akses | Fungsi | Kegagalan utama |
+|---|---|---|---|---|
+| API-P001 | `GET /relaxplan/sync/pull?cursor=&limit=` | Token (kemampuan `relaxplan`) + `api.verified`, `api-user` | Ambil perubahan sejak kursor (semua entitas milik pengguna, termasuk yang dihapus). `cursor` kosong = tarik penuh | 410 `cursor_expired`; 429 |
+| API-P002 | `POST /relaxplan/sync/push` | Sama, limiter `relaxplan-sync` (30/menit) | Kirim antrean mutasi (maks. 100 per permintaan, maks. 256 KB); idempoten lewat `mutation_id` | 422 `validation_failed`; 413 `payload_too_large`; 429 |
+| API-P003 | `POST /relaxplan/split` | Sama + `ai.consent`, limiter `relaxplan-split` (3/menit) + kuota harian | Hitung pembagian tugas per hari dan susun teks (bagian 6.2). Tidak menyimpan isi permintaan | 403 `consent_required`; 422 `validation_failed` (`range_too_long`, `deadline_in_past`); 429 `daily_limit`/`busy`; 503 `ai_unavailable` (jarang, karena fallback) |
+| API-P004 | `POST /relaxplan/attachments` (multipart) | Sama (Fase 3) | Unggah lampiran, kembalikan objek lampiran | 413; 415 `unsupported_type`; 422 |
+| API-P005 | `GET /relaxplan/attachments/{id}` | Sama, milik sendiri (Fase 3) | Unduh berkas privat | 404 |
+| API-P006 | `DELETE /relaxplan/attachments/{id}` | Sama, milik sendiri (Fase 3) | Hapus berkas dan baris | 404 |
+
+`GET /config` ditambah blok `limits.relaxplan` `[Assumption]`: `title_max_chars` (120), `description_max_chars` (2000), `note_max_chars` (10000, Fase 3), `split_max_days` (31), `split_note_max_chars` (500), `split_per_day` (10), `subtasks_max` (20), `attachment_max_bytes` (5242880), `attachments_per_item` (3). Klien memakai konstanta `AppConstants` hanya sebagai nilai cadangan bila server belum mengirim (RULE-P026).
+
+### 5.1 Sinkron
+
+Entitas yang disinkron: `category`, `task`, `subtask`, `plan`, `settings` (Fase 1); `focus_session` (Fase 2); `note` (Fase 3). Lampiran memakai API-P004..P006 dan metadatanya ikut `pull` sebagai entitas `attachment`. Bentuk kolom ada di Schema.
+
+**Push** (API-P002), badan:
+
+```
+{ "device_id": "<uuid per instalasi>",
+  "mutations": [
+    { "mutation_id": "<uuid>", "entity": "task", "op": "upsert", "id": "<uuid>",
+      "data": { "title": "...", "category_id": "<uuid>", "priority": 1, "status": 0,
+                "due_date": "2026-12-09", "due_time": "16:00", "estimate_minutes": 120,
+                "client_updated_at": "2026-12-06T09:30:00Z" } },
+    { "mutation_id": "<uuid>", "entity": "subtask", "op": "delete", "id": "<uuid>" }
+  ] }
+```
+
+Urutan mutasi dijaga klien: induk sebelum anak (kategori dan rencana, lalu tugas, lalu subtugas). Balasan 200:
+
+```
+{ "data": { "results": [
+    { "mutation_id": "<uuid>", "status": "applied" | "duplicate" | "rejected",
+      "entity": "task", "id": "<uuid>", "updated_at": "2026-12-06T09:30:01.123456Z",
+      "error": null | { "code": "validation_failed", "message": "...", "errors": { "title": ["..."] } } } ],
+    "server_time": "2026-12-06T09:30:01Z" } }
+```
+
+Aturan: `duplicate` berarti `mutation_id` sudah pernah diterapkan (aman, dianggap sukses). `rejected` tidak diulang otomatis: klien menandai mutasi `failed`, lalu membuang perubahan lokal itu pada `pull` berikutnya dan menampilkan pesan ramah satu kali. Penulis terakhir menang per baris; `updated_at` diisi **server** pada setiap tulis (ADR-P03). `client_updated_at` hanya informasi.
+
+**Pull** (API-P001), balasan 200:
+
+```
+{ "data": { "changes": [
+    { "entity": "task", "id": "<uuid>", "deleted": false,
+      "updated_at": "2026-12-06T09:30:01.123456Z", "data": { ... } } ],
+    "next_cursor": "<buram>", "has_more": false, "server_time": "..." } }
+```
+
+Kursor buram (berisi `updated_at` dan `id` terakhir); klien meneruskannya apa adanya. Urutan perubahan: `updated_at` naik, lalu `id`. Baris dengan `updated_at` sama dapat terkirim dua kali; klien menerapkan hanya bila `updated_at` lebih baru atau sama (idempoten). Tombstone disimpan 90 hari; kursor yang lebih tua dibalas 410 `cursor_expired` dan klien mendorong antreannya dulu, lalu tarik penuh dan mengganti data lokal.
+
+### 5.2 Pembagian tugas (API-P003)
+
+Badan:
+
+```
+{ "title": "Laporan Praktikum Termodinamika", "category_id": "<uuid>|null",
+  "start_date": "2026-12-03", "deadline": "2026-12-09",
+  "minutes_per_day": 120, "skip_weekdays": [7], "note": "butuh data dan 3 grafik" }
+```
+
+Balasan 200:
+
+```
+{ "data": { "method": "even_spread", "ai_text": true, "total_days": 5,
+    "items": [ { "date": "2026-12-03", "portion_percent": 20, "minutes": 120,
+                 "title": "Kerangka laporan dan kumpulkan data",
+                 "description": "..." } ],
+    "skipped": [ { "date": "2026-12-06", "reason": "skip_weekday" } ],
+    "remaining_today": 4 } }
+```
+
+`method` adalah kunci metode di server (nilai final menunggu OQ-P1; `even_spread` adalah penanda sementara). `portion_percent` dijumlahkan tepat 100 oleh server. Bila AI gagal, `ai_text` bernilai `false` dan `title` berbentuk "Bagian n dari N" dengan `description` kosong. Klien tidak pernah menampilkan nama metode sebagai klaim ilmiah sebelum OQ-P1 selesai (FR-P017).
+
+---
+
+## 6. Alur Kunci
+
+### 6.1 Sinkron
+
+1. Setiap perubahan pengguna: tulis ke Drift dan sisipkan baris ke tabel `outbox` dalam **satu transaksi** (UI langsung terbarui).
+2. `SyncEngine` berjalan saat: aplikasi dibuka atau kembali ke depan, setelah mutasi (ditunda 2 detik agar digabung), setelah masuk, dan saat pengguna menarik untuk menyegarkan. Tidak ada proses latar belakang.
+3. Urutan: kirim `outbox` (push) lalu tarik perubahan (pull) sampai `has_more=false`; terapkan hasil pull ke Drift dalam satu transaksi per halaman, lalu panggil `ReminderScheduler.replan()`.
+4. Gagal jaringan: antrean tetap; coba lagi pada pemicu berikutnya (tanpa pengulangan otomatis tanpa batas; RULE-P044). Status sinkron: `synced`, `pending`, `offline`, `failed`.
+5. Penghapusan: baris diberi tanda hapus lokal dan mutasi `delete` dikirim; setelah `applied` baris lokal dibuang.
+
+### 6.2 Bagi dengan AI
+
+1. Klien mengirim API-P003. **Server menghitung porsi per hari secara deterministik** (hari kerja tersedia di antara `start_date` dan `deadline` dikurangi hari dilewati; porsi merata dengan sisa dibagi ke hari-hari awal; nilai akhir dijumlahkan 100%) di `TaskSplitPlanner` `[Assumption: aturan final menunggu OQ-P1]`.
+2. Server memanggil `ChatCompletionClient` dengan prompt milik founder (RULE-036 web) **hanya** untuk judul dan deskripsi tiap bagian; keluaran divalidasi (jumlah bagian, panjang, JSON) sebelum dikembalikan. Kunci API diambil dari kumpulan `GROQ_KEYS_TODO` (terpisah dari `GROQ_KEYS_CHAT` milik chat dan `GROQ_KEYS_ASSESSMENT` milik asesmen; ADR-P14). Gagal atau melewati 20 detik: fallback "Bagian n dari N" dan `ai_text=false`.
+3. Klien menampilkan pratinjau yang dapat diedit (state memori, bukan basis data). Hanya saat **Terapkan**: satu transaksi Drift membuat satu `plan` dan N `task` (`source=ai`, `plan_id`, `portion_percent`, `due_date` per hari), menambah `outbox`, lalu `replan()` pengingat.
+4. "Batalkan" (10 detik): satu transaksi menghapus semua tugas dengan `plan_id` itu (dan plan-nya) selama belum ada yang berstatus selain Belum; mutasi `delete` dikirim bila sudah sempat sinkron.
+5. Kuota harian dihitung server dari tabel permintaan tanpa isi (Schema ENT-P10), bukan dari klien.
+
+### 6.3 Pengingat
+
+1. `ReminderPlanner.build(tasks, settings, now)` adalah fungsi **murni** yang menghasilkan daftar `PlannedReminder` (kunci stabil, waktu tembak, saluran, judul, isi). Tugas selesai atau terhapus tidak menghasilkan pengingat.
+2. `ReminderScheduler.replan()` membandingkan daftar itu dengan tabel lokal `scheduled_reminders`, membatalkan yang tidak lagi diperlukan dan menjadwalkan yang baru. ID notifikasi (int) diturunkan stabil dari kunci pengingat.
+3. **Jendela bergulir:** hanya pengingat dalam 30 hari ke depan dan paling banyak 200 buah yang dijadwalkan (batas alarm per aplikasi); sisanya dijadwalkan pada `replan()` berikutnya. `replan()` dipanggil: setelah mutasi lokal, setelah pull yang mengubah tugas atau pengaturan, saat aplikasi dibuka, dan saat zona waktu perangkat berubah.
+4. Alarm tepat waktu: bila izin alarm tepat waktu diberikan, pakai mode tepat; bila tidak, pakai mode tidak tepat dan tampilkan kartu penjelasan di Pengaturan (FR-P011). Penerima boot plugin menjadwalkan ulang setelah HP dihidupkan.
+5. Notifikasi memuat judul tugas bila pengaturan mengizinkan; bila "sembunyikan di layar kunci" aktif, isi publik berupa teks netral (mis. "Ada tugas yang menunggu") dan judul hanya di versi penuh.
+6. Ketuk notifikasi membuka rute dalam aplikasi (detail tugas atau timer) lewat `go_router`; payload hanya berisi ID.
+
+### 6.4 Pomodoro dan tidur (Fase 2)
+
+- **Timer:** sesi menyimpan `started_at` (cap waktu) dan `planned_seconds`; sisa waktu dihitung dari jam sistem, bukan dari hitungan mundur proses, sehingga benar setelah aplikasi di latar belakang atau layar mati. Saat sesi dimulai dijadwalkan satu notifikasi lokal pada saat berakhir (saluran `focus`). Tidak ada foreground service (ADR-P07).
+- **Jeda:** kartu pengingat (minum, regang, mata) hanyalah tampilan; menandainya tidak mengubah apa pun selain tampilan.
+- **Tidur:** `ReminderPlanner` menambah pengingat harian pada jam tidur (saluran `sleep`) dan afirmasi pada titik tengah tidur (saluran `sleep_affirmation`, tingkat penting rendah: tanpa suara, tanpa getar, tanpa heads-up). Kedua pengingat dapat dimatikan terpisah.
+- **Bentrok jam tidur:** dihitung di klien dari blok jadwal dan jam tidur; hasilnya hanya saran (FR-P026).
+
+### 6.5 Keluar dan hapus akun
+
+Keluar atau 401 yang sah: batalkan semua pengingat terjadwal, hapus basis data lokal dan antrean, hapus token, kembali ke Masuk. Antrean yang belum terkirim ikut hilang; sebelum keluar sukarela, aplikasi mencoba sinkron dulu dan memberi tahu bila gagal ("Ada perubahan yang belum tersimpan. Keluar tetap?"). Hapus akun memakai API-M017 lalu membersihkan lokal dengan cara sama.
+
+---
+
+## 7. Autentikasi (Sanctum Personal Access Token)
+
+| Hal | Keputusan |
+|---|---|
+| Jenis | Token pribadi Sanctum, stateless, tanpa cookie `[Verified: RelaxMate]` |
+| Penerbitan | API-M001 dan API-M002 lewat `IssueMobileToken`; **nama token menurut `X-App-Id`**: `mobile-relaxplan-android` untuk Relaxplan, `mobile-android` untuk RelaxMate; kemampuan `['relaxplan']` dan `['relaxmate']` `[Assumption]` (ADR-P02) |
+| Akibat | Login baru mencabut token lama **bernama sama** (ADR-M10); karena nama berbeda, masuk di Relaxplan tidak mengeluarkan pengguna dari RelaxMate dan sebaliknya |
+| Rute bersama | Rute akun (`/me`, `/consent`, `/crisis-contacts`, `DELETE /account`, `/config`) menerima token dengan kemampuan mana pun; rute `/relaxmate/*` hanya `relaxmate`; rute `/relaxplan/*` hanya `relaxplan` |
+| Masa berlaku | 60 hari, sama dengan RelaxMate `[Assumption]` |
+| Pencabutan | Logout, hapus akun, atau akun dinonaktifkan admin (`api.active`) |
+| Penyimpanan klien | `flutter_secure_storage`; dihapus saat logout, 401, atau hapus akun |
+| Batas | Seperti RelaxMate; tambahan limiter `relaxplan-sync` (30/menit per pengguna) dan `relaxplan-split` (3/menit per pengguna plus kuota harian) |
+| Log | Dilarang mencatat token, judul tugas, atau isi catatan (RULE-P040) |
+
+---
+
+## 8. Penyimpanan di Perangkat dan Privasi
+
+| Data | Lokasi | Catatan |
+|---|---|---|
+| Token Sanctum | `flutter_secure_storage` | Dihapus saat logout, 401, hapus akun |
+| Tugas, subtugas, kategori, rencana, pengaturan, sesi fokus, catatan | Basis data Drift di penyimpanan privat aplikasi | Data pribadi; tanpa cadangan; enkripsi: OQ-P4 |
+| Antrean mutasi, status sinkron (kursor), pengingat terjadwal, riwayat notifikasi | Basis data Drift | Riwayat notifikasi 30 hari, tidak disinkron |
+| Pratinjau pembagian AI (belum diterapkan) | Memori | Hilang bila layar ditutup; tidak ditulis ke disk |
+| Kontak bantuan | `shared_preferences` + aset fallback | Tidak sensitif |
+| Penanda ringan (sambutan sudah dilihat, saklar pengingat per perangkat, tampilan terakhir) | `shared_preferences` | Tidak sensitif |
+| Lampiran (Fase 3) | Server (penyimpanan privat); salinan sementara di cache aplikasi saat dibuka | Cache dihapus saat keluar akun |
+
+Perlindungan lain: `android:allowBackup="false"`; `usesCleartextTraffic` hanya di debug; layar disamarkan di daftar aplikasi terbaru lewat lapisan privasi pada siklus hidup aplikasi (seperti RelaxMate); tanpa SDK analitik atau crash pihak ketiga; tanpa `AccessibilityService`; tanpa izin mikrofon, kamera, lokasi, atau kontak. `tool/privacy_audit.mjs` (diadaptasi dari RelaxMate) memeriksa hal-hal ini secara statis sebelum rilis (TASK-P060).
+
+---
+
+## 9. Perubahan di Backend
+
+| Perubahan | Rincian |
+|---|---|
+| Migration | Tabel Relaxplan (Schema ENT-P01 s.d. ENT-P10), satu berkas per fitur pada task fiturnya (RULE-031 web); `personal_access_tokens` sudah ada |
+| Controller | `app/Http/Controllers/Api/V1/Relaxplan/*` tipis; validasi lewat FormRequest; keluaran lewat API Resource; kebijakan kepemilikan lewat relasi pemilik (RULE-033 web), tanpa `find($id)` polos |
+| Action dan Service baru | `ApplySyncMutations` (idempoten, per entitas), `PullSyncChanges`, `TaskSplitPlanner` (porsi deterministik), `TaskSplitTextWriter` (memanggil `ChatCompletionClient`), `SeedDefaultCategories` (dipanggil sekali pada pull pertama, idempoten) |
+| `IssueMobileToken` | Membaca `X-App-Id` dan memilih nama dan kemampuan token (ADR-P02); nilai tak dikenal ditolak 422 |
+| Middleware | Pemeriksaan kemampuan token per kelompok rute (bagian 7); `ai.consent` dipakai di API-P003 |
+| Konfigurasi | `config/relaxboss.php` blok `relaxplan`: batas (bagian 5), kuota `split_per_day` (10 permintaan per pengguna per hari; satuannya permintaan pembagian, bukan pesan chat), env `GROQ_KEYS_TODO` untuk kunci Groq Relaxplan, retensi tombstone (90 hari), batas mutasi per permintaan; env untuk nilai yang berbeda per lingkungan |
+| Rate limit | Limiter `relaxplan-sync` dan `relaxplan-split`; kuota harian di Action (RULE-044 web) |
+| Pembersihan | Perintah artisan `relaxplan:prune-tombstones` (hapus baris `deleted_at` lebih dari 90 hari dan catatan `relaxplan_mutations` lebih dari 30 hari), dijalankan terjadwal bila cron tersedia, atau manual `[Assumption]` |
+| Hapus akun | `DeleteUserAccount` ikut menghapus semua baris Relaxplan milik pengguna dan berkas lampiran (Doc Sync web wajib) |
+| Admin | Tidak ada tampilan isi tugas, catatan, atau data tidur; tidak ada kolom perangkat (RULE-042 web) |
+| Dokumen web | Doc Sync: Architecture web (route API, tabel baru, limiter), Schema web, `progress.md` web |
+
+---
+
+## 10. Konfigurasi dan Build
+
+| Hal | Ketentuan |
+|---|---|
+| Flavor | `dev` (API lokal, `10.0.2.2` pada emulator, cleartext hanya di debug, suffix ID `.dev`, nama "Relaxplan Dev") dan `prod` (HTTPS saja; `AppConfig` menolak URL non-HTTPS) |
+| URL API | Lewat `--dart-define=API_BASE_URL=...` (hanya host; `/api/v1` ditambah `AppConfig`), bukan di kode |
+| Application ID | `id.my.relaxboss.relaxplan` (`.dev` untuk flavor dev) `[Assumption]`; paket Dart `relaxplan` |
+| Izin manifest | `INTERNET`, `POST_NOTIFICATIONS` (Android 13+), `SCHEDULE_EXACT_ALARM`, `RECEIVE_BOOT_COMPLETED`, `VIBRATE`. Kecocokan `SCHEDULE_EXACT_ALARM` dengan kebijakan Play untuk aplikasi to-do dan perilakunya per versi Android **dicek saat implementasi** (TASK-P003) `[Assumption]`. Tanpa izin lain pada Fase 1 |
+| Menjalankan | `flutter run --flavor dev -t lib/main_dev.dart --dart-define=API_BASE_URL=http://10.0.2.2:8000`; server tiruan: `node tool/mock_api.mjs <mode>` |
+| Kode terbangkit | Drift memakai `build_runner`; berkas `*.g.dart` tidak di-commit atau di-commit menurut keputusan TASK-P005 `[Assumption: di-commit agar build tanpa langkah tambahan]` |
+| Penandatanganan | Keystore dan `key.properties` di luar repo dan di `.gitignore` (RULE-P013); salinan keystore disimpan terpisah |
+| Rilis | `flutter build appbundle` lokal, R8 aktif, Play App Signing; internal testing, closed testing, produksi |
+| Preflight mobile | Daftar periksa sebelum rilis: flavor `prod`, `debuggable=false`, tanpa cleartext, `allowBackup=false`, versi consent cocok dengan server, tanpa akun atau endpoint `dev`, kontak bantuan fallback bukan dummy, pengingat diuji di >= 2 perangkat nyata |
+| Analisis statis | `analysis_options.yaml` sama dengan RelaxMate (RULE-P020) |
+
+---
+
+## 11. Error Handling dan Offline
+
+| Kondisi | Perilaku klien |
+|---|---|
+| Tanpa internet | Semua fitur inti tetap jalan; banner halus "Kamu sedang offline"; antrean menunggu; Bagi dengan AI dinonaktifkan dengan keterangan "Butuh internet" |
+| 401 | Hapus token hanya bila permintaan membawa token; arahkan ke Masuk; tidak menampilkan galat teknis |
+| 403 `consent_required` | Tampilkan consent versi terbaru (ConsentGate) |
+| 410 `cursor_expired` | Dorong antrean, tarik penuh, ganti data lokal |
+| 413 `payload_too_large` | Bagi antrean menjadi paket lebih kecil |
+| 422 `validation_failed` pada mutasi | Tandai mutasi `failed`; pulihkan baris dari server pada pull; pesan ramah satu kali |
+| 429 `daily_limit` / `busy` | Pesan ramah dengan sisa kuota atau tunggu sebentar; tanpa percobaan ulang otomatis (RULE-P044) |
+| 503 atau timeout 20 detik pada split | Server sudah memakai fallback; bila permintaan sendiri gagal, tampilkan "AI belum bisa menyusun jadwal" dengan "Coba lagi" dan "Atur jadwal sendiri"; input tetap |
+| Izin notifikasi ditolak | Kartu penjelasan dan tombol buka pengaturan; saklar pengingat dinonaktifkan dengan keterangan |
+| Izin alarm tepat waktu ditolak | Pengingat memakai mode tidak tepat; kartu penjelasan di Pengaturan |
+| Konfigurasi tidak valid | `ConfigErrorApp` tanpa detail teknis |
+| Versi terlalu lama | Layar "Perbarui aplikasi"; pemeriksaan gagal-terbuka dengan batas 5 detik (ADR-M13) |
+| Migrasi basis data gagal | Layar galat umum "Ada yang belum berjalan"; data tidak dihapus otomatis; opsi "Muat ulang dari server" setelah konfirmasi |
+| Galat tak terduga | Pesan umum; tanpa judul tugas, token, atau jejak tumpukan di tampilan atau log |
+
+Setiap layar punya status memuat, kosong, galat, sukses, dan offline (RULE-P053).
+
+---
+
+## 12. Anggaran Dependency
+
+| Paket | Alasan satu kalimat | Status |
+|---|---|---|
+| `flutter_riverpod` | State dan injeksi dependensi sederhana | Belum (versi ikut RelaxMate) |
+| `go_router` | Navigasi deklaratif dan buka rute dari notifikasi | Belum |
+| `flutter_localizations` (SDK) | Teks komponen Material berbahasa Indonesia | Belum |
+| `dio` | Interceptor token, versi, dan pemetaan galat | Belum |
+| `flutter_secure_storage` | Token di Keystore | Belum |
+| `package_info_plus` | Header `X-App-Version` | Belum |
+| `url_launcher` | `tel:`, buka halaman web, toko, dan aplikasi RelaxMate | Belum |
+| `lucide_icons_flutter` | Satu set ikon | Belum |
+| `shared_preferences` | Penanda ringan dan cache kontak bantuan | Belum |
+| `flutter_animate` | Gerak komponen, Dart murni | Belum |
+| `flutter_lints` (dev) | Aturan lint dasar | Belum |
+| `drift` + `drift_flutter` (atau `sqlite3_flutter_libs`) + `drift_dev` dan `build_runner` (dev) | Basis data lokal bertipe dengan migrasi dan aliran reaktif (ADR-P01) | Belum |
+| `flutter_local_notifications` | Pengingat lokal terjadwal tanpa server (ADR-P06) | Belum |
+| `timezone` + `flutter_timezone` | Jadwal notifikasi sesuai zona waktu perangkat | Belum |
+| `uuid` | ID klien untuk baris dan mutasi (ADR-P03) | Belum |
+| `intl` | Format tanggal dan jam bahasa Indonesia | Belum |
+| `android_intent_plus` (kandidat) | Membuka halaman pengaturan penghemat baterai untuk panduan pengingat | Putuskan di TASK-P041 |
+| `file_picker` atau `image_picker` (kandidat) | Memilih lampiran lewat pemilih sistem tanpa izin penyimpanan luas | Fase 3 |
+| `sqlcipher_flutter_libs` (kandidat) | Enkripsi basis data, bila OQ-P4 diputuskan ya | Ditunda |
+
+Alat pengembangan di luar aplikasi: Node.js untuk `tool/mock_api.mjs` dan `tool/privacy_audit.mjs` (tanpa dependensi, tidak ikut APK).
+
+**Tidak dibawa:** Firebase/FCM, SDK analitik dan pelaporan crash pihak ketiga, library chat UI, `AccessibilityService`, `workmanager` dan layanan latar belakang (kecuali ada alasan tercatat), foreground service (ADR-P07), Rive dan Lottie.
+
+---
+
+## 13. Architecture Decision Records
+
+| ID | Keputusan | Alasan | Konsekuensi |
+|---|---|---|---|
+| ADR-P01 | Drift (SQLite) sebagai basis data lokal; UI membaca dari sana | Offline-first, kueri bertipe, migrasi, aliran reaktif | Satu lapisan data tambahan dan langkah `build_runner`; migrasi harus diuji manual (R-P8) |
+| ADR-P02 | Nama dan kemampuan token berbeda per aplikasi lewat `X-App-Id`; rute akun bersama menerima keduanya | RelaxMate dan Relaxplan terpasang di satu HP dengan satu akun; ADR-M10 mencabut token bernama sama | Perubahan kecil di `IssueMobileToken` dan middleware (bagian 9) |
+| ADR-P03 | Sinkron: mutasi idempoten (`mutation_id`) + pull berkursor + "penulis terakhir menang" per baris; ID UUID dibuat klien; tombstone 90 hari | Paling sederhana yang aman untuk satu developer; mendukung offline | Dua perangkat yang mengedit baris yang sama saat offline: perubahan terakhir yang tiba menang (R-P2) |
+| ADR-P04 | Porsi per hari dihitung deterministik di server; AI hanya menyusun teks, dengan fallback | Hasil konsisten, hemat kuota, tetap berguna saat AI gagal | Aturan porsi menunggu OQ-P1; teks AI bisa tampil lebih sederhana |
+| ADR-P05 | Tenggat disimpan sebagai tanggal dan jam lokal mengambang (`due_date`, `due_time`), bukan cap waktu UTC | Tugas "16.00" tetap 16.00 di zona waktu mana pun; tanpa konversi di server; pengguna WITA dan WIT | Pengingat dihitung di klien dengan zona waktu perangkat; cap waktu UTC dipakai hanya untuk `created_at` dan `updated_at` |
+| ADR-P06 | Pengingat = notifikasi lokal dalam jendela bergulir (30 hari, maks. 200) yang dibangun ulang dari data lokal; alarm tepat bila diizinkan | Tanpa FCM; batas alarm per aplikasi; ketahanan reboot | Pengingat bisa habis bila aplikasi tidak dibuka lama; panduan baterai OEM diperlukan |
+| ADR-P07 | Pomodoro berbasis cap waktu + satu notifikasi akhir, tanpa foreground service | Lebih sederhana, lolos kebijakan toko lebih mudah, hemat baterai | Tidak ada hitungan mundur hidup di bilah notifikasi |
+| ADR-P08 | Statistik, bentrok, dan jadwal pengingat dihitung di klien | Harus bekerja offline dan menjaga data tidak perlu dikirim | Pengecualian terhadap prinsip "klien tipis" RelaxMate; logika murni dan diuji sebagai fungsi Dart |
+| ADR-P09 | Berkas token tema disalin dari RelaxMate dengan nama `Rb*` yang sama, bukan paket bersama | Satu developer, dua repo, tanpa tooling paket | Perubahan token harus disalin manual ke kedua repo (dicatat di TODO-LATER bila menjadi beban) |
+| ADR-P10 | Server tidak menyimpan isi permintaan Bagi dengan AI; hanya catatan penggunaan (waktu, berhasil atau tidak, durasi) untuk kuota | Privasi; admin tidak perlu melihat isi tugas | Tidak ada riwayat pembagian di server; pratinjau yang belum diterapkan hilang saat ditutup |
+| ADR-P11 | Kategori bawaan dibuat di server sekali (idempoten) saat pull pertama | Tanpa duplikat antarperangkat; ID konsisten | Pull pertama bergantung pada server; pengguna offline sejak awal belum punya kategori sampai online pertama kali, jadi klien menyediakan kategori sementara "Tanpa kategori" |
+| ADR-P12 | Gerbang consent berupa widget pembungkus seperti ADR-M14 RelaxMate; hanya fitur AI yang digerbang, bukan seluruh aplikasi | To-do dan pengingat tidak boleh ikut tertahan | Cabang consent hanya di alur Bagi dengan AI |
+| ADR-P13 | Saluran notifikasi terpisah: `deadline`, `focus`, `sleep`, `sleep_affirmation` (tingkat penting rendah) | Pengguna dapat mengatur tiap jenis di pengaturan sistem; afirmasi tengah tidur tidak membangunkan | Saluran dibuat sekali; mengubah tingkat penting butuh saluran baru |
+| ADR-P14 | Relaxplan memakai kumpulan kunci Groq sendiri (`GROQ_KEYS_TODO`), terpisah dari `GROQ_KEYS_CHAT` dan `GROQ_KEYS_ASSESSMENT`; kuota harian 10 permintaan pembagian per pengguna | Kuota habis di satu produk tidak menghabiskan produk lain; satuan kuota Relaxplan berbeda (permintaan, bukan chat) | `ChatCompletionClient` harus bisa memilih kumpulan kunci menurut produk `[Assumption: cek Architecture web]` |
+
+---
+
+## Assumptions
+
+- A-AP1: Semua entri yang tidak berlabel `[Verified]` adalah rencana; belum ada kode Relaxplan.
+- A-AP2: Backend RelaxBoss yang sama dapat menampung tabel dan endpoint Relaxplan tanpa mengubah perilaku web (diuji manual sebelum dan sesudah, seperti refaktor `SendChatMessage`).
+- A-AP3: Hosting bersama mendukung beban sinkron per pengguna (puluhan mutasi per permintaan) tanpa antrean atau proses permanen.
+- A-AP4: Cron atau penjadwal tersedia untuk `relaxplan:prune-tombstones`; bila tidak, dijalankan manual.
+- A-AP5: Dua aplikasi (RelaxMate dan Relaxplan) di satu HP dengan satu akun adalah kasus umum, sehingga ADR-P02 wajib sebelum rilis.
+
+## Open Questions
+
+| ID | Pertanyaan | Status |
+|---|---|---|
+| OQ-AP1 | Kecocokan `SCHEDULE_EXACT_ALARM` dengan kebijakan Play untuk Relaxplan, dan perilaku di Android 12 hingga 15 | Open (TASK-P003) |
+| OQ-AP2 | Perilaku plugin notifikasi di Oppo dan Xiaomi (penghemat baterai, mulai otomatis) dan panduan yang efektif | Open (TASK-P003, TASK-P041) |
+| OQ-AP3 | Berkas Drift terbangkit di-commit atau tidak | Open (TASK-P005) |
+| OQ-AP4 | Nama rute dan consent AI bersama (lihat OQ-P2) | Open |
+| OQ-AP5 | Batas 200 pengingat dan jendela 30 hari memadai untuk pengguna dengan banyak tugas | Open (uji TASK-P042) |
+
+## Change Log
+
+| Versi | Tanggal | Perubahan |
+|---|---|---|
+| 0.1 | 2026-12-06 | Draf awal: stack, struktur folder, kontrak API (dipakai ulang dan baru), alur sinkron, AI, pengingat, penyimpanan, perubahan backend, build, error, dependency, ADR-P01 s.d. P13. |

@@ -1,0 +1,306 @@
+# Relaxplan Mobile - Design System dan Spesifikasi Layar
+Version: 0.1 | Status: Draft | Last updated: 2026-12-06
+Depends on: PRD Relaxplan Mobile, Architecture Relaxplan Mobile, Design RelaxMate Mobile, Design RelaxBoss (web) | Owner: Founder (solo developer)
+
+Label: `[Verified]` ada sumber, `[Assumption]` bisa diubah. Kedalaman: **Lite**. Platform: Android (phone) dulu, mode terang, portrait saja. Tata letak layar yang tidak tertulis dibangun sederhana (fungsi dulu) memakai token dan komponen di dokumen ini (RULE-P007). **Belum ada layar yang dibangun.**
+
+---
+
+## 1. Prinsip Desain
+
+1. **Tenang dan lega.** Banyak ruang putih, kartu pastel lembut, satu aksi utama per layar. Nada "kamu", hangat, tidak menekan.
+2. **Aman secara emosi.** Terlambat, kurang tidur, atau tugas menumpuk tidak pernah ditampilkan sebagai kegagalan: tanpa merah untuk urgensi, tanpa streak, tanpa perbandingan dengan orang lain.
+3. **Tetap nyaman saat tugas banyak.** Kelompokkan (tab status, hari, kategori), lipat yang selesai, tampilkan satu kuadran atau kolom per halaman, dan jangan menampilkan semuanya sekaligus.
+4. **Mengingatkan, bukan memblokir.** Pengingat, saran bentrok, dan jeda selalu bisa diabaikan.
+5. **Makna tidak bergantung pada warna.** Kategori, prioritas, dan status selalu punya ikon dan teks.
+6. **Seluruhnya satu keluarga.** Token sama dengan RelaxBoss dan RelaxMate; Relaxplan terasa bersaudara dengan keduanya.
+
+---
+
+## 2. Token
+
+Nilai token **mengikuti kode** (sama dengan Design RelaxMate, yang mengikuti `app.css` website), bukan tabel di dokumen Design web yang belum sinkron (RULE-P050). Tema Flutter disalin dari RelaxMate dengan nama `Rb*` yang sama (ADR-P09).
+
+### Warna `[Verified: Design RelaxMate 0.49]`
+
+| Token | Nilai | Pemakaian di Relaxplan |
+|---|---|---|
+| `primary` | `#0A2244` | Tombol utama, ikon utama, fokus, teks utama (`text` = `primary`), isian progres, titik indikator aktif |
+| `onPrimary` | `#FFFFFF` | Teks di atas `primary` |
+| `pageBg` / `card` | `#FFFFFF` | Latar layar dan kartu |
+| `textSecondary` | `#42506A` | Teks pendukung |
+| `textMuted` | `#555B72` | Keterangan, placeholder (hanya di atas putih atau `surfaceAlt`) |
+| `border` | `#D5DCE8` | Garis dekoratif kartu, lintasan progres, titik indikator tidak aktif |
+| `inputBorder` | `#76819A` | Batas input, kotak centang, saklar mati |
+| `surfaceAlt` | `#EEF2F8` | Panel sekunder, baris saklar, chip netral, kontrol segmen tidak aktif |
+| `softLavender` | `#DED4FF` | Kartu pastel, kotak ikon, latar keadaan terpilih |
+| `softSky` / `softMint` / `softPeach` | Alias ke `softLavender` (`#DED4FF`) di kode saat ini | Kartu pastel dan kotak ikon; lihat OQ-DP1 |
+| `brandSoft` | `#C3B1FF` | Hanya tint 30% di balik item navigasi aktif |
+| `success` | `#047857` | Teks atau ikon sukses kecil |
+| `warning` | `#B45309` | Teks atau ikon peringatan kecil (terlambat, bentrok) |
+| `danger` | `#DC2626` | Aksi merusak dan galat kolom; bukan untuk urgensi tugas |
+| `crisisBg` / `crisisText` | `#FEF2F2` / `#991B1B` | Hanya banner bantuan (bila ada) |
+| `navHover` | `#163A6B` | Keadaan tekan tombol navy |
+
+Warna mood (`mood1..5`) **tidak dipakai** di Relaxplan.
+
+**Aturan:** teks di atas pastel selalu `primary`/navy; teks putih dilarang di atas pastel. `textMuted` dan `primary` sebagai teks dilarang di atas `softLavender` bila kontras tidak terpenuhi (periksa dengan tabel kontras Design RelaxMate bagian 8 sebelum memakai pasangan baru). Keadaan terpilih = tepi 2dp `primary` + latar `softLavender` + ikon centang atau teks tebal. Tanpa gradien di komponen; satu pengecualian: latar gradien tenang untuk Onboarding dan layar tamu seperti RelaxMate (`SoftGradientBackground`).
+
+### Selisih antara mockup Stitch dan kode (penting)
+
+Mockup Stitch dibuat dari tabel Design web yang tidak sinkron dengan kode. Bangun dari **nilai kode**; mockup dipakai untuk tata letak, struktur, dan teks.
+
+| Hal | Mockup Stitch | Dibangun (kode) |
+|---|---|---|
+| Navy utama | `#192338` | `#0A2244` |
+| Navy tekan | `#0A2244` | `#163A6B` |
+| Teks utama | `#232524` (abu gelap) | `primary` (navy) |
+| Teks sekunder, muted | `#4D4F4C`, `#63655F` | `#42506A`, `#555B72` |
+| Garis kartu, garis input | `#D9D5CB`, `#797B75` | `#D5DCE8`, `#76819A` |
+| Pastel sky, mint, peach | `#C9E2F8`, `#CDEEDD`, `#FBDCCD` (berbeda) | Alias lavender `#DED4FF` (sama) |
+| Target sentuh | 44 px | 48dp |
+| Font | Plus Jakarta Sans, cadangan Poppins | Plus Jakarta Sans dibundel, tanpa `fontFamilyFallback` |
+| Berat font judul | H1 600 | H1 800 (tabel di bawah) |
+| Radius | 8, 12, 24, pil | 8, 12, 20 (gelembung), 24, pil |
+
+Akibat: **keempat kategori tidak akan terlihat berbeda warna** sampai website mendefinisikan pastel yang berbeda (OQ-DP1). Karena kategori selalu berikon dan bernama, aplikasi tetap benar. `color_key` di database (`lavender`, `sky`, `mint`, `peach`) dipetakan ke token lewat satu fungsi; begitu token berbeda tersedia, tampilan berubah tanpa migrasi data.
+
+### Tipografi `[Verified: Design RelaxMate 0.49]`
+
+Plus Jakarta Sans (400 sampai 800), dibundel sebagai aset (`assets/fonts`, lisensi SIL OFL). Ukuran dalam `sp`.
+
+| Peran | Ukuran | Berat | Tinggi baris |
+|---|---|---|---|
+| Teks isi | 16 | 500 | 1,5 |
+| Teks kecil | 14 | 400 | 1,5 |
+| Keterangan | 12 | 400 | 1,4 |
+| H3 | 18 | 600 | 1,4 |
+| H2 | 22 | 700 | 1,3 |
+| H1 | 28 | 800 | 1,2 |
+| Tombol | 16 | 700 | 1,2 |
+| Angka timer (Fase 2) | 56 | 700 | 1,1, angka tabular |
+
+Pemetaan ke `TextTheme` Material sama dengan RelaxMate. Teks layar penting tidak lebih kecil dari 16sp. Judul tugas dipotong 2 baris dengan elipsis.
+
+### Jarak, bentuk, bayangan, gerak
+
+- Jarak (basis 4): 4, 8, 12, 16, 24, 32, 48. Padding sisi layar 16 (24 untuk Onboarding dan layar tamu). Antar bagian 24, antar kartu 12, di dalam kartu 16.
+- Radius: 8 (input dan kontrol kecil), 12 (kartu), 24 (panel, sheet, dialog, wadah ilustrasi besar), pil penuh (chip, tombol, saklar).
+- Bayangan diturunkan dari `primary`: kartu (6%) blur 12 offset (0, 4); panel dan sheet (12%) blur 24 offset (0, 8) (`RbShadow.card`, `RbShadow.panel`). Tanpa kaca buram.
+- Gerak: 150 ms ease-out untuk umpan balik; transisi layar 250 ms; animasi centang tugas di bawah 300 ms; tanpa konfeti dan tanpa animasi berulang otomatis. Hormati `MediaQuery.disableAnimations` (RULE-P055).
+- Target sentuh minimal **48 x 48 dp**; jarak antar target >= 8dp. Hanya portrait.
+- Ikon: Lucide (`lucide_icons_flutter`), stroke 2, 24dp (20dp dalam chip).
+
+---
+
+## 3. Komponen
+
+Komponen yang sudah ada di RelaxMate (`AuthScaffold`, `PasswordField`, `EmptyState`, `ErrorAlert`, `Snack`, `SurfaceCard`, `SoftGradientBackground`, `SplashView`, `UpdateRequiredScreen`, dock navigasi) disalin dan disesuaikan, bukan dibuat ulang. ID `CMP-P` di bawah adalah komponen yang spesifik Relaxplan atau disesuaikan.
+
+| ID | Komponen | Spesifikasi | Fase |
+|---|---|---|---|
+| CMP-P01 | `PrimaryButton`, `SecondaryButton`, `GhostButton` | Pil, tinggi 48dp. Utama: latar `primary`, teks `onPrimary`, tekan `navHover`. Sekunder: tepi 1,5dp `primary`, teks `primary`. Ghost: tanpa tepi. Keadaan memuat: teks "Memproses..." dan nonaktif | 1 |
+| CMP-P02 | `AppChip` | Pil 32dp: ikon + teks. Varian: kategori (pastel), prioritas (Tinggi: ikon bendera terisi; Sedang: bendera; Rendah: bendera garis, latar `surfaceAlt`), tenggat (ikon jam), status, "Dari AI" (ikon kilau), "Bentrok" (teks `warning` + ikon jam). Terpilih: tepi 2dp + latar `softLavender` + centang | 1 |
+| CMP-P03 | `TaskCard` | Kartu putih radius 12: kotak centang bulat (24dp tampak, area 48dp), judul (H3, maks. 2 baris), baris meta (kategori, prioritas, tenggat, lampiran, hitungan subtugas), bilah progres tipis bila ada subtugas atau bagian AI, tombol putar kecil ke Fokus (Fase 2). Selesai: judul dicoret, `textSecondary`. Terlambat: teks `warning` + ikon jam + tautan "Geser jadwal?" | 1 |
+| CMP-P04 | `CategoryTile` | Kartu pastel radius 12 dengan ikon di lingkaran putih, nama, "n Tugas", panah kecil; dalam baris gulir horizontal dengan intipan item berikutnya | 1 |
+| CMP-P05 | `ProgressRing`, `ProgressBar` | Cincin: lintasan `border`, isian `primary`, persentase di tengah. Bar: tinggi 8dp. Selalu disertai teks ("3 dari 5 tugas selesai") | 1 |
+| CMP-P06 | `BottomNavBar` | Bar putih dengan bayangan atas lembut dan tombol "+" bulat 52dp `primary` di tengah (membuka Tambah tugas). Item aktif: ikon + label tebal `primary` dengan tint `brandSoft` 30%; tidak aktif `textSecondary`; label selalu tampil. Isi per fase: OQ-DP2 | 1 |
+| CMP-P07 | `AppSegmentedControl` | Pil di atas `surfaceAlt`; tab aktif putih berbayang dan label tebal; dipakai untuk status (Belum, Dikerjakan, Selesai), tampilan, dan rentang | 1 |
+| CMP-P08 | `AppBottomSheet` | Sudut atas radius 24, pegangan seret, tombol tutup, bayangan panel; dipakai untuk Tambah tugas, Pilih tampilan, Pindahkan tugas, Kategori baru | 1 |
+| CMP-P09 | `AppDialog` | Radius 24, ikon di lingkaran pastel, judul H2, tombol pil; fokus awal pada aksi aman; aksi merusak tepi dan teks `danger`, nonaktif sampai kata konfirmasi diketik | 1 |
+| CMP-P10 | `DateTimePill` | Pil bertepi `inputBorder` berisi ikon kalender atau jam, nilai, dan panah kecil; membuka pemilih sistem | 1 |
+| CMP-P11 | `AiHintCard` | Kartu `softLavender` dengan ikon kilau di lingkaran putih 60%, judul, satu kalimat, tombol sekunder kecil ("Bagi dengan AI"). Teks `primary`/navy, bukan di atas pastel gelap | 1 |
+| CMP-P12 | `DayPlanCard` | Kartu hari pada pratinjau AI: tanggal, persentase, deskripsi, estimasi menit, tombol ubah; garis waktu tipis di kiri; hari dilewati berupa kartu `softLavender`/pastel dengan ikon bulan dan teks "Hari istirahat"; keadaan edit: stepper porsi dan "Pindahkan ke hari lain"; **catatan**: chip "Bentrok" baru di Fase 2 | 1 |
+| CMP-P13 | `SettingsRow` dan `SettingsGroup` | Baris 56dp: kotak ikon pastel 40dp, judul, nilai (keterangan), panah; kelompok dalam kartu putih dengan label keterangan di atas | 1 |
+| CMP-P14 | `SwitchRow` | Baris di `surfaceAlt` radius 12 dengan label terlihat, teks bantu, dan saklar (mati `inputBorder`, hidup `primary`); target 48dp | 1 |
+| CMP-P15 | `SyncStatusChip` | Chip kecil di Beranda atau Pengaturan: "Tersimpan", "Menunggu sinkron", "Offline" (ikon + teks; tanpa warna merah) | 1 |
+| CMP-P16 | `OfflineBanner` | Kartu `surfaceAlt` dengan ikon wifi-off di kotak pastel, pesan, tautan "Mengerti" | 1 |
+| CMP-P17 | `PageIndicator` | 4 titik: aktif pil memanjang `primary`, tidak aktif lingkaran `border`; teks tersembunyi "Langkah n dari N" | 1 |
+| CMP-P18 | `InputField` | Tinggi 48dp, radius 8, tepi 1dp `inputBorder`, label terlihat di atas, galat di bawah dengan ikon + teks `danger`; fokus: cincin `primary` | 1 |
+| CMP-P19 | `WeekStrip` | Baris tanggal (pil 48dp): hari ini = `softLavender` + tebal; terpilih = `primary` + putih; titik kategori maks. 3 di bawahnya dan teks tersembunyi jumlah | 2 |
+| CMP-P20 | `TimelineBlock` | Blok pastel dengan aksen kiri 4dp, judul, rentang waktu, ikon status; berdampingan setengah lebar bila bertumpuk, dengan chip "Bentrok"; penanda "Waktu tidur" berupa garis tipis dan area di bawahnya `surfaceAlt` | 2 |
+| CMP-P21 | `FocusRing` | Cincin ~260dp, lintasan `border`, isian `primary`, angka 56sp di tengah, "+5 menit" pil di bawah, kontrol: berhenti (sekunder 52dp), putar atau jeda (utama 72dp), lewati (sekunder 52dp) | 2 |
+| CMP-P22 | `BreakReminderCard` | Kartu putih dengan kotak ikon pastel, judul, deskripsi satu baris, dan tombol centang bulat 48dp; hanya penanda tampilan | 2 |
+| CMP-P23 | `NotificationRow` | Kartu putih: kotak ikon pastel 40dp, judul, satu baris deskripsi, waktu di kanan, titik belum dibaca `primary`; geser untuk Tunda dan Hapus | 2 |
+| CMP-P24 | `NoteCard`, `DateHeader` | Kartu catatan (topik, kutipan 2 baris, chip kategori dan tugas tertaut); header tanggal yang menempel saat gulir | 3 |
+| CMP-P25 | `ChartCard` | Batang `primary` di atas kartu putih, garis kisi `border`, label nilai di atas batang, pita `softLavender` untuk hari ini, hari mendatang berupa placeholder garis, padanan teks satu baris di bawah grafik | 3 |
+| CMP-P26 | `MatrixMiniMap` dan `QuadrantPage` | Kartu 2x2 petak kuadran (ikon, nama pendek, jumlah), satu kuadran per halaman dengan indikator halaman; geser antarkuadran | 4 |
+| CMP-P27 | `KanbanColumnPage` dan `MoveTaskSheet` | Penyeleksi kolom berupa chip dengan hitungan, satu kolom per halaman, kartu dengan aksen kiri dan pegangan seret; sheet "Pindahkan tugas" sebagai alternatif seret | 4 |
+
+---
+
+## 4. Status Standar (semua layar)
+
+| Status | Perilaku |
+|---|---|
+| Memuat | Skeleton sebentuk konten; tombol menampilkan "Memproses..." dan nonaktif. Data lokal tampil seketika; tidak ada spinner penuh layar untuk daftar yang sudah ada di perangkat |
+| Kosong | `EmptyState` dengan placeholder ilustrasi, pesan hangat, dan satu aksi |
+| Galat validasi | Pesan di bawah kolom (ikon + teks); fokus ke kolom pertama yang salah; diumumkan ke TalkBack |
+| Galat sistem | `ErrorAlert` dengan "Coba lagi"; input pengguna tetap |
+| Sukses | `Snack` singkat atau perubahan status yang jelas |
+| Offline | Banner halus; semua fitur inti tetap dapat dipakai; fitur yang butuh internet nonaktif dengan keterangan |
+| Menunggu sinkron | `SyncStatusChip` "Menunggu sinkron"; tidak mengganggu pemakaian |
+
+Penerapan per layar yang sudah dibangun: **belum ada** (diisi saat layar dikerjakan).
+
+---
+
+## 5. Inventaris Layar
+
+Kolom "Mockup" merujuk ke kelompok prompt Stitch (O: Onboarding, B: Beranda, A: Bagi dengan AI, J: Jadwal, F: Fokus, C: Catatan, P: Pengaturan dan tidur, E: Eisenhower dan Kanban, S: Statistik, X: Akun masuk, K: Akun dan kustomisasi, R: Relaxmate dan pencarian, Z: Kondisi khusus).
+
+| ID | Layar | Akses | Rujukan | Fase | Mockup |
+|---|---|---|---|---|---|
+| SCR-P01 | Pembuka dan cek versi | Semua | FR-P052 | 1 | (RelaxMate) |
+| SCR-P02 | Onboarding (4 slide) | Tamu | PRD 4 | 1 | O1-4 |
+| SCR-P03 | Daftar | Tamu | FR-P001 | 1 | X3 |
+| SCR-P04 | Masuk (dan keadaan galat) | Tamu | FR-P001 | 1 | X1-2 |
+| SCR-P05 | Lupa kata sandi | Tamu | FR-P001 | 1 | X4 |
+| SCR-P06 | Cek email | Login | FR-P001 | 1 | X5 |
+| SCR-P07 | Penyiapan (notifikasi dan jam tidur) | Login, sekali | FR-P011, FR-P025 | 1 (jam tidur: F2) | O5 |
+| SCR-P08 | Consent AI | Login | FR-P002 | 1 | (RelaxMate) |
+| SCR-P09 | Beranda (dan keadaan kosong) | Login | FR-P007 | 1 | B1-2 |
+| SCR-P10 | Tambah tugas (sheet) | Login | FR-P004 | 1 | B3 |
+| SCR-P11 | Detail tugas | Login | FR-P004, P005 | 1 | J3 |
+| SCR-P12 | Tugas (host tampilan, mulai dengan Daftar) | Login | FR-P007 | 1 | E (kerangka) |
+| SCR-P13 | Bagi dengan AI: input | Login + consent | FR-P012 | 1 | A1 |
+| SCR-P14 | Bagi dengan AI: memuat | Login | FR-P013 | 1 | A2 |
+| SCR-P15 | Bagi dengan AI: pratinjau dan edit | Login | FR-P014 | 1 (bentrok: F2) | A3 |
+| SCR-P16 | Bagi dengan AI: sukses dan batalkan | Login | FR-P015 | 1 | A4 |
+| SCR-P17 | Bagi dengan AI: AI belum bisa | Login | FR-P013 | 1 | Z4 |
+| SCR-P18 | Pengaturan | Login | FR-P051 | 1 | P1 |
+| SCR-P19 | Ubah profil | Login | FR-P051 | 1 | K1 |
+| SCR-P20 | Hapus akun | Login | FR-P003 | 1 | K4 |
+| SCR-P21 | Kontak bantuan | Semua | FR-P050 | 1 | (RelaxMate) |
+| SCR-P22 | Perbarui aplikasi | Semua | FR-P052 | 1 | (RelaxMate) |
+| SCR-P23 | Kondisi khusus: offline, izin notifikasi, galat umum | Login | NFR-P05 | 1 | Z1-3 |
+| SCR-P24 | Jadwal: minggu | Login | FR-P021 | 2 | J1 |
+| SCR-P25 | Jadwal: bulan | Login | FR-P021 | 2 | J2 |
+| SCR-P26 | Pilih tampilan (sheet) | Login | FR-P021 | 2 | J4 |
+| SCR-P27 | Fokus: siap mulai | Login | FR-P023 | 2 | F1 |
+| SCR-P28 | Fokus: timer berjalan | Login | FR-P023 | 2 | F2 |
+| SCR-P29 | Fokus: istirahat | Login | FR-P024 | 2 | F3 |
+| SCR-P30 | Fokus: ringkasan sesi | Login | FR-P023 | 2 | F4 |
+| SCR-P31 | Pengaturan: tidur dan istirahat | Login | FR-P025 | 2 | P2 |
+| SCR-P32 | Dialog bentrok jam tidur | Login | FR-P026 | 2 | P4 |
+| SCR-P33 | Notifikasi (kotak masuk) | Login | FR-P027 | 2 | P3 |
+| SCR-P34 | Pencarian (hasil dan kosong) | Login | FR-P027 | 2 | R2-3 |
+| SCR-P35 | Catatan: daftar | Login | FR-P030 | 3 | C1 |
+| SCR-P36 | Catatan baru | Login | FR-P030 | 3 | C2 |
+| SCR-P37 | Detail catatan | Login | FR-P030 | 3 | C3 |
+| SCR-P38 | Tracker belajar | Login | FR-P031 | 3 | C4 |
+| SCR-P39 | Statistik: ringkasan | Login | FR-P033 | 3 | S1 |
+| SCR-P40 | Statistik: waktu fokus | Login | FR-P033 | 3 | S2 |
+| SCR-P41 | Statistik: tidur | Login | FR-P033 | 3 | S3 |
+| SCR-P42 | Rekap minggu | Login | FR-P033 | 3 | S4 |
+| SCR-P43 | Kategori saya dan Kategori baru | Login | FR-P034 | 3 | K2-3 |
+| SCR-P44 | Eisenhower dan penilaian Penting dan Mendesak | Login | FR-P040 | 4 | E1-2 |
+| SCR-P45 | Kanban dan Pindahkan tugas | Login | FR-P041 | 4 | E3-4 |
+| SCR-P46 | Hubungkan Relaxmate (tautan keluar) | Login | FR-P042 | 4 | (baris di Pengaturan) |
+| (Tidak dibangun) | Chat Relaxmate di dalam aplikasi | - | TODO-LATER | - | R1 |
+
+---
+
+## 6. Catatan Membangun dari Mockup
+
+Perubahan yang berlaku saat membangun dari mockup Stitch:
+
+- **Urutan awal:** Onboarding slide 1 sampai 4, lalu Daftar atau Masuk, lalu Penyiapan, lalu Beranda. "Lewati" di slide menuju Daftar atau Masuk. Slide ke-5 di mockup (penyiapan) menjadi SCR-P07 setelah akun ada.
+- **Tombol "Lanjutkan dengan Google"** dihapus (PRD Non-goals).
+- **Layar chat Relaxmate** tidak dibangun; "Hubungkan Relaxmate" hanya tautan keluar (FR-P042).
+- **Pratinjau Bagi dengan AI pada Fase 1** menampilkan porsi dan estimasi menit per hari tanpa jam dan tanpa chip "Bentrok" (A-DP2).
+- **Kategori** berwarna sama sementara (alias lavender); pembeda adalah ikon dan teks (OQ-DP1).
+- **Navigasi bawah pada Fase 1** hanya memuat tujuan yang sudah ada (OQ-DP2).
+- **Warna dan ukuran** mengikuti bagian 2, bukan nilai di mockup.
+- **Teks tugas tertaut ke Detail tugas** dan notifikasi membuka rute dalam aplikasi (Architecture 6.3).
+
+---
+
+## 7. Spesifikasi Layar Utama
+
+### SCR-P09 Beranda
+Bar atas: keterangan tanggal kecil + "Halo, {nama}" (H2); tombol bantuan Relaxmate (Fase 4) dan lonceng (Fase 2) hanya bila fiturnya ada; avatar membuka Pengaturan. Isi, atas ke bawah: kartu progres harian (cincin + "n/m tugas hari ini" + satu kalimat afirmasi), `AiHintCard`, "Sedang dikerjakan" (carousel kartu pastel dengan bilah progres), baris `CategoryTile`, "Tugas hari ini" dengan `AppSegmentedControl` (Belum, Dikerjakan, Selesai) dan daftar `TaskCard`, grup "Selesai" terlipat. Keadaan kosong memakai `EmptyState` dengan dua aksi ("Tambah tugas", "Bagi dengan AI"). `SyncStatusChip` kecil di bar atas.
+
+### SCR-P10 Tambah tugas
+Sheet: Nama tugas, Kategori (chip), Prioritas (3 chip), Tanggal dan Jam (`DateTimePill`), Estimasi, Tambah subtugas, Lampirkan file (Fase 3), aksi sekunder "Bagi dengan AI", utama "Simpan tugas". Validasi di klien hanya untuk kemudahan (RULE-P023).
+
+### SCR-P13 s.d. P17 Bagi dengan AI
+Langkah 1 dari 3 input (nama, kategori, mulai, deadline, waktu per hari, hari dilewati, catatan); langkah 2 pratinjau berisi `DayPlanCard` dan tombol "Terapkan" dan "Susun ulang"; langkah 3 sukses dengan "Lihat jadwal", "Kembali ke Beranda", dan "Batalkan" (10 detik). Label "Saran AI" selalu terlihat. Nama metode dan klaim hanya setelah OQ-P1. Bila AI gagal: SCR-P17 (input tetap, "Coba lagi", "Atur jadwal sendiri"). Hasil terapan menjadi tugas per hari (OQ-P10).
+
+### SCR-P18 Pengaturan
+Kartu profil, lalu `SettingsGroup`: Pengingat (Notifikasi, Tidur dan istirahat [F2], Fokus dan jeda [F2], Kebiasaan sehat [F3]), Tampilan dan tugas (Tampilan awal, Cara menilai prioritas, Kategori saya [F3]), Akun (Hubungkan Relaxmate [F4], Bantuan dan umpan balik, Kontak bantuan, Tentang Relaxplan, Keluar), lalu "Hapus akun" (satu-satunya elemen berwarna `danger`).
+
+### SCR-P27 s.d. P30 Fokus (Fase 2)
+Layar timer dan istirahat imersif (tanpa navigasi bawah, dengan tombol tutup). Timer dihitung dari cap waktu (ADR-P07). Istirahat memakai latar `softMint`/pastel dengan tiga `BreakReminderCard` bersifat opsional dan teks "Kamu bebas melanjutkan kapan saja."
+
+### SCR-P39 s.d. P42 Statistik (Fase 3)
+`ChartCard` dengan hari mendatang kosong, padanan teks, perbandingan hanya dengan minggu lalu pengguna sendiri, nada apresiasi. Batang di bawah target tidur tidak berganti warna.
+
+---
+
+## 8. Bank Teks (UX Writing)
+
+Teks pendek diwujudkan di `core/texts/app_texts.dart` (`AppTexts`). Nada: "kamu", hangat, afirmatif, tidak menggurui, tidak menghakimi. `[Assumption]` teks berikut berasal dari mockup dan dapat disunting.
+
+| Area | Teks |
+|---|---|
+| Merek | "Atur tugas, tetap tenang." |
+| Onboarding | "Atur tugas, tetap tenang." / "Semua tugas kuliah dan organisasimu ada di satu tempat, tanpa bikin pusing."; "Biar AI yang membagi tugasnya" / "Masukkan tugas dan batas waktunya. Relaxplan membagi progresnya per hari, kamu tinggal klik Terapkan."; "Fokus sebentar, istirahat dengan tenang" / "Timer Pomodoro mengingatkan kamu minum air dan meregangkan badan. Hanya mengingatkan, tidak pernah memaksa."; "Tidurmu juga penting" / "Kami mengingatkanmu untuk istirahat dengan lembut, tanpa menghakimi."; tombol "Lanjut", "Lewati" |
+| Penyiapan | "Siapkan pengingatmu" / "Biar pengingat langsung muncul di HP-mu. Semuanya bisa diubah kapan saja."; "Izinkan notifikasi"; "Jam tidur"; "Target tidur 8 jam"; "Mulai pakai Relaxplan"; "Nanti saja"; "Kamu bisa mengubah ini di Pengaturan." |
+| Akun | "Masuk ke Relaxplan"; "Satu akun untuk Relaxboss, Relaxmate, dan Relaxplan."; "Buat akunmu"; "Cukup sekali, bisa dipakai di semua produk Relaxboss."; "Lupa kata sandi?"; "Cek emailmu"; galat: "Email atau kata sandi belum cocok. Coba lagi ya." |
+| Beranda | "Halo, {nama}"; "{n}/{m} tugas hari ini"; "Kamu sudah melangkah jauh hari ini."; "Tugas menumpuk?" / "Biar AI membagi progresnya per hari."; "Sedang dikerjakan"; "Tugas hari ini"; tab "Belum", "Dikerjakan", "Selesai"; terlambat: "Terlambat 1 hari" / "Geser jadwal?"; kosong: "Belum ada tugas hari ini" / "Santai dulu, atau tambahkan yang pertama." / "Hari yang tenang. Mulai dari satu langkah kecil." |
+| Tambah tugas | "Tambah tugas"; "Nama tugas"; "Apa yang mau kamu kerjakan?"; "Kategori"; "Prioritas"; "Tambah subtugas"; "Lampirkan file"; "Simpan tugas"; selesai: "Kerja bagus! Satu tugas selesai." |
+| Bagi dengan AI | "Bagi dengan AI" / "Ceritakan tugasmu, nanti AI membagi progresnya per hari."; "Buat pembagian"; "Sedang menyusun jadwalmu" / "Sebentar ya, kami membagi tugas dengan porsi yang nyaman."; "Pratinjau jadwal" / "Kamu bisa mengubah porsi atau memindahkan hari sebelum menerapkan."; "Saran AI"; "Terapkan"; "Susun ulang"; "Hari istirahat" / "Dilewati sesuai pilihanmu."; "Jadwal berhasil ditambahkan" / "{n} bagian tugas sudah masuk ke daftar dan jadwalmu."; "Batalkan" / "Kamu bisa membatalkan dalam 10 detik."; gagal: "AI belum bisa menyusun jadwal" / "Sepertinya sedang sibuk. Tugasmu belum hilang, kok."; "Coba lagi"; "Atur jadwal sendiri" |
+| Fokus | "Fokus"; "Istirahat singkat"; "Istirahat panjang"; "Pelan-pelan saja, kamu sedang melangkah."; "Waktunya jeda sebentar" / "Pilih satu hal kecil untuk dirimu."; "Minum air putih"; "Regangkan badan"; "Istirahatkan mata"; "Lanjut fokus"; "Perpanjang 5 menit"; "Kamu bebas melanjutkan kapan saja."; "Sesi selesai, kerja bagus!" / "Kamu sudah melakukan yang terbaik." |
+| Tidur | "Tidur & istirahat"; "Tidur cukup itu bagian dari rencana"; pengingat jam tidur: "Yuk istirahat, biar kualitas tidur terjaga."; afirmasi tengah tidur: "Kamu sudah melakukan yang terbaik hari ini. Kamu berharga."; dialog: "Ini sudah lewat jam tidurmu" / "Mau digeser supaya kamu tetap cukup istirahat?"; "Kamu yang menentukan. Pengingat ini hanya saran."; catatan: "Ini saran gaya hidup, bukan layanan medis atau diagnosis. Kalau kamu butuh bantuan, hubungi orang terdekat atau tenaga profesional." |
+| Catatan | "Catatan"; "Cari topik atau tugas"; "Topik yang dipelajari"; "Isi catatan" / "Tulis apa yang kamu pahami hari ini."; "Seberapa paham kamu hari ini?" (Masih bingung, Cukup paham, Paham sekali); "Kamu sudah belajar hari ini. Itu sudah cukup berharga."; "{n} dari 7 hari kamu belajar" |
+| Statistik | "Minggu yang baik!"; "Kamu sudah menyelesaikan {n} tugas. Itu bukan hal kecil."; "Tidak apa-apa kalau ada hari yang kurang. Yang penting kamu terus mencoba."; "Minggu ini, kamu sudah luar biasa" |
+| Sinkron dan offline | "Tersimpan"; "Menunggu sinkron"; "Kamu sedang offline. Tugasmu tetap tersimpan dan akan tersinkron nanti."; "Bagi dengan AI butuh internet."; "Ada perubahan yang belum tersimpan. Keluar tetap?" |
+| Izin dan galat | "Notifikasi belum aktif" / "Pengingat tugas dan istirahat belum bisa muncul di HP-mu."; "Buka pengaturan HP"; "Ada yang belum berjalan" / "Bukan salahmu. Coba lagi sebentar lagi, tugasmu aman." |
+| Hapus akun | "Hapus akunmu?" / "Akun ini dipakai di Relaxboss, Relaxmate, dan Relaxplan. Semua data ikut terhapus dan tidak bisa dikembalikan."; "Ketik hapus untuk melanjutkan" |
+
+Jangan memakai: "gagal", "malas", "buruk", "terlambat!", hitungan streak, atau kalimat yang membuat pengguna merasa bersalah.
+
+---
+
+## 9. Aksesibilitas
+
+- `Semantics` untuk semua kontrol; urutan fokus mengikuti urutan visual; target >= 48dp; teks utuh pada skala 200% (tanpa pemotongan makna; judul tugas boleh elipsis 2 baris tetapi tersedia penuh bagi pembaca layar).
+- Warna tidak membawa makna sendirian: kategori, prioritas, status, dan bentrok punya ikon dan teks.
+- Grafik dan cincin punya padanan teks ("16 menit tersisa", "4 dari 5 tugas selesai").
+- Hormati `MediaQuery.disableAnimations`: matikan gerak non-esensial; animasi centang dan transisi mati.
+- Galat kolom diumumkan; pesan status (offline, tersimpan) memakai `liveRegion`.
+- Notifikasi memakai teks yang jelas tanpa bergantung pada suara atau getar; afirmasi tengah tidur tanpa suara.
+- Diperiksa dengan TalkBack saat mengerjakan UI (RULE-P055).
+
+---
+
+## 10. Aset dan Ilustrasi
+
+- Font Plus Jakarta Sans dibundel; ikon Lucide; ilustrasi sementara berupa **placeholder** (wadah pastel dengan ikon dan keterangan dalam kurung siku). Ilustrasi akhir: datar, bulat, palet sama dengan token, tanpa foto dan tanpa render 3D; tidak meniru karakter atau aset pihak lain (RULE-P049).
+- Logo Relaxplan: placeholder persegi bulat dengan ikon garis sampai logo akhir ada (TASK-P002).
+- Latar gradien tenang dipakai ulang dari RelaxMate (`bg-gradient.png`) untuk Onboarding dan layar tamu.
+
+---
+
+## Assumptions
+
+- A-DP1: Mockup Stitch (13 kelompok prompt, 52 layar) adalah acuan tata letak dan teks, bukan nilai token.
+- A-DP2: Pada Fase 1, hasil Bagi dengan AI berupa tugas per hari dengan estimasi menit; jam dan bentrok baru di Fase 2.
+- A-DP3: Aplikasi hanya terang dan portrait di rilis pertama.
+- A-DP4: Teks bank teks bersumber dari mockup dan akan disempurnakan saat layar dibangun.
+
+## Open Questions
+
+| ID | Pertanyaan | Status |
+|---|---|---|
+| OQ-DP1 | Apakah website (`app.css`), RelaxMate, dan Relaxplan memperbarui `softSky`, `softMint`, `softPeach` menjadi pastel yang berbeda (nilai mockup `#C9E2F8`, `#CDEEDD`, `#FBDCCD` memenuhi kontras dengan teks navy?) atau tetap alias lavender | Open; bila diubah, ubah di website dulu lalu salin ke kedua aplikasi |
+| OQ-DP2 | Isi navigasi bawah per fase. Usulan Fase 1: Beranda, Tugas, "+", Pengaturan; Fase 2: Beranda, Jadwal, "+", Fokus, Catatan (Tugas menjadi tampilan di dalam Jadwal) | Open |
+| OQ-DP3 | Apakah berat font mockup (H1 600) atau kode (H1 800) yang dipakai untuk Relaxplan | Open, usulan: kode |
+| OQ-DP4 | Pasangan warna baru (jika ada) diperiksa dengan rumus kontras WCAG dan dicatat di tabel kontras Design RelaxMate bagian 8 | Open |
+
+## Change Log
+
+| Versi | Tanggal | Perubahan |
+|---|---|---|
+| 0.1 | 2026-12-06 | Draf awal: token mengikuti kode, selisih terhadap mockup Stitch, komponen CMP-P01 s.d. P27, status standar, inventaris SCR-P01 s.d. P46, catatan membangun dari mockup, bank teks, aksesibilitas, aset. Menggantikan `Relaxplan_Design.md` sebagai acuan implementasi (file itu tetap dipakai sebagai masukan Stitch). |

@@ -1,0 +1,273 @@
+# Relaxplan Mobile - Schema
+Version: 0.1 | Status: Draft | Last updated: 2026-12-06
+Depends on: PRD Relaxplan Mobile, Architecture Relaxplan Mobile, Schema RelaxBoss (web) | Owner: Founder (solo developer)
+
+Label: `[Assumption]` bisa diubah. **Belum ada migration atau kode**; dokumen ini adalah rencana dan harus diperbarui mengikuti kode (RULE-P005). Kedalaman: **Lite**. Skema ini menambah tabel di database RelaxBoss yang sama (MySQL, Laravel); tabel pengguna, token, consent, dan lainnya tidak diubah kecuali dicatat di bawah. Dokumen ini juga memuat tabel **lokal** di perangkat (Drift).
+
+---
+
+## 1. Konvensi
+
+- Awalan tabel server: `relaxplan_`. Primary key: `id` UUID (teks 36) **dibuat klien** (idempoten, bisa dibuat offline), kecuali dicatat lain.
+- Kolom bersama untuk entitas yang disinkron: `user_id` (FK ke pengguna, ON DELETE CASCADE), `created_at`, `updated_at` (timestamp dengan 6 digit pecahan, **diisi server pada setiap tulis**, UTC), `deleted_at` (nullable, penanda hapus lunak / tombstone).
+- Indeks wajib untuk sinkron: `(user_id, updated_at, id)` pada semua entitas yang disinkron.
+- Kepemilikan: semua kueri lewat relasi pemilik (RULE-033 web); tidak ada `find($id)` polos.
+- Teks pribadi (`title`, `description`, `topic`, `body`) disimpan dengan cast terenkripsi Laravel bila pola web memakainya untuk isi pribadi `[Assumption: cek Schema web]`; konsekuensinya tidak ada pencarian atau pengurutan di server pada kolom itu (pencarian ada di klien).
+- Tanggal dan jam tenggat bersifat **mengambang** (ADR-P05): `DATE` dan `TIME` tanpa zona waktu. Cap waktu kejadian nyata (`started_at`, `created_at`, `updated_at`, `completed_at`) disimpan UTC dan dikirim ISO-8601 `...Z`.
+- Migration ditulis pada task fiturnya (RULE-031 web). Kolom bertanda **F2/F3/F4** ditambahkan pada task fase itu, bukan sekarang.
+- Nilai enum disimpan sebagai angka kecil atau teks pendek seperti di tabel; klien mengabaikan nilai tak dikenal tanpa galat.
+
+---
+
+## 2. Entitas Server
+
+### ENT-P01 `relaxplan_categories` (Fase 1)
+
+| Kolom | Tipe | Keterangan |
+|---|---|---|
+| id | uuid PK | Kategori bawaan: UUID dibuat server saat `SeedDefaultCategories` |
+| user_id | FK | |
+| name | varchar(60) | |
+| color_key | varchar(16) | `lavender`, `sky`, `mint`, `peach` (kunci token, bukan heksadesimal) |
+| icon_key | varchar(32) | Kunci dari set ikon tetap (mis. `graduation-cap`, `users`, `heart`, `moon`) |
+| sort_order | smallint | |
+| is_default | boolean | Bawaan tidak dapat dihapus atau diganti nama (kecuali ikon tidak) |
+| created_at, updated_at, deleted_at | | |
+
+Bawaan: Kuliah (`sky`, `graduation-cap`), Organisasi (`lavender`, `users`), Pribadi (`mint`, `heart`), Istirahat dan Kesehatan (`peach`, `moon`). Menghapus kategori kustom memindahkan tugasnya ke `category_id = null` ("Tanpa kategori").
+
+### ENT-P02 `relaxplan_plans` (Fase 1)
+
+Satu baris per pembagian AI yang diterapkan; menautkan tugas-tugas hasilnya.
+
+| Kolom | Tipe | Keterangan |
+|---|---|---|
+| id | uuid PK | |
+| user_id | FK | |
+| title | text (terenkripsi) | Maks. 120 karakter (validasi) |
+| category_id | uuid nullable | |
+| start_date, end_date | date | Rentang maks. `split_max_days` (31) |
+| minutes_per_day | smallint | 15..720 |
+| skip_weekdays | varchar(20) nullable | Daftar hari ISO 1..7 dipisah koma |
+| method_key | varchar(32) | Kunci metode di server; nilai final menunggu OQ-P1 |
+| ai_text | boolean | Apakah teks bagian berasal dari AI atau fallback |
+| created_at, updated_at, deleted_at | | |
+
+Rencana dihapus (tombstone) bila semua tugasnya dihapus atau dibatalkan lewat "Batalkan".
+
+### ENT-P03 `relaxplan_tasks` (Fase 1)
+
+| Kolom | Tipe | Keterangan |
+|---|---|---|
+| id | uuid PK | |
+| user_id | FK | |
+| category_id | uuid nullable | |
+| plan_id | uuid nullable | Terisi untuk tugas hasil Terapkan |
+| plan_part | smallint nullable | Urutan bagian (1..N) |
+| portion_percent | tinyint nullable | 1..100 |
+| source | varchar(8) | `manual` atau `ai` |
+| title | text (terenkripsi) | Maks. 120 (validasi) |
+| description | text nullable (terenkripsi) | Maks. 2.000 (validasi) |
+| priority | tinyint | 1 Tinggi, 2 Sedang, 3 Rendah |
+| status | tinyint | 0 Belum, 1 Dikerjakan, 2 Selesai |
+| due_date | date nullable | Hari tugas harus selesai atau dikerjakan (untuk bagian AI: hari bagian itu) |
+| due_time | time nullable | Hanya bila `due_date` terisi |
+| estimate_minutes | smallint nullable | 1..1440 |
+| completed_at | timestamp nullable | UTC; diisi saat status 2 |
+| start_time, end_time | time nullable | **F2:** blok pada timeline Jadwal (hari = `due_date`) |
+| is_important, is_urgent | boolean nullable | **F4:** penilaian Eisenhower |
+| created_at, updated_at, deleted_at | | |
+
+Indeks tambahan: `(user_id, due_date)`, `(user_id, plan_id)`, `(user_id, status)`. Aturan: `due_time` tanpa `due_date` ditolak (422); `status = 2` mengisi `completed_at`, kembali ke 0 atau 1 mengosongkannya.
+
+### ENT-P04 `relaxplan_subtasks` (Fase 1)
+
+| Kolom | Tipe | Keterangan |
+|---|---|---|
+| id | uuid PK | |
+| user_id | FK | Disimpan juga di sini agar sinkron per pengguna tanpa gabungan tabel |
+| task_id | uuid | Tugas induk (harus milik pengguna yang sama) |
+| title | text (terenkripsi) | Maks. 120 |
+| done | boolean | |
+| sort_order | smallint | Maks. `subtasks_max` (20) per tugas |
+| created_at, updated_at, deleted_at | | |
+
+### ENT-P05 `relaxplan_settings` (Fase 1; satu baris per pengguna)
+
+| Kolom | Tipe | Bawaan | Keterangan |
+|---|---|---|---|
+| user_id | FK PK | | Entitas sinkron `settings` memakai `id = user_id` |
+| bedtime | time | 21:00 | Mengambang |
+| sleep_target_minutes | smallint | 480 | 240..720 |
+| sleep_reminder_enabled | boolean | true | |
+| midsleep_affirmation_enabled | boolean | true | Pengingat titik tengah tidur, tanpa suara |
+| sleep_conflict_hint_enabled | boolean | true | Dialog bentrok jam tidur |
+| reminder_offsets | varchar(40) | `1440,60,0` | Menit sebelum tenggat, dipisah koma |
+| hide_title_on_lockscreen | boolean | false | OQ-P11 |
+| day_start_hour | tinyint | 4 | 0..6 |
+| default_view | varchar(12) | `list` | `list`, `schedule`, `matrix`, `kanban` |
+| priority_method | varchar(8) | `level` | `level` atau `matrix` (F4) |
+| pomodoro_focus_minutes | tinyint | 25 | **F2**, 5..90 |
+| pomodoro_short_break_minutes | tinyint | 5 | **F2**, 1..30 |
+| pomodoro_long_break_minutes | tinyint | 15 | **F2**, 5..60 |
+| pomodoro_cycles | tinyint | 4 | **F2**, 2..8 |
+| created_at, updated_at | | | Tanpa `deleted_at` |
+
+Saklar per perangkat (izin notifikasi, getar, suara) **tidak** disimpan di server; ada di perangkat.
+
+### ENT-P06 `relaxplan_mutations` (Fase 1; catatan idempotensi)
+
+| Kolom | Tipe | Keterangan |
+|---|---|---|
+| user_id | FK | PK gabungan dengan `mutation_id` |
+| mutation_id | uuid | |
+| entity | varchar(24) | |
+| applied_at | timestamp | Dibersihkan setelah 30 hari |
+
+### ENT-P07 `relaxplan_focus_sessions` (Fase 2)
+
+| Kolom | Tipe | Keterangan |
+|---|---|---|
+| id | uuid PK | |
+| user_id | FK | |
+| task_id | uuid nullable | Opsional |
+| kind | varchar(12) | `focus`, `short_break`, `long_break` |
+| planned_seconds | int | |
+| actual_seconds | int | |
+| started_at, ended_at | timestamp | UTC |
+| completed | boolean | Selesai penuh atau dihentikan lebih awal |
+| created_at, updated_at, deleted_at | | |
+
+### ENT-P08 `relaxplan_notes` (Fase 3)
+
+| Kolom | Tipe | Keterangan |
+|---|---|---|
+| id | uuid PK | |
+| user_id | FK | |
+| task_id, category_id | uuid nullable | |
+| note_date | date | Mengambang |
+| topic | text (terenkripsi) | Maks. 120 |
+| body | longtext nullable (terenkripsi) | Maks. `note_max_chars` (10.000) |
+| understanding | tinyint nullable | 1 Masih bingung, 2 Cukup paham, 3 Paham sekali; hanya refleksi, tidak pernah dinilai |
+| created_at, updated_at, deleted_at | | |
+
+Isi catatan tidak boleh muncul di log, analitik, atau tampilan admin (RULE-P040).
+
+### ENT-P09 `relaxplan_attachments` (Fase 3)
+
+| Kolom | Tipe | Keterangan |
+|---|---|---|
+| id | uuid PK | |
+| user_id | FK | |
+| owner_type | varchar(8) | `task` atau `note` |
+| owner_id | uuid | Harus milik pengguna yang sama |
+| original_name | varchar(200) | |
+| mime | varchar(100) | Daftar putih: `image/jpeg`, `image/png`, `application/pdf` `[Assumption]` |
+| size_bytes | int | Maks. 5.242.880; maks. 3 per pemilik |
+| storage_path | varchar(255) | Disk privat; tidak pernah tautan publik |
+| created_at, updated_at, deleted_at | | |
+
+Penyimpanan di hosting bersama: OQ-P8.
+
+### ENT-P10 `relaxplan_split_requests` (Fase 1; hanya untuk kuota dan pemantauan teknis)
+
+| Kolom | Tipe | Keterangan |
+|---|---|---|
+| id | bigint PK | |
+| user_id | FK | |
+| created_at | timestamp | Kuota harian dihitung dari sini menurut hari berjalan |
+| success | boolean | |
+| ai_text | boolean | |
+| days_count | smallint | |
+| duration_ms | int | |
+
+**Tidak menyimpan judul, catatan, atau keluaran** (ADR-P10).
+
+---
+
+## 3. Entitas Lokal (Drift, di perangkat)
+
+Tabel lokal untuk entitas yang disinkron mencerminkan kolom server (nama `camelCase` di Dart, `snake_case` di SQLite) tanpa `user_id` (satu akun per instalasi). Tambahan khusus lokal:
+
+### ENT-L01 `outbox`
+
+| Kolom | Tipe | Keterangan |
+|---|---|---|
+| mutation_id | uuid PK | |
+| entity, op, entity_id | text | |
+| payload_json | text | Berisi data pribadi; diperlakukan sama dengan tabel utama |
+| created_at | datetime | Menentukan urutan kirim |
+| attempts | int | Dihitung untuk diagnosis, bukan untuk percobaan ulang tanpa batas |
+| status | text | `pending` atau `failed` |
+| last_error_code | text nullable | Hanya kode galat |
+
+### ENT-L02 `sync_state`
+
+Pasangan kunci dan nilai: `device_id` (UUID instalasi), `cursor`, `last_synced_at`, `schema_version`.
+
+### ENT-L03 `scheduled_reminders`
+
+| Kolom | Tipe | Keterangan |
+|---|---|---|
+| reminder_key | text PK | Contoh: `task:<id>:offset:60`, `sleep:bedtime`, `sleep:mid` |
+| notif_id | int unik | Diturunkan stabil dari kunci |
+| fire_at | text | Waktu lokal mengambang (ISO tanpa zona) |
+| channel | text | `deadline`, `focus`, `sleep`, `sleep_affirmation` |
+| task_id | text nullable | |
+
+### ENT-L04 `inbox_notifications` (Fase 2)
+
+| Kolom | Tipe | Keterangan |
+|---|---|---|
+| id | text PK | |
+| kind | text | |
+| title, body | text | Sama dengan isi notifikasi (mengikuti pengaturan sembunyikan judul) |
+| fired_at | datetime | |
+| read | boolean | |
+| snoozed_until | datetime nullable | |
+
+Dibuang otomatis setelah 30 hari dan saat keluar akun.
+
+---
+
+## 4. Relasi dan Penghapusan
+
+- Kategori 1..N tugas; rencana 1..N tugas; tugas 1..N subtugas, lampiran, dan (F3) catatan terkait lewat `task_id`.
+- Hapus tugas: subtugas ikut ditandai hapus; lampiran ikut dihapus; `plan` ditandai hapus bila tidak ada tugas hidup tersisa.
+- Hapus kategori kustom: tugasnya menjadi tanpa kategori.
+- **Hapus akun:** `DeleteUserAccount` menghapus permanen semua baris `relaxplan_*` pengguna dan berkas lampiran (ON DELETE CASCADE untuk baris; berkas oleh Action).
+- Tombstone (`deleted_at`) dibersihkan permanen setelah 90 hari oleh `relaxplan:prune-tombstones`; `relaxplan_mutations` setelah 30 hari.
+
+## 5. Bentuk Data Sinkron (ringkas)
+
+Bentuk `data` untuk entitas yang disinkron sama dengan kolom di atas dalam `snake_case`, tanpa `user_id`, `created_at`, `updated_at`, dan `deleted_at` (diisi atau dikembalikan server). Contoh `task`:
+
+```
+{ "category_id": "<uuid>|null", "plan_id": "<uuid>|null", "plan_part": 2, "portion_percent": 20,
+  "source": "ai", "title": "Olah data praktikum", "description": "...", "priority": 1, "status": 0,
+  "due_date": "2026-12-04", "due_time": null, "estimate_minutes": 120, "completed_at": null }
+```
+
+Objek di balasan `pull` menambah `updated_at` (ISO UTC 6 digit) di tingkat perubahan.
+
+---
+
+## Assumptions
+
+- A-S1: UUID dibuat klien untuk semua entitas yang disinkron (kecuali kategori bawaan).
+- A-S2: Pola enkripsi teks pribadi di server mengikuti pola web; dicek terhadap Schema web sebelum migration (TASK-P010).
+- A-S3: Kolom F2, F3, F4 ditambahkan bersama task fiturnya; skema Fase 1 sengaja kecil.
+- A-S4: Daftar putih tipe lampiran dan batas ukuran dapat berubah setelah OQ-P8.
+
+## Open Questions
+
+| ID | Pertanyaan | Status |
+|---|---|---|
+| OQ-S1 | Apakah cast terenkripsi Laravel dipakai di tabel Relaxplan seperti di web, atau cukup enkripsi disk | Open (TASK-P010) |
+| OQ-S2 | Apakah `reminder_offsets` perlu per tugas (bukan hanya global) | Open, usulan: global dulu |
+
+## Change Log
+
+| Versi | Tanggal | Perubahan |
+|---|---|---|
+| 0.1 | 2026-12-06 | Draf awal: ENT-P01 s.d. P10 (server), ENT-L01 s.d. L04 (lokal), relasi, penghapusan, bentuk data sinkron. |
