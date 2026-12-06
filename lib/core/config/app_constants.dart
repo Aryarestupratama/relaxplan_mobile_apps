@@ -5,6 +5,20 @@ abstract final class AppConstants {
   /// Jalur API; host datang dari `--dart-define=API_BASE_URL`.
   static const String apiPath = '/api/v1';
 
+  /// Nilai header `X-App-Id` (ADR-P02): menentukan nama dan kemampuan token.
+  static const String appId = 'relaxplan';
+
+  /// Nilai `X-App-Version` bila versi aplikasi gagal dibaca dari platform.
+  static const String unknownAppVersion = '0.0.0';
+
+  /// Kunci token di `flutter_secure_storage` (RULE-P031).
+  static const String tokenStorageKey = 'auth_token';
+
+  /// Batas waktu jaringan umum. Permintaan pembagian AI memakai
+  /// [splitTimeout] yang diberikan per permintaan.
+  static const Duration apiConnectTimeout = Duration(seconds: 10);
+  static const Duration apiRequestTimeout = Duration(seconds: 20);
+
   /// Jam awal hari tampilan (FR-P009), dapat diatur pengguna.
   static const int defaultDayStartHour = 4;
 

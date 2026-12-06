@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Progress
-Version: 0.6 | Status: Living document | Last updated: 2026-12-06
+Version: 0.7 | Status: Living document | Last updated: 2026-12-06
 Owner: Founder (solo developer)
 
 Dokumen ini dibaca pertama setiap mulai bekerja (RULE-P001). Perbarui di akhir setiap task atau sesi (RULE-P005). Catatan pemeriksaan per task dan log sesi ditulis di sini, bukan di Rules.
@@ -10,13 +10,13 @@ Dokumen ini dibaca pertama setiap mulai bekerja (RULE-P001). Perbarui di akhir s
 
 | Hal | Status terbaru |
 |---|---|
-| Tahap | Fondasi selesai. TASK-P004 dan TASK-P025 **Done**: flavor, `AppConfig`, router, token `Rb*`, `RbTheme`, font Plus Jakarta Sans, komponen dasar, pratinjau desain di flavor dev. Belum ada kode fitur. |
+| Tahap | Fondasi selesai. TASK-P004 dan TASK-P025 **Done**: flavor, `AppConfig`, router, token `Rb*`, `RbTheme`, font Plus Jakarta Sans, komponen dasar, pratinjau desain di flavor dev. TASK-P020 (`ApiClient`, galat, token) **Doing**: kode dan tes ditulis, menunggu uji founder. Belum ada kode fitur. |
 | Identitas | Paket Dart `relaxplan`; ID aplikasi `id.my.relaxboss.relaxplan`; Android dulu. Nama final masih menunggu OQ-P9 (TASK-P002). |
-| Berikutnya | **TASK-P020** (`ApiClient`, galat, penyimpanan token, `Next`). |
+| Berikutnya | **TASK-P020** (`Doing`, menunggu `pub get`, `analyze`, `test`, build debug, dan uji manual founder). Setelah itu `Next` ditetapkan founder; kandidat: TASK-P030 (Drift, tanpa backend) atau TASK-P011 (prasyarat TASK-P021). |
 | Pemblokir | OQ-P1 (metode pembagian) memblokir TASK-P013; OQ-P2 (consent AI) memblokir TASK-P022; OQ-P6 dan OQ-S1 harus diputuskan sebelum TASK-P010. |
 | Keputusan terbaru | Kuota AI 10 permintaan per pengguna per hari, terpisah dari kuota chat; kunci Groq dari `GROQ_KEYS_TODO` (ADR-P14). |
 | Alur kerja | Kerja di `main`, commit lalu push, pesan commit bahasa Inggris. Dokumen di `docs/` ikut di-commit. Manual test wajib; tanpa CI. |
-| Versi dokumen | PRD 0.2, Architecture 0.5, Schema 0.2, Design 0.2, Rules 0.1, progress 0.6, TODO-LATER 0.1. |
+| Versi dokumen | PRD 0.2, Architecture 0.6, Schema 0.2, Design 0.2, Rules 0.1, progress 0.7, TODO-LATER 0.1. |
 
 > Task yang butuh uji manual atau konfirmasi founder tidak dianggap terverifikasi hanya karena catatannya sudah ditulis.
 
@@ -69,7 +69,7 @@ Status: `Next`, `Todo`, `Doing`, `Done`, `Blocked`. Satu task `Doing` pada satu 
 
 | ID | Task | Rujukan | Status |
 |---|---|---|---|
-| TASK-P020 | `ApiClient` (dio), pemetaan galat, penyimpanan token aman | Architecture 5, 7 | **Next** |
+| TASK-P020 | `ApiClient` (dio), pemetaan galat, penyimpanan token aman | Architecture 5, 5.3, 7 | **Doing** (kode ditulis; menunggu uji founder) |
 | TASK-P021 | Daftar, verifikasi email, masuk, keluar, reset sandi | FR-P001 | Todo |
 | TASK-P022 | Consent AI (widget pembungkus hanya untuk Bagi dengan AI) | FR-P002, ADR-P12 | Blocked (OQ-P2) |
 | TASK-P023 | Cek versi minimum dan layar "Perbarui aplikasi" | FR-P052 | Todo |
@@ -155,6 +155,7 @@ Ditutup: **OQ-P3** (kuota AI) diputuskan 2026-12-06: 10 permintaan per pengguna 
 - Kuota AI dihitung per permintaan pembagian (tabel `relaxplan_split_requests`), bukan per pesan chat. Batas Groq berlaku per akun atau organisasi, jadi respons `busy` dan fallback tanpa AI tetap wajib (ADR-P04, ADR-P14).
 - Belum diputuskan: apakah permintaan yang gagal atau berakhir fallback mengurangi kuota harian (usulan: hanya yang berhasil dihitung). Putuskan di TASK-P013.
 - **Diperiksa terhadap repo web (2026-12-06, baca kode):** (1) `AiFeature` baru berisi `Chat` dan `Assessment`; kunci dibaca dari `relaxboss.ai.keys.{nilai}` dan konfigurasi dari `relaxboss.ai.features.{nilai}`, jadi `GROQ_KEYS_TODO` cocok dengan pola bila enum diberi case `Todo` (`'todo'`). `ProductionReadiness` dan `AdminStatsService` mengiterasi `AiFeature::cases()`, sehingga fitur baru otomatis ikut preflight (butuh berkas prompt dan key) dan statistik admin. (2) `ai_usage_daily` hanya agregat per tanggal, model, dan fitur **tanpa identitas pengguna**; hitungan per pengguna untuk kuota memang harus di `relaxplan_split_requests` (Schema ENT-P10). (3) `IssueMobileToken` membaca satu `token_name` (`mobile-android`) dan `token_abilities` (`['relaxmate']`) dari config lalu menghapus token bernama sama; rute `/api/v1` belum memeriksa kemampuan token. TASK-P011 mengubah kode bersama dengan RelaxMate, jadi uji regresi login dan token RelaxMate (koleksi Postman yang ada) wajib. (4) `mobile.day_cutoff_hour` sudah 4, sama dengan `AppConstants.defaultDayStartHour`.
+- **TASK-P020 (ApiClient):** `lib/core/api` (`ApiClient`, `AppHeadersInterceptor`, `AuthInterceptor`, `SessionExpiredSignal`, `api_providers`), `lib/core/error` (`ApiException`, `ApiErrorKind`, `error_mapper`), `lib/core/storage` (`TokenStorage`, `SecureTokenStorage`). Detail perilaku di Architecture 5.3. Paket baru: `dio ^5.9.0`, `flutter_secure_storage ^10.0.0`, `package_info_plus ^9.0.0` (nomor versi ditulis dari ingatan karena pub.dev tidak terjangkau di sandbox; bila `pub get` menolak, sesuaikan dan catat di sini). `pubspec.lock` harus dibangkitkan dan di-commit oleh founder. Kontrak galat dibaca dari kode repo web (`ApiError`, `ApiExceptionRenderer`, 2026-12-06); `ApiClient` ditulis dari Architecture 5, bukan disalin dari RelaxMate (repo RelaxMate tidak tersedia di sesi ini). Server belum membaca `X-App-Id` (TASK-P011). Jenis galat `accountInactive` (403, token dicabut server) belum punya penanganan layar; ditangani di TASK-P021.
 - Kode mobile ditinjau secara statis (token `RbColors` cocok dengan Design 2, `AppConfig` sesuai RULE-P026, `analysis_options.yaml` sesuai RULE-P020). Catatan kebersihan yang tidak memblokir ada di TASK-P026.
 
 ---
@@ -163,6 +164,7 @@ Ditutup: **OQ-P3** (kuota AI) diputuskan 2026-12-06: 10 permintaan per pengguna 
 
 | Tanggal | Ringkasan |
 |---|---|
+| 2026-12-06 | TASK-P020: kode `ApiClient`, pemetaan galat, `TokenStorage`, dan tes ditulis (docs: Architecture 0.6, progress 0.7). Terverifikasi di sandbox hanya: `dart format` dan penguraian sintaks dengan analyzer Dart 3.14.2 (tanpa galat sintaks). **Belum dijalankan**: `pub get`, `flutter analyze`, `flutter test`, `flutter build apk --debug`, uji manual (paket pub.dev tidak terjangkau di sandbox). Temuan tambahan: `dart format` mengubah `rb_context.dart`, `rb_theme.dart`, `empty_state_test.dart` (bukan bagian task ini; dapat dirapikan di TASK-P026). |
 | 2026-12-06 | Tinjauan konsistensi `progress.md` terhadap PRD, Architecture, Schema, Design, Rules, dan kode kedua repo (baca saja; `flutter analyze` dan `flutter test` **tidak dijalankan** di sandbox karena Flutter tidak terpasang). Menambah TASK-P016, P026, P054 (celah FR-P003 sisi backend, kebersihan fondasi, FR-P050), tabel ketergantungan antar task, dan temuan dari repo web. `TODO-LATER.md` diisi. |
 | 2026-12-06 | TASK-P025 **Done**: `pub get`, `analyze`, `test`, dan uji manual di emulator (font, tombol, kartu, `ErrorAlert`, `EmptyState`, Snack, layar galat konfigurasi) lulus (dikonfirmasi founder). |
 | 2026-12-06 | TASK-P025: token `Rb*`, `RbTheme`, font, komponen dasar, pratinjau dev, dan tes ditulis; **belum dijalankan** (`analyze`, `test`, `run`). |

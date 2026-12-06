@@ -11,6 +11,24 @@ abstract final class AppTexts {
 
   static const String retry = 'Coba lagi';
 
+  // Galat jaringan dan API (pesan ramah, tanpa detail teknis; RULE-P039).
+  static const String errorOffline =
+      'Belum bisa tersambung. Periksa internetmu, ya.';
+  static const String errorTimeout =
+      'Server terlalu lama menjawab. Coba lagi sebentar lagi.';
+  static const String errorUnauthenticated =
+      'Sesimu sudah berakhir. Silakan masuk lagi.';
+  static const String errorForbidden = 'Kamu belum bisa mengakses ini.';
+  static const String errorNotFound = 'Yang kamu cari tidak ditemukan.';
+  static const String errorValidation = 'Periksa lagi isianmu, ya.';
+  static const String errorRateLimited =
+      'Terlalu banyak percobaan. Coba lagi sebentar lagi.';
+  static const String errorServiceUnavailable =
+      'Layanan belum tersedia. Coba lagi nanti.';
+  static const String errorServer =
+      'Server sedang bermasalah. Coba lagi nanti.';
+  static const String errorGeneric = 'Ada yang belum berjalan. Coba lagi, ya.';
+
   // Pratinjau desain (hanya flavor dev; dihapus saat Beranda dibangun).
   static const String previewTitle = 'Pratinjau desain';
   static const String previewPrimary = 'Utama';

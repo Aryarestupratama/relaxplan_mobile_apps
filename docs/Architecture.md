@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Architecture
-Version: 0.5 | Status: Draft | Last updated: 2026-12-06
+Version: 0.6 | Status: Draft | Last updated: 2026-12-06
 Depends on: PRD Relaxplan Mobile, Architecture RelaxMate Mobile, Architecture RelaxBoss (web), Schema Relaxplan Mobile, Rules Relaxplan Mobile | Owner: Founder (solo developer)
 
 Label: `[Verified]` ada sumber (untuk bagian yang disalin dari RelaxMate: Architecture RelaxMate Mobile), `[Inference]` kesimpulan, `[Assumption]` bisa diubah. **Belum ada kode Relaxplan**; semua yang tidak berlabel `[Verified]` adalah rencana dan harus diperbarui mengikuti kode begitu ada (bila berbeda dari kode, kode yang benar). Kedalaman: **Lite**. Dokumen ini hanya mengatur sisi mobile dan tambahan di backend. Subsistem AI (rotasi key, `ChatCompletionClient`, `CrisisDetector`), enkripsi, dan admin tetap di Architecture web dan tidak diulang.
@@ -66,9 +66,9 @@ relaxplan-mobile-apps/              # nama repo; paket Dart: relaxplan
     bootstrap.dart, app.dart, config_error_app.dart
     core/
       config/     # AppFlavor, AppConfig, AppConstants, AppVersion, AppAssets
-      api/        # ApiClient (dio), api_providers, JsonMap, SessionExpiredSignal
+      api/        # ApiClient (dio), AppHeadersInterceptor, AuthInterceptor, api_providers, JsonMap, SessionExpiredSignal
       error/      # ApiException, ApiErrorKind, error_mapper
-      storage/    # TokenStorage, LocalFlags (shared_preferences)
+      storage/    # TokenStorage (antarmuka), SecureTokenStorage, LocalFlags (shared_preferences)
       db/         # AppDatabase (Drift), tabel, DAO, migrasi
       sync/       # Outbox, SyncEngine, SyncStatus, SyncClient (push/pull), conflict rules
       notifications/ # ReminderPlanner (murni), ReminderScheduler, channel, permission helper
@@ -200,6 +200,23 @@ Balasan 200:
 ```
 
 `method` adalah kunci metode di server (nilai final menunggu OQ-P1; `even_spread` adalah penanda sementara). `portion_percent` dijumlahkan tepat 100 oleh server. Bila AI gagal, `ai_text` bernilai `false` dan `title` berbentuk "Bagian n dari N" dengan `description` kosong. Klien tidak pernah menampilkan nama metode sebagai klaim ilmiah sebelum OQ-P1 selesai (FR-P017).
+
+### 5.3 Klien API (implementasi TASK-P020) `[Unverified: kode ditulis 2026-12-06, belum dijalankan]`
+
+`ApiClient` (`core/api`) adalah satu-satunya jalur HTTP aplikasi; hanya repository dan `SyncEngine` yang memakainya (RULE-P022). Metode: `get`, `post`, `delete`; sukses mengembalikan isi `data` (objek JSON), badan kosong menjadi objek kosong, bentuk lain menjadi `invalidResponse`. Parameter `withAuth: false` untuk rute tanpa token (masuk, daftar, lupa sandi, `GET /config`).
+
+| Hal | Perilaku |
+|---|---|
+| Header | `Accept: application/json`, `X-App-Id: relaxplan`, `X-App-Version` (dari `package_info_plus`, nilai cadangan `0.0.0`), `Authorization: Bearer` bila ada token |
+| Batas waktu | Sambung 10 detik; kirim dan terima 20 detik; dapat diganti per permintaan (`receiveTimeout`) |
+| Percobaan ulang | Tidak ada (RULE-P044) |
+| Log | Tidak ada interceptor log; tidak ada pencatatan permintaan atau respons (RULE-P040) |
+| 401 | Bila permintaan membawa token dan token tersimpan masih sama: hapus token lalu kirim `SessionExpiredSignal`. Tanpa token (mis. salah sandi saat masuk): tidak ada yang dihapus. Router menanggapi sinyal pada TASK-P021 |
+| Galat | Selalu `ApiException` (`kind`, `message` aman tampil, `statusCode`, `code`, `fieldErrors`, `retryAfter`); tanpa galat `dio` asli, header, atau badan permintaan |
+
+Pemetaan galat (`error_mapper.dart`): `error.code` menentukan jenis lebih dulu, lalu status HTTP bila kode tidak dikenal. `validation_failed` (422) `validation`; `unauthenticated` (401); `consent_required`, `unverified`, `account_inactive` (403) masing-masing punya jenis sendiri; `cursor_expired` (410) hanya dikenali lewat kode; `payload_too_large` (413); `rate_limited`, `daily_limit`, `busy` (429) semuanya `rateLimited` (bedakan lewat `code`) dengan `retryAfter` dari header `Retry-After`; `ai_unavailable` dan 503 `serviceUnavailable`; 5xx lain `server`; tanpa jaringan `offline`; melewati batas waktu `timeout`. `message` diambil dari `error.message` server (<= 300 karakter) bila ada; bila tidak, pesan umum dari `AppTexts`. Badan respons selain `error` dan `errors` (misalnya `message` mentah Laravel) tidak pernah ditampilkan.
+
+Catatan kondisi server `[Verified: kode repo web, 2026-12-06]`: server belum membaca `X-App-Id` dan `X-App-Version` (TASK-P011); sebelum itu token yang diterbitkan tetap bernama `mobile-android` dengan kemampuan `relaxmate` (lihat bagian 9). Kode galat yang sudah ada di server: `validation_failed`, `unauthenticated`, `forbidden`, `not_found`, `rate_limited`, `unverified`, `account_inactive`, `http_error`; kode `consent_required`, `daily_limit`, `busy`, `cursor_expired`, `payload_too_large`, `ai_unavailable` masih rencana (TASK-P012, P013).
 
 ---
 
@@ -340,9 +357,9 @@ Setiap layar punya status memuat, kosong, galat, sukses, dan offline (RULE-P053)
 | `flutter_riverpod` | State dan injeksi dependensi sederhana | Terpasang (TASK-P004) |
 | `go_router` | Navigasi deklaratif dan buka rute dari notifikasi | Terpasang (TASK-P004) |
 | `flutter_localizations` (SDK) | Teks komponen Material berbahasa Indonesia | Terpasang (TASK-P004) |
-| `dio` | Interceptor token, versi, dan pemetaan galat | Belum |
-| `flutter_secure_storage` | Token di Keystore | Belum |
-| `package_info_plus` | Header `X-App-Version` | Belum |
+| `dio` | Interceptor token, versi, dan pemetaan galat | Terpasang (TASK-P020) |
+| `flutter_secure_storage` | Token di Keystore | Terpasang (TASK-P020) |
+| `package_info_plus` | Header `X-App-Version` | Terpasang (TASK-P020) |
 | `url_launcher` | `tel:`, buka halaman web, toko, dan aplikasi RelaxMate | Belum |
 | `lucide_icons_flutter` | Satu set ikon | Belum |
 | `shared_preferences` | Penanda ringan dan cache kontak bantuan | Belum |
@@ -411,3 +428,4 @@ Alat pengembangan di luar aplikasi: Node.js untuk `tool/mock_api.mjs` dan `tool/
 | 0.3 | 2026-12-06 | TASK-P004: Dart SDK `^3.13.1` dan Android minimum 26 diterapkan; flavor `dev` dan `prod` (Android dan Dart); dependensi `flutter_riverpod`, `go_router`, `flutter_localizations`, `intl` terpasang. |
 | 0.4 | 2026-12-06 | TASK-P025: `core/theme` (token `Rb*`, `RbTheme.light()`), font Plus Jakarta Sans dibundel di `assets/fonts`, komponen dasar `SurfaceCard`, `EmptyState`, `ErrorAlert`, `Snack` di `shared/widgets`. `lucide_icons_flutter` ditunda sampai layar nyata pertama (TASK-P032). |
 | 0.5 | 2026-12-06 | ADR-P14 dan bagian 9 diperbarui dengan hasil pembacaan kode repo web (`AiFeature`, `ai_usage_daily`, `IssueMobileToken`); rujukan task disesuaikan dengan board `progress.md`. |
+| 0.6 | 2026-12-06 | TASK-P020: bagian 5.3 (klien API: header, batas waktu, pemetaan galat, kebijakan 401); `dio`, `flutter_secure_storage`, `package_info_plus` terpasang; struktur `core/api`, `core/error`, `core/storage` disesuaikan dengan kode. |
