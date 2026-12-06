@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Progress
-Version: 1.1 | Status: Living document | Last updated: 2026-12-06
+Version: 1.2 | Status: Living document | Last updated: 2026-12-06
 Owner: Founder (solo developer)
 
 Dokumen ini dibaca pertama setiap mulai bekerja (RULE-P001). Perbarui di akhir setiap task atau sesi (RULE-P005). Catatan pemeriksaan per task dan log sesi ditulis di sini, bukan di Rules.
@@ -10,13 +10,13 @@ Dokumen ini dibaca pertama setiap mulai bekerja (RULE-P001). Perbarui di akhir s
 
 | Hal | Status terbaru |
 |---|---|
-| Tahap | Fondasi selesai. TASK-P004 dan TASK-P025 **Done**: flavor, `AppConfig`, router, token `Rb*`, `RbTheme`, font Plus Jakarta Sans, komponen dasar, pratinjau desain di flavor dev. TASK-P020 (`ApiClient`, galat, token) dan TASK-P005 (keputusan `*.g.dart`) **Done**. TASK-P030 (Drift, `Outbox`, repository) **Done**. Belum ada kode fitur. |
+| Tahap | Fondasi selesai. TASK-P004 dan TASK-P025 **Done**: flavor, `AppConfig`, router, token `Rb*`, `RbTheme`, font Plus Jakarta Sans, komponen dasar, pratinjau desain di flavor dev. TASK-P020 (`ApiClient`, galat, token) dan TASK-P005 (keputusan `*.g.dart`) **Done**. TASK-P030 (Drift, `Outbox`, repository) dan TASK-P011 (backend `X-App-Id`, token per aplikasi) **Done**. Belum ada kode fitur. |
 | Identitas | Paket Dart `relaxplan`; ID aplikasi `id.my.relaxboss.relaxplan`; Android dulu. Nama final masih menunggu OQ-P9 (TASK-P002). |
-| Berikutnya | **TASK-P011** (backend `X-App-Id`, `Doing`: kode ditulis di repo web, menunggu uji Postman founder). Setelah Done, `Next` ditetapkan founder; kandidat: TASK-P032 (tugas, lokal), TASK-P010 (migration Relaxplan), TASK-P026. |
+| Berikutnya | Belum ada `Next`; founder menetapkan. Kandidat: TASK-P010 (migration Relaxplan; butuh keputusan OQ-S1 dan OQ-P6 lebih dulu), TASK-P032 (tugas, lokal), TASK-P026 (rapikan fondasi). |
 | Pemblokir | OQ-P1 (metode pembagian) memblokir TASK-P013; OQ-P2 (consent AI) memblokir TASK-P022; OQ-P6 dan OQ-S1 harus diputuskan sebelum TASK-P010. |
 | Keputusan terbaru | Kuota AI 10 permintaan per pengguna per hari, terpisah dari kuota chat; kunci Groq dari `GROQ_KEYS_TODO` (ADR-P14). |
 | Alur kerja | Kerja di `main`, commit lalu push, pesan commit bahasa Inggris. Dokumen di `docs/` ikut di-commit. Manual test wajib; tanpa CI. |
-| Versi dokumen | PRD 0.2, Architecture 0.7, Schema 0.3, Design 0.2, Rules 0.1, progress 1.1, TODO-LATER 0.1. |
+| Versi dokumen | PRD 0.2, Architecture 0.7, Schema 0.3, Design 0.2, Rules 0.1, progress 1.2, TODO-LATER 0.1. |
 
 > Task yang butuh uji manual atau konfirmasi founder tidak dianggap terverifikasi hanya karena catatannya sudah ditulis.
 
@@ -58,7 +58,7 @@ Status: `Next`, `Todo`, `Doing`, `Done`, `Blocked`. Satu task `Doing` pada satu 
 | ID | Task | Rujukan | Status |
 |---|---|---|---|
 | TASK-P010 | Migration `relaxplan_*` Fase 1 (ENT-P01 s.d. P06, P10); putuskan cast terenkripsi | Schema, OQ-S1, OQ-P6 | Todo |
-| TASK-P011 | `X-App-Id`, nama dan kemampuan token per aplikasi, middleware kemampuan rute | ADR-P02, Architecture 7 | **Doing** (kode ditulis di repo web; menunggu uji Postman founder) |
+| TASK-P011 | `X-App-Id`, nama dan kemampuan token per aplikasi, middleware kemampuan rute | ADR-P02, Architecture 7 | Done |
 | TASK-P012 | Sinkron: `GET /relaxplan/sync/pull`, `POST /relaxplan/sync/push`, `SeedDefaultCategories`, limiter `relaxplan-sync` | API-P001, P002 | Todo |
 | TASK-P013 | `POST /relaxplan/split`: `TaskSplitPlanner`, `TaskSplitTextWriter`, kuota 10 per hari, 3 per menit, fallback | API-P003, FR-P013, P016, ADR-P04, ADR-P14 | Blocked (OQ-P1) |
 | TASK-P014 | `AiFeature::Todo` (pool kunci `ai.keys.todo` dari `GROQ_KEYS_TODO`, blok `ai.features.todo`, berkas prompt), `GET /config` blok `limits.relaxplan`, `config/relaxboss.php`, `.env.example` dan `.env.production.example` | Architecture 5, 9, ADR-P14 | Todo |
@@ -119,7 +119,7 @@ Status: `Next`, `Todo`, `Doing`, `Done`, `Blocked`. Satu task `Doing` pada satu 
 
 | Task | Butuh lebih dulu | Catatan |
 |---|---|---|
-| TASK-P021 (masuk) | TASK-P011 (`X-App-Id`; kodenya sudah ditulis, menunggu uji) | Tanpa P011 token Relaxplan memakai nama `mobile-android` dan saling mencabut dengan RelaxMate. Sebelum P011 selesai, uji hanya dengan akun uji dan `tool/mock_api.mjs` (belum dibuat; dibuat saat dibutuhkan pertama kali) |
+| TASK-P021 (masuk) | TASK-P011 (`X-App-Id`; Done) | Tanpa P011 token Relaxplan memakai nama `mobile-android` dan saling mencabut dengan RelaxMate. Sebelum P011 selesai, uji hanya dengan akun uji dan `tool/mock_api.mjs` (belum dibuat; dibuat saat dibutuhkan pertama kali) |
 | TASK-P022 (consent AI) | OQ-P2, rute consent di web | |
 | TASK-P030 (Drift) | - | Tidak butuh backend |
 | TASK-P031 (`SyncEngine`) | TASK-P010, TASK-P012, TASK-P030 | Dapat diuji lebih dulu dengan `tool/mock_api.mjs` |
@@ -167,6 +167,7 @@ Ditutup: **OQ-P3** (kuota AI) diputuskan 2026-12-06: 10 permintaan per pengguna 
 
 | Tanggal | Ringkasan |
 |---|---|
+| 2026-12-06 | TASK-P011 **Done**: koleksi Postman `Relaxplan-P011` dan regresi koleksi RelaxMate lulus (dikonfirmasi founder). |
 | 2026-12-06 | TASK-P011 (repo web): `X-App-Id` memilih nama dan kemampuan token (`relaxmate` bawaan bila header kosong, `relaxplan`, lainnya 422 sebelum akun dibuat); middleware `mobile.app` dan alias `ability` (Sanctum); rute akun bersama menerima kedua kemampuan, rute RelaxMate hanya `relaxmate`; koleksi Postman `Relaxplan-P011` (27 langkah). Terverifikasi di sandbox hanya: sintaks PHP (`php -l`, PHP 8.6) dan JSON koleksi. **Belum dijalankan**: aplikasi Laravel, Postman, regresi koleksi RelaxMate M017/M077/M078. Catatan: `Architecture.md` web di repo menyebut Sanctum tidak dipasang padahal kode memakainya (dicatat OQ-19 di progress web). |
 | 2026-12-06 | TASK-P030 **Done**: `build_runner`, `analyze`, `test`, build, dan run lulus (dikonfirmasi founder). Perbaikan setelah `analyze` pertama: bentrok nama `isNull` di tes dan lint `prefer_initializing_formals`. Catatan: peringatan Gradle "Built-in Kotlin" dari `package_info_plus` (hanya peringatan; pantau versi plugin sebelum menaikkan Flutter). |
 | 2026-12-06 | TASK-P005 **Done**: keputusan founder, `*.g.dart` di-commit. TASK-P030: kode Drift, `Outbox`, repository tugas/subtugas/kategori/pengaturan, dan 17 tes ditulis (docs: Architecture 0.7, Schema 0.3, progress 0.9). Terverifikasi di sandbox hanya `dart format` dan penguraian sintaks. **Belum dijalankan**: `pub get`, `build_runner` (berkas `app_database.g.dart` belum ada), `flutter analyze`, `flutter test`, build, uji manual. |
