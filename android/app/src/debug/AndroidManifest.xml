@@ -4,4 +4,8 @@
          to allow setting breakpoints, to provide hot reload, etc.
     -->
     <uses-permission android:name="android.permission.INTERNET"/>
+
+    <!-- Cleartext (http) hanya untuk build debug, agar emulator dapat memakai
+         server lokal (10.0.2.2). Build release tidak memuat atribut ini. -->
+    <application android:usesCleartextTraffic="true" />
 </manifest>

@@ -1,17 +1,26 @@
-# relaxplan
+# Relaxplan Mobile
 
-A new Flutter project.
+Aplikasi Android (Flutter) manajemen waktu dan belajar untuk mahasiswa: to-do list, pembagian tugas dengan AI, Pomodoro, catatan belajar, dan pengingat istirahat. Backend memakai RelaxBoss (Laravel).
 
-## Getting Started
+Dokumen proyek ada di `docs/` (mulai dari `docs/progress.md`).
 
-This project is a starting point for a Flutter application.
+## Menjalankan
 
-A few resources to get you started if this is your first Flutter project:
+```bash
+flutter pub get
+flutter run --flavor dev -t lib/main_dev.dart --dart-define=API_BASE_URL=http://10.0.2.2:8000
+```
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+`API_BASE_URL` hanya host dan port (tanpa `/api/v1`). Flavor `prod` hanya menerima HTTPS:
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+```bash
+flutter run --flavor prod -t lib/main_prod.dart --dart-define=API_BASE_URL=https://relaxboss.my.id
+```
+
+## Pemeriksaan
+
+```bash
+dart format .
+flutter analyze
+flutter test
+```

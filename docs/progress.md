@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Progress
-Version: 0.1 | Status: Living document | Last updated: 2026-12-06
+Version: 0.2 | Status: Living document | Last updated: 2026-12-06
 Owner: Founder (solo developer)
 
 Dokumen ini dibaca pertama setiap mulai bekerja (RULE-P001). Perbarui di akhir setiap task atau sesi (RULE-P005). Catatan pemeriksaan per task dan log sesi ditulis di sini, bukan di Rules.
@@ -10,13 +10,13 @@ Dokumen ini dibaca pertama setiap mulai bekerja (RULE-P001). Perbarui di akhir s
 
 | Hal | Status terbaru |
 |---|---|
-| Tahap | Persiapan. Repo mobile dan docs sudah ada di GitHub; project Flutter masih bawaan `flutter create` (`lib/main.dart` contoh counter). Belum ada kode fitur. |
+| Tahap | Persiapan. TASK-P004 (fondasi proyek) kode selesai, **menunggu uji manual**: flavor dev dan prod, `AppConfig`, router dasar, bahasa Indonesia, analisis statis ketat. Belum ada kode fitur. |
 | Identitas | Paket Dart `relaxplan`; ID aplikasi `id.my.relaxboss.relaxplan`; Android dulu. Nama final masih menunggu OQ-P9 (TASK-P002). |
-| Berikutnya | **TASK-P004** (fondasi proyek mobile, `Next`). |
+| Berikutnya | Selesaikan uji manual TASK-P004, lalu **TASK-P025** (tema dan token desain, `Next`). |
 | Pemblokir | OQ-P1 (metode pembagian) memblokir TASK-P013; OQ-P2 (consent AI) memblokir TASK-P022; OQ-P6 dan OQ-S1 harus diputuskan sebelum TASK-P010. |
 | Keputusan terbaru | Kuota AI 10 permintaan per pengguna per hari, terpisah dari kuota chat; kunci Groq dari `GROQ_KEYS_TODO` (ADR-P14). |
 | Alur kerja | Kerja di `main`, commit lalu push, pesan commit bahasa Inggris. Dokumen di `docs/` ikut di-commit. Manual test wajib; tanpa CI. |
-| Versi dokumen | PRD 0.2, Architecture 0.2, Schema 0.1, Design 0.1, Rules 0.1, progress 0.1. |
+| Versi dokumen | PRD 0.2, Architecture 0.3, Schema 0.1, Design 0.1, Rules 0.1, progress 0.2. |
 
 > Task yang butuh uji manual atau konfirmasi founder tidak dianggap terverifikasi hanya karena catatannya sudah ditulis.
 
@@ -30,7 +30,7 @@ Tanggal belum ditetapkan (`[Assumption]`: diisi setelah TASK-P004 selesai dan ke
 |---|---|---|
 | P0 | Persiapan: repo, identitas, uji kelayakan izin alarm | TASK-P001 s.d. P005 |
 | P1a | Backend Fase 1: tabel, token per aplikasi, sinkron, pembagian AI, kuota | TASK-P010 s.d. P015 |
-| P1b | Mobile fondasi dan akun: jaringan, masuk, consent AI, cek versi, hapus akun | TASK-P020 s.d. P024 |
+| P1b | Mobile fondasi dan akun: jaringan, masuk, consent AI, cek versi, hapus akun, tema | TASK-P020 s.d. P025 |
 | P1c | Mobile inti: basis data lokal, antrean, sinkron, tugas, Beranda | TASK-P030 s.d. P036 |
 | P1d | Pengingat deadline lokal | TASK-P040 s.d. P042 |
 | P1e | Bagi dengan AI + Terapkan, Pengaturan dasar | TASK-P050 s.d. P053 |
@@ -50,7 +50,7 @@ Status: `Next`, `Todo`, `Doing`, `Done`, `Blocked`. Satu task `Doing` pada satu 
 | TASK-P001 | Buat repo mobile, project Flutter, `.gitignore`, dan masukkan docs ke `docs/` | RULE-P013, P014 | Done |
 | TASK-P002 | Cek ketersediaan nama "Relaxplan" (Play Store, domain, media sosial); logo placeholder | OQ-P9, Design | Todo (founder) |
 | TASK-P003 | Uji kelayakan pengingat: `SCHEDULE_EXACT_ALARM` vs kebijakan Play, perilaku Android 12 s.d. 15, perilaku Oppo/Xiaomi | OQ-AP1, OQ-AP2, FR-P010, FR-P011 | Todo |
-| TASK-P004 | Fondasi proyek: `pubspec.yaml` (riverpod, go_router, dio, drift, secure storage, notifikasi lokal), `analysis_options.yaml`, flavor `main_dev` dan `main_prod`, struktur folder `lib/`, `AppConfig`, `AppConstants`, hapus kode contoh | Architecture 3 s.d. 4, RULE-P020 s.d. P026 | **Next** |
+| TASK-P004 | Fondasi proyek: dependensi dasar (`flutter_riverpod`, `go_router`, `flutter_localizations`, `intl`), `analysis_options.yaml` ketat, flavor `dev` dan `prod` (Dart dan Android), `AppConfig` (`--dart-define=API_BASE_URL`), `AppConstants`, router dasar, bahasa Indonesia, hapus kode contoh. Dependensi lain dipasang pada task yang memakainya | Architecture 2, 4, 10, 12, RULE-P020 s.d. P026 | Doing (menunggu uji manual) |
 | TASK-P005 | Putuskan berkas Drift terbangkit (`*.g.dart`) di-commit atau tidak | OQ-AP3 | Todo |
 
 ### P1a - Backend Fase 1 (repo web)
@@ -73,6 +73,7 @@ Status: `Next`, `Todo`, `Doing`, `Done`, `Blocked`. Satu task `Doing` pada satu 
 | TASK-P022 | Consent AI (widget pembungkus hanya untuk Bagi dengan AI) | FR-P002, ADR-P12 | Blocked (OQ-P2) |
 | TASK-P023 | Cek versi minimum dan layar "Perbarui aplikasi" | FR-P052 | Todo |
 | TASK-P024 | Hapus akun dengan konfirmasi sandi; tautan Privasi dan Ketentuan | FR-P003 | Todo |
+| TASK-P025 | Tema dan token desain (`RbColors`, `RbText`, `RbSpace`, `RbRadius`, `RbSize`, `RbShadow`, `RbMotion`, `RbTheme.light()`), font Plus Jakarta Sans, komponen dasar (`Snack`, `EmptyState`, `ErrorAlert`) | Design 2 s.d. 5, RULE-P050 s.d. P053, ADR-P09 | **Next** |
 
 ### P1c - Mobile inti
 
@@ -129,7 +130,9 @@ Ditutup: **OQ-P3** (kuota AI) diputuskan 2026-12-06: 10 permintaan per pengguna 
 
 ## 5. Catatan Teknis
 
-- `pubspec.yaml` memakai `sdk: ^3.13.1` (bawaan Flutter terpasang), sedangkan Architecture menulis `^3.5.0` `[Verified: RelaxMate]`. Samakan di TASK-P004 dan perbarui Architecture bila berubah.
+- Dart SDK `^3.13.1` (dari Flutter terpasang) kini tertulis di Architecture 2. Android minimum 26 diterapkan di `build.gradle.kts`.
+- Flavor: `flutter run --flavor dev -t lib/main_dev.dart --dart-define=API_BASE_URL=http://10.0.2.2:8000`. Flavor dev memakai ID `id.my.relaxboss.relaxplan.dev` dan nama "Relaxplan Dev"; cleartext hanya di manifest debug; `allowBackup=false`.
+- Izin manifest selain `INTERNET` (notifikasi, alarm tepat waktu, boot) sengaja belum ditambahkan; diputuskan setelah TASK-P003.
 - Kuota AI dihitung per permintaan pembagian (tabel `relaxplan_split_requests`), bukan per pesan chat. Batas Groq berlaku per akun atau organisasi, jadi respons `busy` dan fallback tanpa AI tetap wajib (ADR-P04, ADR-P14).
 - Belum diputuskan: apakah permintaan yang gagal atau berakhir fallback mengurangi kuota harian (usulan: hanya yang berhasil dihitung). Putuskan di TASK-P013.
 
@@ -139,4 +142,5 @@ Ditutup: **OQ-P3** (kuota AI) diputuskan 2026-12-06: 10 permintaan per pengguna 
 
 | Tanggal | Ringkasan |
 |---|---|
+| 2026-12-06 | TASK-P004: kode fondasi ditulis (flavor, `AppConfig`, router, locale id, lint ketat, tes `AppConfig`); **belum dijalankan** (`pub get`, `analyze`, `test`, `build apk`, `run`). TASK-P025 (tema) ditambahkan ke board karena token desain belum punya task. |
 | 2026-12-06 | Repo mobile dan docs dibuat (TASK-P001). Kuota AI diputuskan 10 per hari dan `GROQ_KEYS_TODO` dipilih (PRD 0.2, Architecture 0.2). `progress.md` disusun dari PRD dan Architecture; task berikutnya TASK-P004. |

@@ -1,0 +1,19 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:relaxplan/core/router/app_routes.dart';
+import 'package:relaxplan/features/startup/ui/startup_placeholder_screen.dart';
+
+/// Router aplikasi. Rute fitur ditambahkan pada task fiturnya.
+final Provider<GoRouter> routerProvider = Provider<GoRouter>((ref) {
+  final GoRouter router = GoRouter(
+    initialLocation: AppRoutes.home,
+    routes: <RouteBase>[
+      GoRoute(
+        path: AppRoutes.home,
+        builder: (context, state) => const StartupPlaceholderScreen(),
+      ),
+    ],
+  );
+  ref.onDispose(router.dispose);
+  return router;
+});
