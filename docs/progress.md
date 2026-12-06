@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Progress
-Version: 1.2 | Status: Living document | Last updated: 2026-12-06
+Version: 1.3 | Status: Living document | Last updated: 2026-12-06
 Owner: Founder (solo developer)
 
 Dokumen ini dibaca pertama setiap mulai bekerja (RULE-P001). Perbarui di akhir setiap task atau sesi (RULE-P005). Catatan pemeriksaan per task dan log sesi ditulis di sini, bukan di Rules.
@@ -10,13 +10,13 @@ Dokumen ini dibaca pertama setiap mulai bekerja (RULE-P001). Perbarui di akhir s
 
 | Hal | Status terbaru |
 |---|---|
-| Tahap | Fondasi selesai. TASK-P004 dan TASK-P025 **Done**: flavor, `AppConfig`, router, token `Rb*`, `RbTheme`, font Plus Jakarta Sans, komponen dasar, pratinjau desain di flavor dev. TASK-P020 (`ApiClient`, galat, token) dan TASK-P005 (keputusan `*.g.dart`) **Done**. TASK-P030 (Drift, `Outbox`, repository) dan TASK-P011 (backend `X-App-Id`, token per aplikasi) **Done**. Belum ada kode fitur. |
+| Tahap | Fondasi selesai. TASK-P004 dan TASK-P025 **Done**: flavor, `AppConfig`, router, token `Rb*`, `RbTheme`, font Plus Jakarta Sans, komponen dasar, pratinjau desain di flavor dev. TASK-P020 (`ApiClient`, galat, token) dan TASK-P005 (keputusan `*.g.dart`) **Done**. TASK-P030 (Drift, `Outbox`, repository) dan TASK-P011 (backend `X-App-Id`, token per aplikasi) **Done**. TASK-P010 (migration `relaxplan_*`, repo web) **Doing**: kode dan docs sudah diserahkan, menunggu uji founder. Belum ada kode fitur mobile. |
 | Identitas | Paket Dart `relaxplan`; ID aplikasi `id.my.relaxboss.relaxplan`; Android dulu. Nama final masih menunggu OQ-P9 (TASK-P002). |
-| Berikutnya | Belum ada `Next`; founder menetapkan. Kandidat: TASK-P010 (migration Relaxplan; butuh keputusan OQ-S1 dan OQ-P6 lebih dulu), TASK-P032 (tugas, lokal), TASK-P026 (rapikan fondasi). |
-| Pemblokir | OQ-P1 (metode pembagian) memblokir TASK-P013; OQ-P2 (consent AI) memblokir TASK-P022; OQ-P6 dan OQ-S1 harus diputuskan sebelum TASK-P010. |
-| Keputusan terbaru | Kuota AI 10 permintaan per pengguna per hari, terpisah dari kuota chat; kunci Groq dari `GROQ_KEYS_TODO` (ADR-P14). |
+| Berikutnya | Selesaikan TASK-P010 (uji migrate di lokal). Belum ada `Next` baru; usulan: TASK-P032 (tugas, lokal), lalu TASK-P026 (rapikan fondasi) atau TASK-P012 (sinkron server). Founder menetapkan. |
+| Pemblokir | OQ-P1 (metode pembagian) memblokir TASK-P013; OQ-P2 (consent AI) memblokir TASK-P022; OQ-P12 harus diputuskan sebelum TASK-P012 dan TASK-P031. |
+| Keputusan terbaru | 2026-12-06: OQ-S1 tanpa cast `encrypted` (teks tugas polos di server); OQ-P6 tenggat mengambang. Kuota AI 10 permintaan per pengguna per hari, terpisah dari kuota chat; kunci Groq dari `GROQ_KEYS_TODO` (ADR-P14). |
 | Alur kerja | Kerja di `main`, commit lalu push, pesan commit bahasa Inggris. Dokumen di `docs/` ikut di-commit. Manual test wajib; tanpa CI. |
-| Versi dokumen | PRD 0.2, Architecture 0.7, Schema 0.3, Design 0.2, Rules 0.1, progress 1.2, TODO-LATER 0.1. |
+| Versi dokumen | PRD 0.3, Architecture 0.7, Schema 0.4, Design 0.2, Rules 0.1, progress 1.3, TODO-LATER 0.1. |
 
 > Task yang butuh uji manual atau konfirmasi founder tidak dianggap terverifikasi hanya karena catatannya sudah ditulis.
 
@@ -57,7 +57,7 @@ Status: `Next`, `Todo`, `Doing`, `Done`, `Blocked`. Satu task `Doing` pada satu 
 
 | ID | Task | Rujukan | Status |
 |---|---|---|---|
-| TASK-P010 | Migration `relaxplan_*` Fase 1 (ENT-P01 s.d. P06, P10); putuskan cast terenkripsi | Schema, OQ-S1, OQ-P6 | Todo |
+| TASK-P010 | Migration `relaxplan_*` Fase 1 (ENT-P01 s.d. P06, P10); putuskan cast terenkripsi (diputuskan: tanpa cast) | Schema, OQ-S1, OQ-P6 | **Doing** (kode 2026-12-06; menunggu `migrate` dan `migrate:rollback` oleh founder) |
 | TASK-P011 | `X-App-Id`, nama dan kemampuan token per aplikasi, middleware kemampuan rute | ADR-P02, Architecture 7 | Done |
 | TASK-P012 | Sinkron: `GET /relaxplan/sync/pull`, `POST /relaxplan/sync/push`, `SeedDefaultCategories`, limiter `relaxplan-sync` | API-P001, P002 | Todo |
 | TASK-P013 | `POST /relaxplan/split`: `TaskSplitPlanner`, `TaskSplitTextWriter`, kuota 10 per hari, 3 per menit, fallback | API-P003, FR-P013, P016, ADR-P04, ADR-P14 | Blocked (OQ-P1) |
@@ -136,13 +136,12 @@ Status: `Next`, `Todo`, `Doing`, `Done`, `Blocked`. Satu task `Doing` pada satu 
 |---|---|---|---|
 | OQ-P1 | Metode pembagian tugas dan rujukannya (time blocking, spaced distribution) | TASK-P013, FR-P017 | Open |
 | OQ-P2 | Consent AI bersama RelaxMate atau terpisah | TASK-P022 | Open |
-| OQ-P6 | Zona waktu: tenggat mengambang (usulan) atau tetap WIB | TASK-P010 | Open |
 | OQ-P12 | ID entitas `settings` di server adalah `user_id`, tetapi klien tidak mengetahuinya (`/me` tidak mengirim ID). Pilihan: `/me` menyertakan ID, atau server menerima ID tetap (mis. `me`) untuk `settings` | TASK-P031, TASK-P012 | Open |
 | OQ-P13 | Apakah `POST /account/training-consent` (persetujuan pelatihan data AI) juga dipakai Relaxplan? Sementara hanya `relaxmate` (Architecture 7 tidak menyebutnya sebagai rute bersama); Relaxplan tidak menyimpan data untuk pelatihan | TASK-P021 / consent | Open |
-| OQ-S1 | Cast terenkripsi Laravel atau cukup enkripsi disk | TASK-P010 | Open |
 | OQ-P9 | Nama final "Relaxplan" | TASK-P002 | Open |
+| OQ-P14 | Apakah hosting menyediakan enkripsi disk atau cadangan terenkripsi? Teks tugas polos di database (OQ-S1), jadi sampai terkonfirmasi, teks Privasi dan toko tidak boleh menyebut enkripsi data tugas (RULE-P049) | TASK-P062 (klaim publik) | Open, tidak memblokir |
 
-Ditutup: **OQ-P3** (kuota AI) diputuskan 2026-12-06: 10 permintaan per pengguna per hari, terpisah dari kuota chat.
+Ditutup: **OQ-P3** (kuota AI) diputuskan 2026-12-06: 10 permintaan per pengguna per hari, terpisah dari kuota chat. **OQ-S1** diputuskan 2026-12-06: tanpa cast `encrypted`. **OQ-P6** diputuskan 2026-12-06: tenggat mengambang (ADR-P05).
 
 ---
 
@@ -159,6 +158,7 @@ Ditutup: **OQ-P3** (kuota AI) diputuskan 2026-12-06: 10 permintaan per pengguna 
 - **Diperiksa terhadap repo web (2026-12-06, baca kode):** (1) `AiFeature` baru berisi `Chat` dan `Assessment`; kunci dibaca dari `relaxboss.ai.keys.{nilai}` dan konfigurasi dari `relaxboss.ai.features.{nilai}`, jadi `GROQ_KEYS_TODO` cocok dengan pola bila enum diberi case `Todo` (`'todo'`). `ProductionReadiness` dan `AdminStatsService` mengiterasi `AiFeature::cases()`, sehingga fitur baru otomatis ikut preflight (butuh berkas prompt dan key) dan statistik admin. (2) `ai_usage_daily` hanya agregat per tanggal, model, dan fitur **tanpa identitas pengguna**; hitungan per pengguna untuk kuota memang harus di `relaxplan_split_requests` (Schema ENT-P10). (3) `IssueMobileToken` membaca satu `token_name` (`mobile-android`) dan `token_abilities` (`['relaxmate']`) dari config lalu menghapus token bernama sama; rute `/api/v1` belum memeriksa kemampuan token. TASK-P011 mengubah kode bersama dengan RelaxMate, jadi uji regresi login dan token RelaxMate (koleksi Postman yang ada) wajib. (4) `mobile.day_cutoff_hour` sudah 4, sama dengan `AppConstants.defaultDayStartHour`.
 - **TASK-P020 (ApiClient):** `lib/core/api` (`ApiClient`, `AppHeadersInterceptor`, `AuthInterceptor`, `SessionExpiredSignal`, `api_providers`), `lib/core/error` (`ApiException`, `ApiErrorKind`, `error_mapper`), `lib/core/storage` (`TokenStorage`, `SecureTokenStorage`). Detail perilaku di Architecture 5.3. Paket baru: `dio ^5.9.0`, `flutter_secure_storage ^10.0.0`, `package_info_plus ^9.0.0` (nomor versi ditulis dari ingatan karena pub.dev tidak terjangkau di sandbox; bila `pub get` menolak, sesuaikan dan catat di sini). `pubspec.lock` harus dibangkitkan dan di-commit oleh founder. Kontrak galat dibaca dari kode repo web (`ApiError`, `ApiExceptionRenderer`, 2026-12-06); `ApiClient` ditulis dari Architecture 5, bukan disalin dari RelaxMate (repo RelaxMate tidak tersedia di sesi ini). Server belum membaca `X-App-Id` (TASK-P011). Jenis galat `accountInactive` (403, token dicabut server) belum punya penanganan layar; ditangani di TASK-P021.
 - **TASK-P030 (Drift):** `lib/core/db` (`AppDatabase`, tabel per berkas di `tables/`, `db_providers`), `lib/core/sync/outbox.dart`, repository di `features/{tasks,categories,settings}/data` dan provider di `state/`. Berkas `app_database.g.dart` **di-commit** (TASK-P005) dan harus dibangkitkan founder: `dart run build_runner build --delete-conflicting-outputs`. Paket baru (nomor versi dari ingatan): `drift ^2.28.0`, `drift_flutter ^0.2.4`, `uuid ^4.5.1`, dev `drift_dev ^2.28.0`, `build_runner ^2.5.0`. Keputusan desain: cap waktu disimpan sebagai teks ISO-8601 UTC (presisi server terjaga), tanggal dan jam tenggat sebagai teks mengambang; hapus lokal memakai `is_deleted` sampai mutasi hapus diterapkan; `outbox` mendapat kolom `seq` agar urutan kirim pasti. Rencana (`plans`) baru berupa tabel; repository-nya ditulis di TASK-P052. Validasi panjang dan jumlah ada di layar (TASK-P032) dan server. Tes memakai `NativeDatabase.memory()` sehingga butuh pustaka `sqlite3` di mesin pengembang.
+- **TASK-P010 (migration, repo web):** tujuh migration `2026_12_06_000018` sampai `000024` (`relaxplan_categories`, `_plans`, `_tasks`, `_subtasks`, `_settings`, `_mutations`, `_split_requests`), masing-masing punya `down()`. Hanya kolom Fase 1; `priority_method` ikut karena sudah ada di tabel lokal `user_settings`. Keputusan desain: PK `uuid` dari klien; cap waktu 6 digit; `title` `varchar(255)` (batas isi 120 di validasi); FK `user_id` cascade, `category_id` dan `plan_id` set null, `subtasks.task_id` cascade; teks polos tanpa `encrypted`. Konsekuensi untuk TASK-P012: model wajib `$dateFormat = 'Y-m-d H:i:s.u'`, pemeriksaan kepemilikan `id` dan induk dilakukan aplikasi, bukan FK. Detail di Schema web 1.17 dan Schema mobile 0.4. Tabel `relaxplan_settings` tidak punya `id` (PK `user_id`); keputusan OQ-P12 tetap terbuka dan tidak berubah oleh task ini.
 - Kode mobile ditinjau secara statis (token `RbColors` cocok dengan Design 2, `AppConfig` sesuai RULE-P026, `analysis_options.yaml` sesuai RULE-P020). Catatan kebersihan yang tidak memblokir ada di TASK-P026.
 
 ---
@@ -167,6 +167,7 @@ Ditutup: **OQ-P3** (kuota AI) diputuskan 2026-12-06: 10 permintaan per pengguna 
 
 | Tanggal | Ringkasan |
 |---|---|
+| 2026-12-06 | TASK-P010 (repo web): tujuh migration `relaxplan_*` Fase 1 ditulis; OQ-S1 (tanpa `encrypted`) dan OQ-P6 (mengambang) diputuskan founder; docs: Schema mobile 0.4, PRD 0.3, progress 1.3, Schema web 1.17, progress web 1.90. Terverifikasi di sandbox hanya: `php -l` (PHP 8.3.6) pada ketujuh berkas, dan skrip yang mencocokkan nama kolom migration dengan Schema ENT-P01 s.d. P06 dan P10. **Belum dijalankan**: `php artisan migrate`, `migrate:rollback`, uji cascade hapus akun, regresi database lokal (Composer dan `vendor` tidak ada di sandbox; packagist tidak terjangkau). Status tetap **Doing** sampai founder mengonfirmasi. |
 | 2026-12-06 | TASK-P011 **Done**: koleksi Postman `Relaxplan-P011` dan regresi koleksi RelaxMate lulus (dikonfirmasi founder). |
 | 2026-12-06 | TASK-P011 (repo web): `X-App-Id` memilih nama dan kemampuan token (`relaxmate` bawaan bila header kosong, `relaxplan`, lainnya 422 sebelum akun dibuat); middleware `mobile.app` dan alias `ability` (Sanctum); rute akun bersama menerima kedua kemampuan, rute RelaxMate hanya `relaxmate`; koleksi Postman `Relaxplan-P011` (27 langkah). Terverifikasi di sandbox hanya: sintaks PHP (`php -l`, PHP 8.6) dan JSON koleksi. **Belum dijalankan**: aplikasi Laravel, Postman, regresi koleksi RelaxMate M017/M077/M078. Catatan: `Architecture.md` web di repo menyebut Sanctum tidak dipasang padahal kode memakainya (dicatat OQ-19 di progress web). |
 | 2026-12-06 | TASK-P030 **Done**: `build_runner`, `analyze`, `test`, build, dan run lulus (dikonfirmasi founder). Perbaikan setelah `analyze` pertama: bentrok nama `isNull` di tes dan lint `prefer_initializing_formals`. Catatan: peringatan Gradle "Built-in Kotlin" dari `package_info_plus` (hanya peringatan; pantau versi plugin sebelum menaikkan Flutter). |

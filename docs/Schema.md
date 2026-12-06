@@ -1,8 +1,8 @@
 # Relaxplan Mobile - Schema
-Version: 0.3 | Status: Draft | Last updated: 2026-12-06
+Version: 0.4 | Status: Draft | Last updated: 2026-12-06
 Depends on: PRD Relaxplan Mobile, Architecture Relaxplan Mobile, Schema RelaxBoss (web) | Owner: Founder (solo developer)
 
-Label: `[Assumption]` bisa diubah. **Belum ada migration server**; tabel lokal (bagian 3) sudah ada di kode sejak TASK-P030. Dokumen ini harus diperbarui mengikuti kode (RULE-P005). Kedalaman: **Lite**. Skema ini menambah tabel di database RelaxBoss yang sama (MySQL, Laravel); tabel pengguna, token, consent, dan lainnya tidak diubah kecuali dicatat di bawah. Dokumen ini juga memuat tabel **lokal** di perangkat (Drift).
+Label: `[Assumption]` bisa diubah. Migration server Fase 1 ditulis di TASK-P010 (repo web, `2026_12_06_000018` sampai `000024`); tabel lokal (bagian 3) sudah ada di kode sejak TASK-P030. Dokumen ini harus diperbarui mengikuti kode (RULE-P005). Kedalaman: **Lite**. Skema ini menambah tabel di database RelaxBoss yang sama (MySQL, Laravel); tabel pengguna, token, consent, dan lainnya tidak diubah kecuali dicatat di bawah. Dokumen ini juga memuat tabel **lokal** di perangkat (Drift).
 
 ---
 
@@ -12,14 +12,16 @@ Label: `[Assumption]` bisa diubah. **Belum ada migration server**; tabel lokal (
 - Kolom bersama untuk entitas yang disinkron: `user_id` (FK ke pengguna, ON DELETE CASCADE), `created_at`, `updated_at` (timestamp dengan 6 digit pecahan, **diisi server pada setiap tulis**, UTC), `deleted_at` (nullable, penanda hapus lunak / tombstone).
 - Indeks wajib untuk sinkron: `(user_id, updated_at, id)` pada semua entitas yang disinkron.
 - Kepemilikan: semua kueri lewat relasi pemilik (RULE-033 web); tidak ada `find($id)` polos.
-- Teks pribadi (`title`, `description`, `topic`, `body`) disimpan dengan cast terenkripsi Laravel bila pola web memakainya untuk isi pribadi `[Assumption: cek Schema web]`; konsekuensinya tidak ada pencarian atau pengurutan di server pada kolom itu (pencarian ada di klien).
-- Tanggal dan jam tenggat bersifat **mengambang** (ADR-P05): `DATE` dan `TIME` tanpa zona waktu. Cap waktu kejadian nyata (`started_at`, `created_at`, `updated_at`, `completed_at`) disimpan UTC dan dikirim ISO-8601 `...Z`.
+- Teks pribadi (`title`, `description`, `topic`, `body`, nama kategori) disimpan **polos, tanpa cast `encrypted`** (keputusan OQ-S1, 2026-12-06): perlindungan berasal dari kontrol akses (kepemilikan, token per aplikasi, admin tidak punya jalur baca) dan perlindungan di tingkat hosting. Kolom itu tetap tidak dicari atau diurutkan di server (pencarian di klien). Konsekuensi: salinan cadangan database memuat teks tugas apa adanya, dan klaim publik tidak boleh menyebut enkripsi data tugas atau catatan (RULE-P049).
+- Tanggal dan jam tenggat bersifat **mengambang** (ADR-P05, OQ-P6 diputuskan 2026-12-06): `DATE` dan `TIME` tanpa zona waktu. Cap waktu kejadian nyata (`started_at`, `created_at`, `updated_at`, `completed_at`) disimpan UTC dan dikirim ISO-8601 `...Z`.
 - Migration ditulis pada task fiturnya (RULE-031 web). Kolom bertanda **F2/F3/F4** ditambahkan pada task fase itu, bukan sekarang.
 - Nilai enum disimpan sebagai angka kecil atau teks pendek seperti di tabel; klien mengabaikan nilai tak dikenal tanpa galat.
 
 ---
 
 ## 2. Entitas Server
+
+**Implementasi server (TASK-P010):** ENT-P01 s.d. P06 dan P10 sudah menjadi migration. Kolom Fase 2 sampai 4 (`start_time`, `end_time`, `is_important`, `is_urgent`, kolom Pomodoro di `relaxplan_settings`) belum ada. Cap waktu (`created_at`, `updated_at`, `deleted_at`, `completed_at`, `applied_at`) berpresisi 6 digit. FK: `user_id` `ON DELETE CASCADE` di semua tabel; `category_id` dan `plan_id` `ON DELETE SET NULL`; `subtasks.task_id` `ON DELETE CASCADE`. `relaxplan_settings` tidak punya kolom `id`: PK-nya `user_id` (lihat OQ-P12). FK hanya menjamin keberadaan induk, bukan kepemilikan; pemeriksaan pemilik dan penolakan `id` yang sudah dimiliki pengguna lain dilakukan di TASK-P012.
 
 ### ENT-P01 `relaxplan_categories` (Fase 1)
 
@@ -44,7 +46,7 @@ Satu baris per pembagian AI yang diterapkan; menautkan tugas-tugas hasilnya.
 |---|---|---|
 | id | uuid PK | |
 | user_id | FK | |
-| title | text (terenkripsi) | Maks. 120 karakter (validasi) |
+| title | varchar(255) | Batas isi 120 karakter (validasi; kolom lebih lebar agar batas bisa naik tanpa migration) |
 | category_id | uuid nullable | |
 | start_date, end_date | date | Rentang maks. `split_max_days` (31) |
 | minutes_per_day | smallint | 15..720 |
@@ -66,8 +68,8 @@ Rencana dihapus (tombstone) bila semua tugasnya dihapus atau dibatalkan lewat "B
 | plan_part | smallint nullable | Urutan bagian (1..N) |
 | portion_percent | tinyint nullable | 1..100 |
 | source | varchar(8) | `manual` atau `ai` |
-| title | text (terenkripsi) | Maks. 120 (validasi) |
-| description | text nullable (terenkripsi) | Maks. 2.000 (validasi) |
+| title | varchar(255) | Batas isi 120 (validasi) |
+| description | text nullable | Batas isi 2.000 (validasi) |
 | priority | tinyint | 1 Tinggi, 2 Sedang, 3 Rendah |
 | status | tinyint | 0 Belum, 1 Dikerjakan, 2 Selesai |
 | due_date | date nullable | Hari tugas harus selesai atau dikerjakan (untuk bagian AI: hari bagian itu) |
@@ -87,7 +89,7 @@ Indeks tambahan: `(user_id, due_date)`, `(user_id, plan_id)`, `(user_id, status)
 | id | uuid PK | |
 | user_id | FK | Disimpan juga di sini agar sinkron per pengguna tanpa gabungan tabel |
 | task_id | uuid | Tugas induk (harus milik pengguna yang sama) |
-| title | text (terenkripsi) | Maks. 120 |
+| title | varchar(255) | Batas isi 120 (validasi) |
 | done | boolean | |
 | sort_order | smallint | Maks. `subtasks_max` (20) per tugas |
 | created_at, updated_at, deleted_at | | |
@@ -146,8 +148,8 @@ Saklar per perangkat (izin notifikasi, getar, suara) **tidak** disimpan di serve
 | user_id | FK | |
 | task_id, category_id | uuid nullable | |
 | note_date | date | Mengambang |
-| topic | text (terenkripsi) | Maks. 120 |
-| body | longtext nullable (terenkripsi) | Maks. `note_max_chars` (10.000) |
+| topic | varchar(255) | Batas isi 120 (validasi) |
+| body | longtext nullable | Maks. `note_max_chars` (10.000) |
 | understanding | tinyint nullable | 1 Masih bingung, 2 Cukup paham, 3 Paham sekali; hanya refleksi, tidak pernah dinilai |
 | created_at, updated_at, deleted_at | | |
 
@@ -263,7 +265,7 @@ Objek di balasan `pull` menambah `updated_at` (ISO UTC 6 digit) di tingkat perub
 ## Assumptions
 
 - A-S1: UUID dibuat klien untuk semua entitas yang disinkron (kecuali kategori bawaan).
-- A-S2: Pola enkripsi teks pribadi di server mengikuti pola web; dicek terhadap Schema web sebelum migration (TASK-P010).
+- A-S2: Teks pribadi di server disimpan polos (OQ-S1 diputuskan: tanpa cast `encrypted`); pola web (`encrypted`) hanya untuk Percakapan, mood, dan Asesmen.
 - A-S3: Kolom F2, F3, F4 ditambahkan bersama task fiturnya; skema Fase 1 sengaja kecil.
 - A-S4: Daftar putih tipe lampiran dan batas ukuran dapat berubah setelah OQ-P8.
 
@@ -271,7 +273,7 @@ Objek di balasan `pull` menambah `updated_at` (ISO UTC 6 digit) di tingkat perub
 
 | ID | Pertanyaan | Status |
 |---|---|---|
-| OQ-S1 | Apakah cast terenkripsi Laravel dipakai di tabel Relaxplan seperti di web, atau cukup enkripsi disk | Open (TASK-P010) |
+| OQ-S1 | Apakah cast terenkripsi Laravel dipakai di tabel Relaxplan seperti di web, atau cukup enkripsi disk | **Closed 2026-12-06:** tanpa cast `encrypted` (keputusan founder) |
 | OQ-S2 | Apakah `reminder_offsets` perlu per tugas (bukan hanya global) | Open, usulan: global dulu |
 
 ## Change Log
@@ -281,3 +283,4 @@ Objek di balasan `pull` menambah `updated_at` (ISO UTC 6 digit) di tingkat perub
 | 0.1 | 2026-12-06 | Draf awal: ENT-P01 s.d. P10 (server), ENT-L01 s.d. L04 (lokal), relasi, penghapusan, bentuk data sinkron. |
 | 0.2 | 2026-12-06 | Catatan hubungan ENT-P10 dengan `ai_usage_daily` web (hasil pembacaan kode repo web). |
 | 0.3 | 2026-12-06 | TASK-P030: tabel lokal Drift sudah dibuat; aturan penyimpanan lokal (cap waktu teks UTC, tanggal dan jam mengambang, `is_deleted`, satu baris `user_settings`); kolom `seq` pada `outbox`. |
+| 0.4 | 2026-12-06 | TASK-P010: migration server Fase 1 ditulis; OQ-S1 ditutup (teks pribadi polos); `title` menjadi `varchar(255)`; catatan FK, presisi 6 digit, dan kepemilikan. |

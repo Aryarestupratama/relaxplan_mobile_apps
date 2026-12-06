@@ -1,5 +1,5 @@
 # Relaxplan Mobile - PRD
-Version: 0.2 | Status: Draft | Last updated: 2026-12-06
+Version: 0.3 | Status: Draft | Last updated: 2026-12-06
 Depends on: PRD RelaxBoss (web), PRD RelaxMate Mobile, Architecture RelaxBoss (web), Rules RelaxBoss (web) | Owner: Founder (solo developer)
 
 Label klaim: `[Verified]` = ada sumber yang dicek, `[Inference]` = kesimpulan dari konteks, `[Assumption]` = asumsi yang bisa diubah. Kedalaman: **Lite**.
@@ -230,7 +230,7 @@ Rincian dan alasan per paket di Architecture bagian 12.
 ## 10. Prasyarat
 
 - Aplikasi RelaxMate dan backend sudah berjalan dan stabil `[Verified: progress RelaxMate, MM1 selesai]`.
-- OQ-P1 (metode pembagian dan rujukan), OQ-P2 (consent AI bersama), dan OQ-P6 (zona waktu) diputuskan sebelum TASK-P010 dan TASK-P013.
+- OQ-P1 (metode pembagian dan rujukan) dan OQ-P2 (consent AI bersama) diputuskan sebelum TASK-P013. OQ-P6 (zona waktu) sudah ditutup: mengambang.
 - Nama "Relaxplan" dicek ketersediaannya di Play Store dan domain atau media sosial (TASK-P002).
 - Prompt pembagi tugas disusun founder (RULE-036 web) dan tidak dimuat di aplikasi.
 - Aturan kerja mobile (Rules ini) dan Doc Sync berlaku.
@@ -274,7 +274,7 @@ Rincian dan alasan per paket di Architecture bagian 12.
 | OQ-P3 | Kuota harian AI pembagi tugas dan apakah terpisah dari kuota chat RelaxMate | Config server | **Diputuskan 2026-12-06:** 10 permintaan per pengguna per hari, terpisah dari kuota chat; kunci Groq dari `GROQ_KEYS_TODO` (ADR-P14) |
 | OQ-P4 | Apakah basis data lokal dienkripsi (SQLCipher) | Dependensi, performa, ukuran | Open (putuskan sebelum Fase 3) |
 | OQ-P5 | Apakah teks tugas dan catatan yang dikirim ke AI melewati `CrisisDetector` server | Keselamatan, biaya | Open, usulan: ya |
-| OQ-P6 | Zona waktu: tenggat mengambang di zona waktu perangkat (usulan) atau tetap WIB | Penjadwalan pengingat, pengguna WITA dan WIT | Open, usulan: mengambang |
+| OQ-P6 | Zona waktu: tenggat mengambang di zona waktu perangkat (usulan) atau tetap WIB | Penjadwalan pengingat, pengguna WITA dan WIT | **Closed 2026-12-06:** mengambang (ADR-P05) |
 | OQ-P7 | Palet pastel: kode website saat ini mengalias sky, mint, dan peach ke lavender; apakah website dan RelaxMate diperbarui agar keempat pastel berbeda | Pembeda kategori secara visual | Open (Design OQ-DP1) |
 | OQ-P8 | Penyimpanan lampiran di hosting bersama: batas ukuran, kuota total, dan lokasi | Fase 3 | Open |
 | OQ-P9 | Nama final "Relaxplan": ketersediaan di Play Store, domain, dan media sosial | Identitas, ID aplikasi | Open (TASK-P002) |
@@ -289,3 +289,4 @@ Rincian dan alasan per paket di Architecture bagian 12.
 |---|---|---|
 | 0.1 | 2026-12-06 | Draf awal: berdasarkan rangkuman kebutuhan, mockup Stitch, dan pola dokumen RelaxMate Mobile; fase, FR, NFR, risiko, dan pertanyaan terbuka. |
 | 0.2 | 2026-12-06 | Kuota AI diputuskan 10 permintaan per pengguna per hari (FR-P016, OQ-P3 ditutup); kunci Groq khusus `GROQ_KEYS_TODO`. |
+| 0.3 | 2026-12-06 | OQ-P6 ditutup: tenggat mengambang. |
