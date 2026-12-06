@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Schema
-Version: 0.1 | Status: Draft | Last updated: 2026-12-06
+Version: 0.2 | Status: Draft | Last updated: 2026-12-06
 Depends on: PRD Relaxplan Mobile, Architecture Relaxplan Mobile, Schema RelaxBoss (web) | Owner: Founder (solo developer)
 
 Label: `[Assumption]` bisa diubah. **Belum ada migration atau kode**; dokumen ini adalah rencana dan harus diperbarui mengikuti kode (RULE-P005). Kedalaman: **Lite**. Skema ini menambah tabel di database RelaxBoss yang sama (MySQL, Laravel); tabel pengguna, token, consent, dan lainnya tidak diubah kecuali dicatat di bawah. Dokumen ini juga memuat tabel **lokal** di perangkat (Drift).
@@ -181,7 +181,7 @@ Penyimpanan di hosting bersama: OQ-P8.
 | days_count | smallint | |
 | duration_ms | int | |
 
-**Tidak menyimpan judul, catatan, atau keluaran** (ADR-P10).
+**Tidak menyimpan judul, catatan, atau keluaran** (ADR-P10). Tabel ini satu-satunya yang menghitung kuota **per pengguna**: `ai_usage_daily` di web (ENT-010) hanya agregat per tanggal, model, dan fitur tanpa identitas, dan fitur `todo` akan muncul di sana lewat pencatat yang sama bila pencatatan berada di `GroqClient` `[Assumption: cek di TASK-P013]`.
 
 ---
 
@@ -271,3 +271,4 @@ Objek di balasan `pull` menambah `updated_at` (ISO UTC 6 digit) di tingkat perub
 | Versi | Tanggal | Perubahan |
 |---|---|---|
 | 0.1 | 2026-12-06 | Draf awal: ENT-P01 s.d. P10 (server), ENT-L01 s.d. L04 (lokal), relasi, penghapusan, bentuk data sinkron. |
+| 0.2 | 2026-12-06 | Catatan hubungan ENT-P10 dengan `ai_usage_daily` web (hasil pembacaan kode repo web). |

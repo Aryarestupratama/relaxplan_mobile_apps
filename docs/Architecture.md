@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Architecture
-Version: 0.4 | Status: Draft | Last updated: 2026-12-06
+Version: 0.5 | Status: Draft | Last updated: 2026-12-06
 Depends on: PRD Relaxplan Mobile, Architecture RelaxMate Mobile, Architecture RelaxBoss (web), Schema Relaxplan Mobile, Rules Relaxplan Mobile | Owner: Founder (solo developer)
 
 Label: `[Verified]` ada sumber (untuk bagian yang disalin dari RelaxMate: Architecture RelaxMate Mobile), `[Inference]` kesimpulan, `[Assumption]` bisa diubah. **Belum ada kode Relaxplan**; semua yang tidak berlabel `[Verified]` adalah rencana dan harus diperbarui mengikuti kode begitu ada (bila berbeda dari kode, kode yang benar). Kedalaman: **Lite**. Dokumen ini hanya mengatur sisi mobile dan tambahan di backend. Subsistem AI (rotasi key, `ChatCompletionClient`, `CrisisDetector`), enkripsi, dan admin tetap di Architecture web dan tidak diulang.
@@ -282,7 +282,7 @@ Perlindungan lain: `android:allowBackup="false"`; `usesCleartextTraffic` hanya d
 | Migration | Tabel Relaxplan (Schema ENT-P01 s.d. ENT-P10), satu berkas per fitur pada task fiturnya (RULE-031 web); `personal_access_tokens` sudah ada |
 | Controller | `app/Http/Controllers/Api/V1/Relaxplan/*` tipis; validasi lewat FormRequest; keluaran lewat API Resource; kebijakan kepemilikan lewat relasi pemilik (RULE-033 web), tanpa `find($id)` polos |
 | Action dan Service baru | `ApplySyncMutations` (idempoten, per entitas), `PullSyncChanges`, `TaskSplitPlanner` (porsi deterministik), `TaskSplitTextWriter` (memanggil `ChatCompletionClient`), `SeedDefaultCategories` (dipanggil sekali pada pull pertama, idempoten) |
-| `IssueMobileToken` | Membaca `X-App-Id` dan memilih nama dan kemampuan token (ADR-P02); nilai tak dikenal ditolak 422 |
+| `IssueMobileToken` | Membaca `X-App-Id` dan memilih nama dan kemampuan token (ADR-P02); nilai tak dikenal ditolak 422. Kondisi sekarang `[Verified: kode repo web]`: satu `relaxboss.mobile.token_name` (`mobile-android`) dan `token_abilities` (`['relaxmate']`) dari config, token bernama sama dihapus saat masuk, dan rute `/api/v1` belum memeriksa kemampuan token. Perubahan ini menyentuh kode bersama dengan RelaxMate, jadi login dan token RelaxMate yang sudah beredar wajib diuji ulang (koleksi Postman yang ada) |
 | Middleware | Pemeriksaan kemampuan token per kelompok rute (bagian 7); `ai.consent` dipakai di API-P003 |
 | Konfigurasi | `config/relaxboss.php` blok `relaxplan`: batas (bagian 5), kuota `split_per_day` (10 permintaan per pengguna per hari; satuannya permintaan pembagian, bukan pesan chat), env `GROQ_KEYS_TODO` untuk kunci Groq Relaxplan, retensi tombstone (90 hari), batas mutasi per permintaan; env untuk nilai yang berbeda per lingkungan |
 | Rate limit | Limiter `relaxplan-sync` dan `relaxplan-split`; kuota harian di Action (RULE-044 web) |
@@ -380,7 +380,7 @@ Alat pengembangan di luar aplikasi: Node.js untuk `tool/mock_api.mjs` dan `tool/
 | ADR-P11 | Kategori bawaan dibuat di server sekali (idempoten) saat pull pertama | Tanpa duplikat antarperangkat; ID konsisten | Pull pertama bergantung pada server; pengguna offline sejak awal belum punya kategori sampai online pertama kali, jadi klien menyediakan kategori sementara "Tanpa kategori" |
 | ADR-P12 | Gerbang consent berupa widget pembungkus seperti ADR-M14 RelaxMate; hanya fitur AI yang digerbang, bukan seluruh aplikasi | To-do dan pengingat tidak boleh ikut tertahan | Cabang consent hanya di alur Bagi dengan AI |
 | ADR-P13 | Saluran notifikasi terpisah: `deadline`, `focus`, `sleep`, `sleep_affirmation` (tingkat penting rendah) | Pengguna dapat mengatur tiap jenis di pengaturan sistem; afirmasi tengah tidur tidak membangunkan | Saluran dibuat sekali; mengubah tingkat penting butuh saluran baru |
-| ADR-P14 | Relaxplan memakai kumpulan kunci Groq sendiri (`GROQ_KEYS_TODO`), terpisah dari `GROQ_KEYS_CHAT` dan `GROQ_KEYS_ASSESSMENT`; kuota harian 10 permintaan pembagian per pengguna | Kuota habis di satu produk tidak menghabiskan produk lain; satuan kuota Relaxplan berbeda (permintaan, bukan chat) | `ChatCompletionClient` harus bisa memilih kumpulan kunci menurut produk `[Assumption: cek Architecture web]` |
+| ADR-P14 | Relaxplan memakai kumpulan kunci Groq sendiri (`GROQ_KEYS_TODO`), terpisah dari `GROQ_KEYS_CHAT` dan `GROQ_KEYS_ASSESSMENT`; kuota harian 10 permintaan pembagian per pengguna | Kuota habis di satu produk tidak menghabiskan produk lain; satuan kuota Relaxplan berbeda (permintaan, bukan chat) | Menambah case `AiFeature::Todo` (`'todo'`): kunci dibaca dari `relaxboss.ai.keys.todo`, konfigurasi (prompt, model) dari `relaxboss.ai.features.todo`; `ProductionReadiness` dan `AdminStatsService` ikut mencakup fitur baru secara otomatis, dan `ai_usage_daily.feature` (varchar 20) menampung `todo` `[Verified: kode repo web, 2026-12-06]`; `ai_usage_daily` tidak memuat identitas pengguna, jadi kuota per pengguna tetap di `relaxplan_split_requests` |
 
 ---
 
@@ -410,3 +410,4 @@ Alat pengembangan di luar aplikasi: Node.js untuk `tool/mock_api.mjs` dan `tool/
 | 0.2 | 2026-12-06 | `split_per_day` menjadi 10; kunci Groq dari `GROQ_KEYS_TODO` (ADR-P14); nama aplikasi Android `id.my.relaxboss.relaxplan`. |
 | 0.3 | 2026-12-06 | TASK-P004: Dart SDK `^3.13.1` dan Android minimum 26 diterapkan; flavor `dev` dan `prod` (Android dan Dart); dependensi `flutter_riverpod`, `go_router`, `flutter_localizations`, `intl` terpasang. |
 | 0.4 | 2026-12-06 | TASK-P025: `core/theme` (token `Rb*`, `RbTheme.light()`), font Plus Jakarta Sans dibundel di `assets/fonts`, komponen dasar `SurfaceCard`, `EmptyState`, `ErrorAlert`, `Snack` di `shared/widgets`. `lucide_icons_flutter` ditunda sampai layar nyata pertama (TASK-P032). |
+| 0.5 | 2026-12-06 | ADR-P14 dan bagian 9 diperbarui dengan hasil pembacaan kode repo web (`AiFeature`, `ai_usage_daily`, `IssueMobileToken`); rujukan task disesuaikan dengan board `progress.md`. |

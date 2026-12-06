@@ -1,0 +1,25 @@
+# Relaxplan Mobile - TODO Later
+Version: 0.1 | Last updated: 2026-12-06
+Depends on: PRD Relaxplan Mobile, Rules Relaxplan Mobile | Owner: Founder (solo developer)
+
+Tempat menaruh ide di luar PRD (RULE-P003). Item di sini **bukan komitmen**: tidak boleh dikerjakan sebelum masuk PRD dengan ID FR dan prioritas. Format: ide, alasan, dan catatan yang perlu diputuskan lebih dulu.
+
+| ID | Ide | Alasan | Catatan |
+|---|---|---|---|
+| TL-P01 | Chat Relaxmate di dalam Relaxplan (layar R1 di mockup) | Bertanya cepat dari dalam aplikasi ("minggu ini aku harus ngapain dulu?") | Harus membawa Crisis Response yang sama dengan RelaxMate (RULE-M047) dan aturan consent; aksi seperti "Tambahkan ke jadwal" tetap lewat tombol, tidak otomatis |
+| TL-P02 | Tugas berulang (kuliah mingguan, rapat rutin) | Mahasiswa punya jadwal berulang; belum ada di PRD | Butuh model data pengulangan dan aturan pengingat; menyentuh Schema dan sinkron |
+| TL-P03 | Mode "hari berat": AI menyarankan mana yang didahulukan dan mana yang digeser | Ada di mockup Eisenhower dan rangkuman awal | Butuh FR dan keputusan apakah dihitung di server (AI) atau klien (aturan); terkait OQ-P1 |
+| TL-P04 | Kebiasaan sehat di luar sesi Pomodoro (minum air tiap 2 jam) | Baris "Kebiasaan sehat" ada di mockup Pengaturan | Menambah beban jendela pengingat (200) dan izin; tidak ada FR |
+| TL-P05 | Sinkron Google Calendar | Mahasiswa memakai kalender yang sudah ada | Butuh OAuth, kebijakan data, dan penanganan konflik; Non-goal rilis ini |
+| TL-P06 | Widget layar HP (tugas hari ini, timer) | Akses cepat tanpa membuka aplikasi | Modul native; judul tugas di layar utama perlu aturan privasi (OQ-P11) |
+| TL-P07 | Kolaborasi tugas kelompok (undang orang, avatar, komentar) | Ada di mockup Kanban dan Detail tugas | Mengubah model privasi dan kepemilikan secara mendasar; Non-goal rilis ini |
+| TL-P08 | Mode gelap | Kenyamanan malam hari, sejalan dengan fokus tidur | Menunggu token gelap di website dan RelaxMate |
+| TL-P09 | iOS | Satu basis kode Flutter | Pengingat lokal, izin, dan kebijakan toko berbeda; batas jadwal notifikasi iOS lebih kecil (ADR-P06 perlu ditinjau) |
+| TL-P10 | Push server (FCM) untuk sinkron antar-perangkat yang lebih cepat | Perubahan dari perangkat lain tampil tanpa membuka aplikasi | Bertentangan dengan RULE-P032; butuh keputusan arsitektur dan kebijakan privasi |
+| TL-P11 | Sinkron latar belakang berkala (WorkManager) | Pengingat tidak habis bila aplikasi lama tidak dibuka | Menambah dependensi dan konsumsi baterai (RULE-P060); alternatif: perpanjang jendela penjadwalan |
+| TL-P12 | Paket tema bersama untuk RelaxMate dan Relaxplan | Menghindari salin manual token (ADR-P09) | Layak bila beban sinkron manual terasa |
+| TL-P13 | Ekspor data (tugas dan catatan) | Hak pengguna atas data | Format dan lokasi berkas; terkait privasi dan RULE-P031 |
+| TL-P14 | Enkripsi basis data lokal (SQLCipher) | Data pribadi di perangkat | Keputusan OQ-P4; dampak ukuran dan performa |
+| TL-P15 | Tema musik atau suara latar untuk fokus (mockup referensi memuat) | Referensi visual awal | Hak cipta dan izin; di luar tujuan produk saat ini |
+| TL-P16 | Sinkron nama ke satu paket "akun Relaxboss" (profil, avatar, preferensi lintas produk) | Satu akun untuk tiga produk | Butuh desain bersama; bergantung kematangan backend |
+| TL-P17 | Pengingat kepada orang terdekat atau komunitas (misalnya ajak belajar bersama) | Dukungan sosial | Mengubah model privasi; tidak dalam rangka PRD ini |

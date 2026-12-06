@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Progress
-Version: 0.5 | Status: Living document | Last updated: 2026-12-06
+Version: 0.6 | Status: Living document | Last updated: 2026-12-06
 Owner: Founder (solo developer)
 
 Dokumen ini dibaca pertama setiap mulai bekerja (RULE-P001). Perbarui di akhir setiap task atau sesi (RULE-P005). Catatan pemeriksaan per task dan log sesi ditulis di sini, bukan di Rules.
@@ -16,7 +16,7 @@ Dokumen ini dibaca pertama setiap mulai bekerja (RULE-P001). Perbarui di akhir s
 | Pemblokir | OQ-P1 (metode pembagian) memblokir TASK-P013; OQ-P2 (consent AI) memblokir TASK-P022; OQ-P6 dan OQ-S1 harus diputuskan sebelum TASK-P010. |
 | Keputusan terbaru | Kuota AI 10 permintaan per pengguna per hari, terpisah dari kuota chat; kunci Groq dari `GROQ_KEYS_TODO` (ADR-P14). |
 | Alur kerja | Kerja di `main`, commit lalu push, pesan commit bahasa Inggris. Dokumen di `docs/` ikut di-commit. Manual test wajib; tanpa CI. |
-| Versi dokumen | PRD 0.2, Architecture 0.4, Schema 0.1, Design 0.2, Rules 0.1, progress 0.5. |
+| Versi dokumen | PRD 0.2, Architecture 0.5, Schema 0.2, Design 0.2, Rules 0.1, progress 0.6, TODO-LATER 0.1. |
 
 > Task yang butuh uji manual atau konfirmasi founder tidak dianggap terverifikasi hanya karena catatannya sudah ditulis.
 
@@ -61,8 +61,9 @@ Status: `Next`, `Todo`, `Doing`, `Done`, `Blocked`. Satu task `Doing` pada satu 
 | TASK-P011 | `X-App-Id`, nama dan kemampuan token per aplikasi, middleware kemampuan rute | ADR-P02, Architecture 7 | Todo |
 | TASK-P012 | Sinkron: `GET /relaxplan/sync/pull`, `POST /relaxplan/sync/push`, `SeedDefaultCategories`, limiter `relaxplan-sync` | API-P001, P002 | Todo |
 | TASK-P013 | `POST /relaxplan/split`: `TaskSplitPlanner`, `TaskSplitTextWriter`, kuota 10 per hari, 3 per menit, fallback | API-P003, FR-P013, P016, ADR-P04, ADR-P14 | Blocked (OQ-P1) |
-| TASK-P014 | `GET /config` blok `limits.relaxplan`, `config/relaxboss.php`, `.env.example` (`GROQ_KEYS_TODO`) | Architecture 5, 9 | Todo |
-| TASK-P015 | Doc Sync web: Architecture, Schema, `progress.md` web, koleksi Postman | RULE-P005 | Todo |
+| TASK-P014 | `AiFeature::Todo` (pool kunci `ai.keys.todo` dari `GROQ_KEYS_TODO`, blok `ai.features.todo`, berkas prompt), `GET /config` blok `limits.relaxplan`, `config/relaxboss.php`, `.env.example` dan `.env.production.example` | Architecture 5, 9, ADR-P14 | Todo |
+| TASK-P015 | Doc Sync web: Architecture, Schema, `progress.md` web, koleksi Postman (dikerjakan terakhir di P1a) | RULE-P005 | Todo |
+| TASK-P016 | `DeleteUserAccount` ikut menghapus data Relaxplan dan berkas lampiran; perintah `relaxplan:prune-tombstones` (tombstone 90 hari, catatan mutasi 30 hari) | US-P08, FR-P003, Architecture 9, Schema 4 | Todo |
 
 ### P1b - Mobile fondasi dan akun
 
@@ -73,6 +74,7 @@ Status: `Next`, `Todo`, `Doing`, `Done`, `Blocked`. Satu task `Doing` pada satu 
 | TASK-P022 | Consent AI (widget pembungkus hanya untuk Bagi dengan AI) | FR-P002, ADR-P12 | Blocked (OQ-P2) |
 | TASK-P023 | Cek versi minimum dan layar "Perbarui aplikasi" | FR-P052 | Todo |
 | TASK-P024 | Hapus akun dengan konfirmasi sandi; tautan Privasi dan Ketentuan | FR-P003 | Todo |
+| TASK-P026 | Rapikan fondasi (tidak mengubah perilaku): hapus baris `EOF` di akhir `.gitignore`; ganti komentar `TODO` bawaan template di `build.gradle.kts` menjadi `TODO(TASK-P062)` (RULE-P027); `intl` memakai batas `^` bukan `any` (RULE-P060); hapus `cupertino_icons` bila tidak dipakai; putuskan versi awal (`0.1.0+1`) | RULE-P027, P060 | Todo |
 | TASK-P025 | Tema dan token desain (`RbColors`, `RbText`, `RbSpace`, `RbRadius`, `RbSize`, `RbShadow`, `RbMotion`, `RbTheme.light()`), font Plus Jakarta Sans, komponen dasar (`SurfaceCard`, `EmptyState`, `ErrorAlert`, `Snack`) | Design 2 s.d. 5, RULE-P050 s.d. P053, ADR-P09 | Done |
 
 ### P1c - Mobile inti
@@ -82,7 +84,7 @@ Status: `Next`, `Todo`, `Doing`, `Done`, `Blocked`. Satu task `Doing` pada satu 
 | TASK-P030 | Drift: tabel lokal (kategori, rencana, tugas, subtugas, pengaturan, `outbox`, `sync_state`) dan repository | Schema 3, RULE-P034 | Todo |
 | TASK-P031 | `SyncEngine`: kirim antrean, tarik perubahan, kursor, penanganan 410 dan 429 | FR-P019, P020, Architecture 6.1 | Todo |
 | TASK-P032 | Tugas: tambah, ubah, selesaikan, hapus (prioritas, kategori bawaan, tenggat, estimasi) | FR-P004, P006, P008 | Todo |
-| TASK-P033 | Subtugas | FR-P005 | Todo |
+| TASK-P033 | Detail tugas dan subtugas | FR-P005, SCR-P11 | Todo |
 | TASK-P034 | Beranda: sapaan, progres harian, "Sedang dikerjakan", daftar hari ini, jam awal hari | FR-P007, P009 | Todo |
 | TASK-P035 | Onboarding dan status layar (memuat, kosong, galat, sukses, offline) | Design 4, RULE-P053 | Todo |
 | TASK-P036 | Aksesibilitas dasar (TalkBack, target 48dp, skala teks 200%) | NFR-P03 | Todo |
@@ -91,8 +93,8 @@ Status: `Next`, `Todo`, `Doing`, `Done`, `Blocked`. Satu task `Doing` pada satu 
 
 | ID | Task | Rujukan | Status |
 |---|---|---|---|
-| TASK-P040 | Penjadwal pengingat lokal: jendela bergulir 30 hari, maks. 200, `replan()`, tahan hidup ulang | FR-P010, ADR-P06 | Todo |
-| TASK-P041 | Penjelasan izin sebelum diminta dan panduan penghemat baterai (putuskan `android_intent_plus`) | FR-P011, OQ-AP2 | Todo |
+| TASK-P040 | Penjadwal pengingat lokal: jendela bergulir 30 hari, maks. 200, `replan()`, tahan hidup ulang; ketuk notifikasi membuka detail tugas (payload hanya ID) | FR-P010, ADR-P06 | Todo |
+| TASK-P041 | Penjelasan izin sebelum diminta (termasuk layar Penyiapan SCR-P07 untuk notifikasi) dan panduan penghemat baterai (putuskan `android_intent_plus`) | FR-P011, OQ-AP2 | Todo |
 | TASK-P042 | Uji batas 200 pengingat dan jendela 30 hari untuk pengguna dengan banyak tugas | OQ-AP5 | Todo |
 
 ### P1e - Bagi dengan AI dan Pengaturan
@@ -103,6 +105,7 @@ Status: `Next`, `Todo`, `Doing`, `Done`, `Blocked`. Satu task `Doing` pada satu 
 | TASK-P051 | Pratinjau yang dapat diedit (porsi, pindah hari, hapus hari; total 100%), label "Saran AI", teks metode terverifikasi | FR-P014, P017 | Todo |
 | TASK-P052 | Terapkan (satu transaksi lokal), Batalkan 10 detik, sisa kuota, pesan 429 ramah | FR-P015, P016 | Todo |
 | TASK-P053 | Pengaturan dasar (profil, notifikasi, tampilan awal, bantuan, tentang) | FR-P051 | Todo |
+| TASK-P054 | Kontak bantuan (API-M011, cache `shared_preferences` + aset fallback) dan catatan "saran gaya hidup, bukan layanan medis" | FR-P050, RULE-P046 | Todo |
 
 ### P1f - Rilis Fase 1
 
@@ -111,6 +114,19 @@ Status: `Next`, `Todo`, `Doing`, `Done`, `Blocked`. Satu task `Doing` pada satu 
 | TASK-P060 | `tool/privacy_audit.mjs` dan tinjauan izin manifest | NFR-P01, Architecture 8 | Todo |
 | TASK-P061 | Uji pengingat di >= 2 perangkat nyata (termasuk Oppo dan Xiaomi) | RULE-P076, NFR-P06 | Todo |
 | TASK-P062 | Persiapan rilis: penandatanganan (keystore di luar repo), formulir keamanan data, kebijakan toko | NFR-P08 | Todo |
+
+### Urutan dan ketergantungan antar task
+
+| Task | Butuh lebih dulu | Catatan |
+|---|---|---|
+| TASK-P021 (masuk) | TASK-P011 (`X-App-Id`) | Tanpa P011 token Relaxplan memakai nama `mobile-android` dan saling mencabut dengan RelaxMate. Sebelum P011 selesai, uji hanya dengan akun uji dan `tool/mock_api.mjs` (belum dibuat; dibuat saat dibutuhkan pertama kali) |
+| TASK-P022 (consent AI) | OQ-P2, rute consent di web | |
+| TASK-P030 (Drift) | - | Tidak butuh backend |
+| TASK-P031 (`SyncEngine`) | TASK-P010, TASK-P012, TASK-P030 | Dapat diuji lebih dulu dengan `tool/mock_api.mjs` |
+| TASK-P032 s.d. P034 | TASK-P030 | Boleh berjalan lokal sebelum sinkron siap |
+| TASK-P040 s.d. P042 | TASK-P003, TASK-P032 | Hasil uji kelayakan menentukan izin manifest |
+| TASK-P050 s.d. P052 | TASK-P013, TASK-P022, TASK-P030 | Dapat dibangun lebih dulu dengan `tool/mock_api.mjs` |
+| TASK-P061 | TASK-P040 s.d. P042 | Perangkat nyata |
 
 ---
 
@@ -138,6 +154,8 @@ Ditutup: **OQ-P3** (kuota AI) diputuskan 2026-12-06: 10 permintaan per pengguna 
 - Izin manifest selain `INTERNET` (notifikasi, alarm tepat waktu, boot) sengaja belum ditambahkan; diputuskan setelah TASK-P003.
 - Kuota AI dihitung per permintaan pembagian (tabel `relaxplan_split_requests`), bukan per pesan chat. Batas Groq berlaku per akun atau organisasi, jadi respons `busy` dan fallback tanpa AI tetap wajib (ADR-P04, ADR-P14).
 - Belum diputuskan: apakah permintaan yang gagal atau berakhir fallback mengurangi kuota harian (usulan: hanya yang berhasil dihitung). Putuskan di TASK-P013.
+- **Diperiksa terhadap repo web (2026-12-06, baca kode):** (1) `AiFeature` baru berisi `Chat` dan `Assessment`; kunci dibaca dari `relaxboss.ai.keys.{nilai}` dan konfigurasi dari `relaxboss.ai.features.{nilai}`, jadi `GROQ_KEYS_TODO` cocok dengan pola bila enum diberi case `Todo` (`'todo'`). `ProductionReadiness` dan `AdminStatsService` mengiterasi `AiFeature::cases()`, sehingga fitur baru otomatis ikut preflight (butuh berkas prompt dan key) dan statistik admin. (2) `ai_usage_daily` hanya agregat per tanggal, model, dan fitur **tanpa identitas pengguna**; hitungan per pengguna untuk kuota memang harus di `relaxplan_split_requests` (Schema ENT-P10). (3) `IssueMobileToken` membaca satu `token_name` (`mobile-android`) dan `token_abilities` (`['relaxmate']`) dari config lalu menghapus token bernama sama; rute `/api/v1` belum memeriksa kemampuan token. TASK-P011 mengubah kode bersama dengan RelaxMate, jadi uji regresi login dan token RelaxMate (koleksi Postman yang ada) wajib. (4) `mobile.day_cutoff_hour` sudah 4, sama dengan `AppConstants.defaultDayStartHour`.
+- Kode mobile ditinjau secara statis (token `RbColors` cocok dengan Design 2, `AppConfig` sesuai RULE-P026, `analysis_options.yaml` sesuai RULE-P020). Catatan kebersihan yang tidak memblokir ada di TASK-P026.
 
 ---
 
@@ -145,6 +163,7 @@ Ditutup: **OQ-P3** (kuota AI) diputuskan 2026-12-06: 10 permintaan per pengguna 
 
 | Tanggal | Ringkasan |
 |---|---|
+| 2026-12-06 | Tinjauan konsistensi `progress.md` terhadap PRD, Architecture, Schema, Design, Rules, dan kode kedua repo (baca saja; `flutter analyze` dan `flutter test` **tidak dijalankan** di sandbox karena Flutter tidak terpasang). Menambah TASK-P016, P026, P054 (celah FR-P003 sisi backend, kebersihan fondasi, FR-P050), tabel ketergantungan antar task, dan temuan dari repo web. `TODO-LATER.md` diisi. |
 | 2026-12-06 | TASK-P025 **Done**: `pub get`, `analyze`, `test`, dan uji manual di emulator (font, tombol, kartu, `ErrorAlert`, `EmptyState`, Snack, layar galat konfigurasi) lulus (dikonfirmasi founder). |
 | 2026-12-06 | TASK-P025: token `Rb*`, `RbTheme`, font, komponen dasar, pratinjau dev, dan tes ditulis; **belum dijalankan** (`analyze`, `test`, `run`). |
 | 2026-12-06 | TASK-P004 **Done**: `pub get`, `analyze`, `test`, build debug flavor dev, dan uji jalan (dev, tanpa `API_BASE_URL`, prod http, prod https) lulus tanpa galat (dikonfirmasi founder). |
