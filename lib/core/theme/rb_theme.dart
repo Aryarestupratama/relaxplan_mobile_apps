@@ -32,8 +32,8 @@ abstract final class RbTheme {
         WidgetStatePropertyAll<OutlinedBorder?>(StadiumBorder());
     final WidgetStateProperty<EdgeInsetsGeometry?> padding =
         WidgetStatePropertyAll<EdgeInsetsGeometry?>(
-      EdgeInsets.symmetric(horizontal: s.xl),
-    );
+          EdgeInsets.symmetric(horizontal: s.xl),
+        );
     final WidgetStateProperty<TextStyle?> buttonText =
         WidgetStatePropertyAll<TextStyle?>(t.button);
 
@@ -64,15 +64,11 @@ abstract final class RbTheme {
       padding: padding,
       textStyle: buttonText,
       foregroundColor: WidgetStateProperty.resolveWith<Color?>((states) {
-        return states.contains(WidgetState.disabled)
-            ? c.textMuted
-            : c.primary;
+        return states.contains(WidgetState.disabled) ? c.textMuted : c.primary;
       }),
       side: WidgetStateProperty.resolveWith<BorderSide?>((states) {
         return BorderSide(
-          color: states.contains(WidgetState.disabled)
-              ? c.border
-              : c.primary,
+          color: states.contains(WidgetState.disabled) ? c.border : c.primary,
           width: 1.5,
         );
       }),
@@ -83,9 +79,7 @@ abstract final class RbTheme {
       shape: pill,
       textStyle: buttonText,
       foregroundColor: WidgetStateProperty.resolveWith<Color?>((states) {
-        return states.contains(WidgetState.disabled)
-            ? c.textMuted
-            : c.primary;
+        return states.contains(WidgetState.disabled) ? c.textMuted : c.primary;
       }),
     );
 
@@ -113,6 +107,31 @@ abstract final class RbTheme {
         contentTextStyle: t.body.copyWith(color: c.onPrimary),
         actionTextColor: c.softLavender,
         shape: const RoundedRectangleBorder(borderRadius: RbRadius.card),
+      ),
+      appBarTheme: AppBarTheme(
+        backgroundColor: c.pageBg,
+        foregroundColor: c.primary,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        titleTextStyle: t.h2,
+      ),
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: c.card,
+        modalBackgroundColor: c.card,
+        surfaceTintColor: Colors.transparent,
+        dragHandleColor: c.border,
+        dragHandleSize: const Size(
+          RbSize.dragHandleWidth,
+          RbSize.dragHandleHeight,
+        ),
+        shape: const RoundedRectangleBorder(borderRadius: RbRadius.sheet),
+      ),
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
+        backgroundColor: c.primary,
+        foregroundColor: c.onPrimary,
+        extendedTextStyle: t.button,
+        shape: const StadiumBorder(),
       ),
       // Satu tema; ThemeExtension<dynamic> dipaksa oleh API Flutter.
       extensions: <ThemeExtension<dynamic>>[c, t, s],

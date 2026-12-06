@@ -1,0 +1,39 @@
+import 'package:flutter/widgets.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+
+/// Satu set ikon aplikasi: Lucide (RULE-P051). Semua ikon dipakai lewat
+/// kelas ini agar penggantian nama atau paket cukup di satu berkas.
+abstract final class RbIcons {
+  static const IconData add = LucideIcons.plus;
+  static const IconData back = LucideIcons.arrowLeft;
+  static const IconData check = LucideIcons.check;
+  static const IconData close = LucideIcons.x;
+  static const IconData calendar = LucideIcons.calendar;
+  static const IconData clock = LucideIcons.clock;
+  static const IconData flag = LucideIcons.flag;
+  static const IconData estimate = LucideIcons.hourglass;
+  static const IconData doing = LucideIcons.timer;
+  static const IconData delete = LucideIcons.trash2;
+  static const IconData expand = LucideIcons.chevronDown;
+  static const IconData collapse = LucideIcons.chevronUp;
+  static const IconData tasksEmpty = LucideIcons.clipboardList;
+  static const IconData errorField = LucideIcons.info;
+  static const IconData uncategorized = LucideIcons.tag;
+
+  /// Memetakan `icon_key` kategori (Schema ENT-P01) ke ikon. Kunci tak
+  /// dikenal jatuh ke [uncategorized] sehingga kategori tetap berikon.
+  static IconData category(String iconKey) {
+    switch (iconKey) {
+      case 'graduation-cap':
+        return LucideIcons.graduationCap;
+      case 'users':
+        return LucideIcons.users;
+      case 'heart':
+        return LucideIcons.heart;
+      case 'moon':
+        return LucideIcons.moon;
+      default:
+        return uncategorized;
+    }
+  }
+}

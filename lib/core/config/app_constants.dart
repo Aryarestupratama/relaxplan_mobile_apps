@@ -38,6 +38,14 @@ abstract final class AppConstants {
   /// Batas waktu permintaan pembagian AI (API-P003).
   static const Duration splitTimeout = Duration(seconds: 20);
 
+  /// Batas estimasi tugas dalam menit (Schema ENT-P03: 1..1440).
+  static const int estimateMinMinutes = 1;
+  static const int estimateMaxMinutes = 1440;
+
+  /// Rentang tahun pada pemilih tanggal tenggat.
+  static const int datePickerFirstYear = 2020;
+  static const int datePickerLastYear = 2100;
+
   // Nilai cadangan batas dari server.
   static const int fallbackTitleMaxChars = 120;
   static const int fallbackDescriptionMaxChars = 2000;

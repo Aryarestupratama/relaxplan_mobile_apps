@@ -1,0 +1,50 @@
+import 'package:relaxplan/core/db/app_database.dart';
+
+/// Pembuat data uji untuk tugas dan kategori (bukan berkas tes).
+Task makeTask({
+  String id = 't1',
+  String title = 'Tugas',
+  String? categoryId,
+  int priority = 2,
+  int status = 0,
+  String? dueDate,
+  String? dueTime,
+  int? estimateMinutes,
+  String? completedAt,
+  String createdAt = '2026-12-06T01:00:00.000Z',
+}) {
+  return Task(
+    id: id,
+    categoryId: categoryId,
+    source: 'manual',
+    title: title,
+    priority: priority,
+    status: status,
+    dueDate: dueDate,
+    dueTime: dueTime,
+    estimateMinutes: estimateMinutes,
+    completedAt: completedAt,
+    createdAt: createdAt,
+    updatedAt: createdAt,
+    isDeleted: false,
+  );
+}
+
+Category makeCategory({
+  String id = 'c1',
+  String name = 'Kuliah',
+  String colorKey = 'sky',
+  String iconKey = 'graduation-cap',
+}) {
+  return Category(
+    id: id,
+    name: name,
+    colorKey: colorKey,
+    iconKey: iconKey,
+    sortOrder: 0,
+    isDefault: true,
+    createdAt: '2026-12-06T01:00:00.000Z',
+    updatedAt: '2026-12-06T01:00:00.000Z',
+    isDeleted: false,
+  );
+}

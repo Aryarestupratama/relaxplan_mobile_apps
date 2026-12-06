@@ -18,3 +18,11 @@ final StreamProvider<List<Category>> categoriesProvider =
     StreamProvider<List<Category>>(
       (ref) => ref.watch(categoryRepositoryProvider).watchAll(),
     );
+
+/// Kategori menurut ID, untuk menampilkan kategori pada kartu tugas.
+final Provider<Map<String, Category>> categoryMapProvider =
+    Provider<Map<String, Category>>((ref) {
+      final List<Category> all =
+          ref.watch(categoriesProvider).value ?? const <Category>[];
+      return <String, Category>{for (final Category c in all) c.id: c};
+    });

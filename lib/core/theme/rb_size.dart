@@ -11,4 +11,15 @@ abstract final class RbSize {
 
   /// Wadah ikon pada `EmptyState`.
   static const double illustration = 96;
+
+  /// Lebar garis: biasa dan terpilih (Design bagian 2).
+  static const double borderWidth = 1;
+  static const double borderWidthSelected = 2;
+
+  /// Kotak centang bulat pada kartu tugas (area sentuh tetap [touchTarget]).
+  static const double checkbox = 24;
+
+  /// Pegangan seret pada sheet.
+  static const double dragHandleWidth = 40;
+  static const double dragHandleHeight = 4;
 }

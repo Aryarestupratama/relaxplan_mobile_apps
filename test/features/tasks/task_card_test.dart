@@ -1,0 +1,129 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:relaxplan/core/db/app_database.dart';
+import 'package:relaxplan/core/theme/rb_theme.dart';
+import 'package:relaxplan/core/time/day_clock.dart';
+import 'package:relaxplan/features/tasks/data/task_values.dart';
+import 'package:relaxplan/features/tasks/ui/task_card.dart';
+import 'package:relaxplan/features/tasks/ui/task_checkbox.dart';
+
+import 'task_fixtures.dart';
+
+Widget _wrap(
+  Task task, {
+  Category? category,
+  VoidCallback? onToggle,
+  VoidCallback? onOpen,
+  VoidCallback? onReschedule,
+}) {
+  return MaterialApp(
+    theme: RbTheme.light(),
+    home: Scaffold(
+      body: SingleChildScrollView(
+        child: TaskCard(
+          task: task,
+          category: category,
+          clock: const DayClock(dayStartHour: 4),
+          now: DateTime(2026, 12, 6, 10),
+          onToggleDone: onToggle ?? () {},
+          onOpen: onOpen ?? () {},
+          onReschedule: onReschedule ?? () {},
+        ),
+      ),
+    ),
+  );
+}
+
+void main() {
+  setUpAll(() async {
+    await initializeDateFormatting('id');
+  });
+
+  testWidgets('menampilkan judul, kategori, prioritas, tenggat, estimasi', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _wrap(
+        makeTask(
+          title: 'Laporan praktikum',
+          categoryId: 'c1',
+          priority: TaskPriority.high,
+          dueDate: '2026-12-07',
+          dueTime: '16:00',
+          estimateMinutes: 90,
+        ),
+        category: makeCategory(),
+      ),
+    );
+
+    expect(find.text('Laporan praktikum'), findsOneWidget);
+    expect(find.text('Kuliah'), findsOneWidget);
+    expect(find.text('Tinggi'), findsOneWidget);
+    expect(find.text('Besok, 16.00'), findsOneWidget);
+    expect(find.text('1 jam 30 mnt'), findsOneWidget);
+    expect(find.text('Geser jadwal?'), findsNothing);
+  });
+
+  testWidgets('tanpa kategori menampilkan "Tanpa kategori"', (tester) async {
+    await tester.pumpWidget(_wrap(makeTask()));
+    expect(find.text('Tanpa kategori'), findsOneWidget);
+  });
+
+  testWidgets('terlambat: teks, ikon, dan tautan Geser jadwal', (tester) async {
+    int reschedules = 0;
+    await tester.pumpWidget(
+      _wrap(makeTask(dueDate: '2026-12-05'), onReschedule: () => reschedules++),
+    );
+
+    expect(find.textContaining('Terlambat 1 hari'), findsOneWidget);
+    await tester.tap(find.text('Geser jadwal?'));
+    expect(reschedules, 1);
+  });
+
+  testWidgets('tugas selesai tidak ditandai terlambat dan judulnya dicoret', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _wrap(
+        makeTask(
+          title: 'Selesai',
+          status: TaskStatus.done,
+          dueDate: '2026-12-05',
+        ),
+      ),
+    );
+
+    expect(find.textContaining('Terlambat'), findsNothing);
+    final Text title = tester.widget<Text>(find.text('Selesai'));
+    expect(title.style?.decoration, TextDecoration.lineThrough);
+  });
+
+  testWidgets('kotak centang dan kartu memanggil aksinya masing-masing', (
+    tester,
+  ) async {
+    int toggles = 0;
+    int opens = 0;
+    await tester.pumpWidget(
+      _wrap(
+        makeTask(title: 'Judul'),
+        onToggle: () => toggles++,
+        onOpen: () => opens++,
+      ),
+    );
+
+    await tester.tap(find.byType(TaskCheckbox));
+    expect(toggles, 1);
+    expect(opens, 0);
+
+    await tester.tap(find.text('Judul'));
+    expect(opens, 1);
+  });
+
+  testWidgets('kotak centang punya label pembaca layar', (tester) async {
+    final SemanticsHandle handle = tester.ensureSemantics();
+    await tester.pumpWidget(_wrap(makeTask(title: 'Judul')));
+    expect(find.bySemanticsLabel('Tandai selesai: Judul'), findsOneWidget);
+    handle.dispose();
+  });
+}

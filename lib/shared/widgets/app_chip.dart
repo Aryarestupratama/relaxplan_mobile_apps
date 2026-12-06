@@ -1,0 +1,102 @@
+import 'package:flutter/material.dart';
+import 'package:relaxplan/core/theme/rb_context.dart';
+import 'package:relaxplan/core/theme/rb_icons.dart';
+import 'package:relaxplan/core/theme/rb_radius.dart';
+import 'package:relaxplan/core/theme/rb_size.dart';
+
+/// Chip pil 32dp berisi ikon dan teks (CMP-P02). Makna tidak bergantung pada
+/// warna: selalu ada teks, dan ikon bila diberikan.
+///
+/// Bila [onTap] diberikan, chip menjadi kontrol dengan area sentuh 48dp.
+/// [selected] memberi tepi 2dp, latar lavender, dan ikon centang.
+class AppChip extends StatelessWidget {
+  const AppChip({
+    super.key,
+    required this.label,
+    this.icon,
+    this.background,
+    this.foreground,
+    this.selected = false,
+    this.onTap,
+    this.semanticsLabel,
+  });
+
+  final String label;
+  final IconData? icon;
+
+  /// Latar; bawaan `surfaceAlt`. Teks tetap navy di atas pastel (RULE-P052).
+  final Color? background;
+
+  /// Warna teks dan ikon; bawaan navy.
+  final Color? foreground;
+  final bool selected;
+  final VoidCallback? onTap;
+  final String? semanticsLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.rbColors;
+    final text = context.rbText;
+    final space = context.rbSpace;
+    final Color ink = foreground ?? colors.primary;
+    final IconData? leading = selected ? RbIcons.check : icon;
+    final VoidCallback? tap = onTap;
+
+    final Widget pill = Container(
+      constraints: const BoxConstraints(minHeight: RbSize.chipHeight),
+      padding: EdgeInsets.symmetric(horizontal: space.md, vertical: space.xs),
+      decoration: BoxDecoration(
+        color: selected ? colors.softLavender : background ?? colors.surfaceAlt,
+        borderRadius: RbRadius.pill,
+        border: selected
+            ? Border.all(
+                color: colors.primary,
+                width: RbSize.borderWidthSelected,
+              )
+            : null,
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          if (leading != null) ...<Widget>[
+            Icon(leading, size: RbSize.iconSmall, color: ink),
+            SizedBox(width: space.xs),
+          ],
+          Flexible(
+            child: Text(
+              label,
+              style: text.small.copyWith(
+                color: ink,
+                fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+
+    if (tap == null) {
+      return Semantics(
+        container: true,
+        label: semanticsLabel ?? label,
+        excludeSemantics: true,
+        child: pill,
+      );
+    }
+
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: semanticsLabel ?? label,
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: tap,
+        borderRadius: RbRadius.pill,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: RbSize.touchTarget),
+          child: Center(widthFactor: 1, child: pill),
+        ),
+      ),
+    );
+  }
+}

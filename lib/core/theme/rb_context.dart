@@ -12,5 +12,6 @@ extension RbThemeContext on BuildContext {
   RbText get rbText =>
       Theme.of(this).extension<RbText>() ?? RbText.fromColors(RbColors.light);
 
-  RbSpace get rbSpace => Theme.of(this).extension<RbSpace>() ?? RbSpace.standard;
+  RbSpace get rbSpace =>
+      Theme.of(this).extension<RbSpace>() ?? RbSpace.standard;
 }

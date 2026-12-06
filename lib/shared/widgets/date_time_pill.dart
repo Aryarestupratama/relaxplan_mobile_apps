@@ -1,0 +1,79 @@
+import 'package:flutter/material.dart';
+import 'package:relaxplan/core/theme/rb_context.dart';
+import 'package:relaxplan/core/theme/rb_icons.dart';
+import 'package:relaxplan/core/theme/rb_radius.dart';
+import 'package:relaxplan/core/theme/rb_size.dart';
+
+/// Pil bertepi `inputBorder` berisi ikon, nilai, dan panah kecil (CMP-P10).
+/// Membuka pemilih sistem lewat [onTap]; [onTap] null menonaktifkan pil.
+class DateTimePill extends StatelessWidget {
+  const DateTimePill({
+    super.key,
+    required this.icon,
+    required this.hint,
+    required this.semanticsLabel,
+    this.value,
+    this.onTap,
+  });
+
+  final IconData icon;
+
+  /// Teks bila belum ada nilai.
+  final String hint;
+
+  /// Nilai terformat, atau null bila belum dipilih.
+  final String? value;
+
+  /// Nama kontrol untuk pembaca layar (mis. "Tanggal tenggat").
+  final String semanticsLabel;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.rbColors;
+    final text = context.rbText;
+    final space = context.rbSpace;
+    final String? shown = value;
+    final bool enabled = onTap != null;
+    final Color ink = enabled ? colors.primary : colors.textMuted;
+
+    return Semantics(
+      button: true,
+      enabled: enabled,
+      label: shown == null ? semanticsLabel : '$semanticsLabel, $shown',
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: RbRadius.pill,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: RbSize.touchTarget),
+          padding: EdgeInsets.symmetric(horizontal: space.lg),
+          decoration: BoxDecoration(
+            borderRadius: RbRadius.pill,
+            border: Border.all(
+              color: enabled ? colors.inputBorder : colors.border,
+              width: RbSize.borderWidth,
+            ),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Icon(icon, size: RbSize.iconSmall, color: ink),
+              SizedBox(width: space.sm),
+              Flexible(
+                child: Text(
+                  shown ?? hint,
+                  style: text.body.copyWith(
+                    color: shown == null ? colors.textMuted : ink,
+                  ),
+                ),
+              ),
+              SizedBox(width: space.sm),
+              Icon(RbIcons.expand, size: RbSize.iconSmall, color: ink),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

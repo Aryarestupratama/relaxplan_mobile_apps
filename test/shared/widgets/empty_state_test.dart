@@ -12,7 +12,9 @@ Widget _wrap(Widget child) {
 }
 
 void main() {
-  testWidgets('EmptyState menampilkan pesan dan memanggil aksi', (tester) async {
+  testWidgets('EmptyState menampilkan pesan dan memanggil aksi', (
+    tester,
+  ) async {
     int taps = 0;
     await tester.pumpWidget(
       _wrap(

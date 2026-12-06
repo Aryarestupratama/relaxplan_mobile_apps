@@ -10,6 +10,92 @@ abstract final class AppTexts {
       'Coba pasang versi terbaru atau hubungi pengembang.';
 
   static const String retry = 'Coba lagi';
+  static const String cancel = 'Batal';
+  static const String undo = 'Batalkan';
+  static const String close = 'Tutup';
+  static const String back = 'Kembali';
+
+  // Tugas (TASK-P032).
+  static const String openTasks = 'Buka daftar tugas';
+  static const String tasksTitle = 'Tugas';
+  static const String addTask = 'Tambah tugas';
+  static const String editTask = 'Ubah tugas';
+  static const String tasksEmptyTitle = 'Belum ada tugas';
+  static const String tasksEmptyMessage =
+      'Santai dulu, atau tambahkan yang pertama.';
+  static const String sectionActive = 'Belum selesai';
+  static const String sectionDonePrefix = 'Selesai';
+
+  static String sectionDone(int count) => '$sectionDonePrefix ($count)';
+
+  // Formulir tugas.
+  static const String taskNameLabel = 'Nama tugas';
+  static const String taskNameHint = 'Apa yang mau kamu kerjakan?';
+  static const String descriptionLabel = 'Deskripsi (opsional)';
+  static const String categoryLabel = 'Kategori';
+  static const String noCategory = 'Tanpa kategori';
+  static const String priorityLabel = 'Prioritas';
+  static const String priorityHigh = 'Tinggi';
+  static const String priorityMedium = 'Sedang';
+  static const String priorityLow = 'Rendah';
+  static const String dueLabel = 'Tenggat';
+  static const String pickDate = 'Pilih tanggal';
+  static const String pickTime = 'Pilih jam';
+  static const String clearDue = 'Hapus tenggat';
+  static const String estimateLabel = 'Estimasi (menit)';
+  static const String estimateHint = 'mis. 90';
+  static const String statusLabel = 'Status';
+  static const String statusTodo = 'Belum';
+  static const String statusDoing = 'Dikerjakan';
+  static const String statusDone = 'Selesai';
+  static const String saveTask = 'Simpan tugas';
+  static const String processing = 'Memproses...';
+  static const String deleteTask = 'Hapus tugas';
+
+  // Validasi formulir (pesan ramah; server tetap memvalidasi, RULE-P023).
+  static const String errorTitleRequired = 'Tulis nama tugasnya dulu, ya.';
+  static const String errorEstimateInvalid =
+      'Isi estimasi dengan angka 1 sampai 1440 menit.';
+
+  static String errorTitleTooLong(int max) =>
+      'Nama tugas paling banyak $max karakter.';
+
+  static String errorDescriptionTooLong(int max) =>
+      'Deskripsi paling banyak $max karakter.';
+
+  // Umpan balik.
+  static const String taskAdded = 'Tugas ditambahkan.';
+  static const String taskUpdated = 'Perubahan tersimpan.';
+  static const String taskDeleted = 'Tugas dihapus.';
+  static const String taskDoneSnack = 'Kerja bagus! Satu tugas selesai.';
+  static const String deleteTaskTitle = 'Hapus tugas ini?';
+  static const String deleteTaskBody =
+      'Tugas dan subtugasnya akan dihapus dan tidak bisa dikembalikan.';
+  static const String delete = 'Hapus';
+
+  // Tenggat dan keterlambatan (nada tidak menghakimi, RULE-P052).
+  static const String today = 'Hari ini';
+  static const String tomorrow = 'Besok';
+  static const String rescheduleLink = 'Geser jadwal?';
+  static const String overdueSameDay = 'Sudah lewat jamnya';
+
+  static String overdueDays(int days) => 'Terlambat $days hari';
+
+  static String estimateMinutes(int minutes) => '$minutes mnt';
+
+  static String estimateHours(int hours) => '$hours jam';
+
+  static String estimateHoursMinutes(int hours, int minutes) =>
+      '$hours jam $minutes mnt';
+
+  // Label pembaca layar.
+  static String markDone(String title) => 'Tandai selesai: $title';
+
+  static String markNotDone(String title) => 'Tandai belum selesai: $title';
+
+  // Alat pengembangan (hanya tampil di flavor dev; dihapus di TASK-P034).
+  static const String devSeedCategories = 'Isi kategori contoh (dev)';
+  static const String devSeedCategoriesDone = 'Kategori contoh ditambahkan.';
 
   // Galat jaringan dan API (pesan ramah, tanpa detail teknis; RULE-P039).
   static const String errorOffline =

@@ -1,0 +1,112 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:relaxplan/core/theme/rb_context.dart';
+import 'package:relaxplan/core/theme/rb_icons.dart';
+import 'package:relaxplan/core/theme/rb_radius.dart';
+import 'package:relaxplan/core/theme/rb_size.dart';
+
+/// Isian teks (CMP-P18): label terlihat di atas, tepi 1dp `inputBorder`,
+/// cincin `primary` saat fokus, galat di bawah dengan ikon dan teks.
+///
+/// Galat dikelola pemanggil lewat [errorText] dan diumumkan ke pembaca layar.
+class InputField extends StatelessWidget {
+  const InputField({
+    super.key,
+    required this.label,
+    required this.controller,
+    this.hint,
+    this.errorText,
+    this.maxLines = 1,
+    this.keyboardType,
+    this.textInputAction,
+    this.inputFormatters,
+    this.onChanged,
+  });
+
+  final String label;
+  final TextEditingController controller;
+  final String? hint;
+  final String? errorText;
+  final int maxLines;
+  final TextInputType? keyboardType;
+  final TextInputAction? textInputAction;
+  final List<TextInputFormatter>? inputFormatters;
+  final ValueChanged<String>? onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.rbColors;
+    final text = context.rbText;
+    final space = context.rbSpace;
+    final String? error = errorText;
+    final bool hasError = error != null;
+
+    OutlineInputBorder border(Color color, double width) {
+      return OutlineInputBorder(
+        borderRadius: RbRadius.input,
+        borderSide: BorderSide(color: color, width: width),
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Text(label, style: text.small.copyWith(color: colors.primary)),
+        SizedBox(height: space.xs),
+        TextField(
+          controller: controller,
+          maxLines: maxLines,
+          minLines: 1,
+          keyboardType: keyboardType,
+          textInputAction: textInputAction,
+          inputFormatters: inputFormatters,
+          onChanged: onChanged,
+          style: text.body,
+          decoration: InputDecoration(
+            hintText: hint,
+            hintStyle: text.body.copyWith(color: colors.textMuted),
+            isDense: false,
+            contentPadding: EdgeInsets.symmetric(
+              horizontal: space.md,
+              vertical: space.md,
+            ),
+            constraints: const BoxConstraints(minHeight: RbSize.touchTarget),
+            enabledBorder: border(
+              hasError ? colors.danger : colors.inputBorder,
+              RbSize.borderWidth,
+            ),
+            focusedBorder: border(
+              hasError ? colors.danger : colors.primary,
+              RbSize.borderWidthSelected,
+            ),
+          ),
+        ),
+        if (error != null)
+          Semantics(
+            liveRegion: true,
+            container: true,
+            child: Padding(
+              padding: EdgeInsets.only(top: space.xs),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Icon(
+                    RbIcons.errorField,
+                    size: RbSize.iconSmall,
+                    color: colors.danger,
+                  ),
+                  SizedBox(width: space.xs),
+                  Expanded(
+                    child: Text(
+                      error,
+                      style: text.small.copyWith(color: colors.danger),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}

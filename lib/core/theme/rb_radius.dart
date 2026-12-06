@@ -14,6 +14,11 @@ abstract final class RbRadius {
   /// Panel, sheet, dialog, wadah ilustrasi besar.
   static const BorderRadius panel = BorderRadius.all(Radius.circular(24));
 
+  /// Sudut atas sheet bawah (radius panel).
+  static const BorderRadius sheet = BorderRadius.vertical(
+    top: Radius.circular(24),
+  );
+
   /// Pil penuh: chip, tombol, saklar.
   static const BorderRadius pill = BorderRadius.all(Radius.circular(999));
 }
