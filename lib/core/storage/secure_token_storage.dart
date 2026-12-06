@@ -5,9 +5,7 @@ import 'package:relaxplan/core/storage/token_storage.dart';
 
 /// [TokenStorage] di Keystore Android lewat `flutter_secure_storage`.
 class SecureTokenStorage implements TokenStorage {
-  const SecureTokenStorage({
-    FlutterSecureStorage storage = const FlutterSecureStorage(),
-  }) : _storage = storage;
+  const SecureTokenStorage({this._storage = const FlutterSecureStorage()});
 
   final FlutterSecureStorage _storage;
 

@@ -4,8 +4,7 @@ import 'package:relaxplan/core/config/app_constants.dart';
 /// Menambah `X-App-Version` (dibaca sekali lalu disimpan) pada setiap
 /// permintaan. `X-App-Id` dan `Accept` sudah ada di opsi dasar.
 class AppHeadersInterceptor extends Interceptor {
-  AppHeadersInterceptor({required Future<String> Function() loadAppVersion})
-    : _loadAppVersion = loadAppVersion;
+  AppHeadersInterceptor({required this._loadAppVersion});
 
   final Future<String> Function() _loadAppVersion;
   String? _version;

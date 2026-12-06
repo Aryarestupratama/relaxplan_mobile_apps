@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Architecture
-Version: 0.6 | Status: Draft | Last updated: 2026-12-06
+Version: 0.7 | Status: Draft | Last updated: 2026-12-06
 Depends on: PRD Relaxplan Mobile, Architecture RelaxMate Mobile, Architecture RelaxBoss (web), Schema Relaxplan Mobile, Rules Relaxplan Mobile | Owner: Founder (solo developer)
 
 Label: `[Verified]` ada sumber (untuk bagian yang disalin dari RelaxMate: Architecture RelaxMate Mobile), `[Inference]` kesimpulan, `[Assumption]` bisa diubah. **Belum ada kode Relaxplan**; semua yang tidak berlabel `[Verified]` adalah rencana dan harus diperbarui mengikuti kode begitu ada (bila berbeda dari kode, kode yang benar). Kedalaman: **Lite**. Dokumen ini hanya mengatur sisi mobile dan tambahan di backend. Subsistem AI (rotasi key, `ChatCompletionClient`, `CrisisDetector`), enkripsi, dan admin tetap di Architecture web dan tidak diulang.
@@ -69,7 +69,7 @@ relaxplan-mobile-apps/              # nama repo; paket Dart: relaxplan
       api/        # ApiClient (dio), AppHeadersInterceptor, AuthInterceptor, api_providers, JsonMap, SessionExpiredSignal
       error/      # ApiException, ApiErrorKind, error_mapper
       storage/    # TokenStorage (antarmuka), SecureTokenStorage, LocalFlags (shared_preferences)
-      db/         # AppDatabase (Drift), tabel, DAO, migrasi
+      db/         # AppDatabase (Drift), tables/ (satu tabel per berkas), db_providers; migrasi di AppDatabase.migration
       sync/       # Outbox, SyncEngine, SyncStatus, SyncClient (push/pull), conflict rules
       notifications/ # ReminderPlanner (murni), ReminderScheduler, channel, permission helper
       time/       # DayClock (jam awal hari), floating date/time helpers, formatter id
@@ -319,7 +319,7 @@ Perlindungan lain: `android:allowBackup="false"`; `usesCleartextTraffic` hanya d
 | Application ID | `id.my.relaxboss.relaxplan` (`.dev` untuk flavor dev) `[Assumption]`; paket Dart `relaxplan` |
 | Izin manifest | `INTERNET`, `POST_NOTIFICATIONS` (Android 13+), `SCHEDULE_EXACT_ALARM`, `RECEIVE_BOOT_COMPLETED`, `VIBRATE`. Kecocokan `SCHEDULE_EXACT_ALARM` dengan kebijakan Play untuk aplikasi to-do dan perilakunya per versi Android **dicek saat implementasi** (TASK-P003) `[Assumption]`. Tanpa izin lain pada Fase 1 |
 | Menjalankan | `flutter run --flavor dev -t lib/main_dev.dart --dart-define=API_BASE_URL=http://10.0.2.2:8000`; server tiruan: `node tool/mock_api.mjs <mode>` |
-| Kode terbangkit | Drift memakai `build_runner`; berkas `*.g.dart` tidak di-commit atau di-commit menurut keputusan TASK-P005 `[Assumption: di-commit agar build tanpa langkah tambahan]` |
+| Kode terbangkit | Drift memakai `build_runner`; berkas `*.g.dart` tidak di-commit atau di-commit menurut keputusan TASK-P005 (keputusan TASK-P005: **di-commit**, agar build tidak butuh langkah tambahan; dikecualikan dari analisis lewat `analysis_options.yaml`) |
 | Penandatanganan | Keystore dan `key.properties` di luar repo dan di `.gitignore` (RULE-P013); salinan keystore disimpan terpisah |
 | Rilis | `flutter build appbundle` lokal, R8 aktif, Play App Signing; internal testing, closed testing, produksi |
 | Preflight mobile | Daftar periksa sebelum rilis: flavor `prod`, `debuggable=false`, tanpa cleartext, `allowBackup=false`, versi consent cocok dengan server, tanpa akun atau endpoint `dev`, kontak bantuan fallback bukan dummy, pengingat diuji di >= 2 perangkat nyata |
@@ -365,10 +365,10 @@ Setiap layar punya status memuat, kosong, galat, sukses, dan offline (RULE-P053)
 | `shared_preferences` | Penanda ringan dan cache kontak bantuan | Belum |
 | `flutter_animate` | Gerak komponen, Dart murni | Belum |
 | `flutter_lints` (dev) | Aturan lint dasar | Belum |
-| `drift` + `drift_flutter` (atau `sqlite3_flutter_libs`) + `drift_dev` dan `build_runner` (dev) | Basis data lokal bertipe dengan migrasi dan aliran reaktif (ADR-P01) | Belum |
+| `drift` + `drift_flutter` + `drift_dev` dan `build_runner` (dev) | Basis data lokal bertipe dengan migrasi dan aliran reaktif (ADR-P01) | Terpasang (TASK-P030) |
 | `flutter_local_notifications` | Pengingat lokal terjadwal tanpa server (ADR-P06) | Belum |
 | `timezone` + `flutter_timezone` | Jadwal notifikasi sesuai zona waktu perangkat | Belum |
-| `uuid` | ID klien untuk baris dan mutasi (ADR-P03) | Belum |
+| `uuid` | ID klien untuk baris dan mutasi (ADR-P03) | Terpasang (TASK-P030) |
 | `intl` | Format tanggal dan jam bahasa Indonesia | Terpasang (TASK-P004) |
 | `android_intent_plus` (kandidat) | Membuka halaman pengaturan penghemat baterai untuk panduan pengingat | Putuskan di TASK-P041 |
 | `file_picker` atau `image_picker` (kandidat) | Memilih lampiran lewat pemilih sistem tanpa izin penyimpanan luas | Fase 3 |
@@ -415,7 +415,7 @@ Alat pengembangan di luar aplikasi: Node.js untuk `tool/mock_api.mjs` dan `tool/
 |---|---|---|
 | OQ-AP1 | Kecocokan `SCHEDULE_EXACT_ALARM` dengan kebijakan Play untuk Relaxplan, dan perilaku di Android 12 hingga 15 | Open (TASK-P003) |
 | OQ-AP2 | Perilaku plugin notifikasi di Oppo dan Xiaomi (penghemat baterai, mulai otomatis) dan panduan yang efektif | Open (TASK-P003, TASK-P041) |
-| OQ-AP3 | Berkas Drift terbangkit di-commit atau tidak | Open (TASK-P005) |
+| OQ-AP3 | Berkas Drift terbangkit di-commit atau tidak | **Closed** (TASK-P005): di-commit |
 | OQ-AP4 | Nama rute dan consent AI bersama (lihat OQ-P2) | Open |
 | OQ-AP5 | Batas 200 pengingat dan jendela 30 hari memadai untuk pengguna dengan banyak tugas | Open (uji TASK-P042) |
 
@@ -429,3 +429,4 @@ Alat pengembangan di luar aplikasi: Node.js untuk `tool/mock_api.mjs` dan `tool/
 | 0.4 | 2026-12-06 | TASK-P025: `core/theme` (token `Rb*`, `RbTheme.light()`), font Plus Jakarta Sans dibundel di `assets/fonts`, komponen dasar `SurfaceCard`, `EmptyState`, `ErrorAlert`, `Snack` di `shared/widgets`. `lucide_icons_flutter` ditunda sampai layar nyata pertama (TASK-P032). |
 | 0.5 | 2026-12-06 | ADR-P14 dan bagian 9 diperbarui dengan hasil pembacaan kode repo web (`AiFeature`, `ai_usage_daily`, `IssueMobileToken`); rujukan task disesuaikan dengan board `progress.md`. |
 | 0.6 | 2026-12-06 | TASK-P020: bagian 5.3 (klien API: header, batas waktu, pemetaan galat, kebijakan 401); `dio`, `flutter_secure_storage`, `package_info_plus` terpasang; struktur `core/api`, `core/error`, `core/storage` disesuaikan dengan kode. |
+| 0.7 | 2026-12-06 | TASK-P030 dan TASK-P005: basis data lokal Drift (`core/db`), `Outbox` (`core/sync`), repository tugas, subtugas, kategori, dan pengaturan; `*.g.dart` di-commit (OQ-AP3 ditutup); `drift`, `drift_flutter`, `uuid` terpasang. |

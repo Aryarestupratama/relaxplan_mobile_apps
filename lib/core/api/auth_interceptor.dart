@@ -7,11 +7,7 @@ import 'package:relaxplan/core/storage/token_storage.dart';
 /// Token dihapus hanya bila permintaan yang ditolak memang membawa token
 /// itu dan token tersimpan belum berganti (misalnya karena masuk ulang).
 class AuthInterceptor extends Interceptor {
-  AuthInterceptor({
-    required TokenStorage tokenStorage,
-    required SessionExpiredSignal sessionExpired,
-  }) : _tokenStorage = tokenStorage,
-       _sessionExpired = sessionExpired;
+  AuthInterceptor({required this._tokenStorage, required this._sessionExpired});
 
   /// Isi `RequestOptions.extra` dengan `true` untuk tidak memasang token
   /// (masuk, daftar, lupa sandi, konfigurasi).

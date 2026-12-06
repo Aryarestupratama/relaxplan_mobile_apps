@@ -1,0 +1,187 @@
+import 'package:drift/drift.dart';
+import 'package:relaxplan/core/db/app_database.dart';
+import 'package:relaxplan/core/sync/outbox.dart';
+import 'package:relaxplan/features/tasks/data/task_draft.dart';
+import 'package:relaxplan/features/tasks/data/task_sync_mapper.dart';
+import 'package:relaxplan/features/tasks/data/task_values.dart';
+
+/// Tugas tidak ada atau sudah dihapus.
+class TaskNotFoundException implements Exception {
+  const TaskNotFoundException();
+
+  @override
+  String toString() => 'TaskNotFoundException';
+}
+
+/// Satu-satunya pintu baca dan tulis tugas (RULE-P022, RULE-P034).
+///
+/// Setiap tulis menulis baris lokal dan baris `outbox` dalam satu transaksi.
+class TaskRepository {
+  TaskRepository(
+    this._db,
+    this._outbox, {
+    required this._newId,
+    required this._clock,
+  });
+
+  final AppDatabase _db;
+  final Outbox _outbox;
+  final String Function() _newId;
+  final DateTime Function() _clock;
+
+  String _now() => _clock().toUtc().toIso8601String();
+
+  /// Semua tugas yang belum dihapus.
+  Stream<List<Task>> watchAll() {
+    return (_db.select(_db.tasks)
+          ..where((t) => t.isDeleted.equals(false))
+          ..orderBy(<OrderClauseGenerator<$TasksTable>>[
+            (t) => OrderingTerm.asc(t.createdAt),
+          ]))
+        .watch();
+  }
+
+  Stream<Task?> watchById(String id) {
+    return (_db.select(_db.tasks)
+          ..where((t) => t.id.equals(id) & t.isDeleted.equals(false)))
+        .watchSingleOrNull();
+  }
+
+  /// Membuat tugas dan mengembalikan ID-nya.
+  Future<String> create(TaskDraft draft) {
+    return _db.transaction(() async {
+      final String id = _newId();
+      final String now = _now();
+      final String? dueDate = draft.dueDate;
+      await _db
+          .into(_db.tasks)
+          .insert(
+            TasksCompanion.insert(
+              id: id,
+              title: draft.title.trim(),
+              createdAt: now,
+              updatedAt: now,
+              description: Value(_blankToNull(draft.description)),
+              categoryId: Value(draft.categoryId),
+              priority: Value(draft.priority),
+              dueDate: Value(dueDate),
+              dueTime: Value(dueDate == null ? null : draft.dueTime),
+              estimateMinutes: Value(draft.estimateMinutes),
+            ),
+          );
+      await _enqueueUpsert(id);
+      return id;
+    });
+  }
+
+  /// Mengganti isian tugas dengan [draft].
+  Future<void> update(String id, TaskDraft draft) {
+    return _db.transaction(() async {
+      await _requireLive(id);
+      final String? dueDate = draft.dueDate;
+      await (_db.update(_db.tasks)..where((t) => t.id.equals(id))).write(
+        TasksCompanion(
+          title: Value(draft.title.trim()),
+          description: Value(_blankToNull(draft.description)),
+          categoryId: Value(draft.categoryId),
+          priority: Value(draft.priority),
+          dueDate: Value(dueDate),
+          dueTime: Value(dueDate == null ? null : draft.dueTime),
+          estimateMinutes: Value(draft.estimateMinutes),
+          updatedAt: Value(_now()),
+        ),
+      );
+      await _enqueueUpsert(id);
+    });
+  }
+
+  /// Mengubah status. Selesai mengisi `completed_at`; kembali ke Belum atau
+  /// Dikerjakan mengosongkannya (Schema ENT-P03).
+  Future<void> setStatus(String id, int status) {
+    return _db.transaction(() async {
+      final Task task = await _requireLive(id);
+      final String now = _now();
+      final String? completedAt = status == TaskStatus.done
+          ? (task.completedAt ?? now)
+          : null;
+      await (_db.update(_db.tasks)..where((t) => t.id.equals(id))).write(
+        TasksCompanion(
+          status: Value(status),
+          completedAt: Value(completedAt),
+          updatedAt: Value(now),
+        ),
+      );
+      await _enqueueUpsert(id);
+    });
+  }
+
+  /// Menandai tugas dan subtugasnya terhapus lalu mengirim mutasi hapus.
+  /// Rencana induk ikut ditandai hapus bila tidak ada tugas hidup tersisa
+  /// (Schema 4).
+  Future<void> delete(String id) {
+    return _db.transaction(() async {
+      final Task task = await _requireLive(id);
+      final String now = _now();
+      await (_db.update(_db.tasks)..where((t) => t.id.equals(id))).write(
+        TasksCompanion(isDeleted: const Value(true), updatedAt: Value(now)),
+      );
+      await (_db.update(_db.subtasks)..where((s) => s.taskId.equals(id))).write(
+        SubtasksCompanion(isDeleted: const Value(true), updatedAt: Value(now)),
+      );
+      await _outbox.enqueue(
+        entity: SyncEntity.task,
+        op: SyncOp.delete,
+        entityId: id,
+      );
+
+      final String? planId = task.planId;
+      if (planId != null) {
+        final List<Task> remaining =
+            await (_db.select(_db.tasks)..where(
+                  (t) => t.planId.equals(planId) & t.isDeleted.equals(false),
+                ))
+                .get();
+        if (remaining.isEmpty) {
+          await (_db.update(
+            _db.plans,
+          )..where((p) => p.id.equals(planId))).write(
+            PlansCompanion(isDeleted: const Value(true), updatedAt: Value(now)),
+          );
+          await _outbox.enqueue(
+            entity: SyncEntity.plan,
+            op: SyncOp.delete,
+            entityId: planId,
+          );
+        }
+      }
+    });
+  }
+
+  Future<Task> _requireLive(String id) async {
+    final Task? task =
+        await (_db.select(_db.tasks)
+              ..where((t) => t.id.equals(id) & t.isDeleted.equals(false)))
+            .getSingleOrNull();
+    if (task == null) {
+      throw const TaskNotFoundException();
+    }
+    return task;
+  }
+
+  Future<void> _enqueueUpsert(String id) async {
+    final Task task = await (_db.select(
+      _db.tasks,
+    )..where((t) => t.id.equals(id))).getSingle();
+    await _outbox.enqueue(
+      entity: SyncEntity.task,
+      op: SyncOp.upsert,
+      entityId: id,
+      data: taskSyncData(task),
+    );
+  }
+
+  static String? _blankToNull(String? value) {
+    final String? trimmed = value?.trim();
+    return (trimmed == null || trimmed.isEmpty) ? null : trimmed;
+  }
+}

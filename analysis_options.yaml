@@ -8,6 +8,7 @@ analyzer:
     strict-raw-types: true
   exclude:
     - build/**
+    - "**/*.g.dart"
     - android/**
     - ios/**
     - web/**

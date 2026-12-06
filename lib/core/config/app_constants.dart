@@ -14,6 +14,12 @@ abstract final class AppConstants {
   /// Kunci token di `flutter_secure_storage` (RULE-P031).
   static const String tokenStorageKey = 'auth_token';
 
+  /// Nama berkas basis data lokal (di penyimpanan privat aplikasi).
+  static const String databaseName = 'relaxplan';
+
+  /// Kunci baris tunggal pengaturan di basis data lokal (OQ-P12).
+  static const String settingsLocalId = 'settings';
+
   /// Batas waktu jaringan umum. Permintaan pembagian AI memakai
   /// [splitTimeout] yang diberikan per permintaan.
   static const Duration apiConnectTimeout = Duration(seconds: 10);

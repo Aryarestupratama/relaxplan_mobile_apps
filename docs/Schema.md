@@ -1,8 +1,8 @@
 # Relaxplan Mobile - Schema
-Version: 0.2 | Status: Draft | Last updated: 2026-12-06
+Version: 0.3 | Status: Draft | Last updated: 2026-12-06
 Depends on: PRD Relaxplan Mobile, Architecture Relaxplan Mobile, Schema RelaxBoss (web) | Owner: Founder (solo developer)
 
-Label: `[Assumption]` bisa diubah. **Belum ada migration atau kode**; dokumen ini adalah rencana dan harus diperbarui mengikuti kode (RULE-P005). Kedalaman: **Lite**. Skema ini menambah tabel di database RelaxBoss yang sama (MySQL, Laravel); tabel pengguna, token, consent, dan lainnya tidak diubah kecuali dicatat di bawah. Dokumen ini juga memuat tabel **lokal** di perangkat (Drift).
+Label: `[Assumption]` bisa diubah. **Belum ada migration server**; tabel lokal (bagian 3) sudah ada di kode sejak TASK-P030. Dokumen ini harus diperbarui mengikuti kode (RULE-P005). Kedalaman: **Lite**. Skema ini menambah tabel di database RelaxBoss yang sama (MySQL, Laravel); tabel pengguna, token, consent, dan lainnya tidak diubah kecuali dicatat di bawah. Dokumen ini juga memuat tabel **lokal** di perangkat (Drift).
 
 ---
 
@@ -187,13 +187,21 @@ Penyimpanan di hosting bersama: OQ-P8.
 
 ## 3. Entitas Lokal (Drift, di perangkat)
 
-Tabel lokal untuk entitas yang disinkron mencerminkan kolom server (nama `camelCase` di Dart, `snake_case` di SQLite) tanpa `user_id` (satu akun per instalasi). Tambahan khusus lokal:
+Tabel lokal untuk entitas yang disinkron mencerminkan kolom server (nama `camelCase` di Dart, `snake_case` di SQLite) tanpa `user_id` (satu akun per instalasi). Tabel yang sudah ada di kode (TASK-P030, skema versi 1): `categories`, `plans`, `tasks`, `subtasks`, `user_settings`, `outbox`, `sync_state`; kolom Fase 2 sampai 4 belum ada. Aturan penyimpanan lokal:
+
+- Cap waktu (`created_at`, `updated_at`, `completed_at`) disimpan sebagai **teks ISO-8601 UTC**, agar presisi dari server tidak hilang. Tanggal (`due_date`, `start_date`, `end_date`) dan jam (`due_time`, `bedtime`) disimpan sebagai teks mengambang `YYYY-MM-DD` dan `HH:mm`.
+- Setiap tabel entitas memiliki kolom lokal `is_deleted` (tanda hapus sampai mutasi hapus diterapkan; baris lalu dibuang). Kolom ini tidak dikirim.
+- `user_settings` selalu satu baris dengan `id = 'settings'`, dibuat saat basis data dibuat. ID entitas di server belum diketahui klien (OQ-P12).
+- Kategori bawaan tidak diisi lokal; datang dari pull pertama (ADR-P11).
+
+Tambahan khusus lokal:
 
 ### ENT-L01 `outbox`
 
 | Kolom | Tipe | Keterangan |
 |---|---|---|
 | mutation_id | uuid PK | |
+| seq | int unik | Urutan kirim yang pasti, naik satu per mutasi (ditambahkan di TASK-P030; cap waktu saja tidak membedakan mutasi dalam satu transaksi) |
 | entity, op, entity_id | text | |
 | payload_json | text | Berisi data pribadi; diperlakukan sama dengan tabel utama |
 | created_at | datetime | Menentukan urutan kirim |
@@ -272,3 +280,4 @@ Objek di balasan `pull` menambah `updated_at` (ISO UTC 6 digit) di tingkat perub
 |---|---|---|
 | 0.1 | 2026-12-06 | Draf awal: ENT-P01 s.d. P10 (server), ENT-L01 s.d. L04 (lokal), relasi, penghapusan, bentuk data sinkron. |
 | 0.2 | 2026-12-06 | Catatan hubungan ENT-P10 dengan `ai_usage_daily` web (hasil pembacaan kode repo web). |
+| 0.3 | 2026-12-06 | TASK-P030: tabel lokal Drift sudah dibuat; aturan penyimpanan lokal (cap waktu teks UTC, tanggal dan jam mengambang, `is_deleted`, satu baris `user_settings`); kolom `seq` pada `outbox`. |

@@ -1,0 +1,257 @@
+import 'dart:convert';
+
+import 'package:drift/drift.dart' show Value;
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:relaxplan/core/db/app_database.dart';
+import 'package:relaxplan/core/sync/outbox.dart';
+import 'package:relaxplan/features/tasks/data/subtask_repository.dart';
+import 'package:relaxplan/features/tasks/data/task_draft.dart';
+import 'package:relaxplan/features/tasks/data/task_repository.dart';
+import 'package:relaxplan/features/tasks/data/task_values.dart';
+
+/// Outbox yang selalu gagal, untuk menguji atomisitas transaksi.
+class _FailingOutbox extends Outbox {
+  _FailingOutbox(super.db, {required super.newId, required super.clock});
+
+  @override
+  Future<void> enqueue({
+    required SyncEntity entity,
+    required SyncOp op,
+    required String entityId,
+    Map<String, Object?>? data,
+  }) {
+    throw StateError('antrean gagal');
+  }
+}
+
+class _Env {
+  _Env() : db = AppDatabase(NativeDatabase.memory()) {
+    outbox = Outbox(db, newId: _id, clock: _clock);
+    tasks = TaskRepository(db, outbox, newId: _id, clock: _clock);
+    subtasks = SubtaskRepository(db, outbox, newId: _id, clock: _clock);
+  }
+
+  final AppDatabase db;
+  late final Outbox outbox;
+  late final TaskRepository tasks;
+  late final SubtaskRepository subtasks;
+
+  int _counter = 0;
+  DateTime now = DateTime.utc(2026, 12, 6, 9, 30);
+
+  String _id() => 'id-${++_counter}';
+  DateTime _clock() => now;
+
+  Future<List<Task>> allTasks() => db.select(db.tasks).get();
+}
+
+void main() {
+  late _Env env;
+
+  setUp(() => env = _Env());
+  tearDown(() => env.db.close());
+
+  group('basis data', () {
+    test('baris pengaturan tunggal dibuat dengan nilai bawaan', () async {
+      final List<SettingsRow> rows = await env.db
+          .select(env.db.userSettings)
+          .get();
+      expect(rows, hasLength(1));
+      expect(rows.single.bedtime, '21:00');
+      expect(rows.single.reminderOffsets, '1440,60,0');
+      expect(rows.single.dayStartHour, 4);
+    });
+  });
+
+  group('create', () {
+    test('menulis baris lokal dan satu mutasi upsert', () async {
+      final String id = await env.tasks.create(
+        const TaskDraft(
+          title: '  Laporan praktikum  ',
+          description: '  ',
+          dueDate: '2026-12-09',
+          dueTime: '16:00',
+          estimateMinutes: 120,
+          priority: TaskPriority.high,
+        ),
+      );
+
+      final Task task = (await env.allTasks()).single;
+      expect(task.id, id);
+      expect(task.title, 'Laporan praktikum');
+      expect(task.description, isNull);
+      expect(task.status, TaskStatus.todo);
+      expect(task.source, TaskSource.manual);
+      expect(task.createdAt, '2026-12-06T09:30:00.000Z');
+
+      final List<OutboxEntry> queue = await env.outbox.pending();
+      expect(queue, hasLength(1));
+      expect(queue.single.entity, 'task');
+      expect(queue.single.op, 'upsert');
+      expect(queue.single.entityId, id);
+      final Map<String, Object?> payload =
+          jsonDecode(queue.single.payloadJson) as Map<String, Object?>;
+      expect(payload['title'], 'Laporan praktikum');
+      expect(payload['due_date'], '2026-12-09');
+      expect(payload['due_time'], '16:00');
+      expect(payload['priority'], 1);
+      expect(payload['estimate_minutes'], 120);
+    });
+
+    test('jam tanpa tanggal dibuang', () async {
+      await env.tasks.create(const TaskDraft(title: 'A', dueTime: '10:00'));
+      expect((await env.allTasks()).single.dueTime, isNull);
+    });
+
+    test('gagal menulis antrean membatalkan tulis lokal (RULE-P034)', () async {
+      final TaskRepository failing = TaskRepository(
+        env.db,
+        _FailingOutbox(env.db, newId: () => 'x', clock: () => env.now),
+        newId: () => 'task-x',
+        clock: () => env.now,
+      );
+      await expectLater(
+        failing.create(const TaskDraft(title: 'A')),
+        throwsA(isA<StateError>()),
+      );
+      expect(await env.allTasks(), isEmpty);
+    });
+  });
+
+  group('update dan status', () {
+    test('update mengganti isian dan menambah mutasi', () async {
+      final String id = await env.tasks.create(const TaskDraft(title: 'A'));
+      env.now = DateTime.utc(2026, 12, 7);
+      await env.tasks.update(
+        id,
+        const TaskDraft(title: 'B', dueDate: '2026-12-10'),
+      );
+
+      final Task task = (await env.allTasks()).single;
+      expect(task.title, 'B');
+      expect(task.dueDate, '2026-12-10');
+      expect(task.updatedAt, '2026-12-07T00:00:00.000Z');
+      expect(await env.outbox.pending(), hasLength(2));
+    });
+
+    test(
+      'update tugas yang tidak ada melempar TaskNotFoundException',
+      () async {
+        await expectLater(
+          env.tasks.update('tidak-ada', const TaskDraft(title: 'B')),
+          throwsA(isA<TaskNotFoundException>()),
+        );
+      },
+    );
+
+    test(
+      'selesai mengisi completed_at, kembali ke Belum mengosongkan',
+      () async {
+        final String id = await env.tasks.create(const TaskDraft(title: 'A'));
+        await env.tasks.setStatus(id, TaskStatus.done);
+        expect(
+          (await env.allTasks()).single.completedAt,
+          '2026-12-06T09:30:00.000Z',
+        );
+
+        await env.tasks.setStatus(id, TaskStatus.todo);
+        final Task task = (await env.allTasks()).single;
+        expect(task.status, TaskStatus.todo);
+        expect(task.completedAt, isNull);
+      },
+    );
+
+    test('urutan antrean mengikuti urutan tulis', () async {
+      final String a = await env.tasks.create(const TaskDraft(title: 'A'));
+      final String b = await env.tasks.create(const TaskDraft(title: 'B'));
+      await env.tasks.setStatus(a, TaskStatus.doing);
+      final List<OutboxEntry> queue = await env.outbox.pending();
+      expect(queue.map((OutboxEntry e) => e.entityId), <String>[a, b, a]);
+      expect(queue.map((OutboxEntry e) => e.seq), <int>[1, 2, 3]);
+    });
+  });
+
+  group('delete', () {
+    test('menandai tugas dan subtugas terhapus, kirim mutasi hapus', () async {
+      final String id = await env.tasks.create(const TaskDraft(title: 'A'));
+      await env.subtasks.add(id, 'langkah 1');
+      await env.tasks.delete(id);
+
+      expect(await env.tasks.watchAll().first, isEmpty);
+      expect(await env.subtasks.watchForTask(id).first, isEmpty);
+      final List<OutboxEntry> queue = await env.outbox.pending();
+      expect(queue.last.entity, 'task');
+      expect(queue.last.op, 'delete');
+      expect(queue.last.entityId, id);
+    });
+
+    test('rencana ikut dihapus bila tugas hidup terakhirnya dihapus', () async {
+      await env.db
+          .into(env.db.plans)
+          .insert(
+            PlansCompanion.insert(
+              id: 'plan-1',
+              title: 'Laporan',
+              startDate: '2026-12-03',
+              endDate: '2026-12-09',
+              minutesPerDay: 120,
+              methodKey: 'even_spread',
+              createdAt: '2026-12-06T00:00:00.000Z',
+              updatedAt: '2026-12-06T00:00:00.000Z',
+            ),
+          );
+      for (final String id in <String>['t1', 't2']) {
+        await env.db
+            .into(env.db.tasks)
+            .insert(
+              TasksCompanion.insert(
+                id: id,
+                title: id,
+                createdAt: '2026-12-06T00:00:00.000Z',
+                updatedAt: '2026-12-06T00:00:00.000Z',
+                planId: const Value('plan-1'),
+              ),
+            );
+      }
+
+      await env.tasks.delete('t1');
+      expect(
+        (await env.outbox.pending()).where(
+          (OutboxEntry e) => e.entity == 'plan',
+        ),
+        isEmpty,
+      );
+
+      await env.tasks.delete('t2');
+      final List<OutboxEntry> planMutations = (await env.outbox.pending())
+          .where((OutboxEntry e) => e.entity == 'plan')
+          .toList();
+      expect(planMutations, hasLength(1));
+      expect(planMutations.single.op, 'delete');
+      final Plan plan = await (env.db.select(env.db.plans)).getSingle();
+      expect(plan.isDeleted, isTrue);
+    });
+  });
+
+  group('subtugas', () {
+    test('urutan bertambah dan centang menambah mutasi', () async {
+      final String taskId = await env.tasks.create(const TaskDraft(title: 'A'));
+      final String s1 = await env.subtasks.add(taskId, 'satu');
+      final String s2 = await env.subtasks.add(taskId, 'dua');
+      await env.subtasks.setDone(s1, done: true);
+
+      final List<Subtask> list = await env.subtasks.watchForTask(taskId).first;
+      expect(list.map((Subtask s) => s.id), <String>[s1, s2]);
+      expect(list.map((Subtask s) => s.sortOrder), <int>[0, 1]);
+      expect(list.first.done, isTrue);
+
+      final OutboxEntry last = (await env.outbox.pending()).last;
+      expect(last.entity, 'subtask');
+      final Map<String, Object?> payload =
+          jsonDecode(last.payloadJson) as Map<String, Object?>;
+      expect(payload['done'], true);
+      expect(payload['task_id'], taskId);
+    });
+  });
+}
