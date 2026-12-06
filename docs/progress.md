@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Progress
-Version: 1.4 | Status: Living document | Last updated: 2026-12-06
+Version: 1.5 | Status: Living document | Last updated: 2026-12-06
 Owner: Founder (solo developer)
 
 Dokumen ini dibaca pertama setiap mulai bekerja (RULE-P001). Perbarui di akhir setiap task atau sesi (RULE-P005). Catatan pemeriksaan per task dan log sesi ditulis di sini, bukan di Rules.
@@ -10,13 +10,13 @@ Dokumen ini dibaca pertama setiap mulai bekerja (RULE-P001). Perbarui di akhir s
 
 | Hal | Status terbaru |
 |---|---|
-| Tahap | Fondasi selesai. TASK-P004 dan TASK-P025 **Done**: flavor, `AppConfig`, router, token `Rb*`, `RbTheme`, font Plus Jakarta Sans, komponen dasar, pratinjau desain di flavor dev. TASK-P020 (`ApiClient`, galat, token) dan TASK-P005 (keputusan `*.g.dart`) **Done**. TASK-P030 (Drift, `Outbox`, repository) dan TASK-P011 (backend `X-App-Id`, token per aplikasi) **Done**. TASK-P010 (migration `relaxplan_*`, repo web) **Done** (migrate dan rollback lulus, dikonfirmasi founder). TASK-P032 (Tugas: tambah, ubah, selesaikan, hapus; layar Tugas) **Doing**: kode dan tes ditulis, menunggu `pub get`, `analyze`, `test`, dan uji manual founder. |
+| Tahap | Fondasi selesai. TASK-P004 dan TASK-P025 **Done**: flavor, `AppConfig`, router, token `Rb*`, `RbTheme`, font Plus Jakarta Sans, komponen dasar, pratinjau desain di flavor dev. TASK-P020 (`ApiClient`, galat, token) dan TASK-P005 (keputusan `*.g.dart`) **Done**. TASK-P030 (Drift, `Outbox`, repository) dan TASK-P011 (backend `X-App-Id`, token per aplikasi) **Done**. TASK-P010 (migration `relaxplan_*`, repo web) **Done** (migrate dan rollback lulus, dikonfirmasi founder). TASK-P032 (Tugas: tambah, ubah, selesaikan, hapus; layar Tugas) **Done** (`analyze`, `test`, dan uji manual lolos, dikonfirmasi founder). |
 | Identitas | Paket Dart `relaxplan`; ID aplikasi `id.my.relaxboss.relaxplan`; Android dulu. Nama final masih menunggu OQ-P9 (TASK-P002). |
-| Berikutnya | Selesaikan TASK-P032 (uji manual founder). **`Next`: TASK-P033** (detail tugas dan subtugas). Alasan (ditetapkan asisten): lanjutan langsung dari P032 pada fitur yang sama, hanya butuh P030 dan P032, tidak terblokir OQ, dan `SubtaskRepository` sudah ada. Urutan sesudahnya: TASK-P034 (Beranda, menghapus pratinjau desain dan tombol seed dev), lalu TASK-P026 (rapikan fondasi, kecil). TASK-P012 menunggu keputusan OQ-P12. |
+| Berikutnya | **`Next`: TASK-P033** (detail tugas dan subtugas). Alasan (ditetapkan asisten): lanjutan langsung dari P032 pada fitur yang sama, hanya butuh P030 dan P032, tidak terblokir OQ, dan `SubtaskRepository` sudah ada. Urutan sesudahnya: TASK-P034 (Beranda, menghapus pratinjau desain dan tombol seed dev), lalu TASK-P026 (rapikan fondasi, kecil). TASK-P012 menunggu keputusan OQ-P12. |
 | Pemblokir | OQ-P1 (metode pembagian) memblokir TASK-P013; OQ-P2 (consent AI) memblokir TASK-P022; OQ-P12 harus diputuskan sebelum TASK-P012 dan TASK-P031. |
 | Keputusan terbaru | 2026-12-06: OQ-S1 tanpa cast `encrypted` (teks tugas polos di server); OQ-P6 tenggat mengambang. Kuota AI 10 permintaan per pengguna per hari, terpisah dari kuota chat; kunci Groq dari `GROQ_KEYS_TODO` (ADR-P14). |
 | Alur kerja | Kerja di `main`, commit lalu push, pesan commit bahasa Inggris. Dokumen di `docs/` ikut di-commit. Manual test wajib; tanpa CI. Setelah sebuah task `Done`, asisten menetapkan sendiri `Next` berikutnya di Task Board beserta alasannya; founder tidak perlu memilih. |
-| Versi dokumen | PRD 0.3, Architecture 0.10, Schema 0.4, Design 0.3, Rules 0.1, progress 1.4, TODO-LATER 0.1. |
+| Versi dokumen | PRD 0.3, Architecture 0.11, Schema 0.4, Design 0.3, Rules 0.1, progress 1.5, TODO-LATER 0.1. |
 
 > Task yang butuh uji manual atau konfirmasi founder tidak dianggap terverifikasi hanya karena catatannya sudah ditulis.
 
@@ -83,8 +83,8 @@ Status: `Next`, `Todo`, `Doing`, `Done`, `Blocked`. Satu task `Doing` pada satu 
 |---|---|---|---|
 | TASK-P030 | Drift: tabel lokal (kategori, rencana, tugas, subtugas, pengaturan, `outbox`, `sync_state`) dan repository | Schema 3, RULE-P034 | Done |
 | TASK-P031 | `SyncEngine`: kirim antrean, tarik perubahan, kursor, penanganan 410 dan 429 | FR-P019, P020, Architecture 6.1 | Todo |
-| TASK-P032 | Tugas: tambah, ubah, selesaikan, hapus (prioritas, kategori bawaan, tenggat, estimasi) | FR-P004, P006, P008 | **Doing** (kode 2026-12-06; menunggu `pub get`, `build_runner` tidak perlu, `analyze`, `test`, dan uji manual founder) |
-| TASK-P033 | Detail tugas dan subtugas | FR-P005, SCR-P11 | **Next** (ditetapkan asisten; mulai setelah P032 dikonfirmasi) |
+| TASK-P032 | Tugas: tambah, ubah, selesaikan, hapus (prioritas, kategori bawaan, tenggat, estimasi) | FR-P004, P006, P008 | Done (`analyze`, `test`, uji manual lolos, dikonfirmasi founder 2026-12-06) |
+| TASK-P033 | Detail tugas dan subtugas | FR-P005, SCR-P11 | **Next** (ditetapkan asisten) |
 | TASK-P034 | Beranda: sapaan, progres harian, "Sedang dikerjakan", daftar hari ini, jam awal hari | FR-P007, P009 | Todo |
 | TASK-P035 | Onboarding dan status layar (memuat, kosong, galat, sukses, offline) | Design 4, RULE-P053 | Todo |
 | TASK-P036 | Aksesibilitas dasar (TalkBack, target 48dp, skala teks 200%) | NFR-P03 | Todo |
@@ -163,7 +163,7 @@ Ditutup: **OQ-P3** (kuota AI) diputuskan 2026-12-06: 10 permintaan per pengguna 
 - **TASK-P032 (Tugas):** layar `features/tasks/ui/tasks_screen.dart` di rute `/tasks` (dibuka dari tombol "Buka daftar tugas" pada layar sementara sampai Beranda, TASK-P034). Belum ada navigasi bawah (OQ-DP2 terbuka). Isi: `TaskCard` (CMP-P03), `TaskCheckbox`, formulir `TaskFormSheet` (SCR-P10: nama, deskripsi, kategori, prioritas, tenggat tanggal dan jam, estimasi, dan status saat ubah; subtugas menyusul di P033, "Bagi dengan AI" di P050), grup "Selesai" terlipat, konfirmasi hangat dengan "Batalkan", dialog hapus. Komponen bersama baru di `shared/widgets`: `AppChip`, `InputField`, `DateTimePill`, `AppSegmentedControl`, `AppBottomSheet`, `AppConfirmDialog`; `SurfaceCard` mendapat `onTap`. Logika murni diuji: `core/time` (`FloatingTime`, `DayClock`), `TaskListModel`, `TaskFormValidator`, `TaskLabels`; `TaskActions` membungkus `TaskRepository` dan mengubah kegagalan menjadi `false`. Paket baru: `lucide_icons_flutter ^3.0.0` (nomor versi dan nama ikon dari ingatan karena pub.dev tidak terjangkau; semua ikon dipusatkan di `core/theme/rb_icons.dart`, jadi bila ada nama yang tidak cocok cukup diperbaiki di satu berkas). Tema: `RbTheme` mendapat `appBarTheme`, `bottomSheetTheme`, `floatingActionButtonTheme`; token baru `RbSize.borderWidth*`, `checkbox`, `dragHandle*`, `RbRadius.sheet`.
   - **Keputusan (`[Assumption]`, ubah bila tidak cocok):** (1) tugas tanpa jam terlambat setelah "hari" tenggat berakhir menurut jam awal hari (04.00), tugas berjam terlambat setelah jam dinding lewat; (2) "Geser jadwal?" membuka formulir ubah (tenggat diubah di sana); (3) mengetuk kartu membuka formulir ubah sampai layar Detail (P033) ada; (4) Lucide tidak punya ikon terisi, jadi prioritas Tinggi dibedakan dengan teks dan latar lavender, bukan ikon terisi; (5) urutan daftar: tenggat terdekat (tanpa tenggat paling bawah), lalu jam, prioritas, waktu dibuat; (6) status "Dikerjakan" diatur lewat segmen di formulir ubah; (7) layar Tugas sepenuhnya lokal sehingga banner offline tidak berlaku (RULE-P053: offline = N/A); (8) estimasi 1 sampai 1440 menit (Schema ENT-P03).
   - **Kategori:** lihat OQ-P15. Flavor dev punya tombol "Isi kategori contoh (dev)" di layar sementara; kategori itu bersifat kustom dan lokal, dan dihapus bersama pratinjau desain di P034.
-  - **Belum diverifikasi alat apa pun:** Flutter, Dart, dan pub.dev tidak ada di sandbox, jadi `flutter analyze`, `flutter test`, dan build belum dijalankan; hanya pemeriksaan bentuk (tanda kurung seimbang, panjang baris, impor) yang dijalankan.
+  - **Verifikasi:** `flutter analyze`, `flutter test` (104 tes), dan uji manual lolos di mesin founder. Satu tes gagal pada uji pertama (label semantik kotak centang melebur ke kartu); diperbaiki dengan `container: true` di `TaskCheckbox`.
 - Kode mobile ditinjau secara statis (token `RbColors` cocok dengan Design 2, `AppConfig` sesuai RULE-P026, `analysis_options.yaml` sesuai RULE-P020). Catatan kebersihan yang tidak memblokir ada di TASK-P026.
 
 ---
@@ -172,6 +172,7 @@ Ditutup: **OQ-P3** (kuota AI) diputuskan 2026-12-06: 10 permintaan per pengguna 
 
 | Tanggal | Ringkasan |
 |---|---|
+| 2026-12-06 | TASK-P032 **Done** (dikonfirmasi founder). Perbaikan setelah `flutter test` pertama: `TaskCheckbox` memakai `container: true` agar menjadi node semantik sendiri (sebelumnya melebur ke kartu sehingga TalkBack tidak dapat memfokuskannya terpisah). `Next` tetap TASK-P033. |
 | 2026-12-06 | TASK-P010 **Done** (dikonfirmasi founder: `migrate`, `migrate:rollback`, `migrate` ulang). TASK-P032 (Tugas) kode dan tes ditulis; docs: Architecture 0.10, Design 0.3, progress 1.4; web: Schema 1.18, progress 1.91. `Next` ditetapkan asisten: TASK-P033. Terverifikasi di sandbox hanya pemeriksaan bentuk berkas Dart. **Belum dijalankan**: `pub get`, `analyze`, `test`, build, uji manual. |
 | 2026-12-06 | TASK-P010 (repo web): tujuh migration `relaxplan_*` Fase 1 ditulis; OQ-S1 (tanpa `encrypted`) dan OQ-P6 (mengambang) diputuskan founder; docs: Schema mobile 0.4, PRD 0.3, progress 1.3, Schema web 1.17, progress web 1.90. Terverifikasi di sandbox hanya: `php -l` (PHP 8.3.6) pada ketujuh berkas, dan skrip yang mencocokkan nama kolom migration dengan Schema ENT-P01 s.d. P06 dan P10. **Belum dijalankan**: `php artisan migrate`, `migrate:rollback`, uji cascade hapus akun, regresi database lokal (Composer dan `vendor` tidak ada di sandbox; packagist tidak terjangkau). Status tetap **Doing** sampai founder mengonfirmasi. |
 | 2026-12-06 | TASK-P011 **Done**: koleksi Postman `Relaxplan-P011` dan regresi koleksi RelaxMate lulus (dikonfirmasi founder). |

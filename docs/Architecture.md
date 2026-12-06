@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Architecture
-Version: 0.10 | Status: Draft | Last updated: 2026-12-06
+Version: 0.11 | Status: Draft | Last updated: 2026-12-06
 Depends on: PRD Relaxplan Mobile, Architecture RelaxMate Mobile, Architecture RelaxBoss (web), Schema Relaxplan Mobile, Rules Relaxplan Mobile | Owner: Founder (solo developer)
 
 Label: `[Verified]` ada sumber (untuk bagian yang disalin dari RelaxMate: Architecture RelaxMate Mobile), `[Inference]` kesimpulan, `[Assumption]` bisa diubah. **Belum ada kode Relaxplan**; semua yang tidak berlabel `[Verified]` adalah rencana dan harus diperbarui mengikuti kode begitu ada (bila berbeda dari kode, kode yang benar). Kedalaman: **Lite**. Dokumen ini hanya mengatur sisi mobile dan tambahan di backend. Subsistem AI (rotasi key, `ChatCompletionClient`, `CrisisDetector`), enkripsi, dan admin tetap di Architecture web dan tidak diulang.
@@ -258,7 +258,7 @@ Catatan kondisi server: `X-App-Id` dibaca server sejak TASK-P011 (terverifikasi 
 
 Keluar atau 401 yang sah: batalkan semua pengingat terjadwal, hapus basis data lokal dan antrean, hapus token, kembali ke Masuk. Antrean yang belum terkirim ikut hilang; sebelum keluar sukarela, aplikasi mencoba sinkron dulu dan memberi tahu bila gagal ("Ada perubahan yang belum tersimpan. Keluar tetap?"). Hapus akun memakai API-M017 lalu membersihkan lokal dengan cara sama.
 
-### 6.6 Tugas, "hari", dan keterlambatan (implementasi TASK-P032) `[Unverified: kode ditulis 2026-12-06, belum dijalankan]`
+### 6.6 Tugas, "hari", dan keterlambatan (implementasi TASK-P032) `[Verified: analyze, test, dan uji manual founder, 2026-12-06]`
 
 - **Waktu:** `core/time/floating_time.dart` (`FloatingTime`: format, parse, selisih hari untuk `YYYY-MM-DD` dan `HH:mm`) dan `core/time/day_clock.dart` (`DayClock`) adalah satu-satunya tempat logika tanggal tugas (RULE-P033). `DayClock.displayDate(now)` mengurangi jam awal hari dari `now` (pukul 01.00 masih hari sebelumnya bila jam awal 04.00). Jam sistem diberikan pemanggil (`clockProvider`); jam awal dari `settingsProvider` lewat `dayClockProvider`.
 - **Terlambat** `[Assumption]`: tugas tanpa jam terlambat bila hari tampilan sudah lebih besar dari `due_date`; tugas berjam terlambat bila jam dinding melewati jam itu. Tugas selesai tidak pernah ditandai terlambat. Teks: "Terlambat n hari" bila n >= 1, selain itu "Sudah lewat jamnya"; tanpa warna merah (RULE-P052).
@@ -439,5 +439,6 @@ Alat pengembangan di luar aplikasi: Node.js untuk `tool/mock_api.mjs` dan `tool/
 | 0.6 | 2026-12-06 | TASK-P020: bagian 5.3 (klien API: header, batas waktu, pemetaan galat, kebijakan 401); `dio`, `flutter_secure_storage`, `package_info_plus` terpasang; struktur `core/api`, `core/error`, `core/storage` disesuaikan dengan kode. |
 | 0.7 | 2026-12-06 | TASK-P030 dan TASK-P005: basis data lokal Drift (`core/db`), `Outbox` (`core/sync`), repository tugas, subtugas, kategori, dan pengaturan; `*.g.dart` di-commit (OQ-AP3 ditutup); `drift`, `drift_flutter`, `uuid` terpasang. |
 | 0.8 | 2026-12-06 | TASK-P011: bagian 5.3 dan 9 disesuaikan dengan implementasi `X-App-Id`, `mobile.app`, dan `ability` di backend (belum diuji). |
+| 0.11 | 2026-12-06 | TASK-P032 Done: penanda bagian 6.6 menjadi terverifikasi. |
 | 0.10 | 2026-12-06 | TASK-P032: bagian 6.6 (tugas, "hari", keterlambatan, daftar, aksi); `lucide_icons_flutter` terpasang; `core/time`, `core/theme/rb_icons.dart`, dan `features/tasks/{state,ui}` ada di kode. Belum dijalankan. |
 | 0.9 | 2026-12-06 | TASK-P011 Done: penanda belum-diuji pada bagian 5.3 dan 9 diganti terverifikasi. |
