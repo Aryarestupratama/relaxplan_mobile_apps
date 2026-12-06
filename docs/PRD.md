@@ -1,5 +1,5 @@
 # Relaxplan Mobile - PRD
-Version: 0.1 | Status: Draft | Last updated: 2026-12-06
+Version: 0.2 | Status: Draft | Last updated: 2026-12-06
 Depends on: PRD RelaxBoss (web), PRD RelaxMate Mobile, Architecture RelaxBoss (web), Rules RelaxBoss (web) | Owner: Founder (solo developer)
 
 Label klaim: `[Verified]` = ada sumber yang dicek, `[Inference]` = kesimpulan dari konteks, `[Assumption]` = asumsi yang bisa diubah. Kedalaman: **Lite**.
@@ -144,7 +144,7 @@ Dokumen ini adalah PRD aplikasi To-Do + Pomodoro yang disebut di PRD RelaxMate M
 | FR-P013 | Server MUST menghitung **porsi per hari secara deterministik** (persentase dan menit, memperhatikan hari yang dilewati) dan memakai AI hanya untuk menyusun judul dan deskripsi tiap bagian. Bila AI gagal atau melewati 20 detik, server tetap mengembalikan pembagian dengan judul "Bagian n dari N" dan menandai `ai_text=false` (US-P06). | Must |
 | FR-P014 | Pratinjau MUST dapat diedit sebelum diterapkan: ubah porsi, pindah hari, hapus hari; total tetap 100% dan divalidasi di klien. AI selalu berlabel "Saran AI". | Must |
 | FR-P015 | **Terapkan** MUST membuat seluruh tugas hasil pembagian dalam satu operasi lokal (semua atau tidak sama sekali) dengan `plan_id`, lalu menyinkronkannya; "Batalkan" dalam 10 detik MUST menghapus semua tugas dari rencana itu. | Must |
-| FR-P016 | Batas beban AI MUST diatur server: permintaan per hari per pengguna (awal 5, OQ-P3), 3 per menit, timeout 20 detik; kelebihan ditolak dengan pesan ramah dan sisa kuota tampil. Server tidak menyimpan isi permintaan. | Must |
+| FR-P016 | Batas beban AI MUST diatur server: permintaan per hari per pengguna (10, OQ-P3; satuannya permintaan pembagian, bukan pesan chat), 3 per menit, timeout 20 detik; kelebihan ditolak dengan pesan ramah dan sisa kuota tampil. Server tidak menyimpan isi permintaan. | Must |
 | FR-P017 | Teks metode pembagian di antarmuka MUST hanya menyebut metode dan klaim yang terverifikasi dengan rujukan (OQ-P1). Tidak ada klaim efek kesehatan atau nilai. | Must |
 | FR-P018 | Teks tugas dan catatan yang dikirim ke AI MUST dibatasi pada isian formulir; tidak ada lampiran, kontak, atau data lain. Perlakuan keselamatan bila isi menyiratkan krisis: OQ-P5. | Must |
 
@@ -271,7 +271,7 @@ Rincian dan alasan per paket di Architecture bagian 12.
 |---|---|---|---|
 | OQ-P1 | Teori atau metode pembagian tugas yang dipakai (mis. time blocking, spaced distribution) dan rujukannya | Aturan porsi di server, teks UI, klaim toko | Open (blokir TASK-P013) |
 | OQ-P2 | Consent AI: dipakai bersama dengan RelaxMate (teks diperluas, versi naik) atau terpisah untuk Relaxplan | Alur consent, pengguna RelaxMate diminta menyetujui ulang | Open (blokir TASK-P022) |
-| OQ-P3 | Kuota harian AI pembagi tugas (usulan 5) dan apakah terpisah dari kuota chat RelaxMate | Config server | Open, usulan: terpisah |
+| OQ-P3 | Kuota harian AI pembagi tugas dan apakah terpisah dari kuota chat RelaxMate | Config server | **Diputuskan 2026-12-06:** 10 permintaan per pengguna per hari, terpisah dari kuota chat; kunci Groq dari `GROQ_KEYS_TODO` (ADR-P14) |
 | OQ-P4 | Apakah basis data lokal dienkripsi (SQLCipher) | Dependensi, performa, ukuran | Open (putuskan sebelum Fase 3) |
 | OQ-P5 | Apakah teks tugas dan catatan yang dikirim ke AI melewati `CrisisDetector` server | Keselamatan, biaya | Open, usulan: ya |
 | OQ-P6 | Zona waktu: tenggat mengambang di zona waktu perangkat (usulan) atau tetap WIB | Penjadwalan pengingat, pengguna WITA dan WIT | Open, usulan: mengambang |
@@ -288,3 +288,4 @@ Rincian dan alasan per paket di Architecture bagian 12.
 | Versi | Tanggal | Perubahan |
 |---|---|---|
 | 0.1 | 2026-12-06 | Draf awal: berdasarkan rangkuman kebutuhan, mockup Stitch, dan pola dokumen RelaxMate Mobile; fase, FR, NFR, risiko, dan pertanyaan terbuka. |
+| 0.2 | 2026-12-06 | Kuota AI diputuskan 10 permintaan per pengguna per hari (FR-P016, OQ-P3 ditutup); kunci Groq khusus `GROQ_KEYS_TODO`. |

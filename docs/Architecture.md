@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Architecture
-Version: 0.1 | Status: Draft | Last updated: 2026-12-06
+Version: 0.2 | Status: Draft | Last updated: 2026-12-06
 Depends on: PRD Relaxplan Mobile, Architecture RelaxMate Mobile, Architecture RelaxBoss (web), Schema Relaxplan Mobile, Rules Relaxplan Mobile | Owner: Founder (solo developer)
 
 Label: `[Verified]` ada sumber (untuk bagian yang disalin dari RelaxMate: Architecture RelaxMate Mobile), `[Inference]` kesimpulan, `[Assumption]` bisa diubah. **Belum ada kode Relaxplan**; semua yang tidak berlabel `[Verified]` adalah rencana dan harus diperbarui mengikuti kode begitu ada (bila berbeda dari kode, kode yang benar). Kedalaman: **Lite**. Dokumen ini hanya mengatur sisi mobile dan tambahan di backend. Subsistem AI (rotasi key, `ChatCompletionClient`, `CrisisDetector`), enkripsi, dan admin tetap di Architecture web dan tidak diulang.
@@ -407,3 +407,4 @@ Alat pengembangan di luar aplikasi: Node.js untuk `tool/mock_api.mjs` dan `tool/
 | Versi | Tanggal | Perubahan |
 |---|---|---|
 | 0.1 | 2026-12-06 | Draf awal: stack, struktur folder, kontrak API (dipakai ulang dan baru), alur sinkron, AI, pengingat, penyimpanan, perubahan backend, build, error, dependency, ADR-P01 s.d. P13. |
+| 0.2 | 2026-12-06 | `split_per_day` menjadi 10; kunci Groq dari `GROQ_KEYS_TODO` (ADR-P14); nama aplikasi Android `id.my.relaxboss.relaxplan`. |
