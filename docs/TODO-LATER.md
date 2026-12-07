@@ -1,5 +1,5 @@
 # Relaxplan Mobile - TODO Later
-Version: 0.2 | Last updated: 2026-12-07
+Version: 0.3 | Last updated: 2026-12-07
 Depends on: PRD Relaxplan Mobile, Rules Relaxplan Mobile | Owner: Founder (solo developer)
 
 Tempat menaruh ide di luar PRD (RULE-P003). Item di sini **bukan komitmen**: tidak boleh dikerjakan sebelum masuk PRD dengan ID FR dan prioritas. Format: ide, alasan, dan catatan yang perlu diputuskan lebih dulu.
@@ -25,3 +25,4 @@ Tempat menaruh ide di luar PRD (RULE-P003). Item di sini **bukan komitmen**: tid
 | TL-P17 | Pengingat kepada orang terdekat atau komunitas (misalnya ajak belajar bersama) | Dukungan sosial | Mengubah model privasi; tidak dalam rangka PRD ini |
 | TL-P18 | Ubah nama subtugas dan urutkan ulang subtugas (seret) | Checklist yang rapi; repository sudah punya `rename`, tetapi layar belum memakainya | Tidak ada FR; urutkan ulang perlu aturan `sort_order` saat sinkron |
 | TL-P19 | "Batalkan" setelah menghapus subtugas | Hapus subtugas langsung berlaku (tidak ada konfirmasi) dan mudah tersentuh | Butuh `restore` di `SubtaskRepository` (mutasi `upsert` ulang dan tombstone server); tidak ada FR |
+| TL-P20 | Beranda berganti hari otomatis saat jam awal hari terlewat (tanpa perlu membuka ulang aplikasi) | Progres dan daftar "hari ini" tetap benar bila aplikasi dibiarkan terbuka semalaman | Butuh pewaktu yang menghitung ulang `todayModelProvider` pada jam awal hari; tidak ada FR |

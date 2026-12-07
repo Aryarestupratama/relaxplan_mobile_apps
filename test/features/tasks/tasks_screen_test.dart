@@ -59,10 +59,14 @@ Widget _app(
   List<Task> tasks = const <Task>[],
   List<Category> categories = const <Category>[],
   Map<String, SubtaskProgress> progress = const <String, SubtaskProgress>{},
+  String? categoryId,
 }) {
   final GoRouter router = GoRouter(
     routes: <RouteBase>[
-      GoRoute(path: '/', builder: (context, state) => const TasksScreen()),
+      GoRoute(
+        path: '/',
+        builder: (context, state) => TasksScreen(categoryId: categoryId),
+      ),
       GoRoute(
         path: '/tasks/:id',
         builder: (context, state) =>
@@ -238,5 +242,35 @@ void main() {
 
     expect(find.text('Tanpa kategori'), findsWidgets);
     expect(find.text('Kuliah'), findsWidgets);
+  });
+
+  testWidgets('dengan categoryId hanya memuat tugas kategori itu', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _app(
+        _FakeActions(),
+        categoryId: 'c1',
+        categories: <Category>[makeCategory(id: 'c1', name: 'Kuliah')],
+        tasks: <Task>[
+          makeTask(id: 'a', title: 'Tugas kuliah', categoryId: 'c1'),
+          makeTask(id: 'b', title: 'Tugas lain', categoryId: 'c2'),
+          makeTask(id: 'c', title: 'Tugas tanpa kategori'),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Tugas kuliah'), findsOneWidget);
+    expect(find.text('Tugas lain'), findsNothing);
+    expect(find.text('Tugas tanpa kategori'), findsNothing);
+    // Judul bar atas memakai nama kategori, bukan "Tugas".
+    expect(
+      find.descendant(
+        of: find.byType(AppBar),
+        matching: find.text('Kuliah'),
+      ),
+      findsOneWidget,
+    );
   });
 }

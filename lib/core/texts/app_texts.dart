@@ -2,8 +2,6 @@
 abstract final class AppTexts {
   static const String appName = 'Relaxplan';
   static const String devBadge = 'Mode pengembangan';
-  static const String startupPlaceholder =
-      'Fondasi aplikasi siap. Fitur akan menyusul.';
   static const String configErrorTitle = 'Aplikasi belum bisa dibuka';
   static const String configErrorBody =
       'Pengaturan alamat server tidak valid. '
@@ -16,7 +14,6 @@ abstract final class AppTexts {
   static const String back = 'Kembali';
 
   // Tugas (TASK-P032).
-  static const String openTasks = 'Buka daftar tugas';
   static const String tasksTitle = 'Tugas';
   static const String addTask = 'Tambah tugas';
   static const String editTask = 'Ubah tugas';
@@ -55,6 +52,36 @@ abstract final class AppTexts {
       'Kemajuan subtugas: $done dari $total selesai';
 
   static String deleteSubtask(String title) => 'Hapus subtugas: $title';
+
+  // Beranda (TASK-P034).
+  static const String homeGreeting = 'Halo!';
+  static const String homeTodayTitle = 'Tugas hari ini';
+  static const String homeInProgressTitle = 'Sedang dikerjakan';
+  static const String homeCategoriesTitle = 'Kategori';
+  static const String homeSeeAll = 'Lihat semua';
+  static const String homeEmptyTitle = 'Belum ada tugas hari ini';
+  static const String homeEmptyMessage =
+      'Santai dulu, atau tambahkan yang pertama.';
+  static const String homeTabEmptyTodo = 'Tidak ada tugas yang menunggu.';
+  static const String homeTabEmptyDoing =
+      'Belum ada yang sedang dikerjakan hari ini.';
+  static const String homeTabEmptyDone = 'Belum ada yang selesai hari ini.';
+  static const String homeAffirmationStart = 'Mulai dari satu langkah kecil.';
+  static const String homeAffirmationProgress =
+      'Kamu sudah melangkah jauh hari ini.';
+  static const String homeAffirmationAllDone =
+      'Semua selesai. Kamu sudah melakukan yang terbaik hari ini.';
+
+  static String homeProgress(int done, int total) =>
+      '$done/$total tugas hari ini';
+
+  static String homeProgressSemantics(int done, int total, int percent) =>
+      '$done dari $total tugas hari ini selesai, $percent persen';
+
+  static String categoryTaskCount(int count) => '$count Tugas';
+
+  static String categoryTileLabel(String name, int count) =>
+      '$name, $count tugas belum selesai';
 
   // Formulir tugas.
   static const String taskNameLabel = 'Nama tugas';
@@ -121,7 +148,8 @@ abstract final class AppTexts {
 
   static String markNotDone(String title) => 'Tandai belum selesai: $title';
 
-  // Alat pengembangan (hanya tampil di flavor dev; dihapus di TASK-P034).
+  // Alat pengembangan (hanya tampil di flavor dev; dihapus saat sinkron
+  // TASK-P031 menyediakan kategori bawaan).
   static const String devSeedCategories = 'Isi kategori contoh (dev)';
   static const String devSeedCategoriesDone = 'Kategori contoh ditambahkan.';
 
@@ -142,19 +170,4 @@ abstract final class AppTexts {
   static const String errorServer =
       'Server sedang bermasalah. Coba lagi nanti.';
   static const String errorGeneric = 'Ada yang belum berjalan. Coba lagi, ya.';
-
-  // Pratinjau desain (hanya flavor dev; dihapus saat Beranda dibangun).
-  static const String previewTitle = 'Pratinjau desain';
-  static const String previewPrimary = 'Utama';
-  static const String previewSecondary = 'Sekunder';
-  static const String previewGhost = 'Teks';
-  static const String previewCardBody = 'Kartu dengan bayangan lembut.';
-  static const String previewErrorMessage =
-      'Belum bisa memuat. Datamu tetap aman di perangkat.';
-  static const String previewEmptyTitle = 'Belum ada tugas';
-  static const String previewEmptyMessage =
-      'Tambahkan tugas pertamamu, pelan-pelan saja.';
-  static const String previewEmptyAction = 'Tambah tugas';
-  static const String previewShowSnack = 'Tampilkan Snack';
-  static const String previewSnackMessage = 'Tersimpan di perangkatmu.';
 }

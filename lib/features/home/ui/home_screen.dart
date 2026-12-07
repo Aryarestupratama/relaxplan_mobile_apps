@@ -1,0 +1,288 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:relaxplan/core/config/app_config_provider.dart';
+import 'package:relaxplan/core/db/app_database.dart';
+import 'package:relaxplan/core/db/db_providers.dart';
+import 'package:relaxplan/core/router/app_routes.dart';
+import 'package:relaxplan/core/texts/app_texts.dart';
+import 'package:relaxplan/core/theme/rb_context.dart';
+import 'package:relaxplan/core/theme/rb_icons.dart';
+import 'package:relaxplan/core/theme/rb_size.dart';
+import 'package:relaxplan/core/time/day_clock.dart';
+import 'package:relaxplan/features/categories/state/category_providers.dart';
+import 'package:relaxplan/features/home/state/home_providers.dart';
+import 'package:relaxplan/features/home/state/today_model.dart';
+import 'package:relaxplan/features/home/ui/category_tile.dart';
+import 'package:relaxplan/features/home/ui/dev_category_seed_button.dart';
+import 'package:relaxplan/features/home/ui/home_labels.dart';
+import 'package:relaxplan/features/home/ui/in_progress_carousel.dart';
+import 'package:relaxplan/features/home/ui/progress_card.dart';
+import 'package:relaxplan/features/settings/state/settings_providers.dart';
+import 'package:relaxplan/features/tasks/data/subtask_progress.dart';
+import 'package:relaxplan/features/tasks/data/task_values.dart';
+import 'package:relaxplan/features/tasks/state/task_providers.dart';
+import 'package:relaxplan/features/tasks/ui/task_card.dart';
+import 'package:relaxplan/features/tasks/ui/task_screen_actions.dart';
+import 'package:relaxplan/shared/widgets/app_segmented_control.dart';
+import 'package:relaxplan/shared/widgets/empty_state.dart';
+import 'package:relaxplan/shared/widgets/error_alert.dart';
+
+/// Beranda (SCR-P09, FR-P007): sapaan, progres harian, "Sedang
+/// dikerjakan", pintasan kategori, dan daftar tugas hari ini dalam tab
+/// status. Semua data dibaca dari basis data lokal, jadi layar bekerja
+/// penuh tanpa internet. "Hari" mengikuti jam awal hari (FR-P009).
+class HomeScreen extends ConsumerStatefulWidget {
+  const HomeScreen({super.key});
+
+  @override
+  ConsumerState<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends ConsumerState<HomeScreen> {
+  int _status = TaskStatus.todo;
+
+  @override
+  Widget build(BuildContext context) {
+    final AsyncValue<TodayModel> today = ref.watch(todayModelProvider);
+    final space = context.rbSpace;
+
+    return Scaffold(
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () => openTaskForm(context),
+        icon: const Icon(RbIcons.add),
+        label: const Text(AppTexts.addTask),
+      ),
+      body: SafeArea(
+        bottom: false,
+        child: today.when(
+          // Data lokal tampil seketika; tidak ada spinner penuh layar
+          // (Design bagian 4).
+          loading: () => const SizedBox.shrink(),
+          error: (Object error, StackTrace stackTrace) => Padding(
+            padding: EdgeInsets.all(space.screenPadding),
+            child: ErrorAlert(
+              icon: RbIcons.errorField,
+              message: AppTexts.errorGeneric,
+              onRetry: () => ref.invalidate(tasksProvider),
+            ),
+          ),
+          data: _buildContent,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildContent(TodayModel model) {
+    final space = context.rbSpace;
+    final DayClock clock = ref.watch(dayClockProvider);
+    final DateTime now = ref.watch(clockProvider)();
+    final List<Category> categories =
+        ref.watch(categoriesProvider).value ?? const <Category>[];
+    final Map<String, Category> categoryMap = ref.watch(categoryMapProvider);
+    final Map<String, int> counts = ref.watch(categoryTaskCountsProvider);
+    final Map<String, SubtaskProgress> progress = ref.watch(
+      subtaskProgressProvider,
+    );
+
+    Widget card(Task task) {
+      final String? categoryId = task.categoryId;
+      return Padding(
+        padding: EdgeInsets.only(bottom: space.cardGap),
+        child: TaskCard(
+          task: task,
+          category: categoryId == null ? null : categoryMap[categoryId],
+          clock: clock,
+          now: now,
+          onToggleDone: () => toggleTaskDone(context, ref, task),
+          subtaskProgress: progress[task.id],
+          onOpen: () => context.push(AppRoutes.taskDetailPath(task.id)),
+          onReschedule: () => openTaskForm(context, task: task),
+        ),
+      );
+    }
+
+    final List<Task> shown = model.forStatus(_status);
+
+    return ListView(
+      padding: EdgeInsets.fromLTRB(
+        space.screenPadding,
+        space.lg,
+        space.screenPadding,
+        // Ruang agar tombol Tambah tugas tidak menutupi kartu terakhir.
+        space.xxxl + RbSize.touchTarget,
+      ),
+      children: <Widget>[
+        _Header(displayDate: clock.displayDate(now)),
+        SizedBox(height: space.sectionGap),
+        if (model.hasDueToday) ...<Widget>[
+          ProgressCard(model: model),
+          SizedBox(height: space.sectionGap),
+        ],
+        if (model.inProgress.isNotEmpty) ...<Widget>[
+          const _SectionTitle(AppTexts.homeInProgressTitle),
+          SizedBox(height: space.sm),
+          InProgressCarousel(
+            tasks: model.inProgress,
+            categories: categoryMap,
+            progress: progress,
+            onOpen: (Task task) =>
+                context.push(AppRoutes.taskDetailPath(task.id)),
+          ),
+          SizedBox(height: space.sectionGap),
+        ],
+        if (categories.isNotEmpty) ...<Widget>[
+          const _SectionTitle(AppTexts.homeCategoriesTitle),
+          SizedBox(height: space.sm),
+          _CategoryRow(categories: categories, counts: counts),
+          SizedBox(height: space.sectionGap),
+        ] else
+          const _DevSeedSection(),
+        Row(
+          children: <Widget>[
+            const Expanded(child: _SectionTitle(AppTexts.homeTodayTitle)),
+            TextButton(
+              onPressed: () => context.push(AppRoutes.tasks),
+              child: const Text(AppTexts.homeSeeAll),
+            ),
+          ],
+        ),
+        SizedBox(height: space.sm),
+        if (model.listIsEmpty)
+          EmptyState(
+            icon: RbIcons.tasksEmpty,
+            title: AppTexts.homeEmptyTitle,
+            message: AppTexts.homeEmptyMessage,
+            actionLabel: AppTexts.addTask,
+            onAction: () => openTaskForm(context),
+          )
+        else ...<Widget>[
+          AppSegmentedControl<int>(
+            segments: const <AppSegment<int>>[
+              AppSegment<int>(
+                value: TaskStatus.todo,
+                label: AppTexts.statusTodo,
+              ),
+              AppSegment<int>(
+                value: TaskStatus.doing,
+                label: AppTexts.statusDoing,
+              ),
+              AppSegment<int>(
+                value: TaskStatus.done,
+                label: AppTexts.statusDone,
+              ),
+            ],
+            selected: _status,
+            onChanged: (int value) => setState(() => _status = value),
+          ),
+          SizedBox(height: space.md),
+          if (shown.isEmpty)
+            Padding(
+              padding: EdgeInsets.symmetric(vertical: space.lg),
+              child: Text(
+                HomeLabels.tabEmpty(_status),
+                textAlign: TextAlign.center,
+                style: context.rbText.small,
+              ),
+            )
+          else
+            for (final Task task in shown) card(task),
+        ],
+      ],
+    );
+  }
+}
+
+class _Header extends StatelessWidget {
+  const _Header({required this.displayDate});
+
+  final String displayDate;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = context.rbText;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Text(HomeLabels.dateCaption(displayDate), style: text.small),
+        Semantics(
+          header: true,
+          child: Text(AppTexts.homeGreeting, style: text.h2),
+        ),
+      ],
+    );
+  }
+}
+
+class _SectionTitle extends StatelessWidget {
+  const _SectionTitle(this.title);
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      header: true,
+      child: Text(title, style: context.rbText.h3),
+    );
+  }
+}
+
+class _CategoryRow extends StatelessWidget {
+  const _CategoryRow({required this.categories, required this.counts});
+
+  final List<Category> categories;
+  final Map<String, int> counts;
+
+  @override
+  Widget build(BuildContext context) {
+    final space = context.rbSpace;
+
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            for (final Category category in categories)
+              Padding(
+                padding: EdgeInsets.only(right: space.cardGap),
+                child: CategoryTile(
+                  category: category,
+                  count: counts[category.id] ?? 0,
+                  onTap: () => context.push(
+                    AppRoutes.tasksPath(categoryId: category.id),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Alat pengembangan: tombol kategori contoh, hanya di flavor dev dan hanya
+/// selama belum ada kategori (lihat [DevCategorySeedButton]).
+class _DevSeedSection extends ConsumerWidget {
+  const _DevSeedSection();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (!ref.watch(appConfigProvider).flavor.isDev) {
+      return const SizedBox.shrink();
+    }
+    final space = context.rbSpace;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Text(AppTexts.devBadge, style: context.rbText.caption),
+        SizedBox(height: space.sm),
+        const DevCategorySeedButton(),
+        SizedBox(height: space.sectionGap),
+      ],
+    );
+  }
+}

@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Architecture
-Version: 0.12 | Status: Draft | Last updated: 2026-12-07
+Version: 0.13 | Status: Draft | Last updated: 2026-12-07
 Depends on: PRD Relaxplan Mobile, Architecture RelaxMate Mobile, Architecture RelaxBoss (web), Schema Relaxplan Mobile, Rules Relaxplan Mobile | Owner: Founder (solo developer)
 
 Label: `[Verified]` ada sumber (untuk bagian yang disalin dari RelaxMate: Architecture RelaxMate Mobile), `[Inference]` kesimpulan, `[Assumption]` bisa diubah. **Belum ada kode Relaxplan**; semua yang tidak berlabel `[Verified]` adalah rencana dan harus diperbarui mengikuti kode begitu ada (bila berbeda dari kode, kode yang benar). Kedalaman: **Lite**. Dokumen ini hanya mengatur sisi mobile dan tambahan di backend. Subsistem AI (rotasi key, `ChatCompletionClient`, `CrisisDetector`), enkripsi, dan admin tetap di Architecture web dan tidak diulang.
@@ -268,13 +268,23 @@ Keluar atau 401 yang sah: batalkan semua pengingat terjadwal, hapus basis data l
 
 ---
 
-### 6.7 Detail tugas dan subtugas (implementasi TASK-P033) `[Unverified: kode ditulis 2026-12-07, belum dijalankan]`
+### 6.7 Detail tugas dan subtugas (implementasi TASK-P033) `[Verified: analyze, test, dan uji manual founder, 2026-12-07]`
 
 - **Rute:** `AppRoutes.taskDetail` (`/tasks/:id`, dibuka dengan `context.push`; `AppRoutes.taskDetailPath(id)` membangun jalurnya). `TaskDetailScreen(taskId)` membaca `taskByIdProvider(id)` (aliran Drift `TaskRepository.watchById`) dan `subtasksOfTaskProvider(id)`. Tugas yang tidak ada atau sudah dihapus menampilkan `EmptyState`, bukan galat. Mengetuk kartu di layar Tugas membuka Detail; formulir ubah (SCR-P10) dibuka dari tombol pensil di bar atas Detail dan dari tautan "Geser jadwal?".
 - **Subtugas:** `SubtaskActions` (`features/tasks/state`) membungkus `SubtaskRepository` dan tidak melempar (RULE-P040). `add` memeriksa `SubtaskRepository.countForTask` lebih dulu dan mengembalikan `limitReached` pada subtugas ke-21 (`AppConstants.fallbackSubtasksMax`, FR-P005) tanpa menulis apa pun; server tetap memvalidasi batas yang sama (RULE-P023). Pemeriksaan jumlah dan penulisan bukan satu transaksi (satu pengguna, satu perangkat; sinkron dari perangkat lain yang menambah subtugas bersamaan ditolak server). Nama subtugas: 1 sampai 120 karakter (`SubtaskValidator`, `AppConstants.fallbackSubtaskTitleMaxChars`).
 - **Kemajuan di kartu:** `SubtaskRepository.watchAll` -> `allSubtasksProvider` -> `subtaskProgressProvider` (`Map<String, SubtaskProgress>` lewat fungsi murni `SubtaskProgress.byTask`). Kartu menampilkan chip "n/m subtugas" dan bilah progres tipis (`shared/widgets/progress_bar.dart`) hanya bila tugas punya subtugas.
 - **Komponen UI:** `TaskMetaChips` dan `TaskOverdueRow` dipisah dari `TaskCard` agar kartu dan Detail memakai kode yang sama (perilaku kartu tidak berubah).
 - **Hapus tugas** tetap `TaskRepository.delete` (subtugas ikut ditandai hapus tanpa mutasi `subtask` sendiri; server menghapus berantai lewat FK `subtasks.task_id`, Schema ENT-P04).
+
+---
+
+### 6.8 Beranda (implementasi TASK-P034) `[Unverified: kode ditulis 2026-12-07, belum dijalankan]`
+
+- **Rute:** `AppRoutes.home` (`/`) memuat `HomeScreen`. Semua data dibaca dari Drift lewat `tasksProvider`, `categoriesProvider`, dan `subtaskProgressProvider`; tidak ada panggilan jaringan, jadi layar bekerja penuh offline.
+- **Model:** `TodayModel.from(tasks, clock, now)` (fungsi murni, `features/home/state`) menghitung hari tampilan lewat `DayClock` (RULE-P033). Daftar "Tugas hari ini" = tugas bertenggat hari ini (semua status) + tugas belum selesai yang tenggatnya sudah lewat hari, dikelompokkan per status dan diurutkan dengan aturan `TaskListModel`. Progres harian memakai hanya tugas bertenggat hari ini. "Sedang dikerjakan" = semua tugas berstatus Dikerjakan. `todayModelProvider` dihitung ulang saat daftar tugas atau jam awal hari berubah; jam sistem dibaca saat dihitung.
+- **Kategori:** `CategoryTaskCounts.of` menghitung tugas belum selesai per kategori; ubin membuka `/tasks?category=<id>` (`AppRoutes.tasksPath`), dan `TasksScreen(categoryId)` memfilter lewat `categoryTaskListProvider`.
+- **UI:** `ProgressRing` (`shared/widgets`), `ProgressCard`, `InProgressCarousel`, `CategoryTile`, dan `HomeLabels` (teks tanggal dan kalimat progres) di `features/home/ui`. `openTaskForm` dan `toggleTaskDone` (`features/tasks/ui/task_screen_actions.dart`) dipakai bersama layar Tugas dan Beranda.
+- **Belum ada:** kartu ajakan "Bagi dengan AI" (TASK-P050), nama pada sapaan (TASK-P021, P053), avatar, lonceng, `SyncStatusChip`, navigasi bawah (OQ-DP2).
 
 ---
 
@@ -449,6 +459,7 @@ Alat pengembangan di luar aplikasi: Node.js untuk `tool/mock_api.mjs` dan `tool/
 | 0.6 | 2026-12-06 | TASK-P020: bagian 5.3 (klien API: header, batas waktu, pemetaan galat, kebijakan 401); `dio`, `flutter_secure_storage`, `package_info_plus` terpasang; struktur `core/api`, `core/error`, `core/storage` disesuaikan dengan kode. |
 | 0.7 | 2026-12-06 | TASK-P030 dan TASK-P005: basis data lokal Drift (`core/db`), `Outbox` (`core/sync`), repository tugas, subtugas, kategori, dan pengaturan; `*.g.dart` di-commit (OQ-AP3 ditutup); `drift`, `drift_flutter`, `uuid` terpasang. |
 | 0.8 | 2026-12-06 | TASK-P011: bagian 5.3 dan 9 disesuaikan dengan implementasi `X-App-Id`, `mobile.app`, dan `ability` di backend (belum diuji). |
+| 0.13 | 2026-12-07 | TASK-P033 Done: penanda bagian 6.7 menjadi terverifikasi. TASK-P034: bagian 6.8 (Beranda: `TodayModel`, ubin kategori, filter kategori di layar Tugas, aksi bersama). Belum dijalankan. |
 | 0.12 | 2026-12-07 | TASK-P033: bagian 6.7 (Detail tugas, subtugas, kemajuan di kartu); rute `/tasks/:id`. Belum dijalankan. |
 | 0.11 | 2026-12-06 | TASK-P032 Done: penanda bagian 6.6 menjadi terverifikasi. |
 | 0.10 | 2026-12-06 | TASK-P032: bagian 6.6 (tugas, "hari", keterlambatan, daftar, aksi); `lucide_icons_flutter` terpasang; `core/time`, `core/theme/rb_icons.dart`, dan `features/tasks/{state,ui}` ada di kode. Belum dijalankan. |

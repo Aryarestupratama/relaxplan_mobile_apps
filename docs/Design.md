@@ -1,8 +1,8 @@
 # Relaxplan Mobile - Design System dan Spesifikasi Layar
-Version: 0.4 | Status: Draft | Last updated: 2026-12-07
+Version: 0.5 | Status: Draft | Last updated: 2026-12-07
 Depends on: PRD Relaxplan Mobile, Architecture Relaxplan Mobile, Design RelaxMate Mobile, Design RelaxBoss (web) | Owner: Founder (solo developer)
 
-Label: `[Verified]` ada sumber, `[Assumption]` bisa diubah. Kedalaman: **Lite**. Platform: Android (phone) dulu, mode terang, portrait saja. Tata letak layar yang tidak tertulis dibangun sederhana (fungsi dulu) memakai token dan komponen di dokumen ini (RULE-P007). **Layar yang sudah dibangun: SCR-P10 (Tambah dan ubah tugas), SCR-P11 (Detail tugas), dan SCR-P12 (Tugas, tampilan Daftar); lihat bagian 4.**
+Label: `[Verified]` ada sumber, `[Assumption]` bisa diubah. Kedalaman: **Lite**. Platform: Android (phone) dulu, mode terang, portrait saja. Tata letak layar yang tidak tertulis dibangun sederhana (fungsi dulu) memakai token dan komponen di dokumen ini (RULE-P007). **Layar yang sudah dibangun: SCR-P09 (Beranda), SCR-P10 (Tambah dan ubah tugas), SCR-P11 (Detail tugas), dan SCR-P12 (Tugas, tampilan Daftar); lihat bagian 4.**
 
 ---
 
@@ -145,11 +145,12 @@ Penerapan per layar yang sudah dibangun:
 
 | Layar | Memuat | Kosong | Galat | Sukses | Offline |
 |---|---|---|---|---|---|
+| SCR-P09 Beranda | Tanpa spinner; data lokal tampil seketika | Tidak ada tugas hari ini: `EmptyState` "Belum ada tugas hari ini" dengan aksi "Tambah tugas"; tab tanpa isi: satu baris teks hangat; kartu progres dan "Sedang dikerjakan" disembunyikan bila tidak berlaku | `ErrorAlert` dengan "Coba lagi" (memuat ulang aliran) | `Snack`: "Tugas ditambahkan.", "Perubahan tersimpan.", "Kerja bagus! Satu tugas selesai." dengan "Batalkan" | Tidak berlaku: layar sepenuhnya lokal |
 | SCR-P12 Tugas (Daftar) | Tanpa spinner; data lokal tampil seketika | `EmptyState` "Belum ada tugas" dengan aksi "Tambah tugas" | `ErrorAlert` dengan "Coba lagi" (memuat ulang aliran) | `Snack`: "Tugas ditambahkan.", "Perubahan tersimpan.", "Tugas dihapus.", "Kerja bagus! Satu tugas selesai." dengan "Batalkan" | Tidak berlaku: layar sepenuhnya lokal |
 | SCR-P11 Detail tugas | Tanpa spinner; data lokal tampil seketika | Bagian subtugas: teks ajakan "Belum ada subtugas. Pecah tugas jadi langkah kecil, ya."; tugas tidak ada: `EmptyState` "Tugas tidak ditemukan" dengan aksi "Kembali" | `ErrorAlert` dengan "Coba lagi" (memuat ulang aliran); galat kolom di bawah isian subtugas | `Snack`: "Subtugas dihapus.", "Perubahan tersimpan.", "Tugas dihapus.", "Kerja bagus! Satu tugas selesai." dengan "Batalkan" | Tidak berlaku: layar sepenuhnya lokal |
 | SCR-P10 Formulir tugas | Tombol "Memproses..." dan nonaktif saat menyimpan | - | Galat kolom (ikon + teks `danger`) dan `ErrorAlert` di atas formulir; input tetap | Sheet menutup, `Snack` di layar Tugas | Tidak berlaku: menyimpan ke basis data lokal |
 
-Komponen yang sudah dibangun: CMP-P02 `AppChip`, CMP-P03 `TaskCard` (dengan `TaskCheckbox`, `TaskMetaChips`, `TaskOverdueRow`, dan bilah progres subtugas lewat `ProgressBar`), CMP-P07 `AppSegmentedControl`, CMP-P08 `AppBottomSheet`, CMP-P09 `AppConfirmDialog` (tanpa kata konfirmasi ketik; cukup untuk satu tugas), CMP-P10 `DateTimePill`, CMP-P18 `InputField`. `SurfaceCard` mendapat `onTap`. Selisih terhadap spesifikasi: prioritas Tinggi dibedakan dengan teks dan latar lavender karena Lucide tidak punya ikon terisi; tombol "+" berupa `FloatingActionButton.extended` karena navigasi bawah (CMP-P06, OQ-DP2) belum ada.
+Komponen yang sudah dibangun: CMP-P04 `CategoryTile` (tanpa panah kecil dan tanpa intipan item berikutnya yang dirancang; baris dapat digulir), CMP-P05 `ProgressRing` (selain `ProgressBar`), CMP-P02 `AppChip`, CMP-P03 `TaskCard` (dengan `TaskCheckbox`, `TaskMetaChips`, `TaskOverdueRow`, dan bilah progres subtugas lewat `ProgressBar`), CMP-P07 `AppSegmentedControl`, CMP-P08 `AppBottomSheet`, CMP-P09 `AppConfirmDialog` (tanpa kata konfirmasi ketik; cukup untuk satu tugas), CMP-P10 `DateTimePill`, CMP-P18 `InputField`. `SurfaceCard` mendapat `onTap`. Selisih terhadap spesifikasi: prioritas Tinggi dibedakan dengan teks dan latar lavender karena Lucide tidak punya ikon terisi; tombol "+" berupa `FloatingActionButton.extended` karena navigasi bawah (CMP-P06, OQ-DP2) belum ada.
 
 ---
 
@@ -227,6 +228,9 @@ Perubahan yang berlaku saat membangun dari mockup Stitch:
 ## 7. Spesifikasi Layar Utama
 
 ### SCR-P09 Beranda
+**Dibangun (TASK-P034)** `[Assumption: tata letak sederhana mengikuti urutan di bawah]`: sapaan "Halo!" (tanpa nama sampai masuk dan profil ada) dengan tanggal "hari" tampilan di atasnya; kartu progres harian (cincin, "n/m tugas hari ini", satu kalimat hangat; hanya bila ada tugas bertenggat hari ini); "Sedang dikerjakan" (carousel kartu pastel menurut kategori, hanya bila ada); baris `CategoryTile` yang membuka layar Tugas terfilter (hanya bila ada kategori); "Tugas hari ini" dengan tautan "Lihat semua" ke layar Tugas, `AppSegmentedControl` (Belum, Dikerjakan, Selesai), dan daftar `TaskCard`. Tugas terlambat ikut di tab Belum dengan penanda netral (RULE-P052). Tombol Tambah tugas berupa `FloatingActionButton.extended`. Belum ada: `AiHintCard` (TASK-P050), avatar, lonceng, `SyncStatusChip`, dan navigasi bawah. Di flavor dev tanpa kategori tampil tombol kategori contoh.
+
+**Rancangan awal:**
 Bar atas: keterangan tanggal kecil + "Halo, {nama}" (H2); tombol bantuan Relaxmate (Fase 4) dan lonceng (Fase 2) hanya bila fiturnya ada; avatar membuka Pengaturan. Isi, atas ke bawah: kartu progres harian (cincin + "n/m tugas hari ini" + satu kalimat afirmasi), `AiHintCard`, "Sedang dikerjakan" (carousel kartu pastel dengan bilah progres), baris `CategoryTile`, "Tugas hari ini" dengan `AppSegmentedControl` (Belum, Dikerjakan, Selesai) dan daftar `TaskCard`, grup "Selesai" terlipat. Keadaan kosong memakai `EmptyState` dengan dua aksi ("Tambah tugas", "Bagi dengan AI"). `SyncStatusChip` kecil di bar atas.
 
 ### SCR-P10 Tambah tugas
@@ -317,6 +321,7 @@ Jangan memakai: "gagal", "malas", "buruk", "terlambat!", hitungan streak, atau k
 | Versi | Tanggal | Perubahan |
 |---|---|---|
 | 0.1 | 2026-12-06 | Draf awal: token mengikuti kode, selisih terhadap mockup Stitch, komponen CMP-P01 s.d. P27, status standar, inventaris SCR-P01 s.d. P46, catatan membangun dari mockup, bank teks, aksesibilitas, aset. Menggantikan `Relaxplan_Design.md` sebagai acuan implementasi (file itu tetap dipakai sebagai masukan Stitch). |
+| 0.5 | 2026-12-07 | TASK-P034: SCR-P09 (Beranda) dibangun; CMP-P04 dan `ProgressRing` (CMP-P05) dibangun; selisih terhadap spesifikasi dicatat. |
 | 0.4 | 2026-12-07 | TASK-P033: SCR-P11 (Detail tugas) dibangun; kartu tugas memuat hitungan dan bilah progres subtugas; subtugas dikelola di Detail, bukan di sheet SCR-P10. |
 | 0.3 | 2026-12-06 | TASK-P032: SCR-P10 dan SCR-P12 dibangun; status standar per layar; komponen CMP-P02, P03, P07, P08, P09, P10, P18 dibangun; selisih terhadap spesifikasi dicatat. |
 | 0.2 | 2026-12-06 | TASK-P025: pemetaan `TextTheme` dicatat; token diimplementasikan di `core/theme`. |

@@ -1,0 +1,273 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:relaxplan/core/config/app_config.dart';
+import 'package:relaxplan/core/config/app_config_provider.dart';
+import 'package:relaxplan/core/config/app_flavor.dart';
+import 'package:relaxplan/core/db/app_database.dart';
+import 'package:relaxplan/core/db/db_providers.dart';
+import 'package:relaxplan/core/theme/rb_theme.dart';
+import 'package:relaxplan/core/time/day_clock.dart';
+import 'package:relaxplan/features/categories/state/category_providers.dart';
+import 'package:relaxplan/features/home/ui/home_screen.dart';
+import 'package:relaxplan/features/settings/state/settings_providers.dart';
+import 'package:relaxplan/features/tasks/data/subtask_progress.dart';
+import 'package:relaxplan/features/tasks/data/task_draft.dart';
+import 'package:relaxplan/features/tasks/data/task_values.dart';
+import 'package:relaxplan/features/tasks/state/task_actions.dart';
+import 'package:relaxplan/features/tasks/state/task_providers.dart';
+import 'package:relaxplan/features/tasks/ui/task_checkbox.dart';
+import 'package:relaxplan/shared/widgets/progress_ring.dart';
+
+import '../tasks/task_fixtures.dart';
+
+/// Pengganti [TaskActions] yang mencatat panggilan tanpa basis data.
+class _FakeActions implements TaskActions {
+  final List<String> calls = <String>[];
+
+  @override
+  Future<bool> create(TaskDraft draft) async => true;
+
+  @override
+  Future<bool> update(String id, TaskDraft draft, {int? status}) async => true;
+
+  @override
+  Future<bool> setStatus(String id, int status) async {
+    calls.add('setStatus:$id:$status');
+    return true;
+  }
+
+  @override
+  Future<bool> delete(String id) async => true;
+}
+
+AppConfig _config(AppFlavor flavor) {
+  return AppConfig.parse(flavor: flavor, rawBaseUrl: 'https://example.test');
+}
+
+Widget _app(
+  _FakeActions actions, {
+  List<Task> tasks = const <Task>[],
+  List<Category> categories = const <Category>[],
+  Map<String, SubtaskProgress> progress = const <String, SubtaskProgress>{},
+  AppFlavor flavor = AppFlavor.prod,
+}) {
+  final GoRouter router = GoRouter(
+    routes: <RouteBase>[
+      GoRoute(path: '/', builder: (context, state) => const HomeScreen()),
+      GoRoute(
+        path: '/tasks',
+        builder: (context, state) => Scaffold(
+          body: Text('tasks:${state.uri.queryParameters['category']}'),
+        ),
+      ),
+      GoRoute(
+        path: '/tasks/:id',
+        builder: (context, state) =>
+            Scaffold(body: Text('detail:${state.pathParameters['id']}')),
+      ),
+    ],
+  );
+  return ProviderScope(
+    overrides: [
+      appConfigProvider.overrideWithValue(_config(flavor)),
+      tasksProvider.overrideWith((ref) => Stream.value(tasks)),
+      categoriesProvider.overrideWith((ref) => Stream.value(categories)),
+      subtaskProgressProvider.overrideWithValue(progress),
+      dayClockProvider.overrideWithValue(const DayClock(dayStartHour: 4)),
+      // Minggu, 6 Des 2026, pukul 10.00.
+      clockProvider.overrideWithValue(() => DateTime(2026, 12, 6, 10)),
+      taskActionsProvider.overrideWithValue(actions),
+    ],
+    child: MaterialApp.router(
+      theme: RbTheme.light(),
+      locale: const Locale('id'),
+      supportedLocales: const <Locale>[Locale('id')],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      routerConfig: router,
+    ),
+  );
+}
+
+/// Layar tinggi agar seluruh isi Beranda terbangun (ListView malas).
+void _useTallScreen(WidgetTester tester) {
+  tester.view.physicalSize = const Size(800, 2600);
+  tester.view.devicePixelRatio = 1.0;
+  addTearDown(tester.view.reset);
+}
+
+void main() {
+  setUpAll(() async {
+    await initializeDateFormatting('id');
+  });
+
+  testWidgets('kosong: sapaan, tanggal, dan tanpa kartu progres', (
+    tester,
+  ) async {
+    _useTallScreen(tester);
+    await tester.pumpWidget(_app(_FakeActions()));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Halo!'), findsOneWidget);
+    expect(find.text('Minggu, 6 Desember'), findsOneWidget);
+    expect(find.text('Belum ada tugas hari ini'), findsOneWidget);
+    expect(find.byType(ProgressRing), findsNothing);
+    expect(find.text('Sedang dikerjakan'), findsNothing);
+    expect(find.text('Isi kategori contoh (dev)'), findsNothing);
+  });
+
+  testWidgets('kartu progres dan tab status memakai tugas hari ini', (
+    tester,
+  ) async {
+    _useTallScreen(tester);
+    await tester.pumpWidget(
+      _app(
+        _FakeActions(),
+        tasks: <Task>[
+          makeTask(id: 'a', title: 'Tugas belum', dueDate: '2026-12-06'),
+          makeTask(
+            id: 'b',
+            title: 'Tugas beres',
+            dueDate: '2026-12-06',
+            status: TaskStatus.done,
+          ),
+          makeTask(id: 'c', title: 'Tugas besok', dueDate: '2026-12-07'),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('1/2 tugas hari ini'), findsOneWidget);
+    expect(find.text('50%'), findsOneWidget);
+    expect(find.text('Kamu sudah melangkah jauh hari ini.'), findsOneWidget);
+    expect(find.text('Tugas belum'), findsOneWidget);
+    expect(find.text('Tugas beres'), findsNothing);
+    expect(find.text('Tugas besok'), findsNothing);
+
+    await tester.tap(find.text('Selesai'));
+    await tester.pumpAndSettle();
+    expect(find.text('Tugas beres'), findsOneWidget);
+    expect(find.text('Tugas belum'), findsNothing);
+
+    await tester.tap(find.text('Dikerjakan'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Belum ada yang sedang dikerjakan hari ini.'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('tugas terlambat tampil di tab Belum dengan nada netral', (
+    tester,
+  ) async {
+    _useTallScreen(tester);
+    await tester.pumpWidget(
+      _app(
+        _FakeActions(),
+        tasks: <Task>[
+          makeTask(id: 'a', title: 'Tugas lalu', dueDate: '2026-12-05'),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Tugas lalu'), findsOneWidget);
+    expect(find.textContaining('Terlambat 1 hari'), findsOneWidget);
+    expect(find.text('Geser jadwal?'), findsOneWidget);
+    // Tidak ada tugas bertenggat hari ini, jadi tidak ada kartu progres.
+    expect(find.byType(ProgressRing), findsNothing);
+  });
+
+  testWidgets('Sedang dikerjakan menampilkan tugas berstatus Dikerjakan', (
+    tester,
+  ) async {
+    _useTallScreen(tester);
+    await tester.pumpWidget(
+      _app(
+        _FakeActions(),
+        tasks: <Task>[
+          makeTask(id: 'a', title: 'Tugas jalan', status: TaskStatus.doing),
+        ],
+        progress: const <String, SubtaskProgress>{
+          'a': SubtaskProgress(done: 1, total: 4),
+        },
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Sedang dikerjakan'), findsOneWidget);
+    expect(find.text('Tugas jalan'), findsOneWidget);
+
+    await tester.tap(find.text('Tugas jalan'));
+    await tester.pumpAndSettle();
+    expect(find.text('detail:a'), findsOneWidget);
+  });
+
+  testWidgets('ubin kategori menampilkan jumlah dan membuka Tugas terfilter', (
+    tester,
+  ) async {
+    _useTallScreen(tester);
+    await tester.pumpWidget(
+      _app(
+        _FakeActions(),
+        categories: <Category>[makeCategory(id: 'c1', name: 'Kuliah')],
+        tasks: <Task>[
+          makeTask(id: 'a', categoryId: 'c1'),
+          makeTask(id: 'b', categoryId: 'c1', status: TaskStatus.done),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Kategori'), findsOneWidget);
+    expect(find.text('Kuliah'), findsOneWidget);
+    expect(find.text('1 Tugas'), findsOneWidget);
+
+    await tester.tap(find.text('Kuliah'));
+    await tester.pumpAndSettle();
+    expect(find.text('tasks:c1'), findsOneWidget);
+  });
+
+  testWidgets('Lihat semua membuka layar Tugas', (tester) async {
+    _useTallScreen(tester);
+    await tester.pumpWidget(_app(_FakeActions()));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Lihat semua'));
+    await tester.pumpAndSettle();
+    expect(find.text('tasks:null'), findsOneWidget);
+  });
+
+  testWidgets('menyelesaikan tugas dari Beranda memberi konfirmasi', (
+    tester,
+  ) async {
+    _useTallScreen(tester);
+    final _FakeActions actions = _FakeActions();
+    await tester.pumpWidget(
+      _app(
+        actions,
+        tasks: <Task>[makeTask(id: 'a', dueDate: '2026-12-06')],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byType(TaskCheckbox));
+    await tester.pumpAndSettle();
+
+    expect(actions.calls, <String>['setStatus:a:${TaskStatus.done}']);
+    expect(find.text('Kerja bagus! Satu tugas selesai.'), findsOneWidget);
+  });
+
+  testWidgets('flavor dev tanpa kategori menampilkan tombol kategori contoh', (
+    tester,
+  ) async {
+    _useTallScreen(tester);
+    await tester.pumpWidget(_app(_FakeActions(), flavor: AppFlavor.dev));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Isi kategori contoh (dev)'), findsOneWidget);
+  });
+}

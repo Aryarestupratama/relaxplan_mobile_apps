@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -14,27 +12,35 @@ import 'package:relaxplan/core/time/day_clock.dart';
 import 'package:relaxplan/features/categories/state/category_providers.dart';
 import 'package:relaxplan/features/settings/state/settings_providers.dart';
 import 'package:relaxplan/features/tasks/data/subtask_progress.dart';
-import 'package:relaxplan/features/tasks/data/task_values.dart';
-import 'package:relaxplan/features/tasks/state/task_actions.dart';
 import 'package:relaxplan/features/tasks/state/task_list_model.dart';
 import 'package:relaxplan/features/tasks/state/task_providers.dart';
 import 'package:relaxplan/features/tasks/ui/task_card.dart';
-import 'package:relaxplan/features/tasks/ui/task_form_sheet.dart';
+import 'package:relaxplan/features/tasks/ui/task_screen_actions.dart';
 import 'package:relaxplan/shared/widgets/empty_state.dart';
 import 'package:relaxplan/shared/widgets/error_alert.dart';
-import 'package:relaxplan/shared/widgets/snack.dart';
 
 /// Layar Tugas (SCR-P12, tampilan Daftar): tugas belum selesai di atas dan
 /// grup "Selesai" yang terlipat. Mengetuk kartu membuka Detail tugas
 /// (SCR-P11). Semua data dibaca dari basis data lokal, jadi layar bekerja
 /// penuh tanpa internet (FR-P004, FR-P019).
+///
+/// Bila [categoryId] diberikan (dari ubin kategori di Beranda), daftar hanya
+/// memuat tugas kategori itu dan judulnya memakai nama kategori.
 class TasksScreen extends ConsumerWidget {
-  const TasksScreen({super.key});
+  const TasksScreen({super.key, this.categoryId});
+
+  final String? categoryId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final space = context.rbSpace;
-    final AsyncValue<TaskListModel> list = ref.watch(taskListProvider);
+    final String? filterId = categoryId;
+    final AsyncValue<TaskListModel> list = filterId == null
+        ? ref.watch(taskListProvider)
+        : ref.watch(categoryTaskListProvider(filterId));
+    final Category? filter = filterId == null
+        ? null
+        : ref.watch(categoryMapProvider)[filterId];
 
     return Scaffold(
       appBar: AppBar(
@@ -43,10 +49,13 @@ class TasksScreen extends ConsumerWidget {
           onPressed: () => Navigator.of(context).maybePop(),
           icon: Icon(RbIcons.back, color: context.rbColors.primary),
         ),
-        title: Semantics(header: true, child: const Text(AppTexts.tasksTitle)),
+        title: Semantics(
+          header: true,
+          child: Text(filter?.name ?? AppTexts.tasksTitle),
+        ),
       ),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _openForm(context),
+        onPressed: () => openTaskForm(context),
         icon: const Icon(RbIcons.add),
         label: const Text(AppTexts.addTask),
       ),
@@ -70,7 +79,7 @@ class TasksScreen extends ConsumerWidget {
                 title: AppTexts.tasksEmptyTitle,
                 message: AppTexts.tasksEmptyMessage,
                 actionLabel: AppTexts.addTask,
-                onAction: () => _openForm(context),
+                onAction: () => openTaskForm(context),
               ),
             );
           }
@@ -106,10 +115,10 @@ class _TaskList extends ConsumerWidget {
           category: categoryId == null ? null : categories[categoryId],
           clock: clock,
           now: now,
-          onToggleDone: () => _toggleDone(context, ref, task),
+          onToggleDone: () => toggleTaskDone(context, ref, task),
           subtaskProgress: progress[task.id],
           onOpen: () => context.push(AppRoutes.taskDetailPath(task.id)),
-          onReschedule: () => _openForm(context, task: task),
+          onReschedule: () => openTaskForm(context, task: task),
         ),
       );
     }
@@ -193,44 +202,4 @@ class _DoneGroupState extends State<_DoneGroup> {
       ],
     );
   }
-}
-
-Future<void> _openForm(BuildContext context, {Task? task}) async {
-  final TaskFormOutcome? outcome = await showTaskFormSheet(context, task: task);
-  if (outcome == null || !context.mounted) {
-    return;
-  }
-  Snack.show(context, switch (outcome) {
-    TaskFormOutcome.created => AppTexts.taskAdded,
-    TaskFormOutcome.updated => AppTexts.taskUpdated,
-    TaskFormOutcome.deleted => AppTexts.taskDeleted,
-  });
-}
-
-Future<void> _toggleDone(BuildContext context, WidgetRef ref, Task task) async {
-  final TaskActions actions = ref.read(taskActionsProvider);
-
-  if (task.status == TaskStatus.done) {
-    final bool restored = await actions.setStatus(task.id, TaskStatus.todo);
-    if (!restored && context.mounted) {
-      Snack.show(context, AppTexts.errorGeneric);
-    }
-    return;
-  }
-
-  final int previous = task.status;
-  final bool completed = await actions.setStatus(task.id, TaskStatus.done);
-  if (!context.mounted) {
-    return;
-  }
-  if (!completed) {
-    Snack.show(context, AppTexts.errorGeneric);
-    return;
-  }
-  Snack.show(
-    context,
-    AppTexts.taskDoneSnack,
-    actionLabel: AppTexts.undo,
-    onAction: () => unawaited(actions.setStatus(task.id, previous)),
-  );
 }

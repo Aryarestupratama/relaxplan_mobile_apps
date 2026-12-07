@@ -19,6 +19,17 @@ abstract final class RbSize {
   /// Kotak centang bulat pada kartu tugas (area sentuh tetap [touchTarget]).
   static const double checkbox = 24;
 
+  /// Cincin progres harian di Beranda (CMP-P05) dan tebal garisnya.
+  static const double progressRing = 72;
+  static const double progressRingStroke = 8;
+
+  /// Lebar kartu "Sedang dikerjakan" dan ubin kategori di Beranda.
+  static const double inProgressCardWidth = 260;
+  static const double categoryTileWidth = 148;
+
+  /// Lingkaran putih di belakang ikon pada ubin kategori (CMP-P04).
+  static const double categoryIconCircle = 40;
+
   /// Pegangan seret pada sheet.
   static const double dragHandleWidth = 40;
   static const double dragHandleHeight = 4;

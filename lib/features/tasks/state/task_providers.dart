@@ -43,6 +43,19 @@ final Provider<AsyncValue<TaskListModel>> taskListProvider =
       (ref) => ref.watch(tasksProvider).whenData(TaskListModel.from),
     );
 
+/// Tugas satu kategori yang sudah dikelompokkan (tampilan dari ubin
+/// kategori di Beranda).
+final categoryTaskListProvider =
+    Provider.family<AsyncValue<TaskListModel>, String>(
+      (ref, categoryId) => ref
+          .watch(tasksProvider)
+          .whenData(
+            (tasks) => TaskListModel.from(
+              tasks.where((t) => t.categoryId == categoryId).toList(),
+            ),
+          ),
+    );
+
 /// Satu tugas menurut ID; null bila tidak ada atau sudah dihapus.
 final taskByIdProvider = StreamProvider.family<Task?, String>(
   (ref, id) => ref.watch(taskRepositoryProvider).watchById(id),
