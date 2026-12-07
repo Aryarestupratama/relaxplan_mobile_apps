@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Architecture
-Version: 0.15 | Status: Draft | Last updated: 2026-12-07
+Version: 0.16 | Status: Draft | Last updated: 2026-12-08
 Depends on: PRD Relaxplan Mobile, Architecture RelaxMate Mobile, Architecture RelaxBoss (web), Schema Relaxplan Mobile, Rules Relaxplan Mobile | Owner: Founder (solo developer)
 
 Label: `[Verified]` ada sumber (untuk bagian yang disalin dari RelaxMate: Architecture RelaxMate Mobile), `[Inference]` kesimpulan, `[Assumption]` bisa diubah. **Belum ada kode Relaxplan**; semua yang tidak berlabel `[Verified]` adalah rencana dan harus diperbarui mengikuti kode begitu ada (bila berbeda dari kode, kode yang benar). Kedalaman: **Lite**. Dokumen ini hanya mengatur sisi mobile dan tambahan di backend. Subsistem AI (rotasi key, `ChatCompletionClient`, `CrisisDetector`), enkripsi, dan admin tetap di Architecture web dan tidak diulang.
@@ -177,6 +177,13 @@ Aturan: `duplicate` berarti `mutation_id` sudah pernah diterapkan (aman, diangga
 ```
 
 Kursor buram (berisi `updated_at` dan `id` terakhir); klien meneruskannya apa adanya. Urutan perubahan: `updated_at` naik, lalu `id`. Baris dengan `updated_at` sama dapat terkirim dua kali; klien menerapkan hanya bila `updated_at` lebih baru atau sama (idempoten). Tombstone disimpan 90 hari; kursor yang lebih tua dibalas 410 `cursor_expired` dan klien mendorong antreannya dulu, lalu tarik penuh dan mengganti data lokal.
+
+**Rincian implementasi server (TASK-P012, kode selesai, menunggu uji):**
+
+- Pull: `limit` bawaan 200, maksimum 500. `data` bernilai `null` bila `deleted` true. Kursor berisi `{u, i}` (`updated_at` mikrodetik dan `id`) dalam base64url; kursor rusak atau lebih tua dari 90 hari dijawab 410 `cursor_expired`. Perubahan lebih baru dari 2 detik (`settle_seconds`) ditahan sampai pull berikutnya supaya transaksi yang telat commit tidak terlewat. Pull pertama membuat empat kategori bawaan (cap waktu mundur sehingga ikut terkirim di pull itu).
+- Push: maksimum 100 mutasi dan 256 KB per permintaan (413 `payload_too_large`); amplop tidak valid 422 `validation_failed`; limiter `relaxplan-sync` 30 per menit (429 `rate_limited`, `Retry-After`). Mutasi bermasalah dilaporkan per item (`rejected`) tanpa membatalkan item lain; entitas Fase 2 ditolak.
+- `updated_at` selalu dari server (ADR-P03); `client_updated_at` hanya informasi; terakhir menulis menang. `settings` memakai ID tetap `me` (OQ-P12) dan tidak punya tombstone. Kategori bawaan hanya diatur server. Server menerapkan kaskade: hapus tugas menandai subtugasnya; hapus kategori mengosongkan `category_id` tugas dan rencana (baris itu ikut berubah pada pull berikutnya). Maksimum 20 subtugas per tugas.
+- Angka-angka itu ada di `config/relaxboss.php` blok `relaxplan` (repo web) dan belum diumumkan lewat `GET /config` (TASK-P014).
 
 ### 5.2 Pembagian tugas (API-P003)
 
@@ -473,6 +480,7 @@ Alat pengembangan di luar aplikasi: Node.js untuk `tool/mock_api.mjs` dan `tool/
 | 0.7 | 2026-12-06 | TASK-P030 dan TASK-P005: basis data lokal Drift (`core/db`), `Outbox` (`core/sync`), repository tugas, subtugas, kategori, dan pengaturan; `*.g.dart` di-commit (OQ-AP3 ditutup); `drift`, `drift_flutter`, `uuid` terpasang. |
 | 0.8 | 2026-12-06 | TASK-P011: bagian 5.3 dan 9 disesuaikan dengan implementasi `X-App-Id`, `mobile.app`, dan `ability` di backend (belum diuji). |
 | 0.15 | 2026-12-07 | TASK-P026: bagian 12 disesuaikan dengan kode (`intl` berbatas `^0.20.3`, `flutter_lints` tercatat terpasang, `cupertino_icons` dihapus). Tanpa perubahan perilaku. Terverifikasi (dikonfirmasi founder 2026-12-07). |
+| 0.16 | 2026-12-08 | TASK-P012: bagian 5.1 memuat rincian implementasi server (batas, kursor, penundaan 2 detik, kaskade, `updated_at`). Kontrak API-P001/P002 tidak berubah. Menunggu uji founder. |
 | 0.14 | 2026-12-07 | TASK-P034 Done: bagian 6.8 terverifikasi. TASK-P021: bagian 6.9 (akun dan sesi: `SessionController`, `authRedirect`, keluar dan 401 menghapus data lokal, `AppDatabase.clearAllData`); bagian 5.3 menyesuaikan penanganan sinyal 401. Belum dijalankan. |
 | 0.13 | 2026-12-07 | TASK-P033 Done: penanda bagian 6.7 menjadi terverifikasi. TASK-P034: bagian 6.8 (Beranda: `TodayModel`, ubin kategori, filter kategori di layar Tugas, aksi bersama). Belum dijalankan. |
 | 0.12 | 2026-12-07 | TASK-P033: bagian 6.7 (Detail tugas, subtugas, kemajuan di kartu); rute `/tasks/:id`. Belum dijalankan. |
