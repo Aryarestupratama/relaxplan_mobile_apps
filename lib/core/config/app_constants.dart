@@ -14,6 +14,11 @@ abstract final class AppConstants {
   /// Kunci token di `flutter_secure_storage` (RULE-P031).
   static const String tokenStorageKey = 'auth_token';
 
+  /// Kunci ringkasan akun (nama, email, status verifikasi) di
+  /// `flutter_secure_storage`, agar Beranda dan layar akun tetap bekerja
+  /// tanpa internet (RULE-P031).
+  static const String profileStorageKey = 'auth_profile';
+
   /// Nama berkas basis data lokal (di penyimpanan privat aplikasi).
   static const String databaseName = 'relaxplan';
 
@@ -46,7 +51,12 @@ abstract final class AppConstants {
   static const int datePickerFirstYear = 2020;
   static const int datePickerLastYear = 2100;
 
-  // Nilai cadangan batas dari server.
+  // Nilai cadangan batas dari server. Batas akun mengikuti validasi server
+  // (`RegisterRequest`); server tetap yang menentukan (RULE-P023).
+  static const int fallbackPasswordMinChars = 8;
+  static const int fallbackPasswordMaxChars = 255;
+  static const int fallbackNameMaxChars = 100;
+  static const int fallbackEmailMaxChars = 255;
   static const int fallbackTitleMaxChars = 120;
   static const int fallbackDescriptionMaxChars = 2000;
   static const int fallbackNoteMaxChars = 10000;

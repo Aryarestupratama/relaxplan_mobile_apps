@@ -86,17 +86,20 @@ void main() {
     expect(model.dueTodayTotal, 1);
   });
 
-  test('sedang dikerjakan memuat semua tugas Dikerjakan apa pun tenggatnya', () {
-    final TodayModel model = _model([
-      makeTask(id: 'a', status: TaskStatus.doing),
-      makeTask(id: 'b', dueDate: '2026-12-20', status: TaskStatus.doing),
-      makeTask(id: 'c', dueDate: '2026-12-06', status: TaskStatus.doing),
-      makeTask(id: 'd', dueDate: '2026-12-06'),
-    ]);
+  test(
+    'sedang dikerjakan memuat semua tugas Dikerjakan apa pun tenggatnya',
+    () {
+      final TodayModel model = _model([
+        makeTask(id: 'a', status: TaskStatus.doing),
+        makeTask(id: 'b', dueDate: '2026-12-20', status: TaskStatus.doing),
+        makeTask(id: 'c', dueDate: '2026-12-06', status: TaskStatus.doing),
+        makeTask(id: 'd', dueDate: '2026-12-06'),
+      ]);
 
-    expect(model.inProgress.map((t) => t.id), <String>['c', 'b', 'a']);
-    expect(model.doing.map((t) => t.id), <String>['c']);
-  });
+      expect(model.inProgress.map((t) => t.id), <String>['c', 'b', 'a']);
+      expect(model.doing.map((t) => t.id), <String>['c']);
+    },
+  );
 
   test('daftar berurutan menurut jam lalu prioritas', () {
     final TodayModel model = _model([

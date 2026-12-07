@@ -55,6 +55,8 @@ abstract final class AppTexts {
 
   // Beranda (TASK-P034).
   static const String homeGreeting = 'Halo!';
+
+  static String homeGreetingNamed(String name) => 'Halo, $name';
   static const String homeTodayTitle = 'Tugas hari ini';
   static const String homeInProgressTitle = 'Sedang dikerjakan';
   static const String homeCategoriesTitle = 'Kategori';
@@ -147,6 +149,86 @@ abstract final class AppTexts {
   static String markDone(String title) => 'Tandai selesai: $title';
 
   static String markNotDone(String title) => 'Tandai belum selesai: $title';
+
+  // Akun: daftar, masuk, lupa sandi, cek email, keluar (TASK-P021).
+  static const String emailLabel = 'Email';
+  static const String emailHint = 'nama@contoh.com';
+  static const String passwordLabel = 'Kata sandi';
+  static const String showPassword = 'Tampilkan kata sandi';
+  static const String hidePassword = 'Sembunyikan kata sandi';
+
+  static const String signInTitle = 'Masuk ke Relaxplan';
+  static const String signInSubtitle =
+      'Satu akun untuk Relaxboss, Relaxmate, dan Relaxplan.';
+  static const String signInButton = 'Masuk';
+  static const String forgotPasswordLink = 'Lupa kata sandi?';
+  static const String noAccountPrompt = 'Belum punya akun?';
+  static const String signUpLink = 'Daftar';
+  static const String loginInvalid =
+      'Email atau kata sandi belum cocok. Coba lagi ya.';
+
+  static const String signUpTitle = 'Buat akunmu';
+  static const String signUpSubtitle =
+      'Cukup sekali, bisa dipakai di semua produk Relaxboss.';
+  static const String nameLabel = 'Nama';
+  static const String nameHint = 'Nama panggilanmu';
+  static const String termsLabel =
+      'Saya setuju dengan Ketentuan dan Kebijakan Privasi Relaxboss.';
+  static const String signUpButton = 'Buat akun';
+  static const String haveAccountPrompt = 'Sudah punya akun?';
+
+  static const String forgotTitle = 'Lupa kata sandi';
+  static const String forgotSubtitle =
+      'Masukkan emailmu. Kami kirim tautan untuk membuat kata sandi baru.';
+  static const String forgotSend = 'Kirim tautan';
+  static const String forgotSentTitle = 'Cek emailmu';
+  static const String forgotSentBody =
+      'Jika email itu terdaftar, tautan untuk mengatur ulang kata sandi '
+      'sudah dikirim. Buka tautannya di browser untuk membuat kata sandi '
+      'baru, lalu kembali ke sini untuk masuk.';
+  static const String backToSignIn = 'Kembali ke Masuk';
+
+  static const String verifyTitle = 'Cek emailmu';
+
+  static String verifyBody(String email) =>
+      'Kami mengirim tautan verifikasi ke $email. '
+      'Buka tautannya, lalu kembali ke sini.';
+  static const String verifyMailNotSent =
+      'Email verifikasi belum terkirim. Tekan "Kirim ulang email" ya.';
+  static const String verifyDone = 'Saya sudah verifikasi';
+  static const String verifyResend = 'Kirim ulang email';
+  static const String verifyNotYet =
+      'Emailmu belum terverifikasi. Buka tautan di emailmu dulu, ya.';
+  static const String verifyResent = 'Email verifikasi dikirim ulang.';
+  static const String verifyResendFailed =
+      'Email belum bisa dikirim. Coba lagi nanti.';
+
+  static const String signOutAction = 'Keluar';
+  static const String signOutTitle = 'Keluar dari Relaxplan?';
+  static const String signOutBody =
+      'Tugas di HP ini akan dihapus saat kamu keluar.';
+  static const String signOutUnsyncedBody =
+      'Ada perubahan yang belum tersimpan. '
+      'Tugas di HP ini akan dihapus saat kamu keluar. Keluar tetap?';
+  static const String signOutFailed = 'Belum bisa keluar. Coba lagi, ya.';
+
+  // Validasi formulir akun (pesan ramah; server tetap memvalidasi).
+  static const String errorEmailRequired = 'Isi emailmu dulu, ya.';
+  static const String errorEmailInvalid = 'Format email belum benar.';
+  static const String errorPasswordRequired = 'Isi kata sandimu dulu, ya.';
+  static const String errorNameRequired = 'Isi namamu dulu, ya.';
+  static const String errorTermsRequired =
+      'Centang dulu bahwa kamu setuju dengan ketentuan.';
+
+  static String errorPasswordTooShort(int min) =>
+      'Kata sandi minimal $min karakter.';
+
+  static String errorPasswordTooLong(int max) =>
+      'Kata sandi maksimal $max karakter.';
+
+  static String errorNameTooLong(int max) => 'Nama maksimal $max karakter.';
+
+  static String errorEmailTooLong(int max) => 'Email maksimal $max karakter.';
 
   // Alat pengembangan (hanya tampil di flavor dev; dihapus saat sinkron
   // TASK-P031 menyediakan kategori bawaan).

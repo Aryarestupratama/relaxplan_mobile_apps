@@ -1,6 +1,16 @@
 /// Daftar jalur navigasi.
 abstract final class AppRoutes {
   static const String home = '/';
+
+  /// Layar tunggu singkat selama token dan ringkasan akun dibaca dari
+  /// penyimpanan aman (tanpa jaringan).
+  static const String splash = '/splash';
+
+  /// Layar akun untuk tamu (SCR-P03 s.d. P05) dan cek email (SCR-P06).
+  static const String signIn = '/sign-in';
+  static const String signUp = '/sign-up';
+  static const String forgotPassword = '/forgot-password';
+  static const String verifyEmail = '/verify-email';
   static const String tasks = '/tasks';
 
   /// Nama parameter kueri untuk memfilter layar Tugas menurut kategori.

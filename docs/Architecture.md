@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Architecture
-Version: 0.13 | Status: Draft | Last updated: 2026-12-07
+Version: 0.14 | Status: Draft | Last updated: 2026-12-07
 Depends on: PRD Relaxplan Mobile, Architecture RelaxMate Mobile, Architecture RelaxBoss (web), Schema Relaxplan Mobile, Rules Relaxplan Mobile | Owner: Founder (solo developer)
 
 Label: `[Verified]` ada sumber (untuk bagian yang disalin dari RelaxMate: Architecture RelaxMate Mobile), `[Inference]` kesimpulan, `[Assumption]` bisa diubah. **Belum ada kode Relaxplan**; semua yang tidak berlabel `[Verified]` adalah rencana dan harus diperbarui mengikuti kode begitu ada (bila berbeda dari kode, kode yang benar). Kedalaman: **Lite**. Dokumen ini hanya mengatur sisi mobile dan tambahan di backend. Subsistem AI (rotasi key, `ChatCompletionClient`, `CrisisDetector`), enkripsi, dan admin tetap di Architecture web dan tidak diulang.
@@ -211,7 +211,7 @@ Balasan 200:
 | Batas waktu | Sambung 10 detik; kirim dan terima 20 detik; dapat diganti per permintaan (`receiveTimeout`) |
 | Percobaan ulang | Tidak ada (RULE-P044) |
 | Log | Tidak ada interceptor log; tidak ada pencatatan permintaan atau respons (RULE-P040) |
-| 401 | Bila permintaan membawa token dan token tersimpan masih sama: hapus token lalu kirim `SessionExpiredSignal`. Tanpa token (mis. salah sandi saat masuk): tidak ada yang dihapus. Router menanggapi sinyal pada TASK-P021 |
+| 401 | Bila permintaan membawa token dan token tersimpan masih sama: hapus token lalu kirim `SessionExpiredSignal`. Tanpa token (mis. salah sandi saat masuk): tidak ada yang dihapus. Router dan `SessionController` menanggapi sinyal sejak TASK-P021 (bagian 6.9) |
 | Galat | Selalu `ApiException` (`kind`, `message` aman tampil, `statusCode`, `code`, `fieldErrors`, `retryAfter`); tanpa galat `dio` asli, header, atau badan permintaan |
 
 Pemetaan galat (`error_mapper.dart`): `error.code` menentukan jenis lebih dulu, lalu status HTTP bila kode tidak dikenal. `validation_failed` (422) `validation`; `unauthenticated` (401); `consent_required`, `unverified`, `account_inactive` (403) masing-masing punya jenis sendiri; `cursor_expired` (410) hanya dikenali lewat kode; `payload_too_large` (413); `rate_limited`, `daily_limit`, `busy` (429) semuanya `rateLimited` (bedakan lewat `code`) dengan `retryAfter` dari header `Retry-After`; `ai_unavailable` dan 503 `serviceUnavailable`; 5xx lain `server`; tanpa jaringan `offline`; melewati batas waktu `timeout`. `message` diambil dari `error.message` server (<= 300 karakter) bila ada; bila tidak, pesan umum dari `AppTexts`. Badan respons selain `error` dan `errors` (misalnya `message` mentah Laravel) tidak pernah ditampilkan.
@@ -278,13 +278,24 @@ Keluar atau 401 yang sah: batalkan semua pengingat terjadwal, hapus basis data l
 
 ---
 
-### 6.8 Beranda (implementasi TASK-P034) `[Unverified: kode ditulis 2026-12-07, belum dijalankan]`
+### 6.8 Beranda (implementasi TASK-P034) `[Verified: analyze, test, dan uji manual lolos, dikonfirmasi founder 2026-12-07]`
 
 - **Rute:** `AppRoutes.home` (`/`) memuat `HomeScreen`. Semua data dibaca dari Drift lewat `tasksProvider`, `categoriesProvider`, dan `subtaskProgressProvider`; tidak ada panggilan jaringan, jadi layar bekerja penuh offline.
 - **Model:** `TodayModel.from(tasks, clock, now)` (fungsi murni, `features/home/state`) menghitung hari tampilan lewat `DayClock` (RULE-P033). Daftar "Tugas hari ini" = tugas bertenggat hari ini (semua status) + tugas belum selesai yang tenggatnya sudah lewat hari, dikelompokkan per status dan diurutkan dengan aturan `TaskListModel`. Progres harian memakai hanya tugas bertenggat hari ini. "Sedang dikerjakan" = semua tugas berstatus Dikerjakan. `todayModelProvider` dihitung ulang saat daftar tugas atau jam awal hari berubah; jam sistem dibaca saat dihitung.
 - **Kategori:** `CategoryTaskCounts.of` menghitung tugas belum selesai per kategori; ubin membuka `/tasks?category=<id>` (`AppRoutes.tasksPath`), dan `TasksScreen(categoryId)` memfilter lewat `categoryTaskListProvider`.
 - **UI:** `ProgressRing` (`shared/widgets`), `ProgressCard`, `InProgressCarousel`, `CategoryTile`, dan `HomeLabels` (teks tanggal dan kalimat progres) di `features/home/ui`. `openTaskForm` dan `toggleTaskDone` (`features/tasks/ui/task_screen_actions.dart`) dipakai bersama layar Tugas dan Beranda.
-- **Belum ada:** kartu ajakan "Bagi dengan AI" (TASK-P050), nama pada sapaan (TASK-P021, P053), avatar, lonceng, `SyncStatusChip`, navigasi bawah (OQ-DP2).
+- **Belum ada:** kartu ajakan "Bagi dengan AI" (TASK-P050), avatar (nama pada sapaan sudah ada sejak TASK-P021), lonceng, `SyncStatusChip`, navigasi bawah (OQ-DP2).
+
+---
+
+### 6.9 Akun dan sesi (implementasi TASK-P021) `[Unverified: kode ditulis 2026-12-07, belum dijalankan]`
+
+- **Berkas:** `features/auth/{data,state,ui}`. `AuthRepository` (satu-satunya tempat JSON akun diparse) memanggil API-M001 s.d. M006 lewat `ApiClient`; `SessionProfile` (nama, email, `email_verified`) disimpan di `flutter_secure_storage` lewat `ProfileStorage` (kunci `auth_profile`), bersama token (`TokenStorage`). `SessionController` (Riverpod `Notifier<SessionState>`) memegang sesi; layar hanya memanggilnya (RULE-P022).
+- **`SessionState`:** `SessionLoading` (membaca penyimpanan, tanpa jaringan), `SignedOut(notice)`, `SignedIn(profile, mailNotSent)`. Aplikasi dibuka offline dengan akun yang sudah masuk (NFR-P05): tidak ada panggilan jaringan saat pemulihan sesi. Token tanpa ringkasan akun (penyimpanan rusak) diperlakukan sebagai belum masuk dan token dibuang.
+- **Router:** `authRedirect` (fungsi murni, `core/router/auth_redirect.dart`) dipasang sebagai `redirect` go_router dan dipicu ulang setiap `SessionState` berubah. Memuat: layar tunggu `/splash`; belum masuk: hanya `/sign-in`, `/sign-up`, `/forgot-password`; masuk tetapi email belum terverifikasi: hanya `/verify-email`; masuk dan terverifikasi: layar akun tamu dialihkan ke `/`.
+- **Alur:** Masuk atau Daftar menyimpan token dan ringkasan akun, lalu `SignedIn`. Akun belum terverifikasi dibawa ke Cek email: "Saya sudah verifikasi" memanggil `GET /me` dan memperbarui sesi bila `email_verified` true; "Kirim ulang email" memanggil API-M005; tautan verifikasi dibuka di email (web). Lupa kata sandi (API-M004) hanya meminta tautan; kata sandi baru dibuat di halaman web `/reset-sandi/{token}` (sama dengan RelaxMate), bukan di aplikasi. Galat 422 per kolom tampil di bawah kolomnya; `invalid_credentials` memakai teks Design ("Email atau kata sandi belum cocok. Coba lagi ya.").
+- **Keluar dan 401:** keluar sukarela (`confirmAndSignOut`): konfirmasi (peringatan "Ada perubahan yang belum tersimpan..." bila `outbox` tidak kosong), `POST /auth/logout` (kegagalan jaringan diabaikan, token server dibiarkan kedaluwarsa), `AppDatabase.clearAllData()` (semua tabel lalu baris pengaturan bawaan dibuat ulang, satu transaksi), hapus token dan ringkasan akun. Bila data lokal gagal dihapus, keluar sukarela berhenti dan melapor. Sinyal 401 (`SessionExpiredSignal`, hanya bila sesi `SignedIn`): sama, tanpa konfirmasi, tetap keluar walau data lokal gagal dihapus, lalu Masuk menampilkan "Sesimu sudah berakhir. Silakan masuk lagi." `account_inactive` pada `GET /me`: keluar dengan pesan server. Pembatalan pengingat ditambahkan di `SessionController._resetLocal` pada TASK-P040 (`TODO(TASK-P040)`). **Risiko diketahui:** sebelum `SyncEngine` (TASK-P031) ada, data tugas belum punya salinan di server, jadi keluar atau 401 menghapusnya untuk selamanya (OQ-P16).
+- **Sementara:** tombol "Keluar" ada di pojok kanan atas Beranda dan di layar Cek email sampai layar Pengaturan (TASK-P053). Persetujuan Ketentuan dan Privasi di Daftar belum bertautan ke teksnya (TASK-P024; OQ-P17). Tanpa paket baru, tanpa perubahan skema Drift, tanpa perubahan backend.
 
 ---
 
@@ -459,6 +470,7 @@ Alat pengembangan di luar aplikasi: Node.js untuk `tool/mock_api.mjs` dan `tool/
 | 0.6 | 2026-12-06 | TASK-P020: bagian 5.3 (klien API: header, batas waktu, pemetaan galat, kebijakan 401); `dio`, `flutter_secure_storage`, `package_info_plus` terpasang; struktur `core/api`, `core/error`, `core/storage` disesuaikan dengan kode. |
 | 0.7 | 2026-12-06 | TASK-P030 dan TASK-P005: basis data lokal Drift (`core/db`), `Outbox` (`core/sync`), repository tugas, subtugas, kategori, dan pengaturan; `*.g.dart` di-commit (OQ-AP3 ditutup); `drift`, `drift_flutter`, `uuid` terpasang. |
 | 0.8 | 2026-12-06 | TASK-P011: bagian 5.3 dan 9 disesuaikan dengan implementasi `X-App-Id`, `mobile.app`, dan `ability` di backend (belum diuji). |
+| 0.14 | 2026-12-07 | TASK-P034 Done: bagian 6.8 terverifikasi. TASK-P021: bagian 6.9 (akun dan sesi: `SessionController`, `authRedirect`, keluar dan 401 menghapus data lokal, `AppDatabase.clearAllData`); bagian 5.3 menyesuaikan penanganan sinyal 401. Belum dijalankan. |
 | 0.13 | 2026-12-07 | TASK-P033 Done: penanda bagian 6.7 menjadi terverifikasi. TASK-P034: bagian 6.8 (Beranda: `TodayModel`, ubin kategori, filter kategori di layar Tugas, aksi bersama). Belum dijalankan. |
 | 0.12 | 2026-12-07 | TASK-P033: bagian 6.7 (Detail tugas, subtugas, kemajuan di kartu); rute `/tasks/:id`. Belum dijalankan. |
 | 0.11 | 2026-12-06 | TASK-P032 Done: penanda bagian 6.6 menjadi terverifikasi. |

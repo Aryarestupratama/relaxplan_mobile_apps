@@ -21,6 +21,11 @@ class InputField extends StatelessWidget {
     this.textInputAction,
     this.inputFormatters,
     this.onChanged,
+    this.onSubmitted,
+    this.obscureText = false,
+    this.autocorrect = true,
+    this.autofillHints,
+    this.suffix,
   });
 
   final String label;
@@ -32,6 +37,15 @@ class InputField extends StatelessWidget {
   final TextInputAction? textInputAction;
   final List<TextInputFormatter>? inputFormatters;
   final ValueChanged<String>? onChanged;
+  final ValueChanged<String>? onSubmitted;
+
+  /// Menyamarkan isi (kata sandi). Hanya untuk isian satu baris.
+  final bool obscureText;
+  final bool autocorrect;
+  final Iterable<String>? autofillHints;
+
+  /// Widget di ujung kanan isian (mis. tombol tampilkan kata sandi).
+  final Widget? suffix;
 
   @override
   Widget build(BuildContext context) {
@@ -61,10 +75,15 @@ class InputField extends StatelessWidget {
           textInputAction: textInputAction,
           inputFormatters: inputFormatters,
           onChanged: onChanged,
+          onSubmitted: onSubmitted,
+          obscureText: obscureText,
+          autocorrect: autocorrect,
+          autofillHints: autofillHints,
           style: text.body,
           decoration: InputDecoration(
             hintText: hint,
             hintStyle: text.body.copyWith(color: colors.textMuted),
+            suffixIcon: suffix,
             isDense: false,
             contentPadding: EdgeInsets.symmetric(
               horizontal: space.md,

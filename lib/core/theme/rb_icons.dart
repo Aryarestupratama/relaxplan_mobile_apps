@@ -21,6 +21,11 @@ abstract final class RbIcons {
   static const IconData uncategorized = LucideIcons.tag;
   static const IconData subtasks = LucideIcons.listChecks;
   static const IconData edit = LucideIcons.pencil;
+  static const IconData mail = LucideIcons.mail;
+  static const IconData mailCheck = LucideIcons.mailCheck;
+  static const IconData signOut = LucideIcons.logOut;
+  static const IconData showPassword = LucideIcons.eye;
+  static const IconData hidePassword = LucideIcons.eyeOff;
 
   /// Memetakan `icon_key` kategori (Schema ENT-P01) ke ikon. Kunci tak
   /// dikenal jatuh ke [uncategorized] sehingga kategori tetap berikon.

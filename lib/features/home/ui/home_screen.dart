@@ -10,6 +10,8 @@ import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/core/time/day_clock.dart';
+import 'package:relaxplan/features/auth/state/session_controller.dart';
+import 'package:relaxplan/features/auth/ui/sign_out_flow.dart';
 import 'package:relaxplan/features/categories/state/category_providers.dart';
 import 'package:relaxplan/features/home/state/home_providers.dart';
 import 'package:relaxplan/features/home/state/today_model.dart';
@@ -113,7 +115,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         space.xxxl + RbSize.touchTarget,
       ),
       children: <Widget>[
-        _Header(displayDate: clock.displayDate(now)),
+        _Header(
+          displayDate: clock.displayDate(now),
+          name: ref.watch(userDisplayNameProvider),
+          onSignOut: () => confirmAndSignOut(context, ref),
+        ),
         SizedBox(height: space.sectionGap),
         if (model.hasDueToday) ...<Widget>[
           ProgressCard(model: model),
@@ -194,21 +200,41 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 }
 
 class _Header extends StatelessWidget {
-  const _Header({required this.displayDate});
+  const _Header({
+    required this.displayDate,
+    required this.name,
+    required this.onSignOut,
+  });
 
   final String displayDate;
+  final String? name;
+  final VoidCallback onSignOut;
 
   @override
   Widget build(BuildContext context) {
     final text = context.rbText;
+    final String? userName = name;
+    final String greeting = (userName == null || userName.trim().isEmpty)
+        ? AppTexts.homeGreeting
+        : AppTexts.homeGreetingNamed(userName.trim());
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return Row(
       children: <Widget>[
-        Text(HomeLabels.dateCaption(displayDate), style: text.small),
-        Semantics(
-          header: true,
-          child: Text(AppTexts.homeGreeting, style: text.h2),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Text(HomeLabels.dateCaption(displayDate), style: text.small),
+              Semantics(header: true, child: Text(greeting, style: text.h2)),
+            ],
+          ),
+        ),
+        // Sementara sampai layar Pengaturan (TASK-P053) memuat "Keluar".
+        IconButton(
+          key: const Key('home_sign_out_button'),
+          tooltip: AppTexts.signOutAction,
+          onPressed: onSignOut,
+          icon: const Icon(RbIcons.signOut),
         ),
       ],
     );

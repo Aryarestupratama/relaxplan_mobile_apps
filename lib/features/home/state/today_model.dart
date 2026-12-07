@@ -53,12 +53,10 @@ class TodayModel {
         listed.where((Task t) => t.status == status).toList();
 
     // Pengurutan memakai aturan daftar tugas yang sama (TaskListModel).
-    final List<Task> todo = TaskListModel.from(
-      byStatus(TaskStatus.todo),
-    ).active;
-    final List<Task> doing = TaskListModel.from(
-      byStatus(TaskStatus.doing),
-    ).active;
+    final List<Task> todo = TaskListModel.from(byStatus(TaskStatus.todo))
+        .active;
+    final List<Task> doing = TaskListModel.from(byStatus(TaskStatus.doing))
+        .active;
     final List<Task> done = TaskListModel.from(byStatus(TaskStatus.done)).done;
 
     // "Sedang dikerjakan" memuat semua tugas berstatus Dikerjakan, apa pun

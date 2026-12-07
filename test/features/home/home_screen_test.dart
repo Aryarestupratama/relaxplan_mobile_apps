@@ -11,6 +11,7 @@ import 'package:relaxplan/core/db/app_database.dart';
 import 'package:relaxplan/core/db/db_providers.dart';
 import 'package:relaxplan/core/theme/rb_theme.dart';
 import 'package:relaxplan/core/time/day_clock.dart';
+import 'package:relaxplan/features/auth/state/session_controller.dart';
 import 'package:relaxplan/features/categories/state/category_providers.dart';
 import 'package:relaxplan/features/home/ui/home_screen.dart';
 import 'package:relaxplan/features/settings/state/settings_providers.dart';
@@ -81,6 +82,7 @@ Widget _app(
       // Minggu, 6 Des 2026, pukul 10.00.
       clockProvider.overrideWithValue(() => DateTime(2026, 12, 6, 10)),
       taskActionsProvider.overrideWithValue(actions),
+      userDisplayNameProvider.overrideWithValue(null),
     ],
     child: MaterialApp.router(
       theme: RbTheme.light(),

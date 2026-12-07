@@ -31,6 +31,21 @@ class AppDatabase extends _$AppDatabase {
   @override
   int get schemaVersion => 1;
 
+  /// Menghapus seluruh data lokal akun lalu membuat ulang baris pengaturan
+  /// bawaan, dalam satu transaksi. Hanya untuk keluar akun dan sesi yang
+  /// berakhir (RULE-P037, Architecture 6.5). Semua tabel ikut terhapus,
+  /// termasuk tabel yang ditambah kemudian.
+  Future<void> clearAllData() {
+    return transaction(() async {
+      for (final table in allTables.toList().reversed) {
+        await delete(table).go();
+      }
+      await into(userSettings).insert(
+        UserSettingsCompanion(id: const Value(AppConstants.settingsLocalId)),
+      );
+    });
+  }
+
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (Migrator migrator) async {

@@ -16,9 +16,7 @@ final Provider<AsyncValue<TodayModel>> todayModelProvider =
       final DateTime now = ref.watch(clockProvider)();
       return ref
           .watch(tasksProvider)
-          .whenData(
-            (tasks) => TodayModel.from(tasks, clock: clock, now: now),
-          );
+          .whenData((tasks) => TodayModel.from(tasks, clock: clock, now: now));
     });
 
 /// Jumlah tugas belum selesai per ID kategori.

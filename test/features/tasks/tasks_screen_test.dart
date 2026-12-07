@@ -266,10 +266,7 @@ void main() {
     expect(find.text('Tugas tanpa kategori'), findsNothing);
     // Judul bar atas memakai nama kategori, bukan "Tugas".
     expect(
-      find.descendant(
-        of: find.byType(AppBar),
-        matching: find.text('Kuliah'),
-      ),
+      find.descendant(of: find.byType(AppBar), matching: find.text('Kuliah')),
       findsOneWidget,
     );
   });

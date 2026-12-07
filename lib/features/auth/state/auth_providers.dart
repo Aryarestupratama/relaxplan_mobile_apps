@@ -1,0 +1,24 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:relaxplan/core/api/api_providers.dart';
+import 'package:relaxplan/core/db/db_providers.dart';
+import 'package:relaxplan/features/auth/data/auth_repository.dart';
+import 'package:relaxplan/features/auth/data/profile_storage.dart';
+import 'package:relaxplan/features/auth/data/secure_profile_storage.dart';
+
+/// Penyimpanan ringkasan akun (Keystore). Di-override pada pengujian.
+final Provider<ProfileStorage> profileStorageProvider =
+    Provider<ProfileStorage>((ref) => const SecureProfileStorage());
+
+final Provider<AuthRepository> authRepositoryProvider =
+    Provider<AuthRepository>(
+      (ref) => AuthRepository(ref.watch(apiClientProvider)),
+    );
+
+/// Menghapus seluruh data lokal akun (tugas, antrean, pengaturan). Dipakai
+/// saat keluar dan saat sesi berakhir (Architecture 6.5). Di-override pada
+/// pengujian.
+final Provider<Future<void> Function()> localDataWiperProvider =
+    Provider<Future<void> Function()>(
+      (ref) =>
+          () => ref.read(appDatabaseProvider).clearAllData(),
+    );

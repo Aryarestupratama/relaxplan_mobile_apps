@@ -1,8 +1,8 @@
 # Relaxplan Mobile - Design System dan Spesifikasi Layar
-Version: 0.5 | Status: Draft | Last updated: 2026-12-07
+Version: 0.6 | Status: Draft | Last updated: 2026-12-07
 Depends on: PRD Relaxplan Mobile, Architecture Relaxplan Mobile, Design RelaxMate Mobile, Design RelaxBoss (web) | Owner: Founder (solo developer)
 
-Label: `[Verified]` ada sumber, `[Assumption]` bisa diubah. Kedalaman: **Lite**. Platform: Android (phone) dulu, mode terang, portrait saja. Tata letak layar yang tidak tertulis dibangun sederhana (fungsi dulu) memakai token dan komponen di dokumen ini (RULE-P007). **Layar yang sudah dibangun: SCR-P09 (Beranda), SCR-P10 (Tambah dan ubah tugas), SCR-P11 (Detail tugas), dan SCR-P12 (Tugas, tampilan Daftar); lihat bagian 4.**
+Label: `[Verified]` ada sumber, `[Assumption]` bisa diubah. Kedalaman: **Lite**. Platform: Android (phone) dulu, mode terang, portrait saja. Tata letak layar yang tidak tertulis dibangun sederhana (fungsi dulu) memakai token dan komponen di dokumen ini (RULE-P007). **Layar yang sudah dibangun: SCR-P09 (Beranda), SCR-P10 (Tambah dan ubah tugas), SCR-P11 (Detail tugas), dan SCR-P12 (Tugas, tampilan Daftar), dan SCR-P03 s.d. SCR-P06 (Daftar, Masuk, Lupa kata sandi, Cek email); lihat bagian 4.**
 
 ---
 
@@ -215,6 +215,8 @@ Kolom "Mockup" merujuk ke kelompok prompt Stitch (O: Onboarding, B: Beranda, A: 
 Perubahan yang berlaku saat membangun dari mockup Stitch:
 
 - **Urutan awal:** Onboarding slide 1 sampai 4, lalu Daftar atau Masuk, lalu Penyiapan, lalu Beranda. "Lewati" di slide menuju Daftar atau Masuk. Slide ke-5 di mockup (penyiapan) menjadi SCR-P07 setelah akun ada.
+
+**Dibangun (TASK-P021)** `[Assumption: tata letak sederhana, tanpa mockup X1-X5]`: `AuthPage` (nama aplikasi, judul H1, keterangan, isi yang dapat digulir; tombol kembali bila layar dibuka di atas layar lain). **Masuk (SCR-P04):** email, kata sandi (`PasswordField` dengan tombol tampilkan, 48dp), tautan "Lupa kata sandi?", tombol "Masuk", tautan "Daftar"; galat berupa kartu `ErrorAlert` netral (bukan merah, RULE-P052) atau teks di bawah kolom; pesan "Sesimu sudah berakhir..." atau pesan akun nonaktif tampil di atas formulir. **Daftar (SCR-P03):** nama, email, kata sandi, kotak persetujuan Ketentuan dan Privasi (wajib), "Buat akun". **Lupa kata sandi (SCR-P05):** email lalu "Kirim tautan"; sesudahnya kartu "Cek emailmu" dengan tombol "Kembali ke Masuk" (respons server selalu sama). **Cek email (SCR-P06):** kartu berisi email tujuan, "Saya sudah verifikasi", "Kirim ulang email", "Keluar"; peringatan bila email verifikasi gagal terkirim saat daftar. Selama belum terverifikasi hanya layar ini yang tersedia. Beranda mendapat sapaan "Halo, {nama}" dan tombol ikon "Keluar" sementara sampai Pengaturan (TASK-P053). Status layar: memuat = tombol "Memproses..." dan nonaktif; offline = pesan `errorOffline` pada kartu galat; kosong tidak berlaku.
 - **Tombol "Lanjutkan dengan Google"** dihapus (PRD Non-goals).
 - **Layar chat Relaxmate** tidak dibangun; "Hubungkan Relaxmate" hanya tautan keluar (FR-P042).
 - **Pratinjau Bagi dengan AI pada Fase 1** menampilkan porsi dan estimasi menit per hari tanpa jam dan tanpa chip "Bentrok" (A-DP2).
@@ -321,6 +323,7 @@ Jangan memakai: "gagal", "malas", "buruk", "terlambat!", hitungan streak, atau k
 | Versi | Tanggal | Perubahan |
 |---|---|---|
 | 0.1 | 2026-12-06 | Draf awal: token mengikuti kode, selisih terhadap mockup Stitch, komponen CMP-P01 s.d. P27, status standar, inventaris SCR-P01 s.d. P46, catatan membangun dari mockup, bank teks, aksesibilitas, aset. Menggantikan `Relaxplan_Design.md` sebagai acuan implementasi (file itu tetap dipakai sebagai masukan Stitch). |
+| 0.6 | 2026-12-07 | TASK-P021: SCR-P03 s.d. SCR-P06 dibangun (catatan di bagian 4); sapaan bernama dan tombol Keluar sementara di Beranda. Belum dijalankan. |
 | 0.5 | 2026-12-07 | TASK-P034: SCR-P09 (Beranda) dibangun; CMP-P04 dan `ProgressRing` (CMP-P05) dibangun; selisih terhadap spesifikasi dicatat. |
 | 0.4 | 2026-12-07 | TASK-P033: SCR-P11 (Detail tugas) dibangun; kartu tugas memuat hitungan dan bilah progres subtugas; subtugas dikelola di Detail, bukan di sheet SCR-P10. |
 | 0.3 | 2026-12-06 | TASK-P032: SCR-P10 dan SCR-P12 dibangun; status standar per layar; komponen CMP-P02, P03, P07, P08, P09, P10, P18 dibangun; selisih terhadap spesifikasi dicatat. |

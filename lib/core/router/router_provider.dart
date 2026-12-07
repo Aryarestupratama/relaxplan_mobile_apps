@@ -1,15 +1,56 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:relaxplan/core/router/app_routes.dart';
+import 'package:relaxplan/core/router/auth_redirect.dart';
+import 'package:relaxplan/features/auth/state/session_controller.dart';
+import 'package:relaxplan/features/auth/ui/forgot_password_screen.dart';
+import 'package:relaxplan/features/auth/ui/sign_in_screen.dart';
+import 'package:relaxplan/features/auth/ui/sign_up_screen.dart';
+import 'package:relaxplan/features/auth/ui/splash_screen.dart';
+import 'package:relaxplan/features/auth/ui/verify_email_screen.dart';
 import 'package:relaxplan/features/home/ui/home_screen.dart';
 import 'package:relaxplan/features/tasks/ui/task_detail_screen.dart';
 import 'package:relaxplan/features/tasks/ui/tasks_screen.dart';
 
-/// Router aplikasi. Rute fitur ditambahkan pada task fiturnya.
+/// Router aplikasi. Pengalihan mengikuti keadaan sesi (masuk, keluar,
+/// sesi berakhir) lewat [authRedirect]. Rute fitur ditambahkan pada task
+/// fiturnya.
 final Provider<GoRouter> routerProvider = Provider<GoRouter>((ref) {
+  // Router dibangun sekali; perubahan sesi hanya memicu pengalihan ulang.
+  final ValueNotifier<int> sessionChanges = ValueNotifier<int>(0);
+  ref.listen(sessionControllerProvider, (previous, next) {
+    sessionChanges.value++;
+  });
+
   final GoRouter router = GoRouter(
     initialLocation: AppRoutes.home,
+    refreshListenable: sessionChanges,
+    redirect: (context, state) => authRedirect(
+      session: ref.read(sessionControllerProvider),
+      location: state.uri.path,
+    ),
     routes: <RouteBase>[
+      GoRoute(
+        path: AppRoutes.splash,
+        builder: (context, state) => const SplashScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.signIn,
+        builder: (context, state) => const SignInScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.signUp,
+        builder: (context, state) => const SignUpScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.forgotPassword,
+        builder: (context, state) => const ForgotPasswordScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.verifyEmail,
+        builder: (context, state) => const VerifyEmailScreen(),
+      ),
       GoRoute(
         path: AppRoutes.home,
         builder: (context, state) => const HomeScreen(),
@@ -27,6 +68,9 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((ref) {
       ),
     ],
   );
-  ref.onDispose(router.dispose);
+  ref.onDispose(() {
+    router.dispose();
+    sessionChanges.dispose();
+  });
   return router;
 });
