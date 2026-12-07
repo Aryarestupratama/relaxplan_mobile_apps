@@ -58,4 +58,3 @@ GoogleService-Info.plist
 *.jsonl
 *.sqlite
 *.db
-EOF

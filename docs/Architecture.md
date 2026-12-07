@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Architecture
-Version: 0.14 | Status: Draft | Last updated: 2026-12-07
+Version: 0.15 | Status: Draft | Last updated: 2026-12-07
 Depends on: PRD Relaxplan Mobile, Architecture RelaxMate Mobile, Architecture RelaxBoss (web), Schema Relaxplan Mobile, Rules Relaxplan Mobile | Owner: Founder (solo developer)
 
 Label: `[Verified]` ada sumber (untuk bagian yang disalin dari RelaxMate: Architecture RelaxMate Mobile), `[Inference]` kesimpulan, `[Assumption]` bisa diubah. **Belum ada kode Relaxplan**; semua yang tidak berlabel `[Verified]` adalah rencana dan harus diperbarui mengikuti kode begitu ada (bila berbeda dari kode, kode yang benar). Kedalaman: **Lite**. Dokumen ini hanya mengatur sisi mobile dan tambahan di backend. Subsistem AI (rotasi key, `ChatCompletionClient`, `CrisisDetector`), enkripsi, dan admin tetap di Architecture web dan tidak diulang.
@@ -403,15 +403,17 @@ Setiap layar punya status memuat, kosong, galat, sukses, dan offline (RULE-P053)
 | `lucide_icons_flutter` | Satu set ikon | Terpasang (TASK-P032; semua ikon lewat `core/theme/rb_icons.dart`) |
 | `shared_preferences` | Penanda ringan dan cache kontak bantuan | Belum |
 | `flutter_animate` | Gerak komponen, Dart murni | Belum |
-| `flutter_lints` (dev) | Aturan lint dasar | Belum |
+| `flutter_lints` (dev) | Aturan lint dasar | Terpasang (TASK-P004; aturan di `analysis_options.yaml`) |
 | `drift` + `drift_flutter` + `drift_dev` dan `build_runner` (dev) | Basis data lokal bertipe dengan migrasi dan aliran reaktif (ADR-P01) | Terpasang (TASK-P030) |
 | `flutter_local_notifications` | Pengingat lokal terjadwal tanpa server (ADR-P06) | Belum |
 | `timezone` + `flutter_timezone` | Jadwal notifikasi sesuai zona waktu perangkat | Belum |
 | `uuid` | ID klien untuk baris dan mutasi (ADR-P03) | Terpasang (TASK-P030) |
-| `intl` | Format tanggal dan jam bahasa Indonesia | Terpasang (TASK-P004) |
+| `intl` | Format tanggal dan jam bahasa Indonesia | Terpasang (TASK-P004; batas `^0.20.3` sejak TASK-P026) |
 | `android_intent_plus` (kandidat) | Membuka halaman pengaturan penghemat baterai untuk panduan pengingat | Putuskan di TASK-P041 |
 | `file_picker` atau `image_picker` (kandidat) | Memilih lampiran lewat pemilih sistem tanpa izin penyimpanan luas | Fase 3 |
 | `sqlcipher_flutter_libs` (kandidat) | Enkripsi basis data, bila OQ-P4 diputuskan ya | Ditunda |
+
+**Dihapus:** `cupertino_icons` (bawaan template, tidak dipakai; ikon memakai Lucide dan Material; TASK-P026).
 
 Alat pengembangan di luar aplikasi: Node.js untuk `tool/mock_api.mjs` dan `tool/privacy_audit.mjs` (tanpa dependensi, tidak ikut APK).
 
@@ -470,6 +472,7 @@ Alat pengembangan di luar aplikasi: Node.js untuk `tool/mock_api.mjs` dan `tool/
 | 0.6 | 2026-12-06 | TASK-P020: bagian 5.3 (klien API: header, batas waktu, pemetaan galat, kebijakan 401); `dio`, `flutter_secure_storage`, `package_info_plus` terpasang; struktur `core/api`, `core/error`, `core/storage` disesuaikan dengan kode. |
 | 0.7 | 2026-12-06 | TASK-P030 dan TASK-P005: basis data lokal Drift (`core/db`), `Outbox` (`core/sync`), repository tugas, subtugas, kategori, dan pengaturan; `*.g.dart` di-commit (OQ-AP3 ditutup); `drift`, `drift_flutter`, `uuid` terpasang. |
 | 0.8 | 2026-12-06 | TASK-P011: bagian 5.3 dan 9 disesuaikan dengan implementasi `X-App-Id`, `mobile.app`, dan `ability` di backend (belum diuji). |
+| 0.15 | 2026-12-07 | TASK-P026: bagian 12 disesuaikan dengan kode (`intl` berbatas `^0.20.3`, `flutter_lints` tercatat terpasang, `cupertino_icons` dihapus). Tanpa perubahan perilaku. Belum dijalankan. |
 | 0.14 | 2026-12-07 | TASK-P034 Done: bagian 6.8 terverifikasi. TASK-P021: bagian 6.9 (akun dan sesi: `SessionController`, `authRedirect`, keluar dan 401 menghapus data lokal, `AppDatabase.clearAllData`); bagian 5.3 menyesuaikan penanganan sinyal 401. Belum dijalankan. |
 | 0.13 | 2026-12-07 | TASK-P033 Done: penanda bagian 6.7 menjadi terverifikasi. TASK-P034: bagian 6.8 (Beranda: `TodayModel`, ubin kategori, filter kategori di layar Tugas, aksi bersama). Belum dijalankan. |
 | 0.12 | 2026-12-07 | TASK-P033: bagian 6.7 (Detail tugas, subtugas, kemajuan di kartu); rute `/tasks/:id`. Belum dijalankan. |
