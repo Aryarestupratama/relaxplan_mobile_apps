@@ -28,6 +28,34 @@ abstract final class AppTexts {
 
   static String sectionDone(int count) => '$sectionDonePrefix ($count)';
 
+  // Detail tugas dan subtugas (TASK-P033).
+  static const String taskDetailTitle = 'Detail tugas';
+  static const String taskNotFoundTitle = 'Tugas tidak ditemukan';
+  static const String taskNotFoundMessage = 'Mungkin tugas ini sudah dihapus.';
+  static const String descriptionTitle = 'Deskripsi';
+  static const String subtasksTitle = 'Subtugas';
+  static const String subtasksEmpty =
+      'Belum ada subtugas. Pecah tugas jadi langkah kecil, ya.';
+  static const String addSubtask = 'Tambah subtugas';
+  static const String addSubtaskHint = 'mis. Kumpulkan referensi';
+  static const String addSubtaskButton = 'Tambah';
+  static const String subtaskDeleted = 'Subtugas dihapus.';
+  static const String errorSubtaskRequired = 'Tulis nama subtugasnya dulu, ya.';
+
+  static String errorSubtaskTooLong(int max) =>
+      'Nama subtugas paling banyak $max karakter.';
+
+  static String subtaskLimitReached(int max) =>
+      'Satu tugas bisa punya sampai $max subtugas. '
+      'Hapus satu untuk menambah yang baru.';
+
+  static String subtaskCount(int done, int total) => '$done/$total subtugas';
+
+  static String subtaskProgressLabel(int done, int total) =>
+      'Kemajuan subtugas: $done dari $total selesai';
+
+  static String deleteSubtask(String title) => 'Hapus subtugas: $title';
+
   // Formulir tugas.
   static const String taskNameLabel = 'Nama tugas';
   static const String taskNameHint = 'Apa yang mau kamu kerjakan?';

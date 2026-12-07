@@ -19,6 +19,8 @@ abstract final class RbIcons {
   static const IconData tasksEmpty = LucideIcons.clipboardList;
   static const IconData errorField = LucideIcons.info;
   static const IconData uncategorized = LucideIcons.tag;
+  static const IconData subtasks = LucideIcons.listChecks;
+  static const IconData edit = LucideIcons.pencil;
 
   /// Memetakan `icon_key` kategori (Schema ENT-P01) ke ikon. Kunci tak
   /// dikenal jatuh ke [uncategorized] sehingga kategori tetap berikon.

@@ -1,4 +1,5 @@
 import 'package:intl/intl.dart';
+import 'package:relaxplan/core/db/app_database.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/time/day_clock.dart';
 import 'package:relaxplan/core/time/floating_time.dart';
@@ -99,5 +100,24 @@ abstract final class TaskLabels {
     }
     final int days = clock.daysLate(dueDate: dueDate, now: now);
     return days >= 1 ? AppTexts.overdueDays(days) : AppTexts.overdueSameDay;
+  }
+
+  /// Teks keterlambatan untuk [task], atau null bila tugas sudah selesai,
+  /// tanpa tenggat, atau belum lewat tenggat.
+  static String? taskOverdue(
+    Task task, {
+    required DayClock clock,
+    required DateTime now,
+  }) {
+    final String? dueDate = task.dueDate;
+    if (task.status == TaskStatus.done || dueDate == null) {
+      return null;
+    }
+    return overdue(
+      dueDate: dueDate,
+      dueTime: task.dueTime,
+      clock: clock,
+      now: now,
+    );
   }
 }

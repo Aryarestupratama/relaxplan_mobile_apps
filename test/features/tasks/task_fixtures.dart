@@ -48,3 +48,23 @@ Category makeCategory({
     isDeleted: false,
   );
 }
+
+Subtask makeSubtask({
+  String id = 's1',
+  String taskId = 't1',
+  String title = 'Langkah',
+  bool done = false,
+  int sortOrder = 0,
+  bool isDeleted = false,
+}) {
+  return Subtask(
+    id: id,
+    taskId: taskId,
+    title: title,
+    done: done,
+    sortOrder: sortOrder,
+    createdAt: '2026-12-06T01:00:00.000Z',
+    updatedAt: '2026-12-06T01:00:00.000Z',
+    isDeleted: isDeleted,
+  );
+}

@@ -29,6 +29,30 @@ class SubtaskRepository {
         .watch();
   }
 
+  /// Semua subtugas yang belum dihapus, untuk kemajuan di kartu tugas.
+  Stream<List<Subtask>> watchAll() {
+    return (_db.select(_db.subtasks)
+          ..where((s) => s.isDeleted.equals(false))
+          ..orderBy(<OrderClauseGenerator<$SubtasksTable>>[
+            (s) => OrderingTerm.asc(s.sortOrder),
+          ]))
+        .watch();
+  }
+
+  /// Jumlah subtugas hidup milik [taskId].
+  Future<int> countForTask(String taskId) async {
+    final Expression<int> count = _db.subtasks.id.count();
+    final TypedResult row =
+        await (_db.selectOnly(_db.subtasks)
+              ..addColumns(<Expression<Object>>[count])
+              ..where(
+                _db.subtasks.taskId.equals(taskId) &
+                    _db.subtasks.isDeleted.equals(false),
+              ))
+            .getSingle();
+    return row.read(count) ?? 0;
+  }
+
   /// Menambah subtugas di urutan terakhir dan mengembalikan ID-nya. Batas
   /// jumlah (maks. 20) dijaga layar dan server.
   Future<String> add(String taskId, String title) {

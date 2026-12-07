@@ -4,6 +4,7 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:relaxplan/core/db/app_database.dart';
 import 'package:relaxplan/core/theme/rb_theme.dart';
 import 'package:relaxplan/core/time/day_clock.dart';
+import 'package:relaxplan/features/tasks/data/subtask_progress.dart';
 import 'package:relaxplan/features/tasks/data/task_values.dart';
 import 'package:relaxplan/features/tasks/ui/task_card.dart';
 import 'package:relaxplan/features/tasks/ui/task_checkbox.dart';
@@ -16,6 +17,7 @@ Widget _wrap(
   VoidCallback? onToggle,
   VoidCallback? onOpen,
   VoidCallback? onReschedule,
+  SubtaskProgress? progress,
 }) {
   return MaterialApp(
     theme: RbTheme.light(),
@@ -29,6 +31,7 @@ Widget _wrap(
           onToggleDone: onToggle ?? () {},
           onOpen: onOpen ?? () {},
           onReschedule: onReschedule ?? () {},
+          subtaskProgress: progress,
         ),
       ),
     ),
@@ -125,5 +128,35 @@ void main() {
     await tester.pumpWidget(_wrap(makeTask(title: 'Judul')));
     expect(find.bySemanticsLabel('Tandai selesai: Judul'), findsOneWidget);
     handle.dispose();
+  });
+
+  testWidgets('menampilkan hitungan dan bilah progres subtugas', (
+    tester,
+  ) async {
+    final SemanticsHandle handle = tester.ensureSemantics();
+    await tester.pumpWidget(
+      _wrap(makeTask(), progress: const SubtaskProgress(done: 2, total: 5)),
+    );
+
+    expect(find.text('2/5 subtugas'), findsOneWidget);
+    expect(find.byType(LinearProgressIndicator), findsOneWidget);
+    final LinearProgressIndicator bar = tester.widget(
+      find.byType(LinearProgressIndicator),
+    );
+    expect(bar.value, 0.4);
+    expect(
+      find.bySemanticsLabel('Kemajuan subtugas: 2 dari 5 selesai'),
+      findsOneWidget,
+    );
+    handle.dispose();
+  });
+
+  testWidgets('tanpa subtugas tidak ada hitungan dan bilah progres', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_wrap(makeTask()));
+
+    expect(find.textContaining('subtugas'), findsNothing);
+    expect(find.byType(LinearProgressIndicator), findsNothing);
   });
 }

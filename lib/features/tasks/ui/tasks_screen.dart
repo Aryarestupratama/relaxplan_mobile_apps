@@ -2,8 +2,10 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:relaxplan/core/db/app_database.dart';
 import 'package:relaxplan/core/db/db_providers.dart';
+import 'package:relaxplan/core/router/app_routes.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
@@ -11,6 +13,7 @@ import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/core/time/day_clock.dart';
 import 'package:relaxplan/features/categories/state/category_providers.dart';
 import 'package:relaxplan/features/settings/state/settings_providers.dart';
+import 'package:relaxplan/features/tasks/data/subtask_progress.dart';
 import 'package:relaxplan/features/tasks/data/task_values.dart';
 import 'package:relaxplan/features/tasks/state/task_actions.dart';
 import 'package:relaxplan/features/tasks/state/task_list_model.dart';
@@ -22,8 +25,9 @@ import 'package:relaxplan/shared/widgets/error_alert.dart';
 import 'package:relaxplan/shared/widgets/snack.dart';
 
 /// Layar Tugas (SCR-P12, tampilan Daftar): tugas belum selesai di atas dan
-/// grup "Selesai" yang terlipat. Semua data dibaca dari basis data lokal,
-/// jadi layar bekerja penuh tanpa internet (FR-P004, FR-P019).
+/// grup "Selesai" yang terlipat. Mengetuk kartu membuka Detail tugas
+/// (SCR-P11). Semua data dibaca dari basis data lokal, jadi layar bekerja
+/// penuh tanpa internet (FR-P004, FR-P019).
 class TasksScreen extends ConsumerWidget {
   const TasksScreen({super.key});
 
@@ -89,6 +93,9 @@ class _TaskList extends ConsumerWidget {
     final Map<String, Category> categories = ref.watch(categoryMapProvider);
     final DayClock clock = ref.watch(dayClockProvider);
     final DateTime now = ref.watch(clockProvider)();
+    final Map<String, SubtaskProgress> progress = ref.watch(
+      subtaskProgressProvider,
+    );
 
     Widget card(Task task) {
       final String? categoryId = task.categoryId;
@@ -100,7 +107,8 @@ class _TaskList extends ConsumerWidget {
           clock: clock,
           now: now,
           onToggleDone: () => _toggleDone(context, ref, task),
-          onOpen: () => _openForm(context, task: task),
+          subtaskProgress: progress[task.id],
+          onOpen: () => context.push(AppRoutes.taskDetailPath(task.id)),
           onReschedule: () => _openForm(context, task: task),
         ),
       );

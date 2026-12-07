@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:relaxplan/core/db/app_database.dart';
 import 'package:relaxplan/core/db/db_providers.dart';
@@ -9,6 +10,7 @@ import 'package:relaxplan/core/theme/rb_theme.dart';
 import 'package:relaxplan/core/time/day_clock.dart';
 import 'package:relaxplan/features/categories/state/category_providers.dart';
 import 'package:relaxplan/features/settings/state/settings_providers.dart';
+import 'package:relaxplan/features/tasks/data/subtask_progress.dart';
 import 'package:relaxplan/features/tasks/data/task_draft.dart';
 import 'package:relaxplan/features/tasks/data/task_values.dart';
 import 'package:relaxplan/features/tasks/state/task_actions.dart';
@@ -56,21 +58,33 @@ Widget _app(
   _FakeActions actions, {
   List<Task> tasks = const <Task>[],
   List<Category> categories = const <Category>[],
+  Map<String, SubtaskProgress> progress = const <String, SubtaskProgress>{},
 }) {
+  final GoRouter router = GoRouter(
+    routes: <RouteBase>[
+      GoRoute(path: '/', builder: (context, state) => const TasksScreen()),
+      GoRoute(
+        path: '/tasks/:id',
+        builder: (context, state) =>
+            Scaffold(body: Text('detail:${state.pathParameters['id']}')),
+      ),
+    ],
+  );
   return ProviderScope(
     overrides: [
       tasksProvider.overrideWith((ref) => Stream.value(tasks)),
       categoriesProvider.overrideWith((ref) => Stream.value(categories)),
+      subtaskProgressProvider.overrideWithValue(progress),
       dayClockProvider.overrideWithValue(const DayClock(dayStartHour: 4)),
       clockProvider.overrideWithValue(() => DateTime(2026, 12, 6, 10)),
       taskActionsProvider.overrideWithValue(actions),
     ],
-    child: MaterialApp(
+    child: MaterialApp.router(
       theme: RbTheme.light(),
       locale: const Locale('id'),
       supportedLocales: const <Locale>[Locale('id')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
-      home: const TasksScreen(),
+      routerConfig: router,
     ),
   );
 }
@@ -177,13 +191,10 @@ void main() {
     expect(find.text('Tugas ditambahkan.'), findsOneWidget);
   });
 
-  testWidgets('ubah tugas: isian terisi dan status berubah dikirim', (
-    tester,
-  ) async {
-    final _FakeActions actions = _FakeActions();
+  testWidgets('mengetuk kartu membuka detail tugas', (tester) async {
     await tester.pumpWidget(
       _app(
-        actions,
+        _FakeActions(),
         tasks: <Task>[makeTask(id: 'a', title: 'Tugas aktif')],
       ),
     );
@@ -192,42 +203,22 @@ void main() {
     await tester.tap(find.text('Tugas aktif'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Ubah tugas'), findsOneWidget);
-    expect(
-      tester.widget<TextField>(_field('task_title_field')).controller?.text,
-      'Tugas aktif',
-    );
-
-    await _tapVisible(tester, find.text('Dikerjakan'));
-    await _tapVisible(tester, find.byKey(const Key('task_save_button')));
-
-    expect(actions.calls, <String>['update:a']);
-    expect(actions.lastStatus, TaskStatus.doing);
-    expect(find.text('Perubahan tersimpan.'), findsOneWidget);
+    expect(find.text('detail:a'), findsOneWidget);
   });
 
-  testWidgets('hapus tugas meminta konfirmasi lebih dulu', (tester) async {
-    final _FakeActions actions = _FakeActions();
+  testWidgets('kartu menampilkan kemajuan subtugas', (tester) async {
     await tester.pumpWidget(
       _app(
-        actions,
+        _FakeActions(),
         tasks: <Task>[makeTask(id: 'a', title: 'Tugas aktif')],
+        progress: const <String, SubtaskProgress>{
+          'a': SubtaskProgress(done: 1, total: 4),
+        },
       ),
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Tugas aktif'));
-    await tester.pumpAndSettle();
-    await _tapVisible(tester, find.byKey(const Key('task_delete_button')));
-
-    expect(find.text('Hapus tugas ini?'), findsOneWidget);
-    expect(actions.calls, isEmpty);
-
-    await tester.tap(find.text('Hapus'));
-    await tester.pumpAndSettle();
-
-    expect(actions.calls, <String>['delete:a']);
-    expect(find.text('Tugas dihapus.'), findsOneWidget);
+    expect(find.text('1/4 subtugas'), findsOneWidget);
   });
 
   testWidgets('pemilih kategori memuat Tanpa kategori dan kategori lokal', (

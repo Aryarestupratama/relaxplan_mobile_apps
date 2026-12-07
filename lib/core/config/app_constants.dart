@@ -54,6 +54,7 @@ abstract final class AppConstants {
   static const int fallbackSplitNoteMaxChars = 500;
   static const int fallbackSplitPerDay = 10;
   static const int fallbackSubtasksMax = 20;
+  static const int fallbackSubtaskTitleMaxChars = 120;
   static const int fallbackAttachmentMaxBytes = 5242880;
   static const int fallbackAttachmentsPerItem = 3;
 }
