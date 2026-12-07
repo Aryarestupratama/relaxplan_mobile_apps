@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Schema
-Version: 0.4 | Status: Draft | Last updated: 2026-12-06
+Version: 0.5 | Status: Draft | Last updated: 2026-12-07
 Depends on: PRD Relaxplan Mobile, Architecture Relaxplan Mobile, Schema RelaxBoss (web) | Owner: Founder (solo developer)
 
 Label: `[Assumption]` bisa diubah. Migration server Fase 1 ditulis di TASK-P010 (repo web, `2026_12_06_000018` sampai `000024`); tabel lokal (bagian 3) sudah ada di kode sejak TASK-P030. Dokumen ini harus diperbarui mengikuti kode (RULE-P005). Kedalaman: **Lite**. Skema ini menambah tabel di database RelaxBoss yang sama (MySQL, Laravel); tabel pengguna, token, consent, dan lainnya tidak diubah kecuali dicatat di bawah. Dokumen ini juga memuat tabel **lokal** di perangkat (Drift).
@@ -193,7 +193,7 @@ Tabel lokal untuk entitas yang disinkron mencerminkan kolom server (nama `camelC
 
 - Cap waktu (`created_at`, `updated_at`, `completed_at`) disimpan sebagai **teks ISO-8601 UTC**, agar presisi dari server tidak hilang. Tanggal (`due_date`, `start_date`, `end_date`) dan jam (`due_time`, `bedtime`) disimpan sebagai teks mengambang `YYYY-MM-DD` dan `HH:mm`.
 - Setiap tabel entitas memiliki kolom lokal `is_deleted` (tanda hapus sampai mutasi hapus diterapkan; baris lalu dibuang). Kolom ini tidak dikirim.
-- `user_settings` selalu satu baris dengan `id = 'settings'`, dibuat saat basis data dibuat. ID entitas di server belum diketahui klien (OQ-P12).
+- `user_settings` selalu satu baris dengan `id = 'settings'`, dibuat saat basis data dibuat. ID entitas `settings` di protokol sinkron adalah konstanta `me` (OQ-P12 diputuskan 2026-12-07, pilihan B); klien mengganti nilai `id` lokal menjadi `me` pada TASK-P031. Server tetap memakai `user_id` dari token sebagai kunci baris.
 - Kategori bawaan tidak diisi lokal; datang dari pull pertama (ADR-P11).
 
 Tambahan khusus lokal:
@@ -284,3 +284,4 @@ Objek di balasan `pull` menambah `updated_at` (ISO UTC 6 digit) di tingkat perub
 | 0.2 | 2026-12-06 | Catatan hubungan ENT-P10 dengan `ai_usage_daily` web (hasil pembacaan kode repo web). |
 | 0.3 | 2026-12-06 | TASK-P030: tabel lokal Drift sudah dibuat; aturan penyimpanan lokal (cap waktu teks UTC, tanggal dan jam mengambang, `is_deleted`, satu baris `user_settings`); kolom `seq` pada `outbox`. |
 | 0.4 | 2026-12-06 | TASK-P010: migration server Fase 1 ditulis; OQ-S1 ditutup (teks pribadi polos); `title` menjadi `varchar(255)`; catatan FK, presisi 6 digit, dan kepemilikan. |
+| 0.5 | 2026-12-07 | OQ-P12 diputuskan (pilihan B): ID entitas `settings` di protokol sinkron adalah konstanta `me`; tanpa perubahan tabel server. |
