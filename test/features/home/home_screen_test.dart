@@ -118,7 +118,6 @@ void main() {
     expect(find.text('Belum ada tugas hari ini'), findsOneWidget);
     expect(find.byType(ProgressRing), findsNothing);
     expect(find.text('Sedang dikerjakan'), findsNothing);
-    expect(find.text('Isi kategori contoh (dev)'), findsNothing);
   });
 
   testWidgets('kartu progres dan tab status memakai tugas hari ini', (
@@ -261,15 +260,5 @@ void main() {
 
     expect(actions.calls, <String>['setStatus:a:${TaskStatus.done}']);
     expect(find.text('Kerja bagus! Satu tugas selesai.'), findsOneWidget);
-  });
-
-  testWidgets('flavor dev tanpa kategori menampilkan tombol kategori contoh', (
-    tester,
-  ) async {
-    _useTallScreen(tester);
-    await tester.pumpWidget(_app(_FakeActions(), flavor: AppFlavor.dev));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Isi kategori contoh (dev)'), findsOneWidget);
   });
 }

@@ -29,7 +29,7 @@ class AppDatabase extends _$AppDatabase {
   /// Naikkan setiap perubahan skema dan tambah langkah di [migration]
   /// (RULE-P037). Berkas `app_database.g.dart` di-commit (TASK-P005).
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   /// Menghapus seluruh data lokal akun lalu membuat ulang baris pengaturan
   /// bawaan, dalam satu transaksi. Hanya untuk keluar akun dan sesi yang
@@ -46,6 +46,31 @@ class AppDatabase extends _$AppDatabase {
     });
   }
 
+  /// Migrasi 1 ke 2 (TASK-P031, OQ-P12): ID baris pengaturan lokal dan
+  /// `entity_id` mutasi `settings` di antrean berganti dari `settings`
+  /// menjadi `me`, sama dengan ID entitas di protokol sinkron. Data lain
+  /// tidak disentuh. Dibuat publik agar dapat diuji (RULE-P037).
+  Future<void> renameSettingsIdToMe() async {
+    await customStatement(
+      'UPDATE OR IGNORE user_settings SET id = ? WHERE id = ?',
+      <Object?>[
+        AppConstants.settingsLocalId,
+        AppConstants.legacySettingsLocalId,
+      ],
+    );
+    await customStatement('DELETE FROM user_settings WHERE id = ?', <Object?>[
+      AppConstants.legacySettingsLocalId,
+    ]);
+    await customStatement(
+      "UPDATE outbox SET entity_id = ? WHERE entity = 'settings' "
+      'AND entity_id = ?',
+      <Object?>[
+        AppConstants.settingsLocalId,
+        AppConstants.legacySettingsLocalId,
+      ],
+    );
+  }
+
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (Migrator migrator) async {
@@ -53,6 +78,11 @@ class AppDatabase extends _$AppDatabase {
       await into(userSettings).insert(
         UserSettingsCompanion(id: const Value(AppConstants.settingsLocalId)),
       );
+    },
+    onUpgrade: (Migrator migrator, int from, int to) async {
+      if (from < 2) {
+        await renameSettingsIdToMe();
+      }
     },
   );
 }

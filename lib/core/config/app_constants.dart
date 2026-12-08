@@ -22,8 +22,12 @@ abstract final class AppConstants {
   /// Nama berkas basis data lokal (di penyimpanan privat aplikasi).
   static const String databaseName = 'relaxplan';
 
-  /// Kunci baris tunggal pengaturan di basis data lokal (OQ-P12).
-  static const String settingsLocalId = 'settings';
+  /// Kunci baris tunggal pengaturan di basis data lokal dan ID entitas
+  /// `settings` di protokol sinkron (OQ-P12, pilihan B).
+  static const String settingsLocalId = 'me';
+
+  /// Nilai lama `settingsLocalId` sebelum skema versi 2 (hanya untuk migrasi).
+  static const String legacySettingsLocalId = 'settings';
 
   /// Batas waktu jaringan umum. Permintaan pembagian AI memakai
   /// [splitTimeout] yang diberikan per permintaan.
@@ -46,6 +50,25 @@ abstract final class AppConstants {
   /// Batas estimasi tugas dalam menit (Schema ENT-P03: 1..1440).
   static const int estimateMinMinutes = 1;
   static const int estimateMaxMinutes = 1440;
+
+  /// Sinkron (Architecture 5.1, 6.1). Batas server (100 mutasi, 256 KB)
+  /// hanya nilai cadangan; klien memakai batas yang lebih kecil agar tidak
+  /// pernah menyentuh batas itu.
+  static const int fallbackSyncPushMaxMutations = 100;
+  static const int syncPushBodyBudgetBytes = 200 * 1024;
+  static const int syncPullPageLimit = 200;
+
+  /// Pengaman putaran tarik (500 halaman x 200 = 100.000 perubahan).
+  static const int syncMaxPullPages = 500;
+
+  /// Penundaan setelah mutasi agar beberapa perubahan digabung (6.1).
+  static const Duration syncDebounce = Duration(seconds: 2);
+
+  /// Tunggu bila server meminta jeda tanpa `Retry-After` (RULE-P044).
+  static const Duration syncRateLimitFallbackWait = Duration(seconds: 60);
+
+  /// Lama maksimum menunggu sinkron sebelum keluar akun (Architecture 6.5).
+  static const Duration signOutSyncWait = Duration(seconds: 8);
 
   /// Rentang tahun pada pemilih tanggal tenggat.
   static const int datePickerFirstYear = 2020;

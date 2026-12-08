@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Architecture
-Version: 0.16 | Status: Draft | Last updated: 2026-12-08
+Version: 0.17 | Status: Draft | Last updated: 2026-12-08
 Depends on: PRD Relaxplan Mobile, Architecture RelaxMate Mobile, Architecture RelaxBoss (web), Schema Relaxplan Mobile, Rules Relaxplan Mobile | Owner: Founder (solo developer)
 
 Label: `[Verified]` ada sumber (untuk bagian yang disalin dari RelaxMate: Architecture RelaxMate Mobile), `[Inference]` kesimpulan, `[Assumption]` bisa diubah. **Belum ada kode Relaxplan**; semua yang tidak berlabel `[Verified]` adalah rencana dan harus diperbarui mengikuti kode begitu ada (bila berbeda dari kode, kode yang benar). Kedalaman: **Lite**. Dokumen ini hanya mengatur sisi mobile dan tambahan di backend. Subsistem AI (rotasi key, `ChatCompletionClient`, `CrisisDetector`), enkripsi, dan admin tetap di Architecture web dan tidak diulang.
@@ -180,7 +180,7 @@ Kursor buram (berisi `updated_at` dan `id` terakhir); klien meneruskannya apa ad
 
 **Rincian implementasi server (TASK-P012, kode selesai, menunggu uji):**
 
-- Pull: `limit` bawaan 200, maksimum 500. `data` bernilai `null` bila `deleted` true. Kursor berisi `{u, i}` (`updated_at` mikrodetik dan `id`) dalam base64url; kursor rusak atau lebih tua dari 90 hari dijawab 410 `cursor_expired`. Perubahan lebih baru dari 2 detik (`settle_seconds`) ditahan sampai pull berikutnya supaya transaksi yang telat commit tidak terlewat. Pull pertama membuat empat kategori bawaan (cap waktu mundur sehingga ikut terkirim di pull itu).
+- Pull: `limit` bawaan 200, maksimum 500. `data` bernilai `null` bila `deleted` true. Kursor berisi `{u, i}` (`updated_at` mikrodetik dan `id`) dalam base64url; kursor lebih tua dari 90 hari dijawab 410 `cursor_expired`; kursor rusak dijawab 422 `validation_failed` pada kolom `cursor` (dibaca dari kode server; dokumen web menyebut 410, lihat OQ-P19). Klien memperlakukan keduanya sebagai kursor tidak berlaku. Perubahan lebih baru dari 2 detik (`settle_seconds`) ditahan sampai pull berikutnya supaya transaksi yang telat commit tidak terlewat. Pull pertama membuat empat kategori bawaan (cap waktu mundur sehingga ikut terkirim di pull itu).
 - Push: maksimum 100 mutasi dan 256 KB per permintaan (413 `payload_too_large`); amplop tidak valid 422 `validation_failed`; limiter `relaxplan-sync` 30 per menit (429 `rate_limited`, `Retry-After`). Mutasi bermasalah dilaporkan per item (`rejected`) tanpa membatalkan item lain; entitas Fase 2 ditolak.
 - `updated_at` selalu dari server (ADR-P03); `client_updated_at` hanya informasi; terakhir menulis menang. `settings` memakai ID tetap `me` (OQ-P12) dan tidak punya tombstone. Kategori bawaan hanya diatur server. Server menerapkan kaskade: hapus tugas menandai subtugasnya; hapus kategori mengosongkan `category_id` tugas dan rencana (baris itu ikut berubah pada pull berikutnya). Maksimum 20 subtugas per tugas.
 - Angka-angka itu ada di `config/relaxboss.php` blok `relaxplan` (repo web) dan belum diumumkan lewat `GET /config` (TASK-P014).
@@ -394,6 +394,19 @@ Perlindungan lain: `android:allowBackup="false"`; `usesCleartextTraffic` hanya d
 
 Setiap layar punya status memuat, kosong, galat, sukses, dan offline (RULE-P053).
 
+### 6.10 SyncEngine (implementasi TASK-P031) `[Unverified: kode ditulis 2026-12-08, belum dijalankan oleh founder]`
+
+- **Berkas:** `core/sync/` (`SyncEngine`, `PullApplier`, `SyncStateStore`, `SyncBatcher`, `SyncTimestamps`, `SyncReport`, `sync_providers`; `Outbox` ditambah `watchPendingCount`, `pendingKeys`, `failedKeys`, `remove`, `markFailed`, `deleteFailed`) dan `features/sync/{state,ui}` (`SyncController`, `SyncState`, `SyncLifecycleGate`). Tanpa paket baru.
+- **Satu putaran** (`SyncEngine.sync`, satu putaran pada satu waktu; panggilan yang masuk saat berjalan bergabung dan memicu satu putaran lanjutan): (1) kirim seluruh antrean `pending` menurut `seq`, paket paling banyak 100 mutasi dan sekitar 200 KB (`AppConstants`); (2) tarik dari kursor sampai `has_more=false`, satu transaksi per halaman bersama penyimpanan kursor (maks. 500 halaman); (3) simpan `last_synced_at`.
+- **Hasil kirim:** `applied` atau `duplicate`: mutasi dibuang; bila tidak ada mutasi lanjutan untuk baris itu, `updated_at` lokal disamakan dengan milik server, dan pada hapus baris lokal bertanda-hapus dibuang. `rejected`: mutasi ditandai `failed` (hanya kode galat), tidak diulang. Mutasi tanpa jawaban tetap menunggu. 422 yang menyebut `mutations.*` atau 413: paket dibagi dua sampai mutasi bermasalah terisolasi lalu ditandai `failed`; 422 amplop lain (mis. `device_id`) **tidak** menandai apa pun, putaran gagal dan antrean utuh.
+- **Hasil tarik:** baris dengan mutasi `pending` tidak ditimpa; upsert diterapkan bila `updated_at` server tidak lebih lama (dibandingkan sebagai waktu); tombstone menghapus baris lokal (tugas beserta subtugasnya); entitas yang belum dikenal dilewati; data yang bentuknya salah dihitung invalid dan dilewati. `created_at` lokal baris baru = `updated_at` (OQ-P20).
+- **Pemulihan mutasi ditolak:** bila ada mutasi `failed`, putaran menarik penuh dari awal; baris itu dipulihkan dari server (menimpa walau cap lokal lebih baru), yang tidak ada di server dibuang dari lokal, lalu catatan `failed` dibuang dan jumlahnya dilaporkan (pesan ramah satu kali di Beranda). Bila gagal di tengah, catatan `failed` tetap dan dicoba lagi pada putaran berikutnya.
+- **Kursor tidak berlaku** (410, atau 422 pada `cursor`): kursor dibuang dan tarik penuh diulang sekali. Baris server menimpa baris lokal; baris lokal yang tidak muncul **tidak dihapus** (OQ-P19).
+- **Galat:** offline atau timeout `offline`; 429 `rateLimited` (jeda dari `Retry-After`, bawaan 60 detik; pemicu otomatis diam selama jeda; RULE-P044); 401 `sessionEnded` (ditangani `SessionController`); 403 `account_inactive` membuat pengguna keluar dengan pesan server; 403 lain `blocked`; sisanya `failed`. Antrean tidak pernah dibuang karena galat jaringan atau server.
+- **Pemicu** (`SyncController`, tanpa proses latar belakang): sesi menjadi masuk dan terverifikasi, aplikasi kembali ke depan (`SyncLifecycleGate`), jumlah antrean `pending` berubah (ditunda 2 detik), tarik untuk menyegarkan di Beranda, dan sebelum keluar akun (`confirmAndSignOut`, menunggu paling lama 8 detik; peringatan "belum tersimpan" hanya bila antrean masih berisi). `SyncStatus` (`synced`, `pending`, `offline`, `failed`) tersedia di `SyncState`; `SyncStatusChip` belum dibuat.
+- **Belum:** `ReminderScheduler.replan()` setelah pull (`TODO(TASK-P040)`), `SyncStatusChip`, `tool/mock_api.mjs`. Mutasi `outbox` urut `seq` menjaga induk sebelum anak karena induk selalu dibuat lebih dulu; TASK-P052 (Terapkan) wajib menulis `plan` sebelum `task` dalam transaksinya.
+- **Database:** skema lokal versi 2 (ID pengaturan `me`; Schema 0.6). Tombol kategori contoh (dev) dihapus; kategori bawaan datang dari pull pertama (OQ-P15).
+
 ---
 
 ## 12. Anggaran Dependency
@@ -480,6 +493,7 @@ Alat pengembangan di luar aplikasi: Node.js untuk `tool/mock_api.mjs` dan `tool/
 | 0.7 | 2026-12-06 | TASK-P030 dan TASK-P005: basis data lokal Drift (`core/db`), `Outbox` (`core/sync`), repository tugas, subtugas, kategori, dan pengaturan; `*.g.dart` di-commit (OQ-AP3 ditutup); `drift`, `drift_flutter`, `uuid` terpasang. |
 | 0.8 | 2026-12-06 | TASK-P011: bagian 5.3 dan 9 disesuaikan dengan implementasi `X-App-Id`, `mobile.app`, dan `ability` di backend (belum diuji). |
 | 0.15 | 2026-12-07 | TASK-P026: bagian 12 disesuaikan dengan kode (`intl` berbatas `^0.20.3`, `flutter_lints` tercatat terpasang, `cupertino_icons` dihapus). Tanpa perubahan perilaku. Terverifikasi (dikonfirmasi founder 2026-12-07). |
+| 0.17 | 2026-12-08 | TASK-P031: bagian 6.10 (SyncEngine, pemicu, pemulihan mutasi ditolak, kursor tidak berlaku); bagian 5.1 mencatat 422 pada kursor rusak. Belum dijalankan founder. |
 | 0.16 | 2026-12-08 | TASK-P012: bagian 5.1 memuat rincian implementasi server (batas, kursor, penundaan 2 detik, kaskade, `updated_at`). Kontrak API-P001/P002 tidak berubah. Menunggu uji founder. |
 | 0.14 | 2026-12-07 | TASK-P034 Done: bagian 6.8 terverifikasi. TASK-P021: bagian 6.9 (akun dan sesi: `SessionController`, `authRedirect`, keluar dan 401 menghapus data lokal, `AppDatabase.clearAllData`); bagian 5.3 menyesuaikan penanganan sinyal 401. Belum dijalankan. |
 | 0.13 | 2026-12-07 | TASK-P033 Done: penanda bagian 6.7 menjadi terverifikasi. TASK-P034: bagian 6.8 (Beranda: `TodayModel`, ubin kategori, filter kategori di layar Tugas, aksi bersama). Belum dijalankan. |

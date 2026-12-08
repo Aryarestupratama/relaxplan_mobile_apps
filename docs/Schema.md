@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Schema
-Version: 0.5 | Status: Draft | Last updated: 2026-12-07
+Version: 0.6 | Status: Draft | Last updated: 2026-12-08
 Depends on: PRD Relaxplan Mobile, Architecture Relaxplan Mobile, Schema RelaxBoss (web) | Owner: Founder (solo developer)
 
 Label: `[Assumption]` bisa diubah. Migration server Fase 1 ditulis di TASK-P010 (repo web, `2026_12_06_000018` sampai `000024`); tabel lokal (bagian 3) sudah ada di kode sejak TASK-P030. Dokumen ini harus diperbarui mengikuti kode (RULE-P005). Kedalaman: **Lite**. Skema ini menambah tabel di database RelaxBoss yang sama (MySQL, Laravel); tabel pengguna, token, consent, dan lainnya tidak diubah kecuali dicatat di bawah. Dokumen ini juga memuat tabel **lokal** di perangkat (Drift).
@@ -189,11 +189,12 @@ Penyimpanan di hosting bersama: OQ-P8.
 
 ## 3. Entitas Lokal (Drift, di perangkat)
 
-Tabel lokal untuk entitas yang disinkron mencerminkan kolom server (nama `camelCase` di Dart, `snake_case` di SQLite) tanpa `user_id` (satu akun per instalasi). Tabel yang sudah ada di kode (TASK-P030, skema versi 1): `categories`, `plans`, `tasks`, `subtasks`, `user_settings`, `outbox`, `sync_state`; kolom Fase 2 sampai 4 belum ada. Aturan penyimpanan lokal:
+Tabel lokal untuk entitas yang disinkron mencerminkan kolom server (nama `camelCase` di Dart, `snake_case` di SQLite) tanpa `user_id` (satu akun per instalasi). Tabel yang sudah ada di kode (TASK-P030; skema versi 2 sejak TASK-P031): `categories`, `plans`, `tasks`, `subtasks`, `user_settings`, `outbox`, `sync_state`; kolom Fase 2 sampai 4 belum ada. Aturan penyimpanan lokal:
 
 - Cap waktu (`created_at`, `updated_at`, `completed_at`) disimpan sebagai **teks ISO-8601 UTC**, agar presisi dari server tidak hilang. Tanggal (`due_date`, `start_date`, `end_date`) dan jam (`due_time`, `bedtime`) disimpan sebagai teks mengambang `YYYY-MM-DD` dan `HH:mm`.
 - Setiap tabel entitas memiliki kolom lokal `is_deleted` (tanda hapus sampai mutasi hapus diterapkan; baris lalu dibuang). Kolom ini tidak dikirim.
-- `user_settings` selalu satu baris dengan `id = 'settings'`, dibuat saat basis data dibuat. ID entitas `settings` di protokol sinkron adalah konstanta `me` (OQ-P12 diputuskan 2026-12-07, pilihan B); klien mengganti nilai `id` lokal menjadi `me` pada TASK-P031. Server tetap memakai `user_id` dari token sebagai kunci baris.
+- `user_settings` selalu satu baris dengan `id = 'me'`, dibuat saat basis data dibuat; sama dengan ID entitas `settings` di protokol sinkron (OQ-P12, pilihan B). Skema versi 2 (TASK-P031) memigrasi baris lama `settings` menjadi `me`, termasuk `entity_id` mutasi `settings` di `outbox` (`AppDatabase.renameSettingsIdToMe`). Server tetap memakai `user_id` dari token sebagai kunci baris.
+- `created_at` tidak ikut di data pull server; baris yang pertama kali datang dari server memakai `updated_at` sebagai `created_at` lokal (OQ-P20).
 - Kategori bawaan tidak diisi lokal; datang dari pull pertama (ADR-P11).
 
 Tambahan khusus lokal:
@@ -208,12 +209,12 @@ Tambahan khusus lokal:
 | payload_json | text | Berisi data pribadi; diperlakukan sama dengan tabel utama |
 | created_at | datetime | Menentukan urutan kirim |
 | attempts | int | Dihitung untuk diagnosis, bukan untuk percobaan ulang tanpa batas |
-| status | text | `pending` atau `failed` |
+| status | text | `pending` atau `failed`. `failed` = ditolak server; dibuang setelah barisnya dipulihkan dari server (Architecture 6.10) |
 | last_error_code | text nullable | Hanya kode galat |
 
 ### ENT-L02 `sync_state`
 
-Pasangan kunci dan nilai: `device_id` (UUID instalasi), `cursor`, `last_synced_at`, `schema_version`.
+Pasangan kunci dan nilai: `device_id` (UUID instalasi, dibuat saat sinkron pertama), `cursor` (buram, ditulis bersama halaman pull dalam satu transaksi), `last_synced_at` (UTC ISO-8601). `schema_version` tidak dipakai (versi skema dikelola Drift).
 
 ### ENT-L03 `scheduled_reminders`
 
@@ -280,6 +281,7 @@ Objek di balasan `pull` menambah `updated_at` (ISO UTC 6 digit) di tingkat perub
 
 | Versi | Tanggal | Perubahan |
 |---|---|---|
+| 0.6 | 2026-12-08 | TASK-P031: skema lokal versi 2 (ID pengaturan `me`), aturan `created_at` dari pull, status `failed` outbox, isi `sync_state`. Belum diuji founder. |
 | 0.1 | 2026-12-06 | Draf awal: ENT-P01 s.d. P10 (server), ENT-L01 s.d. L04 (lokal), relasi, penghapusan, bentuk data sinkron. |
 | 0.2 | 2026-12-06 | Catatan hubungan ENT-P10 dengan `ai_usage_daily` web (hasil pembacaan kode repo web). |
 | 0.3 | 2026-12-06 | TASK-P030: tabel lokal Drift sudah dibuat; aturan penyimpanan lokal (cap waktu teks UTC, tanggal dan jam mengambang, `is_deleted`, satu baris `user_settings`); kolom `seq` pada `outbox`. |

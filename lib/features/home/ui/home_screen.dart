@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:relaxplan/core/config/app_config_provider.dart';
 import 'package:relaxplan/core/db/app_database.dart';
 import 'package:relaxplan/core/db/db_providers.dart';
 import 'package:relaxplan/core/router/app_routes.dart';
+import 'package:relaxplan/core/sync/sync_report.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
@@ -16,11 +16,11 @@ import 'package:relaxplan/features/categories/state/category_providers.dart';
 import 'package:relaxplan/features/home/state/home_providers.dart';
 import 'package:relaxplan/features/home/state/today_model.dart';
 import 'package:relaxplan/features/home/ui/category_tile.dart';
-import 'package:relaxplan/features/home/ui/dev_category_seed_button.dart';
 import 'package:relaxplan/features/home/ui/home_labels.dart';
 import 'package:relaxplan/features/home/ui/in_progress_carousel.dart';
 import 'package:relaxplan/features/home/ui/progress_card.dart';
 import 'package:relaxplan/features/settings/state/settings_providers.dart';
+import 'package:relaxplan/features/sync/state/sync_controller.dart';
 import 'package:relaxplan/features/tasks/data/subtask_progress.dart';
 import 'package:relaxplan/features/tasks/data/task_values.dart';
 import 'package:relaxplan/features/tasks/state/task_providers.dart';
@@ -29,6 +29,7 @@ import 'package:relaxplan/features/tasks/ui/task_screen_actions.dart';
 import 'package:relaxplan/shared/widgets/app_segmented_control.dart';
 import 'package:relaxplan/shared/widgets/empty_state.dart';
 import 'package:relaxplan/shared/widgets/error_alert.dart';
+import 'package:relaxplan/shared/widgets/snack.dart';
 
 /// Beranda (SCR-P09, FR-P007): sapaan, progres harian, "Sedang
 /// dikerjakan", pintasan kategori, dan daftar tugas hari ini dalam tab
@@ -48,6 +49,17 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   Widget build(BuildContext context) {
     final AsyncValue<TodayModel> today = ref.watch(todayModelProvider);
     final space = context.rbSpace;
+
+    // Mutasi yang ditolak server sudah dipulihkan: beri tahu sekali.
+    ref.listen<int>(
+      syncControllerProvider.select((state) => state.recoveredCount),
+      (int? previous, int next) {
+        if (next > 0) {
+          Snack.show(context, AppTexts.syncRecovered);
+          ref.read(syncControllerProvider.notifier).acknowledgeRecovered();
+        }
+      },
+    );
 
     return Scaffold(
       floatingActionButton: FloatingActionButton.extended(
@@ -106,96 +118,120 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
     final List<Task> shown = model.forStatus(_status);
 
-    return ListView(
-      padding: EdgeInsets.fromLTRB(
-        space.screenPadding,
-        space.lg,
-        space.screenPadding,
-        // Ruang agar tombol Tambah tugas tidak menutupi kartu terakhir.
-        space.xxxl + RbSize.touchTarget,
-      ),
-      children: <Widget>[
-        _Header(
-          displayDate: clock.displayDate(now),
-          name: ref.watch(userDisplayNameProvider),
-          onSignOut: () => confirmAndSignOut(context, ref),
+    return RefreshIndicator(
+      onRefresh: _refresh,
+      child: ListView(
+        // Tetap bisa ditarik walau isinya pendek.
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: EdgeInsets.fromLTRB(
+          space.screenPadding,
+          space.lg,
+          space.screenPadding,
+          // Ruang agar tombol Tambah tugas tidak menutupi kartu terakhir.
+          space.xxxl + RbSize.touchTarget,
         ),
-        SizedBox(height: space.sectionGap),
-        if (model.hasDueToday) ...<Widget>[
-          ProgressCard(model: model),
-          SizedBox(height: space.sectionGap),
-        ],
-        if (model.inProgress.isNotEmpty) ...<Widget>[
-          const _SectionTitle(AppTexts.homeInProgressTitle),
-          SizedBox(height: space.sm),
-          InProgressCarousel(
-            tasks: model.inProgress,
-            categories: categoryMap,
-            progress: progress,
-            onOpen: (Task task) =>
-                context.push(AppRoutes.taskDetailPath(task.id)),
+        children: <Widget>[
+          _Header(
+            displayDate: clock.displayDate(now),
+            name: ref.watch(userDisplayNameProvider),
+            onSignOut: () => confirmAndSignOut(context, ref),
           ),
           SizedBox(height: space.sectionGap),
-        ],
-        if (categories.isNotEmpty) ...<Widget>[
-          const _SectionTitle(AppTexts.homeCategoriesTitle),
-          SizedBox(height: space.sm),
-          _CategoryRow(categories: categories, counts: counts),
-          SizedBox(height: space.sectionGap),
-        ] else
-          const _DevSeedSection(),
-        Row(
-          children: <Widget>[
-            const Expanded(child: _SectionTitle(AppTexts.homeTodayTitle)),
-            TextButton(
-              onPressed: () => context.push(AppRoutes.tasks),
-              child: const Text(AppTexts.homeSeeAll),
-            ),
+          if (model.hasDueToday) ...<Widget>[
+            ProgressCard(model: model),
+            SizedBox(height: space.sectionGap),
           ],
-        ),
-        SizedBox(height: space.sm),
-        if (model.listIsEmpty)
-          EmptyState(
-            icon: RbIcons.tasksEmpty,
-            title: AppTexts.homeEmptyTitle,
-            message: AppTexts.homeEmptyMessage,
-            actionLabel: AppTexts.addTask,
-            onAction: () => openTaskForm(context),
-          )
-        else ...<Widget>[
-          AppSegmentedControl<int>(
-            segments: const <AppSegment<int>>[
-              AppSegment<int>(
-                value: TaskStatus.todo,
-                label: AppTexts.statusTodo,
-              ),
-              AppSegment<int>(
-                value: TaskStatus.doing,
-                label: AppTexts.statusDoing,
-              ),
-              AppSegment<int>(
-                value: TaskStatus.done,
-                label: AppTexts.statusDone,
+          if (model.inProgress.isNotEmpty) ...<Widget>[
+            const _SectionTitle(AppTexts.homeInProgressTitle),
+            SizedBox(height: space.sm),
+            InProgressCarousel(
+              tasks: model.inProgress,
+              categories: categoryMap,
+              progress: progress,
+              onOpen: (Task task) =>
+                  context.push(AppRoutes.taskDetailPath(task.id)),
+            ),
+            SizedBox(height: space.sectionGap),
+          ],
+          if (categories.isNotEmpty) ...<Widget>[
+            const _SectionTitle(AppTexts.homeCategoriesTitle),
+            SizedBox(height: space.sm),
+            _CategoryRow(categories: categories, counts: counts),
+            SizedBox(height: space.sectionGap),
+          ],
+          Row(
+            children: <Widget>[
+              const Expanded(child: _SectionTitle(AppTexts.homeTodayTitle)),
+              TextButton(
+                onPressed: () => context.push(AppRoutes.tasks),
+                child: const Text(AppTexts.homeSeeAll),
               ),
             ],
-            selected: _status,
-            onChanged: (int value) => setState(() => _status = value),
           ),
-          SizedBox(height: space.md),
-          if (shown.isEmpty)
-            Padding(
-              padding: EdgeInsets.symmetric(vertical: space.lg),
-              child: Text(
-                HomeLabels.tabEmpty(_status),
-                textAlign: TextAlign.center,
-                style: context.rbText.small,
-              ),
+          SizedBox(height: space.sm),
+          if (model.listIsEmpty)
+            EmptyState(
+              icon: RbIcons.tasksEmpty,
+              title: AppTexts.homeEmptyTitle,
+              message: AppTexts.homeEmptyMessage,
+              actionLabel: AppTexts.addTask,
+              onAction: () => openTaskForm(context),
             )
-          else
-            for (final Task task in shown) card(task),
+          else ...<Widget>[
+            AppSegmentedControl<int>(
+              segments: const <AppSegment<int>>[
+                AppSegment<int>(
+                  value: TaskStatus.todo,
+                  label: AppTexts.statusTodo,
+                ),
+                AppSegment<int>(
+                  value: TaskStatus.doing,
+                  label: AppTexts.statusDoing,
+                ),
+                AppSegment<int>(
+                  value: TaskStatus.done,
+                  label: AppTexts.statusDone,
+                ),
+              ],
+              selected: _status,
+              onChanged: (int value) => setState(() => _status = value),
+            ),
+            SizedBox(height: space.md),
+            if (shown.isEmpty)
+              Padding(
+                padding: EdgeInsets.symmetric(vertical: space.lg),
+                child: Text(
+                  HomeLabels.tabEmpty(_status),
+                  textAlign: TextAlign.center,
+                  style: context.rbText.small,
+                ),
+              )
+            else
+              for (final Task task in shown) card(task),
+          ],
         ],
-      ],
+      ),
     );
+  }
+
+  /// Tarik untuk menyegarkan (Architecture 6.1): satu putaran sinkron,
+  /// dengan kabar ramah bila belum berhasil.
+  Future<void> _refresh() async {
+    final SyncReport? report = await ref
+        .read(syncControllerProvider.notifier)
+        .refresh();
+    if (!mounted || report == null) {
+      return;
+    }
+    final String? message = switch (report.outcome) {
+      SyncOutcome.offline => AppTexts.syncOffline,
+      SyncOutcome.rateLimited => AppTexts.syncPaused,
+      SyncOutcome.failed || SyncOutcome.blocked => AppTexts.syncFailed,
+      SyncOutcome.synced || SyncOutcome.sessionEnded => null,
+    };
+    if (message != null) {
+      Snack.show(context, message);
+    }
   }
 }
 
@@ -285,30 +321,6 @@ class _CategoryRow extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-}
-
-/// Alat pengembangan: tombol kategori contoh, hanya di flavor dev dan hanya
-/// selama belum ada kategori (lihat [DevCategorySeedButton]).
-class _DevSeedSection extends ConsumerWidget {
-  const _DevSeedSection();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    if (!ref.watch(appConfigProvider).flavor.isDev) {
-      return const SizedBox.shrink();
-    }
-    final space = context.rbSpace;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        Text(AppTexts.devBadge, style: context.rbText.caption),
-        SizedBox(height: space.sm),
-        const DevCategorySeedButton(),
-        SizedBox(height: space.sectionGap),
-      ],
     );
   }
 }

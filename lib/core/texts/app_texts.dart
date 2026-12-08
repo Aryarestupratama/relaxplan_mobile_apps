@@ -1,7 +1,6 @@
 /// Bank teks antarmuka (bahasa Indonesia; RULE-P025, RULE-P054).
 abstract final class AppTexts {
   static const String appName = 'Relaxplan';
-  static const String devBadge = 'Mode pengembangan';
   static const String configErrorTitle = 'Aplikasi belum bisa dibuka';
   static const String configErrorBody =
       'Pengaturan alamat server tidak valid. '
@@ -230,10 +229,16 @@ abstract final class AppTexts {
 
   static String errorEmailTooLong(int max) => 'Email maksimal $max karakter.';
 
-  // Alat pengembangan (hanya tampil di flavor dev; dihapus saat sinkron
-  // TASK-P031 menyediakan kategori bawaan).
-  static const String devSeedCategories = 'Isi kategori contoh (dev)';
-  static const String devSeedCategoriesDone = 'Kategori contoh ditambahkan.';
+  // Sinkron (TASK-P031). Nada hangat, tanpa istilah teknis.
+  static const String syncOffline =
+      'Kamu sedang offline. Perubahanmu aman di HP ini dan akan dikirim nanti.';
+  static const String syncPaused =
+      'Server sedang sibuk. Coba lagi sebentar lagi, ya.';
+  static const String syncFailed =
+      'Belum bisa menyinkronkan. Perubahanmu tetap aman di HP ini.';
+  static const String syncRecovered =
+      'Beberapa perubahan tidak bisa disimpan di server, '
+      'jadi dikembalikan ke versi terakhir yang tersimpan.';
 
   // Galat jaringan dan API (pesan ramah, tanpa detail teknis; RULE-P039).
   static const String errorOffline =

@@ -150,6 +150,12 @@ class SessionController extends Notifier<SessionState> {
     return pending.isNotEmpty;
   }
 
+  /// Akun dinonaktifkan server (terdeteksi saat sinkron): keluar dan hapus
+  /// data lokal dengan pesan server, sama seperti saat `GET /me`.
+  Future<void> handleInactiveAccount(String message) async {
+    await _resetLocal(notice: message, force: true);
+  }
+
   /// Keluar sukarela: cabut token di server (bila bisa), hapus data lokal,
   /// lalu kembali ke Masuk. `false` bila data lokal gagal dihapus; sesi
   /// tetap berjalan agar pengguna bisa mencoba lagi.

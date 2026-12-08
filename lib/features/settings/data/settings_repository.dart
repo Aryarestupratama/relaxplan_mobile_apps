@@ -49,8 +49,7 @@ class SettingsRepository {
       final SettingsRow row = await (_db.select(
         _db.userSettings,
       )..where((s) => s.id.equals(AppConstants.settingsLocalId))).getSingle();
-      // TODO(TASK-P031): ID entitas `settings` di server belum diketahui
-      // klien (OQ-P12); `entityId` diganti setelah diputuskan.
+      // ID entitas `settings` di protokol sinkron selalu `me` (OQ-P12).
       await _outbox.enqueue(
         entity: SyncEntity.settings,
         op: SyncOp.upsert,
