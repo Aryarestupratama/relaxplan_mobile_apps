@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Schema
-Version: 0.6 | Status: Draft | Last updated: 2026-12-08
+Version: 0.7 | Status: Draft | Last updated: 2026-12-08
 Depends on: PRD Relaxplan Mobile, Architecture Relaxplan Mobile, Schema RelaxBoss (web) | Owner: Founder (solo developer)
 
 Label: `[Assumption]` bisa diubah. Migration server Fase 1 ditulis di TASK-P010 (repo web, `2026_12_06_000018` sampai `000024`); tabel lokal (bagian 3) sudah ada di kode sejak TASK-P030. Dokumen ini harus diperbarui mengikuti kode (RULE-P005). Kedalaman: **Lite**. Skema ini menambah tabel di database RelaxBoss yang sama (MySQL, Laravel); tabel pengguna, token, consent, dan lainnya tidak diubah kecuali dicatat di bawah. Dokumen ini juga memuat tabel **lokal** di perangkat (Drift).
@@ -246,8 +246,8 @@ Dibuang otomatis setelah 30 hari dan saat keluar akun.
 - Kategori 1..N tugas; rencana 1..N tugas; tugas 1..N subtugas, lampiran, dan (F3) catatan terkait lewat `task_id`.
 - Hapus tugas: subtugas ikut ditandai hapus; lampiran ikut dihapus; `plan` ditandai hapus bila tidak ada tugas hidup tersisa.
 - Hapus kategori kustom: tugasnya menjadi tanpa kategori.
-- **Hapus akun:** `DeleteUserAccount` menghapus permanen semua baris `relaxplan_*` pengguna dan berkas lampiran (ON DELETE CASCADE untuk baris; berkas oleh Action).
-- Tombstone (`deleted_at`) dibersihkan permanen setelah 90 hari oleh `relaxplan:prune-tombstones`; `relaxplan_mutations` setelah 30 hari.
+- **Hapus akun:** semua baris `relaxplan_*` pengguna hilang lewat ON DELETE CASCADE saat `DELETE users` (`DeleteUserAccount`, TASK-P016); berkas lampiran (Fase 3) belum ada dan nanti dihapus oleh Action yang sama.
+- Tombstone (`deleted_at`) dibersihkan permanen setelah 90 hari oleh `relaxplan:prune-tombstones` (harian 03:30 WIB, TASK-P016); `relaxplan_mutations` setelah 30 hari. Tugas hidup yang menunjuk rencana atau kategori yang dibuang dikosongkan rujukannya lebih dulu (ikut pull); subtugas hidup di bawah tugas kedaluwarsa ditandai hapus dan tugasnya dibuang pada pembersihan berikutnya.
 
 ## 5. Bentuk Data Sinkron (ringkas)
 
@@ -281,6 +281,7 @@ Objek di balasan `pull` menambah `updated_at` (ISO UTC 6 digit) di tingkat perub
 
 | Versi | Tanggal | Perubahan |
 |---|---|---|
+| 0.7 | 2026-12-08 | TASK-P016 (server): retensi dan hapus akun diselaraskan dengan implementasi (pembersihan harian, cascade FK, berkas lampiran menunggu Fase 3). Tanpa perubahan tabel. Menunggu uji founder. |
 | 0.6 | 2026-12-08 | TASK-P031: skema lokal versi 2 (ID pengaturan `me`), aturan `created_at` dari pull, status `failed` outbox, isi `sync_state`. Belum diuji founder. |
 | 0.1 | 2026-12-06 | Draf awal: ENT-P01 s.d. P10 (server), ENT-L01 s.d. L04 (lokal), relasi, penghapusan, bentuk data sinkron. |
 | 0.2 | 2026-12-06 | Catatan hubungan ENT-P10 dengan `ai_usage_daily` web (hasil pembacaan kode repo web). |

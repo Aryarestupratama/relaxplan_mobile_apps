@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Architecture
-Version: 0.17 | Status: Draft | Last updated: 2026-12-08
+Version: 0.18 | Status: Draft | Last updated: 2026-12-08
 Depends on: PRD Relaxplan Mobile, Architecture RelaxMate Mobile, Architecture RelaxBoss (web), Schema Relaxplan Mobile, Rules Relaxplan Mobile | Owner: Founder (solo developer)
 
 Label: `[Verified]` ada sumber (untuk bagian yang disalin dari RelaxMate: Architecture RelaxMate Mobile), `[Inference]` kesimpulan, `[Assumption]` bisa diubah. **Belum ada kode Relaxplan**; semua yang tidak berlabel `[Verified]` adalah rencana dan harus diperbarui mengikuti kode begitu ada (bila berbeda dari kode, kode yang benar). Kedalaman: **Lite**. Dokumen ini hanya mengatur sisi mobile dan tambahan di backend. Subsistem AI (rotasi key, `ChatCompletionClient`, `CrisisDetector`), enkripsi, dan admin tetap di Architecture web dan tidak diulang.
@@ -349,8 +349,8 @@ Perlindungan lain: `android:allowBackup="false"`; `usesCleartextTraffic` hanya d
 | Middleware | Pemeriksaan kemampuan token per kelompok rute (bagian 7); `ai.consent` dipakai di API-P003 |
 | Konfigurasi | `config/relaxboss.php` blok `relaxplan`: batas (bagian 5), kuota `split_per_day` (10 permintaan per pengguna per hari; satuannya permintaan pembagian, bukan pesan chat), env `GROQ_KEYS_TODO` untuk kunci Groq Relaxplan, retensi tombstone (90 hari), batas mutasi per permintaan; env untuk nilai yang berbeda per lingkungan |
 | Rate limit | Limiter `relaxplan-sync` dan `relaxplan-split`; kuota harian di Action (RULE-044 web) |
-| Pembersihan | Perintah artisan `relaxplan:prune-tombstones` (hapus baris `deleted_at` lebih dari 90 hari dan catatan `relaxplan_mutations` lebih dari 30 hari), dijalankan terjadwal bila cron tersedia, atau manual `[Assumption]` |
-| Hapus akun | `DeleteUserAccount` ikut menghapus semua baris Relaxplan milik pengguna dan berkas lampiran (Doc Sync web wajib) |
+| Pembersihan | Perintah artisan `relaxplan:prune-tombstones` (TASK-P016; `PruneSyncData`): membuang baris `deleted_at` lebih dari `relaxplan.sync.tombstone_days` (90) dan catatan `relaxplan_mutations` lebih dari `relaxplan.sync.mutation_days` (30); anak dulu (subtugas, tugas, rencana, kategori). Penjaga: subtugas hidup di bawah tugas kedaluwarsa ditandai hapus dan tugasnya ditunda dibuang; tugas hidup yang menunjuk rencana atau kategori yang dibuang dikosongkan rujukannya dan `updated_at`-nya naik (ikut pull). Terjadwal harian 03:30 WIB di `routes/console.php` (cron web sudah berjalan), atau manual. Akibat bagi klien: kursor lebih tua dari 90 hari tetap dijawab 410 atau 422 (OQ-P19); mutasi yang diulang setelah 30 hari tidak dikenali sebagai duplikat |
+| Hapus akun | `DeleteUserAccount` (API-M017): seluruh baris `relaxplan_*` hilang lewat cascade FK `user_id` pada `DELETE users`; tanpa kode khusus Relaxplan di Action, jadi tabel Relaxplan baru MUST ber-FK `ON DELETE CASCADE`. Berkas lampiran (Fase 3) belum ada; task yang menambahnya MUST menghapus berkasnya di Action itu `[Assumption]` |
 | Admin | Tidak ada tampilan isi tugas, catatan, atau data tidur; tidak ada kolom perangkat (RULE-042 web) |
 | Dokumen web | Doc Sync: Architecture web (route API, tabel baru, limiter), Schema web, `progress.md` web |
 
@@ -493,6 +493,7 @@ Alat pengembangan di luar aplikasi: Node.js untuk `tool/mock_api.mjs` dan `tool/
 | 0.7 | 2026-12-06 | TASK-P030 dan TASK-P005: basis data lokal Drift (`core/db`), `Outbox` (`core/sync`), repository tugas, subtugas, kategori, dan pengaturan; `*.g.dart` di-commit (OQ-AP3 ditutup); `drift`, `drift_flutter`, `uuid` terpasang. |
 | 0.8 | 2026-12-06 | TASK-P011: bagian 5.3 dan 9 disesuaikan dengan implementasi `X-App-Id`, `mobile.app`, dan `ability` di backend (belum diuji). |
 | 0.15 | 2026-12-07 | TASK-P026: bagian 12 disesuaikan dengan kode (`intl` berbatas `^0.20.3`, `flutter_lints` tercatat terpasang, `cupertino_icons` dihapus). Tanpa perubahan perilaku. Terverifikasi (dikonfirmasi founder 2026-12-07). |
+| 0.18 | 2026-12-08 | TASK-P016 (server): baris Pembersihan dan Hapus akun (bagian 9) disesuaikan dengan implementasi: `relaxplan:prune-tombstones` terjadwal harian 03:30 WIB, penjaga FK, `mutation_days`; hapus akun lewat cascade FK tanpa kode khusus. Menunggu uji founder. |
 | 0.17 | 2026-12-08 | TASK-P031: bagian 6.10 (SyncEngine, pemicu, pemulihan mutasi ditolak, kursor tidak berlaku); bagian 5.1 mencatat 422 pada kursor rusak. Belum dijalankan founder. |
 | 0.16 | 2026-12-08 | TASK-P012: bagian 5.1 memuat rincian implementasi server (batas, kursor, penundaan 2 detik, kaskade, `updated_at`). Kontrak API-P001/P002 tidak berubah. Menunggu uji founder. |
 | 0.14 | 2026-12-07 | TASK-P034 Done: bagian 6.8 terverifikasi. TASK-P021: bagian 6.9 (akun dan sesi: `SessionController`, `authRedirect`, keluar dan 401 menghapus data lokal, `AppDatabase.clearAllData`); bagian 5.3 menyesuaikan penanganan sinyal 401. Belum dijalankan. |
