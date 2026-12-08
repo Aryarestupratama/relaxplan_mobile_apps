@@ -11,6 +11,15 @@ abstract final class AppRoutes {
   static const String signUp = '/sign-up';
   static const String forgotPassword = '/forgot-password';
   static const String verifyEmail = '/verify-email';
+
+  /// Hapus akun (SCR-P20): tersedia untuk akun yang sudah masuk, termasuk
+  /// yang emailnya belum terverifikasi.
+  static const String deleteAccount = '/delete-account';
+
+  /// Teks Ketentuan dan Kebijakan privasi: dapat dibuka siapa pun, juga
+  /// sebelum masuk (layar Daftar).
+  static const String terms = '/legal/terms';
+  static const String privacy = '/legal/privacy';
   static const String tasks = '/tasks';
 
   /// Nama parameter kueri untuk memfilter layar Tugas menurut kategori.

@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Architecture
-Version: 0.18 | Status: Draft | Last updated: 2026-12-08
+Version: 0.19 | Status: Draft | Last updated: 2026-12-08
 Depends on: PRD Relaxplan Mobile, Architecture RelaxMate Mobile, Architecture RelaxBoss (web), Schema Relaxplan Mobile, Rules Relaxplan Mobile | Owner: Founder (solo developer)
 
 Label: `[Verified]` ada sumber (untuk bagian yang disalin dari RelaxMate: Architecture RelaxMate Mobile), `[Inference]` kesimpulan, `[Assumption]` bisa diubah. **Belum ada kode Relaxplan**; semua yang tidak berlabel `[Verified]` adalah rencana dan harus diperbarui mengikuti kode begitu ada (bila berbeda dari kode, kode yang benar). Kedalaman: **Lite**. Dokumen ini hanya mengatur sisi mobile dan tambahan di backend. Subsistem AI (rotasi key, `ChatCompletionClient`, `CrisisDetector`), enkripsi, dan admin tetap di Architecture web dan tidak diulang.
@@ -95,7 +95,8 @@ relaxplan-mobile-apps/              # nama repo; paket Dart: relaxplan
       categories/ # (Fase 3) kategori kustom
       matrix/     # (Fase 4) Eisenhower
       kanban/     # (Fase 4) Kanban
-      settings/   # pengaturan, profil, hapus akun
+      settings/   # pengaturan, profil
+      legal/      # teks Ketentuan dan Privasi dari aset (data/ state/ ui/)
       crisis/     # kontak bantuan (cache + aset fallback)
   shared/widgets/ # satu widget publik per berkas
 ```
@@ -263,7 +264,7 @@ Catatan kondisi server: `X-App-Id` dibaca server sejak TASK-P011 (terverifikasi 
 
 ### 6.5 Keluar dan hapus akun
 
-Keluar atau 401 yang sah: batalkan semua pengingat terjadwal, hapus basis data lokal dan antrean, hapus token, kembali ke Masuk. Antrean yang belum terkirim ikut hilang; sebelum keluar sukarela, aplikasi mencoba sinkron dulu dan memberi tahu bila gagal ("Ada perubahan yang belum tersimpan. Keluar tetap?"). Hapus akun memakai API-M017 lalu membersihkan lokal dengan cara sama.
+Keluar atau 401 yang sah: batalkan semua pengingat terjadwal, hapus basis data lokal dan antrean, hapus token, kembali ke Masuk. Antrean yang belum terkirim ikut hilang; sebelum keluar sukarela, aplikasi mencoba sinkron dulu dan memberi tahu bila gagal ("Ada perubahan yang belum tersimpan. Keluar tetap?"). Hapus akun memakai API-M017 lalu membersihkan lokal dengan cara sama, tanpa sinkron lebih dulu (data memang dihapus); rincian di 6.11.
 
 ### 6.6 Tugas, "hari", dan keterlambatan (implementasi TASK-P032) `[Verified: analyze, test, dan uji manual founder, 2026-12-06]`
 
@@ -302,7 +303,7 @@ Keluar atau 401 yang sah: batalkan semua pengingat terjadwal, hapus basis data l
 - **Router:** `authRedirect` (fungsi murni, `core/router/auth_redirect.dart`) dipasang sebagai `redirect` go_router dan dipicu ulang setiap `SessionState` berubah. Memuat: layar tunggu `/splash`; belum masuk: hanya `/sign-in`, `/sign-up`, `/forgot-password`; masuk tetapi email belum terverifikasi: hanya `/verify-email`; masuk dan terverifikasi: layar akun tamu dialihkan ke `/`.
 - **Alur:** Masuk atau Daftar menyimpan token dan ringkasan akun, lalu `SignedIn`. Akun belum terverifikasi dibawa ke Cek email: "Saya sudah verifikasi" memanggil `GET /me` dan memperbarui sesi bila `email_verified` true; "Kirim ulang email" memanggil API-M005; tautan verifikasi dibuka di email (web). Lupa kata sandi (API-M004) hanya meminta tautan; kata sandi baru dibuat di halaman web `/reset-sandi/{token}` (sama dengan RelaxMate), bukan di aplikasi. Galat 422 per kolom tampil di bawah kolomnya; `invalid_credentials` memakai teks Design ("Email atau kata sandi belum cocok. Coba lagi ya.").
 - **Keluar dan 401:** keluar sukarela (`confirmAndSignOut`): konfirmasi (peringatan "Ada perubahan yang belum tersimpan..." bila `outbox` tidak kosong), `POST /auth/logout` (kegagalan jaringan diabaikan, token server dibiarkan kedaluwarsa), `AppDatabase.clearAllData()` (semua tabel lalu baris pengaturan bawaan dibuat ulang, satu transaksi), hapus token dan ringkasan akun. Bila data lokal gagal dihapus, keluar sukarela berhenti dan melapor. Sinyal 401 (`SessionExpiredSignal`, hanya bila sesi `SignedIn`): sama, tanpa konfirmasi, tetap keluar walau data lokal gagal dihapus, lalu Masuk menampilkan "Sesimu sudah berakhir. Silakan masuk lagi." `account_inactive` pada `GET /me`: keluar dengan pesan server. Pembatalan pengingat ditambahkan di `SessionController._resetLocal` pada TASK-P040 (`TODO(TASK-P040)`). **Risiko diketahui:** sebelum `SyncEngine` (TASK-P031) ada, data tugas belum punya salinan di server, jadi keluar atau 401 menghapusnya untuk selamanya (OQ-P16).
-- **Sementara:** tombol "Keluar" ada di pojok kanan atas Beranda dan di layar Cek email sampai layar Pengaturan (TASK-P053). Persetujuan Ketentuan dan Privasi di Daftar belum bertautan ke teksnya (TASK-P024; OQ-P17). Tanpa paket baru, tanpa perubahan skema Drift, tanpa perubahan backend.
+- **Sementara:** tombol "Keluar" ada di pojok kanan atas Beranda dan di layar Cek email sampai layar Pengaturan (TASK-P053). Tombol Keluar sementara itu kini menjadi menu akun (6.11). Persetujuan Ketentuan dan Privasi di Daftar kini bertautan ke teksnya (TASK-P024, 6.11; OQ-P17). Tanpa paket baru, tanpa perubahan skema Drift, tanpa perubahan backend.
 
 ---
 
@@ -407,6 +408,17 @@ Setiap layar punya status memuat, kosong, galat, sukses, dan offline (RULE-P053)
 - **Belum:** `ReminderScheduler.replan()` setelah pull (`TODO(TASK-P040)`), `SyncStatusChip`, `tool/mock_api.mjs`. Mutasi `outbox` urut `seq` menjaga induk sebelum anak karena induk selalu dibuat lebih dulu; TASK-P052 (Terapkan) wajib menulis `plan` sebelum `task` dalam transaksinya.
 - **Database:** skema lokal versi 2 (ID pengaturan `me`; Schema 0.6). Tombol kategori contoh (dev) dihapus; kategori bawaan datang dari pull pertama (OQ-P15).
 
+### 6.11 Hapus akun dan teks hukum (implementasi TASK-P024) `[Unverified: kode ditulis 2026-12-08, belum dijalankan oleh founder]`
+
+- **Server:** tanpa perubahan. `DELETE /api/v1/account` (API-M017) menerima `{password}`, menjawab 204; sandi salah atau terlalu banyak percobaan = 422 kolom `password`; admin terakhir = 422 kolom `account`; 403 `account_inactive` bila akun dinonaktifkan; rute **tanpa** `api.verified`, jadi akun yang belum terverifikasi tetap bisa menghapus (mis. salah ketik email). Semua token dan baris `relaxplan_*` hilang (TASK-P016).
+- **Klien:** `AuthRepository.deleteAccount(password)` memanggil `ApiClient.delete('/account', body)`. `SessionController.deleteAccount(password)` mengembalikan `ApiException?`: `null` bila berhasil, lalu `_resetLocal(force: true)` (basis data lokal, antrean, token, ringkasan akun) dan `SignedOut(notice: "Akunmu sudah dihapus.")`, sehingga router membawa pengguna ke Masuk. Tidak mencoba sinkron dan tidak memanggil logout (token sudah dihapus server). Galat 422 dan offline dikembalikan ke layar tanpa mengubah sesi atau data. 401 dan `account_inactive` mengeluarkan pengguna seperti di tempat lain. Selama penghapusan berjalan, `_endingSession` (sebelumnya `_signingOut`, dipakai juga oleh keluar sukarela) menahan sinyal 401 supaya pesan "sesi berakhir" tidak menimpa pesan sukses. Data lokal yang gagal dihapus tidak menghalangi keluar (akunnya sudah tidak ada).
+- **Layar:** `DeleteAccountScreen` (`features/auth/ui`, rute `AppRoutes.deleteAccount`, SCR-P20): peringatan (akun dipakai di Relaxboss, Relaxmate, Relaxplan), kolom "Ketik hapus untuk melanjutkan" (`AppConstants.deleteAccountConfirmWord`, tanpa membedakan huruf besar atau kecil; `AuthValidator.isDeleteConfirmed`) dan kolom kata sandi; tombol berwarna `danger` baru aktif bila keduanya terisi. Galat `password` tampil di bawah kolom sandi, galat `account` dan galat lain sebagai kartu `ErrorAlert`. Rute ini berupa layar (bukan sheet) agar hilang sendiri saat sesi berakhir.
+- **Router (`authRedirect`):** teks hukum (`/legal/terms`, `/legal/privacy`) terbuka bagi tamu, akun belum terverifikasi, dan akun terverifikasi; `/delete-account` terbuka bagi akun yang sudah masuk, **termasuk yang belum terverifikasi**, dan bagi tamu dialihkan ke Masuk.
+- **Teks hukum:** `features/legal/{data,state,ui}`. Teks ada di `assets/texts/terms.md` dan `privacy.md` (terdaftar di `pubspec.yaml`, RULE-P054), jadi bisa dibuka offline dan sebelum masuk. `LegalDocument.parse` (fungsi murni) membaca format ringkas: `# ` judul, `## ` bagian, `- ` butir, baris kosong memisahkan paragraf; tanpa paket markdown (RULE-P060). `legalDocumentProvider(kind)` membaca aset lewat `assetTextLoaderProvider` (di-override di tes). `LegalScreen` menampilkan judul, bagian, paragraf, dan butir; aset gagal dibaca menampilkan `ErrorAlert` dengan "Coba lagi".
+- **Pintu masuk sementara** sampai layar Pengaturan (TASK-P053): `AccountMenuButton` di pojok kanan atas Beranda (menggantikan tombol Keluar) berisi Ketentuan penggunaan, Kebijakan privasi, Keluar, dan Hapus akun; layar Cek email mendapat tombol "Hapus akun"; layar Daftar mendapat tautan "Ketentuan penggunaan" dan "Kebijakan privasi" di bawah kotak persetujuan.
+- **Isi teks hukum:** draf asisten yang hanya memuat fakta yang tercatat di dokumen proyek (data yang disimpan, penyimpanan lokal privat, teks tugas polos di server tanpa klaim enkripsi (OQ-S1, OQ-P14), tanpa SDK analitik, hapus akun menghapus data di ketiga produk, cadangan server). Bagian Bagi dengan AI menyatakan fitur belum tersedia dan memuat apa yang akan berlaku; wajib diperiksa ulang saat TASK-P013, P022, dan P062 (OQ-P21; RULE-P049).
+- **Tanpa paket baru, tanpa perubahan skema Drift** (jadi tanpa `build_runner`), **tanpa perubahan backend**. Ikon baru `LucideIcons.user`, `fileText`, `shieldCheck` ditulis dari ingatan (dipusatkan di `rb_icons.dart`; bila `analyze` menolak salah satu, perbaiki di sana).
+
 ---
 
 ## 12. Anggaran Dependency
@@ -493,6 +505,7 @@ Alat pengembangan di luar aplikasi: Node.js untuk `tool/mock_api.mjs` dan `tool/
 | 0.7 | 2026-12-06 | TASK-P030 dan TASK-P005: basis data lokal Drift (`core/db`), `Outbox` (`core/sync`), repository tugas, subtugas, kategori, dan pengaturan; `*.g.dart` di-commit (OQ-AP3 ditutup); `drift`, `drift_flutter`, `uuid` terpasang. |
 | 0.8 | 2026-12-06 | TASK-P011: bagian 5.3 dan 9 disesuaikan dengan implementasi `X-App-Id`, `mobile.app`, dan `ability` di backend (belum diuji). |
 | 0.15 | 2026-12-07 | TASK-P026: bagian 12 disesuaikan dengan kode (`intl` berbatas `^0.20.3`, `flutter_lints` tercatat terpasang, `cupertino_icons` dihapus). Tanpa perubahan perilaku. Terverifikasi (dikonfirmasi founder 2026-12-07). |
+| 0.19 | 2026-12-08 | TASK-P024: bagian 6.11 (hapus akun, teks hukum dari aset, rute dan pengalihan, pintu masuk sementara); 6.5 dan 6.9 disesuaikan; folder `legal/` ditambahkan. Belum dijalankan. |
 | 0.18 | 2026-12-08 | TASK-P016 (server): baris Pembersihan dan Hapus akun (bagian 9) disesuaikan dengan implementasi: `relaxplan:prune-tombstones` terjadwal harian 03:30 WIB, penjaga FK, `mutation_days`; hapus akun lewat cascade FK tanpa kode khusus. Menunggu uji founder. |
 | 0.17 | 2026-12-08 | TASK-P031: bagian 6.10 (SyncEngine, pemicu, pemulihan mutasi ditolak, kursor tidak berlaku); bagian 5.1 mencatat 422 pada kursor rusak. Belum dijalankan founder. |
 | 0.16 | 2026-12-08 | TASK-P012: bagian 5.1 memuat rincian implementasi server (batas, kursor, penundaan 2 detik, kaskade, `updated_at`). Kontrak API-P001/P002 tidak berubah. Menunggu uji founder. |

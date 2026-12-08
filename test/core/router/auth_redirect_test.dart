@@ -53,4 +53,21 @@ void main() {
     expect(_go(s, AppRoutes.verifyEmail), AppRoutes.home);
     expect(_go(s, AppRoutes.splash), AppRoutes.home);
   });
+
+  test('teks hukum dapat dibuka di semua keadaan sesi', () {
+    for (final String route in <String>[AppRoutes.terms, AppRoutes.privacy]) {
+      expect(_go(const SignedOut(), route), isNull);
+      expect(_go(const SignedIn(_unverified), route), isNull);
+      expect(_go(const SignedIn(_verified), route), isNull);
+    }
+  });
+
+  test('hapus akun: akun yang sudah masuk, juga yang belum terverifikasi', () {
+    expect(_go(const SignedIn(_verified), AppRoutes.deleteAccount), isNull);
+    expect(_go(const SignedIn(_unverified), AppRoutes.deleteAccount), isNull);
+  });
+
+  test('hapus akun: tamu dialihkan ke Masuk', () {
+    expect(_go(const SignedOut(), AppRoutes.deleteAccount), AppRoutes.signIn);
+  });
 }

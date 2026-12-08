@@ -24,6 +24,9 @@ abstract final class RbIcons {
   static const IconData mail = LucideIcons.mail;
   static const IconData mailCheck = LucideIcons.mailCheck;
   static const IconData signOut = LucideIcons.logOut;
+  static const IconData account = LucideIcons.user;
+  static const IconData terms = LucideIcons.fileText;
+  static const IconData privacy = LucideIcons.shieldCheck;
   static const IconData showPassword = LucideIcons.eye;
   static const IconData hidePassword = LucideIcons.eyeOff;
 

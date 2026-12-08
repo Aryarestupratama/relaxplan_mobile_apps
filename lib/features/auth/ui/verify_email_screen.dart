@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:relaxplan/core/error/api_exception.dart';
+import 'package:relaxplan/core/router/app_routes.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
@@ -147,6 +149,13 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen> {
           key: const Key('verify_sign_out_button'),
           onPressed: _busy ? null : () => confirmAndSignOut(context, ref),
           child: const Text(AppTexts.signOutAction),
+        ),
+        // Server mengizinkan hapus akun tanpa verifikasi, mis. bila email
+        // salah ketik saat daftar.
+        TextButton(
+          key: const Key('verify_delete_account_button'),
+          onPressed: _busy ? null : () => context.push(AppRoutes.deleteAccount),
+          child: const Text(AppTexts.deleteAccountAction),
         ),
       ],
     );

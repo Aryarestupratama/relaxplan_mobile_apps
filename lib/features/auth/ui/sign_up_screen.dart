@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:relaxplan/core/error/api_exception.dart';
+import 'package:relaxplan/core/router/app_routes.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
@@ -82,11 +84,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
     });
     final ApiException? error = await ref
         .read(sessionControllerProvider.notifier)
-        .signUp(
-          name: _name.text,
-          email: _email.text,
-          password: _password.text,
-        );
+        .signUp(name: _name.text, email: _email.text, password: _password.text);
     if (!mounted || error == null) {
       // Berhasil: router mengalihkan layar ini ke Cek email.
       return;
@@ -160,6 +158,21 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
           controlAffinity: ListTileControlAffinity.leading,
           contentPadding: EdgeInsets.zero,
           title: Text(AppTexts.termsLabel, style: text.small),
+        ),
+        Wrap(
+          spacing: space.sm,
+          children: <Widget>[
+            TextButton(
+              key: const Key('terms_link'),
+              onPressed: () => context.push(AppRoutes.terms),
+              child: const Text(AppTexts.termsLink),
+            ),
+            TextButton(
+              key: const Key('privacy_link'),
+              onPressed: () => context.push(AppRoutes.privacy),
+              child: const Text(AppTexts.privacyLink),
+            ),
+          ],
         ),
         if (termsError != null)
           Semantics(

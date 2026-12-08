@@ -4,12 +4,15 @@ import 'package:go_router/go_router.dart';
 import 'package:relaxplan/core/router/app_routes.dart';
 import 'package:relaxplan/core/router/auth_redirect.dart';
 import 'package:relaxplan/features/auth/state/session_controller.dart';
+import 'package:relaxplan/features/auth/ui/delete_account_screen.dart';
 import 'package:relaxplan/features/auth/ui/forgot_password_screen.dart';
 import 'package:relaxplan/features/auth/ui/sign_in_screen.dart';
 import 'package:relaxplan/features/auth/ui/sign_up_screen.dart';
 import 'package:relaxplan/features/auth/ui/splash_screen.dart';
 import 'package:relaxplan/features/auth/ui/verify_email_screen.dart';
 import 'package:relaxplan/features/home/ui/home_screen.dart';
+import 'package:relaxplan/features/legal/data/legal_kind.dart';
+import 'package:relaxplan/features/legal/ui/legal_screen.dart';
 import 'package:relaxplan/features/tasks/ui/task_detail_screen.dart';
 import 'package:relaxplan/features/tasks/ui/tasks_screen.dart';
 
@@ -50,6 +53,18 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.verifyEmail,
         builder: (context, state) => const VerifyEmailScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.deleteAccount,
+        builder: (context, state) => const DeleteAccountScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.terms,
+        builder: (context, state) => const LegalScreen(kind: LegalKind.terms),
+      ),
+      GoRoute(
+        path: AppRoutes.privacy,
+        builder: (context, state) => const LegalScreen(kind: LegalKind.privacy),
       ),
       GoRoute(
         path: AppRoutes.home,

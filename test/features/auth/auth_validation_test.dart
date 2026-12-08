@@ -57,4 +57,18 @@ void main() {
       expect(AuthValidator.terms(accepted: true), isNull);
     });
   });
+
+  group('konfirmasi hapus akun', () {
+    test('kata hapus diterima tanpa membedakan huruf dan spasi tepi', () {
+      expect(AuthValidator.isDeleteConfirmed('hapus'), isTrue);
+      expect(AuthValidator.isDeleteConfirmed('  Hapus '), isTrue);
+      expect(AuthValidator.isDeleteConfirmed('HAPUS'), isTrue);
+    });
+
+    test('kata lain atau kosong ditolak', () {
+      expect(AuthValidator.isDeleteConfirmed(''), isFalse);
+      expect(AuthValidator.isDeleteConfirmed('hapu'), isFalse);
+      expect(AuthValidator.isDeleteConfirmed('hapus akun'), isFalse);
+    });
+  });
 }

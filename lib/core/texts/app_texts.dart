@@ -211,6 +211,24 @@ abstract final class AppTexts {
       'Tugas di HP ini akan dihapus saat kamu keluar. Keluar tetap?';
   static const String signOutFailed = 'Belum bisa keluar. Coba lagi, ya.';
 
+  // Hapus akun, menu akun sementara, dan teks hukum (TASK-P024).
+  static const String accountMenu = 'Akun';
+  static const String termsLink = 'Ketentuan penggunaan';
+  static const String privacyLink = 'Kebijakan privasi';
+  static const String deleteAccountAction = 'Hapus akun';
+  static const String deleteAccountTitle = 'Hapus akunmu?';
+  static const String deleteAccountBody =
+      'Akun ini dipakai di Relaxboss, Relaxmate, dan Relaxplan. '
+      'Semua data ikut terhapus dan tidak bisa dikembalikan.';
+  static const String deleteAccountOnline =
+      'Kamu perlu terhubung ke internet untuk menghapus akun. '
+      'Tugas di HP ini juga ikut terhapus.';
+  static const String deleteAccountConfirmLabel =
+      'Ketik hapus untuk melanjutkan';
+  static const String deleteAccountDone = 'Akunmu sudah dihapus.';
+  static const String legalLoadFailed =
+      'Teksnya belum bisa dibuka. Coba lagi, ya.';
+
   // Validasi formulir akun (pesan ramah; server tetap memvalidasi).
   static const String errorEmailRequired = 'Isi emailmu dulu, ya.';
   static const String errorEmailInvalid = 'Format email belum benar.';

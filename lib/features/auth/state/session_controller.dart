@@ -22,7 +22,9 @@ import 'package:relaxplan/features/auth/state/session_state.dart';
 /// dibuka, tanpa jaringan, sehingga aplikasi tetap bisa dipakai offline.
 /// Layar tidak memanggil API sendiri (RULE-P022): semua lewat sini.
 class SessionController extends Notifier<SessionState> {
-  bool _signingOut = false;
+  /// Benar selama keluar sukarela atau hapus akun berjalan: sinyal 401 pada
+  /// masa itu tidak boleh memunculkan pesan "sesi berakhir".
+  bool _endingSession = false;
   bool _resetting = false;
 
   TokenStorage get _tokens => ref.read(tokenStorageProvider);
@@ -160,7 +162,7 @@ class SessionController extends Notifier<SessionState> {
   /// lalu kembali ke Masuk. `false` bila data lokal gagal dihapus; sesi
   /// tetap berjalan agar pengguna bisa mencoba lagi.
   Future<bool> signOut() async {
-    _signingOut = true;
+    _endingSession = true;
     try {
       try {
         await _repository.logout();
@@ -170,7 +172,41 @@ class SessionController extends Notifier<SessionState> {
       }
       return await _resetLocal(force: false);
     } finally {
-      _signingOut = false;
+      _endingSession = false;
+    }
+  }
+
+  /// Hapus akun (API-M017, FR-P003). `null` bila berhasil: data lokal dan
+  /// kredensial dihapus dan router membawa pengguna ke Masuk dengan pesan
+  /// "Akunmu sudah dihapus.". Galat dikembalikan agar layar menampilkannya
+  /// (422 `password` di bawah kolom, `account` untuk admin terakhir).
+  ///
+  /// Tidak menyinkronkan lebih dulu: data pengguna memang dihapus. Setelah
+  /// server menjawab 204, data lokal selalu dibersihkan (`force`), karena
+  /// akunnya sudah tidak ada.
+  Future<ApiException?> deleteAccount({required String password}) async {
+    if (state is! SignedIn) {
+      return _generic;
+    }
+    _endingSession = true;
+    try {
+      try {
+        await _repository.deleteAccount(password: password);
+      } on ApiException catch (error) {
+        if (error.kind == ApiErrorKind.unauthenticated) {
+          // Token sudah tidak sah (interceptor menghapusnya): keluar.
+          await _resetLocal(notice: AppTexts.errorUnauthenticated, force: true);
+        } else if (error.kind == ApiErrorKind.accountInactive) {
+          await _resetLocal(notice: error.message, force: true);
+        }
+        return error;
+      } on Exception {
+        return _generic;
+      }
+      await _resetLocal(notice: AppTexts.deleteAccountDone, force: true);
+      return null;
+    } finally {
+      _endingSession = false;
     }
   }
 
@@ -205,7 +241,7 @@ class SessionController extends Notifier<SessionState> {
   }
 
   Future<void> _onSessionExpired() async {
-    if (_signingOut || state is! SignedIn) {
+    if (_endingSession || state is! SignedIn) {
       return;
     }
     await _resetLocal(notice: AppTexts.errorUnauthenticated, force: true);

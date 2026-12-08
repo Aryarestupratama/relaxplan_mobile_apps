@@ -15,7 +15,7 @@ class ResendResult {
 }
 
 /// Panggilan API akun: daftar, masuk, keluar, lupa sandi, kirim ulang
-/// verifikasi, dan baca profil (API-M001 s.d. M006). Satu-satunya tempat
+/// verifikasi, baca profil (API-M001 s.d. M006), dan hapus akun (API-M017). Satu-satunya tempat
 /// JSON akun diparse (RULE-P021). Semua kegagalan berupa [ApiException].
 ///
 /// Penggantian sandi diselesaikan di halaman web (`/reset-sandi/{token}`),
@@ -85,6 +85,16 @@ class AuthRepository {
   /// Mencabut token yang sedang dipakai di server (API-M003).
   Future<void> logout() async {
     await _api.post('/auth/logout');
+  }
+
+  /// Menghapus akun dan seluruh datanya di server setelah konfirmasi kata
+  /// sandi (API-M017, `DELETE /account`; balasan 204). Galat kata sandi dan
+  /// admin terakhir datang sebagai 422 per kolom (`password`, `account`).
+  Future<void> deleteAccount({required String password}) async {
+    await _api.delete(
+      '/account',
+      body: <String, Object?>{'password': password},
+    );
   }
 
   AuthSessionResult _parseSession(JsonMap data) {

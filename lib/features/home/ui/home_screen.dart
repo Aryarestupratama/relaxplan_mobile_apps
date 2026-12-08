@@ -11,7 +11,7 @@ import 'package:relaxplan/core/theme/rb_icons.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/core/time/day_clock.dart';
 import 'package:relaxplan/features/auth/state/session_controller.dart';
-import 'package:relaxplan/features/auth/ui/sign_out_flow.dart';
+import 'package:relaxplan/features/auth/ui/account_menu_button.dart';
 import 'package:relaxplan/features/categories/state/category_providers.dart';
 import 'package:relaxplan/features/home/state/home_providers.dart';
 import 'package:relaxplan/features/home/state/today_model.dart';
@@ -134,7 +134,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           _Header(
             displayDate: clock.displayDate(now),
             name: ref.watch(userDisplayNameProvider),
-            onSignOut: () => confirmAndSignOut(context, ref),
           ),
           SizedBox(height: space.sectionGap),
           if (model.hasDueToday) ...<Widget>[
@@ -236,15 +235,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 }
 
 class _Header extends StatelessWidget {
-  const _Header({
-    required this.displayDate,
-    required this.name,
-    required this.onSignOut,
-  });
+  const _Header({required this.displayDate, required this.name});
 
   final String displayDate;
   final String? name;
-  final VoidCallback onSignOut;
 
   @override
   Widget build(BuildContext context) {
@@ -265,13 +259,8 @@ class _Header extends StatelessWidget {
             ],
           ),
         ),
-        // Sementara sampai layar Pengaturan (TASK-P053) memuat "Keluar".
-        IconButton(
-          key: const Key('home_sign_out_button'),
-          tooltip: AppTexts.signOutAction,
-          onPressed: onSignOut,
-          icon: const Icon(RbIcons.signOut),
-        ),
+        // Sementara sampai layar Pengaturan (TASK-P053) memuat menu akun.
+        const AccountMenuButton(),
       ],
     );
   }

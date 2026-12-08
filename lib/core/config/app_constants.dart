@@ -70,6 +70,9 @@ abstract final class AppConstants {
   /// Lama maksimum menunggu sinkron sebelum keluar akun (Architecture 6.5).
   static const Duration signOutSyncWait = Duration(seconds: 8);
 
+  /// Kata yang harus diketik pengguna sebelum akun dihapus (SCR-P20).
+  static const String deleteAccountConfirmWord = 'hapus';
+
   /// Rentang tahun pada pemilih tanggal tenggat.
   static const int datePickerFirstYear = 2020;
   static const int datePickerLastYear = 2100;

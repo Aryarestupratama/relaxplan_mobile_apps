@@ -5,8 +5,10 @@ import 'package:relaxplan/features/auth/state/session_state.dart';
 /// berarti tetap di [location]. Fungsi murni agar mudah diuji.
 ///
 /// - Sesi sedang dibaca: layar tunggu.
-/// - Belum masuk: hanya layar Masuk, Daftar, dan Lupa kata sandi.
-/// - Sudah masuk tetapi email belum terverifikasi: hanya Cek email.
+/// - Belum masuk: hanya layar Masuk, Daftar, Lupa kata sandi, dan teks
+///   Ketentuan serta Privasi.
+/// - Sudah masuk tetapi email belum terverifikasi: hanya Cek email, Hapus
+///   akun (server sengaja mengizinkannya tanpa verifikasi), dan teks hukum.
 /// - Sudah masuk dan terverifikasi: layar akun tamu dan Cek email tidak
 ///   dipakai lagi, pengguna dibawa ke Beranda.
 String? authRedirect({
@@ -18,14 +20,21 @@ String? authRedirect({
     AppRoutes.signUp,
     AppRoutes.forgotPassword,
   };
+  const Set<String> legalRoutes = <String>{AppRoutes.terms, AppRoutes.privacy};
 
   switch (session) {
     case SessionLoading():
       return location == AppRoutes.splash ? null : AppRoutes.splash;
     case SignedOut():
-      return guestRoutes.contains(location) ? null : AppRoutes.signIn;
+      final bool open =
+          guestRoutes.contains(location) || legalRoutes.contains(location);
+      return open ? null : AppRoutes.signIn;
     case SignedIn(isVerified: false):
-      return location == AppRoutes.verifyEmail ? null : AppRoutes.verifyEmail;
+      final bool open =
+          location == AppRoutes.verifyEmail ||
+          location == AppRoutes.deleteAccount ||
+          legalRoutes.contains(location);
+      return open ? null : AppRoutes.verifyEmail;
     case SignedIn():
       final bool accountOnly =
           location == AppRoutes.splash ||

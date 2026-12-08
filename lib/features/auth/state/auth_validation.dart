@@ -22,6 +22,12 @@ abstract final class AuthValidator {
     return null;
   }
 
+  /// Apakah pengguna sudah mengetik kata konfirmasi hapus akun (tanpa
+  /// membedakan huruf besar atau kecil dan spasi di tepi).
+  static bool isDeleteConfirmed(String raw) {
+    return raw.trim().toLowerCase() == AppConstants.deleteAccountConfirmWord;
+  }
+
   /// Masuk: sandi hanya wajib diisi (panjang tidak diperiksa).
   static String? passwordForSignIn(String raw) {
     if (raw.isEmpty) {

@@ -242,4 +242,51 @@ void main() {
       expect(h.last.headers['Authorization'], 'Bearer tok');
     },
   );
+
+  test(
+    'deleteAccount mengirim DELETE /account dengan sandi dan token',
+    () async {
+      final _Harness h = _Harness((o) => _json(null, status: 204));
+      h.storage.token = 'tok';
+
+      await h.repository.deleteAccount(password: 'rahasia123');
+
+      expect(h.last.method, 'DELETE');
+      expect(h.last.path, endsWith('/account'));
+      expect(h.last.headers['Authorization'], 'Bearer tok');
+      expect(h.last.headers['X-App-Id'], 'relaxplan');
+      expect(h.last.data, <String, Object?>{'password': 'rahasia123'});
+    },
+  );
+
+  test(
+    'deleteAccount: sandi salah (422) menjadi galat kolom password',
+    () async {
+      final _Harness h = _Harness(
+        (o) => _json(<String, Object?>{
+          'error': <String, Object?>{
+            'code': 'validation_failed',
+            'message': 'Periksa lagi isianmu.',
+          },
+          'errors': <String, Object?>{
+            'password': <String>['Kata sandi tidak cocok.'],
+          },
+        }, status: 422),
+      );
+      h.storage.token = 'tok';
+
+      await expectLater(
+        h.repository.deleteAccount(password: 'salah'),
+        throwsA(
+          isA<ApiException>()
+              .having((e) => e.kind, 'kind', ApiErrorKind.validation)
+              .having(
+                (e) => e.fieldErrors['password']?.first,
+                'password',
+                'Kata sandi tidak cocok.',
+              ),
+        ),
+      );
+    },
+  );
 }
