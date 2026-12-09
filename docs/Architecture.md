@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Architecture
-Version: 0.29 | Status: Draft | Last updated: 2026-12-10
+Version: 0.30 | Status: Draft | Last updated: 2026-12-10
 Depends on: PRD Relaxplan Mobile, Architecture RelaxMate Mobile, Architecture RelaxBoss (web), Schema Relaxplan Mobile, Rules Relaxplan Mobile | Owner: Founder (solo developer)
 
 Label: `[Verified]` ada sumber (untuk bagian yang disalin dari RelaxMate: Architecture RelaxMate Mobile), `[Inference]` kesimpulan, `[Assumption]` bisa diubah. **Belum ada kode Relaxplan**; semua yang tidak berlabel `[Verified]` adalah rencana dan harus diperbarui mengikuti kode begitu ada (bila berbeda dari kode, kode yang benar). Kedalaman: **Lite**. Dokumen ini hanya mengatur sisi mobile dan tambahan di backend. Subsistem AI (rotasi key, `ChatCompletionClient`, `CrisisDetector`), enkripsi, dan admin tetap di Architecture web dan tidak diulang.
@@ -374,7 +374,7 @@ Tanpa perubahan kode aplikasi, skema, izin, atau backend. Baru: `test/core/notif
 **Keputusan OQ-AP5 (ditutup 2026-12-10):** batas 200 dan jendela 30 hari dipertahankan; uji perangkat founder lolos. Tinjau ulang setelah TASK-P052, karena rencana AI membuat banyak tugas sekaligus (hingga 31 per rencana) dan lebih mudah mencapai batas.
 
 
-### 6.17 Pengaturan (implementasi TASK-P053) `[Unverified: kode ditulis 2026-12-10, belum dijalankan oleh founder]`
+### 6.17 Pengaturan (implementasi TASK-P053) `[Verified: analyze, test, dan uji manual lolos, dikonfirmasi founder 2026-12-10]`
 
 - **Berkas:** `features/settings/state/{settings_choices,settings_actions}.dart`, `features/settings/ui/{settings_screen,profile_card,reminder_offsets_sheet,day_start_sheet,about_sheet}.dart`, `shared/widgets/{settings_tile,settings_group}.dart` (CMP-P13). Rute `/settings` (`AppRoutes.settings`), dibuka dari ikon di Beranda. `account_menu_button.dart` (menu akun sementara, 6.11) dihapus.
 - **Alur data (RULE-P022, RULE-P034):** layar membaca `settingsProvider` (aliran Drift, satu baris `me`) dan menulis lewat `SettingsActions` yang membungkus `SettingsRepository.update`; setiap tulis adalah satu transaksi baris lokal + mutasi `outbox` (`settings`, ID `me`), lalu `SyncEngine` mengirimnya. Kegagalan menjadi `false` dan layar menampilkan "Belum bisa menyimpan. Coba lagi, ya." tanpa isi galat (RULE-P040).
@@ -614,3 +614,4 @@ Alat pengembangan di luar aplikasi: Node.js untuk `tool/mock_api.mjs` dan `tool/
 | 0.26 | 2026-12-09 | TASK-P041: bagian 6.15 (penyiapan pengingat dan izin), `android_intent_plus` diputuskan dan `shared_preferences` terpasang. Belum dijalankan. |
 | 0.27 | 2026-12-10 | TASK-P042: bagian 6.16 (uji skala pengingat), `tool/seed_tasks.mjs`, OQ-AP5 diperbarui. Belum dijalankan di perangkat. |
 | 0.29 | 2026-12-10 | TASK-P053: bagian 6.17 (Pengaturan dasar), menu akun sementara diganti layar Pengaturan, teks Penyiapan kembali menyebut Pengaturan. Belum dijalankan. |
+| 0.30 | 2026-12-10 | TASK-P053 Done: bagian 6.17 terverifikasi. |
