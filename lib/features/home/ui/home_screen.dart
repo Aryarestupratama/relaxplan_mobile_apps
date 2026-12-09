@@ -19,6 +19,8 @@ import 'package:relaxplan/features/home/ui/category_tile.dart';
 import 'package:relaxplan/features/home/ui/home_labels.dart';
 import 'package:relaxplan/features/home/ui/in_progress_carousel.dart';
 import 'package:relaxplan/features/home/ui/progress_card.dart';
+import 'package:relaxplan/features/home/ui/reminder_hint_card.dart';
+import 'package:relaxplan/features/reminders/state/reminder_setup_controller.dart';
 import 'package:relaxplan/features/settings/state/settings_providers.dart';
 import 'package:relaxplan/features/sync/state/sync_controller.dart';
 import 'package:relaxplan/features/tasks/data/subtask_progress.dart';
@@ -136,6 +138,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             name: ref.watch(userDisplayNameProvider),
           ),
           SizedBox(height: space.sectionGap),
+          if (ref.watch(reminderHintVisibleProvider)) ...<Widget>[
+            ReminderHintCard(
+              onAction: () => context.push(AppRoutes.reminders),
+              onClose: () =>
+                  ref.read(reminderHintDismissedProvider.notifier).dismiss(),
+            ),
+            SizedBox(height: space.sectionGap),
+          ],
           if (model.hasDueToday) ...<Widget>[
             ProgressCard(model: model),
             SizedBox(height: space.sectionGap),

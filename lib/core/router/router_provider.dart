@@ -13,6 +13,8 @@ import 'package:relaxplan/features/auth/ui/verify_email_screen.dart';
 import 'package:relaxplan/features/home/ui/home_screen.dart';
 import 'package:relaxplan/features/legal/data/legal_kind.dart';
 import 'package:relaxplan/features/legal/ui/legal_screen.dart';
+import 'package:relaxplan/features/reminders/state/setup_providers.dart';
+import 'package:relaxplan/features/reminders/ui/reminder_setup_screen.dart';
 import 'package:relaxplan/features/tasks/ui/task_detail_screen.dart';
 import 'package:relaxplan/features/tasks/ui/tasks_screen.dart';
 
@@ -25,6 +27,10 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((ref) {
   ref.listen(sessionControllerProvider, (previous, next) {
     sessionChanges.value++;
   });
+  // Penyiapan selesai atau dilewati: arahkan ulang dari layar Penyiapan.
+  ref.listen(setupPendingProvider, (previous, next) {
+    sessionChanges.value++;
+  });
 
   final GoRouter router = GoRouter(
     initialLocation: AppRoutes.home,
@@ -32,6 +38,7 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((ref) {
     redirect: (context, state) => authRedirect(
       session: ref.read(sessionControllerProvider),
       location: state.uri.path,
+      setupPending: ref.read(setupPendingProvider),
     ),
     routes: <RouteBase>[
       GoRoute(
@@ -65,6 +72,14 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.privacy,
         builder: (context, state) => const LegalScreen(kind: LegalKind.privacy),
+      ),
+      GoRoute(
+        path: AppRoutes.setup,
+        builder: (context, state) => const ReminderSetupScreen(firstRun: true),
+      ),
+      GoRoute(
+        path: AppRoutes.reminders,
+        builder: (context, state) => const ReminderSetupScreen(firstRun: false),
       ),
       GoRoute(
         path: AppRoutes.home,

@@ -70,4 +70,37 @@ void main() {
   test('hapus akun: tamu dialihkan ke Masuk', () {
     expect(_go(const SignedOut(), AppRoutes.deleteAccount), AppRoutes.signIn);
   });
+
+  test('Penyiapan tertunda: Beranda diarahkan ke Penyiapan satu kali', () {
+    const SessionState s = SignedIn(_verified);
+    String? go(String location, {required bool pending}) =>
+        authRedirect(session: s, location: location, setupPending: pending);
+
+    expect(go(AppRoutes.home, pending: true), AppRoutes.setup);
+    expect(go(AppRoutes.setup, pending: true), isNull);
+    // Tautan dari notifikasi tidak dihalangi.
+    expect(go('/tasks/abc', pending: true), isNull);
+    // Setelah selesai, Penyiapan pertama tidak dipakai lagi.
+    expect(go(AppRoutes.setup, pending: false), AppRoutes.home);
+    expect(go(AppRoutes.reminders, pending: false), isNull);
+  });
+
+  test('Penyiapan tidak menembus akun belum terverifikasi atau tamu', () {
+    expect(
+      authRedirect(
+        session: const SignedIn(_unverified),
+        location: AppRoutes.home,
+        setupPending: true,
+      ),
+      AppRoutes.verifyEmail,
+    );
+    expect(
+      authRedirect(
+        session: const SignedOut(),
+        location: AppRoutes.setup,
+        setupPending: true,
+      ),
+      AppRoutes.signIn,
+    );
+  });
 }

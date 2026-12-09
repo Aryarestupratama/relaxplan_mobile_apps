@@ -10,15 +10,17 @@ import 'package:relaxplan/core/theme/rb_icons.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/features/auth/ui/sign_out_flow.dart';
 
-enum _AccountAction { terms, privacy, signOut, deleteAccount }
+enum _AccountAction { reminders, terms, privacy, signOut, deleteAccount }
 
-/// Menu akun sementara di Beranda: Ketentuan, Privasi, Keluar, dan Hapus
-/// akun. Diganti layar Pengaturan (TASK-P053, FR-P051).
+/// Menu akun sementara di Beranda: Pengingat (SCR-P07), Ketentuan, Privasi,
+/// Keluar, dan Hapus akun. Diganti layar Pengaturan (TASK-P053, FR-P051).
 class AccountMenuButton extends ConsumerWidget {
   const AccountMenuButton({super.key});
 
   void _onSelected(BuildContext context, WidgetRef ref, _AccountAction action) {
     switch (action) {
+      case _AccountAction.reminders:
+        unawaited(context.push(AppRoutes.reminders));
       case _AccountAction.terms:
         unawaited(context.push(AppRoutes.terms));
       case _AccountAction.privacy:
@@ -64,6 +66,12 @@ class AccountMenuButton extends ConsumerWidget {
       onSelected: (_AccountAction action) => _onSelected(context, ref, action),
       itemBuilder: (BuildContext menuContext) =>
           <PopupMenuEntry<_AccountAction>>[
+            _item(
+              menuContext,
+              value: _AccountAction.reminders,
+              icon: RbIcons.bell,
+              label: AppTexts.remindersTitle,
+            ),
             _item(
               menuContext,
               value: _AccountAction.terms,

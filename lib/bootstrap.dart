@@ -6,6 +6,8 @@ import 'package:relaxplan/config_error_app.dart';
 import 'package:relaxplan/core/config/app_config.dart';
 import 'package:relaxplan/core/config/app_config_provider.dart';
 import 'package:relaxplan/core/config/app_flavor.dart';
+import 'package:relaxplan/features/reminders/state/setup_providers.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// Titik awal bersama untuk semua flavor.
 Future<void> bootstrap(AppFlavor flavor) async {
@@ -21,9 +23,15 @@ Future<void> bootstrap(AppFlavor flavor) async {
     return;
   }
 
+  // Dibaca sekali agar router dapat memutuskan layar Penyiapan serempak.
+  final SharedPreferences prefs = await SharedPreferences.getInstance();
+
   runApp(
     ProviderScope(
-      overrides: [appConfigProvider.overrideWithValue(config)],
+      overrides: [
+        appConfigProvider.overrideWithValue(config),
+        sharedPreferencesProvider.overrideWithValue(prefs),
+      ],
       child: const RelaxplanApp(),
     ),
   );

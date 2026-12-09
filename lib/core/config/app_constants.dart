@@ -56,6 +56,12 @@ abstract final class AppConstants {
   /// rusak; sama dengan bawaan server (Schema ENT-P05).
   static const List<int> fallbackReminderOffsets = <int>[1440, 60, 0];
 
+  /// Kunci `shared_preferences` untuk penanda ringan non-sensitif
+  /// (RULE-P026, RULE-P031). Penanda berlaku per perangkat, bukan per akun,
+  /// karena izin notifikasi juga milik perangkat.
+  static const String prefSetupDone = 'reminder_setup_done';
+  static const String prefNotificationAsked = 'notification_permission_asked';
+
   /// Penundaan sebelum jadwal pengingat dihitung ulang, agar beberapa
   /// perubahan beruntun digabung (Architecture 6.3).
   static const Duration reminderReplanDebounce = Duration(milliseconds: 600);

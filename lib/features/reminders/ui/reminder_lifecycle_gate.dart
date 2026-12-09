@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:relaxplan/features/reminders/state/reminder_navigation.dart';
+import 'package:relaxplan/features/reminders/state/reminder_setup_controller.dart';
 import 'package:relaxplan/features/reminders/state/reminder_triggers.dart';
 
 /// Membungkus aplikasi: memasang pemicu pengingat dan pengarah ketukan
@@ -36,6 +39,8 @@ class _ReminderLifecycleGateState extends ConsumerState<ReminderLifecycleGate>
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
       ref.read(reminderTriggersProvider).request();
+      // Izin dapat berubah di pengaturan sistem (kartu di Beranda).
+      unawaited(ref.read(reminderSetupControllerProvider.notifier).refresh());
     }
   }
 

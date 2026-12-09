@@ -1,8 +1,8 @@
 # Relaxplan Mobile - Design System dan Spesifikasi Layar
-Version: 0.8 | Status: Draft | Last updated: 2026-12-09
+Version: 0.9 | Status: Draft | Last updated: 2026-12-09
 Depends on: PRD Relaxplan Mobile, Architecture Relaxplan Mobile, Design RelaxMate Mobile, Design RelaxBoss (web) | Owner: Founder (solo developer)
 
-Label: `[Verified]` ada sumber, `[Assumption]` bisa diubah. Kedalaman: **Lite**. Platform: Android (phone) dulu, mode terang, portrait saja. Tata letak layar yang tidak tertulis dibangun sederhana (fungsi dulu) memakai token dan komponen di dokumen ini (RULE-P007). **Layar yang sudah dibangun: SCR-P09 (Beranda), SCR-P10 (Tambah dan ubah tugas), SCR-P11 (Detail tugas), dan SCR-P12 (Tugas, tampilan Daftar), dan SCR-P03 s.d. SCR-P06 (Daftar, Masuk, Lupa kata sandi, Cek email), SCR-P20 (Hapus akun), SCR-P47 (teks Ketentuan dan Privasi), dan SCR-P22 (Perbarui aplikasi); lihat bagian 4.**
+Label: `[Verified]` ada sumber, `[Assumption]` bisa diubah. Kedalaman: **Lite**. Platform: Android (phone) dulu, mode terang, portrait saja. Tata letak layar yang tidak tertulis dibangun sederhana (fungsi dulu) memakai token dan komponen di dokumen ini (RULE-P007). **Layar yang sudah dibangun: SCR-P09 (Beranda), SCR-P10 (Tambah dan ubah tugas), SCR-P11 (Detail tugas), dan SCR-P12 (Tugas, tampilan Daftar), dan SCR-P03 s.d. SCR-P06 (Daftar, Masuk, Lupa kata sandi, Cek email), SCR-P20 (Hapus akun), SCR-P47 (teks Ketentuan dan Privasi), SCR-P22 (Perbarui aplikasi), dan SCR-P07 (Penyiapan, notifikasi saja); lihat bagian 4.**
 
 ---
 
@@ -340,3 +340,4 @@ Jangan memakai: "gagal", "malas", "buruk", "terlambat!", hitungan streak, atau k
 | 0.4 | 2026-12-07 | TASK-P033: SCR-P11 (Detail tugas) dibangun; kartu tugas memuat hitungan dan bilah progres subtugas; subtugas dikelola di Detail, bukan di sheet SCR-P10. |
 | 0.3 | 2026-12-06 | TASK-P032: SCR-P10 dan SCR-P12 dibangun; status standar per layar; komponen CMP-P02, P03, P07, P08, P09, P10, P18 dibangun; selisih terhadap spesifikasi dicatat. |
 | 0.2 | 2026-12-06 | TASK-P025: pemetaan `TextTheme` dicatat; token diimplementasikan di `core/theme`. |
+| 0.9 | 2026-12-09 | TASK-P041: SCR-P07 dibangun (kartu Notifikasi, Pengingat tepat waktu, panduan baterai; rute `/setup` sekali dan `/reminders` dari menu akun); kartu pengingat di Beranda saat notifikasi mati. Jam tidur menunggu Fase 2; teks footer "menu akun" menggantikan "Pengaturan" sampai P053. Belum dijalankan. |

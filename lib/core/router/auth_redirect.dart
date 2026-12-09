@@ -10,10 +10,13 @@ import 'package:relaxplan/features/auth/state/session_state.dart';
 /// - Sudah masuk tetapi email belum terverifikasi: hanya Cek email, Hapus
 ///   akun (server sengaja mengizinkannya tanpa verifikasi), dan teks hukum.
 /// - Sudah masuk dan terverifikasi: layar akun tamu dan Cek email tidak
-///   dipakai lagi, pengguna dibawa ke Beranda.
+///   dipakai lagi, pengguna dibawa ke Beranda. Bila [setupPending], Beranda
+///   didahului layar Penyiapan pengingat (SCR-P07) satu kali; rute lain
+///   (mis. tautan dari notifikasi) tidak dihalangi.
 String? authRedirect({
   required SessionState session,
   required String location,
+  bool setupPending = false,
 }) {
   const Set<String> guestRoutes = <String>{
     AppRoutes.signIn,
@@ -36,6 +39,12 @@ String? authRedirect({
           legalRoutes.contains(location);
       return open ? null : AppRoutes.verifyEmail;
     case SignedIn():
+      if (setupPending && location == AppRoutes.home) {
+        return AppRoutes.setup;
+      }
+      if (!setupPending && location == AppRoutes.setup) {
+        return AppRoutes.home;
+      }
       final bool accountOnly =
           location == AppRoutes.splash ||
           location == AppRoutes.verifyEmail ||

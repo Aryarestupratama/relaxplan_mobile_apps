@@ -14,6 +14,7 @@ import 'package:relaxplan/core/time/day_clock.dart';
 import 'package:relaxplan/features/auth/state/session_controller.dart';
 import 'package:relaxplan/features/categories/state/category_providers.dart';
 import 'package:relaxplan/features/home/ui/home_screen.dart';
+import 'package:relaxplan/features/reminders/state/setup_providers.dart';
 import 'package:relaxplan/features/settings/state/settings_providers.dart';
 import 'package:relaxplan/features/tasks/data/subtask_progress.dart';
 import 'package:relaxplan/features/tasks/data/task_draft.dart';
@@ -23,6 +24,7 @@ import 'package:relaxplan/features/tasks/state/task_providers.dart';
 import 'package:relaxplan/features/tasks/ui/task_checkbox.dart';
 import 'package:relaxplan/shared/widgets/progress_ring.dart';
 
+import '../reminders/reminder_test_fakes.dart';
 import '../tasks/task_fixtures.dart';
 
 /// Pengganti [TaskActions] yang mencatat panggilan tanpa basis data.
@@ -55,6 +57,7 @@ Widget _app(
   List<Category> categories = const <Category>[],
   Map<String, SubtaskProgress> progress = const <String, SubtaskProgress>{},
   AppFlavor flavor = AppFlavor.prod,
+  bool notificationsOn = true,
 }) {
   final GoRouter router = GoRouter(
     routes: <RouteBase>[
@@ -83,6 +86,12 @@ Widget _app(
       clockProvider.overrideWithValue(() => DateTime(2026, 12, 6, 10)),
       taskActionsProvider.overrideWithValue(actions),
       userDisplayNameProvider.overrideWithValue(null),
+      reminderPermissionsProvider.overrideWithValue(
+        FakeReminderPermissions(notifications: notificationsOn),
+      ),
+      setupPreferencesProvider.overrideWithValue(
+        FakeSetupPreferences(setupDone: true),
+      ),
     ],
     child: MaterialApp.router(
       theme: RbTheme.light(),
@@ -260,5 +269,27 @@ void main() {
 
     expect(actions.calls, <String>['setStatus:a:${TaskStatus.done}']);
     expect(find.text('Kerja bagus! Satu tugas selesai.'), findsOneWidget);
+  });
+
+  testWidgets('notifikasi mati: kartu pengingat tampil dan dapat ditutup', (
+    tester,
+  ) async {
+    _useTallScreen(tester);
+    await tester.pumpWidget(_app(_FakeActions(), notificationsOn: false));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('reminder_hint_card')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('reminder_hint_close')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('reminder_hint_card')), findsNothing);
+  });
+
+  testWidgets('notifikasi menyala: tanpa kartu pengingat', (tester) async {
+    _useTallScreen(tester);
+    await tester.pumpWidget(_app(_FakeActions()));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('reminder_hint_card')), findsNothing);
   });
 }

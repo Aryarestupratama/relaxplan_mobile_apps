@@ -40,6 +40,79 @@ abstract final class AppTexts {
     return time == null ? 'Tenggat $when.' : 'Tenggat $when pukul $time.';
   }
 
+  // Penyiapan pengingat dan izin (TASK-P041, FR-P011, SCR-P07). Nada saran
+  // yang hangat; penolakan izin bukan galat (RULE-P074).
+  static const String remindersTitle = 'Pengingat';
+  static const String setupTitle = 'Siapkan pengingatmu';
+  static const String setupSubtitle =
+      'Biar pengingat langsung muncul di HP-mu. '
+      'Semuanya bisa diubah kapan saja.';
+  static const String setupStart = 'Mulai pakai $appName';
+  static const String setupLater = 'Nanti saja';
+  static const String setupFinish = 'Selesai';
+  static const String setupFooter =
+      'Kamu bisa mengubah ini kapan saja dari menu akun.';
+  static const String permissionActive = 'Aktif';
+  static const String permissionInactive = 'Belum aktif';
+  static const String permissionChecking = 'Memeriksa...';
+  static const String notifCardTitle = 'Notifikasi';
+  static const String notifCardWhy =
+      '$appName memakai notifikasi untuk mengingatkan tenggat tugasmu. '
+      'Tanpa izin ini, pengingat tidak akan muncul.';
+  static const String notifCardOn =
+      'Siap. Pengingat tenggat akan muncul di HP-mu.';
+  static const String notifCardAllow = 'Izinkan notifikasi';
+  static const String notifCardDenied =
+      'Notifikasi belum menyala, jadi pengingat belum akan muncul. '
+      'Kamu bisa menyalakannya di pengaturan HP kapan saja.';
+  static const String notifCardOpenSettings = 'Buka pengaturan notifikasi';
+  static const String exactCardTitle = 'Pengingat tepat waktu';
+  static const String exactCardWhy =
+      'Opsional. Tanpa izin alarm dan pengingat, pengingat tetap berjalan, '
+      'tetapi bisa terlambat beberapa menit.';
+  static const String exactCardOn =
+      'Menyala. Pengingat dijadwalkan pada waktu yang tepat.';
+  static const String exactCardOpen = 'Buka pengaturan alarm';
+  static const String batteryCardTitle =
+      'Pengingat terlambat atau tidak muncul?';
+  static const String batteryCardIntro =
+      'Sebagian HP menghentikan aplikasi di latar belakang untuk menghemat '
+      'baterai. Kalau pengingatmu terlambat, coba hal berikut:';
+  static const String batteryTipUnrestricted =
+      'Izinkan $appName berjalan tanpa pembatasan baterai.';
+  static const String batteryTipAutostart =
+      'Nyalakan mulai otomatis (autostart) bila HP-mu punya pengaturan itu.';
+  static const String batteryTipRecents =
+      'Hindari menutup $appName dengan menyapunya dari daftar aplikasi '
+      'terbaru. Menghentikan paksa menghapus jadwal pengingat sampai '
+      'aplikasi dibuka lagi.';
+  static const String batteryOpenBattery = 'Buka pengaturan baterai';
+  static const String batteryOpenAppInfo = 'Buka info aplikasi';
+  static const String batteryBrandTipsTitle = 'Tips untuk merek tertentu';
+  static const String batteryBrandNote =
+      'Nama menu berbeda-beda di tiap HP dan versi Android.';
+  static const String batteryXiaomiTitle = 'Xiaomi, Redmi, POCO';
+  static const String batteryXiaomiTip =
+      'Di info aplikasi $appName, nyalakan mulai otomatis dan pilih '
+      'penghemat baterai tanpa batasan. Kunci aplikasi di daftar aplikasi '
+      'terbaru bila ada pilihannya.';
+  static const String batteryOppoTitle = 'Oppo, realme, OnePlus';
+  static const String batteryOppoTip =
+      'Di info aplikasi $appName, izinkan aktivitas di latar belakang '
+      '(jangan dioptimalkan) dan nyalakan mulai otomatis. Matikan '
+      'pembekuan aplikasi di latar belakang bila ada.';
+  static const String batteryOtherTitle = 'Merek lain';
+  static const String batteryOtherTip =
+      'Cari pengaturan baterai atau aplikasi di latar belakang di HP-mu, '
+      'lalu izinkan $appName berjalan di sana.';
+  static const String settingsOpenFailed =
+      'Pengaturannya belum bisa dibuka. Coba lewat Pengaturan HP, '
+      'pilih Aplikasi, lalu $appName.';
+  static const String reminderHintTitle = 'Pengingat belum menyala';
+  static const String reminderHintMessage =
+      'Nyalakan notifikasi supaya tenggat tugasmu tidak terlewat.';
+  static const String reminderHintAction = 'Atur pengingat';
+
   // Detail tugas dan subtugas (TASK-P033).
   static const String taskDetailTitle = 'Detail tugas';
   static const String taskNotFoundTitle = 'Tugas tidak ditemukan';

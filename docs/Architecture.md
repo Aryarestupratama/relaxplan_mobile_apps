@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Architecture
-Version: 0.25 | Status: Draft | Last updated: 2026-12-09
+Version: 0.26 | Status: Draft | Last updated: 2026-12-09
 Depends on: PRD Relaxplan Mobile, Architecture RelaxMate Mobile, Architecture RelaxBoss (web), Schema Relaxplan Mobile, Rules Relaxplan Mobile | Owner: Founder (solo developer)
 
 Label: `[Verified]` ada sumber (untuk bagian yang disalin dari RelaxMate: Architecture RelaxMate Mobile), `[Inference]` kesimpulan, `[Assumption]` bisa diubah. **Belum ada kode Relaxplan**; semua yang tidak berlabel `[Verified]` adalah rencana dan harus diperbarui mengikuti kode begitu ada (bila berbeda dari kode, kode yang benar). Kedalaman: **Lite**. Dokumen ini hanya mengatur sisi mobile dan tambahan di backend. Subsistem AI (rotasi key, `ChatCompletionClient`, `CrisisDetector`), enkripsi, dan admin tetap di Architecture web dan tidak diulang.
@@ -342,6 +342,18 @@ Lapisan: `core/notifications/` (tanpa Flutter kecuali `local_notifications_platf
 
 ---
 
+### 6.15 Penyiapan pengingat dan izin (implementasi TASK-P041) `[Unverified: kode ditulis 2026-12-09, belum dijalankan oleh founder]`
+
+Lapisan: `core/notifications/{reminder_permissions,local_notification_permissions,android_settings_launcher}.dart` dan `features/reminders/{data,state,ui}`.
+
+- **Antarmuka.** `ReminderPermissions` (baca status, minta notifikasi, minta alarm tepat, buka pengaturan notifikasi) diimplementasi `LocalNotificationPermissions` dengan `flutter_local_notifications` 23.0.4 (`areNotificationsEnabled`, `requestNotificationsPermission`, `canScheduleExactNotifications`, `requestExactAlarmsPermission`, `openAppNotificationSettings`, ditambahkan di 22.3.0; API dibaca dari sumber). `SystemSettingsLauncher` (daftar pengecualian baterai, info aplikasi) diimplementasi `AndroidSettingsLauncher` dengan `android_intent_plus`.
+- **Alur.** `ReminderSetupController` membaca izin saat dibuat dan saat aplikasi kembali ke depan (`ReminderLifecycleGate`, layar Penyiapan). Izin hanya diminta dari tombol di kartu yang penjelasannya sudah tampil (RULE-P041, P074). Setelah dialog notifikasi pernah tampil (`notificationAsked`, `shared_preferences`), tombol berubah menjadi "Buka pengaturan notifikasi" `[Assumption]`: dialog kedua tidak ditawarkan, karena sistem membatasi dialog dan jalur pengaturan selalu bekerja. Setelah izin berubah, `replan()` diminta supaya mode tepat atau tidak tepat ikut berubah (6.14).
+- **Layar SCR-P07** (`ReminderSetupScreen`, rute `/setup` dan `/reminders`): kartu Notifikasi, kartu Pengingat tepat waktu (opsional, ADR-P15), kartu panduan baterai (teks, tombol ke layar baterai dan info aplikasi, tips Xiaomi dan Oppo dapat dibuka). `/setup` dibuka sekali setelah masuk dan terverifikasi: `authRedirect(setupPending: true)` mengarahkan hanya dari Beranda, jadi tautan notifikasi tidak terhalang. "Mulai pakai" dan "Nanti saja" sama-sama menandai selesai. `/reminders` membuka layar yang sama dari menu akun (sementara sampai Pengaturan, TASK-P053).
+- **Beranda.** `ReminderHintCard` (peach, bukan merah) tampil bila notifikasi mati, Penyiapan selesai, dan belum ditutup (hanya untuk sesi proses); tombol "Atur pengingat" membuka `/reminders`.
+- **`android_intent_plus` diputuskan dipakai** (6.1.0, butuh AGP >= 8.12.1, Gradle >= 8.13; proyek AGP 9.1.1 dan Gradle 9.3.1 memenuhi): hanya membuka `ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS` dan `ACTION_APPLICATION_DETAILS_SETTINGS`. `ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` **tidak dipakai** (butuh izin yang dibatasi Play dan dilarang RULE-P041). Tanpa `<queries>` karena tidak ada `canResolveActivity`; bila layar tidak ada, jatuh ke info aplikasi, lalu petunjuk manual. Layar OEM tidak dibuka (komponen tidak terdokumentasi).
+- **Penanda** `reminder_setup_done` dan `notification_permission_asked` per perangkat (bukan per akun; izin milik perangkat), dibaca sekali di `bootstrap` (`sharedPreferencesProvider`). Tanpa perubahan skema Drift, manifest, atau backend.
+- **Teks panduan OEM** bersumber komunitas (6.12), bernada saran; diuji di TASK-P061. Jam tidur di SCR-P07 menunggu Fase 2. Teks Design "dari Pengaturan" diganti "dari menu akun" sampai P053.
+
 ## 7. Autentikasi (Sanctum Personal Access Token)
 
 | Hal | Keputusan |
@@ -479,7 +491,7 @@ Setiap layar punya status memuat, kosong, galat, sukses, dan offline (RULE-P053)
 | `package_info_plus` | Header `X-App-Version` | Terpasang (TASK-P020) |
 | `url_launcher` | `tel:`, buka halaman web, toko, dan aplikasi RelaxMate | Belum |
 | `lucide_icons_flutter` | Satu set ikon | Terpasang (TASK-P032; semua ikon lewat `core/theme/rb_icons.dart`) |
-| `shared_preferences` | Penanda ringan dan cache kontak bantuan | Belum |
+| `shared_preferences` | Penanda ringan dan cache kontak bantuan | Terpasang (TASK-P041: penanda Penyiapan dan izin; nomor versi ditulis dari tag repo flutter/packages, pub.dev tidak terjangkau) |
 | `flutter_animate` | Gerak komponen, Dart murni | Belum |
 | `flutter_lints` (dev) | Aturan lint dasar | Terpasang (TASK-P004; aturan di `analysis_options.yaml`) |
 | `drift` + `drift_flutter` + `drift_dev` dan `build_runner` (dev) | Basis data lokal bertipe dengan migrasi dan aliran reaktif (ADR-P01) | Terpasang (TASK-P030) |
@@ -487,7 +499,7 @@ Setiap layar punya status memuat, kosong, galat, sukses, dan offline (RULE-P053)
 | `timezone` (`^0.11.0`) + `flutter_timezone` (`^5.1.1`) | Jadwal notifikasi sesuai zona waktu perangkat | Terpasang (TASK-P040) |
 | `uuid` | ID klien untuk baris dan mutasi (ADR-P03) | Terpasang (TASK-P030) |
 | `intl` | Format tanggal dan jam bahasa Indonesia | Terpasang (TASK-P004; batas `^0.20.3` sejak TASK-P026) |
-| `android_intent_plus` (kandidat) | Membuka halaman pengaturan penghemat baterai untuk panduan pengingat | Putuskan di TASK-P041 |
+| `android_intent_plus` | Membuka halaman pengaturan penghemat baterai dan info aplikasi untuk panduan pengingat | Terpasang (TASK-P041; `^6.1.0`, tag ada di repo plus_plugins) |
 | `file_picker` atau `image_picker` (kandidat) | Memilih lampiran lewat pemilih sistem tanpa izin penyimpanan luas | Fase 3 |
 | `sqlcipher_flutter_libs` (kandidat) | Enkripsi basis data, bila OQ-P4 diputuskan ya | Ditunda |
 
@@ -568,3 +580,4 @@ Alat pengembangan di luar aplikasi: Node.js untuk `tool/mock_api.mjs` dan `tool/
 | 0.20 | 2026-12-09 | TASK-P003: bagian 6.12 (hasil riset dan uji satu perangkat), ADR-P15 diputuskan (izin alarm tepat opsional), izin manifest, 6.3, OQ-AP1 dan OQ-AP2 diperbarui. |
 | 0.24 | 2026-12-09 | TASK-P040: bagian 6.14 (penjadwal pengingat lokal), paket `flutter_local_notifications`, `timezone`, `flutter_timezone` terpasang, struktur `features/reminders`, izin dan build Android; 6.3 dirapikan, 6.10 diperbarui. Belum dijalankan di perangkat. |
 | 0.25 | 2026-12-09 | TASK-P040 Done: bagian 6.14 terverifikasi. |
+| 0.26 | 2026-12-09 | TASK-P041: bagian 6.15 (penyiapan pengingat dan izin), `android_intent_plus` diputuskan dan `shared_preferences` terpasang. Belum dijalankan. |
