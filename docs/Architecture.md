@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Architecture
-Version: 0.21 | Status: Draft | Last updated: 2026-12-09
+Version: 0.22 | Status: Draft | Last updated: 2026-12-09
 Depends on: PRD Relaxplan Mobile, Architecture RelaxMate Mobile, Architecture RelaxBoss (web), Schema Relaxplan Mobile, Rules Relaxplan Mobile | Owner: Founder (solo developer)
 
 Label: `[Verified]` ada sumber (untuk bagian yang disalin dari RelaxMate: Architecture RelaxMate Mobile), `[Inference]` kesimpulan, `[Assumption]` bisa diubah. **Belum ada kode Relaxplan**; semua yang tidak berlabel `[Verified]` adalah rencana dan harus diperbarui mengikuti kode begitu ada (bila berbeda dari kode, kode yang benar). Kedalaman: **Lite**. Dokumen ini hanya mengatur sisi mobile dan tambahan di backend. Subsistem AI (rotasi key, `ChatCompletionClient`, `CrisisDetector`), enkripsi, dan admin tetap di Architecture web dan tidak diulang.
@@ -439,9 +439,9 @@ Setiap layar punya status memuat, kosong, galat, sukses, dan offline (RULE-P053)
 - **Isi teks hukum:** draf asisten yang hanya memuat fakta yang tercatat di dokumen proyek (data yang disimpan, penyimpanan lokal privat, teks tugas polos di server tanpa klaim enkripsi (OQ-S1, OQ-P14), tanpa SDK analitik, hapus akun menghapus data di ketiga produk, cadangan server). Bagian Bagi dengan AI menyatakan fitur belum tersedia dan memuat apa yang akan berlaku; wajib diperiksa ulang saat TASK-P013, P022, dan P062 (OQ-P21; RULE-P049).
 - **Tanpa paket baru, tanpa perubahan skema Drift** (jadi tanpa `build_runner`), **tanpa perubahan backend**. Ikon baru `LucideIcons.user`, `fileText`, `shieldCheck` ditulis dari ingatan (dipusatkan di `rb_icons.dart`; bila `analyze` menolak salah satu, perbaiki di sana).
 
-### 6.13 Cek versi minimum (implementasi TASK-P023) `[Unverified: kode ditulis 2026-12-09, belum dijalankan oleh founder]`
+### 6.13 Cek versi minimum (implementasi TASK-P023) `[Verified: analyze, test, dan uji manual lolos, dikonfirmasi founder 2026-12-09]`
 
-- **Server:** tanpa perubahan. `GET /api/v1/config` (API-M007, publik, 60 per menit per IP) mengirim `min_app_version` dari `MOBILE_MIN_APP_VERSION` (bawaan `0.0.0`). Nilainya masih dipakai bersama RelaxMate (OQ-P23).
+- **Server:** tanpa perubahan. `GET /api/v1/config` (API-M007, publik, 60 per menit per IP) mengirim `min_app_version` dari `MOBILE_MIN_APP_VERSION` (bawaan `0.0.0`). Nilainya masih dipakai bersama RelaxMate. **Diputuskan (OQ-P23, belum dibangun):** server akan memilih nilai menurut `X-App-Id` (TASK-P017); bentuk respons tetap sehingga klien tidak berubah.
 - **Klien:** `MinVersionRepository` memanggil rute itu tanpa token. `UpdateGateController` (`features/startup/state`) menyimpan satu `bool` (wajib diperbarui) di memori. `AppVersion.isOlder` (`core/config`, fungsi murni) membandingkan `x.y.z`; bagian yang tidak ditulis dianggap nol, akhiran `+build` dan `-label` diabaikan.
 - **Gagal-terbuka (ADR-M13):** offline, galat, lebih dari 5 detik (`AppConstants.versionCheckTimeout`), nilai server yang tidak terbaca, atau versi aplikasi yang tidak diketahui tidak memblokir. Pemeriksaan yang gagal tidak mengubah putusan sebelumnya dalam sesi yang sama.
 - **Pemicu:** saat aplikasi dibuka dan kembali ke depan (`AppUpdateGate`). Aplikasi tidak menunggu pemeriksaan untuk tampil. Panggilan bersamaan memakai satu permintaan.
@@ -545,5 +545,6 @@ Alat pengembangan di luar aplikasi: Node.js untuk `tool/mock_api.mjs` dan `tool/
 | 0.11 | 2026-12-06 | TASK-P032 Done: penanda bagian 6.6 menjadi terverifikasi. |
 | 0.10 | 2026-12-06 | TASK-P032: bagian 6.6 (tugas, "hari", keterlambatan, daftar, aksi); `lucide_icons_flutter` terpasang; `core/time`, `core/theme/rb_icons.dart`, dan `features/tasks/{state,ui}` ada di kode. Belum dijalankan. |
 | 0.9 | 2026-12-06 | TASK-P011 Done: penanda belum-diuji pada bagian 5.3 dan 9 diganti terverifikasi. |
+| 0.22 | 2026-12-09 | TASK-P023 terverifikasi; OQ-P23 diputuskan (versi minimum per aplikasi, TASK-P017). |
 | 0.21 | 2026-12-09 | TASK-P023: bagian 6.13 (cek versi minimum, layar Perbarui aplikasi, sinkron ditahan). Belum dijalankan. |
 | 0.20 | 2026-12-09 | TASK-P003: bagian 6.12 (hasil riset dan uji satu perangkat), ADR-P15 diputuskan (izin alarm tepat opsional), izin manifest, 6.3, OQ-AP1 dan OQ-AP2 diperbarui. |
