@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Architecture
-Version: 0.24 | Status: Draft | Last updated: 2026-12-09
+Version: 0.25 | Status: Draft | Last updated: 2026-12-09
 Depends on: PRD Relaxplan Mobile, Architecture RelaxMate Mobile, Architecture RelaxBoss (web), Schema Relaxplan Mobile, Rules Relaxplan Mobile | Owner: Founder (solo developer)
 
 Label: `[Verified]` ada sumber (untuk bagian yang disalin dari RelaxMate: Architecture RelaxMate Mobile), `[Inference]` kesimpulan, `[Assumption]` bisa diubah. **Belum ada kode Relaxplan**; semua yang tidak berlabel `[Verified]` adalah rencana dan harus diperbarui mengikuti kode begitu ada (bila berbeda dari kode, kode yang benar). Kedalaman: **Lite**. Dokumen ini hanya mengatur sisi mobile dan tambahan di backend. Subsistem AI (rotasi key, `ChatCompletionClient`, `CrisisDetector`), enkripsi, dan admin tetap di Architecture web dan tidak diulang.
@@ -325,7 +325,7 @@ Keluar atau 401 yang sah: batalkan semua pengingat terjadwal, hapus basis data l
 
 **Aturan keputusan ADR-P15.** Bila di >= 2 perangkat nyata (termasuk satu Xiaomi atau Oppo) mode `INEXACT` menampilkan notifikasi dalam kira-kira 10 menit pada layar mati dan Doze: buang `SCHEDULE_EXACT_ALARM` dan kartu izinnya (lebih sederhana, tanpa risiko Play). Bila tidak: pertahankan sebagai peningkatan opsional di Pengaturan. Alat uji: spike sekali pakai di luar repo (tidak di-commit).
 
-### 6.14 Penjadwal pengingat lokal (implementasi TASK-P040) `[Unverified: kode ditulis 2026-12-09; logika murni dijalankan di sandbox, perangkat belum]`
+### 6.14 Penjadwal pengingat lokal (implementasi TASK-P040) `[Verified: analyze, test, build debug, dan uji manual perangkat lolos, dikonfirmasi founder 2026-12-09]`
 
 Lapisan: `core/notifications/` (tanpa Flutter kecuali `local_notifications_platform.dart`) dan `features/reminders/{state,ui}`.
 
@@ -338,7 +338,7 @@ Lapisan: `core/notifications/` (tanpa Flutter kecuali `local_notifications_platf
 - **Ketuk notifikasi**: `reminderNavigationProvider` menerima payload (saat berjalan lewat `taps`, saat dibuka dari mati lewat `takeLaunchPayload`), menunggu sesi masuk dan terverifikasi, lalu `go('/')` dan `push('/tasks/<id>')` sehingga kembali berakhir di Beranda. Belum masuk: tujuan dibuang.
 - **Tidak termasuk (P041)**: meminta izin notifikasi atau alarm tepat dan kartu penjelasannya (RULE-P041, P074). Selama itu, di Android 13+ izin notifikasi harus diaktifkan manual di pengaturan sistem agar pengingat tampil; tanpanya alarm tetap dijadwalkan tetapi sistem menyembunyikan notifikasinya.
 - **Build Android**: AGP 9.1.1, `compileSdk = max(flutter, 37)`, desugaring `desugar_jdk_libs:2.1.4`, `multiDexEnabled`, izin dan penerima di manifest (6.12, bagian 10).
-- **Verifikasi di sandbox:** `dart format`; `ReminderPlanner`, `ReminderOffsets`, `ReminderHash`, `ReminderPayload`, dan `ReminderScheduler` (dengan platform dan penyimpanan palsu) dijalankan dengan Dart 3.14.3 lewat shim `flutter_test`: 33 tes lolos. **Belum:** `pub get`, `build_runner`, `analyze`, `flutter test`, build Android, dan uji di perangkat.
+- **Verifikasi:** founder menjalankan `analyze`, `test` (325), `build apk --debug`, dan uji perangkat (lolos); Android 14+ izin ditolak bawaan, Doze dalam, dan OEM Xiaomi atau Oppo tetap di TASK-P061. Di sandbox: `dart format`; `ReminderPlanner`, `ReminderOffsets`, `ReminderHash`, `ReminderPayload`, dan `ReminderScheduler` (dengan platform dan penyimpanan palsu) dijalankan dengan Dart 3.14.3 lewat shim `flutter_test`: 33 tes lolos. 
 
 ---
 
@@ -567,3 +567,4 @@ Alat pengembangan di luar aplikasi: Node.js untuk `tool/mock_api.mjs` dan `tool/
 | 0.21 | 2026-12-09 | TASK-P023: bagian 6.13 (cek versi minimum, layar Perbarui aplikasi, sinkron ditahan). Belum dijalankan. |
 | 0.20 | 2026-12-09 | TASK-P003: bagian 6.12 (hasil riset dan uji satu perangkat), ADR-P15 diputuskan (izin alarm tepat opsional), izin manifest, 6.3, OQ-AP1 dan OQ-AP2 diperbarui. |
 | 0.24 | 2026-12-09 | TASK-P040: bagian 6.14 (penjadwal pengingat lokal), paket `flutter_local_notifications`, `timezone`, `flutter_timezone` terpasang, struktur `features/reminders`, izin dan build Android; 6.3 dirapikan, 6.10 diperbarui. Belum dijalankan di perangkat. |
+| 0.25 | 2026-12-09 | TASK-P040 Done: bagian 6.14 terverifikasi. |
