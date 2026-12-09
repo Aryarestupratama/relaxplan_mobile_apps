@@ -8,6 +8,7 @@ import 'package:relaxplan/core/sync/sync_providers.dart';
 import 'package:relaxplan/core/sync/sync_report.dart';
 import 'package:relaxplan/features/auth/state/session_controller.dart';
 import 'package:relaxplan/features/auth/state/session_state.dart';
+import 'package:relaxplan/features/startup/state/update_gate_controller.dart';
 import 'package:relaxplan/features/sync/state/sync_state.dart';
 
 /// Pemilik pemicu sinkron dan status sinkron untuk UI (Architecture 6.1).
@@ -57,8 +58,20 @@ class SyncController extends Notifier<SyncState> {
   }
 
   /// Satu putaran sinkron. `null` bila tidak dijalankan.
+  ///
+  /// Versi yang wajib diperbarui tidak menyinkronkan apa pun: antrean tetap di
+  /// perangkat sampai aplikasi diperbarui, supaya server tidak menolak (lalu
+  /// klien membuang) perubahan dari versi lama.
   Future<SyncReport?> request(SyncTrigger trigger) async {
     if (!_canSync) {
+      return null;
+    }
+    final UpdateGateController gate = ref.read(updateGateProvider.notifier);
+    final bool outdated = trigger == SyncTrigger.resume
+        ? await gate.check()
+        : await gate.resolve();
+    // Sesi bisa berakhir selama menunggu.
+    if (outdated || !ref.mounted || !_canSync) {
       return null;
     }
     final DateTime now = ref.read(clockProvider)();

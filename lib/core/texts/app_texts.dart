@@ -229,6 +229,14 @@ abstract final class AppTexts {
   static const String legalLoadFailed =
       'Teksnya belum bisa dibuka. Coba lagi, ya.';
 
+  // Perbarui aplikasi (TASK-P023, SCR-P22).
+  static const String updateTitle = 'Perbarui aplikasi';
+  static const String updateMessage =
+      'Versi Relaxplan di HP-mu perlu diperbarui. Pasang versi terbaru '
+      'tanpa menghapus aplikasinya dulu, supaya tugasmu di HP ini tetap ada.';
+  static const String updateCheckAgain = 'Cek lagi';
+  static const String updateStillRequired = 'Versi ini masih perlu diperbarui.';
+
   // Validasi formulir akun (pesan ramah; server tetap memvalidasi).
   static const String errorEmailRequired = 'Isi emailmu dulu, ya.';
   static const String errorEmailInvalid = 'Format email belum benar.';

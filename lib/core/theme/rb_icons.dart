@@ -29,6 +29,7 @@ abstract final class RbIcons {
   static const IconData privacy = LucideIcons.shieldCheck;
   static const IconData showPassword = LucideIcons.eye;
   static const IconData hidePassword = LucideIcons.eyeOff;
+  static const IconData update = LucideIcons.download;
 
   /// Memetakan `icon_key` kategori (Schema ENT-P01) ke ikon. Kunci tak
   /// dikenal jatuh ke [uncategorized] sehingga kategori tetap berikon.

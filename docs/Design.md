@@ -1,8 +1,8 @@
 # Relaxplan Mobile - Design System dan Spesifikasi Layar
-Version: 0.7 | Status: Draft | Last updated: 2026-12-08
+Version: 0.8 | Status: Draft | Last updated: 2026-12-09
 Depends on: PRD Relaxplan Mobile, Architecture Relaxplan Mobile, Design RelaxMate Mobile, Design RelaxBoss (web) | Owner: Founder (solo developer)
 
-Label: `[Verified]` ada sumber, `[Assumption]` bisa diubah. Kedalaman: **Lite**. Platform: Android (phone) dulu, mode terang, portrait saja. Tata letak layar yang tidak tertulis dibangun sederhana (fungsi dulu) memakai token dan komponen di dokumen ini (RULE-P007). **Layar yang sudah dibangun: SCR-P09 (Beranda), SCR-P10 (Tambah dan ubah tugas), SCR-P11 (Detail tugas), dan SCR-P12 (Tugas, tampilan Daftar), dan SCR-P03 s.d. SCR-P06 (Daftar, Masuk, Lupa kata sandi, Cek email), SCR-P20 (Hapus akun), dan SCR-P47 (teks Ketentuan dan Privasi); lihat bagian 4.**
+Label: `[Verified]` ada sumber, `[Assumption]` bisa diubah. Kedalaman: **Lite**. Platform: Android (phone) dulu, mode terang, portrait saja. Tata letak layar yang tidak tertulis dibangun sederhana (fungsi dulu) memakai token dan komponen di dokumen ini (RULE-P007). **Layar yang sudah dibangun: SCR-P09 (Beranda), SCR-P10 (Tambah dan ubah tugas), SCR-P11 (Detail tugas), dan SCR-P12 (Tugas, tampilan Daftar), dan SCR-P03 s.d. SCR-P06 (Daftar, Masuk, Lupa kata sandi, Cek email), SCR-P20 (Hapus akun), SCR-P47 (teks Ketentuan dan Privasi), dan SCR-P22 (Perbarui aplikasi); lihat bagian 4.**
 
 ---
 
@@ -150,6 +150,7 @@ Penerapan per layar yang sudah dibangun:
 | SCR-P11 Detail tugas | Tanpa spinner; data lokal tampil seketika | Bagian subtugas: teks ajakan "Belum ada subtugas. Pecah tugas jadi langkah kecil, ya."; tugas tidak ada: `EmptyState` "Tugas tidak ditemukan" dengan aksi "Kembali" | `ErrorAlert` dengan "Coba lagi" (memuat ulang aliran); galat kolom di bawah isian subtugas | `Snack`: "Subtugas dihapus.", "Perubahan tersimpan.", "Tugas dihapus.", "Kerja bagus! Satu tugas selesai." dengan "Batalkan" | Tidak berlaku: layar sepenuhnya lokal |
 | SCR-P20 Hapus akun | Tombol "Memproses..." dan nonaktif saat menghapus | - | Galat sandi di bawah kolom (ikon + teks `danger`); admin terakhir dan galat lain sebagai `ErrorAlert`; isian tetap | Pindah ke Masuk dengan pesan "Akunmu sudah dihapus." | Pesan `errorOffline` pada kartu galat; tombol tetap dapat dicoba lagi |
 | SCR-P47 Teks hukum | Tanpa spinner; teks dibaca dari aset | Tidak berlaku | `ErrorAlert` dengan "Coba lagi" bila aset gagal dibaca | - | Tidak berlaku: teks ada di perangkat |
+| SCR-P22 Perbarui aplikasi | Tombol "Memproses..." dan nonaktif saat "Cek lagi" | Tidak berlaku | Pemeriksaan yang gagal tidak menampilkan galat; layar tetap dengan "Versi ini masih perlu diperbarui." | Layar tertutup dan aplikasi tampil lagi | Layar ini tidak muncul bila server tidak terjangkau saat dibuka (gagal-terbuka); bila sudah tampil, tetap tampil |
 | SCR-P10 Formulir tugas | Tombol "Memproses..." dan nonaktif saat menyimpan | - | Galat kolom (ikon + teks `danger`) dan `ErrorAlert` di atas formulir; input tetap | Sheet menutup, `Snack` di layar Tugas | Tidak berlaku: menyimpan ke basis data lokal |
 
 Komponen yang sudah dibangun: CMP-P04 `CategoryTile` (tanpa panah kecil dan tanpa intipan item berikutnya yang dirancang; baris dapat digulir), CMP-P05 `ProgressRing` (selain `ProgressBar`), CMP-P02 `AppChip`, CMP-P03 `TaskCard` (dengan `TaskCheckbox`, `TaskMetaChips`, `TaskOverdueRow`, dan bilah progres subtugas lewat `ProgressBar`), CMP-P07 `AppSegmentedControl`, CMP-P08 `AppBottomSheet`, CMP-P09 `AppConfirmDialog` (tanpa kata konfirmasi ketik; cukup untuk satu tugas), CMP-P10 `DateTimePill`, CMP-P18 `InputField`. `SurfaceCard` mendapat `onTap`. Selisih terhadap spesifikasi: prioritas Tinggi dibedakan dengan teks dan latar lavender karena Lucide tidak punya ikon terisi; tombol "+" berupa `FloatingActionButton.extended` karena navigasi bawah (CMP-P06, OQ-DP2) belum ada.
@@ -252,6 +253,9 @@ Langkah 1 dari 3 input (nama, kategori, mulai, deadline, waktu per hari, hari di
 ### SCR-P18 Pengaturan
 Kartu profil, lalu `SettingsGroup`: Pengingat (Notifikasi, Tidur dan istirahat [F2], Fokus dan jeda [F2], Kebiasaan sehat [F3]), Tampilan dan tugas (Tampilan awal, Cara menilai prioritas, Kategori saya [F3]), Akun (Hubungkan Relaxmate [F4], Bantuan dan umpan balik, Kontak bantuan, Tentang Relaxplan, Keluar), lalu "Hapus akun" (satu-satunya elemen berwarna `danger`).
 
+### SCR-P22 Perbarui aplikasi
+**Dibangun (TASK-P023)** `[Assumption: tata letak sederhana; repo RelaxMate sebagai acuan tidak tersedia]`: satu layar penuh tanpa `AppBar` dan tanpa tombol kembali: `EmptyState` (ikon unduh, judul "Perbarui aplikasi", pesan untuk memasang versi terbaru tanpa menghapus aplikasi dulu) dan satu tombol "Cek lagi". Dapat digulir agar utuh pada skala teks 200%. Tombol menuju toko belum ada (TL-P23).
+
 ### SCR-P20 Hapus akun dan SCR-P47 teks hukum
 **Dibangun (TASK-P024)** `[Assumption: tata letak sederhana, tanpa mockup K4]`: **Hapus akun (SCR-P20)** memakai `AuthPage` (tombol kembali, judul "Hapus akunmu?"): teks peringatan dari bank teks, satu baris keterangan bahwa butuh internet dan tugas di HP ikut terhapus, kolom "Ketik hapus untuk melanjutkan", kolom kata sandi (`PasswordField`), tombol "Hapus akun" berlatar `danger` (nonaktif sampai kedua kolom terisi, "Memproses..." saat berjalan), dan "Batal". Tombol ini bersama teks "Hapus akun" di menu akun adalah elemen berwarna `danger` di alur ini. **Teks hukum (SCR-P47)**: `AppBar` kosong dengan tombol kembali, judul H1, judul bagian (H3, header semantik), paragraf, dan butir; dapat digulir. Pintu masuk sementara sampai Pengaturan (SCR-P18): menu akun di Beranda, tombol "Hapus akun" di Cek email, tautan di Daftar.
 
@@ -329,6 +333,7 @@ Jangan memakai: "gagal", "malas", "buruk", "terlambat!", hitungan streak, atau k
 | Versi | Tanggal | Perubahan |
 |---|---|---|
 | 0.1 | 2026-12-06 | Draf awal: token mengikuti kode, selisih terhadap mockup Stitch, komponen CMP-P01 s.d. P27, status standar, inventaris SCR-P01 s.d. P46, catatan membangun dari mockup, bank teks, aksesibilitas, aset. Menggantikan `Relaxplan_Design.md` sebagai acuan implementasi (file itu tetap dipakai sebagai masukan Stitch). |
+| 0.8 | 2026-12-09 | TASK-P023: SCR-P22 (Perbarui aplikasi) dibangun. Belum dijalankan. |
 | 0.7 | 2026-12-08 | TASK-P024: SCR-P20 (Hapus akun) dan SCR-P47 (teks Ketentuan dan Privasi) dibangun; menu akun sementara di Beranda; tautan teks hukum di Daftar. Belum dijalankan. |
 | 0.6 | 2026-12-07 | TASK-P021: SCR-P03 s.d. SCR-P06 dibangun (catatan di bagian 4); sapaan bernama dan tombol Keluar sementara di Beranda. Belum dijalankan. |
 | 0.5 | 2026-12-07 | TASK-P034: SCR-P09 (Beranda) dibangun; CMP-P04 dan `ProgressRing` (CMP-P05) dibangun; selisih terhadap spesifikasi dicatat. |

@@ -34,6 +34,10 @@ abstract final class AppConstants {
   static const Duration apiConnectTimeout = Duration(seconds: 10);
   static const Duration apiRequestTimeout = Duration(seconds: 20);
 
+  /// Batas pemeriksaan versi minimum; lewat dari ini aplikasi tetap dipakai
+  /// (gagal-terbuka, ADR-M13).
+  static const Duration versionCheckTimeout = Duration(seconds: 5);
+
   /// Jam awal hari tampilan (FR-P009), dapat diatur pengguna.
   static const int defaultDayStartHour = 4;
 
