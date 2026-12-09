@@ -21,6 +21,9 @@ abstract final class AppRoutes {
   static const String terms = '/legal/terms';
   static const String privacy = '/legal/privacy';
 
+  /// Kontak bantuan (SCR-P21, FR-P050): terbuka di semua keadaan sesi.
+  static const String crisisContacts = '/crisis-contacts';
+
   /// Penyiapan pengingat (SCR-P07). `setup` hanya dipakai sekali setelah
   /// masuk (diarahkan router); `reminders` membukanya lagi dari Pengaturan
   /// (TASK-P053).

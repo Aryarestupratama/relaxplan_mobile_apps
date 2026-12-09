@@ -1,5 +1,5 @@
 # Relaxplan Mobile - TODO Later
-Version: 0.6 | Last updated: 2026-12-10
+Version: 0.7 | Last updated: 2026-12-10
 Depends on: PRD Relaxplan Mobile, Rules Relaxplan Mobile | Owner: Founder (solo developer)
 
 Tempat menaruh ide di luar PRD (RULE-P003). Item di sini **bukan komitmen**: tidak boleh dikerjakan sebelum masuk PRD dengan ID FR dan prioritas. Format: ide, alasan, dan catatan yang perlu diputuskan lebih dulu.
@@ -30,3 +30,4 @@ Tempat menaruh ide di luar PRD (RULE-P003). Item di sini **bukan komitmen**: tid
 | TL-P22 | Cek verifikasi email otomatis (deep link atau pemeriksaan berkala) tanpa menekan "Saya sudah verifikasi" | Alur lebih mulus | Deep link butuh perubahan backend; pemeriksaan berkala menambah panggilan jaringan (RULE-P044) |
 | TL-P23 | Tombol "Buka Play Store" di layar Perbarui aplikasi | Pengguna tidak perlu mencari aplikasinya sendiri | Butuh halaman toko (TASK-P062) dan paket pembuka tautan, misalnya `url_launcher` (RULE-P060); FR-P052 hanya meminta layarnya |
 | TL-P24 | Kurangi biaya penyegaran penuh pengingat saat proses dimulai (jadwal ulang hanya yang perlu, atau sekali per boot) | Plugin menulis ulang seluruh cache jadwal pada setiap panggilan (Architecture 6.16); 200 panggilan per pembukaan dapat terasa di HP lambat | Hanya bila uji perangkat TASK-P042 menunjukkan masalah; penyegaran penuh sengaja ada untuk memulihkan alarm yang hilang (6.14), jadi pengurangannya harus tetap memulihkannya |
+| TL-P25 | Pintu masuk Kontak bantuan dari layar Masuk dan layar "Perbarui aplikasi" | Bantuan tetap terjangkau saat belum masuk atau aplikasi terblokir versi lama | FR-P050 hanya meminta akses dari Pengaturan; layar "Perbarui aplikasi" mengganti seluruh navigator (Architecture 6.13), jadi perlu rancangan tersendiri |

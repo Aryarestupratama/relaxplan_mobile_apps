@@ -103,4 +103,14 @@ void main() {
       AppRoutes.signIn,
     );
   });
+
+  test('kontak bantuan dapat dibuka di semua keadaan sesi', () {
+    for (final SessionState session in <SessionState>[
+      const SignedOut(),
+      const SignedIn(_unverified),
+      const SignedIn(_verified),
+    ]) {
+      expect(_go(session, AppRoutes.crisisContacts), isNull);
+    }
+  });
 }

@@ -81,6 +81,7 @@ Widget _app(_FakeActions actions, {Stream<SettingsRow>? settings}) {
         AppRoutes.reminders,
         AppRoutes.terms,
         AppRoutes.privacy,
+        AppRoutes.crisisContacts,
         AppRoutes.deleteAccount,
       ])
         GoRoute(
@@ -134,8 +135,9 @@ void main() {
     expect(find.text('04.00'), findsOneWidget);
     expect(find.text(AppTexts.settingsDefaultViewList), findsOneWidget);
     expect(find.text(AppTexts.deleteAccountAction), findsOneWidget);
-    // Kontak bantuan dan Bantuan dan umpan balik menunggu TASK-P054 (OQ-P26).
-    expect(find.textContaining('Kontak bantuan'), findsNothing);
+    expect(find.text(AppTexts.crisisTitle), findsOneWidget);
+    // Bantuan dan umpan balik belum punya tujuan (OQ-P26).
+    expect(find.textContaining('umpan balik'), findsNothing);
   });
 
   testWidgets('saklar sembunyikan judul memanggil aksi', (tester) async {
@@ -300,5 +302,16 @@ void main() {
 
     expect(find.text(AppTexts.settingsLoadFailed), findsOneWidget);
     expect(find.text(AppTexts.retry), findsOneWidget);
+  });
+
+  testWidgets('baris Kontak bantuan membuka layarnya', (tester) async {
+    _useTallScreen(tester);
+    await tester.pumpWidget(_app(_FakeActions()));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text(AppTexts.crisisTitle));
+    await tester.pumpAndSettle();
+
+    expect(find.text('layar:${AppRoutes.crisisContacts}'), findsOneWidget);
   });
 }

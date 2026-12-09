@@ -62,6 +62,11 @@ abstract final class AppConstants {
   static const String prefSetupDone = 'reminder_setup_done';
   static const String prefNotificationAsked = 'notification_permission_asked';
 
+  /// Salinan kontak bantuan di `shared_preferences` (tidak sensitif) dan
+  /// daftar bawaan di aset, dipakai sebelum ada salinan (FR-P050).
+  static const String prefCrisisContacts = 'crisis_contacts';
+  static const String crisisFallbackAsset = 'assets/crisis/contacts.json';
+
   /// Penundaan sebelum jadwal pengingat dihitung ulang, agar beberapa
   /// perubahan beruntun digabung (Architecture 6.3).
   static const Duration reminderReplanDebounce = Duration(milliseconds: 600);

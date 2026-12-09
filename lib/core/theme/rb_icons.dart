@@ -39,6 +39,9 @@ abstract final class RbIcons {
   static const IconData lockKeyhole = LucideIcons.lockKeyhole;
   static const IconData layoutList = LucideIcons.layoutList;
   static const IconData chevronRight = LucideIcons.chevronRight;
+  static const IconData crisis = LucideIcons.lifeBuoy;
+  static const IconData phone = LucideIcons.phone;
+  static const IconData externalLink = LucideIcons.externalLink;
 
   /// Memetakan `icon_key` kategori (Schema ENT-P01) ke ikon. Kunci tak
   /// dikenal jatuh ke [uncategorized] sehingga kategori tetap berikon.

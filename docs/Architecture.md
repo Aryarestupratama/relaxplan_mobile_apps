@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Architecture
-Version: 0.30 | Status: Draft | Last updated: 2026-12-10
+Version: 0.31 | Status: Draft | Last updated: 2026-12-10
 Depends on: PRD Relaxplan Mobile, Architecture RelaxMate Mobile, Architecture RelaxBoss (web), Schema Relaxplan Mobile, Rules Relaxplan Mobile | Owner: Founder (solo developer)
 
 Label: `[Verified]` ada sumber (untuk bagian yang disalin dari RelaxMate: Architecture RelaxMate Mobile), `[Inference]` kesimpulan, `[Assumption]` bisa diubah. **Belum ada kode Relaxplan**; semua yang tidak berlabel `[Verified]` adalah rencana dan harus diperbarui mengikuti kode begitu ada (bila berbeda dari kode, kode yang benar). Kedalaman: **Lite**. Dokumen ini hanya mengatur sisi mobile dan tambahan di backend. Subsistem AI (rotasi key, `ChatCompletionClient`, `CrisisDetector`), enkripsi, dan admin tetap di Architecture web dan tidak diulang.
@@ -384,6 +384,14 @@ Tanpa perubahan kode aplikasi, skema, izin, atau backend. Baru: `test/core/notif
 - **Server:** tanpa perubahan. Entitas `settings` dan validasinya ada sejak TASK-P012 (`reminder_offsets` maks 40 karakter dan hanya angka dipisah koma, `day_start_hour` 0..6, `hide_title_on_lockscreen` boolean). Teks kosong untuk `reminder_offsets` bergantung pada `ConvertEmptyStringsToNull` lalu `ApplySyncMutations` yang mengubah `null` menjadi teks kosong; **belum diuji ke server nyata** (uji manual P053).
 - **Status layar (RULE-P053):** memuat = tanpa spinner (data lokal, hampir seketika); kosong = tidak berlaku; galat membaca = `ErrorAlert` dengan "Coba lagi" (`ref.invalidate`); sukses = perubahan terlihat seketika dari aliran Drift; offline = tidak berlaku (sepenuhnya lokal). Aksesibilitas: baris minimal 56dp dan tumbuh dengan skala teks, target sentuh >= 48dp, baris saklar digabung menjadi satu node semantik (`MergeSemantics`); TalkBack dan skala 200% diperiksa manual.
 
+### 6.18 Kontak bantuan (implementasi TASK-P054) `[Unverified: kode ditulis 2026-12-10, belum dijalankan]`
+
+- **Layar** `CrisisContactsScreen` (`features/crisis/ui`, rute `/crisis-contacts`, SCR-P21): dibuka dari Pengaturan; `authRedirect` mengizinkannya di semua keadaan sesi.
+- **Sumber data** (`CrisisContactsRepository`): salinan di `shared_preferences` (`crisis_contacts`); bila belum ada atau rusak, aset `assets/crisis/contacts.json`. Layar tidak menunggu jaringan.
+- **Penyegaran:** `GET /crisis-contacts` (API-M011) hanya saat sudah masuk: sekali ketika sesi masuk terbaca (`crisisContactsPrefetchProvider`) dan setiap layar dibuka. Gagal atau daftar tanpa kontak sah tidak menimpa salinan. `crisis_contacts_version` dari `/config` dan `/me` tidak dipakai.
+- **Aksi:** `ContactLauncher` membuka `ACTION_DIAL` (`tel:`, ekstensi menjadi jeda koma, sama dengan web) atau `ACTION_VIEW` (hanya `https`) lewat `android_intent_plus`; tanpa izin baru. Bila gagal, pesan memuat nomor atau alamatnya.
+- **Catatan gaya hidup:** widget bersama `LifestyleNote` (FR-P050, RULE-P046); wajib dipakai layar tidur dan istirahat Fase 2.
+
 ## 7. Autentikasi (Sanctum Personal Access Token)
 
 | Hal | Keputusan |
@@ -615,3 +623,4 @@ Alat pengembangan di luar aplikasi: Node.js untuk `tool/mock_api.mjs` dan `tool/
 | 0.27 | 2026-12-10 | TASK-P042: bagian 6.16 (uji skala pengingat), `tool/seed_tasks.mjs`, OQ-AP5 diperbarui. Belum dijalankan di perangkat. |
 | 0.29 | 2026-12-10 | TASK-P053: bagian 6.17 (Pengaturan dasar), menu akun sementara diganti layar Pengaturan, teks Penyiapan kembali menyebut Pengaturan. Belum dijalankan. |
 | 0.30 | 2026-12-10 | TASK-P053 Done: bagian 6.17 terverifikasi. |
+| 0.31 | 2026-12-10 | TASK-P054: bagian 6.18 (Kontak bantuan). Belum dijalankan. |

@@ -25,7 +25,8 @@ import 'package:relaxplan/shared/widgets/snack.dart';
 import 'package:relaxplan/shared/widgets/surface_card.dart';
 
 /// Pengaturan (SCR-P18, FR-P051), bagian Fase 1: profil (hanya baca),
-/// pengingat, tampilan dan tugas, akun, keluar, dan hapus akun. Pengaturan
+/// pengingat, tampilan dan tugas, akun (termasuk Kontak bantuan, FR-P050),
+/// keluar, dan hapus akun. Pengaturan
 /// dibaca dan ditulis lewat basis data lokal sehingga layar ini sepenuhnya
 /// lokal (tanpa status offline, RULE-P034, RULE-P053).
 class SettingsScreen extends ConsumerWidget {
@@ -182,6 +183,12 @@ class SettingsScreen extends ConsumerWidget {
               SettingsGroup(
                 label: AppTexts.settingsGroupAccount,
                 rows: <Widget>[
+                  SettingsTile(
+                    icon: RbIcons.crisis,
+                    title: AppTexts.crisisTitle,
+                    onTap: () =>
+                        unawaited(context.push(AppRoutes.crisisContacts)),
+                  ),
                   SettingsTile(
                     icon: RbIcons.terms,
                     title: AppTexts.termsLink,

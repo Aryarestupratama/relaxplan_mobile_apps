@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:relaxplan/core/router/router_provider.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_theme.dart';
+import 'package:relaxplan/features/crisis/state/crisis_providers.dart';
 import 'package:relaxplan/features/reminders/ui/reminder_lifecycle_gate.dart';
 import 'package:relaxplan/features/startup/ui/app_update_gate.dart';
 import 'package:relaxplan/features/sync/ui/sync_lifecycle_gate.dart';
@@ -14,6 +15,7 @@ class RelaxplanApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(crisisContactsPrefetchProvider);
     return MaterialApp.router(
       title: AppTexts.appName,
       debugShowCheckedModeBanner: false,

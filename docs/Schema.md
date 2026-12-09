@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Schema
-Version: 0.8 | Status: Draft | Last updated: 2026-12-09
+Version: 0.9 | Status: Draft | Last updated: 2026-12-10
 Depends on: PRD Relaxplan Mobile, Architecture Relaxplan Mobile, Schema RelaxBoss (web) | Owner: Founder (solo developer)
 
 Label: `[Assumption]` bisa diubah. Migration server Fase 1 ditulis di TASK-P010 (repo web, `2026_12_06_000018` sampai `000024`); tabel lokal (bagian 3) sudah ada di kode sejak TASK-P030. Dokumen ini harus diperbarui mengikuti kode (RULE-P005). Kedalaman: **Lite**. Skema ini menambah tabel di database RelaxBoss yang sama (MySQL, Laravel); tabel pengguna, token, consent, dan lainnya tidak diubah kecuali dicatat di bawah. Dokumen ini juga memuat tabel **lokal** di perangkat (Drift).
@@ -244,6 +244,10 @@ Dibuang otomatis setelah 30 hari dan saat keluar akun.
 
 ---
 
+### Preferensi: salinan kontak bantuan (`shared_preferences`, TASK-P054)
+
+Kunci `crisis_contacts`: teks JSON `{version, contacts[{name, phone, url, note, dummy}]}`, sama dengan `data` pada API-M011. Bukan data pengguna; tidak masuk Drift, tidak disinkronkan, dan tidak dihapus saat keluar akun.
+
 ## 4. Relasi dan Penghapusan
 
 - Kategori 1..N tugas; rencana 1..N tugas; tugas 1..N subtugas, lampiran, dan (F3) catatan terkait lewat `task_id`.
@@ -292,3 +296,4 @@ Objek di balasan `pull` menambah `updated_at` (ISO UTC 6 digit) di tingkat perub
 | 0.4 | 2026-12-06 | TASK-P010: migration server Fase 1 ditulis; OQ-S1 ditutup (teks pribadi polos); `title` menjadi `varchar(255)`; catatan FK, presisi 6 digit, dan kepemilikan. |
 | 0.5 | 2026-12-07 | OQ-P12 diputuskan (pilihan B): ID entitas `settings` di protokol sinkron adalah konstanta `me`; tanpa perubahan tabel server. |
 | 0.8 | 2026-12-09 | TASK-P040: ENT-L03 `scheduled_reminders` mendapat kolom `signature`, kunci `day`, dan dibuat di skema lokal versi 3. |
+| 0.9 | 2026-12-10 | TASK-P054: salinan kontak bantuan di `shared_preferences`; tanpa perubahan skema Drift atau server. |

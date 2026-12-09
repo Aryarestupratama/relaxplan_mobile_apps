@@ -358,6 +358,27 @@ abstract final class AppTexts {
       'Satu akun dengan Relaxboss dan Relaxmate.';
   static String settingsAboutVersion(String version) => 'Versi $version';
 
+  // Kontak bantuan (TASK-P054, SCR-P21). Catatan gaya hidup dari bank teks
+  // Design (FR-P050, RULE-P046).
+  static const String crisisTitle = 'Kontak bantuan';
+  static const String crisisIntro =
+      'Kalau kamu butuh teman bicara atau bantuan, hubungi kontak di bawah '
+      'ini. Kamu tidak harus menghadapinya sendirian.';
+  static const String crisisCall = 'Telepon';
+  static const String crisisOpenWeb = 'Buka situs';
+  static const String crisisDummyLabel =
+      'Contoh sementara, bukan kontak yang sebenarnya.';
+  static const String crisisLoadFailed = 'Kontak bantuan belum bisa dibuka.';
+  static String crisisExtensionHint(String extension) =>
+      'Setelah tersambung, tekan $extension bila tidak otomatis.';
+  static String crisisCallFailed(String phone) =>
+      'Aplikasi telepon tidak bisa dibuka. Hubungi $phone secara manual.';
+  static String crisisWebFailed(String url) =>
+      'Situs tidak bisa dibuka. Alamatnya: $url';
+  static const String lifestyleNote =
+      'Ini saran gaya hidup, bukan layanan medis atau diagnosis. Kalau kamu '
+      'butuh bantuan, hubungi orang terdekat atau tenaga profesional.';
+
   // Perbarui aplikasi (TASK-P023, SCR-P22).
   static const String updateTitle = 'Perbarui aplikasi';
   static const String updateMessage =
