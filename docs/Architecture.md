@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Architecture
-Version: 0.22 | Status: Draft | Last updated: 2026-12-09
+Version: 0.23 | Status: Draft | Last updated: 2026-12-09
 Depends on: PRD Relaxplan Mobile, Architecture RelaxMate Mobile, Architecture RelaxBoss (web), Schema Relaxplan Mobile, Rules Relaxplan Mobile | Owner: Founder (solo developer)
 
 Label: `[Verified]` ada sumber (untuk bagian yang disalin dari RelaxMate: Architecture RelaxMate Mobile), `[Inference]` kesimpulan, `[Assumption]` bisa diubah. **Belum ada kode Relaxplan**; semua yang tidak berlabel `[Verified]` adalah rencana dan harus diperbarui mengikuti kode begitu ada (bila berbeda dari kode, kode yang benar). Kedalaman: **Lite**. Dokumen ini hanya mengatur sisi mobile dan tambahan di backend. Subsistem AI (rotasi key, `ChatCompletionClient`, `CrisisDetector`), enkripsi, dan admin tetap di Architecture web dan tidak diulang.
@@ -367,6 +367,7 @@ Perlindungan lain: `android:allowBackup="false"`; `usesCleartextTraffic` hanya d
 | Controller | `app/Http/Controllers/Api/V1/Relaxplan/*` tipis; validasi lewat FormRequest; keluaran lewat API Resource; kebijakan kepemilikan lewat relasi pemilik (RULE-033 web), tanpa `find($id)` polos |
 | Action dan Service baru | `ApplySyncMutations` (idempoten, per entitas), `PullSyncChanges`, `TaskSplitPlanner` (porsi deterministik), `TaskSplitTextWriter` (memanggil `ChatCompletionClient`), `SeedDefaultCategories` (dipanggil sekali pada pull pertama, idempoten) |
 | `IssueMobileToken` | Membaca `X-App-Id` dan memilih nama dan kemampuan token (ADR-P02); nilai tak dikenal ditolak 422. Diimplementasikan di TASK-P011 `[Verified: uji Postman founder, 2026-12-06]`: config `relaxboss.mobile.apps` (`relaxmate`: `mobile-android` dan `['relaxmate']`; `relaxplan`: `mobile-relaxplan-android` dan `['relaxplan']`) dan `default_app = relaxmate`; middleware `mobile.app` membaca `X-App-Id` (tanpa header = `relaxmate`, tak dikenal = 422 `validation_failed` sebelum akun dibuat); alias `ability` (Sanctum `CheckForAnyAbility`) memeriksa kemampuan: `/me`, `/consent`, `/crisis-contacts`, `DELETE /account`, `logout`, `resend-verification` menerima kedua kemampuan, `/relaxmate/*`, `/mood-*`, dan `/account/training-consent` hanya `relaxmate` (OQ-P13). Token RelaxMate yang sudah beredar tetap berlaku. Perubahan ini menyentuh kode bersama dengan RelaxMate, jadi login dan token RelaxMate yang sudah beredar wajib diuji ulang (koleksi Postman yang ada) |
+| Versi minimum | `ConfigController` memilih `min_app_version` menurut `X-App-Id` (TASK-P017, OQ-P23) `[Unverified: teruji di sandbox, belum oleh founder]`: `relaxplan` memakai `RELAXPLAN_MIN_APP_VERSION`; `relaxmate`, tanpa header, atau ID tak dikenal memakai `MOBILE_MIN_APP_VERSION` (keduanya bawaan `0.0.0`). Tidak pernah 422 |
 | Middleware | Pemeriksaan kemampuan token per kelompok rute (bagian 7); `ai.consent` dipakai di API-P003 |
 | Konfigurasi | `config/relaxboss.php` blok `relaxplan`: batas (bagian 5), kuota `split_per_day` (10 permintaan per pengguna per hari; satuannya permintaan pembagian, bukan pesan chat), env `GROQ_KEYS_TODO` untuk kunci Groq Relaxplan, retensi tombstone (90 hari), batas mutasi per permintaan; env untuk nilai yang berbeda per lingkungan |
 | Rate limit | Limiter `relaxplan-sync` dan `relaxplan-split`; kuota harian di Action (RULE-044 web) |
@@ -441,7 +442,7 @@ Setiap layar punya status memuat, kosong, galat, sukses, dan offline (RULE-P053)
 
 ### 6.13 Cek versi minimum (implementasi TASK-P023) `[Verified: analyze, test, dan uji manual lolos, dikonfirmasi founder 2026-12-09]`
 
-- **Server:** tanpa perubahan. `GET /api/v1/config` (API-M007, publik, 60 per menit per IP) mengirim `min_app_version` dari `MOBILE_MIN_APP_VERSION` (bawaan `0.0.0`). Nilainya masih dipakai bersama RelaxMate. **Diputuskan (OQ-P23, belum dibangun):** server akan memilih nilai menurut `X-App-Id` (TASK-P017); bentuk respons tetap sehingga klien tidak berubah.
+- **Server:** tanpa perubahan. `GET /api/v1/config` (API-M007, publik, 60 per menit per IP) mengirim `min_app_version`. Saat P023 ditulis server tidak diubah; sejak TASK-P017 nilainya dipilih menurut `X-App-Id` (bagian 9). Bentuk respons tetap sehingga klien tidak berubah.
 - **Klien:** `MinVersionRepository` memanggil rute itu tanpa token. `UpdateGateController` (`features/startup/state`) menyimpan satu `bool` (wajib diperbarui) di memori. `AppVersion.isOlder` (`core/config`, fungsi murni) membandingkan `x.y.z`; bagian yang tidak ditulis dianggap nol, akhiran `+build` dan `-label` diabaikan.
 - **Gagal-terbuka (ADR-M13):** offline, galat, lebih dari 5 detik (`AppConstants.versionCheckTimeout`), nilai server yang tidak terbaca, atau versi aplikasi yang tidak diketahui tidak memblokir. Pemeriksaan yang gagal tidak mengubah putusan sebelumnya dalam sesi yang sama.
 - **Pemicu:** saat aplikasi dibuka dan kembali ke depan (`AppUpdateGate`). Aplikasi tidak menunggu pemeriksaan untuk tampil. Panggilan bersamaan memakai satu permintaan.
@@ -545,6 +546,7 @@ Alat pengembangan di luar aplikasi: Node.js untuk `tool/mock_api.mjs` dan `tool/
 | 0.11 | 2026-12-06 | TASK-P032 Done: penanda bagian 6.6 menjadi terverifikasi. |
 | 0.10 | 2026-12-06 | TASK-P032: bagian 6.6 (tugas, "hari", keterlambatan, daftar, aksi); `lucide_icons_flutter` terpasang; `core/time`, `core/theme/rb_icons.dart`, dan `features/tasks/{state,ui}` ada di kode. Belum dijalankan. |
 | 0.9 | 2026-12-06 | TASK-P011 Done: penanda belum-diuji pada bagian 5.3 dan 9 diganti terverifikasi. |
+| 0.23 | 2026-12-09 | TASK-P017: versi minimum per aplikasi di backend (bagian 9 dan 6.13). |
 | 0.22 | 2026-12-09 | TASK-P023 terverifikasi; OQ-P23 diputuskan (versi minimum per aplikasi, TASK-P017). |
 | 0.21 | 2026-12-09 | TASK-P023: bagian 6.13 (cek versi minimum, layar Perbarui aplikasi, sinkron ditahan). Belum dijalankan. |
 | 0.20 | 2026-12-09 | TASK-P003: bagian 6.12 (hasil riset dan uji satu perangkat), ADR-P15 diputuskan (izin alarm tepat opsional), izin manifest, 6.3, OQ-AP1 dan OQ-AP2 diperbarui. |
