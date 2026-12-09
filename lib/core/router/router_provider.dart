@@ -15,6 +15,7 @@ import 'package:relaxplan/features/legal/data/legal_kind.dart';
 import 'package:relaxplan/features/legal/ui/legal_screen.dart';
 import 'package:relaxplan/features/reminders/state/setup_providers.dart';
 import 'package:relaxplan/features/reminders/ui/reminder_setup_screen.dart';
+import 'package:relaxplan/features/settings/ui/settings_screen.dart';
 import 'package:relaxplan/features/tasks/ui/task_detail_screen.dart';
 import 'package:relaxplan/features/tasks/ui/tasks_screen.dart';
 
@@ -80,6 +81,10 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.reminders,
         builder: (context, state) => const ReminderSetupScreen(firstRun: false),
+      ),
+      GoRoute(
+        path: AppRoutes.settings,
+        builder: (context, state) => const SettingsScreen(),
       ),
       GoRoute(
         path: AppRoutes.home,

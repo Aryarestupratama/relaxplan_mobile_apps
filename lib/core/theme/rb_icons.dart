@@ -33,6 +33,12 @@ abstract final class RbIcons {
   static const IconData bell = LucideIcons.bell;
   static const IconData alarm = LucideIcons.alarmClock;
   static const IconData battery = LucideIcons.batteryCharging;
+  static const IconData settings = LucideIcons.settings;
+  static const IconData info = LucideIcons.info;
+  static const IconData sunrise = LucideIcons.sunrise;
+  static const IconData lockKeyhole = LucideIcons.lockKeyhole;
+  static const IconData layoutList = LucideIcons.layoutList;
+  static const IconData chevronRight = LucideIcons.chevronRight;
 
   /// Memetakan `icon_key` kategori (Schema ENT-P01) ke ikon. Kunci tak
   /// dikenal jatuh ke [uncategorized] sehingga kategori tetap berikon.

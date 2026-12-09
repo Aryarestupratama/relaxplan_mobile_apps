@@ -69,6 +69,10 @@ Widget _app(
         ),
       ),
       GoRoute(
+        path: '/settings',
+        builder: (context, state) => const Scaffold(body: Text('pengaturan')),
+      ),
+      GoRoute(
         path: '/tasks/:id',
         builder: (context, state) =>
             Scaffold(body: Text('detail:${state.pathParameters['id']}')),
@@ -239,6 +243,17 @@ void main() {
     await tester.tap(find.text('Kuliah'));
     await tester.pumpAndSettle();
     expect(find.text('tasks:c1'), findsOneWidget);
+  });
+
+  testWidgets('tombol Pengaturan membuka layar Pengaturan', (tester) async {
+    _useTallScreen(tester);
+    await tester.pumpWidget(_app(_FakeActions()));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('settings_button')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('pengaturan'), findsOneWidget);
   });
 
   testWidgets('Lihat semua membuka layar Tugas', (tester) async {

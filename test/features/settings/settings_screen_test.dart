@@ -1,0 +1,304 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:relaxplan/core/api/api_providers.dart';
+import 'package:relaxplan/core/db/app_database.dart';
+import 'package:relaxplan/core/router/app_routes.dart';
+import 'package:relaxplan/core/texts/app_texts.dart';
+import 'package:relaxplan/core/theme/rb_theme.dart';
+import 'package:relaxplan/features/auth/data/session_profile.dart';
+import 'package:relaxplan/features/auth/state/session_controller.dart';
+import 'package:relaxplan/features/auth/state/session_state.dart';
+import 'package:relaxplan/features/settings/state/settings_actions.dart';
+import 'package:relaxplan/features/settings/state/settings_providers.dart';
+import 'package:relaxplan/features/settings/ui/settings_screen.dart';
+
+const SessionProfile _profile = SessionProfile(
+  name: 'Dewi',
+  email: 'dewi@example.test',
+  emailVerified: true,
+);
+
+class _FakeSession extends SessionController {
+  @override
+  SessionState build() => const SignedIn(_profile);
+}
+
+/// Pengganti [SettingsActions] yang mencatat panggilan tanpa basis data.
+class _FakeActions implements SettingsActions {
+  _FakeActions({this.ok = true});
+
+  final bool ok;
+  final List<String> calls = <String>[];
+
+  @override
+  Future<bool> setReminderOffsets(Set<int> selected) async {
+    final List<int> sorted = selected.toList()..sort((a, b) => b.compareTo(a));
+    calls.add('offsets:${sorted.join(',')}');
+    return ok;
+  }
+
+  @override
+  Future<bool> setHideTitleOnLockscreen({required bool hide}) async {
+    calls.add('hide:$hide');
+    return ok;
+  }
+
+  @override
+  Future<bool> setDayStartHour(int hour) async {
+    calls.add('dayStart:$hour');
+    return ok;
+  }
+}
+
+SettingsRow _row({
+  String offsets = '1440,60,0',
+  bool hide = false,
+  int dayStart = 4,
+}) {
+  return SettingsRow(
+    id: 'me',
+    bedtime: '21:00',
+    sleepTargetMinutes: 480,
+    sleepReminderEnabled: true,
+    midsleepAffirmationEnabled: true,
+    sleepConflictHintEnabled: true,
+    reminderOffsets: offsets,
+    hideTitleOnLockscreen: hide,
+    dayStartHour: dayStart,
+    defaultView: 'list',
+    priorityMethod: 'level',
+  );
+}
+
+Widget _app(_FakeActions actions, {Stream<SettingsRow>? settings}) {
+  final GoRouter router = GoRouter(
+    routes: <RouteBase>[
+      GoRoute(path: '/', builder: (context, state) => const SettingsScreen()),
+      for (final String path in <String>[
+        AppRoutes.reminders,
+        AppRoutes.terms,
+        AppRoutes.privacy,
+        AppRoutes.deleteAccount,
+      ])
+        GoRoute(
+          path: path,
+          builder: (context, state) => Scaffold(body: Text('layar:$path')),
+        ),
+    ],
+  );
+  return ProviderScope(
+    overrides: [
+      settingsProvider.overrideWith(
+        (ref) => settings ?? Stream<SettingsRow>.value(_row()),
+      ),
+      settingsActionsProvider.overrideWithValue(actions),
+      sessionControllerProvider.overrideWith(_FakeSession.new),
+      appVersionProvider.overrideWith((ref) async => '0.1.0'),
+    ],
+    child: MaterialApp.router(
+      theme: RbTheme.light(),
+      locale: const Locale('id'),
+      supportedLocales: const <Locale>[Locale('id')],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      routerConfig: router,
+    ),
+  );
+}
+
+void _useTallScreen(WidgetTester tester) {
+  tester.view.physicalSize = const Size(800, 2600);
+  tester.view.devicePixelRatio = 1.0;
+  addTearDown(tester.view.reset);
+}
+
+void main() {
+  testWidgets('menampilkan profil, kelompok, dan nilai saat ini', (
+    tester,
+  ) async {
+    _useTallScreen(tester);
+    await tester.pumpWidget(_app(_FakeActions()));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Dewi'), findsOneWidget);
+    expect(find.text('dewi@example.test'), findsOneWidget);
+    expect(find.text(AppTexts.settingsGroupReminders), findsOneWidget);
+    expect(find.text(AppTexts.settingsGroupDisplay), findsOneWidget);
+    expect(find.text(AppTexts.settingsGroupAccount), findsOneWidget);
+    expect(
+      find.text('1 hari sebelum, 1 jam sebelum, Saat tenggat'),
+      findsOneWidget,
+    );
+    expect(find.text('04.00'), findsOneWidget);
+    expect(find.text(AppTexts.settingsDefaultViewList), findsOneWidget);
+    expect(find.text(AppTexts.deleteAccountAction), findsOneWidget);
+    // Kontak bantuan dan Bantuan dan umpan balik menunggu TASK-P054 (OQ-P26).
+    expect(find.textContaining('Kontak bantuan'), findsNothing);
+  });
+
+  testWidgets('saklar sembunyikan judul memanggil aksi', (tester) async {
+    _useTallScreen(tester);
+    final _FakeActions actions = _FakeActions();
+    await tester.pumpWidget(_app(actions));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('hide_title_switch')));
+    await tester.pumpAndSettle();
+
+    expect(actions.calls, <String>['hide:true']);
+  });
+
+  testWidgets('mengetuk barisnya juga mengganti saklar', (tester) async {
+    _useTallScreen(tester);
+    final _FakeActions actions = _FakeActions();
+    await tester.pumpWidget(_app(actions));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text(AppTexts.settingsHideTitleRow));
+    await tester.pumpAndSettle();
+
+    expect(actions.calls, <String>['hide:true']);
+  });
+
+  testWidgets('waktu pengingat: matikan satu pilihan lalu simpan', (
+    tester,
+  ) async {
+    _useTallScreen(tester);
+    final _FakeActions actions = _FakeActions();
+    await tester.pumpWidget(_app(actions));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text(AppTexts.settingsOffsetsRow));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('offset_60')));
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('offsets_save')));
+    await tester.pumpAndSettle();
+
+    expect(actions.calls, <String>['offsets:1440,0']);
+  });
+
+  testWidgets('waktu pengingat: menutup sheet tidak menyimpan', (tester) async {
+    _useTallScreen(tester);
+    final _FakeActions actions = _FakeActions();
+    await tester.pumpWidget(_app(actions));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text(AppTexts.settingsOffsetsRow));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip(AppTexts.close));
+    await tester.pumpAndSettle();
+
+    expect(actions.calls, isEmpty);
+  });
+
+  testWidgets('selisih lain dari pengaturan ikut tampil di sheet', (
+    tester,
+  ) async {
+    _useTallScreen(tester);
+    await tester.pumpWidget(
+      _app(
+        _FakeActions(),
+        settings: Stream<SettingsRow>.value(_row(offsets: '120,0')),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text(AppTexts.settingsOffsetsRow));
+    await tester.pumpAndSettle();
+
+    expect(find.text('2 jam sebelum'), findsOneWidget);
+  });
+
+  testWidgets('jam awal hari: memilih jam lain menyimpannya', (tester) async {
+    _useTallScreen(tester);
+    final _FakeActions actions = _FakeActions();
+    await tester.pumpWidget(_app(actions));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text(AppTexts.settingsDayStartRow));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('day_start_2')));
+    await tester.pumpAndSettle();
+
+    expect(actions.calls, <String>['dayStart:2']);
+  });
+
+  testWidgets('jam awal hari: memilih jam yang sama tidak menyimpan', (
+    tester,
+  ) async {
+    _useTallScreen(tester);
+    final _FakeActions actions = _FakeActions();
+    await tester.pumpWidget(_app(actions));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text(AppTexts.settingsDayStartRow));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('day_start_4')));
+    await tester.pumpAndSettle();
+
+    expect(actions.calls, isEmpty);
+  });
+
+  testWidgets('gagal menyimpan memberi pesan ramah', (tester) async {
+    _useTallScreen(tester);
+    await tester.pumpWidget(_app(_FakeActions(ok: false)));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('hide_title_switch')));
+    await tester.pumpAndSettle();
+
+    expect(find.text(AppTexts.settingsSaveFailed), findsOneWidget);
+  });
+
+  testWidgets('baris navigasi membuka layar tujuannya', (tester) async {
+    _useTallScreen(tester);
+    await tester.pumpWidget(_app(_FakeActions()));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text(AppTexts.settingsNotificationsRow));
+    await tester.pumpAndSettle();
+    expect(find.text('layar:${AppRoutes.reminders}'), findsOneWidget);
+  });
+
+  testWidgets('Hapus akun membuka layar hapus akun', (tester) async {
+    _useTallScreen(tester);
+    await tester.pumpWidget(_app(_FakeActions()));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('settings_delete_account')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('layar:${AppRoutes.deleteAccount}'), findsOneWidget);
+  });
+
+  testWidgets('Tentang menampilkan versi aplikasi', (tester) async {
+    _useTallScreen(tester);
+    await tester.pumpWidget(_app(_FakeActions()));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text(AppTexts.settingsAboutRow));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Versi 0.1.0'), findsOneWidget);
+    expect(find.text(AppTexts.settingsAboutBody), findsOneWidget);
+  });
+
+  testWidgets('galat membaca pengaturan: kartu galat dengan Coba lagi', (
+    tester,
+  ) async {
+    _useTallScreen(tester);
+    await tester.pumpWidget(
+      _app(
+        _FakeActions(),
+        settings: Stream<SettingsRow>.error(StateError('x')),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text(AppTexts.settingsLoadFailed), findsOneWidget);
+    expect(find.text(AppTexts.retry), findsOneWidget);
+  });
+}

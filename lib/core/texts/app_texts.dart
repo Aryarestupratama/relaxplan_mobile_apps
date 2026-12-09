@@ -51,7 +51,7 @@ abstract final class AppTexts {
   static const String setupLater = 'Nanti saja';
   static const String setupFinish = 'Selesai';
   static const String setupFooter =
-      'Kamu bisa mengubah ini kapan saja dari menu akun.';
+      'Kamu bisa mengubah ini kapan saja di Pengaturan.';
   static const String permissionActive = 'Aktif';
   static const String permissionInactive = 'Belum aktif';
   static const String permissionChecking = 'Memeriksa...';
@@ -300,8 +300,7 @@ abstract final class AppTexts {
       'Tugas di HP ini akan dihapus saat kamu keluar. Keluar tetap?';
   static const String signOutFailed = 'Belum bisa keluar. Coba lagi, ya.';
 
-  // Hapus akun, menu akun sementara, dan teks hukum (TASK-P024).
-  static const String accountMenu = 'Akun';
+  // Hapus akun dan teks hukum (TASK-P024).
   static const String termsLink = 'Ketentuan penggunaan';
   static const String privacyLink = 'Kebijakan privasi';
   static const String deleteAccountAction = 'Hapus akun';
@@ -317,6 +316,47 @@ abstract final class AppTexts {
   static const String deleteAccountDone = 'Akunmu sudah dihapus.';
   static const String legalLoadFailed =
       'Teksnya belum bisa dibuka. Coba lagi, ya.';
+
+  // Pengaturan (TASK-P053, SCR-P18). Nada saran, hangat, tanpa klaim.
+  static const String settingsTitle = 'Pengaturan';
+  static const String settingsOpen = 'Buka Pengaturan';
+  static const String settingsLoadFailed =
+      'Pengaturan belum bisa dibuka. Coba lagi, ya.';
+  static const String settingsSaveFailed =
+      'Belum bisa menyimpan. Coba lagi, ya.';
+  static const String settingsGroupReminders = 'Pengingat';
+  static const String settingsGroupDisplay = 'Tampilan dan tugas';
+  static const String settingsGroupAccount = 'Akun';
+  static const String settingsNotificationsRow = 'Izin notifikasi dan baterai';
+  static const String settingsNotificationsValue =
+      'Atur izin dan panduan penghemat baterai';
+  static const String settingsOffsetsRow = 'Waktu pengingat tenggat';
+  static const String settingsOffsetsSheetTitle = 'Waktu pengingat';
+  static const String settingsOffsetsHint =
+      'Pilih kapan kamu mau diingatkan sebelum tenggat. '
+      'Berlaku untuk semua tugas yang punya tenggat.';
+  static const String settingsOffsetsNone = 'Tidak ada pengingat';
+  static const String settingsOffsetsSave = 'Simpan';
+  static const String settingsOffsetAtDue = 'Saat tenggat';
+  static String settingsOffsetDays(int days) => '$days hari sebelum';
+  static String settingsOffsetHours(int hours) => '$hours jam sebelum';
+  static String settingsOffsetMinutes(int minutes) => '$minutes menit sebelum';
+  static const String settingsHideTitleRow = 'Sembunyikan judul di layar kunci';
+  static const String settingsHideTitleValue =
+      'Sistem menyembunyikan judul tugas saat HP terkunci';
+  static const String settingsDayStartRow = 'Jam awal hari';
+  static const String settingsDayStartSheetTitle = 'Jam awal hari';
+  static const String settingsDayStartHint =
+      'Sebelum jam ini, waktu masih dihitung sebagai hari kemarin. '
+      'Berguna kalau kamu sering begadang.';
+  static String settingsDayStartValue(int hour) =>
+      '${hour.toString().padLeft(2, '0')}.00';
+  static const String settingsDefaultViewRow = 'Tampilan awal';
+  static const String settingsDefaultViewList = 'Daftar';
+  static const String settingsAboutRow = 'Tentang $appName';
+  static const String settingsAboutBody =
+      'Satu akun dengan Relaxboss dan Relaxmate.';
+  static String settingsAboutVersion(String version) => 'Versi $version';
 
   // Perbarui aplikasi (TASK-P023, SCR-P22).
   static const String updateTitle = 'Perbarui aplikasi';

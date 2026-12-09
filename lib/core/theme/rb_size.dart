@@ -30,6 +30,10 @@ abstract final class RbSize {
   /// Lingkaran putih di belakang ikon pada ubin kategori (CMP-P04).
   static const double categoryIconCircle = 40;
 
+  /// Baris pengaturan (CMP-P13): tinggi minimal dan kotak ikon pastel.
+  static const double settingsRowHeight = 56;
+  static const double settingsIconBox = 40;
+
   /// Pegangan seret pada sheet.
   static const double dragHandleWidth = 40;
   static const double dragHandleHeight = 4;

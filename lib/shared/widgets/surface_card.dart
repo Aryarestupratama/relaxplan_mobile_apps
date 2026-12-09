@@ -7,19 +7,29 @@ import 'package:relaxplan/core/theme/rb_size.dart';
 /// Kartu putih radius 12 dengan garis dan bayangan lembut.
 /// [color] mengganti latar (mis. pastel); teks di atas pastel tetap navy.
 /// Bila [onTap] diberikan, seluruh kartu dapat disentuh dengan riak.
+/// [padding] mengganti jarak dalam (mis. nol untuk daftar baris).
 class SurfaceCard extends StatelessWidget {
-  const SurfaceCard({super.key, required this.child, this.color, this.onTap});
+  const SurfaceCard({
+    super.key,
+    required this.child,
+    this.color,
+    this.onTap,
+    this.padding,
+  });
 
   final Widget child;
   final Color? color;
   final VoidCallback? onTap;
+
+  /// Mengganti jarak dalam kartu (bawaan `cardPadding`).
+  final EdgeInsetsGeometry? padding;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.rbColors;
     final VoidCallback? tap = onTap;
     final Widget content = Padding(
-      padding: EdgeInsets.all(context.rbSpace.cardPadding),
+      padding: padding ?? EdgeInsets.all(context.rbSpace.cardPadding),
       child: child,
     );
 

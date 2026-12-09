@@ -20,7 +20,7 @@ import 'package:relaxplan/features/reminders/ui/permission_status_card.dart';
 ///
 /// [firstRun] `true`: dibuka satu kali setelah masuk (diarahkan router),
 /// berakhir dengan "Mulai pakai" atau "Nanti saja". `false`: dibuka lagi
-/// dari menu akun dan ditutup dengan "Selesai" atau tombol kembali.
+/// dari Pengaturan dan ditutup dengan "Selesai" atau tombol kembali.
 ///
 /// Jam tidur ikut layar ini di Fase 2 (FR-P025); belum ada di Fase 1.
 class ReminderSetupScreen extends ConsumerStatefulWidget {

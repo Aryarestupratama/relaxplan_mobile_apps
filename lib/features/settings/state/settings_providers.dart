@@ -4,6 +4,7 @@ import 'package:relaxplan/core/db/app_database.dart';
 import 'package:relaxplan/core/db/db_providers.dart';
 import 'package:relaxplan/core/time/day_clock.dart';
 import 'package:relaxplan/features/settings/data/settings_repository.dart';
+import 'package:relaxplan/features/settings/state/settings_actions.dart';
 
 final Provider<SettingsRepository> settingsRepositoryProvider =
     Provider<SettingsRepository>((ref) {
@@ -27,3 +28,8 @@ final Provider<DayClock> dayClockProvider = Provider<DayClock>((ref) {
       AppConstants.defaultDayStartHour;
   return DayClock(dayStartHour: hour);
 });
+
+final Provider<SettingsActions> settingsActionsProvider =
+    Provider<SettingsActions>(
+      (ref) => SettingsActions(ref.watch(settingsRepositoryProvider)),
+    );

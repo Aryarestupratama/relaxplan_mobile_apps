@@ -22,10 +22,13 @@ abstract final class AppRoutes {
   static const String privacy = '/legal/privacy';
 
   /// Penyiapan pengingat (SCR-P07). `setup` hanya dipakai sekali setelah
-  /// masuk (diarahkan router); `reminders` membukanya lagi dari menu akun
-  /// sampai Pengaturan (TASK-P053) ada.
+  /// masuk (diarahkan router); `reminders` membukanya lagi dari Pengaturan
+  /// (TASK-P053).
   static const String setup = '/setup';
   static const String reminders = '/reminders';
+
+  /// Pengaturan (SCR-P18, FR-P051).
+  static const String settings = '/settings';
   static const String tasks = '/tasks';
 
   /// Nama parameter kueri untuk memfilter layar Tugas menurut kategori.

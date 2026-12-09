@@ -2,16 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:go_router/go_router.dart';
 import 'package:relaxplan/core/error/api_error_kind.dart';
 import 'package:relaxplan/core/error/api_exception.dart';
-import 'package:relaxplan/core/router/app_routes.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_theme.dart';
 import 'package:relaxplan/features/auth/data/session_profile.dart';
 import 'package:relaxplan/features/auth/state/session_controller.dart';
 import 'package:relaxplan/features/auth/state/session_state.dart';
-import 'package:relaxplan/features/auth/ui/account_menu_button.dart';
 import 'package:relaxplan/features/auth/ui/delete_account_screen.dart';
 
 const SessionProfile _profile = SessionProfile(
@@ -191,52 +188,6 @@ void main() {
 
       expect(find.text(AppTexts.errorOffline), findsOneWidget);
       expect(_enabled(tester), isTrue);
-    });
-  });
-
-  group('Menu akun', () {
-    testWidgets('berisi empat pilihan dan membuka Hapus akun', (tester) async {
-      final GoRouter router = GoRouter(
-        routes: <RouteBase>[
-          GoRoute(
-            path: '/',
-            builder: (context, state) => Scaffold(
-              appBar: AppBar(actions: const <Widget>[AccountMenuButton()]),
-            ),
-          ),
-          GoRoute(
-            path: AppRoutes.deleteAccount,
-            builder: (context, state) => const Text('layar hapus akun'),
-          ),
-        ],
-      );
-      addTearDown(router.dispose);
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [sessionControllerProvider.overrideWith(_FakeSession.new)],
-          child: MaterialApp.router(
-            theme: RbTheme.light(),
-            routerConfig: router,
-            locale: const Locale('id'),
-            supportedLocales: const <Locale>[Locale('id')],
-            localizationsDelegates: GlobalMaterialLocalizations.delegates,
-          ),
-        ),
-      );
-      await tester.pump();
-
-      await tester.tap(find.byKey(const Key('account_menu_button')));
-      await tester.pumpAndSettle();
-
-      expect(find.text(AppTexts.termsLink), findsOneWidget);
-      expect(find.text(AppTexts.privacyLink), findsOneWidget);
-      expect(find.text(AppTexts.signOutAction), findsOneWidget);
-      expect(find.text(AppTexts.deleteAccountAction), findsOneWidget);
-
-      await tester.tap(find.text(AppTexts.deleteAccountAction));
-      await tester.pumpAndSettle();
-
-      expect(find.text('layar hapus akun'), findsOneWidget);
     });
   });
 }

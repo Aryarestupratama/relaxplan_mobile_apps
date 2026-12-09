@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -11,7 +13,6 @@ import 'package:relaxplan/core/theme/rb_icons.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/core/time/day_clock.dart';
 import 'package:relaxplan/features/auth/state/session_controller.dart';
-import 'package:relaxplan/features/auth/ui/account_menu_button.dart';
 import 'package:relaxplan/features/categories/state/category_providers.dart';
 import 'package:relaxplan/features/home/state/home_providers.dart';
 import 'package:relaxplan/features/home/state/today_model.dart';
@@ -269,8 +270,16 @@ class _Header extends StatelessWidget {
             ],
           ),
         ),
-        // Sementara sampai layar Pengaturan (TASK-P053) memuat menu akun.
-        const AccountMenuButton(),
+        IconButton(
+          key: const Key('settings_button'),
+          tooltip: AppTexts.settingsOpen,
+          constraints: const BoxConstraints(
+            minWidth: RbSize.touchTarget,
+            minHeight: RbSize.touchTarget,
+          ),
+          onPressed: () => unawaited(context.push(AppRoutes.settings)),
+          icon: const Icon(RbIcons.settings),
+        ),
       ],
     );
   }
