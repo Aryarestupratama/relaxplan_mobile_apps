@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Architecture
-Version: 0.27 | Status: Draft | Last updated: 2026-12-10
+Version: 0.28 | Status: Draft | Last updated: 2026-12-10
 Depends on: PRD Relaxplan Mobile, Architecture RelaxMate Mobile, Architecture RelaxBoss (web), Schema Relaxplan Mobile, Rules Relaxplan Mobile | Owner: Founder (solo developer)
 
 Label: `[Verified]` ada sumber (untuk bagian yang disalin dari RelaxMate: Architecture RelaxMate Mobile), `[Inference]` kesimpulan, `[Assumption]` bisa diubah. **Belum ada kode Relaxplan**; semua yang tidak berlabel `[Verified]` adalah rencana dan harus diperbarui mengikuti kode begitu ada (bila berbeda dari kode, kode yang benar). Kedalaman: **Lite**. Dokumen ini hanya mengatur sisi mobile dan tambahan di backend. Subsistem AI (rotasi key, `ChatCompletionClient`, `CrisisDetector`), enkripsi, dan admin tetap di Architecture web dan tidak diulang.
@@ -354,7 +354,7 @@ Lapisan: `core/notifications/{reminder_permissions,local_notification_permission
 - **Penanda** `reminder_setup_done` dan `notification_permission_asked` per perangkat (bukan per akun; izin milik perangkat), dibaca sekali di `bootstrap` (`sharedPreferencesProvider`). Tanpa perubahan skema Drift, manifest, atau backend.
 - **Teks panduan OEM** bersumber komunitas (6.12), bernada saran; diuji di TASK-P061. Jam tidur di SCR-P07 menunggu Fase 2. Teks Design "dari Pengaturan" diganti "dari menu akun" sampai P053.
 
-### 6.16 Uji skala pengingat (TASK-P042, OQ-AP5) `[Unverified: tes dan alat ditulis 2026-12-10; tes murni lolos di sandbox, uji perangkat belum dijalankan founder]`
+### 6.16 Uji skala pengingat (TASK-P042, OQ-AP5) `[Verified: analyze, test, dan uji manual perangkat lolos, dikonfirmasi founder 2026-12-10]`
 
 Tanpa perubahan kode aplikasi, skema, izin, atau backend. Baru: `test/core/notifications/reminder_scale_test.dart` (17 tes) dan `tool/seed_tasks.mjs` (mengisi akun uji `@example.test` dengan tugas dummy lewat `POST /relaxplan/sync/push`; `--cleanup` menghapusnya).
 
@@ -371,7 +371,7 @@ Tanpa perubahan kode aplikasi, skema, izin, atau backend. Baru: `test/core/notif
 
 **Biaya penyegaran penuh (temuan dari sumber `flutter_local_notifications` 23.0.4, belum diukur):** setiap `zonedSchedule` membaca lalu menulis ulang seluruh cache JSON jadwal (`SharedPreferences`) di thread platform. Penyegaran penuh pada putaran pertama setiap proses (6.14) berarti 200 panggilan, masing-masing menulis ulang hingga 200 entri (kira-kira 20.000 serialisasi). Dampak pada HP lambat (Oppo, Xiaomi) harus diukur di perangkat; bila terasa (patah-patah atau ANR saat aplikasi dibuka dengan 200 pengingat), opsi perbaikan dicatat di TL-P24. Tidak ada perubahan perilaku dibuat sebelum ada ukuran nyata.
 
-**Keputusan OQ-AP5:** `[Assumption]` batas 200 dan 30 hari dipertahankan; ditutup setelah founder mengonfirmasi uji perangkat dan tidak ada masalah pada biaya di atas.
+**Keputusan OQ-AP5 (ditutup 2026-12-10):** batas 200 dan jendela 30 hari dipertahankan; uji perangkat founder lolos. Tinjau ulang setelah TASK-P052, karena rencana AI membuat banyak tugas sekaligus (hingga 31 per rencana) dan lebih mudah mencapai batas.
 
 
 ## 7. Autentikasi (Sanctum Personal Access Token)
@@ -569,7 +569,7 @@ Alat pengembangan di luar aplikasi: Node.js untuk `tool/mock_api.mjs` dan `tool/
 | OQ-AP2 | Perilaku plugin notifikasi di Oppo dan Xiaomi (penghemat baterai, mulai otomatis) dan panduan yang efektif | Open (sebagian): uji TASK-P003 hanya satu perangkat; panduan OEM dan uji >= 2 perangkat di TASK-P041 dan P061 |
 | OQ-AP3 | Berkas Drift terbangkit di-commit atau tidak | **Closed** (TASK-P005): di-commit |
 | OQ-AP4 | Nama rute dan consent AI bersama (lihat OQ-P2) | Open |
-| OQ-AP5 | Batas 200 pengingat dan jendela 30 hari memadai untuk pengguna dengan banyak tugas | Sebagian: tes skala murni lolos, kapasitas dan batas dicatat di 6.16; menunggu uji perangkat founder (TASK-P042), biaya penyegaran penuh belum diukur |
+| OQ-AP5 | Batas 200 pengingat dan jendela 30 hari memadai untuk pengguna dengan banyak tugas | **Closed** (TASK-P042, 2026-12-10): dipertahankan; tinjau ulang setelah TASK-P052 |
 
 ## Change Log
 
@@ -599,6 +599,7 @@ Alat pengembangan di luar aplikasi: Node.js untuk `tool/mock_api.mjs` dan `tool/
 | 0.21 | 2026-12-09 | TASK-P023: bagian 6.13 (cek versi minimum, layar Perbarui aplikasi, sinkron ditahan). Belum dijalankan. |
 | 0.20 | 2026-12-09 | TASK-P003: bagian 6.12 (hasil riset dan uji satu perangkat), ADR-P15 diputuskan (izin alarm tepat opsional), izin manifest, 6.3, OQ-AP1 dan OQ-AP2 diperbarui. |
 | 0.24 | 2026-12-09 | TASK-P040: bagian 6.14 (penjadwal pengingat lokal), paket `flutter_local_notifications`, `timezone`, `flutter_timezone` terpasang, struktur `features/reminders`, izin dan build Android; 6.3 dirapikan, 6.10 diperbarui. Belum dijalankan di perangkat. |
+| 0.28 | 2026-12-10 | TASK-P042 Done: bagian 6.16 terverifikasi, OQ-AP5 ditutup. |
 | 0.25 | 2026-12-09 | TASK-P040 Done: bagian 6.14 terverifikasi. |
 | 0.26 | 2026-12-09 | TASK-P041: bagian 6.15 (penyiapan pengingat dan izin), `android_intent_plus` diputuskan dan `shared_preferences` terpasang. Belum dijalankan. |
 | 0.27 | 2026-12-10 | TASK-P042: bagian 6.16 (uji skala pengingat), `tool/seed_tasks.mjs`, OQ-AP5 diperbarui. Belum dijalankan di perangkat. |
