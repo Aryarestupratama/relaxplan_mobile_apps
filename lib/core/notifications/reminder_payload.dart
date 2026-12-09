@@ -1,0 +1,16 @@
+/// Muatan notifikasi: hanya ID (RULE-P045). Judul dan isi tugas tidak
+/// pernah masuk ke payload.
+abstract final class ReminderPayload {
+  static const String _taskPrefix = 'task:';
+
+  static String forTask(String taskId) => '$_taskPrefix$taskId';
+
+  /// ID tugas dari [payload]; null bila bukan payload tugas atau kosong.
+  static String? taskIdOf(String? payload) {
+    if (payload == null || !payload.startsWith(_taskPrefix)) {
+      return null;
+    }
+    final String id = payload.substring(_taskPrefix.length);
+    return id.isEmpty ? null : id;
+  }
+}

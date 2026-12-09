@@ -141,6 +141,12 @@ class _Setup {
           }
           wipeCalls++;
         }),
+        reminderCancellerProvider.overrideWithValue(() async {
+          if (cancelRemindersFails) {
+            throw Exception('gagal');
+          }
+          cancelReminderCalls++;
+        }),
       ],
     );
     addTearDown(container.dispose);
@@ -151,7 +157,9 @@ class _Setup {
   final _FakeRepository repository = _FakeRepository();
   late final ProviderContainer container;
   int wipeCalls = 0;
+  int cancelReminderCalls = 0;
   bool wipeFails = false;
+  bool cancelRemindersFails = false;
 
   SessionController get controller =>
       container.read(sessionControllerProvider.notifier);
@@ -340,6 +348,7 @@ void main() {
         expect(done, isTrue);
         expect(s.repository.logoutCalls, 1);
         expect(s.wipeCalls, 1);
+        expect(s.cancelReminderCalls, 1);
         expect(s.tokens.token, isNull);
         expect(s.profiles.profile, isNull);
         final SessionState state = s.state;
@@ -347,6 +356,28 @@ void main() {
         expect((state as SignedOut).notice, isNull);
       },
     );
+
+    test(
+      'pengingat gagal dibatalkan: tetap keluar dan kredensial hilang',
+      () async {
+        final _Setup s = _Setup(token: 'tok', profile: _verified);
+        s.cancelRemindersFails = true;
+        await s.start();
+
+        expect(await s.controller.signOut(), isTrue);
+        expect(s.tokens.token, isNull);
+        expect(s.state, isA<SignedOut>());
+      },
+    );
+
+    test('data lokal gagal dihapus: pengingat tidak dibatalkan', () async {
+      final _Setup s = _Setup(token: 'tok', profile: _verified);
+      s.wipeFails = true;
+      await s.start();
+
+      expect(await s.controller.signOut(), isFalse);
+      expect(s.cancelReminderCalls, 0);
+    });
 
     test('keluar saat offline tetap menghapus data lokal', () async {
       final _Setup s = _Setup(token: 'tok', profile: _verified);

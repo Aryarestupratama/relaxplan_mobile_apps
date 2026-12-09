@@ -44,8 +44,8 @@ class SyncEngine {
   final PullApplier _applier;
   final DateTime Function() _clock;
 
-  /// Dipanggil setelah pull mengubah data lokal. Tempat
-  /// `ReminderScheduler.replan()` (TODO(TASK-P040)).
+  /// Dipanggil setelah pull mengubah data lokal; dipakai untuk
+  /// `ReminderScheduler.replan()` (Architecture 6.1 langkah 3).
   final Future<void> Function()? onRemoteChanges;
 
   Future<SyncReport>? _running;

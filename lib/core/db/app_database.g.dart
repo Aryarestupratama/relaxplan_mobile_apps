@@ -4374,6 +4374,436 @@ class SyncStateEntriesCompanion extends UpdateCompanion<SyncStateEntry> {
   }
 }
 
+class $ScheduledRemindersTable extends ScheduledReminders
+    with TableInfo<$ScheduledRemindersTable, ScheduledReminderRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ScheduledRemindersTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _reminderKeyMeta = const VerificationMeta(
+    'reminderKey',
+  );
+  @override
+  late final GeneratedColumn<String> reminderKey = GeneratedColumn<String>(
+    'reminder_key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _notifIdMeta = const VerificationMeta(
+    'notifId',
+  );
+  @override
+  late final GeneratedColumn<int> notifId = GeneratedColumn<int>(
+    'notif_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
+  );
+  static const VerificationMeta _fireAtMeta = const VerificationMeta('fireAt');
+  @override
+  late final GeneratedColumn<String> fireAt = GeneratedColumn<String>(
+    'fire_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _channelMeta = const VerificationMeta(
+    'channel',
+  );
+  @override
+  late final GeneratedColumn<String> channel = GeneratedColumn<String>(
+    'channel',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _taskIdMeta = const VerificationMeta('taskId');
+  @override
+  late final GeneratedColumn<String> taskId = GeneratedColumn<String>(
+    'task_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _signatureMeta = const VerificationMeta(
+    'signature',
+  );
+  @override
+  late final GeneratedColumn<String> signature = GeneratedColumn<String>(
+    'signature',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    reminderKey,
+    notifId,
+    fireAt,
+    channel,
+    taskId,
+    signature,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'scheduled_reminders';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ScheduledReminderRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('reminder_key')) {
+      context.handle(
+        _reminderKeyMeta,
+        reminderKey.isAcceptableOrUnknown(
+          data['reminder_key']!,
+          _reminderKeyMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_reminderKeyMeta);
+    }
+    if (data.containsKey('notif_id')) {
+      context.handle(
+        _notifIdMeta,
+        notifId.isAcceptableOrUnknown(data['notif_id']!, _notifIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_notifIdMeta);
+    }
+    if (data.containsKey('fire_at')) {
+      context.handle(
+        _fireAtMeta,
+        fireAt.isAcceptableOrUnknown(data['fire_at']!, _fireAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_fireAtMeta);
+    }
+    if (data.containsKey('channel')) {
+      context.handle(
+        _channelMeta,
+        channel.isAcceptableOrUnknown(data['channel']!, _channelMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_channelMeta);
+    }
+    if (data.containsKey('task_id')) {
+      context.handle(
+        _taskIdMeta,
+        taskId.isAcceptableOrUnknown(data['task_id']!, _taskIdMeta),
+      );
+    }
+    if (data.containsKey('signature')) {
+      context.handle(
+        _signatureMeta,
+        signature.isAcceptableOrUnknown(data['signature']!, _signatureMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_signatureMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {reminderKey};
+  @override
+  ScheduledReminderRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ScheduledReminderRow(
+      reminderKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}reminder_key'],
+      )!,
+      notifId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}notif_id'],
+      )!,
+      fireAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}fire_at'],
+      )!,
+      channel: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}channel'],
+      )!,
+      taskId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}task_id'],
+      ),
+      signature: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}signature'],
+      )!,
+    );
+  }
+
+  @override
+  $ScheduledRemindersTable createAlias(String alias) {
+    return $ScheduledRemindersTable(attachedDatabase, alias);
+  }
+}
+
+class ScheduledReminderRow extends DataClass
+    implements Insertable<ScheduledReminderRow> {
+  /// Contoh: `task:<id>:offset:60`, `task:<id>:day:1`.
+  final String reminderKey;
+
+  /// ID notifikasi Android, diturunkan stabil dari kunci (unik).
+  final int notifId;
+
+  /// Waktu tembak lokal mengambang, ISO-8601 tanpa zona (RULE-P033).
+  final String fireAt;
+
+  /// `deadline` (Fase 1).
+  final String channel;
+  final String? taskId;
+
+  /// Sidik jari isi (waktu, judul, teks, saluran, mode, visibilitas). Berubah
+  /// bila pengingat harus dijadwalkan ulang; menambah ENT-L03.
+  final String signature;
+  const ScheduledReminderRow({
+    required this.reminderKey,
+    required this.notifId,
+    required this.fireAt,
+    required this.channel,
+    this.taskId,
+    required this.signature,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['reminder_key'] = Variable<String>(reminderKey);
+    map['notif_id'] = Variable<int>(notifId);
+    map['fire_at'] = Variable<String>(fireAt);
+    map['channel'] = Variable<String>(channel);
+    if (!nullToAbsent || taskId != null) {
+      map['task_id'] = Variable<String>(taskId);
+    }
+    map['signature'] = Variable<String>(signature);
+    return map;
+  }
+
+  ScheduledRemindersCompanion toCompanion(bool nullToAbsent) {
+    return ScheduledRemindersCompanion(
+      reminderKey: Value(reminderKey),
+      notifId: Value(notifId),
+      fireAt: Value(fireAt),
+      channel: Value(channel),
+      taskId: taskId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(taskId),
+      signature: Value(signature),
+    );
+  }
+
+  factory ScheduledReminderRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ScheduledReminderRow(
+      reminderKey: serializer.fromJson<String>(json['reminderKey']),
+      notifId: serializer.fromJson<int>(json['notifId']),
+      fireAt: serializer.fromJson<String>(json['fireAt']),
+      channel: serializer.fromJson<String>(json['channel']),
+      taskId: serializer.fromJson<String?>(json['taskId']),
+      signature: serializer.fromJson<String>(json['signature']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'reminderKey': serializer.toJson<String>(reminderKey),
+      'notifId': serializer.toJson<int>(notifId),
+      'fireAt': serializer.toJson<String>(fireAt),
+      'channel': serializer.toJson<String>(channel),
+      'taskId': serializer.toJson<String?>(taskId),
+      'signature': serializer.toJson<String>(signature),
+    };
+  }
+
+  ScheduledReminderRow copyWith({
+    String? reminderKey,
+    int? notifId,
+    String? fireAt,
+    String? channel,
+    Value<String?> taskId = const Value.absent(),
+    String? signature,
+  }) => ScheduledReminderRow(
+    reminderKey: reminderKey ?? this.reminderKey,
+    notifId: notifId ?? this.notifId,
+    fireAt: fireAt ?? this.fireAt,
+    channel: channel ?? this.channel,
+    taskId: taskId.present ? taskId.value : this.taskId,
+    signature: signature ?? this.signature,
+  );
+  ScheduledReminderRow copyWithCompanion(ScheduledRemindersCompanion data) {
+    return ScheduledReminderRow(
+      reminderKey: data.reminderKey.present
+          ? data.reminderKey.value
+          : this.reminderKey,
+      notifId: data.notifId.present ? data.notifId.value : this.notifId,
+      fireAt: data.fireAt.present ? data.fireAt.value : this.fireAt,
+      channel: data.channel.present ? data.channel.value : this.channel,
+      taskId: data.taskId.present ? data.taskId.value : this.taskId,
+      signature: data.signature.present ? data.signature.value : this.signature,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ScheduledReminderRow(')
+          ..write('reminderKey: $reminderKey, ')
+          ..write('notifId: $notifId, ')
+          ..write('fireAt: $fireAt, ')
+          ..write('channel: $channel, ')
+          ..write('taskId: $taskId, ')
+          ..write('signature: $signature')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(reminderKey, notifId, fireAt, channel, taskId, signature);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ScheduledReminderRow &&
+          other.reminderKey == this.reminderKey &&
+          other.notifId == this.notifId &&
+          other.fireAt == this.fireAt &&
+          other.channel == this.channel &&
+          other.taskId == this.taskId &&
+          other.signature == this.signature);
+}
+
+class ScheduledRemindersCompanion
+    extends UpdateCompanion<ScheduledReminderRow> {
+  final Value<String> reminderKey;
+  final Value<int> notifId;
+  final Value<String> fireAt;
+  final Value<String> channel;
+  final Value<String?> taskId;
+  final Value<String> signature;
+  final Value<int> rowid;
+  const ScheduledRemindersCompanion({
+    this.reminderKey = const Value.absent(),
+    this.notifId = const Value.absent(),
+    this.fireAt = const Value.absent(),
+    this.channel = const Value.absent(),
+    this.taskId = const Value.absent(),
+    this.signature = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ScheduledRemindersCompanion.insert({
+    required String reminderKey,
+    required int notifId,
+    required String fireAt,
+    required String channel,
+    this.taskId = const Value.absent(),
+    required String signature,
+    this.rowid = const Value.absent(),
+  }) : reminderKey = Value(reminderKey),
+       notifId = Value(notifId),
+       fireAt = Value(fireAt),
+       channel = Value(channel),
+       signature = Value(signature);
+  static Insertable<ScheduledReminderRow> custom({
+    Expression<String>? reminderKey,
+    Expression<int>? notifId,
+    Expression<String>? fireAt,
+    Expression<String>? channel,
+    Expression<String>? taskId,
+    Expression<String>? signature,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (reminderKey != null) 'reminder_key': reminderKey,
+      if (notifId != null) 'notif_id': notifId,
+      if (fireAt != null) 'fire_at': fireAt,
+      if (channel != null) 'channel': channel,
+      if (taskId != null) 'task_id': taskId,
+      if (signature != null) 'signature': signature,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ScheduledRemindersCompanion copyWith({
+    Value<String>? reminderKey,
+    Value<int>? notifId,
+    Value<String>? fireAt,
+    Value<String>? channel,
+    Value<String?>? taskId,
+    Value<String>? signature,
+    Value<int>? rowid,
+  }) {
+    return ScheduledRemindersCompanion(
+      reminderKey: reminderKey ?? this.reminderKey,
+      notifId: notifId ?? this.notifId,
+      fireAt: fireAt ?? this.fireAt,
+      channel: channel ?? this.channel,
+      taskId: taskId ?? this.taskId,
+      signature: signature ?? this.signature,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (reminderKey.present) {
+      map['reminder_key'] = Variable<String>(reminderKey.value);
+    }
+    if (notifId.present) {
+      map['notif_id'] = Variable<int>(notifId.value);
+    }
+    if (fireAt.present) {
+      map['fire_at'] = Variable<String>(fireAt.value);
+    }
+    if (channel.present) {
+      map['channel'] = Variable<String>(channel.value);
+    }
+    if (taskId.present) {
+      map['task_id'] = Variable<String>(taskId.value);
+    }
+    if (signature.present) {
+      map['signature'] = Variable<String>(signature.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ScheduledRemindersCompanion(')
+          ..write('reminderKey: $reminderKey, ')
+          ..write('notifId: $notifId, ')
+          ..write('fireAt: $fireAt, ')
+          ..write('channel: $channel, ')
+          ..write('taskId: $taskId, ')
+          ..write('signature: $signature, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -4386,6 +4816,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $SyncStateEntriesTable syncStateEntries = $SyncStateEntriesTable(
     this,
   );
+  late final $ScheduledRemindersTable scheduledReminders =
+      $ScheduledRemindersTable(this);
   late final Index idxTasksDueDate = Index(
     'idx_tasks_due_date',
     'CREATE INDEX idx_tasks_due_date ON tasks (due_date)',
@@ -4418,6 +4850,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     userSettings,
     outboxEntries,
     syncStateEntries,
+    scheduledReminders,
     idxTasksDueDate,
     idxTasksPlanId,
     idxTasksStatus,
@@ -4426,30 +4859,32 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   ];
 }
 
-typedef $$CategoriesTableCreateCompanionBuilder = CategoriesCompanion Function({
-  required String id,
-  required String name,
-  required String colorKey,
-  required String iconKey,
-  Value<int> sortOrder,
-  Value<bool> isDefault,
-  required String createdAt,
-  required String updatedAt,
-  Value<bool> isDeleted,
-  Value<int> rowid,
-});
-typedef $$CategoriesTableUpdateCompanionBuilder = CategoriesCompanion Function({
-  Value<String> id,
-  Value<String> name,
-  Value<String> colorKey,
-  Value<String> iconKey,
-  Value<int> sortOrder,
-  Value<bool> isDefault,
-  Value<String> createdAt,
-  Value<String> updatedAt,
-  Value<bool> isDeleted,
-  Value<int> rowid,
-});
+typedef $$CategoriesTableCreateCompanionBuilder =
+    CategoriesCompanion Function({
+      required String id,
+      required String name,
+      required String colorKey,
+      required String iconKey,
+      Value<int> sortOrder,
+      Value<bool> isDefault,
+      required String createdAt,
+      required String updatedAt,
+      Value<bool> isDeleted,
+      Value<int> rowid,
+    });
+typedef $$CategoriesTableUpdateCompanionBuilder =
+    CategoriesCompanion Function({
+      Value<String> id,
+      Value<String> name,
+      Value<String> colorKey,
+      Value<String> iconKey,
+      Value<int> sortOrder,
+      Value<bool> isDefault,
+      Value<String> createdAt,
+      Value<String> updatedAt,
+      Value<bool> isDeleted,
+      Value<int> rowid,
+    });
 
 class $$CategoriesTableFilterComposer
     extends Composer<_$AppDatabase, $CategoriesTable> {
@@ -4694,36 +5129,38 @@ typedef $$CategoriesTableProcessedTableManager =
       Category,
       PrefetchHooks Function()
     >;
-typedef $$PlansTableCreateCompanionBuilder = PlansCompanion Function({
-  required String id,
-  required String title,
-  Value<String?> categoryId,
-  required String startDate,
-  required String endDate,
-  required int minutesPerDay,
-  Value<String?> skipWeekdays,
-  required String methodKey,
-  Value<bool> aiText,
-  required String createdAt,
-  required String updatedAt,
-  Value<bool> isDeleted,
-  Value<int> rowid,
-});
-typedef $$PlansTableUpdateCompanionBuilder = PlansCompanion Function({
-  Value<String> id,
-  Value<String> title,
-  Value<String?> categoryId,
-  Value<String> startDate,
-  Value<String> endDate,
-  Value<int> minutesPerDay,
-  Value<String?> skipWeekdays,
-  Value<String> methodKey,
-  Value<bool> aiText,
-  Value<String> createdAt,
-  Value<String> updatedAt,
-  Value<bool> isDeleted,
-  Value<int> rowid,
-});
+typedef $$PlansTableCreateCompanionBuilder =
+    PlansCompanion Function({
+      required String id,
+      required String title,
+      Value<String?> categoryId,
+      required String startDate,
+      required String endDate,
+      required int minutesPerDay,
+      Value<String?> skipWeekdays,
+      required String methodKey,
+      Value<bool> aiText,
+      required String createdAt,
+      required String updatedAt,
+      Value<bool> isDeleted,
+      Value<int> rowid,
+    });
+typedef $$PlansTableUpdateCompanionBuilder =
+    PlansCompanion Function({
+      Value<String> id,
+      Value<String> title,
+      Value<String?> categoryId,
+      Value<String> startDate,
+      Value<String> endDate,
+      Value<int> minutesPerDay,
+      Value<String?> skipWeekdays,
+      Value<String> methodKey,
+      Value<bool> aiText,
+      Value<String> createdAt,
+      Value<String> updatedAt,
+      Value<bool> isDeleted,
+      Value<int> rowid,
+    });
 
 class $$PlansTableFilterComposer extends Composer<_$AppDatabase, $PlansTable> {
   $$PlansTableFilterComposer({
@@ -5024,46 +5461,48 @@ typedef $$PlansTableProcessedTableManager =
       Plan,
       PrefetchHooks Function()
     >;
-typedef $$TasksTableCreateCompanionBuilder = TasksCompanion Function({
-  required String id,
-  Value<String?> categoryId,
-  Value<String?> planId,
-  Value<int?> planPart,
-  Value<int?> portionPercent,
-  Value<String> source,
-  required String title,
-  Value<String?> description,
-  Value<int> priority,
-  Value<int> status,
-  Value<String?> dueDate,
-  Value<String?> dueTime,
-  Value<int?> estimateMinutes,
-  Value<String?> completedAt,
-  required String createdAt,
-  required String updatedAt,
-  Value<bool> isDeleted,
-  Value<int> rowid,
-});
-typedef $$TasksTableUpdateCompanionBuilder = TasksCompanion Function({
-  Value<String> id,
-  Value<String?> categoryId,
-  Value<String?> planId,
-  Value<int?> planPart,
-  Value<int?> portionPercent,
-  Value<String> source,
-  Value<String> title,
-  Value<String?> description,
-  Value<int> priority,
-  Value<int> status,
-  Value<String?> dueDate,
-  Value<String?> dueTime,
-  Value<int?> estimateMinutes,
-  Value<String?> completedAt,
-  Value<String> createdAt,
-  Value<String> updatedAt,
-  Value<bool> isDeleted,
-  Value<int> rowid,
-});
+typedef $$TasksTableCreateCompanionBuilder =
+    TasksCompanion Function({
+      required String id,
+      Value<String?> categoryId,
+      Value<String?> planId,
+      Value<int?> planPart,
+      Value<int?> portionPercent,
+      Value<String> source,
+      required String title,
+      Value<String?> description,
+      Value<int> priority,
+      Value<int> status,
+      Value<String?> dueDate,
+      Value<String?> dueTime,
+      Value<int?> estimateMinutes,
+      Value<String?> completedAt,
+      required String createdAt,
+      required String updatedAt,
+      Value<bool> isDeleted,
+      Value<int> rowid,
+    });
+typedef $$TasksTableUpdateCompanionBuilder =
+    TasksCompanion Function({
+      Value<String> id,
+      Value<String?> categoryId,
+      Value<String?> planId,
+      Value<int?> planPart,
+      Value<int?> portionPercent,
+      Value<String> source,
+      Value<String> title,
+      Value<String?> description,
+      Value<int> priority,
+      Value<int> status,
+      Value<String?> dueDate,
+      Value<String?> dueTime,
+      Value<int?> estimateMinutes,
+      Value<String?> completedAt,
+      Value<String> createdAt,
+      Value<String> updatedAt,
+      Value<bool> isDeleted,
+      Value<int> rowid,
+    });
 
 class $$TasksTableFilterComposer extends Composer<_$AppDatabase, $TasksTable> {
   $$TasksTableFilterComposer({
@@ -5453,28 +5892,30 @@ typedef $$TasksTableProcessedTableManager =
       Task,
       PrefetchHooks Function()
     >;
-typedef $$SubtasksTableCreateCompanionBuilder = SubtasksCompanion Function({
-  required String id,
-  required String taskId,
-  required String title,
-  Value<bool> done,
-  Value<int> sortOrder,
-  required String createdAt,
-  required String updatedAt,
-  Value<bool> isDeleted,
-  Value<int> rowid,
-});
-typedef $$SubtasksTableUpdateCompanionBuilder = SubtasksCompanion Function({
-  Value<String> id,
-  Value<String> taskId,
-  Value<String> title,
-  Value<bool> done,
-  Value<int> sortOrder,
-  Value<String> createdAt,
-  Value<String> updatedAt,
-  Value<bool> isDeleted,
-  Value<int> rowid,
-});
+typedef $$SubtasksTableCreateCompanionBuilder =
+    SubtasksCompanion Function({
+      required String id,
+      required String taskId,
+      required String title,
+      Value<bool> done,
+      Value<int> sortOrder,
+      required String createdAt,
+      required String updatedAt,
+      Value<bool> isDeleted,
+      Value<int> rowid,
+    });
+typedef $$SubtasksTableUpdateCompanionBuilder =
+    SubtasksCompanion Function({
+      Value<String> id,
+      Value<String> taskId,
+      Value<String> title,
+      Value<bool> done,
+      Value<int> sortOrder,
+      Value<String> createdAt,
+      Value<String> updatedAt,
+      Value<bool> isDeleted,
+      Value<int> rowid,
+    });
 
 class $$SubtasksTableFilterComposer
     extends Composer<_$AppDatabase, $SubtasksTable> {
@@ -6458,11 +6899,16 @@ class $$SyncStateEntriesTableTableManager
               $$SyncStateEntriesTableOrderingComposer($db: db, $table: table),
           createComputedFieldComposer: () =>
               $$SyncStateEntriesTableAnnotationComposer($db: db, $table: table),
-          updateCompanionCallback: ({
-            Value<String> key = const Value.absent(),
-            Value<String> value = const Value.absent(),
-            Value<int> rowid = const Value.absent(),
-          }) => SyncStateEntriesCompanion(key: key, value: value, rowid: rowid),
+          updateCompanionCallback:
+              ({
+                Value<String> key = const Value.absent(),
+                Value<String> value = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SyncStateEntriesCompanion(
+                key: key,
+                value: value,
+                rowid: rowid,
+              ),
           createCompanionCallback:
               ({
                 required String key,
@@ -6498,6 +6944,240 @@ typedef $$SyncStateEntriesTableProcessedTableManager =
       SyncStateEntry,
       PrefetchHooks Function()
     >;
+typedef $$ScheduledRemindersTableCreateCompanionBuilder =
+    ScheduledRemindersCompanion Function({
+      required String reminderKey,
+      required int notifId,
+      required String fireAt,
+      required String channel,
+      Value<String?> taskId,
+      required String signature,
+      Value<int> rowid,
+    });
+typedef $$ScheduledRemindersTableUpdateCompanionBuilder =
+    ScheduledRemindersCompanion Function({
+      Value<String> reminderKey,
+      Value<int> notifId,
+      Value<String> fireAt,
+      Value<String> channel,
+      Value<String?> taskId,
+      Value<String> signature,
+      Value<int> rowid,
+    });
+
+class $$ScheduledRemindersTableFilterComposer
+    extends Composer<_$AppDatabase, $ScheduledRemindersTable> {
+  $$ScheduledRemindersTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get reminderKey => $composableBuilder(
+    column: $table.reminderKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get notifId => $composableBuilder(
+    column: $table.notifId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get fireAt => $composableBuilder(
+    column: $table.fireAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get channel => $composableBuilder(
+    column: $table.channel,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get taskId => $composableBuilder(
+    column: $table.taskId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get signature => $composableBuilder(
+    column: $table.signature,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$ScheduledRemindersTableOrderingComposer
+    extends Composer<_$AppDatabase, $ScheduledRemindersTable> {
+  $$ScheduledRemindersTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get reminderKey => $composableBuilder(
+    column: $table.reminderKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get notifId => $composableBuilder(
+    column: $table.notifId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get fireAt => $composableBuilder(
+    column: $table.fireAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get channel => $composableBuilder(
+    column: $table.channel,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get taskId => $composableBuilder(
+    column: $table.taskId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get signature => $composableBuilder(
+    column: $table.signature,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ScheduledRemindersTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ScheduledRemindersTable> {
+  $$ScheduledRemindersTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get reminderKey => $composableBuilder(
+    column: $table.reminderKey,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get notifId =>
+      $composableBuilder(column: $table.notifId, builder: (column) => column);
+
+  GeneratedColumn<String> get fireAt =>
+      $composableBuilder(column: $table.fireAt, builder: (column) => column);
+
+  GeneratedColumn<String> get channel =>
+      $composableBuilder(column: $table.channel, builder: (column) => column);
+
+  GeneratedColumn<String> get taskId =>
+      $composableBuilder(column: $table.taskId, builder: (column) => column);
+
+  GeneratedColumn<String> get signature =>
+      $composableBuilder(column: $table.signature, builder: (column) => column);
+}
+
+class $$ScheduledRemindersTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ScheduledRemindersTable,
+          ScheduledReminderRow,
+          $$ScheduledRemindersTableFilterComposer,
+          $$ScheduledRemindersTableOrderingComposer,
+          $$ScheduledRemindersTableAnnotationComposer,
+          $$ScheduledRemindersTableCreateCompanionBuilder,
+          $$ScheduledRemindersTableUpdateCompanionBuilder,
+          (
+            ScheduledReminderRow,
+            BaseReferences<
+              _$AppDatabase,
+              $ScheduledRemindersTable,
+              ScheduledReminderRow
+            >,
+          ),
+          ScheduledReminderRow,
+          PrefetchHooks Function()
+        > {
+  $$ScheduledRemindersTableTableManager(
+    _$AppDatabase db,
+    $ScheduledRemindersTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ScheduledRemindersTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ScheduledRemindersTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ScheduledRemindersTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> reminderKey = const Value.absent(),
+                Value<int> notifId = const Value.absent(),
+                Value<String> fireAt = const Value.absent(),
+                Value<String> channel = const Value.absent(),
+                Value<String?> taskId = const Value.absent(),
+                Value<String> signature = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ScheduledRemindersCompanion(
+                reminderKey: reminderKey,
+                notifId: notifId,
+                fireAt: fireAt,
+                channel: channel,
+                taskId: taskId,
+                signature: signature,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String reminderKey,
+                required int notifId,
+                required String fireAt,
+                required String channel,
+                Value<String?> taskId = const Value.absent(),
+                required String signature,
+                Value<int> rowid = const Value.absent(),
+              }) => ScheduledRemindersCompanion.insert(
+                reminderKey: reminderKey,
+                notifId: notifId,
+                fireAt: fireAt,
+                channel: channel,
+                taskId: taskId,
+                signature: signature,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ScheduledRemindersTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ScheduledRemindersTable,
+      ScheduledReminderRow,
+      $$ScheduledRemindersTableFilterComposer,
+      $$ScheduledRemindersTableOrderingComposer,
+      $$ScheduledRemindersTableAnnotationComposer,
+      $$ScheduledRemindersTableCreateCompanionBuilder,
+      $$ScheduledRemindersTableUpdateCompanionBuilder,
+      (
+        ScheduledReminderRow,
+        BaseReferences<
+          _$AppDatabase,
+          $ScheduledRemindersTable,
+          ScheduledReminderRow
+        >,
+      ),
+      ScheduledReminderRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -6516,4 +7196,6 @@ class $AppDatabaseManager {
       $$OutboxEntriesTableTableManager(_db, _db.outboxEntries);
   $$SyncStateEntriesTableTableManager get syncStateEntries =>
       $$SyncStateEntriesTableTableManager(_db, _db.syncStateEntries);
+  $$ScheduledRemindersTableTableManager get scheduledReminders =>
+      $$ScheduledRemindersTableTableManager(_db, _db.scheduledReminders);
 }

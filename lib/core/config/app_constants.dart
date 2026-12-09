@@ -45,6 +45,25 @@ abstract final class AppConstants {
   static const int reminderWindowDays = 30;
   static const int maxScheduledReminders = 200;
 
+  /// Jam pengingat untuk tugas yang tenggatnya hanya tanggal (tanpa jam).
+  /// `[Assumption]` OQ-P24: pagi hari, bukan malam saat "hari" berakhir.
+  static const int reminderDateOnlyHour = 9;
+
+  /// Menit dalam sehari; selisih pengingat "sehari sebelum" memakai ini.
+  static const int minutesPerDay = 24 * 60;
+
+  /// Selisih pengingat bawaan (menit sebelum tenggat) bila isi pengaturan
+  /// rusak; sama dengan bawaan server (Schema ENT-P05).
+  static const List<int> fallbackReminderOffsets = <int>[1440, 60, 0];
+
+  /// Penundaan sebelum jadwal pengingat dihitung ulang, agar beberapa
+  /// perubahan beruntun digabung (Architecture 6.3).
+  static const Duration reminderReplanDebounce = Duration(milliseconds: 600);
+
+  /// Pengingat yang waktunya kurang dari ini dari sekarang tidak dijadwalkan
+  /// (platform menolak waktu yang sudah lewat).
+  static const Duration reminderMinLead = Duration(seconds: 5);
+
   /// Waktu "Batalkan" setelah Terapkan (FR-P015).
   static const Duration undoWindow = Duration(seconds: 10);
 

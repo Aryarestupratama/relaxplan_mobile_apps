@@ -263,7 +263,12 @@ class SessionController extends Notifier<SessionState> {
           return false;
         }
       }
-      // TODO(TASK-P040): batalkan semua pengingat terjadwal di sini.
+      try {
+        await ref.read(reminderCancellerProvider)();
+      } on Exception {
+        // Pengingat yang gagal dibatalkan tidak boleh menahan keluar akun;
+        // tugasnya sudah terhapus, jadi pengingat tidak lagi berarti.
+      }
       await _clearCredentials();
     } finally {
       _resetting = false;

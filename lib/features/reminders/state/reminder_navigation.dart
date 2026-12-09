@@ -1,0 +1,86 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:relaxplan/core/notifications/reminder_payload.dart';
+import 'package:relaxplan/core/notifications/reminder_platform.dart';
+import 'package:relaxplan/core/router/app_routes.dart';
+import 'package:relaxplan/core/router/router_provider.dart';
+import 'package:relaxplan/features/auth/state/session_controller.dart';
+import 'package:relaxplan/features/auth/state/session_state.dart';
+import 'package:relaxplan/features/reminders/state/reminder_providers.dart';
+
+/// ID tugas dari notifikasi yang diketuk dan menunggu aplikasi siap
+/// membukanya (sesi masih dibaca, dst.).
+class PendingReminderTarget extends Notifier<String?> {
+  @override
+  String? build() => null;
+
+  void set(String taskId) => state = taskId;
+
+  void clear() => state = null;
+}
+
+final NotifierProvider<PendingReminderTarget, String?>
+pendingReminderTargetProvider =
+    NotifierProvider<PendingReminderTarget, String?>(PendingReminderTarget.new);
+
+/// Membuka Detail tugas dari notifikasi. Di-override pada pengujian.
+///
+/// Beranda lebih dulu agar tombol kembali berakhir di sana, juga saat
+/// aplikasi baru dibuka dari notifikasi.
+final Provider<void Function(String taskId)> reminderTaskOpenerProvider =
+    Provider<void Function(String taskId)>((ref) {
+      return (String taskId) {
+        final GoRouter router = ref.read(routerProvider);
+        router.go(AppRoutes.home);
+        unawaited(router.push<void>(AppRoutes.taskDetailPath(taskId)));
+      };
+    });
+
+/// Mengarahkan ketukan notifikasi ke Detail tugas (Architecture 6.3 langkah
+/// 6). Payload hanya berisi ID (RULE-P045). Dibuka hanya bila sudah masuk
+/// dan terverifikasi; bila belum masuk, tujuan dibuang.
+final Provider<void> reminderNavigationProvider = Provider<void>((ref) {
+  final ReminderPlatform platform = ref.watch(reminderPlatformProvider);
+
+  void openIfReady() {
+    final String? taskId = ref.read(pendingReminderTargetProvider);
+    if (taskId == null) {
+      return;
+    }
+    final SessionState session = ref.read(sessionControllerProvider);
+    if (session is SignedOut) {
+      ref.read(pendingReminderTargetProvider.notifier).clear();
+      return;
+    }
+    if (session is! SignedIn || !session.isVerified) {
+      return;
+    }
+    ref.read(pendingReminderTargetProvider.notifier).clear();
+    ref.read(reminderTaskOpenerProvider)(taskId);
+  }
+
+  void receive(String? payload) {
+    final String? taskId = ReminderPayload.taskIdOf(payload);
+    if (taskId == null) {
+      return;
+    }
+    ref.read(pendingReminderTargetProvider.notifier).set(taskId);
+    openIfReady();
+  }
+
+  final StreamSubscription<String> subscription = platform.taps.listen(receive);
+  ref.onDispose(() => unawaited(subscription.cancel()));
+  ref.listen(sessionControllerProvider, (previous, next) => openIfReady());
+
+  // Aplikasi dibuka dari notifikasi saat prosesnya mati.
+  unawaited(() async {
+    try {
+      await platform.initialize();
+      receive(await platform.takeLaunchPayload());
+    } on Exception {
+      // Tanpa plugin siap, tidak ada tujuan yang dapat dibuka.
+    }
+  }());
+});

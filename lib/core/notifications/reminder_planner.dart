@@ -1,0 +1,158 @@
+import 'package:relaxplan/core/config/app_constants.dart';
+import 'package:relaxplan/core/notifications/planned_reminder.dart';
+import 'package:relaxplan/core/notifications/reminder_channel.dart';
+import 'package:relaxplan/core/notifications/reminder_offsets.dart';
+import 'package:relaxplan/core/notifications/reminder_payload.dart';
+import 'package:relaxplan/core/texts/app_texts.dart';
+import 'package:relaxplan/core/time/floating_time.dart';
+
+/// Menyusun daftar pengingat tenggat dari data lokal (RULE-P070,
+/// Architecture 6.3). Fungsi murni: tidak membaca jam, basis data, atau
+/// platform; jam diberikan pemanggil.
+///
+/// Aturan:
+/// - Tugas dengan jam: satu pengingat per selisih menit pada
+///   `reminder_offsets` (bawaan 1 hari sebelum, 1 jam sebelum, saat tenggat).
+/// - Tugas hanya bertanggal: selisih dibulatkan ke hari (`menit ~/ 1440`) dan
+///   pengingat berbunyi pada [AppConstants.reminderDateOnlyHour] di hari itu;
+///   selisih yang jatuh di hari yang sama digabung menjadi satu (`[Assumption]`
+///   OQ-P24).
+/// - Pengingat yang waktunya sudah lewat, atau lebih jauh dari jendela, tidak
+///   dibuat. Hasil diurutkan menurut waktu lalu kunci dan dipotong pada
+///   batas maksimum (jendela bergulir, ADR-P06).
+abstract final class ReminderPlanner {
+  static List<PlannedReminder> build({
+    required Iterable<ReminderTask> tasks,
+    required String reminderOffsets,
+    required DateTime now,
+    int windowDays = AppConstants.reminderWindowDays,
+    int maxReminders = AppConstants.maxScheduledReminders,
+  }) {
+    final List<int> offsets = ReminderOffsets.parse(reminderOffsets);
+    if (offsets.isEmpty || maxReminders <= 0) {
+      return const <PlannedReminder>[];
+    }
+    final DateTime horizon = now.add(Duration(days: windowDays));
+    final List<PlannedReminder> all = <PlannedReminder>[];
+    for (final ReminderTask task in tasks) {
+      final DateTime? date = FloatingTime.parseDate(task.dueDate);
+      if (date == null) {
+        continue;
+      }
+      final ({int hour, int minute})? time = FloatingTime.parseTime(
+        task.dueTime,
+      );
+      all.addAll(
+        time == null
+            ? _dateOnly(task, date, offsets)
+            : _timed(task, date, time, offsets),
+      );
+    }
+    final List<PlannedReminder> inWindow =
+        all
+            .where((r) => r.fireAt.isAfter(now) && !r.fireAt.isAfter(horizon))
+            .toList()
+          ..sort((a, b) {
+            final int byTime = a.fireAt.compareTo(b.fireAt);
+            return byTime != 0 ? byTime : a.key.compareTo(b.key);
+          });
+    return inWindow.length <= maxReminders
+        ? inWindow
+        : inWindow.sublist(0, maxReminders);
+  }
+
+  static List<PlannedReminder> _timed(
+    ReminderTask task,
+    DateTime date,
+    ({int hour, int minute}) time,
+    List<int> offsets,
+  ) {
+    // Dihitung di UTC agar selisih menit tidak terpengaruh pergantian jam
+    // musim; hasilnya dibaca kembali sebagai waktu dinding mengambang.
+    final DateTime due = DateTime.utc(
+      date.year,
+      date.month,
+      date.day,
+      time.hour,
+      time.minute,
+    );
+    final String? dueTime = task.dueTime;
+    final String shownTime = (dueTime ?? '').replaceAll(':', '.');
+    return <PlannedReminder>[
+      for (final int offset in offsets)
+        _reminder(
+          task: task,
+          key: 'task:${task.id}:offset:$offset',
+          fireAt: _floating(due.subtract(Duration(minutes: offset))),
+          time: shownTime,
+        ),
+    ];
+  }
+
+  static List<PlannedReminder> _dateOnly(
+    ReminderTask task,
+    DateTime date,
+    List<int> offsets,
+  ) {
+    final DateTime dueDay = DateTime.utc(date.year, date.month, date.day);
+    final Set<int> seenDays = <int>{};
+    final List<PlannedReminder> result = <PlannedReminder>[];
+    for (final int offset in offsets) {
+      final int days = offset ~/ AppConstants.minutesPerDay;
+      if (!seenDays.add(days)) {
+        continue;
+      }
+      final DateTime day = dueDay.subtract(Duration(days: days));
+      result.add(
+        _reminder(
+          task: task,
+          key: 'task:${task.id}:day:$days',
+          fireAt: DateTime(
+            day.year,
+            day.month,
+            day.day,
+            AppConstants.reminderDateOnlyHour,
+          ),
+        ),
+      );
+    }
+    return result;
+  }
+
+  static PlannedReminder _reminder({
+    required ReminderTask task,
+    required String key,
+    required DateTime fireAt,
+    String? time,
+  }) {
+    final int days =
+        FloatingTime.daysBetween(
+          FloatingTime.formatDate(fireAt),
+          task.dueDate,
+        ) ??
+        0;
+    return PlannedReminder(
+      key: key,
+      fireAt: fireAt,
+      channel: ReminderChannel.deadline,
+      taskId: task.id,
+      title: task.title,
+      body: AppTexts.reminderBody(when: _when(days), time: time),
+      payload: ReminderPayload.forTask(task.id),
+    );
+  }
+
+  static String _when(int days) {
+    if (days <= 0) {
+      return AppTexts.reminderDueToday;
+    }
+    if (days == 1) {
+      return AppTexts.reminderDueTomorrow;
+    }
+    return AppTexts.reminderDueInDays(days);
+  }
+
+  static DateTime _floating(DateTime utc) {
+    return DateTime(utc.year, utc.month, utc.day, utc.hour, utc.minute);
+  }
+}

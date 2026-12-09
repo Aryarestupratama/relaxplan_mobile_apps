@@ -24,6 +24,22 @@ abstract final class AppTexts {
 
   static String sectionDone(int count) => '$sectionDonePrefix ($count)';
 
+  // Pengingat tenggat (TASK-P040). Nada saran, tanpa menjanjikan ketepatan
+  // menit (Architecture 6.3, RULE-P073).
+  static const String reminderChannelDeadlineName = 'Pengingat tenggat';
+  static const String reminderChannelDeadlineDescription =
+      'Pengingat sebelum tugasmu jatuh tempo.';
+  static const String reminderDueToday = 'hari ini';
+  static const String reminderDueTomorrow = 'besok';
+
+  static String reminderDueInDays(int days) => '$days hari lagi';
+
+  /// [when] dari `reminderDue*`; [time] berbentuk `16.00`, null bila tugas
+  /// hanya bertanggal.
+  static String reminderBody({required String when, String? time}) {
+    return time == null ? 'Tenggat $when.' : 'Tenggat $when pukul $time.';
+  }
+
   // Detail tugas dan subtugas (TASK-P033).
   static const String taskDetailTitle = 'Detail tugas';
   static const String taskNotFoundTitle = 'Tugas tidak ditemukan';

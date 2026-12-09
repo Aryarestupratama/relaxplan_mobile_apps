@@ -3,6 +3,7 @@ import 'package:relaxplan/core/config/app_constants.dart';
 import 'package:relaxplan/core/db/tables/categories.dart';
 import 'package:relaxplan/core/db/tables/outbox_entries.dart';
 import 'package:relaxplan/core/db/tables/plans.dart';
+import 'package:relaxplan/core/db/tables/scheduled_reminders.dart';
 import 'package:relaxplan/core/db/tables/subtasks.dart';
 import 'package:relaxplan/core/db/tables/sync_state_entries.dart';
 import 'package:relaxplan/core/db/tables/tasks.dart';
@@ -21,6 +22,7 @@ part 'app_database.g.dart';
     UserSettings,
     OutboxEntries,
     SyncStateEntries,
+    ScheduledReminders,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -29,7 +31,7 @@ class AppDatabase extends _$AppDatabase {
   /// Naikkan setiap perubahan skema dan tambah langkah di [migration]
   /// (RULE-P037). Berkas `app_database.g.dart` di-commit (TASK-P005).
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   /// Menghapus seluruh data lokal akun lalu membuat ulang baris pengaturan
   /// bawaan, dalam satu transaksi. Hanya untuk keluar akun dan sesi yang
@@ -82,6 +84,11 @@ class AppDatabase extends _$AppDatabase {
     onUpgrade: (Migrator migrator, int from, int to) async {
       if (from < 2) {
         await renameSettingsIdToMe();
+      }
+      if (from < 3) {
+        // TASK-P040: tabel pengingat terjadwal (ENT-L03). Data lain tidak
+        // disentuh (RULE-P037).
+        await migrator.createTable(scheduledReminders);
       }
     },
   );

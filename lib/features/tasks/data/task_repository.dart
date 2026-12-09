@@ -41,6 +41,17 @@ class TaskRepository {
         .watch();
   }
 
+  /// Tugas belum selesai yang punya tenggat; bahan pengingat (TASK-P040).
+  Future<List<Task>> listOpenWithDueDate() {
+    return (_db.select(_db.tasks)..where(
+          (t) =>
+              t.isDeleted.equals(false) &
+              t.status.isNotValue(TaskStatus.done) &
+              t.dueDate.isNotNull(),
+        ))
+        .get();
+  }
+
   Stream<Task?> watchById(String id) {
     return (_db.select(_db.tasks)
           ..where((t) => t.id.equals(id) & t.isDeleted.equals(false)))

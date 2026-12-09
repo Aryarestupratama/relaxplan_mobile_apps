@@ -1,0 +1,52 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:relaxplan/core/db/app_database.dart';
+import 'package:relaxplan/core/db/db_providers.dart';
+import 'package:relaxplan/core/notifications/local_notifications_platform.dart';
+import 'package:relaxplan/core/notifications/planned_reminder.dart';
+import 'package:relaxplan/core/notifications/reminder_plan_input.dart';
+import 'package:relaxplan/core/notifications/reminder_platform.dart';
+import 'package:relaxplan/core/notifications/reminder_scheduler.dart';
+import 'package:relaxplan/core/notifications/reminder_store.dart';
+import 'package:relaxplan/core/notifications/scheduled_reminder_repository.dart';
+import 'package:relaxplan/features/settings/state/settings_providers.dart';
+import 'package:relaxplan/features/tasks/state/task_providers.dart';
+
+/// Pembatas ke plugin notifikasi. Di-override pada pengujian.
+final Provider<ReminderPlatform> reminderPlatformProvider =
+    Provider<ReminderPlatform>((ref) => LocalNotificationsPlatform());
+
+final Provider<ReminderStore> reminderStoreProvider = Provider<ReminderStore>(
+  (ref) => ScheduledReminderRepository(ref.watch(appDatabaseProvider)),
+);
+
+/// Penjadwal pengingat tunggal (RULE-P070).
+final Provider<ReminderScheduler> reminderSchedulerProvider =
+    Provider<ReminderScheduler>((ref) {
+      return ReminderScheduler(
+        platform: ref.watch(reminderPlatformProvider),
+        store: ref.watch(reminderStoreProvider),
+        clock: ref.watch(clockProvider),
+        loadInput: () async {
+          final List<Task> tasks = await ref
+              .read(taskRepositoryProvider)
+              .listOpenWithDueDate();
+          final SettingsRow settings = await ref
+              .read(settingsRepositoryProvider)
+              .read();
+          return ReminderPlanInput(
+            tasks: <ReminderTask>[
+              for (final Task task in tasks)
+                if (task.dueDate case final String dueDate)
+                  ReminderTask(
+                    id: task.id,
+                    title: task.title,
+                    dueDate: dueDate,
+                    dueTime: task.dueTime,
+                  ),
+            ],
+            reminderOffsets: settings.reminderOffsets,
+            hideTitleOnLockscreen: settings.hideTitleOnLockscreen,
+          );
+        },
+      );
+    });

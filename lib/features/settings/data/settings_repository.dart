@@ -19,6 +19,13 @@ class SettingsRepository {
     )..where((s) => s.id.equals(AppConstants.settingsLocalId))).watchSingle();
   }
 
+  /// Pembacaan sekali (bahan pengingat, TASK-P040).
+  Future<SettingsRow> read() {
+    return (_db.select(
+      _db.userSettings,
+    )..where((s) => s.id.equals(AppConstants.settingsLocalId))).getSingle();
+  }
+
   Future<void> update(SettingsChanges changes) {
     return _db.transaction(() async {
       await (_db.update(

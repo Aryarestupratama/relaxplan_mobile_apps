@@ -1,0 +1,188 @@
+import 'package:relaxplan/core/notifications/planned_reminder.dart';
+import 'package:relaxplan/core/notifications/reminder_hash.dart';
+import 'package:relaxplan/core/notifications/reminder_plan_input.dart';
+import 'package:relaxplan/core/notifications/reminder_planner.dart';
+import 'package:relaxplan/core/notifications/reminder_platform.dart';
+import 'package:relaxplan/core/notifications/reminder_store.dart';
+
+/// Mencocokkan jadwal yang diinginkan ([ReminderPlanner]) dengan yang sudah
+/// dijadwalkan ke sistem, lalu membatalkan yang tidak perlu dan menjadwalkan
+/// yang baru atau berubah (RULE-P070, RULE-P072, Architecture 6.3).
+///
+/// Tidak membaca basis data tugas sendiri: masukan datang dari
+/// [loadInput]. Tidak pernah meminta izin (itu urusan TASK-P041).
+class ReminderScheduler {
+  ReminderScheduler({
+    required this._platform,
+    required this._store,
+    required this._loadInput,
+    required this._clock,
+  });
+
+  final ReminderPlatform _platform;
+  final ReminderStore _store;
+  final Future<ReminderPlanInput> Function() _loadInput;
+  final DateTime Function() _clock;
+
+  Future<void>? _running;
+  bool _again = false;
+  bool _againForce = false;
+  bool _refreshedOnce = false;
+  String? _lastTimezone;
+
+  /// Menghitung ulang jadwal. Panggilan saat putaran berjalan bergabung ke
+  /// putaran itu dan memicu satu putaran lanjutan.
+  ///
+  /// Putaran pertama setiap proses, perubahan zona waktu, dan [force]
+  /// menjadwalkan ulang SEMUA pengingat (idempoten, ID sama menggantikan):
+  /// ini memulihkan alarm yang hilang karena hentikan paksa, pembersih
+  /// sistem, atau pencabutan izin alarm tepat waktu.
+  Future<void> replan({bool force = false}) {
+    final Future<void>? running = _running;
+    if (running != null) {
+      _again = true;
+      _againForce = _againForce || force;
+      return running;
+    }
+    final Future<void> run = _runLoop(force);
+    _running = run;
+    return run.whenComplete(() => _running = null);
+  }
+
+  /// Membatalkan semua pengingat di sistem dan mengosongkan catatan.
+  /// Dipakai saat keluar akun (Architecture 6.5, RULE-P072).
+  Future<void> cancelAll() async {
+    await _platform.initialize();
+    await _platform.cancelAll();
+    await _store.clear();
+  }
+
+  Future<void> _runLoop(bool force) async {
+    bool nextForce = force;
+    do {
+      _again = false;
+      await _runOnce(force: nextForce);
+      nextForce = _againForce;
+      _againForce = false;
+    } while (_again);
+  }
+
+  Future<void> _runOnce({required bool force}) async {
+    await _platform.initialize();
+    final ReminderCapabilities caps = await _platform.capabilities();
+    final bool timezoneChanged =
+        _lastTimezone != null && _lastTimezone != caps.timezoneId;
+    _lastTimezone = caps.timezoneId;
+    final bool full = force || timezoneChanged || !_refreshedOnce;
+
+    final ReminderPlanInput input = await _loadInput();
+    final DateTime now = _clock();
+    final List<PlannedReminder> planned = ReminderPlanner.build(
+      tasks: input.tasks,
+      reminderOffsets: input.reminderOffsets,
+      now: now,
+    );
+    final Map<String, StoredReminder> existing = await _store.readAll();
+    final Set<String> plannedKeys = <String>{
+      for (final PlannedReminder p in planned) p.key,
+    };
+
+    // 1. Pengingat yang tidak lagi diperlukan. Alarm yang masih menunggu
+    //    dibatalkan; yang sudah berbunyi cukup dihapus dari catatan supaya
+    //    notifikasi yang sudah muncul tidak ikut hilang.
+    final List<String> deleteKeys = <String>[];
+    for (final StoredReminder row in existing.values) {
+      if (plannedKeys.contains(row.key)) {
+        continue;
+      }
+      if (_isPending(row, now)) {
+        try {
+          await _platform.cancel(row.notifId);
+        } on Exception {
+          // Dibiarkan di catatan; dicoba lagi pada putaran berikutnya.
+          continue;
+        }
+      }
+      deleteKeys.add(row.key);
+    }
+
+    // 2. Pengingat baru atau berubah.
+    final Set<int> usedIds = <int>{
+      for (final StoredReminder row in existing.values) row.notifId,
+    };
+    final List<StoredReminder> upserts = <StoredReminder>[];
+    for (final PlannedReminder p in planned) {
+      final StoredReminder? row = existing[p.key];
+      final int notifId = row?.notifId ?? _newId(p.key, usedIds);
+      final String signature = _signature(
+        p,
+        hide: input.hideTitleOnLockscreen,
+        exact: caps.exactAlarmsAllowed,
+      );
+      if (!full && row != null && row.signature == signature) {
+        continue;
+      }
+      final bool scheduled;
+      try {
+        scheduled = await _platform.schedule(
+          ReminderRequest(
+            notifId: notifId,
+            fireAt: p.fireAt,
+            channel: p.channel,
+            title: p.title,
+            body: p.body,
+            payload: p.payload,
+            hideOnLockscreen: input.hideTitleOnLockscreen,
+            exact: caps.exactAlarmsAllowed,
+          ),
+        );
+      } on Exception {
+        // Tidak dicatat sebagai terjadwal, jadi dicoba lagi nanti.
+        continue;
+      }
+      if (!scheduled) {
+        continue;
+      }
+      upserts.add(
+        StoredReminder(
+          key: p.key,
+          notifId: notifId,
+          fireAt: p.fireAt.toIso8601String(),
+          channel: p.channel.id,
+          signature: signature,
+          taskId: p.taskId,
+        ),
+      );
+    }
+
+    if (upserts.isNotEmpty || deleteKeys.isNotEmpty) {
+      await _store.apply(upserts: upserts, deleteKeys: deleteKeys);
+    }
+    _refreshedOnce = true;
+  }
+
+  bool _isPending(StoredReminder row, DateTime now) {
+    final DateTime? fireAt = DateTime.tryParse(row.fireAt);
+    return fireAt != null && fireAt.isAfter(now);
+  }
+
+  int _newId(String key, Set<int> usedIds) {
+    int id = ReminderHash.notificationId(key);
+    while (usedIds.contains(id)) {
+      id = ReminderHash.nextNotificationId(id);
+    }
+    usedIds.add(id);
+    return id;
+  }
+
+  String _signature(
+    PlannedReminder p, {
+    required bool hide,
+    required bool exact,
+  }) {
+    return ReminderHash.fingerprint(
+      '${p.fireAt.toIso8601String()}|${p.channel.id}|${p.title}|${p.body}|'
+      '${hide ? 1 : 0}|${exact ? 1 : 0}',
+    );
+  }
+}
