@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Schema
-Version: 0.7 | Status: Draft | Last updated: 2026-12-08
+Version: 0.8 | Status: Draft | Last updated: 2026-12-09
 Depends on: PRD Relaxplan Mobile, Architecture Relaxplan Mobile, Schema RelaxBoss (web) | Owner: Founder (solo developer)
 
 Label: `[Assumption]` bisa diubah. Migration server Fase 1 ditulis di TASK-P010 (repo web, `2026_12_06_000018` sampai `000024`); tabel lokal (bagian 3) sudah ada di kode sejak TASK-P030. Dokumen ini harus diperbarui mengikuti kode (RULE-P005). Kedalaman: **Lite**. Skema ini menambah tabel di database RelaxBoss yang sama (MySQL, Laravel); tabel pengguna, token, consent, dan lainnya tidak diubah kecuali dicatat di bawah. Dokumen ini juga memuat tabel **lokal** di perangkat (Drift).
@@ -225,6 +225,9 @@ Pasangan kunci dan nilai: `device_id` (UUID instalasi, dibuat saat sinkron perta
 | fire_at | text | Waktu lokal mengambang (ISO tanpa zona) |
 | channel | text | `deadline`, `focus`, `sleep`, `sleep_affirmation` |
 | task_id | text nullable | |
+| signature | text | Sidik jari isi (waktu, judul, teks, saluran, mode tepat, visibilitas); berubah bila pengingat harus dijadwalkan ulang. Ditambahkan di TASK-P040 (skema Drift 3, migrasi `createTable`); judul tugas tidak disalin ke sini |
+
+`notif_id` unik. Kunci: `task:<id>:offset:<menit>` (tugas berjam) dan `task:<id>:day:<hari>` (tugas hanya bertanggal). Ikut terhapus oleh `clearAllData` (keluar akun).
 
 ### ENT-L04 `inbox_notifications` (Fase 2)
 
@@ -288,3 +291,4 @@ Objek di balasan `pull` menambah `updated_at` (ISO UTC 6 digit) di tingkat perub
 | 0.3 | 2026-12-06 | TASK-P030: tabel lokal Drift sudah dibuat; aturan penyimpanan lokal (cap waktu teks UTC, tanggal dan jam mengambang, `is_deleted`, satu baris `user_settings`); kolom `seq` pada `outbox`. |
 | 0.4 | 2026-12-06 | TASK-P010: migration server Fase 1 ditulis; OQ-S1 ditutup (teks pribadi polos); `title` menjadi `varchar(255)`; catatan FK, presisi 6 digit, dan kepemilikan. |
 | 0.5 | 2026-12-07 | OQ-P12 diputuskan (pilihan B): ID entitas `settings` di protokol sinkron adalah konstanta `me`; tanpa perubahan tabel server. |
+| 0.8 | 2026-12-09 | TASK-P040: ENT-L03 `scheduled_reminders` mendapat kolom `signature`, kunci `day`, dan dibuat di skema lokal versi 3. |
