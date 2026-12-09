@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Architecture
-Version: 0.19 | Status: Draft | Last updated: 2026-12-08
+Version: 0.20 | Status: Draft | Last updated: 2026-12-09
 Depends on: PRD Relaxplan Mobile, Architecture RelaxMate Mobile, Architecture RelaxBoss (web), Schema Relaxplan Mobile, Rules Relaxplan Mobile | Owner: Founder (solo developer)
 
 Label: `[Verified]` ada sumber (untuk bagian yang disalin dari RelaxMate: Architecture RelaxMate Mobile), `[Inference]` kesimpulan, `[Assumption]` bisa diubah. **Belum ada kode Relaxplan**; semua yang tidak berlabel `[Verified]` adalah rencana dan harus diperbarui mengikuti kode begitu ada (bila berbeda dari kode, kode yang benar). Kedalaman: **Lite**. Dokumen ini hanya mengatur sisi mobile dan tambahan di backend. Subsistem AI (rotasi key, `ChatCompletionClient`, `CrisisDetector`), enkripsi, dan admin tetap di Architecture web dan tidak diulang.
@@ -251,7 +251,7 @@ Catatan kondisi server: `X-App-Id` dibaca server sejak TASK-P011 (terverifikasi 
 1. `ReminderPlanner.build(tasks, settings, now)` adalah fungsi **murni** yang menghasilkan daftar `PlannedReminder` (kunci stabil, waktu tembak, saluran, judul, isi). Tugas selesai atau terhapus tidak menghasilkan pengingat.
 2. `ReminderScheduler.replan()` membandingkan daftar itu dengan tabel lokal `scheduled_reminders`, membatalkan yang tidak lagi diperlukan dan menjadwalkan yang baru. ID notifikasi (int) diturunkan stabil dari kunci pengingat.
 3. **Jendela bergulir:** hanya pengingat dalam 30 hari ke depan dan paling banyak 200 buah yang dijadwalkan (batas alarm per aplikasi); sisanya dijadwalkan pada `replan()` berikutnya. `replan()` dipanggil: setelah mutasi lokal, setelah pull yang mengubah tugas atau pengaturan, saat aplikasi dibuka, dan saat zona waktu perangkat berubah.
-4. Alarm tepat waktu: bila izin alarm tepat waktu diberikan, pakai mode tepat; bila tidak, pakai mode tidak tepat dan tampilkan kartu penjelasan di Pengaturan (FR-P011). Penerima boot plugin menjadwalkan ulang setelah HP dihidupkan.
+4. Alarm tepat waktu: bila izin alarm tepat waktu diberikan, pakai mode tepat; bila tidak, pakai mode tidak tepat dan tampilkan kartu penjelasan di Pengaturan (FR-P011). Penerima boot plugin menjadwalkan ulang setelah HP dihidupkan. Pemeriksaan `canScheduleExactNotifications()` dilakukan pada setiap `replan()` (izin dapat dicabut pengguna atau sistem; pencabutan membatalkan semua alarm tepat, lihat 6.12).
 5. Notifikasi memuat judul tugas bila pengaturan mengizinkan; bila "sembunyikan di layar kunci" aktif, isi publik berupa teks netral (mis. "Ada tugas yang menunggu") dan judul hanya di versi penuh.
 6. Ketuk notifikasi membuka rute dalam aplikasi (detail tugas atau timer) lewat `go_router`; payload hanya berisi ID.
 
@@ -304,6 +304,24 @@ Keluar atau 401 yang sah: batalkan semua pengingat terjadwal, hapus basis data l
 - **Alur:** Masuk atau Daftar menyimpan token dan ringkasan akun, lalu `SignedIn`. Akun belum terverifikasi dibawa ke Cek email: "Saya sudah verifikasi" memanggil `GET /me` dan memperbarui sesi bila `email_verified` true; "Kirim ulang email" memanggil API-M005; tautan verifikasi dibuka di email (web). Lupa kata sandi (API-M004) hanya meminta tautan; kata sandi baru dibuat di halaman web `/reset-sandi/{token}` (sama dengan RelaxMate), bukan di aplikasi. Galat 422 per kolom tampil di bawah kolomnya; `invalid_credentials` memakai teks Design ("Email atau kata sandi belum cocok. Coba lagi ya.").
 - **Keluar dan 401:** keluar sukarela (`confirmAndSignOut`): konfirmasi (peringatan "Ada perubahan yang belum tersimpan..." bila `outbox` tidak kosong), `POST /auth/logout` (kegagalan jaringan diabaikan, token server dibiarkan kedaluwarsa), `AppDatabase.clearAllData()` (semua tabel lalu baris pengaturan bawaan dibuat ulang, satu transaksi), hapus token dan ringkasan akun. Bila data lokal gagal dihapus, keluar sukarela berhenti dan melapor. Sinyal 401 (`SessionExpiredSignal`, hanya bila sesi `SignedIn`): sama, tanpa konfirmasi, tetap keluar walau data lokal gagal dihapus, lalu Masuk menampilkan "Sesimu sudah berakhir. Silakan masuk lagi." `account_inactive` pada `GET /me`: keluar dengan pesan server. Pembatalan pengingat ditambahkan di `SessionController._resetLocal` pada TASK-P040 (`TODO(TASK-P040)`). **Risiko diketahui:** sebelum `SyncEngine` (TASK-P031) ada, data tugas belum punya salinan di server, jadi keluar atau 401 menghapusnya untuk selamanya (OQ-P16).
 - **Sementara:** tombol "Keluar" ada di pojok kanan atas Beranda dan di layar Cek email sampai layar Pengaturan (TASK-P053). Tombol Keluar sementara itu kini menjadi menu akun (6.11). Persetujuan Ketentuan dan Privasi di Daftar kini bertautan ke teksnya (TASK-P024, 6.11; OQ-P17). Tanpa paket baru, tanpa perubahan skema Drift, tanpa perubahan backend.
+
+### 6.12 Hasil uji kelayakan pengingat (TASK-P003) `[Riset: sumber resmi dibaca 2026-12-09; uji perangkat belum dijalankan]`
+
+**Kebijakan Play.** `USE_EXACT_ALARM` hanya untuk aplikasi yang fungsi inti-nya alarm, timer, atau kalender dengan notifikasi acara; selain itu Play menyarankan `SCHEDULE_EXACT_ALARM` (diberikan pengguna). Relaxplan adalah aplikasi tugas, jadi tidak memakai `USE_EXACT_ALARM` (Pomodoro di Fase 2 bukan fungsi inti). Tidak ditemukan formulir deklarasi untuk `SCHEDULE_EXACT_ALARM`; **periksa lagi di Play Console saat TASK-P062**.
+
+**Perilaku Android (dokumentasi resmi).**
+- Android 12 (API 31): `SCHEDULE_EXACT_ALARM` dibutuhkan untuk alarm tepat; pengguna mengaturnya di "Alarms & reminders".
+- Android 13 (API 33): tidak diberikan otomatis pada pemasangan baru yang menargetkan 13+; ada `POST_NOTIFICATIONS` (izin runtime).
+- Android 14 (API 34): ditolak secara bawaan untuk pemasangan baru; aplikasi lama yang sudah memilikinya tetap diberikan saat pembaruan; hasil pulihkan data ke perangkat 14 ditolak. Pencabutan oleh pengguna atau sistem membatalkan semua alarm tepat aplikasi dan menghentikannya.
+- Android 15: tidak ditemukan perubahan khusus alarm tepat di sumber yang dibaca; dicek di uji perangkat.
+- Tanpa izin: alarm tidak tepat; di Android 12+ dapat tertunda hingga sekitar satu jam di luar penghematan baterai, dan `setAndAllowWhileIdle` maupun `setExactAndAllowWhileIdle` tidak lebih dari sekali per sembilan menit per aplikasi saat Doze. Beberapa tugas bertenggat sama dapat tertunda berurutan.
+- Hentikan paksa (force stop) menghapus semua alarm sampai aplikasi dibuka lagi (semua Android).
+
+**Plugin `flutter_local_notifications` 23.0.4** (pub.dev): butuh Flutter SDK >= 3.44, `compileSdk` >= 37, AGP >= 9.1.1 (proyek memakai 9.1.0, naik di TASK-P040), desugaring (`desugar_jdk_libs:2.1.4`, `multiDexEnabled`), penerima `ScheduledNotificationReceiver` dan `ScheduledNotificationBootReceiver` di manifest, `RECEIVE_BOOT_COMPLETED`. API memakai parameter bernama (`id:`, `title:`, `scheduledDate:`, `notificationDetails:`, `androidScheduleMode:`); contoh README-nya tidak konsisten, jadi tanda tangan pasti diverifikasi saat `analyze`. Mode tepat tanpa izin hanya mencatat galat dan tidak menjadwalkan: **cek `canScheduleExactNotifications()` sebelum memilih mode**. Batas alarm: README menyebut batas 500 alarm pada Samsung; jendela 200 aman.
+
+**OEM (Xiaomi, Oppo).** Tidak ada dokumentasi resmi pengembang; sumber komunitas (dontkillmyapp.com dan panduan lain) sepakat: Xiaomi (MIUI, HyperOS) paling tidak andal; perlu Autostart, Battery saver "No restrictions", kunci di recents. Oppo, realme, OnePlus (ColorOS): "Do not optimize" atau izinkan aktivitas latar belakang, aktifkan auto-launch, matikan pembekuan latar belakang. Komponen layar OEM tidak dipublikasikan dan dapat berubah, jadi `android_intent_plus` hanya dipakai untuk layar publik (detail aplikasi, pengecualian baterai) dan panduan OEM berupa teks. Menyapu aplikasi dari recents atau pembersih bawaan dapat menghentikan paksa.
+
+**Aturan keputusan ADR-P15 (setelah uji perangkat).** Bila di >= 2 perangkat nyata (termasuk satu Xiaomi atau Oppo) mode `INEXACT` menampilkan notifikasi dalam kira-kira 10 menit pada layar mati dan Doze: buang `SCHEDULE_EXACT_ALARM` dan kartu izinnya (lebih sederhana, tanpa risiko Play). Bila tidak: pertahankan sebagai peningkatan opsional di Pengaturan. Alat uji: spike sekali pakai di luar repo (tidak di-commit).
 
 ---
 
@@ -364,7 +382,7 @@ Perlindungan lain: `android:allowBackup="false"`; `usesCleartextTraffic` hanya d
 | Flavor | `dev` (API lokal, `10.0.2.2` pada emulator, cleartext hanya di debug, suffix ID `.dev`, nama "Relaxplan Dev") dan `prod` (HTTPS saja; `AppConfig` menolak URL non-HTTPS) |
 | URL API | Lewat `--dart-define=API_BASE_URL=...` (hanya host; `/api/v1` ditambah `AppConfig`), bukan di kode |
 | Application ID | `id.my.relaxboss.relaxplan` (`.dev` untuk flavor dev) `[Assumption]`; paket Dart `relaxplan` |
-| Izin manifest | `INTERNET`, `POST_NOTIFICATIONS` (Android 13+), `SCHEDULE_EXACT_ALARM`, `RECEIVE_BOOT_COMPLETED`, `VIBRATE`. Kecocokan `SCHEDULE_EXACT_ALARM` dengan kebijakan Play untuk aplikasi to-do dan perilakunya per versi Android **dicek saat implementasi** (TASK-P003) `[Assumption]`. Tanpa izin lain pada Fase 1 |
+| Izin manifest | `INTERNET`, `POST_NOTIFICATIONS` (Android 13+), `RECEIVE_BOOT_COMPLETED`, `VIBRATE`, dan `SCHEDULE_EXACT_ALARM` **bersyarat** pada hasil uji perangkat TASK-P003 (6.12, ADR-P15). `USE_EXACT_ALARM` **tidak dipakai** (Play membatasinya untuk aplikasi alarm, timer, dan kalender). Tanpa izin lain pada Fase 1 |
 | Menjalankan | `flutter run --flavor dev -t lib/main_dev.dart --dart-define=API_BASE_URL=http://10.0.2.2:8000`; server tiruan: `node tool/mock_api.mjs <mode>` |
 | Kode terbangkit | Drift memakai `build_runner`; berkas `*.g.dart` tidak di-commit atau di-commit menurut keputusan TASK-P005 (keputusan TASK-P005: **di-commit**, agar build tidak butuh langkah tambahan; dikecualikan dari analisis lewat `analysis_options.yaml`) |
 | Penandatanganan | Keystore dan `key.properties` di luar repo dan di `.gitignore` (RULE-P013); salinan keystore disimpan terpisah |
@@ -437,7 +455,7 @@ Setiap layar punya status memuat, kosong, galat, sukses, dan offline (RULE-P053)
 | `flutter_animate` | Gerak komponen, Dart murni | Belum |
 | `flutter_lints` (dev) | Aturan lint dasar | Terpasang (TASK-P004; aturan di `analysis_options.yaml`) |
 | `drift` + `drift_flutter` + `drift_dev` dan `build_runner` (dev) | Basis data lokal bertipe dengan migrasi dan aliran reaktif (ADR-P01) | Terpasang (TASK-P030) |
-| `flutter_local_notifications` | Pengingat lokal terjadwal tanpa server (ADR-P06) | Belum |
+| `flutter_local_notifications` | Pengingat lokal terjadwal tanpa server (ADR-P06). Versi terbaru saat riset: 23.0.4 (pub.dev, 2026-11-23); syaratnya di 6.12 | Belum (dipasang di TASK-P040) |
 | `timezone` + `flutter_timezone` | Jadwal notifikasi sesuai zona waktu perangkat | Belum |
 | `uuid` | ID klien untuk baris dan mutasi (ADR-P03) | Terpasang (TASK-P030) |
 | `intl` | Format tanggal dan jam bahasa Indonesia | Terpasang (TASK-P004; batas `^0.20.3` sejak TASK-P026) |
@@ -471,6 +489,7 @@ Alat pengembangan di luar aplikasi: Node.js untuk `tool/mock_api.mjs` dan `tool/
 | ADR-P12 | Gerbang consent berupa widget pembungkus seperti ADR-M14 RelaxMate; hanya fitur AI yang digerbang, bukan seluruh aplikasi | To-do dan pengingat tidak boleh ikut tertahan | Cabang consent hanya di alur Bagi dengan AI |
 | ADR-P13 | Saluran notifikasi terpisah: `deadline`, `focus`, `sleep`, `sleep_affirmation` (tingkat penting rendah) | Pengguna dapat mengatur tiap jenis di pengaturan sistem; afirmasi tengah tidur tidak membangunkan | Saluran dibuat sekali; mengubah tingkat penting butuh saluran baru |
 | ADR-P14 | Relaxplan memakai kumpulan kunci Groq sendiri (`GROQ_KEYS_TODO`), terpisah dari `GROQ_KEYS_CHAT` dan `GROQ_KEYS_ASSESSMENT`; kuota harian 10 permintaan pembagian per pengguna | Kuota habis di satu produk tidak menghabiskan produk lain; satuan kuota Relaxplan berbeda (permintaan, bukan chat) | Menambah case `AiFeature::Todo` (`'todo'`): kunci dibaca dari `relaxboss.ai.keys.todo`, konfigurasi (prompt, model) dari `relaxboss.ai.features.todo`; `ProductionReadiness` dan `AdminStatsService` ikut mencakup fitur baru secara otomatis, dan `ai_usage_daily.feature` (varchar 20) menampung `todo` `[Verified: kode repo web, 2026-12-06]`; `ai_usage_daily` tidak memuat identitas pengguna, jadi kuota per pengguna tetap di `relaxplan_split_requests` |
+| ADR-P15 | `[Proposed]` Pengingat memakai `SCHEDULE_EXACT_ALARM` (bukan `USE_EXACT_ALARM`) sebagai peningkatan opsional: mode tepat bila diizinkan, selain itu `inexactAllowWhileIdle`; aplikasi harus berfungsi baik tanpa izin itu. Bila uji perangkat menunjukkan mode tidak tepat cukup tepat waktu, izin dibuang dari manifest | Play membatasi `USE_EXACT_ALARM`; izin tepat ditolak secara bawaan di Android 14+; dokumen Android menyarankan alarm tidak tepat untuk aksi yang ditentukan pengguna | Pengingat bisa terlambat di mode tidak tepat; perlu teks yang tidak menjanjikan ketepatan menit |
 
 ---
 
@@ -486,8 +505,8 @@ Alat pengembangan di luar aplikasi: Node.js untuk `tool/mock_api.mjs` dan `tool/
 
 | ID | Pertanyaan | Status |
 |---|---|---|
-| OQ-AP1 | Kecocokan `SCHEDULE_EXACT_ALARM` dengan kebijakan Play untuk Relaxplan, dan perilaku di Android 12 hingga 15 | Open (TASK-P003) |
-| OQ-AP2 | Perilaku plugin notifikasi di Oppo dan Xiaomi (penghemat baterai, mulai otomatis) dan panduan yang efektif | Open (TASK-P003, TASK-P041) |
+| OQ-AP1 | Kecocokan `SCHEDULE_EXACT_ALARM` dengan kebijakan Play untuk Relaxplan, dan perilaku di Android 12 hingga 15 | Riset selesai (TASK-P003, 6.12); **keputusan akhir menunggu ukuran keterlambatan mode tidak tepat di perangkat nyata** (ADR-P15) |
+| OQ-AP2 | Perilaku plugin notifikasi di Oppo dan Xiaomi (penghemat baterai, mulai otomatis) dan panduan yang efektif | Riset selesai (6.12); **menunggu uji perangkat nyata** (TASK-P003, lalu TASK-P041 dan P061) |
 | OQ-AP3 | Berkas Drift terbangkit di-commit atau tidak | **Closed** (TASK-P005): di-commit |
 | OQ-AP4 | Nama rute dan consent AI bersama (lihat OQ-P2) | Open |
 | OQ-AP5 | Batas 200 pengingat dan jendela 30 hari memadai untuk pengguna dengan banyak tugas | Open (uji TASK-P042) |
@@ -515,3 +534,4 @@ Alat pengembangan di luar aplikasi: Node.js untuk `tool/mock_api.mjs` dan `tool/
 | 0.11 | 2026-12-06 | TASK-P032 Done: penanda bagian 6.6 menjadi terverifikasi. |
 | 0.10 | 2026-12-06 | TASK-P032: bagian 6.6 (tugas, "hari", keterlambatan, daftar, aksi); `lucide_icons_flutter` terpasang; `core/time`, `core/theme/rb_icons.dart`, dan `features/tasks/{state,ui}` ada di kode. Belum dijalankan. |
 | 0.9 | 2026-12-06 | TASK-P011 Done: penanda belum-diuji pada bagian 5.3 dan 9 diganti terverifikasi. |
+| 0.20 | 2026-12-09 | TASK-P003: bagian 6.12 (hasil riset izin alarm, plugin, OEM), ADR-P15 (usulan), izin manifest bersyarat, OQ-AP1 dan OQ-AP2 diperbarui. Uji perangkat belum dijalankan. |
