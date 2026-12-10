@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Architecture
-Version: 0.42 | Status: Draft | Last updated: 2026-12-10
+Version: 0.43 | Status: Draft | Last updated: 2026-12-10
 Depends on: PRD Relaxplan Mobile, Architecture RelaxMate Mobile, Architecture RelaxBoss (web), Schema Relaxplan Mobile, Rules Relaxplan Mobile | Owner: Founder (solo developer)
 
 Label: `[Verified]` ada sumber (untuk bagian yang disalin dari RelaxMate: Architecture RelaxMate Mobile), `[Inference]` kesimpulan, `[Assumption]` bisa diubah. **Belum ada kode Relaxplan**; semua yang tidak berlabel `[Verified]` adalah rencana dan harus diperbarui mengikuti kode begitu ada (bila berbeda dari kode, kode yang benar). Kedalaman: **Lite**. Dokumen ini hanya mengatur sisi mobile dan tambahan di backend. Subsistem AI (rotasi key, `ChatCompletionClient`, `CrisisDetector`), enkripsi, dan admin tetap di Architecture web dan tidak diulang.
@@ -137,7 +137,7 @@ Semua endpoint JSON, HTTPS saja. Format sukses `{ "data": {...} }`, gagal `{ "er
 | API-P005 | `GET /relaxplan/attachments/{id}` | Sama, milik sendiri (Fase 3) | Unduh berkas privat | 404 |
 | API-P006 | `DELETE /relaxplan/attachments/{id}` | Sama, milik sendiri (Fase 3) | Hapus berkas dan baris | 404 |
 
-`GET /config` ditambah blok `limits.relaxplan` `[Assumption]`: `title_max_chars` (120), `description_max_chars` (2000), `note_max_chars` (10000, Fase 3), `split_max_days` (31), `split_note_max_chars` (500), `split_per_day` (10), `subtasks_max` (20), `attachment_max_bytes` (5242880), `attachments_per_item` (3). Klien memakai konstanta `AppConstants` hanya sebagai nilai cadangan bila server belum mengirim (RULE-P026).
+`GET /config` ditambah blok `limits.relaxplan` `[Assumption]`: `title_max_chars` (120), `description_max_chars` (2000), `note_max_chars` (10000, Fase 3), `split_max_days` (31), `split_note_max_chars` (500), `split_per_day` (10), `subtasks_max` (20), `attachment_max_bytes` (5242880), `attachments_per_item` (3). Klien memakai konstanta `AppConstants` hanya sebagai nilai cadangan bila server belum mengirim (RULE-P026). **TASK-P014 (web, Doing):** server mengirim enam batas Fase 1 (`title_max_chars`, `description_max_chars`, `subtasks_max`, `split_max_days`, `split_note_max_chars`, `split_per_day`); batas catatan dan lampiran Fase 3 belum dikirim; klien belum membaca blok ini (TASK-P050).
 
 ### 5.1 Sinkron
 
@@ -683,3 +683,4 @@ Alat pengembangan di luar aplikasi: Node.js untuk `tool/mock_api.mjs` dan `tool/
 | 0.40 | 2026-12-10 | TASK-P063: judul netral di notifikasi saat "sembunyikan judul" aktif (6.3 langkah 5, 6.14, 6.17, 6.21). Belum dijalankan. |
 | 0.41 | 2026-12-10 | TASK-P063 Done: judul netral di notifikasi (6.14) terverifikasi. |
 | 0.42 | 2026-12-10 | TASK-P061 Done (OQ-AP2 ditutup); OQ-P1 dan OQ-P2 diputuskan (ADR-P16, ADR-P17; 5.2, 6.2, OQ-AP4). Hanya docs. |
+| 0.43 | 2026-12-10 | TASK-P014 (repo web): `limits.relaxplan` di `GET /config` (5.1), pool dan fitur AI `todo`; kode mobile tidak berubah. Belum dijalankan. |
