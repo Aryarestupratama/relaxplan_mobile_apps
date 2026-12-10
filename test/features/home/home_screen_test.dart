@@ -9,6 +9,7 @@ import 'package:relaxplan/core/config/app_config_provider.dart';
 import 'package:relaxplan/core/config/app_flavor.dart';
 import 'package:relaxplan/core/db/app_database.dart';
 import 'package:relaxplan/core/db/db_providers.dart';
+import 'package:relaxplan/core/sync/sync_providers.dart';
 import 'package:relaxplan/core/theme/rb_theme.dart';
 import 'package:relaxplan/core/time/day_clock.dart';
 import 'package:relaxplan/features/auth/state/session_controller.dart';
@@ -16,6 +17,8 @@ import 'package:relaxplan/features/categories/state/category_providers.dart';
 import 'package:relaxplan/features/home/ui/home_screen.dart';
 import 'package:relaxplan/features/reminders/state/setup_providers.dart';
 import 'package:relaxplan/features/settings/state/settings_providers.dart';
+import 'package:relaxplan/features/sync/state/sync_controller.dart';
+import 'package:relaxplan/features/sync/state/sync_state.dart';
 import 'package:relaxplan/features/tasks/data/subtask_progress.dart';
 import 'package:relaxplan/features/tasks/data/task_draft.dart';
 import 'package:relaxplan/features/tasks/data/task_values.dart';
@@ -47,6 +50,16 @@ class _FakeActions implements TaskActions {
   Future<bool> delete(String id) async => true;
 }
 
+/// Status sinkron tetap tanpa jaringan (Beranda hanya menampilkannya).
+class _FakeSync extends SyncController {
+  _FakeSync(this._status);
+
+  final SyncStatus _status;
+
+  @override
+  SyncState build() => SyncState(status: _status);
+}
+
 AppConfig _config(AppFlavor flavor) {
   return AppConfig.parse(flavor: flavor, rawBaseUrl: 'https://example.test');
 }
@@ -58,6 +71,8 @@ Widget _app(
   Map<String, SubtaskProgress> progress = const <String, SubtaskProgress>{},
   AppFlavor flavor = AppFlavor.prod,
   bool notificationsOn = true,
+  SyncStatus syncStatus = SyncStatus.synced,
+  int pendingMutations = 0,
 }) {
   final GoRouter router = GoRouter(
     routes: <RouteBase>[
@@ -95,6 +110,10 @@ Widget _app(
       ),
       setupPreferencesProvider.overrideWithValue(
         FakeSetupPreferences(setupDone: true),
+      ),
+      syncControllerProvider.overrideWith(() => _FakeSync(syncStatus)),
+      pendingMutationCountProvider.overrideWith(
+        (ref) => Stream<int>.value(pendingMutations),
       ),
     ],
     child: MaterialApp.router(
@@ -306,5 +325,45 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('reminder_hint_card')), findsNothing);
+  });
+
+  testWidgets('status sinkron: Tersimpan, tanpa banner offline', (
+    tester,
+  ) async {
+    _useTallScreen(tester);
+    await tester.pumpWidget(_app(_FakeActions()));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Tersimpan'), findsOneWidget);
+    expect(find.byKey(const Key('offline_banner')), findsNothing);
+  });
+
+  testWidgets('antrean berisi: Menunggu sinkron', (tester) async {
+    _useTallScreen(tester);
+    await tester.pumpWidget(_app(_FakeActions(), pendingMutations: 2));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Menunggu sinkron'), findsOneWidget);
+  });
+
+  testWidgets('offline: chip, banner, dan Mengerti menutup banner', (
+    tester,
+  ) async {
+    _useTallScreen(tester);
+    await tester.pumpWidget(
+      _app(_FakeActions(), syncStatus: SyncStatus.offline),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Offline'), findsOneWidget);
+    expect(find.byKey(const Key('offline_banner')), findsOneWidget);
+    // Fitur inti tetap tersedia.
+    expect(find.text('Tambah tugas'), findsWidgets);
+
+    await tester.tap(find.byKey(const Key('offline_banner_dismiss')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('offline_banner')), findsNothing);
+    expect(find.text('Offline'), findsOneWidget);
   });
 }

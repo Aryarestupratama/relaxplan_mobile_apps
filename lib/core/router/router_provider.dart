@@ -14,6 +14,8 @@ import 'package:relaxplan/features/crisis/ui/crisis_contacts_screen.dart';
 import 'package:relaxplan/features/home/ui/home_screen.dart';
 import 'package:relaxplan/features/legal/data/legal_kind.dart';
 import 'package:relaxplan/features/legal/ui/legal_screen.dart';
+import 'package:relaxplan/features/onboarding/state/onboarding_providers.dart';
+import 'package:relaxplan/features/onboarding/ui/onboarding_screen.dart';
 import 'package:relaxplan/features/reminders/state/setup_providers.dart';
 import 'package:relaxplan/features/reminders/ui/reminder_setup_screen.dart';
 import 'package:relaxplan/features/settings/ui/settings_screen.dart';
@@ -33,6 +35,10 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((ref) {
   ref.listen(setupPendingProvider, (previous, next) {
     sessionChanges.value++;
   });
+  // Onboarding selesai atau dilewati: arahkan ulang ke layar tamu.
+  ref.listen(onboardingPendingProvider, (previous, next) {
+    sessionChanges.value++;
+  });
 
   final GoRouter router = GoRouter(
     initialLocation: AppRoutes.home,
@@ -41,11 +47,16 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((ref) {
       session: ref.read(sessionControllerProvider),
       location: state.uri.path,
       setupPending: ref.read(setupPendingProvider),
+      onboardingPending: ref.read(onboardingPendingProvider),
     ),
     routes: <RouteBase>[
       GoRoute(
         path: AppRoutes.splash,
         builder: (context, state) => const SplashScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.onboarding,
+        builder: (context, state) => const OnboardingScreen(),
       ),
       GoRoute(
         path: AppRoutes.signIn,

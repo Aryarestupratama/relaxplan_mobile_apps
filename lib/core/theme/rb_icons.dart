@@ -43,6 +43,17 @@ abstract final class RbIcons {
   static const IconData phone = LucideIcons.phone;
   static const IconData externalLink = LucideIcons.externalLink;
 
+  // Onboarding (SCR-P02): ikon di wadah ilustrasi sementara.
+  static const IconData onboardingTasks = LucideIcons.listTodo;
+  static const IconData onboardingSplit = LucideIcons.sparkles;
+  static const IconData onboardingFocus = LucideIcons.coffee;
+  static const IconData onboardingRest = LucideIcons.moon;
+
+  // Status sinkron dan offline (CMP-P15, CMP-P16).
+  static const IconData syncSaved = LucideIcons.check;
+  static const IconData syncPending = LucideIcons.refreshCw;
+  static const IconData offline = LucideIcons.wifiOff;
+
   /// Memetakan `icon_key` kategori (Schema ENT-P01) ke ikon. Kunci tak
   /// dikenal jatuh ke [uncategorized] sehingga kategori tetap berikon.
   static IconData category(String iconKey) {

@@ -62,6 +62,9 @@ abstract final class AppConstants {
   static const String prefSetupDone = 'reminder_setup_done';
   static const String prefNotificationAsked = 'notification_permission_asked';
 
+  /// Onboarding (SCR-P02) sudah dilihat atau dilewati di perangkat ini.
+  static const String prefOnboardingDone = 'onboarding_done';
+
   /// Salinan kontak bantuan di `shared_preferences` (tidak sensitif) dan
   /// daftar bawaan di aset, dipakai sebelum ada salinan (FR-P050).
   static const String prefCrisisContacts = 'crisis_contacts';

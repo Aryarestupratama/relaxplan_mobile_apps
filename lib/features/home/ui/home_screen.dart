@@ -24,6 +24,9 @@ import 'package:relaxplan/features/home/ui/reminder_hint_card.dart';
 import 'package:relaxplan/features/reminders/state/reminder_setup_controller.dart';
 import 'package:relaxplan/features/settings/state/settings_providers.dart';
 import 'package:relaxplan/features/sync/state/sync_controller.dart';
+import 'package:relaxplan/features/sync/state/sync_display.dart';
+import 'package:relaxplan/features/sync/ui/offline_banner.dart';
+import 'package:relaxplan/features/sync/ui/sync_status_chip.dart';
 import 'package:relaxplan/features/tasks/data/subtask_progress.dart';
 import 'package:relaxplan/features/tasks/data/task_values.dart';
 import 'package:relaxplan/features/tasks/state/task_providers.dart';
@@ -38,6 +41,9 @@ import 'package:relaxplan/shared/widgets/snack.dart';
 /// dikerjakan", pintasan kategori, dan daftar tugas hari ini dalam tab
 /// status. Semua data dibaca dari basis data lokal, jadi layar bekerja
 /// penuh tanpa internet. "Hari" mengikuti jam awal hari (FR-P009).
+/// Status sinkron tampil halus lewat `SyncStatusChip`; bila putaran
+/// sinkron terakhir tidak menjangkau server, `OfflineBanner` muncul sampai
+/// ditutup (Design bagian 4, TASK-P035).
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
 
@@ -138,7 +144,19 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             displayDate: clock.displayDate(now),
             name: ref.watch(userDisplayNameProvider),
           ),
+          SizedBox(height: space.sm),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: SyncStatusChip(display: ref.watch(syncDisplayProvider)),
+          ),
           SizedBox(height: space.sectionGap),
+          if (ref.watch(offlineBannerVisibleProvider)) ...<Widget>[
+            OfflineBanner(
+              onDismiss: () =>
+                  ref.read(offlineBannerDismissedProvider.notifier).dismiss(),
+            ),
+            SizedBox(height: space.sectionGap),
+          ],
           if (ref.watch(reminderHintVisibleProvider)) ...<Widget>[
             ReminderHintCard(
               onAction: () => context.push(AppRoutes.reminders),

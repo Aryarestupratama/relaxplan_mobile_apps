@@ -6,7 +6,9 @@ import 'package:relaxplan/features/auth/state/session_state.dart';
 ///
 /// - Sesi sedang dibaca: layar tunggu.
 /// - Belum masuk: hanya layar Masuk, Daftar, Lupa kata sandi, teks
-///   Ketentuan serta Privasi, dan Kontak bantuan.
+///   Ketentuan serta Privasi, dan Kontak bantuan. Bila [onboardingPending],
+///   layar tamu didahului Onboarding (SCR-P02); teks hukum dan Kontak
+///   bantuan tetap terbuka. Onboarding yang sudah selesai menuju Masuk.
 /// - Sudah masuk tetapi email belum terverifikasi: hanya Cek email, Hapus
 ///   akun (server sengaja mengizinkannya tanpa verifikasi), teks hukum, dan
 ///   Kontak bantuan.
@@ -18,6 +20,7 @@ String? authRedirect({
   required SessionState session,
   required String location,
   bool setupPending = false,
+  bool onboardingPending = false,
 }) {
   const Set<String> guestRoutes = <String>{
     AppRoutes.signIn,
@@ -34,9 +37,13 @@ String? authRedirect({
     case SessionLoading():
       return location == AppRoutes.splash ? null : AppRoutes.splash;
     case SignedOut():
-      final bool open =
-          guestRoutes.contains(location) || publicRoutes.contains(location);
-      return open ? null : AppRoutes.signIn;
+      if (publicRoutes.contains(location)) {
+        return null;
+      }
+      if (onboardingPending) {
+        return location == AppRoutes.onboarding ? null : AppRoutes.onboarding;
+      }
+      return guestRoutes.contains(location) ? null : AppRoutes.signIn;
     case SignedIn(isVerified: false):
       final bool open =
           location == AppRoutes.verifyEmail ||
@@ -53,6 +60,7 @@ String? authRedirect({
       final bool accountOnly =
           location == AppRoutes.splash ||
           location == AppRoutes.verifyEmail ||
+          location == AppRoutes.onboarding ||
           guestRoutes.contains(location);
       return accountOnly ? AppRoutes.home : null;
   }

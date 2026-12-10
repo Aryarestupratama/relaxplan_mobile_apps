@@ -405,6 +405,44 @@ abstract final class AppTexts {
 
   static String errorEmailTooLong(int max) => 'Email maksimal $max karakter.';
 
+  // Onboarding (TASK-P035, SCR-P02). Teks dari bank teks Design bagian 8.
+  static const String onboardingSkip = 'Lewati';
+  static const String onboardingNext = 'Lanjut';
+  static const String onboardingCreateAccount = 'Buat akun';
+  static const String onboardingHaveAccount = 'Saya sudah punya akun';
+  static const String onboardingTasksTitle = 'Atur tugas, tetap tenang.';
+  static const String onboardingTasksBody =
+      'Semua tugas kuliah dan organisasimu ada di satu tempat, '
+      'tanpa bikin pusing.';
+  static const String onboardingSplitTitle = 'Biar AI yang membagi tugasnya';
+  static const String onboardingSplitBody =
+      'Masukkan tugas dan batas waktunya. $appName membagi progresnya per '
+      'hari, kamu tinggal klik Terapkan.';
+  static const String onboardingFocusTitle =
+      'Fokus sebentar, istirahat dengan tenang';
+  static const String onboardingFocusBody =
+      'Timer Pomodoro mengingatkan kamu minum air dan meregangkan badan. '
+      'Hanya mengingatkan, tidak pernah memaksa.';
+  static const String onboardingRestTitle = 'Tidurmu juga penting';
+  static const String onboardingRestBody =
+      'Kami mengingatkanmu untuk istirahat dengan lembut, tanpa menghakimi.';
+
+  /// Teks tersembunyi `PageIndicator` (CMP-P17) untuk TalkBack.
+  static String pageIndicatorLabel(int current, int total) =>
+      'Langkah $current dari $total';
+
+  // Status sinkron dan offline (TASK-P035, CMP-P15, CMP-P16).
+  static const String syncChipSaved = 'Tersimpan';
+  static const String syncChipPending = 'Menunggu sinkron';
+  static const String syncChipOffline = 'Offline';
+  static const String syncChipSemanticsPrefix = 'Status sinkron';
+  static const String offlineBannerMessage =
+      'Kamu sedang offline. Tugasmu tetap tersimpan dan akan tersinkron nanti.';
+  static const String offlineBannerAction = 'Mengerti';
+
+  static String syncChipSemantics(String label) =>
+      '$syncChipSemanticsPrefix: $label';
+
   // Sinkron (TASK-P031). Nada hangat, tanpa istilah teknis.
   static const String syncOffline =
       'Kamu sedang offline. Perubahanmu aman di HP ini dan akan dikirim nanti.';

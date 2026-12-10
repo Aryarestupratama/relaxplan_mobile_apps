@@ -12,6 +12,13 @@ abstract final class RbSize {
   /// Wadah ikon pada `EmptyState`.
   static const double illustration = 96;
 
+  /// Wadah ilustrasi sementara pada slide Onboarding (SCR-P02).
+  static const double onboardingIllustration = 160;
+
+  /// Titik `PageIndicator` (CMP-P17): lingkaran tidak aktif dan pil aktif.
+  static const double pageDot = 8;
+  static const double pageDotActiveWidth = 24;
+
   /// Lebar garis: biasa dan terpilih (Design bagian 2).
   static const double borderWidth = 1;
   static const double borderWidthSelected = 2;

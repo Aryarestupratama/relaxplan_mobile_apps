@@ -6,6 +6,10 @@ abstract final class AppRoutes {
   /// penyimpanan aman (tanpa jaringan).
   static const String splash = '/splash';
 
+  /// Onboarding (SCR-P02): slide pengenalan untuk tamu, sekali per
+  /// perangkat, sebelum Masuk atau Daftar.
+  static const String onboarding = '/welcome';
+
   /// Layar akun untuk tamu (SCR-P03 s.d. P05) dan cek email (SCR-P06).
   static const String signIn = '/sign-in';
   static const String signUp = '/sign-up';

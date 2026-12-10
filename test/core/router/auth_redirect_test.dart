@@ -113,4 +113,64 @@ void main() {
       expect(_go(session, AppRoutes.crisisContacts), isNull);
     }
   });
+
+  test('Onboarding tertunda: tamu dibawa ke slide lebih dulu', () {
+    String? go(String location) => authRedirect(
+      session: const SignedOut(),
+      location: location,
+      onboardingPending: true,
+    );
+
+    expect(go(AppRoutes.home), AppRoutes.onboarding);
+    expect(go(AppRoutes.signIn), AppRoutes.onboarding);
+    expect(go(AppRoutes.signUp), AppRoutes.onboarding);
+    expect(go(AppRoutes.splash), AppRoutes.onboarding);
+    expect(go(AppRoutes.onboarding), isNull);
+    // Teks hukum dan Kontak bantuan tetap terbuka.
+    expect(go(AppRoutes.terms), isNull);
+    expect(go(AppRoutes.privacy), isNull);
+    expect(go(AppRoutes.crisisContacts), isNull);
+  });
+
+  test('Onboarding selesai: slide tidak dibuka lagi', () {
+    expect(_go(const SignedOut(), AppRoutes.onboarding), AppRoutes.signIn);
+    expect(_go(const SignedOut(), AppRoutes.signUp), isNull);
+  });
+
+  test('Onboarding tidak tampil untuk akun yang sudah masuk', () {
+    for (final bool pending in <bool>[true, false]) {
+      expect(
+        authRedirect(
+          session: const SignedIn(_verified),
+          location: AppRoutes.onboarding,
+          onboardingPending: pending,
+        ),
+        AppRoutes.home,
+      );
+      expect(
+        authRedirect(
+          session: const SignedIn(_verified),
+          location: AppRoutes.home,
+          onboardingPending: pending,
+        ),
+        isNull,
+      );
+      expect(
+        authRedirect(
+          session: const SignedIn(_unverified),
+          location: AppRoutes.onboarding,
+          onboardingPending: pending,
+        ),
+        AppRoutes.verifyEmail,
+      );
+    }
+    expect(
+      authRedirect(
+        session: const SessionLoading(),
+        location: AppRoutes.onboarding,
+        onboardingPending: true,
+      ),
+      AppRoutes.splash,
+    );
+  });
 }

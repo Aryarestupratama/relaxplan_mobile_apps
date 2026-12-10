@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Architecture
-Version: 0.32 | Status: Draft | Last updated: 2026-12-10
+Version: 0.33 | Status: Draft | Last updated: 2026-12-10
 Depends on: PRD Relaxplan Mobile, Architecture RelaxMate Mobile, Architecture RelaxBoss (web), Schema Relaxplan Mobile, Rules Relaxplan Mobile | Owner: Founder (solo developer)
 
 Label: `[Verified]` ada sumber (untuk bagian yang disalin dari RelaxMate: Architecture RelaxMate Mobile), `[Inference]` kesimpulan, `[Assumption]` bisa diubah. **Belum ada kode Relaxplan**; semua yang tidak berlabel `[Verified]` adalah rencana dan harus diperbarui mengikuti kode begitu ada (bila berbeda dari kode, kode yang benar). Kedalaman: **Lite**. Dokumen ini hanya mengatur sisi mobile dan tambahan di backend. Subsistem AI (rotasi key, `ChatCompletionClient`, `CrisisDetector`), enkripsi, dan admin tetap di Architecture web dan tidak diulang.
@@ -78,7 +78,7 @@ relaxplan-mobile-apps/              # nama repo; paket Dart: relaxplan
       texts/      # AppTexts (bank teks UI)
     features/
       startup/    # cek versi, splash, perbarui aplikasi
-      onboarding/ # slide, penyiapan notifikasi dan jam tidur
+      onboarding/ # slide pengenalan untuk tamu (penyiapan notifikasi ada di reminders/)
       auth/       # masuk, daftar, lupa sandi, cek email
       consent/    # gerbang consent AI
       home/       # Beranda, kartu progres, kartu AI
@@ -392,6 +392,15 @@ Tanpa perubahan kode aplikasi, skema, izin, atau backend. Baru: `test/core/notif
 - **Aksi:** `ContactLauncher` membuka `ACTION_DIAL` (`tel:`, ekstensi menjadi jeda koma, sama dengan web) atau `ACTION_VIEW` (hanya `https`) lewat `android_intent_plus`; tanpa izin baru. Bila gagal, pesan memuat nomor atau alamatnya.
 - **Catatan gaya hidup:** widget bersama `LifestyleNote` (FR-P050, RULE-P046); wajib dipakai layar tidur dan istirahat Fase 2.
 
+### 6.19 Onboarding dan status layar (implementasi TASK-P035) `[Unverified: kode ditulis 2026-12-10, belum dijalankan founder]`
+
+- **Onboarding (SCR-P02):** `features/onboarding/{data,state,ui}`. `OnboardingPreferences` (`SharedOnboardingPreferences`, kunci `onboarding_done` di `shared_preferences`, per perangkat, tidak dihapus saat keluar akun) dan `OnboardingPendingNotifier` (`onboardingPendingProvider`, dibaca serempak karena `sharedPreferencesProvider` sudah di-override di `bootstrap`). Isi slide di `onboardingSlides` (satu daftar, teks dari `AppTexts`). Rute `AppRoutes.onboarding` (`/welcome`).
+- **Pengalihan:** `authRedirect(onboardingPending:)`. Tamu dengan Onboarding tertunda dibawa ke `/welcome` dari rute mana pun kecuali teks hukum dan Kontak bantuan; setelah selesai, `/welcome` menuju Masuk. Akun yang sudah masuk tidak pernah melihat Onboarding (`/welcome` menuju Beranda atau Cek email). `routerProvider` mendengarkan `onboardingPendingProvider` seperti `setupPendingProvider`. Urutan awal menjadi: layar tunggu, Onboarding (sekali), Masuk atau Daftar, Cek email, Penyiapan (sekali), Beranda.
+- **Selesai:** "Lewati", "Buat akun", dan "Saya sudah punya akun" memanggil `complete()` lalu `router.go(...)`; `GoRouter` diambil sebelum menunggu karena perubahan penanda memicu pengalihan yang menutup layar.
+- **Status sinkron (CMP-P15):** `features/sync/state/sync_display.dart`: fungsi murni `syncDisplayOf(SyncStatus, pendingCount)` menjadi `SyncDisplay` (`saved`, `pending`, `offline`); `offline` menang, lalu antrean berisi atau status `pending`/`failed` menjadi "Menunggu sinkron". `syncDisplayProvider` membaca `syncControllerProvider` dan `pendingMutationCountProvider`. `SyncStatusChip` di Beranda.
+- **Offline (CMP-P16):** `offlineBannerVisibleProvider` benar selama `SyncStatus.offline` dan banner belum ditutup (`OfflineBannerDismissed`, hanya dalam memori; terbuka lagi setelah status keluar dari offline lalu offline kembali). Tidak ada pemantau koneksi: offline baru terdeteksi pada putaran sinkron berikutnya (masuk, kembali ke depan, mutasi, tarik untuk menyegarkan) dan banner hilang setelah putaran yang berhasil `[Assumption]`. Tanpa paket baru.
+- **Status per layar:** tabel Design bagian 4 dilengkapi untuk semua layar Fase 1 yang sudah ada. Layar yang sepenuhnya lokal mencatat offline sebagai "tidak berlaku"; layar yang memakai jaringan (akun, Hapus akun, Kontak bantuan) sudah menampilkan pesan offline sejak task masing-masing.
+
 ## 7. Autentikasi (Sanctum Personal Access Token)
 
 | Hal | Keputusan |
@@ -465,7 +474,7 @@ Perlindungan lain: `android:allowBackup="false"`; `usesCleartextTraffic` hanya d
 
 | Kondisi | Perilaku klien |
 |---|---|
-| Tanpa internet | Semua fitur inti tetap jalan; banner halus "Kamu sedang offline"; antrean menunggu; Bagi dengan AI dinonaktifkan dengan keterangan "Butuh internet" |
+| Tanpa internet | Semua fitur inti tetap jalan; `OfflineBanner` di Beranda setelah putaran sinkron gagal menjangkau server dan `SyncStatusChip` "Offline" (6.19); antrean menunggu; Bagi dengan AI dinonaktifkan dengan keterangan "Butuh internet" |
 | 401 | Hapus token hanya bila permintaan membawa token; arahkan ke Masuk; tidak menampilkan galat teknis |
 | 403 `consent_required` | Tampilkan consent versi terbaru (ConsentGate) |
 | 410 `cursor_expired` | Dorong antrean, tarik penuh, ganti data lokal |
@@ -625,3 +634,4 @@ Alat pengembangan di luar aplikasi: Node.js untuk `tool/mock_api.mjs` dan `tool/
 | 0.30 | 2026-12-10 | TASK-P053 Done: bagian 6.17 terverifikasi. |
 | 0.31 | 2026-12-10 | TASK-P054: bagian 6.18 (Kontak bantuan). Belum dijalankan. |
 | 0.32 | 2026-12-10 | TASK-P054 Done: bagian 6.18 terverifikasi; daftar Pengaturan di 6.17 disesuaikan. |
+| 0.33 | 2026-12-10 | TASK-P035: bagian 6.19 (Onboarding, pengalihan `onboardingPending`, `SyncDisplay`, banner offline); baris "Tanpa internet" di bagian 11 dan keterangan folder `onboarding/` disesuaikan. Belum dijalankan. |
