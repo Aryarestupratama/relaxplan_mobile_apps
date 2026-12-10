@@ -1,5 +1,5 @@
 # Relaxplan Mobile - PRD
-Version: 0.4 | Status: Draft | Last updated: 2026-12-06
+Version: 0.5 | Status: Draft | Last updated: 2026-12-10
 Depends on: PRD RelaxBoss (web), PRD RelaxMate Mobile, Architecture RelaxBoss (web), Rules RelaxBoss (web) | Owner: Founder (solo developer)
 
 Label klaim: `[Verified]` = ada sumber yang dicek, `[Inference]` = kesimpulan dari konteks, `[Assumption]` = asumsi yang bisa diubah. Kedalaman: **Lite**.
@@ -115,7 +115,7 @@ Dokumen ini adalah PRD aplikasi To-Do + Pomodoro yang disebut di PRD RelaxMate M
 | ID | Requirement | Prioritas |
 |---|---|---|
 | FR-P001 | Pengguna MUST dapat mendaftar, verifikasi email, masuk, keluar, dan reset sandi dengan aturan yang sama seperti RelaxMate (API-M001 s.d. M005); akun sama dengan web dan RelaxMate. Tanpa login Google. | Must |
-| FR-P002 | Sebelum fitur AI pertama (Bagi dengan AI), pengguna MUST menyetujui consent AI yang menyebut bahwa judul, kategori, tanggal, dan catatan tugas yang diisi diproses penyedia AI. Teks dan versinya dari server. Bagaimana ini berhubungan dengan consent RelaxMate: OQ-P2. | Must |
+| FR-P002 | Sebelum fitur AI pertama (Bagi dengan AI), pengguna MUST menyetujui consent AI yang menyebut bahwa judul, kategori, tanggal, dan catatan tugas yang diisi diproses penyedia AI. Teks dan versinya dari server. Consent Relaxplan **terpisah** dari consent RelaxMate (OQ-P2, diputuskan 2026-12-10). | Must |
 | FR-P003 | Pengguna MUST dapat menghapus akun dari aplikasi dengan konfirmasi kata sandi (API-M017); tautan Kebijakan Privasi dan Ketentuan MUST tersedia. | Must |
 
 **Tugas**
@@ -145,7 +145,7 @@ Dokumen ini adalah PRD aplikasi To-Do + Pomodoro yang disebut di PRD RelaxMate M
 | FR-P014 | Pratinjau MUST dapat diedit sebelum diterapkan: ubah porsi, pindah hari, hapus hari; total tetap 100% dan divalidasi di klien. AI selalu berlabel "Saran AI". | Must |
 | FR-P015 | **Terapkan** MUST membuat seluruh tugas hasil pembagian dalam satu operasi lokal (semua atau tidak sama sekali) dengan `plan_id`, lalu menyinkronkannya; "Batalkan" dalam 10 detik MUST menghapus semua tugas dari rencana itu. | Must |
 | FR-P016 | Batas beban AI MUST diatur server: permintaan per hari per pengguna (10, OQ-P3; satuannya permintaan pembagian, bukan pesan chat), 3 per menit, timeout 20 detik; kelebihan ditolak dengan pesan ramah dan sisa kuota tampil. Server tidak menyimpan isi permintaan. | Must |
-| FR-P017 | Teks metode pembagian di antarmuka MUST hanya menyebut metode dan klaim yang terverifikasi dengan rujukan (OQ-P1). Tidak ada klaim efek kesehatan atau nilai. | Must |
+| FR-P017 | Teks metode pembagian di antarmuka MUST hanya menyebut metode dan klaim yang terverifikasi dengan rujukan (OQ-P1). Diputuskan 2026-12-10: metode adalah bagi rata per hari kerja tanpa nama teori; antarmuka hanya menjelaskan cara kerjanya dengan kata netral dan tidak memuat klaim ilmiah, efek kesehatan, atau nilai. | Must |
 | FR-P018 | Teks tugas dan catatan yang dikirim ke AI MUST dibatasi pada isian formulir; tidak ada lampiran, kontak, atau data lain. Perlakuan keselamatan bila isi menyiratkan krisis: OQ-P5. | Must |
 
 **Sinkron**
@@ -230,8 +230,8 @@ Rincian dan alasan per paket di Architecture bagian 12.
 ## 10. Prasyarat
 
 - Aplikasi RelaxMate dan backend sudah berjalan dan stabil `[Verified: progress RelaxMate, MM1 selesai]`.
-- OQ-P1 (metode pembagian dan rujukan) dan OQ-P2 (consent AI bersama) diputuskan sebelum TASK-P013. OQ-P6 (zona waktu) sudah ditutup: mengambang.
-- Nama "Relaxplan" dicek ketersediaannya di Play Store dan domain atau media sosial (TASK-P002).
+- OQ-P1 (metode pembagian: bagi rata, tanpa klaim) dan OQ-P2 (consent AI terpisah) sudah diputuskan 2026-12-10. OQ-P6 (zona waktu) sudah ditutup: mengambang.
+- Nama "Relaxplan" sudah dicek founder di Play Store, domain, dan media sosial (TASK-P002, tidak ada yang sama); pemeriksaan akhir di Play Console saat TASK-P062.
 - Prompt pembagi tugas disusun founder (RULE-036 web) dan tidak dimuat di aplikasi.
 - Aturan kerja mobile (Rules ini) dan Doc Sync berlaku.
 
@@ -269,15 +269,15 @@ Rincian dan alasan per paket di Architecture bagian 12.
 
 | ID | Pertanyaan | Dampak | Status |
 |---|---|---|---|
-| OQ-P1 | Teori atau metode pembagian tugas yang dipakai (mis. time blocking, spaced distribution) dan rujukannya | Aturan porsi di server, teks UI, klaim toko | Open (blokir TASK-P013) |
-| OQ-P2 | Consent AI: dipakai bersama dengan RelaxMate (teks diperluas, versi naik) atau terpisah untuk Relaxplan | Alur consent, pengguna RelaxMate diminta menyetujui ulang | Open (blokir TASK-P022) |
+| OQ-P1 | Teori atau metode pembagian tugas yang dipakai (mis. time blocking, spaced distribution) dan rujukannya | Aturan porsi di server, teks UI, klaim toko | **Diputuskan 2026-12-10:** bagi rata per hari kerja (`even_spread`), deterministik di server, tanpa nama teori dan tanpa klaim; time blocking dan spaced distribution ditunda (TL-P30) |
+| OQ-P2 | Consent AI: dipakai bersama dengan RelaxMate (teks diperluas, versi naik) atau terpisah untuk Relaxplan | Alur consent, pengguna RelaxMate diminta menyetujui ulang | **Diputuskan 2026-12-10:** consent terpisah untuk Relaxplan (teks, versi, dan catatan persetujuan sendiri); pengguna RelaxMate tidak diminta menyetujui ulang |
 | OQ-P3 | Kuota harian AI pembagi tugas dan apakah terpisah dari kuota chat RelaxMate | Config server | **Diputuskan 2026-12-06:** 10 permintaan per pengguna per hari, terpisah dari kuota chat; kunci Groq dari `GROQ_KEYS_TODO` (ADR-P14) |
 | OQ-P4 | Apakah basis data lokal dienkripsi (SQLCipher) | Dependensi, performa, ukuran | Open (putuskan sebelum Fase 3) |
 | OQ-P5 | Apakah teks tugas dan catatan yang dikirim ke AI melewati `CrisisDetector` server | Keselamatan, biaya | Open, usulan: ya |
 | OQ-P6 | Zona waktu: tenggat mengambang di zona waktu perangkat (usulan) atau tetap WIB | Penjadwalan pengingat, pengguna WITA dan WIT | **Closed 2026-12-06:** mengambang (ADR-P05) |
 | OQ-P7 | Palet pastel: kode website saat ini mengalias sky, mint, dan peach ke lavender; apakah website dan RelaxMate diperbarui agar keempat pastel berbeda | Pembeda kategori secara visual | Open (Design OQ-DP1) |
 | OQ-P8 | Penyimpanan lampiran di hosting bersama: batas ukuran, kuota total, dan lokasi | Fase 3 | Open |
-| OQ-P9 | Nama final "Relaxplan": ketersediaan di Play Store, domain, dan media sosial | Identitas, ID aplikasi | Open (TASK-P002) |
+| OQ-P9 | Nama final "Relaxplan": ketersediaan di Play Store, domain, dan media sosial | Identitas, ID aplikasi | **Diputuskan 2026-12-10:** "Relaxplan" dipakai (pencarian founder tidak menemukan yang sama); periksa lagi di Play Console (TASK-P062) |
 | OQ-P10 | Gaya transisi pembagian: tugas hasil AI dibuat sebagai tugas terpisah per hari (usulan) atau satu tugas dengan subtugas per hari | Model data dan tampilan | Open, usulan: tugas terpisah dengan `plan_id` |
 | OQ-P11 | Judul tugas di notifikasi: tampil bawaan (usulan) dengan opsi sembunyikan (OQ-P30: bila disembunyikan, diganti teks netral) | Privasi | Open |
 
@@ -291,3 +291,4 @@ Rincian dan alasan per paket di Architecture bagian 12.
 | 0.2 | 2026-12-06 | Kuota AI diputuskan 10 permintaan per pengguna per hari (FR-P016, OQ-P3 ditutup); kunci Groq khusus `GROQ_KEYS_TODO`. |
 | 0.3 | 2026-12-06 | OQ-P6 ditutup: tenggat mengambang. |
 | 0.4 | 2026-12-10 | FR-P011 dan OQ-P11: judul disembunyikan di notifikasi dengan teks netral, bukan hanya di layar kunci (OQ-P30, TASK-P063). |
+| 0.5 | 2026-12-10 | OQ-P1 (bagi rata tanpa klaim), OQ-P2 (consent terpisah), dan OQ-P9 (nama dipakai) diputuskan; FR-P002, FR-P017, dan prasyarat disesuaikan. Hanya docs. |

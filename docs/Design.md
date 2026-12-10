@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Design System dan Spesifikasi Layar
-Version: 0.16 | Status: Draft | Last updated: 2026-12-10
+Version: 0.17 | Status: Draft | Last updated: 2026-12-10
 Depends on: PRD Relaxplan Mobile, Architecture Relaxplan Mobile, Design RelaxMate Mobile, Design RelaxBoss (web) | Owner: Founder (solo developer)
 
 Label: `[Verified]` ada sumber, `[Assumption]` bisa diubah. Kedalaman: **Lite**. Platform: Android (phone) dulu, mode terang, portrait saja. Tata letak layar yang tidak tertulis dibangun sederhana (fungsi dulu) memakai token dan komponen di dokumen ini (RULE-P007). **Layar yang sudah dibangun: SCR-P18 (Pengaturan, Fase 1), SCR-P09 (Beranda), SCR-P10 (Tambah dan ubah tugas), SCR-P11 (Detail tugas), dan SCR-P12 (Tugas, tampilan Daftar), dan SCR-P03 s.d. SCR-P06 (Daftar, Masuk, Lupa kata sandi, Cek email), SCR-P20 (Hapus akun), SCR-P47 (teks Ketentuan dan Privasi), SCR-P22 (Perbarui aplikasi), SCR-P07 (Penyiapan, notifikasi saja), SCR-P21 (Kontak bantuan), dan SCR-P02 (Onboarding); lihat bagian 4.**
@@ -256,7 +256,7 @@ Sheet: Nama tugas, Kategori (chip), Prioritas (3 chip), Tanggal dan Jam (`DateTi
 **Dibangun (TASK-P033)** `[Assumption: tata letak sederhana, tanpa mockup J3]`: bar atas (kembali, "Detail tugas", tombol pensil "Ubah tugas"); judul (H2, dicoret bila selesai); baris chip meta (kategori, prioritas, Dikerjakan, tenggat, estimasi) dan penanda terlambat dengan "Geser jadwal?"; Deskripsi bila ada; Status lewat `AppSegmentedControl` (Belum, Dikerjakan, Selesai); lalu bagian Subtugas: judul dengan hitungan "n/m", bilah progres, daftar dalam `SurfaceCard` (kotak centang, nama, tombol hapus berarea 48dp), dan isian "Tambah subtugas" dengan tombol "Tambah". Pada 20 subtugas isian diganti keterangan batas. Menghapus subtugas langsung berlaku dengan `Snack` tanpa "Batalkan" (TL-P19). Lampiran (Fase 3), waktu fokus (Fase 2), dan kolaborasi (TL-P07) belum ada.
 
 ### SCR-P13 s.d. P17 Bagi dengan AI
-Langkah 1 dari 3 input (nama, kategori, mulai, deadline, waktu per hari, hari dilewati, catatan); langkah 2 pratinjau berisi `DayPlanCard` dan tombol "Terapkan" dan "Susun ulang"; langkah 3 sukses dengan "Lihat jadwal", "Kembali ke Beranda", dan "Batalkan" (10 detik). Label "Saran AI" selalu terlihat. Nama metode dan klaim hanya setelah OQ-P1. Bila AI gagal: SCR-P17 (input tetap, "Coba lagi", "Atur jadwal sendiri"). Hasil terapan menjadi tugas per hari (OQ-P10).
+Langkah 1 dari 3 input (nama, kategori, mulai, deadline, waktu per hari, hari dilewati, catatan); langkah 2 pratinjau berisi `DayPlanCard` dan tombol "Terapkan" dan "Susun ulang"; langkah 3 sukses dengan "Lihat jadwal", "Kembali ke Beranda", dan "Batalkan" (10 detik). Label "Saran AI" selalu terlihat. Tanpa nama teori dan tanpa klaim (OQ-P1 diputuskan 2026-12-10); hanya teks netral "Dibagi rata ke hari-hari yang tersedia". Bila AI gagal: SCR-P17 (input tetap, "Coba lagi", "Atur jadwal sendiri"). Hasil terapan menjadi tugas per hari (OQ-P10).
 
 ### SCR-P18 Pengaturan
 Kartu profil, lalu `SettingsGroup`: Pengingat (Notifikasi, Tidur dan istirahat [F2], Fokus dan jeda [F2], Kebiasaan sehat [F3]), Tampilan dan tugas (Tampilan awal, Cara menilai prioritas, Kategori saya [F3]), Akun (Hubungkan Relaxmate [F4], Bantuan dan umpan balik, Kontak bantuan, Tentang Relaxplan, Keluar), lalu "Hapus akun" (satu-satunya elemen berwarna `danger`).
@@ -364,3 +364,4 @@ Jangan memakai: "gagal", "malas", "buruk", "terlambat!", hitungan streak, atau k
 | 0.14 | 2026-12-10 | TASK-P036: bagian 9 (Aksesibilitas) ditinjau terhadap kode dan dilengkapi catatan implementasi. Belum dijalankan. |
 | 0.15 | 2026-12-10 | TASK-P036 Done: catatan implementasi bagian 9 terverifikasi. |
 | 0.16 | 2026-12-10 | TASK-P063: teks saklar Pengaturan menjadi "Sembunyikan judul di notifikasi" (notifikasi berjudul netral). |
+| 0.17 | 2026-12-10 | Alur Bagi dengan AI (SCR-P13 s.d. P17): teks metode netral sesuai OQ-P1. Hanya docs. |

@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Architecture
-Version: 0.41 | Status: Draft | Last updated: 2026-12-10
+Version: 0.42 | Status: Draft | Last updated: 2026-12-10
 Depends on: PRD Relaxplan Mobile, Architecture RelaxMate Mobile, Architecture RelaxBoss (web), Schema Relaxplan Mobile, Rules Relaxplan Mobile | Owner: Founder (solo developer)
 
 Label: `[Verified]` ada sumber (untuk bagian yang disalin dari RelaxMate: Architecture RelaxMate Mobile), `[Inference]` kesimpulan, `[Assumption]` bisa diubah. **Belum ada kode Relaxplan**; semua yang tidak berlabel `[Verified]` adalah rencana dan harus diperbarui mengikuti kode begitu ada (bila berbeda dari kode, kode yang benar). Kedalaman: **Lite**. Dokumen ini hanya mengatur sisi mobile dan tambahan di backend. Subsistem AI (rotasi key, `ChatCompletionClient`, `CrisisDetector`), enkripsi, dan admin tetap di Architecture web dan tidak diulang.
@@ -207,7 +207,7 @@ Balasan 200:
     "remaining_today": 4 } }
 ```
 
-`method` adalah kunci metode di server (nilai final menunggu OQ-P1; `even_spread` adalah penanda sementara). `portion_percent` dijumlahkan tepat 100 oleh server. Bila AI gagal, `ai_text` bernilai `false` dan `title` berbentuk "Bagian n dari N" dengan `description` kosong. Klien tidak pernah menampilkan nama metode sebagai klaim ilmiah sebelum OQ-P1 selesai (FR-P017).
+`method` adalah kunci metode di server (nilai final `even_spread`, OQ-P1 diputuskan 2026-12-10). `portion_percent` dijumlahkan tepat 100 oleh server. Bila AI gagal, `ai_text` bernilai `false` dan `title` berbentuk "Bagian n dari N" dengan `description` kosong. Klien tidak pernah menampilkan nama teori atau klaim ilmiah; hanya teks netral seperti "Dibagi rata ke hari-hari yang tersedia" (FR-P017, RULE-P084).
 
 ### 5.3 Klien API (implementasi TASK-P020) `[Unverified: kode ditulis 2026-12-06, belum dijalankan]`
 
@@ -240,7 +240,7 @@ Catatan kondisi server: `X-App-Id` dibaca server sejak TASK-P011 (terverifikasi 
 
 ### 6.2 Bagi dengan AI
 
-1. Klien mengirim API-P003. **Server menghitung porsi per hari secara deterministik** (hari kerja tersedia di antara `start_date` dan `deadline` dikurangi hari dilewati; porsi merata dengan sisa dibagi ke hari-hari awal; nilai akhir dijumlahkan 100%) di `TaskSplitPlanner` `[Assumption: aturan final menunggu OQ-P1]`.
+1. Klien mengirim API-P003. **Server menghitung porsi per hari secara deterministik** (hari kerja tersedia di antara `start_date` dan `deadline` dikurangi hari dilewati; porsi merata dengan sisa dibagi ke hari-hari awal; nilai akhir dijumlahkan 100%) di `TaskSplitPlanner` `[Diputuskan 2026-12-10, OQ-P1: bagi rata per hari kerja; AI hanya menulis teks]`.
 2. Server memanggil `ChatCompletionClient` dengan prompt milik founder (RULE-036 web) **hanya** untuk judul dan deskripsi tiap bagian; keluaran divalidasi (jumlah bagian, panjang, JSON) sebelum dikembalikan. Kunci API diambil dari kumpulan `GROQ_KEYS_TODO` (terpisah dari `GROQ_KEYS_CHAT` milik chat dan `GROQ_KEYS_ASSESSMENT` milik asesmen; ADR-P14). Gagal atau melewati 20 detik: fallback "Bagian n dari N" dan `ai_text=false`.
 3. Klien menampilkan pratinjau yang dapat diedit (state memori, bukan basis data). Hanya saat **Terapkan**: satu transaksi Drift membuat satu `plan` dan N `task` (`source=ai`, `plan_id`, `portion_percent`, `due_date` per hari), menambah `outbox`, lalu `replan()` pengingat.
 4. "Batalkan" (10 detik): satu transaksi menghapus semua tugas dengan `plan_id` itu (dan plan-nya) selama belum ada yang berstatus selain Belum; mutasi `delete` dikirim bila sudah sempat sinkron.
@@ -322,6 +322,8 @@ Keluar atau 401 yang sah: batalkan semua pengingat terjadwal, hapus basis data l
 **OEM (Xiaomi, Oppo).** Tidak ada dokumentasi resmi pengembang; sumber komunitas (dontkillmyapp.com dan panduan lain) sepakat: Xiaomi (MIUI, HyperOS) paling tidak andal; perlu Autostart, Battery saver "No restrictions", kunci di recents. Oppo, realme, OnePlus (ColorOS): "Do not optimize" atau izinkan aktivitas latar belakang, aktifkan auto-launch, matikan pembekuan latar belakang. Komponen layar OEM tidak dipublikasikan dan dapat berubah, jadi `android_intent_plus` hanya dipakai untuk layar publik (detail aplikasi, pengecualian baterai) dan panduan OEM berupa teks. Menyapu aplikasi dari recents atau pembersih bawaan dapat menghentikan paksa.
 
 **Hasil uji perangkat (founder, 2026-12-09, satu perangkat; model dan versi Android tidak dicatat).** Izin notifikasi diberikan; `canScheduleExactNotifications()` bernilai true. Mode INEXACT, +5 menit: muncul sekitar 2 menit setelah jadwal (layar mati). Mode EXACT setelah izin alarm tepat diaktifkan, +5 menit: tepat waktu. Uji lain (termasuk ketahanan restart) dilaporkan aman; +60 menit tidak diuji. **Keputusan akhir:** karena founder ingin pengingat saat tenggat tepat, `SCHEDULE_EXACT_ALARM` dipertahankan sebagai opsi (ADR-P15). **Batas kesimpulan:** satu perangkat, layar mati hanya beberapa menit (belum Doze dalam), belum diuji di Android 14+ dengan izin ditolak bawaan, dan belum di OEM dengan pengaturan bawaan Xiaomi atau Oppo; perilaku Android 14+ dan OEM dicek di TASK-P061.
+
+**Hasil TASK-P061 (founder, 2026-12-10).** Founder menguji pengingat di perangkat nyata sesuai butir panduan (termasuk Xiaomi dan Oppo, judul netral dengan dua setelan layar kunci) dan melaporkan "sesuai butir dan aman". Angka per perangkat (model, versi, selisih menit) **tidak dilaporkan**, jadi aturan ADR-P15 di bawah tidak dapat dievaluasi dengan angka; ADR-P15 dipertahankan apa adanya (izin alarm tepat tetap opsional).
 
 **Aturan keputusan ADR-P15.** Bila di >= 2 perangkat nyata (termasuk satu Xiaomi atau Oppo) mode `INEXACT` menampilkan notifikasi dalam kira-kira 10 menit pada layar mati dan Doze: buang `SCHEDULE_EXACT_ALARM` dan kartu izinnya (lebih sederhana, tanpa risiko Play). Bila tidak: pertahankan sebagai peningkatan opsional di Pengaturan. Alat uji: spike sekali pakai di luar repo (tidak di-commit).
 
@@ -612,6 +614,8 @@ Alat pengembangan di luar aplikasi: Node.js untuk `tool/mock_api.mjs` dan `tool/
 | ADR-P13 | Saluran notifikasi terpisah: `deadline`, `focus`, `sleep`, `sleep_affirmation` (tingkat penting rendah) | Pengguna dapat mengatur tiap jenis di pengaturan sistem; afirmasi tengah tidur tidak membangunkan | Saluran dibuat sekali; mengubah tingkat penting butuh saluran baru |
 | ADR-P14 | Relaxplan memakai kumpulan kunci Groq sendiri (`GROQ_KEYS_TODO`), terpisah dari `GROQ_KEYS_CHAT` dan `GROQ_KEYS_ASSESSMENT`; kuota harian 10 permintaan pembagian per pengguna | Kuota habis di satu produk tidak menghabiskan produk lain; satuan kuota Relaxplan berbeda (permintaan, bukan chat) | Menambah case `AiFeature::Todo` (`'todo'`): kunci dibaca dari `relaxboss.ai.keys.todo`, konfigurasi (prompt, model) dari `relaxboss.ai.features.todo`; `ProductionReadiness` dan `AdminStatsService` ikut mencakup fitur baru secara otomatis, dan `ai_usage_daily.feature` (varchar 20) menampung `todo` `[Verified: kode repo web, 2026-12-06]`; `ai_usage_daily` tidak memuat identitas pengguna, jadi kuota per pengguna tetap di `relaxplan_split_requests` |
 | ADR-P15 | **Diputuskan 2026-12-09 `[Assumption]`, diperbarui atas permintaan founder:** pengingat memakai `SCHEDULE_EXACT_ALARM` (bukan `USE_EXACT_ALARM`) sebagai peningkatan opsional: mode tepat (`exactAllowWhileIdle`) bila izin diberikan, selain itu `inexactAllowWhileIdle`. Aplikasi harus berfungsi baik tanpa izin itu. Uji satu perangkat: INEXACT telat sekitar 2 menit, EXACT tepat waktu | Founder ingin pengingat saat tenggat tepat; Play membatasi `USE_EXACT_ALARM`; izin tepat ditolak secara bawaan di Android 14+ dan dapat dicabut, jadi dua mode wajib didukung | Satu kartu izin dan pemeriksaan `canScheduleExactNotifications()` pada setiap `replan()`; risiko tinjauan Play untuk `SCHEDULE_EXACT_ALARM` dicek di TASK-P062 (bila bermasalah, izin dibuang dan kembali ke mode tidak tepat saja) |
+| ADR-P16 | **Diputuskan 2026-12-10:** consent AI Relaxplan terpisah dari RelaxMate (teks, versi, dan catatan persetujuan sendiri) | Pengguna RelaxMate tidak diminta menyetujui ulang; teks hanya menyebut data Relaxplan (nama tugas, kategori, tanggal, catatan) | Satu rute dan satu teks lagi di web (TASK-P022); pengguna kedua aplikasi menyetujui dua kali |
+| ADR-P17 | **Diputuskan 2026-12-10:** pembagian tugas = bagi rata per hari kerja (`even_spread`), tanpa nama teori dan tanpa klaim keilmuan | Tidak ada risiko klaim tak terverifikasi (RULE-P049, P084); hasil mudah dijelaskan dan diedit | Kurang "pintar" daripada time blocking atau spaced distribution (TL-P30) |
 
 ---
 
@@ -627,10 +631,10 @@ Alat pengembangan di luar aplikasi: Node.js untuk `tool/mock_api.mjs` dan `tool/
 
 | ID | Pertanyaan | Status |
 |---|---|---|
-| OQ-AP1 | Kecocokan `SCHEDULE_EXACT_ALARM` dengan kebijakan Play untuk Relaxplan, dan perilaku di Android 12 hingga 15 | Sebagian: keputusan ADR-P15 diambil (izin opsional); kecocokan Play dicek di TASK-P062, perilaku Android 14+ di TASK-P061 |
-| OQ-AP2 | Perilaku plugin notifikasi di Oppo dan Xiaomi (penghemat baterai, mulai otomatis) dan panduan yang efektif | Open (sebagian): uji TASK-P003 hanya satu perangkat; panduan OEM dan uji >= 2 perangkat di TASK-P041 dan P061 |
+| OQ-AP1 | Kecocokan `SCHEDULE_EXACT_ALARM` dengan kebijakan Play untuk Relaxplan, dan perilaku di Android 12 hingga 15 | Sebagian: keputusan ADR-P15 diambil (izin opsional); perilaku perangkat dikonfirmasi di TASK-P061; kecocokan Play dicek di TASK-P062 |
+| OQ-AP2 | Perilaku plugin notifikasi di Oppo dan Xiaomi (penghemat baterai, mulai otomatis) dan panduan yang efektif | **Closed** (TASK-P061, 2026-12-10): founder menguji sesuai butir dan melaporkan aman; angka per perangkat tidak dirinci |
 | OQ-AP3 | Berkas Drift terbangkit di-commit atau tidak | **Closed** (TASK-P005): di-commit |
-| OQ-AP4 | Nama rute dan consent AI bersama (lihat OQ-P2) | Open |
+| OQ-AP4 | Nama rute dan consent AI bersama (lihat OQ-P2) | Sebagian: OQ-P2 diputuskan 2026-12-10 (consent terpisah, ADR-P16); nama rute dan versi teks ditetapkan di TASK-P022 setelah membaca kode consent web |
 | OQ-AP5 | Batas 200 pengingat dan jendela 30 hari memadai untuk pengguna dengan banyak tugas | **Closed** (TASK-P042, 2026-12-10): dipertahankan; tinjau ulang setelah TASK-P052 |
 
 ## Change Log
@@ -678,3 +682,4 @@ Alat pengembangan di luar aplikasi: Node.js untuk `tool/mock_api.mjs` dan `tool/
 | 0.39 | 2026-12-10 | OQ-P29 diputuskan (tanpa lapisan privasi daftar aplikasi terbaru di Fase 1; bagian 8 disesuaikan) dan OQ-P30 diputuskan (judul netral saat saklar aktif; 6.14 dicatat, TASK-P063). Hanya docs. |
 | 0.40 | 2026-12-10 | TASK-P063: judul netral di notifikasi saat "sembunyikan judul" aktif (6.3 langkah 5, 6.14, 6.17, 6.21). Belum dijalankan. |
 | 0.41 | 2026-12-10 | TASK-P063 Done: judul netral di notifikasi (6.14) terverifikasi. |
+| 0.42 | 2026-12-10 | TASK-P061 Done (OQ-AP2 ditutup); OQ-P1 dan OQ-P2 diputuskan (ADR-P16, ADR-P17; 5.2, 6.2, OQ-AP4). Hanya docs. |
