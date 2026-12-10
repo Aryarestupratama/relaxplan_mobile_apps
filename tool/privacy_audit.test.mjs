@@ -231,9 +231,12 @@ test('prefs-keys: kunci bernama sensitif gagal, literal WARN', () => {
   assert.equal(status(run({ 'lib/p.dart': "void f(p) { p.setBool('x', true); }\n" }), 'prefs-keys'), 'WARN');
 });
 
-test('app-switcher: WARN tanpa pelindung; FLAG_SECURE melolosinya', () => {
-  assert.equal(status(run({ 'lib/app.dart': 'void f() {}\n' }), 'app-switcher'), 'WARN');
+test('app-switcher: tanpa pelindung hanya INFO (OQ-P29 diputuskan); FLAG_SECURE tanpa catatan', () => {
+  const none = run({ 'lib/app.dart': 'void f() {}\n' });
+  assert.equal(status(none, 'app-switcher'), 'PASS');
+  assert.match(messages(none, 'app-switcher'), /OQ-P29/);
   assert.equal(status(run({ 'lib/app.dart': 'void f() {}\n', 'android/app/src/main/kotlin/MainActivity.kt': 'window.setFlags(FLAG_SECURE, FLAG_SECURE)' }), 'app-switcher'), 'PASS');
+  assert.equal(messages(run({ 'lib/app.dart': 'void f() {}\n', 'android/app/src/main/kotlin/MainActivity.kt': 'window.setFlags(FLAG_SECURE, FLAG_SECURE)' }), 'app-switcher'), '');
 });
 
 test('notification-payload: NotificationVisibility.private tanpa teks netral diberi WARN (OQ-P30)', () => {

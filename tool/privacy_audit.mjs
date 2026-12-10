@@ -696,15 +696,15 @@ check('notification-payload', 'Payload notifikasi hanya ID; judul di layar kunci
   return issues;
 });
 
-check('app-switcher', 'Layar disamarkan di daftar aplikasi terbaru (janji Architecture 8)', 'Architecture 8, NFR-P01', () => {
+check('app-switcher', 'Layar disamarkan di daftar aplikasi terbaru (opsional; ditunda ke TL-P29)', 'Architecture 8, NFR-P01', () => {
   const kotlin = PROJECT_FILES.filter((f) => /^android\/app\/src\/.*\.(kt|java)$/.test(f));
   const flagSecure = kotlin.some((f) => /FLAG_SECURE/.test(textOf(f) ?? ''));
   const lifecycle = LIB_FILES.some((f) => f.code.some((l) => /AppLifecycleState\s*\.\s*(inactive|hidden)/.test(l)));
   const pkg = /^\s{2}(flutter_windowmanager|secure_application|no_screenshot|screen_protector)\s*:/m.test(readText('pubspec.yaml') ?? '');
   if (flagSecure || lifecycle || pkg) return [];
   return [{
-    level: 'WARN',
-    msg: 'Architecture 8 menyebut lapisan privasi, tetapi tidak ada FLAG_SECURE, penanganan inactive/hidden, atau paket yang memberinya (OQ-P29)',
+    level: 'INFO',
+    msg: 'tidak ada lapisan privasi di daftar aplikasi terbaru; diputuskan tidak dibuat di Fase 1 (OQ-P29); tinjau ulang saat data tidur dan catatan ada (TL-P29)',
     where: 'lib/ dan android/',
   }];
 });

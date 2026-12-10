@@ -1,5 +1,5 @@
 # Relaxplan Mobile - TODO Later
-Version: 0.10 | Last updated: 2026-12-10
+Version: 0.11 | Last updated: 2026-12-10
 Depends on: PRD Relaxplan Mobile, Rules Relaxplan Mobile | Owner: Founder (solo developer)
 
 Tempat menaruh ide di luar PRD (RULE-P003). Item di sini **bukan komitmen**: tidak boleh dikerjakan sebelum masuk PRD dengan ID FR dan prioritas. Format: ide, alasan, dan catatan yang perlu diputuskan lebih dulu.
@@ -34,3 +34,4 @@ Tempat menaruh ide di luar PRD (RULE-P003). Item di sini **bukan komitmen**: tid
 | TL-P26 | Pemantau koneksi (mis. `connectivity_plus`) agar status "Offline" dan `OfflineBanner` muncul dan hilang seketika, lalu memicu sinkron saat koneksi kembali | Saat ini offline baru terlihat setelah putaran sinkron gagal dan hilang setelah putaran berikutnya berhasil (Architecture 6.19) | Paket baru (RULE-P060) dan pemicu sinkron baru harus dicatat di Architecture 6.1 (RULE-P035); status koneksi bukan jaminan server terjangkau |
 | TL-P27 | Pemeriksaan kontras warna otomatis (`textContrastGuideline`) dan tinjauan kontras token pastel di atas teks navy | NFR-P03 meminta makna tidak bergantung pada warna, tetapi rasio kontras belum diukur; P036 hanya memeriksa target sentuh, label, dan skala teks | Panduan Flutter memeriksa dari tangkapan layar dan sering menandai keadaan nonaktif atau teks samar (`textMuted`); butuh keputusan ambang (AA 4,5:1) dan mungkin penyesuaian token (Design 2) |
 | TL-P28 | Periksa APK atau AAB hasil build (izin akhir, `debuggable`, jejak dev) dengan alat Android SDK (`aapt2`, `bundletool`) di preflight rilis | `tool/privacy_audit.mjs` hanya membaca sumber dan manifest gabungan (Architecture 6.21); artefak akhir bisa berbeda | Butuh Android SDK di mesin rilis sehingga tidak lagi tanpa dependensi; putuskan saat TASK-P062 |
+| TL-P29 | Lapisan privasi di daftar aplikasi terbaru (mis. `FLAG_SECURE`), sebaiknya sebagai pengaturan opsional | Fase 2 dan 3 menyimpan data tidur dan catatan belajar yang lebih sensitif daripada daftar tugas; diputuskan tidak dibuat di Fase 1 (OQ-P29) | `FLAG_SECURE` memblokir tangkapan dan rekaman layar, padahal pengguna sering memotret jadwal; lapisan Flutter pada `inactive` tidak dijamin terpasang sebelum Android mengambil cuplikan `[Inference]`; putuskan saat layar tidur atau catatan dirancang |
