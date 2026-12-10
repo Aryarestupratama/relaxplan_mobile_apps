@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Design System dan Spesifikasi Layar
-Version: 0.14 | Status: Draft | Last updated: 2026-12-10
+Version: 0.15 | Status: Draft | Last updated: 2026-12-10
 Depends on: PRD Relaxplan Mobile, Architecture Relaxplan Mobile, Design RelaxMate Mobile, Design RelaxBoss (web) | Owner: Founder (solo developer)
 
 Label: `[Verified]` ada sumber, `[Assumption]` bisa diubah. Kedalaman: **Lite**. Platform: Android (phone) dulu, mode terang, portrait saja. Tata letak layar yang tidak tertulis dibangun sederhana (fungsi dulu) memakai token dan komponen di dokumen ini (RULE-P007). **Layar yang sudah dibangun: SCR-P18 (Pengaturan, Fase 1), SCR-P09 (Beranda), SCR-P10 (Tambah dan ubah tugas), SCR-P11 (Detail tugas), dan SCR-P12 (Tugas, tampilan Daftar), dan SCR-P03 s.d. SCR-P06 (Daftar, Masuk, Lupa kata sandi, Cek email), SCR-P20 (Hapus akun), SCR-P47 (teks Ketentuan dan Privasi), SCR-P22 (Perbarui aplikasi), SCR-P07 (Penyiapan, notifikasi saja), SCR-P21 (Kontak bantuan), dan SCR-P02 (Onboarding); lihat bagian 4.**
@@ -316,7 +316,7 @@ Jangan memakai: "gagal", "malas", "buruk", "terlambat!", hitungan streak, atau k
 - Notifikasi memakai teks yang jelas tanpa bergantung pada suara atau getar; afirmasi tengah tidur tanpa suara.
 - Diperiksa dengan TalkBack saat mengerjakan UI (RULE-P055).
 
-**Dibangun (TASK-P036)** `[Unverified: belum dijalankan founder]`: butir di atas ditinjau terhadap kode (rincian di Architecture 6.20). Diperbaiki: label isian melekat pada kolomnya, kontrol bergaya `excludeSemantics` punya aksi ketuk, kartu dan baris yang bisa diketuk berperan tombol, judul `EmptyState` adalah heading, transisi layar, sheet, dan dialog mati saat gerak dikurangi. Pemeriksaan otomatis: target >= 48dp dan label kontrol pada Beranda, Tugas, Detail tugas, Pengaturan, Onboarding, Masuk, dan Daftar pada layar 360dp dengan teks 200%. Kontras warna belum diperiksa otomatis (TL-P27).
+**Dibangun (TASK-P036)** `[Verified: analyze, test, dan uji manual lolos, dikonfirmasi founder 2026-12-10]`: butir di atas ditinjau terhadap kode (rincian di Architecture 6.20). Diperbaiki: label isian melekat pada kolomnya, kontrol bergaya `excludeSemantics` punya aksi ketuk, kartu dan baris yang bisa diketuk berperan tombol, judul `EmptyState` adalah heading, transisi layar, sheet, dan dialog mati saat gerak dikurangi. Pemeriksaan otomatis: target >= 48dp dan label kontrol pada Beranda, Tugas, Detail tugas, Pengaturan, Onboarding, Masuk, dan Daftar pada layar 360dp dengan teks 200%. Kontras warna belum diperiksa otomatis (TL-P27).
 
 ---
 
@@ -362,3 +362,4 @@ Jangan memakai: "gagal", "malas", "buruk", "terlambat!", hitungan streak, atau k
 | 0.12 | 2026-12-10 | TASK-P035: SCR-P02 (Onboarding) dibangun; CMP-P15 `SyncStatusChip`, CMP-P16 `OfflineBanner`, CMP-P17 `PageIndicator` dibangun; tabel status per layar dilengkapi (SCR-P01, P02, P03 s.d. P06, P07, P18, P21) dan kolom offline Beranda diperbarui. Belum dijalankan. |
 | 0.13 | 2026-12-10 | TASK-P035 Done: SCR-P02, CMP-P15 s.d. P17, dan tabel status per layar terverifikasi (uji manual founder). |
 | 0.14 | 2026-12-10 | TASK-P036: bagian 9 (Aksesibilitas) ditinjau terhadap kode dan dilengkapi catatan implementasi. Belum dijalankan. |
+| 0.15 | 2026-12-10 | TASK-P036 Done: catatan implementasi bagian 9 terverifikasi. |

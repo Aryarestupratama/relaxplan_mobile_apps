@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Architecture
-Version: 0.35 | Status: Draft | Last updated: 2026-12-10
+Version: 0.36 | Status: Draft | Last updated: 2026-12-10
 Depends on: PRD Relaxplan Mobile, Architecture RelaxMate Mobile, Architecture RelaxBoss (web), Schema Relaxplan Mobile, Rules Relaxplan Mobile | Owner: Founder (solo developer)
 
 Label: `[Verified]` ada sumber (untuk bagian yang disalin dari RelaxMate: Architecture RelaxMate Mobile), `[Inference]` kesimpulan, `[Assumption]` bisa diubah. **Belum ada kode Relaxplan**; semua yang tidak berlabel `[Verified]` adalah rencana dan harus diperbarui mengikuti kode begitu ada (bila berbeda dari kode, kode yang benar). Kedalaman: **Lite**. Dokumen ini hanya mengatur sisi mobile dan tambahan di backend. Subsistem AI (rotasi key, `ChatCompletionClient`, `CrisisDetector`), enkripsi, dan admin tetap di Architecture web dan tidak diulang.
@@ -401,7 +401,7 @@ Tanpa perubahan kode aplikasi, skema, izin, atau backend. Baru: `test/core/notif
 - **Offline (CMP-P16):** `offlineBannerVisibleProvider` benar selama `SyncStatus.offline` dan banner belum ditutup (`OfflineBannerDismissed`, hanya dalam memori; terbuka lagi setelah status keluar dari offline lalu offline kembali). Tidak ada pemantau koneksi: offline baru terdeteksi pada putaran sinkron berikutnya (masuk, kembali ke depan, mutasi, tarik untuk menyegarkan) dan banner hilang setelah putaran yang berhasil `[Assumption]`. Tanpa paket baru.
 - **Status per layar:** tabel Design bagian 4 dilengkapi untuk semua layar Fase 1 yang sudah ada. Layar yang sepenuhnya lokal mencatat offline sebagai "tidak berlaku"; layar yang memakai jaringan (akun, Hapus akun, Kontak bantuan) sudah menampilkan pesan offline sejak task masing-masing.
 
-### 6.20 Aksesibilitas dasar (implementasi TASK-P036) `[Unverified: kode dan tes ditulis 2026-12-10, belum dijalankan founder]`
+### 6.20 Aksesibilitas dasar (implementasi TASK-P036) `[Verified: analyze, test, dan uji manual lolos, dikonfirmasi founder 2026-12-10]`
 
 Tinjauan statis seluruh `lib/` terhadap RULE-P055 dan NFR-P03 (Flutter tidak ada di sandbox, jadi tanpa TalkBack dan tanpa tes yang dijalankan). Temuan dan perbaikannya:
 
@@ -650,3 +650,4 @@ Alat pengembangan di luar aplikasi: Node.js untuk `tool/mock_api.mjs` dan `tool/
 | 0.33 | 2026-12-10 | TASK-P035: bagian 6.19 (Onboarding, pengalihan `onboardingPending`, `SyncDisplay`, banner offline); baris "Tanpa internet" di bagian 11 dan keterangan folder `onboarding/` disesuaikan. Belum dijalankan. |
 | 0.34 | 2026-12-10 | TASK-P035 Done: bagian 6.19 terverifikasi. |
 | 0.35 | 2026-12-10 | TASK-P036: bagian 6.20 (aksesibilitas dasar: label isian, aksi ketuk eksplisit, peran tombol, `ReducedMotionScope`, tes aksesibilitas). Belum dijalankan. |
+| 0.36 | 2026-12-10 | TASK-P036 Done: bagian 6.20 terverifikasi. |
