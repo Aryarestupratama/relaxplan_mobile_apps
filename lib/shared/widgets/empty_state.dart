@@ -43,7 +43,10 @@ class EmptyState extends StatelessWidget {
             child: Icon(icon, size: RbSize.icon, color: colors.primary),
           ),
           SizedBox(height: space.lg),
-          Text(title, style: text.h2, textAlign: TextAlign.center),
+          Semantics(
+            header: true,
+            child: Text(title, style: text.h2, textAlign: TextAlign.center),
+          ),
           SizedBox(height: space.sm),
           Text(message, style: text.small, textAlign: TextAlign.center),
           if (label != null && onTap != null) ...<Widget>[

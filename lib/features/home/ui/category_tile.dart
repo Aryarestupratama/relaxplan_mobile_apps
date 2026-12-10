@@ -33,6 +33,7 @@ class CategoryTile extends StatelessWidget {
       button: true,
       label: AppTexts.categoryTileLabel(category.name, count),
       excludeSemantics: true,
+      onTap: onTap,
       child: SizedBox(
         width: RbSize.categoryTileWidth,
         child: SurfaceCard(

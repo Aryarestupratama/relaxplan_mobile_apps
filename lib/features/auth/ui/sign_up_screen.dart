@@ -205,8 +205,10 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
           ),
         ),
         SizedBox(height: space.lg),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
+        // Wrap: pada teks 200% kalimat dan tautan turun ke baris berikutnya.
+        Wrap(
+          alignment: WrapAlignment.center,
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: <Widget>[
             Text(AppTexts.haveAccountPrompt, style: text.small),
             TextButton(

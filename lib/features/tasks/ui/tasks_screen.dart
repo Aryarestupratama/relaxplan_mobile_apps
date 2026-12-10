@@ -179,6 +179,7 @@ class _DoneGroupState extends State<_DoneGroup> {
           expanded: _expanded,
           label: title,
           excludeSemantics: true,
+          onTap: () => setState(() => _expanded = !_expanded),
           child: InkWell(
             onTap: () => setState(() => _expanded = !_expanded),
             child: ConstrainedBox(

@@ -18,6 +18,7 @@ import 'package:relaxplan/features/tasks/state/task_providers.dart';
 import 'package:relaxplan/features/tasks/ui/task_checkbox.dart';
 import 'package:relaxplan/features/tasks/ui/task_detail_screen.dart';
 
+import '../../a11y/a11y_helpers.dart';
 import 'task_fixtures.dart';
 
 class _FakeTaskActions implements TaskActions {
@@ -347,4 +348,39 @@ void main() {
     expect(taskActions.calls, <String>['delete:t1']);
     expect(find.text('Tugas dihapus.'), findsOneWidget);
   });
+
+  testWidgets(
+    'aksesibilitas: teks 200%, tanpa overflow, target 48dp, berlabel',
+    (tester) async {
+      useNarrowScreenWithLargeText(tester);
+      await tester.pumpWidget(
+        _app(
+          task: Task(
+            id: 't1',
+            categoryId: 'c1',
+            source: 'manual',
+            title: 'Menyusun laporan praktikum kimia organik semester tiga',
+            description: 'Bab 1 sampai 3, lengkapi dengan lampiran data hasil.',
+            priority: TaskPriority.high,
+            status: TaskStatus.todo,
+            dueDate: '2026-12-06',
+            dueTime: '14:00',
+            estimateMinutes: 90,
+            createdAt: '2026-12-06T01:00:00.000Z',
+            updatedAt: '2026-12-06T01:00:00.000Z',
+            isDeleted: false,
+          ),
+          subtasks: <Subtask>[
+            makeSubtask(id: 's1', title: 'Cari referensi', done: true),
+            makeSubtask(id: 's2', title: 'Tulis ringkasan', sortOrder: 1),
+          ],
+          taskActions: taskActions,
+          subtaskActions: subtaskActions,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await expectAccessibleTargets(tester);
+    },
+  );
 }

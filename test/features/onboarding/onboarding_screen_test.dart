@@ -10,6 +10,8 @@ import 'package:relaxplan/features/onboarding/state/onboarding_providers.dart';
 import 'package:relaxplan/features/onboarding/state/onboarding_slides.dart';
 import 'package:relaxplan/features/onboarding/ui/onboarding_screen.dart';
 
+import '../../a11y/a11y_helpers.dart';
+
 class _FakeOnboardingPreferences implements OnboardingPreferences {
   bool done = false;
 
@@ -177,4 +179,17 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.text(AppTexts.onboardingTasksTitle), findsOneWidget);
   });
+
+  testWidgets(
+    'aksesibilitas: target 48dp dan berlabel di slide pertama dan terakhir',
+    (tester) async {
+      useNarrowScreenWithLargeText(tester);
+      await tester.pumpWidget(_app(_FakeOnboardingPreferences(), textScale: 2));
+      await tester.pumpAndSettle();
+      await expectAccessibleTargets(tester);
+
+      await _toLastSlide(tester);
+      await expectAccessibleTargets(tester);
+    },
+  );
 }

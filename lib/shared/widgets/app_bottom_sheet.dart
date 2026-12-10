@@ -19,6 +19,10 @@ abstract final class AppBottomSheet {
       isScrollControlled: true,
       useSafeArea: true,
       showDragHandle: true,
+      // Pengurangan gerak: sheet langsung tampil (RULE-P055).
+      sheetAnimationStyle: MediaQuery.disableAnimationsOf(context)
+          ? AnimationStyle.noAnimation
+          : null,
       builder: (sheetContext) => _SheetFrame(title: title, builder: builder),
     );
   }

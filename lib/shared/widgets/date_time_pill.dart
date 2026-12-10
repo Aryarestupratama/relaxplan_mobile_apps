@@ -42,6 +42,7 @@ class DateTimePill extends StatelessWidget {
       enabled: enabled,
       label: shown == null ? semanticsLabel : '$semanticsLabel, $shown',
       excludeSemantics: true,
+      onTap: onTap,
       child: InkWell(
         onTap: onTap,
         borderRadius: RbRadius.pill,

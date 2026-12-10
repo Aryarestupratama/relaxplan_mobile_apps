@@ -4859,32 +4859,30 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   ];
 }
 
-typedef $$CategoriesTableCreateCompanionBuilder =
-    CategoriesCompanion Function({
-      required String id,
-      required String name,
-      required String colorKey,
-      required String iconKey,
-      Value<int> sortOrder,
-      Value<bool> isDefault,
-      required String createdAt,
-      required String updatedAt,
-      Value<bool> isDeleted,
-      Value<int> rowid,
-    });
-typedef $$CategoriesTableUpdateCompanionBuilder =
-    CategoriesCompanion Function({
-      Value<String> id,
-      Value<String> name,
-      Value<String> colorKey,
-      Value<String> iconKey,
-      Value<int> sortOrder,
-      Value<bool> isDefault,
-      Value<String> createdAt,
-      Value<String> updatedAt,
-      Value<bool> isDeleted,
-      Value<int> rowid,
-    });
+typedef $$CategoriesTableCreateCompanionBuilder = CategoriesCompanion Function({
+  required String id,
+  required String name,
+  required String colorKey,
+  required String iconKey,
+  Value<int> sortOrder,
+  Value<bool> isDefault,
+  required String createdAt,
+  required String updatedAt,
+  Value<bool> isDeleted,
+  Value<int> rowid,
+});
+typedef $$CategoriesTableUpdateCompanionBuilder = CategoriesCompanion Function({
+  Value<String> id,
+  Value<String> name,
+  Value<String> colorKey,
+  Value<String> iconKey,
+  Value<int> sortOrder,
+  Value<bool> isDefault,
+  Value<String> createdAt,
+  Value<String> updatedAt,
+  Value<bool> isDeleted,
+  Value<int> rowid,
+});
 
 class $$CategoriesTableFilterComposer
     extends Composer<_$AppDatabase, $CategoriesTable> {
@@ -5129,38 +5127,36 @@ typedef $$CategoriesTableProcessedTableManager =
       Category,
       PrefetchHooks Function()
     >;
-typedef $$PlansTableCreateCompanionBuilder =
-    PlansCompanion Function({
-      required String id,
-      required String title,
-      Value<String?> categoryId,
-      required String startDate,
-      required String endDate,
-      required int minutesPerDay,
-      Value<String?> skipWeekdays,
-      required String methodKey,
-      Value<bool> aiText,
-      required String createdAt,
-      required String updatedAt,
-      Value<bool> isDeleted,
-      Value<int> rowid,
-    });
-typedef $$PlansTableUpdateCompanionBuilder =
-    PlansCompanion Function({
-      Value<String> id,
-      Value<String> title,
-      Value<String?> categoryId,
-      Value<String> startDate,
-      Value<String> endDate,
-      Value<int> minutesPerDay,
-      Value<String?> skipWeekdays,
-      Value<String> methodKey,
-      Value<bool> aiText,
-      Value<String> createdAt,
-      Value<String> updatedAt,
-      Value<bool> isDeleted,
-      Value<int> rowid,
-    });
+typedef $$PlansTableCreateCompanionBuilder = PlansCompanion Function({
+  required String id,
+  required String title,
+  Value<String?> categoryId,
+  required String startDate,
+  required String endDate,
+  required int minutesPerDay,
+  Value<String?> skipWeekdays,
+  required String methodKey,
+  Value<bool> aiText,
+  required String createdAt,
+  required String updatedAt,
+  Value<bool> isDeleted,
+  Value<int> rowid,
+});
+typedef $$PlansTableUpdateCompanionBuilder = PlansCompanion Function({
+  Value<String> id,
+  Value<String> title,
+  Value<String?> categoryId,
+  Value<String> startDate,
+  Value<String> endDate,
+  Value<int> minutesPerDay,
+  Value<String?> skipWeekdays,
+  Value<String> methodKey,
+  Value<bool> aiText,
+  Value<String> createdAt,
+  Value<String> updatedAt,
+  Value<bool> isDeleted,
+  Value<int> rowid,
+});
 
 class $$PlansTableFilterComposer extends Composer<_$AppDatabase, $PlansTable> {
   $$PlansTableFilterComposer({
@@ -5461,48 +5457,46 @@ typedef $$PlansTableProcessedTableManager =
       Plan,
       PrefetchHooks Function()
     >;
-typedef $$TasksTableCreateCompanionBuilder =
-    TasksCompanion Function({
-      required String id,
-      Value<String?> categoryId,
-      Value<String?> planId,
-      Value<int?> planPart,
-      Value<int?> portionPercent,
-      Value<String> source,
-      required String title,
-      Value<String?> description,
-      Value<int> priority,
-      Value<int> status,
-      Value<String?> dueDate,
-      Value<String?> dueTime,
-      Value<int?> estimateMinutes,
-      Value<String?> completedAt,
-      required String createdAt,
-      required String updatedAt,
-      Value<bool> isDeleted,
-      Value<int> rowid,
-    });
-typedef $$TasksTableUpdateCompanionBuilder =
-    TasksCompanion Function({
-      Value<String> id,
-      Value<String?> categoryId,
-      Value<String?> planId,
-      Value<int?> planPart,
-      Value<int?> portionPercent,
-      Value<String> source,
-      Value<String> title,
-      Value<String?> description,
-      Value<int> priority,
-      Value<int> status,
-      Value<String?> dueDate,
-      Value<String?> dueTime,
-      Value<int?> estimateMinutes,
-      Value<String?> completedAt,
-      Value<String> createdAt,
-      Value<String> updatedAt,
-      Value<bool> isDeleted,
-      Value<int> rowid,
-    });
+typedef $$TasksTableCreateCompanionBuilder = TasksCompanion Function({
+  required String id,
+  Value<String?> categoryId,
+  Value<String?> planId,
+  Value<int?> planPart,
+  Value<int?> portionPercent,
+  Value<String> source,
+  required String title,
+  Value<String?> description,
+  Value<int> priority,
+  Value<int> status,
+  Value<String?> dueDate,
+  Value<String?> dueTime,
+  Value<int?> estimateMinutes,
+  Value<String?> completedAt,
+  required String createdAt,
+  required String updatedAt,
+  Value<bool> isDeleted,
+  Value<int> rowid,
+});
+typedef $$TasksTableUpdateCompanionBuilder = TasksCompanion Function({
+  Value<String> id,
+  Value<String?> categoryId,
+  Value<String?> planId,
+  Value<int?> planPart,
+  Value<int?> portionPercent,
+  Value<String> source,
+  Value<String> title,
+  Value<String?> description,
+  Value<int> priority,
+  Value<int> status,
+  Value<String?> dueDate,
+  Value<String?> dueTime,
+  Value<int?> estimateMinutes,
+  Value<String?> completedAt,
+  Value<String> createdAt,
+  Value<String> updatedAt,
+  Value<bool> isDeleted,
+  Value<int> rowid,
+});
 
 class $$TasksTableFilterComposer extends Composer<_$AppDatabase, $TasksTable> {
   $$TasksTableFilterComposer({
@@ -5892,30 +5886,28 @@ typedef $$TasksTableProcessedTableManager =
       Task,
       PrefetchHooks Function()
     >;
-typedef $$SubtasksTableCreateCompanionBuilder =
-    SubtasksCompanion Function({
-      required String id,
-      required String taskId,
-      required String title,
-      Value<bool> done,
-      Value<int> sortOrder,
-      required String createdAt,
-      required String updatedAt,
-      Value<bool> isDeleted,
-      Value<int> rowid,
-    });
-typedef $$SubtasksTableUpdateCompanionBuilder =
-    SubtasksCompanion Function({
-      Value<String> id,
-      Value<String> taskId,
-      Value<String> title,
-      Value<bool> done,
-      Value<int> sortOrder,
-      Value<String> createdAt,
-      Value<String> updatedAt,
-      Value<bool> isDeleted,
-      Value<int> rowid,
-    });
+typedef $$SubtasksTableCreateCompanionBuilder = SubtasksCompanion Function({
+  required String id,
+  required String taskId,
+  required String title,
+  Value<bool> done,
+  Value<int> sortOrder,
+  required String createdAt,
+  required String updatedAt,
+  Value<bool> isDeleted,
+  Value<int> rowid,
+});
+typedef $$SubtasksTableUpdateCompanionBuilder = SubtasksCompanion Function({
+  Value<String> id,
+  Value<String> taskId,
+  Value<String> title,
+  Value<bool> done,
+  Value<int> sortOrder,
+  Value<String> createdAt,
+  Value<String> updatedAt,
+  Value<bool> isDeleted,
+  Value<int> rowid,
+});
 
 class $$SubtasksTableFilterComposer
     extends Composer<_$AppDatabase, $SubtasksTable> {
@@ -6899,16 +6891,11 @@ class $$SyncStateEntriesTableTableManager
               $$SyncStateEntriesTableOrderingComposer($db: db, $table: table),
           createComputedFieldComposer: () =>
               $$SyncStateEntriesTableAnnotationComposer($db: db, $table: table),
-          updateCompanionCallback:
-              ({
-                Value<String> key = const Value.absent(),
-                Value<String> value = const Value.absent(),
-                Value<int> rowid = const Value.absent(),
-              }) => SyncStateEntriesCompanion(
-                key: key,
-                value: value,
-                rowid: rowid,
-              ),
+          updateCompanionCallback: ({
+            Value<String> key = const Value.absent(),
+            Value<String> value = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) => SyncStateEntriesCompanion(key: key, value: value, rowid: rowid),
           createCompanionCallback:
               ({
                 required String key,

@@ -89,6 +89,11 @@ class SettingsTile extends StatelessWidget {
     if (tap == null) {
       return content;
     }
-    return InkWell(onTap: tap, child: content);
+    // Peran tombol hanya bila tanpa kontrol lain di baris (mis. saklar), agar
+    // gabungan semantiknya tidak ganda.
+    return Semantics(
+      button: trailing == null,
+      child: InkWell(onTap: tap, child: content),
+    );
   }
 }

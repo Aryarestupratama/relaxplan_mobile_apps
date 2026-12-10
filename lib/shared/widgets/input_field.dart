@@ -65,38 +65,45 @@ class InputField extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Text(label, style: text.small.copyWith(color: colors.primary)),
+        // Label terlihat disembunyikan dari pembaca layar dan dipasang pada
+        // isiannya, supaya TalkBack menyebut nama kolom saat fokus (NFR-P03).
+        ExcludeSemantics(
+          child: Text(label, style: text.small.copyWith(color: colors.primary)),
+        ),
         SizedBox(height: space.xs),
-        TextField(
-          controller: controller,
-          maxLines: maxLines,
-          minLines: 1,
-          keyboardType: keyboardType,
-          textInputAction: textInputAction,
-          inputFormatters: inputFormatters,
-          onChanged: onChanged,
-          onSubmitted: onSubmitted,
-          obscureText: obscureText,
-          autocorrect: autocorrect,
-          autofillHints: autofillHints,
-          style: text.body,
-          decoration: InputDecoration(
-            hintText: hint,
-            hintStyle: text.body.copyWith(color: colors.textMuted),
-            suffixIcon: suffix,
-            isDense: false,
-            contentPadding: EdgeInsets.symmetric(
-              horizontal: space.md,
-              vertical: space.md,
-            ),
-            constraints: const BoxConstraints(minHeight: RbSize.touchTarget),
-            enabledBorder: border(
-              hasError ? colors.danger : colors.inputBorder,
-              RbSize.borderWidth,
-            ),
-            focusedBorder: border(
-              hasError ? colors.danger : colors.primary,
-              RbSize.borderWidthSelected,
+        Semantics(
+          label: label,
+          child: TextField(
+            controller: controller,
+            maxLines: maxLines,
+            minLines: 1,
+            keyboardType: keyboardType,
+            textInputAction: textInputAction,
+            inputFormatters: inputFormatters,
+            onChanged: onChanged,
+            onSubmitted: onSubmitted,
+            obscureText: obscureText,
+            autocorrect: autocorrect,
+            autofillHints: autofillHints,
+            style: text.body,
+            decoration: InputDecoration(
+              hintText: hint,
+              hintStyle: text.body.copyWith(color: colors.textMuted),
+              suffixIcon: suffix,
+              isDense: false,
+              contentPadding: EdgeInsets.symmetric(
+                horizontal: space.md,
+                vertical: space.md,
+              ),
+              constraints: const BoxConstraints(minHeight: RbSize.touchTarget),
+              enabledBorder: border(
+                hasError ? colors.danger : colors.inputBorder,
+                RbSize.borderWidth,
+              ),
+              focusedBorder: border(
+                hasError ? colors.danger : colors.primary,
+                RbSize.borderWidthSelected,
+              ),
             ),
           ),
         ),

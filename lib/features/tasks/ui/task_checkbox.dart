@@ -32,6 +32,7 @@ class TaskCheckbox extends StatelessWidget {
       checked: checked,
       label: label,
       excludeSemantics: true,
+      onTap: onChanged,
       child: InkResponse(
         onTap: onChanged,
         radius: RbSize.touchTarget / 2,

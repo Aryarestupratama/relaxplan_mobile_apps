@@ -89,6 +89,9 @@ class AppChip extends StatelessWidget {
       selected: selected,
       label: semanticsLabel ?? label,
       excludeSemantics: true,
+      // Aksi ketuk eksplisit: `excludeSemantics` membuang aksi milik InkWell,
+      // padahal Switch Access dan Voice Access membutuhkannya.
+      onTap: tap,
       child: InkWell(
         onTap: tap,
         borderRadius: RbRadius.pill,

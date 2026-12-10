@@ -14,6 +14,8 @@ import 'package:relaxplan/features/auth/ui/sign_in_screen.dart';
 import 'package:relaxplan/features/auth/ui/sign_up_screen.dart';
 import 'package:relaxplan/features/auth/ui/verify_email_screen.dart';
 
+import '../../a11y/a11y_helpers.dart';
+
 /// Pengganti [SessionController] yang mencatat panggilan tanpa jaringan.
 class _FakeSession extends SessionController {
   _FakeSession(this.initial);
@@ -246,6 +248,37 @@ void main() {
       await _pump(tester, fake, const VerifyEmailScreen());
 
       expect(find.text(AppTexts.verifyMailNotSent), findsOneWidget);
+    });
+  });
+
+  group('Aksesibilitas', () {
+    testWidgets('Masuk: teks 200%, galat tampil, target 48dp, berlabel', (
+      tester,
+    ) async {
+      final _FakeSession fake = _FakeSession(const SignedOut());
+      await _pump(tester, fake, const SignInScreen());
+      useNarrowScreenWithLargeText(tester);
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const Key('sign_in_button')));
+      await tester.pumpAndSettle();
+
+      expect(find.text(AppTexts.errorEmailRequired), findsOneWidget);
+      await expectAccessibleTargets(tester);
+    });
+
+    testWidgets('Daftar: teks 200%, galat tampil, target 48dp, berlabel', (
+      tester,
+    ) async {
+      final _FakeSession fake = _FakeSession(const SignedOut());
+      await _pump(tester, fake, const SignUpScreen());
+      useNarrowScreenWithLargeText(tester);
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const Key('sign_up_button')));
+      await tester.pumpAndSettle();
+
+      await expectAccessibleTargets(tester);
     });
   });
 }

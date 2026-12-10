@@ -15,6 +15,8 @@ import 'package:relaxplan/features/settings/state/settings_actions.dart';
 import 'package:relaxplan/features/settings/state/settings_providers.dart';
 import 'package:relaxplan/features/settings/ui/settings_screen.dart';
 
+import '../../a11y/a11y_helpers.dart';
+
 const SessionProfile _profile = SessionProfile(
   name: 'Dewi',
   email: 'dewi@example.test',
@@ -314,4 +316,15 @@ void main() {
 
     expect(find.text('layar:${AppRoutes.crisisContacts}'), findsOneWidget);
   });
+
+  testWidgets(
+    'aksesibilitas: teks 200%, tanpa overflow, target 48dp, berlabel',
+    (tester) async {
+      useNarrowScreenWithLargeText(tester);
+      await tester.pumpWidget(_app(_FakeActions()));
+      await tester.pumpAndSettle();
+
+      await expectAccessibleTargets(tester);
+    },
+  );
 }

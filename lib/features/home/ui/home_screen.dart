@@ -187,9 +187,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             _CategoryRow(categories: categories, counts: counts),
             SizedBox(height: space.sectionGap),
           ],
-          Row(
+          // Wrap: pada teks 200% tombol turun ke baris berikutnya, bukan
+          // memeras judul sampai nol lebar.
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: <Widget>[
-              const Expanded(child: _SectionTitle(AppTexts.homeTodayTitle)),
+              const _SectionTitle(AppTexts.homeTodayTitle),
               TextButton(
                 onPressed: () => context.push(AppRoutes.tasks),
                 child: const Text(AppTexts.homeSeeAll),

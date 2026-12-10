@@ -16,6 +16,10 @@ abstract final class AppConfirmDialog {
   }) async {
     final bool? result = await showDialog<bool>(
       context: context,
+      // Pengurangan gerak: dialog langsung tampil (RULE-P055).
+      animationStyle: MediaQuery.disableAnimationsOf(context)
+          ? AnimationStyle.noAnimation
+          : null,
       builder: (dialogContext) {
         final colors = dialogContext.rbColors;
         return AlertDialog(

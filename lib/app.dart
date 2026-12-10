@@ -8,6 +8,7 @@ import 'package:relaxplan/features/crisis/state/crisis_providers.dart';
 import 'package:relaxplan/features/reminders/ui/reminder_lifecycle_gate.dart';
 import 'package:relaxplan/features/startup/ui/app_update_gate.dart';
 import 'package:relaxplan/features/sync/ui/sync_lifecycle_gate.dart';
+import 'package:relaxplan/shared/widgets/reduced_motion_scope.dart';
 
 /// Akar aplikasi.
 class RelaxplanApp extends ConsumerWidget {
@@ -21,9 +22,11 @@ class RelaxplanApp extends ConsumerWidget {
       debugShowCheckedModeBanner: false,
       theme: RbTheme.light(),
       routerConfig: ref.watch(routerProvider),
-      builder: (BuildContext context, Widget? child) => SyncLifecycleGate(
-        child: ReminderLifecycleGate(
-          child: AppUpdateGate(child: child ?? const SizedBox.shrink()),
+      builder: (BuildContext context, Widget? child) => ReducedMotionScope(
+        child: SyncLifecycleGate(
+          child: ReminderLifecycleGate(
+            child: AppUpdateGate(child: child ?? const SizedBox.shrink()),
+          ),
         ),
       ),
       locale: const Locale('id'),

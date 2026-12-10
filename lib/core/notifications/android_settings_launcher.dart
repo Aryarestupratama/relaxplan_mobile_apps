@@ -29,17 +29,17 @@ class AndroidSettingsLauncher implements SystemSettingsLauncher {
   Future<bool> openBatterySettings() =>
       _launch(const AndroidIntent(action: _batteryAction));
 
-    @override
-    Future<bool> openAppDetails() async {
-      try {
-        final String package = await _packageName();
-        return await _launch(
-          AndroidIntent(action: _appDetailsAction, data: 'package:$package'),
-        );
-      } on Object {
-        return false;
-      }
+  @override
+  Future<bool> openAppDetails() async {
+    try {
+      final String package = await _packageName();
+      return await _launch(
+        AndroidIntent(action: _appDetailsAction, data: 'package:$package'),
+      );
+    } on Object {
+      return false;
     }
+  }
 
   Future<bool> _launch(AndroidIntent intent) async {
     try {

@@ -43,7 +43,12 @@ class SurfaceCard extends StatelessWidget {
         color: color ?? colors.card,
         borderRadius: RbRadius.card,
         clipBehavior: Clip.antiAlias,
-        child: tap == null ? content : InkWell(onTap: tap, child: content),
+        child: tap == null
+            ? content
+            : Semantics(
+                button: true,
+                child: InkWell(onTap: tap, child: content),
+              ),
       ),
     );
   }

@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Architecture
-Version: 0.33 | Status: Draft | Last updated: 2026-12-10
+Version: 0.35 | Status: Draft | Last updated: 2026-12-10
 Depends on: PRD Relaxplan Mobile, Architecture RelaxMate Mobile, Architecture RelaxBoss (web), Schema Relaxplan Mobile, Rules Relaxplan Mobile | Owner: Founder (solo developer)
 
 Label: `[Verified]` ada sumber (untuk bagian yang disalin dari RelaxMate: Architecture RelaxMate Mobile), `[Inference]` kesimpulan, `[Assumption]` bisa diubah. **Belum ada kode Relaxplan**; semua yang tidak berlabel `[Verified]` adalah rencana dan harus diperbarui mengikuti kode begitu ada (bila berbeda dari kode, kode yang benar). Kedalaman: **Lite**. Dokumen ini hanya mengatur sisi mobile dan tambahan di backend. Subsistem AI (rotasi key, `ChatCompletionClient`, `CrisisDetector`), enkripsi, dan admin tetap di Architecture web dan tidak diulang.
@@ -392,7 +392,7 @@ Tanpa perubahan kode aplikasi, skema, izin, atau backend. Baru: `test/core/notif
 - **Aksi:** `ContactLauncher` membuka `ACTION_DIAL` (`tel:`, ekstensi menjadi jeda koma, sama dengan web) atau `ACTION_VIEW` (hanya `https`) lewat `android_intent_plus`; tanpa izin baru. Bila gagal, pesan memuat nomor atau alamatnya.
 - **Catatan gaya hidup:** widget bersama `LifestyleNote` (FR-P050, RULE-P046); wajib dipakai layar tidur dan istirahat Fase 2.
 
-### 6.19 Onboarding dan status layar (implementasi TASK-P035) `[Unverified: kode ditulis 2026-12-10, belum dijalankan founder]`
+### 6.19 Onboarding dan status layar (implementasi TASK-P035) `[Verified: dijalankan dan diuji founder 2026-12-10]`
 
 - **Onboarding (SCR-P02):** `features/onboarding/{data,state,ui}`. `OnboardingPreferences` (`SharedOnboardingPreferences`, kunci `onboarding_done` di `shared_preferences`, per perangkat, tidak dihapus saat keluar akun) dan `OnboardingPendingNotifier` (`onboardingPendingProvider`, dibaca serempak karena `sharedPreferencesProvider` sudah di-override di `bootstrap`). Isi slide di `onboardingSlides` (satu daftar, teks dari `AppTexts`). Rute `AppRoutes.onboarding` (`/welcome`).
 - **Pengalihan:** `authRedirect(onboardingPending:)`. Tamu dengan Onboarding tertunda dibawa ke `/welcome` dari rute mana pun kecuali teks hukum dan Kontak bantuan; setelah selesai, `/welcome` menuju Masuk. Akun yang sudah masuk tidak pernah melihat Onboarding (`/welcome` menuju Beranda atau Cek email). `routerProvider` mendengarkan `onboardingPendingProvider` seperti `setupPendingProvider`. Urutan awal menjadi: layar tunggu, Onboarding (sekali), Masuk atau Daftar, Cek email, Penyiapan (sekali), Beranda.
@@ -400,6 +400,19 @@ Tanpa perubahan kode aplikasi, skema, izin, atau backend. Baru: `test/core/notif
 - **Status sinkron (CMP-P15):** `features/sync/state/sync_display.dart`: fungsi murni `syncDisplayOf(SyncStatus, pendingCount)` menjadi `SyncDisplay` (`saved`, `pending`, `offline`); `offline` menang, lalu antrean berisi atau status `pending`/`failed` menjadi "Menunggu sinkron". `syncDisplayProvider` membaca `syncControllerProvider` dan `pendingMutationCountProvider`. `SyncStatusChip` di Beranda.
 - **Offline (CMP-P16):** `offlineBannerVisibleProvider` benar selama `SyncStatus.offline` dan banner belum ditutup (`OfflineBannerDismissed`, hanya dalam memori; terbuka lagi setelah status keluar dari offline lalu offline kembali). Tidak ada pemantau koneksi: offline baru terdeteksi pada putaran sinkron berikutnya (masuk, kembali ke depan, mutasi, tarik untuk menyegarkan) dan banner hilang setelah putaran yang berhasil `[Assumption]`. Tanpa paket baru.
 - **Status per layar:** tabel Design bagian 4 dilengkapi untuk semua layar Fase 1 yang sudah ada. Layar yang sepenuhnya lokal mencatat offline sebagai "tidak berlaku"; layar yang memakai jaringan (akun, Hapus akun, Kontak bantuan) sudah menampilkan pesan offline sejak task masing-masing.
+
+### 6.20 Aksesibilitas dasar (implementasi TASK-P036) `[Unverified: kode dan tes ditulis 2026-12-10, belum dijalankan founder]`
+
+Tinjauan statis seluruh `lib/` terhadap RULE-P055 dan NFR-P03 (Flutter tidak ada di sandbox, jadi tanpa TalkBack dan tanpa tes yang dijalankan). Temuan dan perbaikannya:
+
+- **Label isian (`InputField`):** label terlihat berupa `Text` terpisah, sehingga TalkBack membaca kolom sebagai "kotak edit" tanpa nama. Kini label itu disembunyikan dari pembaca layar (`ExcludeSemantics`) dan dipasang pada isiannya (`Semantics(label:)`), jadi nama kolom disebut sekali saat fokus. Galat kolom tetap `liveRegion`.
+- **Aksi ketuk eksplisit:** `Semantics(excludeSemantics: true)` membuang aksi ketuk milik `InkWell` di dalamnya (`InkWell` hanya memberi `onTap` semantik, tanpa peran tombol). Kontrol yang memakai pola itu (`AppChip`, segmen `AppSegmentedControl`, `DateTimePill`, `TaskCheckbox`, `CategoryTile`, kepala grup "Selesai" di layar Tugas) kini juga mengisi `onTap` pada `Semantics`, agar Switch Access dan Voice Access dapat mengaktifkannya (TalkBack sebelumnya mengandalkan ketukan pada titik tengah).
+- **Peran tombol:** `SurfaceCard` dan `SettingsTile` yang bisa diketuk kini berperan `button` (kartu tugas, kartu "Sedang dikerjakan", baris Pengaturan). `SettingsTile` dengan `trailing` (saklar) tidak diberi peran tombol agar gabungan semantik dengan saklar tidak ganda (`MergeSemantics` di baris "Sembunyikan judul").
+- **Heading:** judul `EmptyState` ditandai `header`.
+- **Pengurangan gerak:** semula hanya animasi centang, titik halaman, dan Onboarding yang menghormati `MediaQuery.disableAnimations` (`RbMotion.resolve`). Kini `ReducedMotionScope` (`shared/widgets`, dipasang di `builder` `MaterialApp` di atas Navigator) mengganti transisi antarlayar dengan tampil langsung, dan `AppBottomSheet` serta `AppConfirmDialog` memakai `AnimationStyle.noAnimation` saat gerak dikurangi.
+- **Tanpa perubahan:** target sentuh (tema tombol sudah `minimumSize` 48dp, `IconButton` memakai area 48dp, token `RbSize.touchTarget`), teks utuh pada skala besar (`IntrinsicHeight` pada baris horizontal Beranda, `Flexible` pada chip, judul memotong dua baris tetapi label semantik penuh), dan label progres sudah memadai menurut tinjauan kode.
+- **Tes baru:** `test/a11y/a11y_helpers.dart` (`useNarrowScreenWithLargeText`: layar 360dp, teks 200%; `expectAccessibleTargets`: `androidTapTargetGuideline` dan `labeledTapTargetGuideline`) dipakai satu tes baru di Beranda (offline, pengingat mati, kategori berjudul panjang), daftar Tugas (terlambat, prioritas tinggi, subtugas, grup Selesai terbuka), Detail tugas, Pengaturan, Onboarding (slide pertama dan terakhir), Masuk, dan Daftar (dengan galat tampil); `accessibility_semantics_test` (label isian, aksi ketuk, peran tombol, heading); `reduced_motion_test` (transisi layar dan sheet).
+- **Belum dicakup tes otomatis:** layar Penyiapan pengingat, Kontak bantuan, teks hukum, dan Cek email; kontras warna (TL-P27); dialog konfirmasi saat gerak dikurangi (hanya tinjauan kode); urutan fokus TalkBack dan keterbacaan nyata hanya lewat uji manual.
 
 ## 7. Autentikasi (Sanctum Personal Access Token)
 
@@ -635,3 +648,5 @@ Alat pengembangan di luar aplikasi: Node.js untuk `tool/mock_api.mjs` dan `tool/
 | 0.31 | 2026-12-10 | TASK-P054: bagian 6.18 (Kontak bantuan). Belum dijalankan. |
 | 0.32 | 2026-12-10 | TASK-P054 Done: bagian 6.18 terverifikasi; daftar Pengaturan di 6.17 disesuaikan. |
 | 0.33 | 2026-12-10 | TASK-P035: bagian 6.19 (Onboarding, pengalihan `onboardingPending`, `SyncDisplay`, banner offline); baris "Tanpa internet" di bagian 11 dan keterangan folder `onboarding/` disesuaikan. Belum dijalankan. |
+| 0.34 | 2026-12-10 | TASK-P035 Done: bagian 6.19 terverifikasi. |
+| 0.35 | 2026-12-10 | TASK-P036: bagian 6.20 (aksesibilitas dasar: label isian, aksi ketuk eksplisit, peran tombol, `ReducedMotionScope`, tes aksesibilitas). Belum dijalankan. |

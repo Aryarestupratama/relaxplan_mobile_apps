@@ -18,6 +18,7 @@ import 'package:relaxplan/features/tasks/state/task_providers.dart';
 import 'package:relaxplan/features/tasks/ui/task_checkbox.dart';
 import 'package:relaxplan/features/tasks/ui/tasks_screen.dart';
 
+import '../../a11y/a11y_helpers.dart';
 import 'task_fixtures.dart';
 
 /// Pengganti [TaskActions] yang mencatat panggilan tanpa basis data.
@@ -270,4 +271,38 @@ void main() {
       findsOneWidget,
     );
   });
+
+  testWidgets(
+    'aksesibilitas: teks 200%, tanpa overflow, target 48dp, berlabel',
+    (tester) async {
+      useNarrowScreenWithLargeText(tester);
+      await tester.pumpWidget(
+        _app(
+          _FakeActions(),
+          tasks: <Task>[
+            makeTask(
+              id: 'a',
+              title: 'Menyusun laporan praktikum kimia organik semester tiga',
+              categoryId: 'c1',
+              priority: TaskPriority.high,
+              dueDate: '2026-12-06',
+              dueTime: '14:00',
+              estimateMinutes: 90,
+            ),
+            makeTask(id: 'b', title: 'Tugas terlambat', dueDate: '2026-12-04'),
+            makeTask(id: 'c', title: 'Tugas beres', status: TaskStatus.done),
+          ],
+          categories: <Category>[makeCategory()],
+          progress: const <String, SubtaskProgress>{
+            'a': SubtaskProgress(done: 2, total: 5),
+          },
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Selesai (1)'));
+      await tester.pumpAndSettle();
+
+      await expectAccessibleTargets(tester);
+    },
+  );
 }

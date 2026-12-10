@@ -77,6 +77,7 @@ class _SegmentButton<T> extends StatelessWidget {
       selected: isSelected,
       label: segment.label,
       excludeSemantics: true,
+      onTap: onTap,
       child: InkWell(
         onTap: onTap,
         borderRadius: RbRadius.pill,

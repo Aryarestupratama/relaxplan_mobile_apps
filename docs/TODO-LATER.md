@@ -1,5 +1,5 @@
 # Relaxplan Mobile - TODO Later
-Version: 0.8 | Last updated: 2026-12-10
+Version: 0.9 | Last updated: 2026-12-10
 Depends on: PRD Relaxplan Mobile, Rules Relaxplan Mobile | Owner: Founder (solo developer)
 
 Tempat menaruh ide di luar PRD (RULE-P003). Item di sini **bukan komitmen**: tidak boleh dikerjakan sebelum masuk PRD dengan ID FR dan prioritas. Format: ide, alasan, dan catatan yang perlu diputuskan lebih dulu.
@@ -32,3 +32,4 @@ Tempat menaruh ide di luar PRD (RULE-P003). Item di sini **bukan komitmen**: tid
 | TL-P24 | Kurangi biaya penyegaran penuh pengingat saat proses dimulai (jadwal ulang hanya yang perlu, atau sekali per boot) | Plugin menulis ulang seluruh cache jadwal pada setiap panggilan (Architecture 6.16); 200 panggilan per pembukaan dapat terasa di HP lambat | Hanya bila uji perangkat TASK-P042 menunjukkan masalah; penyegaran penuh sengaja ada untuk memulihkan alarm yang hilang (6.14), jadi pengurangannya harus tetap memulihkannya |
 | TL-P25 | Pintu masuk Kontak bantuan dari layar Masuk dan layar "Perbarui aplikasi" | Bantuan tetap terjangkau saat belum masuk atau aplikasi terblokir versi lama | FR-P050 hanya meminta akses dari Pengaturan; layar "Perbarui aplikasi" mengganti seluruh navigator (Architecture 6.13), jadi perlu rancangan tersendiri |
 | TL-P26 | Pemantau koneksi (mis. `connectivity_plus`) agar status "Offline" dan `OfflineBanner` muncul dan hilang seketika, lalu memicu sinkron saat koneksi kembali | Saat ini offline baru terlihat setelah putaran sinkron gagal dan hilang setelah putaran berikutnya berhasil (Architecture 6.19) | Paket baru (RULE-P060) dan pemicu sinkron baru harus dicatat di Architecture 6.1 (RULE-P035); status koneksi bukan jaminan server terjangkau |
+| TL-P27 | Pemeriksaan kontras warna otomatis (`textContrastGuideline`) dan tinjauan kontras token pastel di atas teks navy | NFR-P03 meminta makna tidak bergantung pada warna, tetapi rasio kontras belum diukur; P036 hanya memeriksa target sentuh, label, dan skala teks | Panduan Flutter memeriksa dari tangkapan layar dan sering menandai keadaan nonaktif atau teks samar (`textMuted`); butuh keputusan ambang (AA 4,5:1) dan mungkin penyesuaian token (Design 2) |

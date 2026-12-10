@@ -27,6 +27,7 @@ import 'package:relaxplan/features/tasks/state/task_providers.dart';
 import 'package:relaxplan/features/tasks/ui/task_checkbox.dart';
 import 'package:relaxplan/shared/widgets/progress_ring.dart';
 
+import '../../a11y/a11y_helpers.dart';
 import '../reminders/reminder_test_fakes.dart';
 import '../tasks/task_fixtures.dart';
 
@@ -366,4 +367,52 @@ void main() {
     expect(find.byKey(const Key('offline_banner')), findsNothing);
     expect(find.text('Offline'), findsOneWidget);
   });
+
+  testWidgets(
+    'aksesibilitas: teks 200%, tanpa overflow, target 48dp, berlabel',
+    (tester) async {
+      useNarrowScreenWithLargeText(tester);
+      await tester.pumpWidget(
+        _app(
+          _FakeActions(),
+          tasks: <Task>[
+            makeTask(
+              id: 'a',
+              title: 'Menyusun laporan praktikum kimia organik semester tiga',
+              categoryId: 'c1',
+              dueDate: '2026-12-06',
+              dueTime: '14:00',
+              estimateMinutes: 90,
+            ),
+            makeTask(
+              id: 'b',
+              title: 'Tugas beres',
+              dueDate: '2026-12-06',
+              status: TaskStatus.done,
+            ),
+            makeTask(id: 'c', title: 'Tugas terlambat', dueDate: '2026-12-05'),
+            makeTask(
+              id: 'd',
+              title: 'Sedang dikerjakan',
+              categoryId: 'c1',
+              status: TaskStatus.doing,
+            ),
+          ],
+          categories: <Category>[
+            makeCategory(),
+            makeCategory(
+              id: 'c2',
+              name: 'Kegiatan organisasi dan kepanitiaan',
+              colorKey: 'mint',
+            ),
+          ],
+          notificationsOn: false,
+          syncStatus: SyncStatus.offline,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await expectAccessibleTargets(tester);
+    },
+  );
 }
