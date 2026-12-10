@@ -24,3 +24,10 @@ dart format .
 flutter analyze
 flutter test
 ```
+
+Audit privasi statis (Node 18+, tanpa dependensi; `--release` untuk pengaman rilis RULE-P048):
+
+```bash
+node tool/privacy_audit.mjs
+node --test tool/privacy_audit.test.mjs
+```

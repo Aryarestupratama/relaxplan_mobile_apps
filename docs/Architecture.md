@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Architecture
-Version: 0.36 | Status: Draft | Last updated: 2026-12-10
+Version: 0.37 | Status: Draft | Last updated: 2026-12-10
 Depends on: PRD Relaxplan Mobile, Architecture RelaxMate Mobile, Architecture RelaxBoss (web), Schema Relaxplan Mobile, Rules Relaxplan Mobile | Owner: Founder (solo developer)
 
 Label: `[Verified]` ada sumber (untuk bagian yang disalin dari RelaxMate: Architecture RelaxMate Mobile), `[Inference]` kesimpulan, `[Assumption]` bisa diubah. **Belum ada kode Relaxplan**; semua yang tidak berlabel `[Verified]` adalah rencana dan harus diperbarui mengikuti kode begitu ada (bila berbeda dari kode, kode yang benar). Kedalaman: **Lite**. Dokumen ini hanya mengatur sisi mobile dan tambahan di backend. Subsistem AI (rotasi key, `ChatCompletionClient`, `CrisisDetector`), enkripsi, dan admin tetap di Architecture web dan tidak diulang.
@@ -414,6 +414,27 @@ Tinjauan statis seluruh `lib/` terhadap RULE-P055 dan NFR-P03 (Flutter tidak ada
 - **Tes baru:** `test/a11y/a11y_helpers.dart` (`useNarrowScreenWithLargeText`: layar 360dp, teks 200%; `expectAccessibleTargets`: `androidTapTargetGuideline` dan `labeledTapTargetGuideline`) dipakai satu tes baru di Beranda (offline, pengingat mati, kategori berjudul panjang), daftar Tugas (terlambat, prioritas tinggi, subtugas, grup Selesai terbuka), Detail tugas, Pengaturan, Onboarding (slide pertama dan terakhir), Masuk, dan Daftar (dengan galat tampil); `accessibility_semantics_test` (label isian, aksi ketuk, peran tombol, heading); `reduced_motion_test` (transisi layar dan sheet).
 - **Belum dicakup tes otomatis:** layar Penyiapan pengingat, Kontak bantuan, teks hukum, dan Cek email; kontras warna (TL-P27); dialog konfirmasi saat gerak dikurangi (hanya tinjauan kode); urutan fokus TalkBack dan keterbacaan nyata hanya lewat uji manual.
 
+### 6.21 Audit privasi dan tinjauan izin manifest (TASK-P060) `[Unverified: ditulis dan diuji di sandbox 2026-12-10; belum dijalankan founder]`
+
+- **Alat:** `tool/privacy_audit.mjs` (Node 18+, tanpa dependensi, hanya membaca; keluaran memuat lokasi `berkas:baris`, **tidak pernah isi rahasia**) dan `tool/privacy_audit.test.mjs` (`node --test`, 40 tes fixture: tiap pelanggaran disuntikkan satu per satu dan harus tertangkap). Kode keluar 0 bila tanpa FAIL, 1 bila ada, 2 salah pakai. Status per pemeriksaan: `PASS`, `WARN`, `FAIL`, `SKIP` (tidak dijalankan, mis. tanpa manifest gabungan atau `--api-base-url`). Opsi `--release` menaikkan WARN yang menjadi syarat RULE-P048 (kontak dummy, endpoint dev, penandatanganan debug, API non-HTTPS) menjadi FAIL.
+- **Pemeriksaan:** manifest utama (izin hanya daftar di bawah, `allowBackup=false`, tanpa cleartext atau `debuggable`, komponen diekspor hanya peluncur, tanpa layanan atau AccessibilityService, `<queries>`); manifest debug dan profile; manifest gabungan hasil build (`--merged`, atau dicari di `build/app/intermediates` varian `prodRelease`); Gradle (application ID, `debuggable`, kata sandi keystore tertanam, kunci debug); berkas terlarang yang akan masuk repo dan pola `.gitignore` (RULE-P013); kunci dan token tertanam; email dan nomor di luar contoh; paket terlarang di `pubspec.yaml` dan `pubspec.lock` (analitik, crash, iklan, latar belakang, izin berat, WebSocket, klien AI); log (`print`, `debugPrint`, `dart:developer`, interceptor HTTP); panggilan AI langsung; URL literal; sisa endpoint atau akun dev; papan klip, berbagi, penyimpanan luar; kunci `shared_preferences`; payload notifikasi hanya ID; lapisan privasi aplikasi terbaru; kontak bantuan bawaan; `API_BASE_URL`. Komentar Dart dan `*.g.dart` tidak dihitung.
+- **Batas:** analisis statis atas sumber (dan manifest gabungan bila diberikan). Tidak memeriksa APK atau AAB akhir, perilaku saat berjalan, atau isi lalu lintas jaringan. Lolos bukan bukti bebas kebocoran (TL-P28).
+- **Tinjauan izin manifest utama:**
+
+| Izin | Alasan | Catatan |
+|---|---|---|
+| `INTERNET` | Sinkron dan API | Wajib |
+| `POST_NOTIFICATIONS` | Pengingat (Android 13+) | Diminta setelah penjelasan (TASK-P041) |
+| `RECEIVE_BOOT_COMPLETED` | Jadwal ulang pengingat setelah boot | Dipakai penerima boot plugin |
+| `VIBRATE` | Notifikasi | Juga ditambahkan plugin |
+| `SCHEDULE_EXACT_ALARM` | Pengingat tepat waktu, opsional bagi pengguna | ADR-P15; di Android 14+ ditolak bawaan (6.12); `USE_EXACT_ALARM` tidak dipakai |
+
+Manifest debug dan profile hanya menambah `INTERNET`; cleartext hanya di debug. Semua komponen sesuai: `MainActivity` (satu-satunya yang diekspor, peluncur) dan dua penerima notifikasi (`exported=false`); tanpa layanan, penyedia konten, atau `AccessibilityService`.
+
+- **Prediksi manifest gabungan `[Inference]`:** manifest plugin dibaca dari GitHub (bukan hasil build). `flutter_local_notifications` (tag v23.0.4) hanya menambah `VIBRATE` dan `POST_NOTIFICATIONS`; `android_intent_plus`, `flutter_secure_storage`, `package_info_plus`, dan `shared_preferences_android` (cabang utama) tidak menambah izin atau komponen; manifest `flutter_timezone`, `drift_flutter` (`sqlite3_flutter_libs`), dan `path_provider_android` tidak berhasil dibaca. AndroidX lazimnya menambah izin tanda tangan `*.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`, penyedia `InitializationProvider` (tidak diekspor), dan `ProfileInstallReceiver` (diekspor, dilindungi izin `DUMP`); alat mengizinkan ketiganya. **Hanya build nyata yang memastikan**: jalankan `flutter build apk --release --flavor prod -t lib/main_prod.dart --dart-define=API_BASE_URL=https://...` lalu `node tool/privacy_audit.mjs --release --merged <manifest prodRelease>`.
+- **Hasil pada repo (sandbox, tanpa manifest gabungan):** 14 lolos, 2 dilewati, 3 peringatan, 0 gagal. Peringatan: (1) rilis masih ditandatangani kunci debug (diketahui, TASK-P062); (2) lapisan privasi daftar aplikasi terbaru tidak ada (OQ-P29); (3) "Sembunyikan judul" bertumpu pada `NotificationVisibility.private` (OQ-P30). Kode `lib/` bersih dari log, URL literal, papan klip, penyimpanan luar, SDK terlarang, dan panggilan AI langsung.
+- **Tanpa perubahan kode aplikasi, skema, izin, atau backend.**
+
 ## 7. Autentikasi (Sanctum Personal Access Token)
 
 | Hal | Keputusan |
@@ -442,7 +463,7 @@ Tinjauan statis seluruh `lib/` terhadap RULE-P055 dan NFR-P03 (Flutter tidak ada
 | Penanda ringan (sambutan sudah dilihat, saklar pengingat per perangkat, tampilan terakhir) | `shared_preferences` | Tidak sensitif |
 | Lampiran (Fase 3) | Server (penyimpanan privat); salinan sementara di cache aplikasi saat dibuka | Cache dihapus saat keluar akun |
 
-Perlindungan lain: `android:allowBackup="false"`; `usesCleartextTraffic` hanya di debug; layar disamarkan di daftar aplikasi terbaru lewat lapisan privasi pada siklus hidup aplikasi (seperti RelaxMate); tanpa SDK analitik atau crash pihak ketiga; tanpa `AccessibilityService`; tanpa izin mikrofon, kamera, lokasi, atau kontak. `tool/privacy_audit.mjs` (diadaptasi dari RelaxMate) memeriksa hal-hal ini secara statis sebelum rilis (TASK-P060).
+Perlindungan lain: `android:allowBackup="false"`; `usesCleartextTraffic` hanya di debug; layar disamarkan di daftar aplikasi terbaru lewat lapisan privasi pada siklus hidup aplikasi (seperti RelaxMate) `[Unverified: tidak ada di kode Relaxplan; OQ-P29, TASK-P060]`; tanpa SDK analitik atau crash pihak ketiga; tanpa `AccessibilityService`; tanpa izin mikrofon, kamera, lokasi, atau kontak. `tool/privacy_audit.mjs` (diadaptasi dari RelaxMate) memeriksa hal-hal ini secara statis sebelum rilis (TASK-P060, rinci di 6.21).
 
 ---
 
@@ -472,12 +493,13 @@ Perlindungan lain: `android:allowBackup="false"`; `usesCleartextTraffic` hanya d
 | Flavor | `dev` (API lokal, `10.0.2.2` pada emulator, cleartext hanya di debug, suffix ID `.dev`, nama "Relaxplan Dev") dan `prod` (HTTPS saja; `AppConfig` menolak URL non-HTTPS) |
 | URL API | Lewat `--dart-define=API_BASE_URL=...` (hanya host; `/api/v1` ditambah `AppConfig`), bukan di kode |
 | Application ID | `id.my.relaxboss.relaxplan` (`.dev` untuk flavor dev) `[Assumption]`; paket Dart `relaxplan` |
-| Izin manifest | `INTERNET`, `POST_NOTIFICATIONS` (Android 13+), `RECEIVE_BOOT_COMPLETED`, `VIBRATE`, `SCHEDULE_EXACT_ALARM` (opsional bagi pengguna, ADR-P15). `USE_EXACT_ALARM` **tidak dipakai** (Play membatasinya untuk aplikasi alarm, timer, dan kalender). Tanpa izin lain pada Fase 1 |
+| Izin manifest | `INTERNET`, `POST_NOTIFICATIONS` (Android 13+), `RECEIVE_BOOT_COMPLETED`, `VIBRATE`, `SCHEDULE_EXACT_ALARM` (opsional bagi pengguna, ADR-P15). `USE_EXACT_ALARM` **tidak dipakai** (Play membatasinya untuk aplikasi alarm, timer, dan kalender). Tanpa izin lain pada Fase 1. Tinjauan izin per izin: 6.21 |
 | Menjalankan | `flutter run --flavor dev -t lib/main_dev.dart --dart-define=API_BASE_URL=http://10.0.2.2:8000`; server tiruan: `node tool/mock_api.mjs <mode>` |
 | Kode terbangkit | Drift memakai `build_runner`; berkas `*.g.dart` tidak di-commit atau di-commit menurut keputusan TASK-P005 (keputusan TASK-P005: **di-commit**, agar build tidak butuh langkah tambahan; dikecualikan dari analisis lewat `analysis_options.yaml`) |
 | Penandatanganan | Keystore dan `key.properties` di luar repo dan di `.gitignore` (RULE-P013); salinan keystore disimpan terpisah |
 | Rilis | `flutter build appbundle` lokal, R8 aktif, Play App Signing; internal testing, closed testing, produksi |
-| Preflight mobile | Daftar periksa sebelum rilis: flavor `prod`, `debuggable=false`, tanpa cleartext, `allowBackup=false`, versi consent cocok dengan server, tanpa akun atau endpoint `dev`, kontak bantuan fallback bukan dummy, pengingat diuji di >= 2 perangkat nyata |
+| Audit privasi | `node tool/privacy_audit.mjs [--release] [--merged FILE] [--api-base-url URL]` (statis, tanpa dependensi; 6.21) |
+| Preflight mobile | Alat `tool/privacy_audit.mjs --release` memeriksa sebagian butirnya; sisanya manual. Daftar periksa sebelum rilis: flavor `prod`, `debuggable=false`, tanpa cleartext, `allowBackup=false`, versi consent cocok dengan server, tanpa akun atau endpoint `dev`, kontak bantuan fallback bukan dummy, pengingat diuji di >= 2 perangkat nyata |
 | Analisis statis | `analysis_options.yaml` sama dengan RelaxMate (RULE-P020) |
 | Android (TASK-P040) | AGP `9.1.1`, `compileSdk` minimal 37 (butuh paket SDK `android-37`), desugaring `desugar_jdk_libs:2.1.4`, `multiDexEnabled`; ikon notifikasi `ic_stat_reminder` |
 
@@ -651,3 +673,4 @@ Alat pengembangan di luar aplikasi: Node.js untuk `tool/mock_api.mjs` dan `tool/
 | 0.34 | 2026-12-10 | TASK-P035 Done: bagian 6.19 terverifikasi. |
 | 0.35 | 2026-12-10 | TASK-P036: bagian 6.20 (aksesibilitas dasar: label isian, aksi ketuk eksplisit, peran tombol, `ReducedMotionScope`, tes aksesibilitas). Belum dijalankan. |
 | 0.36 | 2026-12-10 | TASK-P036 Done: bagian 6.20 terverifikasi. |
+| 0.37 | 2026-12-10 | TASK-P060: bagian 6.21 (audit privasi statis dan tinjauan izin manifest), baris Audit privasi di bagian 10, klaim lapisan privasi di bagian 8 ditandai belum ada di kode (OQ-P29). Belum dijalankan founder. |
