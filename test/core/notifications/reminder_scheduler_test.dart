@@ -7,6 +7,7 @@ import 'package:relaxplan/core/notifications/reminder_plan_input.dart';
 import 'package:relaxplan/core/notifications/reminder_platform.dart';
 import 'package:relaxplan/core/notifications/reminder_scheduler.dart';
 import 'package:relaxplan/core/notifications/reminder_store.dart';
+import 'package:relaxplan/core/texts/app_texts.dart';
 
 class _FakePlatform implements ReminderPlatform {
   bool exact = false;
@@ -216,6 +217,21 @@ void main() {
     await e.scheduler.replan();
     expect(e.platform.scheduled, hasLength(5));
     expect(e.platform.scheduled.every((r) => r.hideOnLockscreen), isTrue);
+    expect(
+      e.platform.scheduled.every(
+        (r) => r.title == AppTexts.reminderTitleHidden,
+      ),
+      isTrue,
+    );
+    expect(e.platform.scheduled.any((r) => r.title == 'Judul'), isFalse);
+
+    // Dimatikan lagi: judul tugas kembali.
+    e.platform.scheduled.clear();
+    e.hide = false;
+    await e.scheduler.replan();
+    expect(e.platform.scheduled, hasLength(5));
+    expect(e.platform.scheduled.every((r) => r.title == 'Judul'), isTrue);
+    expect(e.platform.scheduled.every((r) => !r.hideOnLockscreen), isTrue);
   });
 
   test(

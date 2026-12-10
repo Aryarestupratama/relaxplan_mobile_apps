@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:relaxplan/core/notifications/planned_reminder.dart';
 import 'package:relaxplan/core/notifications/reminder_planner.dart';
+import 'package:relaxplan/core/texts/app_texts.dart';
 
 String _at(DateTime d) => d.toIso8601String().substring(0, 16);
 
@@ -9,16 +10,49 @@ List<PlannedReminder> _build(
   String offsets = '1440,60,0',
   DateTime? now,
   int max = 200,
+  bool hideTitle = false,
 }) {
   return ReminderPlanner.build(
     tasks: tasks,
     reminderOffsets: offsets,
     now: now ?? DateTime(2026, 12, 9, 10),
+    hideTitle: hideTitle,
     maxReminders: max,
   );
 }
 
 void main() {
+  test('sembunyikan judul: judul netral, tanpa judul tugas di mana pun', () {
+    const List<ReminderTask> tasks = <ReminderTask>[
+      ReminderTask(
+        id: 't1',
+        title: 'Rahasia skripsi',
+        dueDate: '2026-12-11',
+        dueTime: '16:00',
+      ),
+      ReminderTask(id: 't2', title: 'Rahasia tanggal', dueDate: '2026-12-12'),
+    ];
+    final List<PlannedReminder> shown = _build(tasks);
+    final List<PlannedReminder> hidden = _build(tasks, hideTitle: true);
+    expect(hidden, hasLength(shown.length));
+    expect(hidden, isNotEmpty);
+    for (final PlannedReminder r in hidden) {
+      expect(r.title, AppTexts.reminderTitleHidden);
+      expect(r.title, 'Ada tugas yang menunggu');
+      for (final String text in <String>[r.title, r.body, r.payload]) {
+        expect(text.contains('Rahasia'), isFalse);
+      }
+    }
+    // Hanya judul yang berubah: waktu, kunci, isi, dan payload sama.
+    for (int i = 0; i < shown.length; i++) {
+      expect(hidden[i].key, shown[i].key);
+      expect(hidden[i].fireAt, shown[i].fireAt);
+      expect(hidden[i].body, shown[i].body);
+      expect(hidden[i].payload, shown[i].payload);
+      expect(shown[i].title.contains('Rahasia'), isTrue);
+    }
+  });
+
   test('tugas berjam: tiga pengingat bawaan dengan teks dan payload ID', () {
     final List<PlannedReminder> r = _build(const <ReminderTask>[
       ReminderTask(

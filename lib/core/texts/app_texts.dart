@@ -29,6 +29,10 @@ abstract final class AppTexts {
   static const String reminderChannelDeadlineName = 'Pengingat tenggat';
   static const String reminderChannelDeadlineDescription =
       'Pengingat sebelum tugasmu jatuh tempo.';
+
+  /// Judul notifikasi bila pengguna menyembunyikan judul tugas (RULE-P045,
+  /// OQ-P30).
+  static const String reminderTitleHidden = 'Ada tugas yang menunggu';
   static const String reminderDueToday = 'hari ini';
   static const String reminderDueTomorrow = 'besok';
 
@@ -341,9 +345,9 @@ abstract final class AppTexts {
   static String settingsOffsetDays(int days) => '$days hari sebelum';
   static String settingsOffsetHours(int hours) => '$hours jam sebelum';
   static String settingsOffsetMinutes(int minutes) => '$minutes menit sebelum';
-  static const String settingsHideTitleRow = 'Sembunyikan judul di layar kunci';
+  static const String settingsHideTitleRow = 'Sembunyikan judul di notifikasi';
   static const String settingsHideTitleValue =
-      'Sistem menyembunyikan judul tugas saat HP terkunci';
+      'Notifikasi memakai teks netral, bukan judul tugasmu';
   static const String settingsDayStartRow = 'Jam awal hari';
   static const String settingsDayStartSheetTitle = 'Jam awal hari';
   static const String settingsDayStartHint =

@@ -20,11 +20,16 @@ import 'package:relaxplan/core/time/floating_time.dart';
 /// - Pengingat yang waktunya sudah lewat, atau lebih jauh dari jendela, tidak
 ///   dibuat. Hasil diurutkan menurut waktu lalu kunci dan dipotong pada
 ///   batas maksimum (jendela bergulir, ADR-P06).
+/// - Bila [hideTitle] aktif, judul notifikasi diganti teks netral
+///   ([AppTexts.reminderTitleHidden]); judul tugas tidak muncul di judul,
+///   isi, maupun payload (RULE-P045, OQ-P30). Isi pengingat hanya memuat
+///   waktu.
 abstract final class ReminderPlanner {
   static List<PlannedReminder> build({
     required Iterable<ReminderTask> tasks,
     required String reminderOffsets,
     required DateTime now,
+    bool hideTitle = false,
     int windowDays = AppConstants.reminderWindowDays,
     int maxReminders = AppConstants.maxScheduledReminders,
   }) {
@@ -44,8 +49,8 @@ abstract final class ReminderPlanner {
       );
       all.addAll(
         time == null
-            ? _dateOnly(task, date, offsets)
-            : _timed(task, date, time, offsets),
+            ? _dateOnly(task, date, offsets, hideTitle: hideTitle)
+            : _timed(task, date, time, offsets, hideTitle: hideTitle),
       );
     }
     final List<PlannedReminder> inWindow =
@@ -65,8 +70,9 @@ abstract final class ReminderPlanner {
     ReminderTask task,
     DateTime date,
     ({int hour, int minute}) time,
-    List<int> offsets,
-  ) {
+    List<int> offsets, {
+    required bool hideTitle,
+  }) {
     // Dihitung di UTC agar selisih menit tidak terpengaruh pergantian jam
     // musim; hasilnya dibaca kembali sebagai waktu dinding mengambang.
     final DateTime due = DateTime.utc(
@@ -85,6 +91,7 @@ abstract final class ReminderPlanner {
           key: 'task:${task.id}:offset:$offset',
           fireAt: _floating(due.subtract(Duration(minutes: offset))),
           time: shownTime,
+          hideTitle: hideTitle,
         ),
     ];
   }
@@ -92,8 +99,9 @@ abstract final class ReminderPlanner {
   static List<PlannedReminder> _dateOnly(
     ReminderTask task,
     DateTime date,
-    List<int> offsets,
-  ) {
+    List<int> offsets, {
+    required bool hideTitle,
+  }) {
     final DateTime dueDay = DateTime.utc(date.year, date.month, date.day);
     final Set<int> seenDays = <int>{};
     final List<PlannedReminder> result = <PlannedReminder>[];
@@ -113,6 +121,7 @@ abstract final class ReminderPlanner {
             day.day,
             AppConstants.reminderDateOnlyHour,
           ),
+          hideTitle: hideTitle,
         ),
       );
     }
@@ -123,6 +132,7 @@ abstract final class ReminderPlanner {
     required ReminderTask task,
     required String key,
     required DateTime fireAt,
+    required bool hideTitle,
     String? time,
   }) {
     final int days =
@@ -136,7 +146,7 @@ abstract final class ReminderPlanner {
       fireAt: fireAt,
       channel: ReminderChannel.deadline,
       taskId: task.id,
-      title: task.title,
+      title: hideTitle ? AppTexts.reminderTitleHidden : task.title,
       body: AppTexts.reminderBody(when: _when(days), time: time),
       payload: ReminderPayload.forTask(task.id),
     );

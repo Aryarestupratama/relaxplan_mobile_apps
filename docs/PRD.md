@@ -1,5 +1,5 @@
 # Relaxplan Mobile - PRD
-Version: 0.3 | Status: Draft | Last updated: 2026-12-06
+Version: 0.4 | Status: Draft | Last updated: 2026-12-06
 Depends on: PRD RelaxBoss (web), PRD RelaxMate Mobile, Architecture RelaxBoss (web), Rules RelaxBoss (web) | Owner: Founder (solo developer)
 
 Label klaim: `[Verified]` = ada sumber yang dicek, `[Inference]` = kesimpulan dari konteks, `[Assumption]` = asumsi yang bisa diubah. Kedalaman: **Lite**.
@@ -134,7 +134,7 @@ Dokumen ini adalah PRD aplikasi To-Do + Pomodoro yang disebut di PRD RelaxMate M
 | ID | Requirement | Prioritas |
 |---|---|---|
 | FR-P010 | Aplikasi MUST menjadwalkan pengingat tenggat bertingkat sebagai **notifikasi lokal** (bawaan: 1 hari sebelum, 1 jam sebelum, dan saat tenggat; dapat diatur), tetap muncul saat offline dan setelah HP dihidupkan ulang, dan dijadwalkan ulang saat tugas berubah atau tersinkron. | Must |
-| FR-P011 | Aplikasi MUST menjelaskan izin yang dibutuhkan (notifikasi; alarm tepat waktu) sebelum memintanya, dan menampilkan panduan ramah bila izin ditolak atau penghemat baterai perangkat menunda pengingat. Pengguna dapat menyembunyikan judul tugas di layar kunci (OQ-P11). | Must |
+| FR-P011 | Aplikasi MUST menjelaskan izin yang dibutuhkan (notifikasi; alarm tepat waktu) sebelum memintanya, dan menampilkan panduan ramah bila izin ditolak atau penghemat baterai perangkat menunda pengingat. Pengguna dapat menyembunyikan judul tugas di notifikasi; judul diganti teks netral (OQ-P11, OQ-P30). | Must |
 
 **Bagi dengan AI**
 
@@ -279,7 +279,7 @@ Rincian dan alasan per paket di Architecture bagian 12.
 | OQ-P8 | Penyimpanan lampiran di hosting bersama: batas ukuran, kuota total, dan lokasi | Fase 3 | Open |
 | OQ-P9 | Nama final "Relaxplan": ketersediaan di Play Store, domain, dan media sosial | Identitas, ID aplikasi | Open (TASK-P002) |
 | OQ-P10 | Gaya transisi pembagian: tugas hasil AI dibuat sebagai tugas terpisah per hari (usulan) atau satu tugas dengan subtugas per hari | Model data dan tampilan | Open, usulan: tugas terpisah dengan `plan_id` |
-| OQ-P11 | Judul tugas di notifikasi layar kunci: tampil bawaan (usulan) dengan opsi sembunyikan | Privasi | Open |
+| OQ-P11 | Judul tugas di notifikasi: tampil bawaan (usulan) dengan opsi sembunyikan (OQ-P30: bila disembunyikan, diganti teks netral) | Privasi | Open |
 
 ---
 
@@ -290,3 +290,4 @@ Rincian dan alasan per paket di Architecture bagian 12.
 | 0.1 | 2026-12-06 | Draf awal: berdasarkan rangkuman kebutuhan, mockup Stitch, dan pola dokumen RelaxMate Mobile; fase, FR, NFR, risiko, dan pertanyaan terbuka. |
 | 0.2 | 2026-12-06 | Kuota AI diputuskan 10 permintaan per pengguna per hari (FR-P016, OQ-P3 ditutup); kunci Groq khusus `GROQ_KEYS_TODO`. |
 | 0.3 | 2026-12-06 | OQ-P6 ditutup: tenggat mengambang. |
+| 0.4 | 2026-12-10 | FR-P011 dan OQ-P11: judul disembunyikan di notifikasi dengan teks netral, bukan hanya di layar kunci (OQ-P30, TASK-P063). |

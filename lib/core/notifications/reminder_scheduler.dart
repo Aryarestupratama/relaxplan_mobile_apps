@@ -81,6 +81,7 @@ class ReminderScheduler {
       tasks: input.tasks,
       reminderOffsets: input.reminderOffsets,
       now: now,
+      hideTitle: input.hideTitleOnLockscreen,
     );
     final Map<String, StoredReminder> existing = await _store.readAll();
     final Set<String> plannedKeys = <String>{
