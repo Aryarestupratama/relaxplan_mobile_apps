@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Architecture
-Version: 0.43 | Status: Draft | Last updated: 2026-12-10
+Version: 0.44 | Status: Draft | Last updated: 2026-12-10
 Depends on: PRD Relaxplan Mobile, Architecture RelaxMate Mobile, Architecture RelaxBoss (web), Schema Relaxplan Mobile, Rules Relaxplan Mobile | Owner: Founder (solo developer)
 
 Label: `[Verified]` ada sumber (untuk bagian yang disalin dari RelaxMate: Architecture RelaxMate Mobile), `[Inference]` kesimpulan, `[Assumption]` bisa diubah. **Belum ada kode Relaxplan**; semua yang tidak berlabel `[Verified]` adalah rencana dan harus diperbarui mengikuti kode begitu ada (bila berbeda dari kode, kode yang benar). Kedalaman: **Lite**. Dokumen ini hanya mengatur sisi mobile dan tambahan di backend. Subsistem AI (rotasi key, `ChatCompletionClient`, `CrisisDetector`), enkripsi, dan admin tetap di Architecture web dan tidak diulang.
@@ -137,7 +137,7 @@ Semua endpoint JSON, HTTPS saja. Format sukses `{ "data": {...} }`, gagal `{ "er
 | API-P005 | `GET /relaxplan/attachments/{id}` | Sama, milik sendiri (Fase 3) | Unduh berkas privat | 404 |
 | API-P006 | `DELETE /relaxplan/attachments/{id}` | Sama, milik sendiri (Fase 3) | Hapus berkas dan baris | 404 |
 
-`GET /config` ditambah blok `limits.relaxplan` `[Assumption]`: `title_max_chars` (120), `description_max_chars` (2000), `note_max_chars` (10000, Fase 3), `split_max_days` (31), `split_note_max_chars` (500), `split_per_day` (10), `subtasks_max` (20), `attachment_max_bytes` (5242880), `attachments_per_item` (3). Klien memakai konstanta `AppConstants` hanya sebagai nilai cadangan bila server belum mengirim (RULE-P026). **TASK-P014 (web, Doing):** server mengirim enam batas Fase 1 (`title_max_chars`, `description_max_chars`, `subtasks_max`, `split_max_days`, `split_note_max_chars`, `split_per_day`); batas catatan dan lampiran Fase 3 belum dikirim; klien belum membaca blok ini (TASK-P050).
+`GET /config` ditambah blok `limits.relaxplan` `[Assumption]`: `title_max_chars` (120), `description_max_chars` (2000), `note_max_chars` (10000, Fase 3), `split_max_days` (31), `split_note_max_chars` (500), `split_per_day` (10), `subtasks_max` (20), `attachment_max_bytes` (5242880), `attachments_per_item` (3). Klien memakai konstanta `AppConstants` hanya sebagai nilai cadangan bila server belum mengirim (RULE-P026). **TASK-P014 (web, Done, dikonfirmasi founder 2026-12-10):** server mengirim enam batas Fase 1 (`title_max_chars`, `description_max_chars`, `subtasks_max`, `split_max_days`, `split_note_max_chars`, `split_per_day`); batas catatan dan lampiran Fase 3 belum dikirim; klien belum membaca blok ini (TASK-P050). `split_minutes_max` (1440) dan `default_day_start_hour` (4) hanya di config server dan belum dikirim; tambahkan ke blok ini di P050 bila formulir membutuhkannya.
 
 ### 5.1 Sinkron
 
@@ -209,6 +209,8 @@ Balasan 200:
 
 `method` adalah kunci metode di server (nilai final `even_spread`, OQ-P1 diputuskan 2026-12-10). `portion_percent` dijumlahkan tepat 100 oleh server. Bila AI gagal, `ai_text` bernilai `false` dan `title` berbentuk "Bagian n dari N" dengan `description` kosong. Klien tidak pernah menampilkan nama teori atau klaim ilmiah; hanya teks netral seperti "Dibagi rata ke hari-hari yang tersedia" (FR-P017, RULE-P084).
 
+**Implementasi server (TASK-P013, web) `[Unverified: logika diuji di sandbox dengan stub; belum di Laravel oleh founder]`:** `skip_weekdays` memakai nomor hari ISO (1 Senin sampai 7 Minggu, tanpa duplikat). `minutes_per_day` 1 sampai 1440; `note` maks. 500 karakter (`split_note_max_chars`); `title` maks. 120. Porsi: 100 dibagi jumlah hari tersedia, sisa satu poin per hari mulai dari hari awal; `minutes` tiap item sama dengan `minutes_per_day`. "Hari ini" mengikuti jam awal hari pengguna terhadap WIB; tenggat sebelum itu ditolak 422 (`errors.deadline`), tanggal mulai yang sudah lewat dipotong ke hari ini (pakai `items[].date` sebagai kebenaran, jangan tanggal yang dikirim), rentang maks. 31 hari dihitung sesudah dipotong (422 `errors.deadline`), semua hari dilewati 422 (`errors.skip_weekdays`), kategori bukan milik pengguna atau terhapus 422 (`errors.category_id`). Sub-kode `range_too_long` dan `deadline_in_past` bukan nilai respons; klien menampilkan pesan server. 429 `busy` = batas 3 per menit (`Retry-After` detik); 429 `daily_limit` = jatah 10 per hari WIB habis (`Retry-After` sampai 00.00 WIB); `remaining_today` = sisa jatah sesudah permintaan ini. Hanya permintaan dengan `ai_text = true` mengurangi jatah. Selama prompt `todo` placeholder atau kunci kosong, jawaban selalu `ai_text=false`. 403 `consent_required` memakai penahan sementara (OQ-P31, TASK-P022).
+
 ### 5.3 Klien API (implementasi TASK-P020) `[Unverified: kode ditulis 2026-12-06, belum dijalankan]`
 
 `ApiClient` (`core/api`) adalah satu-satunya jalur HTTP aplikasi; hanya repository dan `SyncEngine` yang memakainya (RULE-P022). Metode: `get`, `post`, `delete`; sukses mengembalikan isi `data` (objek JSON), badan kosong menjadi objek kosong, bentuk lain menjadi `invalidResponse`. Parameter `withAuth: false` untuk rute tanpa token (masuk, daftar, lupa sandi, `GET /config`).
@@ -224,7 +226,7 @@ Balasan 200:
 
 Pemetaan galat (`error_mapper.dart`): `error.code` menentukan jenis lebih dulu, lalu status HTTP bila kode tidak dikenal. `validation_failed` (422) `validation`; `unauthenticated` (401); `consent_required`, `unverified`, `account_inactive` (403) masing-masing punya jenis sendiri; `cursor_expired` (410) hanya dikenali lewat kode; `payload_too_large` (413); `rate_limited`, `daily_limit`, `busy` (429) semuanya `rateLimited` (bedakan lewat `code`) dengan `retryAfter` dari header `Retry-After`; `ai_unavailable` dan 503 `serviceUnavailable`; 5xx lain `server`; tanpa jaringan `offline`; melewati batas waktu `timeout`. `message` diambil dari `error.message` server (<= 300 karakter) bila ada; bila tidak, pesan umum dari `AppTexts`. Badan respons selain `error` dan `errors` (misalnya `message` mentah Laravel) tidak pernah ditampilkan.
 
-Catatan kondisi server: `X-App-Id` dibaca server sejak TASK-P011 (terverifikasi uji Postman; sebelum itu token bernama `mobile-android` dengan kemampuan `relaxmate`); `X-App-Version` belum dibaca server (hanya `min_app_version` di `GET /config`). Kode galat yang sudah ada di server: `validation_failed`, `unauthenticated`, `forbidden`, `not_found`, `rate_limited`, `unverified`, `account_inactive`, `http_error`; kode `consent_required`, `daily_limit`, `busy`, `cursor_expired`, `payload_too_large`, `ai_unavailable` masih rencana (TASK-P012, P013).
+Catatan kondisi server: `X-App-Id` dibaca server sejak TASK-P011 (terverifikasi uji Postman; sebelum itu token bernama `mobile-android` dengan kemampuan `relaxmate`); `X-App-Version` belum dibaca server (hanya `min_app_version` di `GET /config`). Kode galat yang sudah ada di server: `validation_failed`, `unauthenticated`, `forbidden`, `not_found`, `rate_limited`, `unverified`, `account_inactive`, `http_error`; kode `payload_too_large` dan `cursor_expired` ada sejak TASK-P012, dan `consent_required` (sudah ada di middleware `ai.consent`), `daily_limit`, dan `busy` dipakai API-P003 sejak TASK-P013 `[Unverified: belum diuji founder]`; `ai_unavailable` tidak dipakai API-P003 karena selalu ada teks cadangan.
 
 ---
 
@@ -244,7 +246,7 @@ Catatan kondisi server: `X-App-Id` dibaca server sejak TASK-P011 (terverifikasi 
 2. Server memanggil `ChatCompletionClient` dengan prompt milik founder (RULE-036 web) **hanya** untuk judul dan deskripsi tiap bagian; keluaran divalidasi (jumlah bagian, panjang, JSON) sebelum dikembalikan. Kunci API diambil dari kumpulan `GROQ_KEYS_TODO` (terpisah dari `GROQ_KEYS_CHAT` milik chat dan `GROQ_KEYS_ASSESSMENT` milik asesmen; ADR-P14). Gagal atau melewati 20 detik: fallback "Bagian n dari N" dan `ai_text=false`.
 3. Klien menampilkan pratinjau yang dapat diedit (state memori, bukan basis data). Hanya saat **Terapkan**: satu transaksi Drift membuat satu `plan` dan N `task` (`source=ai`, `plan_id`, `portion_percent`, `due_date` per hari), menambah `outbox`, lalu `replan()` pengingat.
 4. "Batalkan" (10 detik): satu transaksi menghapus semua tugas dengan `plan_id` itu (dan plan-nya) selama belum ada yang berstatus selain Belum; mutasi `delete` dikirim bila sudah sempat sinkron.
-5. Kuota harian dihitung server dari tabel permintaan tanpa isi (Schema ENT-P10), bukan dari klien.
+5. Kuota harian dihitung server dari tabel permintaan tanpa isi (Schema ENT-P10), bukan dari klien; hanya permintaan yang memakai teks AI dihitung. Teks AI harus berupa JSON dengan jumlah bagian tepat sama dengan jumlah hari; selain itu server memakai teks cadangan. Tanggal mulai yang sudah lewat dipotong ke hari ini.
 
 ### 6.3 Pengingat
 
@@ -517,7 +519,7 @@ Perlindungan lain: `android:allowBackup="false"`; `usesCleartextTraffic` hanya d
 | 410 `cursor_expired` | Dorong antrean, tarik penuh, ganti data lokal |
 | 413 `payload_too_large` | Bagi antrean menjadi paket lebih kecil |
 | 422 `validation_failed` pada mutasi | Tandai mutasi `failed`; pulihkan baris dari server pada pull; pesan ramah satu kali |
-| 429 `daily_limit` / `busy` | Pesan ramah dengan sisa kuota atau tunggu sebentar; tanpa percobaan ulang otomatis (RULE-P044) |
+| 429 `daily_limit` / `busy` | `daily_limit`: jatah hari ini habis, tawarkan "Atur jadwal sendiri"; `busy`: tunggu `Retry-After` detik. Pesan ramah dengan sisa kuota atau tunggu sebentar; tanpa percobaan ulang otomatis (RULE-P044) |
 | 503 atau timeout 20 detik pada split | Server sudah memakai fallback; bila permintaan sendiri gagal, tampilkan "AI belum bisa menyusun jadwal" dengan "Coba lagi" dan "Atur jadwal sendiri"; input tetap |
 | Izin notifikasi ditolak | Kartu penjelasan dan tombol buka pengaturan; saklar pengingat dinonaktifkan dengan keterangan |
 | Izin alarm tepat waktu ditolak | Pengingat memakai mode tidak tepat; kartu penjelasan di Pengaturan |
@@ -683,4 +685,5 @@ Alat pengembangan di luar aplikasi: Node.js untuk `tool/mock_api.mjs` dan `tool/
 | 0.40 | 2026-12-10 | TASK-P063: judul netral di notifikasi saat "sembunyikan judul" aktif (6.3 langkah 5, 6.14, 6.17, 6.21). Belum dijalankan. |
 | 0.41 | 2026-12-10 | TASK-P063 Done: judul netral di notifikasi (6.14) terverifikasi. |
 | 0.42 | 2026-12-10 | TASK-P061 Done (OQ-AP2 ditutup); OQ-P1 dan OQ-P2 diputuskan (ADR-P16, ADR-P17; 5.2, 6.2, OQ-AP4). Hanya docs. |
+| 0.44 | 2026-12-10 | TASK-P013 (repo web): API-P003 diimplementasikan (5.2, 6.2, 5.3, tabel galat); TASK-P014 ditandai Done; OQ-P31 (penahan `ai.consent`). Kode mobile tidak berubah. Belum diuji founder. |
 | 0.43 | 2026-12-10 | TASK-P014 (repo web): `limits.relaxplan` di `GET /config` (5.1), pool dan fitur AI `todo`; kode mobile tidak berubah. Belum dijalankan. |
