@@ -43,6 +43,18 @@ class SplitItem {
   final int minutes;
   final String title;
   final String description;
+
+  /// Salinan untuk pratinjau yang dapat diedit (FR-P014). Hanya tanggal dan
+  /// porsi yang dapat diubah pengguna.
+  SplitItem copyWith({String? date, int? portionPercent}) {
+    return SplitItem(
+      date: date ?? this.date,
+      portionPercent: portionPercent ?? this.portionPercent,
+      minutes: minutes,
+      title: title,
+      description: description,
+    );
+  }
 }
 
 /// Jawaban `POST /relaxplan/split`. Hanya hidup di memori sampai

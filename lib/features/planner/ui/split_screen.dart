@@ -4,16 +4,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
+import 'package:relaxplan/core/time/floating_time.dart';
 import 'package:relaxplan/features/consent/ui/ai_consent_gate.dart';
 import 'package:relaxplan/features/planner/data/split_result.dart';
 import 'package:relaxplan/features/planner/state/split_controller.dart';
 import 'package:relaxplan/features/planner/state/split_draft.dart';
 import 'package:relaxplan/features/planner/state/split_prefill.dart';
+import 'package:relaxplan/features/planner/state/split_preview.dart';
 import 'package:relaxplan/features/planner/state/split_state.dart';
 import 'package:relaxplan/features/planner/ui/split_failure_view.dart';
 import 'package:relaxplan/features/planner/ui/split_form.dart';
 import 'package:relaxplan/features/planner/ui/split_loading_view.dart';
-import 'package:relaxplan/features/planner/ui/split_result_view.dart';
+import 'package:relaxplan/features/planner/ui/split_preview_view.dart';
 import 'package:relaxplan/features/tasks/data/task_draft.dart';
 import 'package:relaxplan/features/tasks/ui/task_form_sheet.dart';
 import 'package:relaxplan/features/tasks/ui/task_screen_actions.dart';
@@ -36,13 +38,23 @@ class SplitScreen extends ConsumerWidget {
     ref.watch(splitLimitsProvider);
 
     final SplitResult? result = state.result;
+    final SplitPreview? preview = state.preview;
     final SplitFailure? failure = state.failure;
 
     final Widget body;
     if (state.submitting) {
       body = const SplitLoadingView();
-    } else if (result != null) {
-      body = SplitResultView(result: result, onEdit: controller.backToForm);
+    } else if (result != null && preview != null) {
+      body = SplitPreviewView(
+        result: result,
+        preview: preview,
+        onStep: controller.stepPortion,
+        onMove: (int index) =>
+            unawaited(_move(context, controller, preview, index)),
+        onRemove: controller.removeDay,
+        onEvenOut: controller.evenOut,
+        onEdit: controller.backToForm,
+      );
     } else if (failure != null) {
       body = SplitFailureView(
         failure: failure,
@@ -68,6 +80,40 @@ class SplitScreen extends ConsumerWidget {
         ),
       ),
     );
+  }
+
+  /// "Pindahkan ke hari lain": pemilih tanggal yang hanya menerima hari
+  /// tersedia (di dalam rentang, bukan hari yang dilewati, belum dipakai
+  /// hari lain). Tanggal hari itu sendiri selalu boleh dipilih.
+  Future<void> _move(
+    BuildContext context,
+    SplitController controller,
+    SplitPreview preview,
+    int index,
+  ) async {
+    final Set<String> open = controller.openDatesFor(index);
+    if (open.isEmpty || index >= preview.items.length) {
+      return;
+    }
+    final List<String> sorted = open.toList()..sort();
+    final DateTime? first = FloatingTime.parseDate(sorted.first);
+    final DateTime? last = FloatingTime.parseDate(sorted.last);
+    final DateTime? current = FloatingTime.parseDate(preview.items[index].date);
+    if (first == null || last == null || current == null) {
+      return;
+    }
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: current,
+      firstDate: first,
+      lastDate: last,
+      helpText: AppTexts.splitMoveHelp,
+      selectableDayPredicate: (DateTime day) =>
+          open.contains(FloatingTime.formatDate(day)),
+    );
+    if (picked != null) {
+      controller.moveDay(index, FloatingTime.formatDate(picked));
+    }
   }
 
   /// "Atur jadwal sendiri": formulir tugas biasa dengan isian yang sudah

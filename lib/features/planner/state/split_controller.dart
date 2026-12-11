@@ -12,6 +12,7 @@ import 'package:relaxplan/features/planner/data/split_result.dart';
 import 'package:relaxplan/features/planner/state/split_draft.dart';
 import 'package:relaxplan/features/planner/state/split_form_validation.dart';
 import 'package:relaxplan/features/planner/state/split_prefill.dart';
+import 'package:relaxplan/features/planner/state/split_preview.dart';
 import 'package:relaxplan/features/planner/state/split_state.dart';
 import 'package:relaxplan/features/settings/state/settings_providers.dart';
 
@@ -73,6 +74,52 @@ class SplitController extends Notifier<SplitState> {
     }
   }
 
+  /// Suntingan pratinjau (FR-P014). Hanya mengubah salinan di memori; tidak
+  /// ada tugas yang dibuat dan tidak ada yang ditulis ke Drift atau `outbox`
+  /// (RULE-P081).
+  void stepPortion(int index, int delta) =>
+      _editPreview((SplitPreview p) => p.stepPortion(index, delta));
+
+  void moveDay(int index, String date) =>
+      _editPreview((SplitPreview p) => p.moveDay(index, date));
+
+  void removeDay(int index) =>
+      _editPreview((SplitPreview p) => p.removeDay(index));
+
+  void evenOut() => _editPreview((SplitPreview p) => p.evenOut());
+
+  /// Tanggal yang boleh dipilih saat memindahkan hari [index]: dari hari
+  /// ini (atau tanggal mulai bila lebih akhir) sampai tenggat.
+  Set<String> openDatesFor(int index) {
+    final SplitPreview? preview = state.preview;
+    final String? deadline = state.draft.deadline;
+    if (preview == null || deadline == null) {
+      return <String>{};
+    }
+    final String today = _today();
+    final String start = state.draft.startDate.compareTo(today) > 0
+        ? state.draft.startDate
+        : today;
+    return preview.openDates(
+      index: index,
+      from: start,
+      to: deadline,
+      skipWeekdays: state.draft.skipWeekdays,
+    );
+  }
+
+  void _editPreview(SplitPreview Function(SplitPreview) change) {
+    final SplitPreview? preview = state.preview;
+    if (preview == null || state.submitting) {
+      return;
+    }
+    state = SplitState(
+      draft: state.draft,
+      result: state.result,
+      preview: change(preview),
+    );
+  }
+
   Future<void> submit() async {
     if (state.submitting) {
       return;
@@ -95,7 +142,11 @@ class SplitController extends Notifier<SplitState> {
       final SplitResult result = await ref
           .read(plannerRepositoryProvider)
           .split(request);
-      next = SplitState(draft: draft, result: result);
+      next = SplitState(
+        draft: draft,
+        result: result,
+        preview: SplitPreview.fromResult(result),
+      );
     } on ApiException catch (error) {
       if (!ref.mounted) {
         return;

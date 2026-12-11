@@ -59,6 +59,9 @@ class _Consent implements AiConsentRepository {
 
 class _Planner implements PlannerRepository {
   Exception? error;
+
+  /// Bila diisi, dipakai sebagai jawaban sukses.
+  SplitResult? result;
   final List<SplitRequest> requests = <SplitRequest>[];
 
   @override
@@ -70,6 +73,10 @@ class _Planner implements PlannerRepository {
     final Exception? failure = error;
     if (failure != null) {
       throw failure;
+    }
+    final SplitResult? custom = result;
+    if (custom != null) {
+      return custom;
     }
     return const SplitResult(
       method: 'even_spread',
@@ -88,6 +95,36 @@ class _Planner implements PlannerRepository {
     );
   }
 }
+
+const SplitResult _threeDays = SplitResult(
+  method: 'even_spread',
+  aiText: true,
+  items: <SplitItem>[
+    SplitItem(
+      date: '2026-12-06',
+      portionPercent: 34,
+      minutes: 60,
+      title: 'Bagian pertama',
+      description: '',
+    ),
+    SplitItem(
+      date: '2026-12-07',
+      portionPercent: 33,
+      minutes: 60,
+      title: 'Bagian kedua',
+      description: '',
+    ),
+    SplitItem(
+      date: '2026-12-08',
+      portionPercent: 33,
+      minutes: 60,
+      title: 'Bagian ketiga',
+      description: '',
+    ),
+  ],
+  skippedDates: <String>[],
+  remainingToday: 8,
+);
 
 const SplitPrefill _prefill = SplitPrefill(
   title: 'Laporan',
@@ -253,6 +290,47 @@ void main() {
 
     expect(find.byKey(const Key('consent_accept')), findsOneWidget);
     expect(find.byKey(const Key('split_submit')), findsNothing);
+  });
+
+  testWidgets('pratinjau: ubah porsi, total ditandai, ratakan memulihkan', (
+    tester,
+  ) async {
+    final _Planner planner = _Planner()..result = _threeDays;
+    await _pump(tester, planner, _Consent());
+    await _fillAndSubmit(tester);
+
+    expect(find.text(AppTexts.splitTotalOk), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('split_step_up_0')));
+    await tester.pumpAndSettle();
+    expect(find.text('39%'), findsOneWidget);
+    expect(find.text(AppTexts.splitTotalOff(105, 5)), findsOneWidget);
+    expect(find.text(AppTexts.splitTotalHint), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('split_even')));
+    await tester.pumpAndSettle();
+    expect(find.text('34%'), findsOneWidget);
+    expect(find.text(AppTexts.splitTotalOk), findsOneWidget);
+    expect(find.text(AppTexts.splitTotalHint), findsNothing);
+  });
+
+  testWidgets('pratinjau: hapus hari, total turun, hari terakhir tetap', (
+    tester,
+  ) async {
+    final _Planner planner = _Planner()..result = _threeDays;
+    await _pump(tester, planner, _Consent());
+    await _fillAndSubmit(tester);
+
+    await tester.tap(find.byKey(const Key('split_remove_0')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('split_day_2')), findsNothing);
+    expect(find.text(AppTexts.splitTotalOff(66, -34)), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('split_remove_0')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('split_day_1')), findsNothing);
+    expect(find.byKey(const Key('split_remove_0')), findsNothing);
+    expect(find.byKey(const Key('split_move_0')), findsOneWidget);
   });
 
   testWidgets('aksesibilitas: teks 200%, tanpa overflow, target 48dp', (

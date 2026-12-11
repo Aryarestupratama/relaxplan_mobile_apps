@@ -532,8 +532,21 @@ abstract final class AppTexts {
   static const String splitAiLabel = 'Saran AI';
   static const String splitFallbackNote =
       'AI belum bisa menulis judulnya, jadi tiap bagian diberi nama sederhana.';
-  static String splitDayMeta(String date, int percent, int minutes) =>
-      '$date · $percent% · $minutes menit';
+  static String splitDayMeta(String date, int minutes) =>
+      '$date · $minutes menit';
+  static String splitPortionValue(int percent) => '$percent%';
+  static String splitStepUp(String date) => 'Tambah porsi $date';
+  static String splitStepDown(String date) => 'Kurangi porsi $date';
+  static const String splitMoveDay = 'Pindahkan ke hari lain';
+  static const String splitMoveHelp = 'Pilih hari baru';
+  static const String splitRemoveDay = 'Hapus hari';
+  static const String splitEvenOut = 'Ratakan porsi';
+  static const String splitTotalOk = 'Total 100%';
+  static String splitTotalOff(int total, int difference) => difference < 0
+      ? 'Total $total%, kurang ${-difference}%.'
+      : 'Total $total%, lebih $difference%.';
+  static const String splitTotalHint =
+      'Totalnya harus 100% sebelum jadwal bisa diterapkan.';
   static String splitSkippedCount(int count) =>
       '$count hari dilewati sesuai pilihanmu.';
   static const String splitApplyLater =

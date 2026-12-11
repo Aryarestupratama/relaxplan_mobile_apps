@@ -1,0 +1,166 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:relaxplan/features/planner/data/split_result.dart';
+import 'package:relaxplan/features/planner/state/split_preview.dart';
+
+SplitItem _item(String date, int percent) => SplitItem(
+  date: date,
+  portionPercent: percent,
+  minutes: 60,
+  title: 'Bagian $date',
+  description: '',
+);
+
+SplitPreview _preview(List<SplitItem> items) => SplitPreview.fromResult(
+  SplitResult(
+    method: 'even_spread',
+    aiText: true,
+    items: items,
+    skippedDates: const <String>[],
+    remainingToday: 9,
+  ),
+);
+
+void main() {
+  group('SplitPreview', () {
+    test('fromResult: diurutkan menurut tanggal dan total 100', () {
+      final SplitPreview preview = _preview(<SplitItem>[
+        _item('2026-12-08', 33),
+        _item('2026-12-06', 34),
+        _item('2026-12-07', 33),
+      ]);
+
+      expect(preview.items.map((SplitItem i) => i.date), <String>[
+        '2026-12-06',
+        '2026-12-07',
+        '2026-12-08',
+      ]);
+      expect(preview.totalPercent, 100);
+      expect(preview.isBalanced, isTrue);
+      expect(preview.difference, 0);
+    });
+
+    test('stepPortion: mengubah porsi, total tidak lagi 100', () {
+      final SplitPreview preview = _preview(<SplitItem>[
+        _item('2026-12-06', 50),
+        _item('2026-12-07', 50),
+      ]).stepPortion(0, 5);
+
+      expect(preview.items[0].portionPercent, 55);
+      expect(preview.totalPercent, 105);
+      expect(preview.isBalanced, isFalse);
+      expect(preview.difference, 5);
+    });
+
+    test('stepPortion: dibatasi 1 sampai 100', () {
+      final SplitPreview low = _preview(<SplitItem>[
+        _item('2026-12-06', 3),
+        _item('2026-12-07', 97),
+      ]).stepPortion(0, -5);
+      expect(low.items[0].portionPercent, 1);
+      expect(low.canStep(0, -5), isFalse);
+
+      final SplitPreview high = _preview(<SplitItem>[
+        _item('2026-12-06', 98),
+        _item('2026-12-07', 2),
+      ]).stepPortion(0, 5);
+      expect(high.items[0].portionPercent, 100);
+      expect(high.canStep(0, 5), isFalse);
+    });
+
+    test('stepPortion: indeks di luar jangkauan diabaikan', () {
+      final SplitPreview preview = _preview(<SplitItem>[
+        _item('2026-12-06', 100),
+      ]);
+
+      expect(identical(preview.stepPortion(3, 5), preview), isTrue);
+      expect(preview.canStep(-1, 5), isFalse);
+    });
+
+    test('removeDay: menghapus satu hari, hari terakhir tidak bisa', () {
+      final SplitPreview preview = _preview(<SplitItem>[
+        _item('2026-12-06', 50),
+        _item('2026-12-07', 50),
+      ]).removeDay(0);
+
+      expect(preview.items.single.date, '2026-12-07');
+      expect(preview.totalPercent, 50);
+      expect(preview.canRemoveDay, isFalse);
+      expect(identical(preview.removeDay(0), preview), isTrue);
+    });
+
+    test('evenOut: sisa satu poin per hari mulai dari hari awal', () {
+      final SplitPreview three = _preview(<SplitItem>[
+        _item('2026-12-06', 90),
+        _item('2026-12-07', 5),
+        _item('2026-12-08', 5),
+      ]).evenOut();
+      expect(three.items.map((SplitItem i) => i.portionPercent), <int>[
+        34,
+        33,
+        33,
+      ]);
+      expect(three.isBalanced, isTrue);
+
+      final SplitPreview two = three.removeDay(0).evenOut();
+      expect(two.items.map((SplitItem i) => i.portionPercent), <int>[50, 50]);
+    });
+
+    test('moveDay: tanggal bebas memindahkan dan mengurutkan ulang', () {
+      final SplitPreview preview = _preview(<SplitItem>[
+        _item('2026-12-07', 50),
+        _item('2026-12-08', 50),
+      ]).moveDay(0, '2026-12-10');
+
+      expect(preview.items.map((SplitItem i) => i.date), <String>[
+        '2026-12-08',
+        '2026-12-10',
+      ]);
+      expect(preview.items[1].title, 'Bagian 2026-12-07');
+      expect(preview.totalPercent, 100);
+    });
+
+    test('moveDay: tanggal yang sudah dipakai hari lain ditolak', () {
+      final SplitPreview preview = _preview(<SplitItem>[
+        _item('2026-12-07', 50),
+        _item('2026-12-08', 50),
+      ]);
+
+      expect(identical(preview.moveDay(0, '2026-12-08'), preview), isTrue);
+    });
+
+    test('openDates: dalam rentang, tanpa hari dilewati dan hari terpakai', () {
+      // 2026-12-06 adalah hari Minggu (ISO 7).
+      final SplitPreview preview = _preview(<SplitItem>[
+        _item('2026-12-07', 34),
+        _item('2026-12-08', 33),
+        _item('2026-12-09', 33),
+      ]);
+
+      final Set<String> open = preview.openDates(
+        index: 0,
+        from: '2026-12-06',
+        to: '2026-12-10',
+        skipWeekdays: const <int>{7},
+      );
+
+      expect(open, <String>{'2026-12-07', '2026-12-10'});
+    });
+
+    test('openDates: tanggal hari itu sendiri selalu ikut', () {
+      final SplitPreview preview = _preview(<SplitItem>[
+        _item('2026-12-05', 100),
+      ]);
+
+      final Set<String> open = preview.openDates(
+        index: 0,
+        from: '2026-12-06',
+        to: '2026-12-08',
+        skipWeekdays: const <int>{},
+      );
+
+      expect(open.contains('2026-12-05'), isTrue);
+      expect(open.contains('2026-12-06'), isTrue);
+      expect(open.contains('2026-12-08'), isTrue);
+    });
+  });
+}

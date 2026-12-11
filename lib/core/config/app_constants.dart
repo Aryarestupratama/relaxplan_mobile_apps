@@ -127,6 +127,12 @@ abstract final class AppConstants {
   static const int fallbackDescriptionMaxChars = 2000;
   static const int fallbackNoteMaxChars = 10000;
   static const int fallbackSplitMaxDays = 31;
+
+  /// Total porsi pembagian (FR-P014) dan batas serta langkah stepper porsi
+  /// per hari di pratinjau.
+  static const int splitTotalPercent = 100;
+  static const int splitPortionMin = 1;
+  static const int splitPortionStep = 5;
   static const int fallbackSplitNoteMaxChars = 500;
   static const int fallbackSplitPerDay = 10;
   static const int fallbackSubtasksMax = 20;

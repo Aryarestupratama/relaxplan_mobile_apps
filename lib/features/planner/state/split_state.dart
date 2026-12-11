@@ -1,6 +1,7 @@
 import 'package:relaxplan/features/planner/data/split_result.dart';
 import 'package:relaxplan/features/planner/state/split_draft.dart';
 import 'package:relaxplan/features/planner/state/split_form_validation.dart';
+import 'package:relaxplan/features/planner/state/split_preview.dart';
 
 /// Mengapa permintaan pembagian tidak menghasilkan usulan (SCR-P17).
 enum SplitFailureKind {
@@ -37,6 +38,7 @@ class SplitState {
     this.submitting = false,
     this.failure,
     this.result,
+    this.preview,
     this.notice,
   });
 
@@ -44,7 +46,12 @@ class SplitState {
   final SplitFormErrors errors;
   final bool submitting;
   final SplitFailure? failure;
+
+  /// Jawaban server apa adanya.
   final SplitResult? result;
+
+  /// Salinan [result] yang disunting pengguna; ada bersama [result].
+  final SplitPreview? preview;
 
   /// Pesan di atas formulir untuk galat yang bukan milik satu kolom.
   final String? notice;
