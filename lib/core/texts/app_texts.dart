@@ -475,4 +475,14 @@ abstract final class AppTexts {
   static const String errorServer =
       'Server sedang bermasalah. Coba lagi nanti.';
   static const String errorGeneric = 'Ada yang belum berjalan. Coba lagi, ya.';
+
+  // Consent AI Relaxplan (TASK-P022, FR-P002). Teks consent sendiri dari
+  // server; di sini hanya tombol dan keterangan.
+  static const String consentAccept = 'Setuju dan lanjut';
+  static const String consentDecline = 'Nanti saja';
+  static const String consentLoading = 'Memuat persetujuan';
+  static const String consentNeedsInternet =
+      'Butuh internet untuk menampilkan persetujuan ini.';
+  static const String consentSaveFailed =
+      'Persetujuanmu belum tersimpan. Coba lagi, ya.';
 }

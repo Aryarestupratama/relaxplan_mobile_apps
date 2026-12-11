@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Design System dan Spesifikasi Layar
-Version: 0.17 | Status: Draft | Last updated: 2026-12-10
+Version: 0.18 | Status: Draft | Last updated: 2026-12-11
 Depends on: PRD Relaxplan Mobile, Architecture Relaxplan Mobile, Design RelaxMate Mobile, Design RelaxBoss (web) | Owner: Founder (solo developer)
 
 Label: `[Verified]` ada sumber, `[Assumption]` bisa diubah. Kedalaman: **Lite**. Platform: Android (phone) dulu, mode terang, portrait saja. Tata letak layar yang tidak tertulis dibangun sederhana (fungsi dulu) memakai token dan komponen di dokumen ini (RULE-P007). **Layar yang sudah dibangun: SCR-P18 (Pengaturan, Fase 1), SCR-P09 (Beranda), SCR-P10 (Tambah dan ubah tugas), SCR-P11 (Detail tugas), dan SCR-P12 (Tugas, tampilan Daftar), dan SCR-P03 s.d. SCR-P06 (Daftar, Masuk, Lupa kata sandi, Cek email), SCR-P20 (Hapus akun), SCR-P47 (teks Ketentuan dan Privasi), SCR-P22 (Perbarui aplikasi), SCR-P07 (Penyiapan, notifikasi saja), SCR-P21 (Kontak bantuan), dan SCR-P02 (Onboarding); lihat bagian 4.**
@@ -176,7 +176,7 @@ Kolom "Mockup" merujuk ke kelompok prompt Stitch (O: Onboarding, B: Beranda, A: 
 | SCR-P05 | Lupa kata sandi | Tamu | FR-P001 | 1 | X4 |
 | SCR-P06 | Cek email | Login | FR-P001 | 1 | X5 |
 | SCR-P07 | Penyiapan (notifikasi dan jam tidur) | Login, sekali | FR-P011, FR-P025 | 1 (jam tidur: F2) | O5 |
-| SCR-P08 | Consent AI | Login | FR-P002 | 1 | (RelaxMate) |
+| SCR-P08 | Consent AI | Login | FR-P002 | 1 | (RelaxMate). Dibangun sebagai gerbang `AiConsentGate` (TASK-P022) di dalam alur Bagi dengan AI, bukan layar tersendiri: judul H1, teks dari server, "Setuju dan lanjut" (utama) dan "Nanti saja" (teks); tampilan sederhana `[Assumption]`. Status: memuat (indikator), galat (`ErrorAlert` + "Coba lagi"; offline memakai `errorOffline`), gagal mencatat (`ErrorAlert`, teks tetap). Dipasang di TASK-P050 |
 | SCR-P09 | Beranda (dan keadaan kosong) | Login | FR-P007 | 1 | B1-2 |
 | SCR-P10 | Tambah tugas (sheet) | Login | FR-P004 | 1 | B3 |
 | SCR-P11 | Detail tugas | Login | FR-P004, P005 | 1 | J3 |
@@ -365,3 +365,4 @@ Jangan memakai: "gagal", "malas", "buruk", "terlambat!", hitungan streak, atau k
 | 0.15 | 2026-12-10 | TASK-P036 Done: catatan implementasi bagian 9 terverifikasi. |
 | 0.16 | 2026-12-10 | TASK-P063: teks saklar Pengaturan menjadi "Sembunyikan judul di notifikasi" (notifikasi berjudul netral). |
 | 0.17 | 2026-12-10 | Alur Bagi dengan AI (SCR-P13 s.d. P17): teks metode netral sesuai OQ-P1. Hanya docs. |
+| 0.18 | 2026-12-11 | TASK-P022: SCR-P08 dibangun sebagai gerbang consent AI (belum dipasang; TASK-P050). Belum dijalankan di perangkat. |

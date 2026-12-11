@@ -1,5 +1,5 @@
 # Relaxplan Mobile - PRD
-Version: 0.5 | Status: Draft | Last updated: 2026-12-10
+Version: 0.6 | Status: Draft | Last updated: 2026-12-11
 Depends on: PRD RelaxBoss (web), PRD RelaxMate Mobile, Architecture RelaxBoss (web), Rules RelaxBoss (web) | Owner: Founder (solo developer)
 
 Label klaim: `[Verified]` = ada sumber yang dicek, `[Inference]` = kesimpulan dari konteks, `[Assumption]` = asumsi yang bisa diubah. Kedalaman: **Lite**.
@@ -115,7 +115,7 @@ Dokumen ini adalah PRD aplikasi To-Do + Pomodoro yang disebut di PRD RelaxMate M
 | ID | Requirement | Prioritas |
 |---|---|---|
 | FR-P001 | Pengguna MUST dapat mendaftar, verifikasi email, masuk, keluar, dan reset sandi dengan aturan yang sama seperti RelaxMate (API-M001 s.d. M005); akun sama dengan web dan RelaxMate. Tanpa login Google. | Must |
-| FR-P002 | Sebelum fitur AI pertama (Bagi dengan AI), pengguna MUST menyetujui consent AI yang menyebut bahwa judul, kategori, tanggal, dan catatan tugas yang diisi diproses penyedia AI. Teks dan versinya dari server. Consent Relaxplan **terpisah** dari consent RelaxMate (OQ-P2, diputuskan 2026-12-10). | Must |
+| FR-P002 | Sebelum fitur AI pertama (Bagi dengan AI), pengguna MUST menyetujui consent AI yang menyebut bahwa judul, kategori, tanggal, dan catatan tugas yang diisi diproses penyedia AI. Teks dan versinya dari server. Consent Relaxplan **terpisah** dari consent RelaxMate (OQ-P2, diputuskan 2026-12-10) dan **tanpa pilihan pelatihan data** (OQ-P13, diputuskan 2026-12-11). | Must |
 | FR-P003 | Pengguna MUST dapat menghapus akun dari aplikasi dengan konfirmasi kata sandi (API-M017); tautan Kebijakan Privasi dan Ketentuan MUST tersedia. | Must |
 
 **Tugas**
@@ -292,3 +292,4 @@ Rincian dan alasan per paket di Architecture bagian 12.
 | 0.3 | 2026-12-06 | OQ-P6 ditutup: tenggat mengambang. |
 | 0.4 | 2026-12-10 | FR-P011 dan OQ-P11: judul disembunyikan di notifikasi dengan teks netral, bukan hanya di layar kunci (OQ-P30, TASK-P063). |
 | 0.5 | 2026-12-10 | OQ-P1 (bagi rata tanpa klaim), OQ-P2 (consent terpisah), dan OQ-P9 (nama dipakai) diputuskan; FR-P002, FR-P017, dan prasyarat disesuaikan. Hanya docs. |
+| 0.6 | 2026-12-11 | FR-P002: tanpa pilihan pelatihan (OQ-P13). Hanya docs. |

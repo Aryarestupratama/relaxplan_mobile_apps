@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Schema
-Version: 0.11 | Status: Draft | Last updated: 2026-12-10
+Version: 0.12 | Status: Draft | Last updated: 2026-12-11
 Depends on: PRD Relaxplan Mobile, Architecture Relaxplan Mobile, Schema RelaxBoss (web) | Owner: Founder (solo developer)
 
 Label: `[Assumption]` bisa diubah. Migration server Fase 1 ditulis di TASK-P010 (repo web, `2026_12_06_000018` sampai `000024`); tabel lokal (bagian 3) sudah ada di kode sejak TASK-P030. Dokumen ini harus diperbarui mengikuti kode (RULE-P005). Kedalaman: **Lite**. Skema ini menambah tabel di database RelaxBoss yang sama (MySQL, Laravel); tabel pengguna, token, consent, dan lainnya tidak diubah kecuali dicatat di bawah. Dokumen ini juga memuat tabel **lokal** di perangkat (Drift).
@@ -185,6 +185,17 @@ Penyimpanan di hosting bersama: OQ-P8.
 
 **Tidak menyimpan judul, catatan, atau keluaran** (ADR-P10). Implementasi TASK-P013: satu baris per permintaan yang dijawab 200; `success` selalu true pada baris itu; `ai_text` true bila judul dan deskripsi dari AI, false bila teks cadangan; `days_count` jumlah item; `duration_ms` lama seluruh permintaan. Kuota harian = jumlah baris `ai_text = true` sejak 00.00 WIB hari ini; baris cadangan tidak dihitung. Tabel ini satu-satunya yang menghitung kuota **per pengguna**: `ai_usage_daily` di web (ENT-010) hanya agregat per tanggal, model, dan fitur tanpa identitas, dan fitur `todo` akan muncul di sana lewat pencatat yang sama bila pencatatan berada di `GroqClient` `[Assumption: cek di TASK-P013]`.
 
+### ENT-P11 `users` (kolom tambahan consent AI Relaxplan; Fase 1, TASK-P022)
+
+Bukan tabel baru: dua kolom di tabel `users` milik RelaxBoss (migration `2026_12_11_000025`, hanya menambah, `down()` menghapus).
+
+| Kolom | Tipe | Keterangan |
+|---|---|---|
+| relaxplan_ai_consent_at | timestamp, null | Waktu persetujuan pertama pada versi yang tercatat (UTC); null = belum pernah setuju |
+| relaxplan_ai_consent_version | smallint unsigned, null | Versi teks yang disetujui; dianggap setuju hanya bila >= `relaxboss.relaxplan_ai_consent_version` |
+
+Terpisah dari `ai_consent_*` milik RelaxMate (ADR-P16); tanpa kolom pilihan pelatihan (OQ-P13). Hanya yang terakhir disimpan (ADR-P18). Ikut terhapus bersama baris pengguna.
+
 ---
 
 ## 3. Entitas Lokal (Drift, di perangkat)
@@ -299,3 +310,4 @@ Objek di balasan `pull` menambah `updated_at` (ISO UTC 6 digit) di tingkat perub
 | 0.9 | 2026-12-10 | TASK-P054: salinan kontak bantuan di `shared_preferences`; tanpa perubahan skema Drift atau server. |
 | 0.10 | 2026-12-10 | `method_key` final `even_spread` (OQ-P1). Hanya docs. |
 | 0.11 | 2026-12-10 | ENT-P10: arti `success`, `ai_text`, dan cara kuota dihitung (TASK-P013). Tanpa perubahan kolom. |
+| 0.12 | 2026-12-11 | ENT-P11: kolom consent AI Relaxplan di `users` (TASK-P022). Tanpa perubahan skema lokal. |

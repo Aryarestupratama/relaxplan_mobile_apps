@@ -44,6 +44,7 @@ abstract final class RbIcons {
   static const IconData externalLink = LucideIcons.externalLink;
 
   // Onboarding (SCR-P02): ikon di wadah ilustrasi sementara.
+  static const IconData aiConsent = LucideIcons.sparkles;
   static const IconData onboardingTasks = LucideIcons.listTodo;
   static const IconData onboardingSplit = LucideIcons.sparkles;
   static const IconData onboardingFocus = LucideIcons.coffee;
