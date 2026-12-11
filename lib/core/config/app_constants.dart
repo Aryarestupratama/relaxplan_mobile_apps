@@ -81,10 +81,13 @@ abstract final class AppConstants {
   /// Waktu "Batalkan" setelah Terapkan (FR-P015).
   static const Duration undoWindow = Duration(seconds: 10);
 
-  /// Batas waktu permintaan pembagian AI (API-P003).
-  static const Duration splitTimeout = Duration(seconds: 20);
+  /// Batas tunggu klien untuk pembagian AI (API-P003). Lebih panjang dari
+  /// batas AI di server (20 detik per model, dua model), supaya teks cadangan
+  /// server sempat diterima (OQ-P33).
+  static const Duration splitTimeout = Duration(seconds: 50);
 
-  /// Batas estimasi tugas dalam menit (Schema ENT-P03: 1..1440).
+  /// Batas estimasi tugas dalam menit (Schema ENT-P03: 1..1440), juga untuk
+  /// waktu per hari pada Bagi dengan AI.
   static const int estimateMinMinutes = 1;
   static const int estimateMaxMinutes = 1440;
 

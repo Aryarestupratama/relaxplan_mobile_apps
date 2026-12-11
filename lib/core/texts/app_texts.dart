@@ -485,4 +485,59 @@ abstract final class AppTexts {
       'Butuh internet untuk menampilkan persetujuan ini.';
   static const String consentSaveFailed =
       'Persetujuanmu belum tersimpan. Coba lagi, ya.';
+
+  // Bagi dengan AI (TASK-P050, SCR-P13 s.d. P17). Tanpa nama teori dan tanpa
+  // klaim (RULE-P084).
+  static const String splitTitle = 'Bagi dengan AI';
+  static const String splitIntro =
+      'Ceritakan tugasmu, nanti AI membagi progresnya per hari.';
+  static const String splitStartLabel = 'Tanggal mulai';
+  static const String splitDeadlineLabel = 'Tenggat';
+  static const String splitMinutesLabel = 'Waktu per hari (menit)';
+  static const String splitMinutesHint = 'Misalnya 60';
+  static const String splitSkipLabel = 'Hari yang dilewati';
+  static String splitSkipDay(String day) => 'Lewati hari $day';
+  static String splitNoteLabel(int max) =>
+      'Catatan (opsional, maksimal $max karakter)';
+  static const String splitNoteHint = 'Misalnya: butuh data dan 3 grafik';
+  static const String splitPrivacyNote =
+      'Hanya isian di formulir ini yang dikirim untuk disusun AI.';
+  static const String splitSubmit = 'Buat pembagian';
+  static const String splitCheckFields = 'Ada isian yang perlu dicek, ya.';
+  static const String splitErrorDeadlineRequired = 'Pilih tenggatnya dulu, ya.';
+  static const String splitErrorDeadlinePast =
+      'Tenggatnya sudah lewat. Pilih hari ini atau sesudahnya.';
+  static const String splitErrorDeadlineBeforeStart =
+      'Tenggat tidak boleh sebelum tanggal mulai.';
+  static String splitErrorRangeTooLong(int max) =>
+      'Rentangnya terlalu panjang. Maksimal $max hari.';
+  static const String splitErrorAllSkipped =
+      'Semua harinya dilewati. Sisakan setidaknya satu hari.';
+  static const String splitErrorMinutes =
+      'Isi waktu per hari dengan angka 1 sampai 1440 menit.';
+  static String splitErrorNoteTooLong(int max) =>
+      'Catatan maksimal $max karakter.';
+  static const String splitLoadingTitle = 'Sedang menyusun jadwalmu';
+  static const String splitLoadingMessage =
+      'Sebentar ya, kami membagi tugas dengan porsi yang nyaman.';
+  static const String splitFailedTitle = 'AI belum bisa menyusun jadwal';
+  static const String splitFailedMessage =
+      'Sepertinya sedang sibuk. Tugasmu belum hilang, kok.';
+  static const String splitNeedsInternet = 'Bagi dengan AI butuh internet.';
+  static const String splitManual = 'Atur jadwal sendiri';
+  static const String splitEditInput = 'Ubah isian';
+  static const String splitPreviewTitle = 'Pratinjau jadwal';
+  static const String splitMethodNote =
+      'Dibagi rata ke hari-hari yang tersedia.';
+  static const String splitAiLabel = 'Saran AI';
+  static const String splitFallbackNote =
+      'AI belum bisa menulis judulnya, jadi tiap bagian diberi nama sederhana.';
+  static String splitDayMeta(String date, int percent, int minutes) =>
+      '$date · $percent% · $minutes menit';
+  static String splitSkippedCount(int count) =>
+      '$count hari dilewati sesuai pilihanmu.';
+  static const String splitApplyLater =
+      'Belum ada tugas yang dibuat. Tombol Terapkan segera menyusul.';
+  static const String aiHintTitle = 'Tugas menumpuk?';
+  static const String aiHintMessage = 'Biar AI membagi progresnya per hari.';
 }

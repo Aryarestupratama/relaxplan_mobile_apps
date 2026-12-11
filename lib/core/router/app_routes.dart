@@ -38,6 +38,9 @@ abstract final class AppRoutes {
   static const String settings = '/settings';
   static const String tasks = '/tasks';
 
+  /// Bagi dengan AI (SCR-P13 s.d. P17, FR-P012).
+  static const String split = '/split';
+
   /// Nama parameter kueri untuk memfilter layar Tugas menurut kategori.
   static const String categoryQuery = 'category';
 

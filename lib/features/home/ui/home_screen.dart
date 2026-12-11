@@ -16,6 +16,7 @@ import 'package:relaxplan/features/auth/state/session_controller.dart';
 import 'package:relaxplan/features/categories/state/category_providers.dart';
 import 'package:relaxplan/features/home/state/home_providers.dart';
 import 'package:relaxplan/features/home/state/today_model.dart';
+import 'package:relaxplan/features/home/ui/ai_hint_card.dart';
 import 'package:relaxplan/features/home/ui/category_tile.dart';
 import 'package:relaxplan/features/home/ui/home_labels.dart';
 import 'package:relaxplan/features/home/ui/in_progress_carousel.dart';
@@ -169,6 +170,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             ProgressCard(model: model),
             SizedBox(height: space.sectionGap),
           ],
+          AiHintCard(onAction: () => context.push(AppRoutes.split)),
+          SizedBox(height: space.sectionGap),
           if (model.inProgress.isNotEmpty) ...<Widget>[
             const _SectionTitle(AppTexts.homeInProgressTitle),
             SizedBox(height: space.sm),

@@ -16,6 +16,8 @@ import 'package:relaxplan/features/legal/data/legal_kind.dart';
 import 'package:relaxplan/features/legal/ui/legal_screen.dart';
 import 'package:relaxplan/features/onboarding/state/onboarding_providers.dart';
 import 'package:relaxplan/features/onboarding/ui/onboarding_screen.dart';
+import 'package:relaxplan/features/planner/state/split_prefill.dart';
+import 'package:relaxplan/features/planner/ui/split_screen.dart';
 import 'package:relaxplan/features/reminders/state/setup_providers.dart';
 import 'package:relaxplan/features/reminders/ui/reminder_setup_screen.dart';
 import 'package:relaxplan/features/settings/ui/settings_screen.dart';
@@ -105,6 +107,15 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.home,
         builder: (context, state) => const HomeScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.split,
+        builder: (context, state) {
+          final Object? extra = state.extra;
+          return SplitScreen(
+            prefill: extra is SplitPrefill ? extra : const SplitPrefill(),
+          );
+        },
       ),
       GoRoute(
         path: AppRoutes.tasks,

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:relaxplan/core/db/app_database.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
+import 'package:relaxplan/features/tasks/data/task_draft.dart';
 import 'package:relaxplan/features/tasks/data/task_values.dart';
 import 'package:relaxplan/features/tasks/state/task_actions.dart';
 import 'package:relaxplan/features/tasks/state/task_providers.dart';
@@ -11,18 +12,27 @@ import 'package:relaxplan/features/tasks/ui/task_form_sheet.dart';
 import 'package:relaxplan/shared/widgets/snack.dart';
 
 /// Membuka formulir tugas (tambah bila [task] null, ubah bila ada) dan
-/// menampilkan konfirmasi hangat setelahnya. Dipakai layar Tugas dan
-/// Beranda.
-Future<void> openTaskForm(BuildContext context, {Task? task}) async {
-  final TaskFormOutcome? outcome = await showTaskFormSheet(context, task: task);
+/// menampilkan konfirmasi hangat setelahnya. Dipakai layar Tugas, Beranda,
+/// dan Bagi dengan AI ([prefill]). Mengembalikan hasil formulir.
+Future<TaskFormOutcome?> openTaskForm(
+  BuildContext context, {
+  Task? task,
+  TaskDraft? prefill,
+}) async {
+  final TaskFormOutcome? outcome = await showTaskFormSheet(
+    context,
+    task: task,
+    prefill: prefill,
+  );
   if (outcome == null || !context.mounted) {
-    return;
+    return outcome;
   }
   Snack.show(context, switch (outcome) {
     TaskFormOutcome.created => AppTexts.taskAdded,
     TaskFormOutcome.updated => AppTexts.taskUpdated,
     TaskFormOutcome.deleted => AppTexts.taskDeleted,
   });
+  return outcome;
 }
 
 /// Mengganti status selesai sebuah tugas. Menyelesaikan menampilkan Snack

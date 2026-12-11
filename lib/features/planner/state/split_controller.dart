@@ -1,0 +1,168 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:relaxplan/core/api/api_providers.dart';
+import 'package:relaxplan/core/db/db_providers.dart';
+import 'package:relaxplan/core/error/api_error_kind.dart';
+import 'package:relaxplan/core/error/api_exception.dart';
+import 'package:relaxplan/core/texts/app_texts.dart';
+import 'package:relaxplan/features/consent/state/ai_consent_controller.dart';
+import 'package:relaxplan/features/planner/data/planner_repository.dart';
+import 'package:relaxplan/features/planner/data/split_limits.dart';
+import 'package:relaxplan/features/planner/data/split_request.dart';
+import 'package:relaxplan/features/planner/data/split_result.dart';
+import 'package:relaxplan/features/planner/state/split_draft.dart';
+import 'package:relaxplan/features/planner/state/split_form_validation.dart';
+import 'package:relaxplan/features/planner/state/split_prefill.dart';
+import 'package:relaxplan/features/planner/state/split_state.dart';
+import 'package:relaxplan/features/settings/state/settings_providers.dart';
+
+final Provider<PlannerRepository> plannerRepositoryProvider =
+    Provider<PlannerRepository>(
+      (ref) => PlannerRepository(ref.watch(apiClientProvider)),
+    );
+
+/// Batas isian dari server; gagal membacanya tidak menghalangi formulir.
+final FutureProvider<SplitLimits> splitLimitsProvider =
+    FutureProvider.autoDispose<SplitLimits>((ref) async {
+      try {
+        return await ref.watch(plannerRepositoryProvider).fetchLimits();
+      } on ApiException {
+        return SplitLimits.fallback;
+      }
+    });
+
+final splitControllerProvider = NotifierProvider.autoDispose
+    .family<SplitController, SplitState, SplitPrefill>(SplitController.new);
+
+/// Mengelola isian, pengiriman, dan hasil Bagi dengan AI. Tanpa percobaan
+/// ulang otomatis (RULE-P044) dan tanpa log isi (RULE-P040).
+class SplitController extends Notifier<SplitState> {
+  SplitController(this.prefill);
+
+  final SplitPrefill prefill;
+
+  @override
+  SplitState build() {
+    // `read`, bukan `watch`: isian tidak boleh terulang dari awal.
+    final String today = _today();
+    final String? deadline = prefill.deadline;
+    return SplitState(
+      draft: SplitDraft(
+        title: prefill.title,
+        categoryId: prefill.categoryId,
+        startDate: today,
+        deadline: deadline != null && deadline.compareTo(today) >= 0
+            ? deadline
+            : null,
+      ),
+    );
+  }
+
+  /// Menyimpan perubahan isian. Galat lama tetap tampil sampai dikirim lagi.
+  void edit(SplitDraft draft) {
+    state = SplitState(
+      draft: draft,
+      errors: state.errors,
+      notice: state.notice,
+    );
+  }
+
+  /// Kembali ke formulir dengan isian utuh.
+  void backToForm() {
+    if (!state.submitting) {
+      state = SplitState(draft: state.draft);
+    }
+  }
+
+  Future<void> submit() async {
+    if (state.submitting) {
+      return;
+    }
+    final SplitDraft draft = state.draft;
+    final SplitFormErrors errors = SplitFormValidator.validate(
+      draft,
+      today: _today(),
+      limits: ref.read(splitLimitsProvider).value ?? SplitLimits.fallback,
+    );
+    final SplitRequest? request = SplitFormValidator.toRequest(draft);
+    if (errors.hasAny || request == null) {
+      state = SplitState(draft: draft, errors: errors);
+      return;
+    }
+    state = SplitState(draft: draft, submitting: true);
+
+    SplitState next;
+    try {
+      final SplitResult result = await ref
+          .read(plannerRepositoryProvider)
+          .split(request);
+      next = SplitState(draft: draft, result: result);
+    } on ApiException catch (error) {
+      if (!ref.mounted) {
+        return;
+      }
+      next = _fromError(draft, error);
+    } on Exception {
+      next = SplitState(draft: draft, failure: _unavailable);
+    }
+    if (ref.mounted) {
+      state = next;
+    }
+  }
+
+  static const SplitFailure _unavailable = SplitFailure(
+    kind: SplitFailureKind.unavailable,
+    message: AppTexts.splitFailedMessage,
+  );
+
+  SplitState _fromError(SplitDraft draft, ApiException error) {
+    switch (error.kind) {
+      case ApiErrorKind.validation:
+        final SplitFormErrors fields = SplitFormErrors.fromServer(
+          error.fieldErrors,
+        );
+        return SplitState(
+          draft: draft,
+          errors: fields,
+          notice: fields.hasAny ? null : error.message,
+        );
+      case ApiErrorKind.consentRequired:
+        // Versi consent naik saat layar terbuka: gerbang membaca ulang.
+        ref.invalidate(aiConsentProvider);
+        return SplitState(draft: draft, notice: error.message);
+      case ApiErrorKind.rateLimited:
+        return SplitState(
+          draft: draft,
+          failure: SplitFailure(
+            kind: error.code == 'daily_limit'
+                ? SplitFailureKind.dailyLimit
+                : SplitFailureKind.busy,
+            message: error.message,
+          ),
+        );
+      case ApiErrorKind.offline:
+        return SplitState(
+          draft: draft,
+          failure: const SplitFailure(
+            kind: SplitFailureKind.offline,
+            message: AppTexts.splitNeedsInternet,
+          ),
+        );
+      case ApiErrorKind.timeout:
+      case ApiErrorKind.unauthenticated:
+      case ApiErrorKind.forbidden:
+      case ApiErrorKind.unverified:
+      case ApiErrorKind.accountInactive:
+      case ApiErrorKind.notFound:
+      case ApiErrorKind.payloadTooLarge:
+      case ApiErrorKind.cursorExpired:
+      case ApiErrorKind.serviceUnavailable:
+      case ApiErrorKind.server:
+      case ApiErrorKind.invalidResponse:
+      case ApiErrorKind.unknown:
+        return SplitState(draft: draft, failure: _unavailable);
+    }
+  }
+
+  String _today() =>
+      ref.read(dayClockProvider).displayDate(ref.read(clockProvider)());
+}

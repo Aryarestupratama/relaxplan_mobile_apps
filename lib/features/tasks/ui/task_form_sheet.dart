@@ -1,15 +1,20 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:relaxplan/core/config/app_constants.dart';
 import 'package:relaxplan/core/db/app_database.dart';
 import 'package:relaxplan/core/db/db_providers.dart';
+import 'package:relaxplan/core/router/app_routes.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
 import 'package:relaxplan/core/time/day_clock.dart';
 import 'package:relaxplan/core/time/floating_time.dart';
 import 'package:relaxplan/features/categories/state/category_providers.dart';
+import 'package:relaxplan/features/planner/state/split_prefill.dart';
 import 'package:relaxplan/features/settings/state/settings_providers.dart';
 import 'package:relaxplan/features/tasks/data/task_draft.dart';
 import 'package:relaxplan/features/tasks/data/task_values.dart';
@@ -29,22 +34,30 @@ import 'package:relaxplan/shared/widgets/input_field.dart';
 enum TaskFormOutcome { created, updated, deleted }
 
 /// Membuka formulir tambah tugas (SCR-P10) atau ubah tugas bila [task]
-/// diberikan. Mengembalikan null bila ditutup tanpa perubahan.
-Future<TaskFormOutcome?> showTaskFormSheet(BuildContext context, {Task? task}) {
+/// diberikan. [prefill] mengisi formulir tambah (dari Bagi dengan AI).
+/// Mengembalikan null bila ditutup tanpa perubahan.
+Future<TaskFormOutcome?> showTaskFormSheet(
+  BuildContext context, {
+  Task? task,
+  TaskDraft? prefill,
+}) {
   return AppBottomSheet.show<TaskFormOutcome>(
     context,
     title: task == null ? AppTexts.addTask : AppTexts.editTask,
-    builder: (sheetContext) => TaskFormSheet(task: task),
+    builder: (sheetContext) => TaskFormSheet(task: task, prefill: prefill),
   );
 }
 
 /// Isi formulir tugas: nama, deskripsi, kategori, prioritas, tenggat
-/// (tanggal dan jam), estimasi, dan (saat ubah) status. Subtugas dan
-/// "Bagi dengan AI" menyusul di TASK-P033 dan P050.
+/// (tanggal dan jam), estimasi, dan (saat ubah) status. Subtugas dikelola di
+/// Detail tugas. Formulir tambah juga membuka "Bagi dengan AI".
 class TaskFormSheet extends ConsumerStatefulWidget {
-  const TaskFormSheet({super.key, this.task});
+  const TaskFormSheet({super.key, this.task, this.prefill});
 
   final Task? task;
+
+  /// Isian awal formulir tambah.
+  final TaskDraft? prefill;
 
   @override
   ConsumerState<TaskFormSheet> createState() => _TaskFormSheetState();
@@ -67,14 +80,15 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
   void initState() {
     super.initState();
     final Task? task = widget.task;
-    _title = TextEditingController(text: task?.title ?? '');
+    final TaskDraft? prefill = widget.prefill;
+    _title = TextEditingController(text: task?.title ?? prefill?.title ?? '');
     _description = TextEditingController(text: task?.description ?? '');
     _estimate = TextEditingController(
       text: task?.estimateMinutes?.toString() ?? '',
     );
-    _categoryId = task?.categoryId;
+    _categoryId = task?.categoryId ?? prefill?.categoryId;
     _priority = task?.priority ?? TaskPriority.medium;
-    _dueDate = task?.dueDate;
+    _dueDate = task?.dueDate ?? prefill?.dueDate;
     _dueTime = task?.dueTime;
     _status = task?.status ?? TaskStatus.todo;
   }
@@ -182,6 +196,19 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
       _saving = false;
       _failed = true;
     });
+  }
+
+  /// Menutup sheet lalu membuka Bagi dengan AI dengan nama, kategori, dan
+  /// tenggat yang sudah diisi.
+  void _openSplit() {
+    final GoRouter router = GoRouter.of(context);
+    final SplitPrefill prefill = SplitPrefill(
+      title: _title.text.trim(),
+      categoryId: _categoryId,
+      deadline: _dueDate,
+    );
+    Navigator.of(context).pop();
+    unawaited(router.push(AppRoutes.split, extra: prefill));
   }
 
   Future<void> _delete() async {
@@ -370,6 +397,16 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
             onPressed: _saving ? null : _save,
             child: Text(_saving ? AppTexts.processing : AppTexts.saveTask),
           ),
+          // Tidak ditawarkan bila formulir ini dibuka dari Bagi dengan AI.
+          if (!isEdit && widget.prefill == null) ...<Widget>[
+            SizedBox(height: space.sm),
+            OutlinedButton.icon(
+              key: const Key('task_split_button'),
+              onPressed: _saving ? null : _openSplit,
+              icon: const Icon(RbIcons.ai),
+              label: const Text(AppTexts.splitTitle),
+            ),
+          ],
           if (isEdit) ...<Widget>[
             SizedBox(height: space.sm),
             TextButton(

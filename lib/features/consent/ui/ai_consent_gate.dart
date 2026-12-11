@@ -15,7 +15,6 @@ import 'package:relaxplan/shared/widgets/error_alert.dart';
 ///
 /// [onDeclined] dipanggil saat pengguna memilih "Nanti saja"; pemanggil
 /// biasanya menutup layarnya.
-// TODO(TASK-P050): dipasang membungkus formulir Bagi dengan AI.
 class AiConsentGate extends ConsumerStatefulWidget {
   const AiConsentGate({
     required this.child,
