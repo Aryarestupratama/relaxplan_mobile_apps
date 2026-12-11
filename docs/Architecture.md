@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Architecture
-Version: 0.47 | Status: Draft | Last updated: 2026-12-12
+Version: 0.48 | Status: Draft | Last updated: 2026-12-12
 Depends on: PRD Relaxplan Mobile, Architecture RelaxMate Mobile, Architecture RelaxBoss (web), Schema Relaxplan Mobile, Rules Relaxplan Mobile | Owner: Founder (solo developer)
 
 Label: `[Verified]` ada sumber (untuk bagian yang disalin dari RelaxMate: Architecture RelaxMate Mobile), `[Inference]` kesimpulan, `[Assumption]` bisa diubah. **Belum ada kode Relaxplan**; semua yang tidak berlabel `[Verified]` adalah rencana dan harus diperbarui mengikuti kode begitu ada (bila berbeda dari kode, kode yang benar). Kedalaman: **Lite**. Dokumen ini hanya mengatur sisi mobile dan tambahan di backend. Subsistem AI (rotasi key, `ChatCompletionClient`, `CrisisDetector`), enkripsi, dan admin tetap di Architecture web dan tidak diulang.
@@ -451,7 +451,7 @@ Manifest debug dan profile hanya menambah `INTERNET`; cleartext hanya di debug. 
 - **Klien:** `features/consent/{data,state,ui}`: `AiConsentRepository` (`GET`/`POST /relaxplan/consent`), `aiConsentProvider` (autoDispose, tanpa percobaan ulang otomatis, dibaca dari server setiap gerbang dibuka), `AiConsentGate({child, onDeclined})`. Gerbang: memuat, galat (pesan dari `ApiException`, "Coba lagi"; offline memakai `errorOffline`), sudah setuju menampilkan `child`, belum setuju menampilkan teks server dengan "Setuju dan lanjut" dan "Nanti saja"; gagal mencatat menampilkan pesan dan teks tetap. Tanpa penyimpanan di perangkat. Klien tidak menyimpan atau menggandakan teks maupun versi (FR-P002).
 - **Terpasang di TASK-P050:** `SplitScreen` membungkus seluruh alur (formulir, memuat, galat, hasil) dengan `AiConsentGate`; 403 `consent_required` dari `POST /relaxplan/split` memanggil `ref.invalidate(aiConsentProvider)` sehingga gerbang terbuka lagi dengan isian utuh (6.23).
 
-### 6.23 Bagi dengan AI: formulir dan permintaan (implementasi TASK-P050) `[Unverified: kode ditulis 2026-12-12; analyze, test, dan uji perangkat belum dijalankan founder]`
+### 6.23 Bagi dengan AI: formulir dan permintaan (implementasi TASK-P050) `[Verified: analyze, test, dan uji manual lolos, dikonfirmasi founder 2026-12-12]`
 
 - **Berkas:** `features/planner/data/{split_limits,split_request,split_result,planner_repository}.dart`, `state/{split_prefill,split_draft,split_state,split_form_validation,split_controller}.dart`, `ui/{split_screen,split_form,split_loading_view,split_failure_view,split_result_view,split_labels}.dart`; `features/home/ui/ai_hint_card.dart` (CMP-P11); rute `/split` (`AppRoutes.split`, isian awal lewat `extra` `SplitPrefill`); `TaskFormSheet` mendapat parameter `prefill` dan tombol "Bagi dengan AI" (hanya saat tambah tugas); `openTaskForm` mengembalikan hasil formulir. Tanpa paket baru, skema Drift, izin, atau perubahan backend.
 - **Alur:** formulir (SCR-P13) -> `SplitController.submit()` memvalidasi di klien (`SplitFormValidator`, hanya kemudahan; RULE-P023) -> `PlannerRepository.split` (`POST /relaxplan/split`, badan tepat tujuh isian: `title`, `category_id`, `start_date`, `deadline`, `minutes_per_day`, `skip_weekdays`, `note`; FR-P018, RULE-P082) -> hasil (`SplitResult`, hanya di memori) atau galat. Seluruh layar berada di balik `AiConsentGate`, jadi consent diperiksa sebelum formulir tampil.
@@ -713,3 +713,4 @@ Alat pengembangan di luar aplikasi: Node.js untuk `tool/mock_api.mjs` dan `tool/
 | 0.45 | 2026-12-11 | TASK-P013 Done. TASK-P022: consent AI Relaxplan (API-P010, 6.22, ADR-P18), middleware `relaxplan.consent` menggantikan `ai.consent` di API-P003, OQ-AP4 ditutup. Belum diuji founder. |
 | 0.46 | 2026-12-11 | TASK-P022 Done (6.22 terverifikasi). TASK-P018: prompt `todo-split` terisi (6.2). Hanya docs. |
 | 0.47 | 2026-12-12 | TASK-P050: bagian 6.23 (formulir Bagi dengan AI, validasi, permintaan, galat, hasil baca-saja); 5.1 (klien membaca `limits.relaxplan`), 5.2 (OQ-P33, batas waktu klien 50 detik), 6.22 (gerbang terpasang), 11 (offline). Belum dijalankan oleh founder. |
+| 0.48 | 2026-12-12 | TASK-P050 Done: bagian 6.23 terverifikasi. Hanya docs. |
