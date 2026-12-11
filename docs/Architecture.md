@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Architecture
-Version: 0.49 | Status: Draft | Last updated: 2026-12-12
+Version: 0.50 | Status: Draft | Last updated: 2026-12-12
 Depends on: PRD Relaxplan Mobile, Architecture RelaxMate Mobile, Architecture RelaxBoss (web), Schema Relaxplan Mobile, Rules Relaxplan Mobile | Owner: Founder (solo developer)
 
 Label: `[Verified]` ada sumber (untuk bagian yang disalin dari RelaxMate: Architecture RelaxMate Mobile), `[Inference]` kesimpulan, `[Assumption]` bisa diubah. **Belum ada kode Relaxplan**; semua yang tidak berlabel `[Verified]` adalah rencana dan harus diperbarui mengikuti kode begitu ada (bila berbeda dari kode, kode yang benar). Kedalaman: **Lite**. Dokumen ini hanya mengatur sisi mobile dan tambahan di backend. Subsistem AI (rotasi key, `ChatCompletionClient`, `CrisisDetector`), enkripsi, dan admin tetap di Architecture web dan tidak diulang.
@@ -461,7 +461,7 @@ Manifest debug dan profile hanya menambah `INTERNET`; cleartext hanya di debug. 
 - **Keputusan (`[Assumption]`, ubah bila tidak cocok):** (1) Offline: tidak ada pemantau koneksi (TL-P26), jadi "butuh internet" muncul dari gerbang consent (gagal memuat) atau dari galat permintaan, bukan tombol yang dimatikan; isian tetap. (2) Isian hanya di memori selama layar terbuka (autoDispose); keluar layar membuang isian. (3) Validasi tenggat memakai jam perangkat dan jam awal hari lokal; server memakai WIB, jadi di zona yang lebih barat dari WIB server bisa lebih ketat dan menjawab 422 yang ditampilkan di kolomnya. (4) "Atur jadwal sendiri" menutup layar bila tugas jadi dibuat. (5) Waktu per hari tidak dibatasi dari `GET /config` (lihat 5.1). (6) Kartu ajakan di Beranda selalu tampil (tanpa tombol tutup) sampai ada keputusan UX lain. (7) `splitTimeout` 50 detik (OQ-P33).
 - **Privasi:** tanpa log isi; hanya `ApiException` aman tampil (RULE-P040); hasil dan isian tidak ditulis ke penyimpanan apa pun (RULE-P031).
 
-### 6.24 Bagi dengan AI: pratinjau yang dapat diedit (implementasi TASK-P051) `[Unverified: kode dan tes ditulis 2026-12-12; analyze dan test belum dijalankan; menunggu uji founder]`
+### 6.24 Bagi dengan AI: pratinjau yang dapat diedit (implementasi TASK-P051) `[Verified: analyze dan uji manual lolos, dikonfirmasi founder 2026-12-12]`
 
 - **Berkas:** `features/planner/state/split_preview.dart` (`SplitPreview`, Dart murni), `ui/day_plan_card.dart` (`DayPlanCard`, CMP-P12), `ui/split_preview_view.dart` (`SplitPreviewView`, menggantikan `split_result_view.dart`); `SplitItem.copyWith`; `SplitState.preview` dan metode `stepPortion`, `moveDay`, `removeDay`, `evenOut`, `openDatesFor` di `SplitController`; `RbIcons.minus`; konstanta `splitTotalPercent` (100), `splitPortionMin` (1), `splitPortionStep` (5) di `AppConstants`. Tanpa paket baru, skema Drift, izin, atau perubahan backend.
 - **Model:** `SplitPreview` adalah salinan jawaban server yang tidak dapat diubah dan terurut menurut tanggal; setiap suntingan menghasilkan salinan baru dan hanya hidup di memori (RULE-P031, RULE-P081). `SplitResult` tetap apa adanya (label "Saran AI", hari dilewati, sisa kuota).
