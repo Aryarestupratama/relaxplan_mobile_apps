@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Architecture
-Version: 0.45 | Status: Draft | Last updated: 2026-12-11
+Version: 0.46 | Status: Draft | Last updated: 2026-12-11
 Depends on: PRD Relaxplan Mobile, Architecture RelaxMate Mobile, Architecture RelaxBoss (web), Schema Relaxplan Mobile, Rules Relaxplan Mobile | Owner: Founder (solo developer)
 
 Label: `[Verified]` ada sumber (untuk bagian yang disalin dari RelaxMate: Architecture RelaxMate Mobile), `[Inference]` kesimpulan, `[Assumption]` bisa diubah. **Belum ada kode Relaxplan**; semua yang tidak berlabel `[Verified]` adalah rencana dan harus diperbarui mengikuti kode begitu ada (bila berbeda dari kode, kode yang benar). Kedalaman: **Lite**. Dokumen ini hanya mengatur sisi mobile dan tambahan di backend. Subsistem AI (rotasi key, `ChatCompletionClient`, `CrisisDetector`), enkripsi, dan admin tetap di Architecture web dan tidak diulang.
@@ -244,7 +244,7 @@ Catatan kondisi server: `X-App-Id` dibaca server sejak TASK-P011 (terverifikasi 
 ### 6.2 Bagi dengan AI
 
 1. Klien mengirim API-P003. **Server menghitung porsi per hari secara deterministik** (hari kerja tersedia di antara `start_date` dan `deadline` dikurangi hari dilewati; porsi merata dengan sisa dibagi ke hari-hari awal; nilai akhir dijumlahkan 100%) di `TaskSplitPlanner` `[Diputuskan 2026-12-10, OQ-P1: bagi rata per hari kerja; AI hanya menulis teks]`.
-2. Server memanggil `ChatCompletionClient` dengan prompt milik founder (RULE-036 web) **hanya** untuk judul dan deskripsi tiap bagian; keluaran divalidasi (jumlah bagian, panjang, JSON) sebelum dikembalikan. Kunci API diambil dari kumpulan `GROQ_KEYS_TODO` (terpisah dari `GROQ_KEYS_CHAT` milik chat dan `GROQ_KEYS_ASSESSMENT` milik asesmen; ADR-P14). Gagal atau melewati 20 detik: fallback "Bagian n dari N" dan `ai_text=false`.
+2. Server memanggil `ChatCompletionClient` dengan prompt milik founder (RULE-036 web) **hanya** untuk judul dan deskripsi tiap bagian; keluaran divalidasi (jumlah bagian, panjang, JSON) sebelum dikembalikan. Kunci API diambil dari kumpulan `GROQ_KEYS_TODO` (terpisah dari `GROQ_KEYS_CHAT` milik chat dan `GROQ_KEYS_ASSESSMENT` milik asesmen; ADR-P14). Prompt `todo-split.system.md` (versi `2026-12-11.1`, TASK-P018) ditulis asisten sebagai pengecualian atas RULE-036 web (OQ-P32); AI tidak menulis tanggal, nama hari, persen, atau menit, dan isian berbahaya dijawab judul netral (OQ-P5 tetap terbuka). Gagal atau melewati 20 detik: fallback "Bagian n dari N" dan `ai_text=false`.
 3. Klien menampilkan pratinjau yang dapat diedit (state memori, bukan basis data). Hanya saat **Terapkan**: satu transaksi Drift membuat satu `plan` dan N `task` (`source=ai`, `plan_id`, `portion_percent`, `due_date` per hari), menambah `outbox`, lalu `replan()` pengingat.
 4. "Batalkan" (10 detik): satu transaksi menghapus semua tugas dengan `plan_id` itu (dan plan-nya) selama belum ada yang berstatus selain Belum; mutasi `delete` dikirim bila sudah sempat sinkron.
 5. Kuota harian dihitung server dari tabel permintaan tanpa isi (Schema ENT-P10), bukan dari klien; hanya permintaan yang memakai teks AI dihitung. Teks AI harus berupa JSON dengan jumlah bagian tepat sama dengan jumlah hari; selain itu server memakai teks cadangan. Tanggal mulai yang sudah lewat dipotong ke hari ini.
@@ -440,7 +440,7 @@ Manifest debug dan profile hanya menambah `INTERNET`; cleartext hanya di debug. 
 - **Hasil pada repo (founder, mode standar):** 14 lolos, 2 dilewati, 3 peringatan, 0 gagal; mode `--release` dengan manifest gabungan dan `--api-base-url`: 16 lolos, 2 peringatan, 1 gagal (kunci debug, TASK-P062). Peringatan: (1) rilis masih ditandatangani kunci debug (diketahui, TASK-P062); (2) lapisan privasi daftar aplikasi terbaru tidak ada, diputuskan tidak dibuat di Fase 1 (OQ-P29, kini hanya INFO di alat); (3) "Sembunyikan judul" bertumpu pada `NotificationVisibility.private`, diputuskan diganti judul netral (OQ-P30); dikerjakan di TASK-P063, setelah itu WARN ini hilang dari alat. Kode `lib/` bersih dari log, URL literal, papan klip, penyimpanan luar, SDK terlarang, dan panggilan AI langsung.
 - **Tanpa perubahan kode aplikasi, skema, izin, atau backend.**
 
-### 6.22 Consent AI Relaxplan (implementasi TASK-P022) `[Unverified: web diuji di sandbox dengan stub; mobile hanya tes widget dan repository; belum dijalankan founder]`
+### 6.22 Consent AI Relaxplan (implementasi TASK-P022) `[Verified: Postman, tes, dan uji web dan mobile lolos, dikonfirmasi founder 2026-12-11; gerbang belum dipasang ke layar (P050)]`
 
 - **Keputusan:** consent terpisah dari RelaxMate (ADR-P16): teks, versi (`relaxboss.relaxplan_ai_consent_version`), dan catatan sendiri. Tanpa pilihan pelatihan (OQ-P13 diputuskan: Relaxplan tidak mengekspor data untuk pelatihan). Consent RelaxMate tidak berlaku bagi Relaxplan dan sebaliknya.
 - **Server (repo web):** kolom `relaxplan_ai_consent_at` dan `relaxplan_ai_consent_version` di tabel `users` (migration `2026_12_11_000025`, hanya tambah kolom, `down()` menghapusnya); `User::hasRelaxplanAiConsent()` (versi lama dianggap belum); Action `GrantRelaxplanAiConsent` (idempoten); `RelaxplanConsentInfo`; middleware `relaxplan.consent` (403 `consent_required`, selalu JSON); rute API-P010. Teks di `config/relaxboss.php` `relaxplan_consent`; mengubah teks berarti menaikkan versi (RULE-049). Hanya `POST /relaxplan/split` digerbang; sinkron dan rute lain tidak (ADR-P12). Hapus akun menghapus kolomnya bersama baris pengguna.
@@ -645,7 +645,7 @@ Alat pengembangan di luar aplikasi: Node.js untuk `tool/mock_api.mjs` dan `tool/
 | OQ-AP1 | Kecocokan `SCHEDULE_EXACT_ALARM` dengan kebijakan Play untuk Relaxplan, dan perilaku di Android 12 hingga 15 | Sebagian: keputusan ADR-P15 diambil (izin opsional); perilaku perangkat dikonfirmasi di TASK-P061; kecocokan Play dicek di TASK-P062 |
 | OQ-AP2 | Perilaku plugin notifikasi di Oppo dan Xiaomi (penghemat baterai, mulai otomatis) dan panduan yang efektif | **Closed** (TASK-P061, 2026-12-10): founder menguji sesuai butir dan melaporkan aman; angka per perangkat tidak dirinci |
 | OQ-AP3 | Berkas Drift terbangkit di-commit atau tidak | **Closed** (TASK-P005): di-commit |
-| OQ-AP4 | Nama rute dan consent AI bersama (lihat OQ-P2) | **Closed** (TASK-P022, 2026-12-11): rute `GET` dan `POST /relaxplan/consent` (API-P010), consent terpisah, versi teks mulai 1 (6.22); menunggu uji founder |
+| OQ-AP4 | Nama rute dan consent AI bersama (lihat OQ-P2) | **Closed** (TASK-P022, 2026-12-11): rute `GET` dan `POST /relaxplan/consent` (API-P010), consent terpisah, versi teks mulai 1 (6.22); uji dikonfirmasi founder 2026-12-11 |
 | OQ-AP5 | Batas 200 pengingat dan jendela 30 hari memadai untuk pengguna dengan banyak tugas | **Closed** (TASK-P042, 2026-12-10): dipertahankan; tinjau ulang setelah TASK-P052 |
 
 ## Change Log
@@ -697,3 +697,4 @@ Alat pengembangan di luar aplikasi: Node.js untuk `tool/mock_api.mjs` dan `tool/
 | 0.44 | 2026-12-10 | TASK-P013 (repo web): API-P003 diimplementasikan (5.2, 6.2, 5.3, tabel galat); TASK-P014 ditandai Done; OQ-P31 (penahan `ai.consent`). Kode mobile tidak berubah. Belum diuji founder. |
 | 0.43 | 2026-12-10 | TASK-P014 (repo web): `limits.relaxplan` di `GET /config` (5.1), pool dan fitur AI `todo`; kode mobile tidak berubah. Belum dijalankan. |
 | 0.45 | 2026-12-11 | TASK-P013 Done. TASK-P022: consent AI Relaxplan (API-P010, 6.22, ADR-P18), middleware `relaxplan.consent` menggantikan `ai.consent` di API-P003, OQ-AP4 ditutup. Belum diuji founder. |
+| 0.46 | 2026-12-11 | TASK-P022 Done (6.22 terverifikasi). TASK-P018: prompt `todo-split` terisi (6.2). Hanya docs. |

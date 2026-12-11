@@ -1,5 +1,5 @@
 # Relaxplan Mobile - TODO Later
-Version: 0.12 | Last updated: 2026-12-10
+Version: 0.13 | Last updated: 2026-12-11
 Depends on: PRD Relaxplan Mobile, Rules Relaxplan Mobile | Owner: Founder (solo developer)
 
 Tempat menaruh ide di luar PRD (RULE-P003). Item di sini **bukan komitmen**: tidak boleh dikerjakan sebelum masuk PRD dengan ID FR dan prioritas. Format: ide, alasan, dan catatan yang perlu diputuskan lebih dulu.
@@ -36,3 +36,4 @@ Tempat menaruh ide di luar PRD (RULE-P003). Item di sini **bukan komitmen**: tid
 | TL-P28 | Periksa APK atau AAB hasil build (izin akhir, `debuggable`, jejak dev) dengan alat Android SDK (`aapt2`, `bundletool`) di preflight rilis | `tool/privacy_audit.mjs` hanya membaca sumber dan manifest gabungan (Architecture 6.21); artefak akhir bisa berbeda | Butuh Android SDK di mesin rilis sehingga tidak lagi tanpa dependensi; putuskan saat TASK-P062 |
 | TL-P29 | Lapisan privasi di daftar aplikasi terbaru (mis. `FLAG_SECURE`), sebaiknya sebagai pengaturan opsional | Fase 2 dan 3 menyimpan data tidur dan catatan belajar yang lebih sensitif daripada daftar tugas; diputuskan tidak dibuat di Fase 1 (OQ-P29) | `FLAG_SECURE` memblokir tangkapan dan rekaman layar, padahal pengguna sering memotret jadwal; lapisan Flutter pada `inactive` tidak dijamin terpasang sebelum Android mengambil cuplikan `[Inference]`; putuskan saat layar tidur atau catatan dirancang |
 | TL-P30 | Metode pembagian lain (time blocking, spaced distribution) dan teks keilmuannya | OQ-P1 diputuskan bagi rata tanpa klaim; metode lain menarik tetapi butuh rujukan terverifikasi (RULE-P084, RULE-P049) | Butuh FR baru, aturan porsi, dan rujukan yang diperiksa founder |
+| TL-P31 | Batas token keluaran AI yang menyesuaikan jumlah bagian, atau memecah rencana panjang (21+ hari) menjadi beberapa panggilan | Keluaran 31 bagian dekat batas `AI_TODO_MAX_OUTPUT_TOKENS` bawaan 1600 (belum termasuk token penalaran); terpotong berarti teks cadangan (TASK-P018) | Hanya bila uji AI sungguhan menunjukkan rencana panjang sering jatuh ke cadangan; langkah pertama cukup menaikkan nilai di `.env` |
