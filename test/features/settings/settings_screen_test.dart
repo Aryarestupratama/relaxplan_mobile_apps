@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:relaxplan/core/api/api_providers.dart';
+import 'package:relaxplan/core/config/app_constants.dart';
 import 'package:relaxplan/core/db/app_database.dart';
 import 'package:relaxplan/core/router/app_routes.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
@@ -72,6 +73,10 @@ SettingsRow _row({
     dayStartHour: dayStart,
     defaultView: 'list',
     priorityMethod: 'level',
+    pomodoroFocusMinutes: AppConstants.defaultPomodoroFocusMinutes,
+    pomodoroShortBreakMinutes: AppConstants.defaultPomodoroShortBreakMinutes,
+    pomodoroLongBreakMinutes: AppConstants.defaultPomodoroLongBreakMinutes,
+    pomodoroCycles: AppConstants.defaultPomodoroCycles,
   );
 }
 
