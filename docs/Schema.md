@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Schema
-Version: 0.13 | Status: Draft | Last updated: 2026-12-12
+Version: 0.14 | Status: Draft | Last updated: 2026-12-12
 Depends on: PRD Relaxplan Mobile, Architecture Relaxplan Mobile, Schema RelaxBoss (web) | Owner: Founder (solo developer)
 
 Label: `[Assumption]` bisa diubah. Migration server Fase 1 ditulis di TASK-P010 (repo web, `2026_12_06_000018` sampai `000024`); tabel lokal (bagian 3) sudah ada di kode sejak TASK-P030. Dokumen ini harus diperbarui mengikuti kode (RULE-P005). Kedalaman: **Lite**. Skema ini menambah tabel di database RelaxBoss yang sama (MySQL, Laravel); tabel pengguna, token, consent, dan lainnya tidak diubah kecuali dicatat di bawah. Dokumen ini juga memuat tabel **lokal** di perangkat (Drift).
@@ -21,7 +21,7 @@ Label: `[Assumption]` bisa diubah. Migration server Fase 1 ditulis di TASK-P010 
 
 ## 2. Entitas Server
 
-**Implementasi server (TASK-P010):** ENT-P01 s.d. P06 dan P10 sudah menjadi migration. Kolom Fase 2 sampai 4 (`start_time`, `end_time`, `is_important`, `is_urgent`, kolom Pomodoro di `relaxplan_settings`) belum ada. Cap waktu (`created_at`, `updated_at`, `deleted_at`, `completed_at`, `applied_at`) berpresisi 6 digit. FK: `user_id` `ON DELETE CASCADE` di semua tabel; `category_id` dan `plan_id` `ON DELETE SET NULL`; `subtasks.task_id` `ON DELETE CASCADE`. `relaxplan_settings` tidak punya kolom `id`: PK-nya `user_id` (lihat OQ-P12). FK hanya menjamin keberadaan induk, bukan kepemilikan; pemeriksaan pemilik dan penolakan `id` yang sudah dimiliki pengguna lain dilakukan di TASK-P012.
+**Implementasi server (TASK-P010, P070):** ENT-P01 s.d. P06 dan P10 sudah menjadi migration (TASK-P010); sejak TASK-P070 ENT-P07 (`relaxplan_focus_sessions`), `start_time` dan `end_time` pada tugas, dan kolom Pomodoro di `relaxplan_settings` juga ada (migration `2026_12_12_000026` sampai `000028`, belum diuji founder). Kolom Fase 4 (`is_important`, `is_urgent`) belum ada. Cap waktu (`created_at`, `updated_at`, `deleted_at`, `completed_at`, `applied_at`) berpresisi 6 digit. FK: `user_id` `ON DELETE CASCADE` di semua tabel; `category_id` dan `plan_id` `ON DELETE SET NULL`; `subtasks.task_id` `ON DELETE CASCADE`. `relaxplan_settings` tidak punya kolom `id`: PK-nya `user_id` (lihat OQ-P12). FK hanya menjamin keberadaan induk, bukan kepemilikan; pemeriksaan pemilik dan penolakan `id` yang sudah dimiliki pengguna lain dilakukan di TASK-P012.
 
 ### ENT-P01 `relaxplan_categories` (Fase 1)
 
@@ -78,7 +78,7 @@ Rencana dihapus (tombstone) bila semua tugasnya dihapus atau dibatalkan lewat "B
 | due_time | time nullable | Hanya bila `due_date` terisi |
 | estimate_minutes | smallint nullable | 1..1440 |
 | completed_at | timestamp nullable | UTC; diisi saat status 2 |
-| start_time, end_time | time nullable | **F2:** blok pada timeline Jadwal (hari = `due_date`) |
+| start_time, end_time | time nullable | **F2 (server sejak TASK-P070):** blok pada timeline Jadwal (hari = `due_date`). Aturan server: `start_time` butuh `due_date`; `end_time` butuh `start_time` dan harus setelah `start_time` pada hari yang sama (tidak melewati tengah malam) `[Assumption, OQ-P36]`; nilai yang tidak dikirim memakai nilai lama. Pull selalu `H:i` |
 | is_important, is_urgent | boolean nullable | **F4:** penilaian Eisenhower |
 | created_at, updated_at, deleted_at | | |
 
@@ -115,6 +115,8 @@ Indeks tambahan: `(user_id, due_date)`, `(user_id, plan_id)`, `(user_id, status)
 | pomodoro_short_break_minutes | tinyint | 5 | **F2**, 1..30 |
 | pomodoro_long_break_minutes | tinyint | 15 | **F2**, 5..60 |
 | pomodoro_cycles | tinyint | 4 | **F2**, 2..8 |
+
+Kolom Pomodoro ada di server sejak TASK-P070 dan ikut `settings` pada push dan pull; baris pengaturan lama mendapat bawaan tanpa mengubah `updated_at`, dan klien memakai bawaan yang sama.
 | created_at, updated_at | | | Tanpa `deleted_at` |
 
 Saklar per perangkat (izin notifikasi, getar, suara) **tidak** disimpan di server; ada di perangkat.
@@ -141,6 +143,8 @@ Saklar per perangkat (izin notifikasi, getar, suara) **tidak** disimpan di serve
 | started_at, ended_at | timestamp | UTC |
 | completed | boolean | Selesai penuh atau dihentikan lebih awal |
 | created_at, updated_at, deleted_at | | |
+
+**Implementasi server (TASK-P070) `[Unverified: belum dijalankan founder]`:** `task_id` `ON DELETE SET NULL` (sesi menjadi riwayat; menghapus tugas tidak mengubah sesinya, dan saat tugas kedaluwarsa dibuang server mengosongkan `task_id` serta menaikkan `updated_at` sesi agar ikut pull). Aturan push: `kind` wajib (`focus`, `short_break`, `long_break`); `planned_seconds` wajib 1..86400; `actual_seconds` wajib 0..86400; `started_at` dan `ended_at` wajib (UTC) dan `ended_at` tidak sebelum `started_at`; `completed` boolean (bawaan false); `task_id` uuid tugas milik pengguna atau null. Sesi hanya disinkron setelah berakhir atau dihentikan; timer yang sedang berjalan hanya ada di perangkat `[Assumption, OQ-P36]`. Batas 86400 ada di `config/relaxboss.php` (`relaxplan.focus_max_seconds`).
 
 ### ENT-P08 `relaxplan_notes` (Fase 3)
 
@@ -314,3 +318,4 @@ Objek di balasan `pull` menambah `updated_at` (ISO UTC 6 digit) di tingkat perub
 | 0.11 | 2026-12-10 | ENT-P10: arti `success`, `ai_text`, dan cara kuota dihitung (TASK-P013). Tanpa perubahan kolom. |
 | 0.12 | 2026-12-11 | ENT-P11: kolom consent AI Relaxplan di `users` (TASK-P022). Tanpa perubahan skema lokal. |
 | 0.13 | 2026-12-12 | ENT-P02: catatan pemotongan `minutes_per_day` (OQ-P34, TASK-P052). Tanpa perubahan skema. |
+| 0.14 | 2026-12-12 | TASK-P070: ENT-P03 `start_time` dan `end_time`, ENT-P05 kolom Pomodoro, dan ENT-P07 sudah menjadi migration server beserta aturan push (OQ-P36). Skema lokal (Drift) belum berubah; itu TASK-P071. |

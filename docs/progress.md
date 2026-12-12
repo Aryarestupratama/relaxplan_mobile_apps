@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Progress
-Version: 3.43 | Status: Living document | Last updated: 2026-12-12
+Version: 3.44 | Status: Living document | Last updated: 2026-12-12
 Owner: Founder (solo developer)
 
 Dokumen ini dibaca pertama setiap mulai bekerja (RULE-P001). Perbarui di akhir setiap task atau sesi (RULE-P005). Dokumen ini sengaja ringkas. Detail lama (Catatan Teknis per task, keputusan, hasil verifikasi, dan Log Sesi sampai 2026-12-12) ada di `docs/archive/progress-arsip-2026-12-12.md`; baca hanya bila perlu menelusuri keputusan lama. Detail rancangan ada di Architecture bagian 6.
@@ -10,13 +10,13 @@ Dokumen ini dibaca pertama setiap mulai bekerja (RULE-P001). Perbarui di akhir s
 
 | Hal | Status terbaru |
 |---|---|
-| Tahap | **Fase 1 selesai dibangun** (TASK-P001 s.d. P063 Done, kecuali TASK-P062). TASK-P015 (Doc Sync web) **Done** (2026-12-12, atas konfirmasi founder). Fase 2 baru disusun di Task Board (bagian 3). |
+| Tahap | **Fase 1 selesai dibangun** (TASK-P001 s.d. P063 Done, kecuali TASK-P062). TASK-P015 (Doc Sync web) **Done** (2026-12-12, atas konfirmasi founder). Fase 2 baru disusun di Task Board (bagian 3). **TASK-P070 Doing** (kode dan docs ditulis 2026-12-12; menunggu uji founder). |
 | Identitas | Paket Dart `relaxplan`; ID aplikasi `id.my.relaxboss.relaxplan`; nama "Relaxplan" dipakai (OQ-P9); Android dulu. |
-| Berikutnya | **TASK-P070** (backend Fase 2: migration dan sinkron). Alasan: membuka blokir semua task mobile Fase 2 yang menyentuh data (jam tugas, sesi fokus, pengaturan tidur dan Pomodoro), dan urutan milestone mengikuti Fase 1 yang sudah selesai. |
-| Pemblokir | Tidak ada yang memblokir TASK-P070 s.d. P071. OQ-DP2 (isi navigasi bawah, Design) harus diputuskan sebelum TASK-P072. OQ-P35 (tautan ke RelaxMate) harus diputuskan sebelum task tautan itu dibuat. OQ-P14 menahan TASK-P062. |
+| Berikutnya | **TASK-P071** (antrean; dikerjakan hanya setelah founder mengonfirmasi uji TASK-P070). Alasan: P071 membuka blokir hampir semua task mobile Fase 2 yang menyentuh data (P075, P076, P077, P079, P080) dan P072 menyusul urutan P070 → P071 → P072; P081 masih Blocked (OQ-P35). |
+| Pemblokir | TASK-P071 menunggu konfirmasi uji TASK-P070 (bukan Open Question). OQ-P36 (aturan Fase 2 yang ditulis asisten) tidak memblokir tetapi sebaiknya dilihat sebelum P071. OQ-DP2 (isi navigasi bawah, Design) harus diputuskan sebelum TASK-P072. OQ-P35 (tautan ke RelaxMate) harus diputuskan sebelum task tautan itu dibuat. OQ-P14 menahan TASK-P062. |
 | Keputusan terbaru | 2026-12-12 (founder): **rilis menunggu semua fitur, tanpa rilis bertahap** (OQ-P28; 4 slide Onboarding dipertahankan; Fase 3 dan 4 tetap dikerjakan sebelum rilis). OQ-P5 **tidak** (teks tugas tidak melewati `CrisisDetector`; RULE-P047 tidak berlaku). OQ-P27 kontak asli Healing119.id dipakai (RULE-P008 dirapikan); nomor tetap dicoba ditelepon sebelum rilis. OQ-P21 aman untuk sekarang, halaman web `/privasi` dan `/ketentuan` tidak diubah. OQ-P14 ditunda: teks Privasi dan toko tidak boleh mengklaim enkripsi data tugas. |
 | Alur kerja | Kerja di `main`, commit lalu push, pesan commit bahasa Inggris. Docs di `docs/` ikut di-commit. Manual test wajib; tanpa CI. Setelah sebuah task Done, asisten menetapkan sendiri `Next` beserta alasannya. |
-| Versi dokumen | PRD 0.7, Architecture 0.53, Schema 0.13, Design 0.21, Rules 0.2, progress 3.43, TODO-LATER 0.16. Web: Architecture 1.89, Schema 1.22, progress 2.04. |
+| Versi dokumen | PRD 0.7, Architecture 0.54, Schema 0.14, Design 0.21, Rules 0.2, progress 3.44, TODO-LATER 0.16. Web: Architecture 1.90, Schema 1.23, progress 2.05. |
 
 > Task yang butuh uji manual atau konfirmasi founder tidak dianggap terverifikasi hanya karena catatannya sudah ditulis.
 
@@ -91,8 +91,8 @@ Rujukan: PRD Fase 2 (FR-P021 s.d. P027, FR-P050), Schema ENT-P07 dan ENT-L04, Ar
 
 | ID | Task | Status |
 |---|---|---|
-| TASK-P070 | **Backend (repo web):** migration dan sinkron Fase 2: `start_time` dan `end_time` di tugas, tabel `relaxplan_focus_sessions` (ENT-P07), kolom Pomodoro dan tidur di `relaxplan_settings`; entitas `focus_session` diterima di push dan pull; Postman dan docs web | **Next** |
-| TASK-P071 | Mobile: Drift (skema 4) dan `SyncEngine` untuk jam tugas, `focus_sessions`, pengaturan tidur dan Pomodoro | Todo |
+| TASK-P070 | **Backend (repo web):** migration dan sinkron Fase 2: `start_time` dan `end_time` di tugas, tabel `relaxplan_focus_sessions` (ENT-P07), kolom Pomodoro di `relaxplan_settings` (kolom tidur sudah ada sejak P010); entitas `focus_session` diterima di push dan pull; Postman dan docs web | **Doing** (kode dan docs ditulis 2026-12-12; menunggu uji founder: `migrate`, koleksi `Relaxplan-P070`, regresi `Relaxplan-P012`, `p070-check.php`) |
+| TASK-P071 | Mobile: Drift (skema 4) dan `SyncEngine` untuk jam tugas, `focus_sessions`, pengaturan tidur dan Pomodoro | **Next** (antrean; setelah uji P070 dikonfirmasi) |
 | TASK-P072 | Navigasi bawah (CMP-P06) dan jam mulai atau selesai di formulir tugas | Todo (butuh keputusan OQ-DP2) |
 | TASK-P073 | Jadwal: minggu (SCR-P24) dan pilih tampilan (SCR-P26) | Todo |
 | TASK-P074 | Jadwal: bulan (SCR-P25) dan deteksi bentrok (FR-P022); bentrok di pratinjau AI (SCR-P15) | Todo |
@@ -114,6 +114,7 @@ Urutan dan ketergantungan: P070 → P071 → P072 → P073 → P074. P075 dan P0
 | ID | Pertanyaan | Memblokir | Status |
 |---|---|---|---|
 | OQ-DP2 | Isi navigasi bawah per fase (Design). Usulan Fase 2: Beranda, Jadwal, "+", Fokus, Catatan (Tugas menjadi tampilan di dalam Jadwal) | TASK-P072 | Open, usulan di Design |
+| OQ-P36 | Aturan Fase 2 di server yang ditulis asisten karena PRD dan Schema diam: (a) blok jam tugas tidak melewati tengah malam (`end_time` setelah `start_time` pada hari `due_date`); (b) sesi fokus hanya disinkron setelah berakhir (`ended_at` wajib; timer berjalan hanya lokal); (c) `planned_seconds` 1..86400 dan `actual_seconds` 0..86400 (`relaxplan.focus_max_seconds`). Usulan: diterima; bila tidak, ubah lewat task web kecil (mis. `ended_at` nullable atau blok lintas tengah malam) | Tidak memblokir (sebaiknya diputuskan sebelum TASK-P071 dan P075) | Open |
 | OQ-P35 | PRD bagian 5 menyebut "tautan ke RelaxMate" di Fase 2, tetapi FR-P042 dan SCR-P46 (Hubungkan Relaxmate) berada di Fase 4. Apakah tautan dibuat di Fase 2 (ringan) atau ikut Fase 4? | TASK-P081 | Open |
 | OQ-P14 | Apakah hosting punya enkripsi disk atau cadangan terenkripsi? Sampai jelas, teks Privasi dan toko tidak boleh mengklaim data tugas terenkripsi (RULE-P049) | TASK-P062 | **Ditunda** (2026-12-12) |
 | OQ-P21 | Teks Ketentuan dan Privasi di aplikasi adalah draf asisten. 2026-12-12: (a) diterima untuk sekarang, (b) halaman web `/privasi` dan `/ketentuan` tidak ditambah Relaxplan; (c) bagian AI dan klaim lain ditinjau ulang di TASK-P062 (RULE-P049) | TASK-P062 | Diputuskan sementara, tidak memblokir |
@@ -136,7 +137,7 @@ Ditutup 2026-12-12: **OQ-P5** (tidak melewati `CrisisDetector`), **OQ-P27** (kon
 ## 5. Catatan Teknis (yang masih berlaku)
 
 - Flavor dev: `flutter run --flavor dev -t lib/main_dev.dart --dart-define=API_BASE_URL=http://10.0.2.2:8000`. Pemeriksaan format di Windows: `dart format --output=none --set-exit-if-changed lib test` (jangan dari root; path `build\` terlalu panjang).
-- Sandbox asisten tidak punya Flutter: `pub get`, `analyze`, `test`, dan uji perangkat hanya dijalankan founder. Hasil per butir uji manual biasanya tidak dirinci.
+- Sandbox asisten tidak punya Flutter dan Laravel: `pub get`, `analyze`, `test`, `migrate`, Postman, dan uji perangkat hanya dijalankan founder. Sandbox dapat memasang PHP CLI lewat `apt` (dipakai untuk `php -l` dan harness stub), tanpa vendor Laravel. Hasil per butir uji manual biasanya tidak dirinci.
 - Tes `reminder_scale_test` (10.000 tugas) sempat melewati batas 5000 ms pada suite penuh; tidak terkait perubahan kode lain. Jalankan sendiri bila gagal.
 - Pengingat: batas 200 alarm dalam jendela 30 hari (Architecture 6.16). Pengingat tidur Fase 2 menambah sekitar 2 alarm per hari; tinjau ulang di TASK-P077.
 - Kontak bantuan memakai nomor asli Healing119.id (RULE-P008); nomornya harus dicoba ditelepon sebelum rilis.
@@ -151,5 +152,6 @@ Ditutup 2026-12-12: **OQ-P5** (tidak melewati `CrisisDetector`), **OQ-P27** (kon
 
 | Tanggal | Ringkasan |
 |---|---|
+| 2026-12-12 | TASK-P070 (backend Fase 2) dikerjakan: kode dan docs ditulis, status **Doing** sampai founder mengonfirmasi uji. Web: migration `2026_12_12_000026` s.d. `000028`, `RelaxplanEntity` (entitas `focus_session`, `start_time`, `end_time`, kolom Pomodoro), `ApplySyncMutations`, `PruneSyncData`, config `focus_max_seconds`, koleksi `Relaxplan-P070` dan skrip `p070-seed.php`, `p070-check.php`; koleksi `Relaxplan-P012` langkah 11.5 diganti (entitas `note`). Docs: mobile Architecture 0.54, Schema 0.14, progress 3.44; web Architecture 1.90, Schema 1.23, progress 2.05, postman/README. OQ-P36 dicatat. `Next`: TASK-P071 sebagai antrean. Terverifikasi di sandbox: `php -l`, harness stub 51 pemeriksaan, simulasi SQL pembersihan (7), sintaks JSON dan skrip Postman. **Belum**: `migrate`, Laravel, MySQL, Postman, `p070-check.php`. |
 | 2026-12-12 | Founder belum meng-commit ZIP sebelumnya (keputusan OQ), jadi semuanya diterapkan ulang dalam satu paket dokumen. TASK-P015 **Done** atas konfirmasi founder. Keputusan OQ dicatat: P14 ditunda, P21 aman (web tidak disentuh), P27 kontak asli, P28 tanpa rilis bertahap, P5 tidak. Task Board Fase 2 disusun (TASK-P070 s.d. P082); OQ-P35 dicatat; `Next`: TASK-P070. `progress.md` diringkas (153 KB menjadi sekitar 13 KB); versi lengkap dipindah ke `docs/archive/progress-arsip-2026-12-12.md` tanpa perubahan isi. Dokumen berubah: mobile Rules 0.2, PRD 0.7, Architecture 0.53, progress 3.43; web Architecture 1.89, progress 2.04. Hanya dokumen; tanpa kode, migration, rute, skema Drift, izin, atau paket. |
 | 2026-12-12 | Riwayat sebelumnya (TASK-P050, P051, P052 Done; TASK-P015 Doing) ada di arsip. |
