@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Architecture
-Version: 0.51 | Status: Draft | Last updated: 2026-12-12
+Version: 0.52 | Status: Draft | Last updated: 2026-12-12
 Depends on: PRD Relaxplan Mobile, Architecture RelaxMate Mobile, Architecture RelaxBoss (web), Schema Relaxplan Mobile, Rules Relaxplan Mobile | Owner: Founder (solo developer)
 
 Label: `[Verified]` ada sumber (untuk bagian yang disalin dari RelaxMate: Architecture RelaxMate Mobile), `[Inference]` kesimpulan, `[Assumption]` bisa diubah. **Belum ada kode Relaxplan**; semua yang tidak berlabel `[Verified]` adalah rencana dan harus diperbarui mengikuti kode begitu ada (bila berbeda dari kode, kode yang benar). Kedalaman: **Lite**. Dokumen ini hanya mengatur sisi mobile dan tambahan di backend. Subsistem AI (rotasi key, `ChatCompletionClient`, `CrisisDetector`), enkripsi, dan admin tetap di Architecture web dan tidak diulang.
@@ -182,7 +182,7 @@ Kursor buram (berisi `updated_at` dan `id` terakhir); klien meneruskannya apa ad
 
 **Rincian implementasi server (TASK-P012, kode selesai, menunggu uji):**
 
-- Pull: `limit` bawaan 200, maksimum 500. `data` bernilai `null` bila `deleted` true. Kursor berisi `{u, i}` (`updated_at` mikrodetik dan `id`) dalam base64url; kursor lebih tua dari 90 hari dijawab 410 `cursor_expired`; kursor rusak dijawab 422 `validation_failed` pada kolom `cursor` (dibaca dari kode server; dokumen web menyebut 410, lihat OQ-P19). Klien memperlakukan keduanya sebagai kursor tidak berlaku. Perubahan lebih baru dari 2 detik (`settle_seconds`) ditahan sampai pull berikutnya supaya transaksi yang telat commit tidak terlewat. Pull pertama membuat empat kategori bawaan (cap waktu mundur sehingga ikut terkirim di pull itu).
+- Pull: `limit` bawaan 200, maksimum 500. `data` bernilai `null` bila `deleted` true. Kursor berisi `{u, i}` (`updated_at` mikrodetik dan `id`) dalam base64url; kursor lebih tua dari 90 hari dijawab 410 `cursor_expired`; kursor rusak dijawab 422 `validation_failed` pada kolom `cursor` (dibaca dari kode server dan kini tercatat sama di Architecture web bagian 5, TASK-P015; lihat OQ-P19). Klien memperlakukan keduanya sebagai kursor tidak berlaku. Perubahan lebih baru dari 2 detik (`settle_seconds`) ditahan sampai pull berikutnya supaya transaksi yang telat commit tidak terlewat. Pull pertama membuat empat kategori bawaan (cap waktu mundur sehingga ikut terkirim di pull itu).
 - Push: maksimum 100 mutasi dan 256 KB per permintaan (413 `payload_too_large`); amplop tidak valid 422 `validation_failed`; limiter `relaxplan-sync` 30 per menit (429 `rate_limited`, `Retry-After`). Mutasi bermasalah dilaporkan per item (`rejected`) tanpa membatalkan item lain; entitas Fase 2 ditolak.
 - `updated_at` selalu dari server (ADR-P03); `client_updated_at` hanya informasi; terakhir menulis menang. `settings` memakai ID tetap `me` (OQ-P12) dan tidak punya tombstone. Kategori bawaan hanya diatur server. Server menerapkan kaskade: hapus tugas menandai subtugasnya; hapus kategori mengosongkan `category_id` tugas dan rencana (baris itu ikut berubah pada pull berikutnya). Maksimum 20 subtugas per tugas.
 - Angka-angka itu ada di `config/relaxboss.php` blok `relaxplan` (repo web) dan belum diumumkan lewat `GET /config` (TASK-P014).
@@ -735,3 +735,4 @@ Alat pengembangan di luar aplikasi: Node.js untuk `tool/mock_api.mjs` dan `tool/
 | 0.47 | 2026-12-12 | TASK-P050: bagian 6.23 (formulir Bagi dengan AI, validasi, permintaan, galat, hasil baca-saja); 5.1 (klien membaca `limits.relaxplan`), 5.2 (OQ-P33, batas waktu klien 50 detik), 6.22 (gerbang terpasang), 11 (offline). Belum dijalankan oleh founder. |
 | 0.48 | 2026-12-12 | TASK-P050 Done: bagian 6.23 terverifikasi. Hanya docs. |
 | 0.51 | 2026-12-12 | TASK-P052: bagian 6.25 (Terapkan, Batalkan, sisa kuota, hitung mundur 429); 6.2, 6.24, 11 disesuaikan; OQ-P34 (menit per hari rencana 15..720 vs 1..1440). Belum diuji founder. |
+| 0.52 | 2026-12-12 | TASK-P015 (Doc Sync web): bagian 5.1 tidak lagi menyebut dokumen web berbeda soal kode galat kursor; Architecture web 1.88 memuat kontrak API-P001, P002, P003, P010. Tanpa perubahan perilaku klien. |
