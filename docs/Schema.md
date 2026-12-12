@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Schema
-Version: 0.12 | Status: Draft | Last updated: 2026-12-11
+Version: 0.13 | Status: Draft | Last updated: 2026-12-12
 Depends on: PRD Relaxplan Mobile, Architecture Relaxplan Mobile, Schema RelaxBoss (web) | Owner: Founder (solo developer)
 
 Label: `[Assumption]` bisa diubah. Migration server Fase 1 ditulis di TASK-P010 (repo web, `2026_12_06_000018` sampai `000024`); tabel lokal (bagian 3) sudah ada di kode sejak TASK-P030. Dokumen ini harus diperbarui mengikuti kode (RULE-P005). Kedalaman: **Lite**. Skema ini menambah tabel di database RelaxBoss yang sama (MySQL, Laravel); tabel pengguna, token, consent, dan lainnya tidak diubah kecuali dicatat di bawah. Dokumen ini juga memuat tabel **lokal** di perangkat (Drift).
@@ -56,6 +56,8 @@ Satu baris per pembagian AI yang diterapkan; menautkan tugas-tugas hasilnya.
 | created_at, updated_at, deleted_at | | |
 
 Rencana dihapus (tombstone) bila semua tugasnya dihapus atau dibatalkan lewat "Batalkan".
+
+**Catatan klien (TASK-P052, OQ-P34):** server menolak `minutes_per_day` di luar 15..720 pada mutasi `plan`, sedangkan `POST /relaxplan/split` menerima 1..1440. Klien memotong nilai di baris rencana ke 15..720 saat Terapkan; estimasi tugas tetap menit sebenarnya.
 
 ### ENT-P03 `relaxplan_tasks` (Fase 1)
 
@@ -311,3 +313,4 @@ Objek di balasan `pull` menambah `updated_at` (ISO UTC 6 digit) di tingkat perub
 | 0.10 | 2026-12-10 | `method_key` final `even_spread` (OQ-P1). Hanya docs. |
 | 0.11 | 2026-12-10 | ENT-P10: arti `success`, `ai_text`, dan cara kuota dihitung (TASK-P013). Tanpa perubahan kolom. |
 | 0.12 | 2026-12-11 | ENT-P11: kolom consent AI Relaxplan di `users` (TASK-P022). Tanpa perubahan skema lokal. |
+| 0.13 | 2026-12-12 | ENT-P02: catatan pemotongan `minutes_per_day` (OQ-P34, TASK-P052). Tanpa perubahan skema. |

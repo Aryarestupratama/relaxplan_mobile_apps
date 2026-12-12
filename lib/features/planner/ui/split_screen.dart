@@ -3,15 +3,19 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:relaxplan/core/db/db_providers.dart';
+import 'package:relaxplan/core/router/app_routes.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/time/floating_time.dart';
 import 'package:relaxplan/features/consent/ui/ai_consent_gate.dart';
+import 'package:relaxplan/features/planner/data/applied_plan.dart';
 import 'package:relaxplan/features/planner/data/split_result.dart';
 import 'package:relaxplan/features/planner/state/split_controller.dart';
 import 'package:relaxplan/features/planner/state/split_draft.dart';
 import 'package:relaxplan/features/planner/state/split_prefill.dart';
 import 'package:relaxplan/features/planner/state/split_preview.dart';
 import 'package:relaxplan/features/planner/state/split_state.dart';
+import 'package:relaxplan/features/planner/ui/split_applied_view.dart';
 import 'package:relaxplan/features/planner/ui/split_failure_view.dart';
 import 'package:relaxplan/features/planner/ui/split_form.dart';
 import 'package:relaxplan/features/planner/ui/split_loading_view.dart';
@@ -19,6 +23,7 @@ import 'package:relaxplan/features/planner/ui/split_preview_view.dart';
 import 'package:relaxplan/features/tasks/data/task_draft.dart';
 import 'package:relaxplan/features/tasks/ui/task_form_sheet.dart';
 import 'package:relaxplan/features/tasks/ui/task_screen_actions.dart';
+import 'package:relaxplan/shared/widgets/snack.dart';
 
 /// Alur Bagi dengan AI (SCR-P13, P14, P17) di balik gerbang consent
 /// (ADR-P12). Kembali dari hasil atau galat membawa pengguna ke formulir
@@ -40,10 +45,22 @@ class SplitScreen extends ConsumerWidget {
     final SplitResult? result = state.result;
     final SplitPreview? preview = state.preview;
     final SplitFailure? failure = state.failure;
+    final AppliedPlan? applied = state.applied;
+    final DateTime Function() now = ref.read(clockProvider);
 
     final Widget body;
     if (state.submitting) {
       body = const SplitLoadingView();
+    } else if (applied != null && result != null) {
+      body = SplitAppliedView(
+        applied: applied,
+        remainingToday: result.remainingToday,
+        undoClosed: state.undoClosed,
+        now: now,
+        onUndo: () => unawaited(_undo(context, controller)),
+        onSeeTasks: () => context.pushReplacement(AppRoutes.tasks),
+        onHome: () => context.go(AppRoutes.home),
+      );
     } else if (result != null && preview != null) {
       body = SplitPreviewView(
         result: result,
@@ -54,6 +71,9 @@ class SplitScreen extends ConsumerWidget {
         onRemove: controller.removeDay,
         onEvenOut: controller.evenOut,
         onEdit: controller.backToForm,
+        onApply: () => unawaited(controller.apply()),
+        applying: state.applying,
+        applyError: state.applyError,
       );
     } else if (failure != null) {
       body = SplitFailureView(
@@ -61,13 +81,16 @@ class SplitScreen extends ConsumerWidget {
         onRetry: () => unawaited(controller.submit()),
         onEdit: controller.backToForm,
         onManual: () => unawaited(_manual(context, state.draft)),
+        now: now,
       );
     } else {
       body = SplitForm(prefill: prefill);
     }
 
     return PopScope<Object?>(
-      canPop: result == null && failure == null,
+      // Dari hasil sukses (tugas sudah dibuat) tombol kembali keluar dari
+      // layar; dari pratinjau atau galat kembali ke formulir.
+      canPop: (result == null && failure == null) || applied != null,
       onPopInvokedWithResult: (bool didPop, Object? _) {
         if (!didPop) {
           controller.backToForm();
@@ -80,6 +103,21 @@ class SplitScreen extends ConsumerWidget {
         ),
       ),
     );
+  }
+
+  /// "Batalkan" (10 detik setelah Terapkan): menghapus semua tugas dari
+  /// rencana itu. Berhasil kembali ke pratinjau.
+  Future<void> _undo(BuildContext context, SplitController controller) async {
+    final PlanUndoResult outcome = await controller.undo();
+    if (!context.mounted) {
+      return;
+    }
+    Snack.show(context, switch (outcome) {
+      PlanUndoResult.undone => AppTexts.splitUndone,
+      PlanUndoResult.blocked => AppTexts.splitUndoBlocked,
+      PlanUndoResult.nothingToUndo => AppTexts.splitUndoNothing,
+      PlanUndoResult.failed => AppTexts.errorGeneric,
+    });
   }
 
   /// "Pindahkan ke hari lain": pemilih tanggal yang hanya menerima hari

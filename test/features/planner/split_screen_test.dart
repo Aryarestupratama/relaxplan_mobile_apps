@@ -14,6 +14,9 @@ import 'package:relaxplan/features/categories/state/category_providers.dart';
 import 'package:relaxplan/features/consent/data/ai_consent_repository.dart';
 import 'package:relaxplan/features/consent/data/ai_consent_snapshot.dart';
 import 'package:relaxplan/features/consent/state/ai_consent_controller.dart';
+import 'package:relaxplan/features/planner/data/applied_plan.dart';
+import 'package:relaxplan/features/planner/data/plan_draft.dart';
+import 'package:relaxplan/features/planner/data/plan_repository.dart';
 import 'package:relaxplan/features/planner/data/planner_repository.dart';
 import 'package:relaxplan/features/planner/data/split_limits.dart';
 import 'package:relaxplan/features/planner/data/split_request.dart';
@@ -96,6 +99,36 @@ class _Planner implements PlannerRepository {
   }
 }
 
+class _Plans implements PlanRepository {
+  _Plans(this.clock);
+
+  final DateTime Function() clock;
+  final List<PlanDraft> applied = <PlanDraft>[];
+  int undos = 0;
+  Exception? applyError;
+  PlanUndoResult undoResult = PlanUndoResult.undone;
+
+  @override
+  Future<AppliedPlan> apply(PlanDraft draft) async {
+    final Exception? failure = applyError;
+    if (failure != null) {
+      throw failure;
+    }
+    applied.add(draft);
+    return AppliedPlan(
+      planId: 'plan-1',
+      taskIds: <String>[for (int i = 0; i < draft.parts.length; i++) 't$i'],
+      appliedAt: clock(),
+    );
+  }
+
+  @override
+  Future<PlanUndoResult> undo(String planId) async {
+    undos++;
+    return undoResult;
+  }
+}
+
 const SplitResult _threeDays = SplitResult(
   method: 'even_spread',
   aiText: true,
@@ -136,7 +169,10 @@ Future<void> _pump(
   _Planner planner,
   _Consent consent, {
   bool tall = true,
+  _Plans? plans,
+  DateTime Function()? clock,
 }) async {
+  final DateTime Function() now = clock ?? () => DateTime(2026, 12, 6, 10);
   if (tall) {
     tester.view.physicalSize = const Size(800, 2600);
     tester.view.devicePixelRatio = 1;
@@ -151,7 +187,8 @@ Future<void> _pump(
           (ref) => Stream.value(const <Category>[]),
         ),
         dayClockProvider.overrideWithValue(const DayClock(dayStartHour: 4)),
-        clockProvider.overrideWithValue(() => DateTime(2026, 12, 6, 10)),
+        clockProvider.overrideWithValue(now),
+        if (plans != null) planRepositoryProvider.overrideWithValue(plans),
       ],
       child: MaterialApp(
         theme: RbTheme.light(),
@@ -331,6 +368,234 @@ void main() {
     expect(find.byKey(const Key('split_day_1')), findsNothing);
     expect(find.byKey(const Key('split_remove_0')), findsNothing);
     expect(find.byKey(const Key('split_move_0')), findsOneWidget);
+  });
+
+  group('Terapkan dan Batalkan', () {
+    testWidgets('Terapkan hanya aktif bila total 100%', (tester) async {
+      final _Planner planner = _Planner()..result = _threeDays;
+      await _pump(tester, planner, _Consent(), plans: _Plans(DateTime.now));
+      await _fillAndSubmit(tester);
+
+      expect(find.text(AppTexts.splitQuotaLeft(8)), findsOneWidget);
+      FilledButton apply() =>
+          tester.widget<FilledButton>(find.byKey(const Key('split_apply')));
+      expect(apply().onPressed, isNotNull);
+
+      await tester.tap(find.byKey(const Key('split_step_up_0')));
+      await tester.pumpAndSettle();
+      expect(apply().onPressed, isNull);
+
+      await tester.tap(find.byKey(const Key('split_even')));
+      await tester.pumpAndSettle();
+      expect(apply().onPressed, isNotNull);
+    });
+
+    testWidgets('Terapkan membuat rencana lalu tampil sukses dengan Batalkan', (
+      tester,
+    ) async {
+      final DateTime start = DateTime(2026, 12, 6, 10);
+      final _Plans plans = _Plans(() => start);
+      final _Planner planner = _Planner()..result = _threeDays;
+      await _pump(
+        tester,
+        planner,
+        _Consent(),
+        plans: plans,
+        clock: () => start,
+      );
+      await _fillAndSubmit(tester);
+
+      await tester.tap(find.byKey(const Key('split_apply')));
+      await tester.pumpAndSettle();
+
+      expect(plans.applied.single.parts, hasLength(3));
+      expect(plans.applied.single.title, 'Laporan');
+      expect(find.text(AppTexts.splitAppliedTitle), findsOneWidget);
+      expect(find.text(AppTexts.splitAppliedMessage(3)), findsOneWidget);
+      expect(find.text(AppTexts.splitQuotaLeft(8)), findsOneWidget);
+      expect(find.text(AppTexts.splitUndoLabel(10)), findsOneWidget);
+      expect(find.byKey(const Key('split_apply')), findsNothing);
+    });
+
+    testWidgets('Batalkan kembali ke pratinjau dengan suntingan utuh', (
+      tester,
+    ) async {
+      final DateTime start = DateTime(2026, 12, 6, 10);
+      final _Plans plans = _Plans(() => start);
+      final _Planner planner = _Planner()..result = _threeDays;
+      await _pump(
+        tester,
+        planner,
+        _Consent(),
+        plans: plans,
+        clock: () => start,
+      );
+      await _fillAndSubmit(tester);
+      await tester.tap(find.byKey(const Key('split_remove_0')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('split_even')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('split_apply')));
+      await tester.pumpAndSettle();
+      expect(find.text(AppTexts.splitAppliedMessage(2)), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('split_undo')));
+      await tester.pumpAndSettle();
+
+      expect(plans.undos, 1);
+      expect(find.text(AppTexts.splitUndone), findsOneWidget);
+      expect(find.byKey(const Key('split_apply')), findsOneWidget);
+      expect(find.byKey(const Key('split_day_2')), findsNothing);
+    });
+
+    testWidgets('Batalkan hilang setelah 10 detik', (tester) async {
+      DateTime now = DateTime(2026, 12, 6, 10);
+      final DateTime start = now;
+      final _Plans plans = _Plans(() => start);
+      final _Planner planner = _Planner()..result = _threeDays;
+      await _pump(tester, planner, _Consent(), plans: plans, clock: () => now);
+      await _fillAndSubmit(tester);
+      await tester.tap(find.byKey(const Key('split_apply')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('split_undo')), findsOneWidget);
+
+      now = start.add(const Duration(seconds: 4));
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text(AppTexts.splitUndoLabel(6)), findsOneWidget);
+
+      now = start.add(const Duration(seconds: 11));
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byKey(const Key('split_undo')), findsNothing);
+      expect(find.byKey(const Key('split_see_tasks')), findsOneWidget);
+    });
+
+    testWidgets('Batalkan ditolak: pesan tampil dan tombol hilang', (
+      tester,
+    ) async {
+      final DateTime start = DateTime(2026, 12, 6, 10);
+      final _Plans plans = _Plans(() => start)
+        ..undoResult = PlanUndoResult.blocked;
+      final _Planner planner = _Planner()..result = _threeDays;
+      await _pump(
+        tester,
+        planner,
+        _Consent(),
+        plans: plans,
+        clock: () => start,
+      );
+      await _fillAndSubmit(tester);
+      await tester.tap(find.byKey(const Key('split_apply')));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const Key('split_undo')));
+      await tester.pumpAndSettle();
+
+      expect(find.text(AppTexts.splitUndoBlocked), findsOneWidget);
+      expect(find.byKey(const Key('split_undo')), findsNothing);
+      expect(find.text(AppTexts.splitAppliedTitle), findsOneWidget);
+    });
+
+    testWidgets('Terapkan gagal: pesan di pratinjau, pilihan utuh', (
+      tester,
+    ) async {
+      final _Plans plans = _Plans(DateTime.now)
+        ..applyError = Exception('gagal');
+      final _Planner planner = _Planner()..result = _threeDays;
+      await _pump(tester, planner, _Consent(), plans: plans);
+      await _fillAndSubmit(tester);
+
+      await tester.tap(find.byKey(const Key('split_apply')));
+      await tester.pumpAndSettle();
+
+      expect(find.text(AppTexts.splitApplyFailed), findsOneWidget);
+      expect(find.byKey(const Key('split_apply')), findsOneWidget);
+      expect(find.byKey(const Key('split_day_2')), findsOneWidget);
+    });
+
+    testWidgets('sukses: teks 200%, tanpa overflow, target 48dp', (
+      tester,
+    ) async {
+      useNarrowScreenWithLargeText(tester);
+      final DateTime start = DateTime(2026, 12, 6, 10);
+      final _Plans plans = _Plans(() => start);
+      final _Planner planner = _Planner()..result = _threeDays;
+      await _pump(
+        tester,
+        planner,
+        _Consent(),
+        tall: false,
+        plans: plans,
+        clock: () => start,
+      );
+      await tester.enterText(
+        find.descendant(
+          of: find.byKey(const Key('split_minutes_field')),
+          matching: find.byType(TextField),
+        ),
+        '60',
+      );
+      await tester.ensureVisible(find.byKey(const Key('split_submit')));
+      await tester.tap(find.byKey(const Key('split_submit')));
+      await tester.pumpAndSettle();
+      // ListView membangun item secara malas: gulir sampai tombol ada.
+      await tester.scrollUntilVisible(
+        find.byKey(const Key('split_apply')),
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.tap(find.byKey(const Key('split_apply')));
+      await tester.pumpAndSettle();
+      expect(find.text(AppTexts.splitAppliedTitle), findsOneWidget);
+
+      await expectAccessibleTargets(tester);
+    });
+  });
+
+  group('429 ramah', () {
+    testWidgets('busy: Coba lagi menunggu Retry-After lalu aktif', (
+      tester,
+    ) async {
+      DateTime now = DateTime(2026, 12, 6, 10);
+      final DateTime start = now;
+      final _Planner planner = _Planner()
+        ..error = const ApiException(
+          kind: ApiErrorKind.rateLimited,
+          code: 'busy',
+          message: 'Terlalu sering.',
+          retryAfter: Duration(seconds: 30),
+        );
+      await _pump(tester, planner, _Consent(), clock: () => now);
+      await _fillAndSubmit(tester);
+
+      FilledButton retry() =>
+          tester.widget<FilledButton>(find.byKey(const Key('split_retry')));
+      expect(find.text('Terlalu sering.'), findsOneWidget);
+      expect(find.text(AppTexts.splitRetryIn(30)), findsOneWidget);
+      expect(retry().onPressed, isNull);
+
+      now = start.add(const Duration(seconds: 31));
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text(AppTexts.retry), findsOneWidget);
+      expect(retry().onPressed, isNotNull);
+      expect(planner.requests, hasLength(1));
+    });
+
+    testWidgets('daily_limit: jatah kembali dalam hitungan jam', (
+      tester,
+    ) async {
+      final _Planner planner = _Planner()
+        ..error = const ApiException(
+          kind: ApiErrorKind.rateLimited,
+          code: 'daily_limit',
+          message: 'Jatah habis.',
+          retryAfter: Duration(hours: 5, minutes: 20),
+        );
+      await _pump(tester, planner, _Consent());
+      await _fillAndSubmit(tester);
+
+      expect(find.text(AppTexts.splitDailyBack('5 jam')), findsOneWidget);
+      expect(find.byKey(const Key('split_retry')), findsNothing);
+    });
   });
 
   testWidgets('aksesibilitas: teks 200%, tanpa overflow, target 48dp', (

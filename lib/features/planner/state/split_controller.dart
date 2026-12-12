@@ -5,10 +5,14 @@ import 'package:relaxplan/core/error/api_error_kind.dart';
 import 'package:relaxplan/core/error/api_exception.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/features/consent/state/ai_consent_controller.dart';
+import 'package:relaxplan/features/planner/data/applied_plan.dart';
+import 'package:relaxplan/features/planner/data/plan_draft.dart';
+import 'package:relaxplan/features/planner/data/plan_repository.dart';
 import 'package:relaxplan/features/planner/data/planner_repository.dart';
 import 'package:relaxplan/features/planner/data/split_limits.dart';
 import 'package:relaxplan/features/planner/data/split_request.dart';
 import 'package:relaxplan/features/planner/data/split_result.dart';
+import 'package:relaxplan/features/planner/state/plan_draft_builder.dart';
 import 'package:relaxplan/features/planner/state/split_draft.dart';
 import 'package:relaxplan/features/planner/state/split_form_validation.dart';
 import 'package:relaxplan/features/planner/state/split_prefill.dart';
@@ -19,6 +23,18 @@ import 'package:relaxplan/features/settings/state/settings_providers.dart';
 final Provider<PlannerRepository> plannerRepositoryProvider =
     Provider<PlannerRepository>(
       (ref) => PlannerRepository(ref.watch(apiClientProvider)),
+    );
+
+/// Terapkan dan Batalkan: satu transaksi Drift ke tugas, rencana, dan
+/// `outbox` (RULE-P034).
+final Provider<PlanRepository> planRepositoryProvider =
+    Provider<PlanRepository>(
+      (ref) => PlanRepository(
+        ref.watch(appDatabaseProvider),
+        ref.watch(outboxProvider),
+        newId: ref.watch(idGeneratorProvider),
+        clock: ref.watch(clockProvider),
+      ),
     );
 
 /// Batas isian dari server; gagal membacanya tidak menghalangi formulir.
@@ -69,7 +85,7 @@ class SplitController extends Notifier<SplitState> {
 
   /// Kembali ke formulir dengan isian utuh.
   void backToForm() {
-    if (!state.submitting) {
+    if (!state.submitting && !state.applying && state.applied == null) {
       state = SplitState(draft: state.draft);
     }
   }
@@ -110,7 +126,10 @@ class SplitController extends Notifier<SplitState> {
 
   void _editPreview(SplitPreview Function(SplitPreview) change) {
     final SplitPreview? preview = state.preview;
-    if (preview == null || state.submitting) {
+    if (preview == null ||
+        state.submitting ||
+        state.applying ||
+        state.applied != null) {
       return;
     }
     state = SplitState(
@@ -118,6 +137,100 @@ class SplitController extends Notifier<SplitState> {
       result: state.result,
       preview: change(preview),
     );
+  }
+
+  /// Terapkan (FR-P015, RULE-P081): hanya aksi ini yang membuat tugas.
+  /// Satu transaksi lokal membuat rencana dan semua tugasnya sekaligus;
+  /// tidak ada jaringan yang ditunggu (RULE-P034). Hanya berjalan bila
+  /// total porsi 100%. Gagal: pesan di pratinjau, pilihan pengguna utuh.
+  Future<void> apply() async {
+    final SplitResult? result = state.result;
+    final SplitPreview? preview = state.preview;
+    if (result == null ||
+        preview == null ||
+        state.submitting ||
+        state.applying ||
+        state.applied != null ||
+        !preview.isBalanced) {
+      return;
+    }
+    final SplitDraft draft = state.draft;
+    state = SplitState(
+      draft: draft,
+      result: result,
+      preview: preview,
+      applying: true,
+    );
+
+    SplitState next;
+    try {
+      final SplitLimits limits =
+          ref.read(splitLimitsProvider).value ?? SplitLimits.fallback;
+      final PlanDraft plan = PlanDraftBuilder.build(
+        draft: draft,
+        result: result,
+        preview: preview,
+        titleMaxChars: limits.titleMaxChars,
+      );
+      final AppliedPlan applied = await ref
+          .read(planRepositoryProvider)
+          .apply(plan);
+      next = SplitState(
+        draft: draft,
+        result: result,
+        preview: preview,
+        applied: applied,
+      );
+    } on Exception {
+      next = SplitState(
+        draft: draft,
+        result: result,
+        preview: preview,
+        applyError: AppTexts.splitApplyFailed,
+      );
+    }
+    if (ref.mounted) {
+      state = next;
+    }
+  }
+
+  /// Batalkan (RULE-P085): satu transaksi menghapus semua tugas rencana yang
+  /// baru diterapkan, juga rencananya. Berhasil membawa pengguna kembali ke
+  /// pratinjau (suntingannya masih ada). Batas 10 detik dijaga tampilan.
+  Future<PlanUndoResult> undo() async {
+    final AppliedPlan? applied = state.applied;
+    if (applied == null || state.applying) {
+      return PlanUndoResult.nothingToUndo;
+    }
+    final PlanUndoResult outcome;
+    try {
+      outcome = await ref.read(planRepositoryProvider).undo(applied.planId);
+    } on Exception {
+      return PlanUndoResult.failed;
+    }
+    if (!ref.mounted) {
+      return outcome;
+    }
+    switch (outcome) {
+      case PlanUndoResult.undone:
+        state = SplitState(
+          draft: state.draft,
+          result: state.result,
+          preview: state.preview,
+        );
+      case PlanUndoResult.blocked:
+      case PlanUndoResult.nothingToUndo:
+        state = SplitState(
+          draft: state.draft,
+          result: state.result,
+          preview: state.preview,
+          applied: applied,
+          undoClosed: true,
+        );
+      case PlanUndoResult.failed:
+        break;
+    }
+    return outcome;
   }
 
   Future<void> submit() async {
@@ -181,15 +294,23 @@ class SplitController extends Notifier<SplitState> {
         ref.invalidate(aiConsentProvider);
         return SplitState(draft: draft, notice: error.message);
       case ApiErrorKind.rateLimited:
-        return SplitState(
-          draft: draft,
-          failure: SplitFailure(
-            kind: error.code == 'daily_limit'
-                ? SplitFailureKind.dailyLimit
-                : SplitFailureKind.busy,
-            message: error.message,
-          ),
-        );
+        {
+          final bool daily = error.code == 'daily_limit';
+          final Duration? wait = error.retryAfter;
+          return SplitState(
+            draft: draft,
+            failure: SplitFailure(
+              kind: daily ? SplitFailureKind.dailyLimit : SplitFailureKind.busy,
+              message: error.message,
+              retryAfter: wait,
+              // Hitung mundur hanya untuk batas per menit; jatah harian
+              // kembali pada hitungan jam dan tidak dihitung mundur.
+              retryAt: (!daily && wait != null)
+                  ? ref.read(clockProvider)().add(wait)
+                  : null,
+            ),
+          );
+        }
       case ApiErrorKind.offline:
         return SplitState(
           draft: draft,

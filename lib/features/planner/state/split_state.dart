@@ -1,3 +1,4 @@
+import 'package:relaxplan/features/planner/data/applied_plan.dart';
 import 'package:relaxplan/features/planner/data/split_result.dart';
 import 'package:relaxplan/features/planner/state/split_draft.dart';
 import 'package:relaxplan/features/planner/state/split_form_validation.dart';
@@ -19,18 +20,31 @@ enum SplitFailureKind {
 }
 
 class SplitFailure {
-  const SplitFailure({required this.kind, required this.message});
+  const SplitFailure({
+    required this.kind,
+    required this.message,
+    this.retryAt,
+    this.retryAfter,
+  });
 
   final SplitFailureKind kind;
 
   /// Aman ditampilkan.
   final String message;
 
+  /// Saat "Coba lagi" boleh dipakai lagi (`Retry-After` dari server pada
+  /// `busy`); `null` bila tidak ada tunggu.
+  final DateTime? retryAt;
+
+  /// Lama tunggu yang diminta server (`Retry-After`); pada `daily_limit`
+  /// sampai jatah harian kembali.
+  final Duration? retryAfter;
+
   bool get canRetry => kind != SplitFailureKind.dailyLimit;
 }
 
-/// Keadaan alur Bagi dengan AI. Urutan tampilan: [submitting], [result],
-/// [failure], lalu formulir.
+/// Keadaan alur Bagi dengan AI. Urutan tampilan: [submitting], [applied],
+/// [result], [failure], lalu formulir.
 class SplitState {
   const SplitState({
     required this.draft,
@@ -40,6 +54,10 @@ class SplitState {
     this.result,
     this.preview,
     this.notice,
+    this.applying = false,
+    this.applied,
+    this.applyError,
+    this.undoClosed = false,
   });
 
   final SplitDraft draft;
@@ -55,4 +73,17 @@ class SplitState {
 
   /// Pesan di atas formulir untuk galat yang bukan milik satu kolom.
   final String? notice;
+
+  /// Sedang menulis tugas ke basis data lokal (Terapkan).
+  final bool applying;
+
+  /// Ada setelah Terapkan berhasil; tugasnya sudah dibuat.
+  final AppliedPlan? applied;
+
+  /// Pesan di pratinjau bila Terapkan gagal.
+  final String? applyError;
+
+  /// "Batalkan" sudah tidak berlaku (ada tugas yang statusnya berubah,
+  /// atau tugasnya sudah tidak ada).
+  final bool undoClosed;
 }

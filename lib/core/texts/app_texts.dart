@@ -549,8 +549,32 @@ abstract final class AppTexts {
       'Totalnya harus 100% sebelum jadwal bisa diterapkan.';
   static String splitSkippedCount(int count) =>
       '$count hari dilewati sesuai pilihanmu.';
-  static const String splitApplyLater =
-      'Belum ada tugas yang dibuat. Tombol Terapkan segera menyusul.';
+  static const String splitApply = 'Terapkan';
+  static const String splitApplyFailed =
+      'Jadwalnya belum bisa diterapkan. Pilihanmu masih di sini, coba lagi ya.';
+  static const String splitApplyHint =
+      'Tugas baru dibuat setelah kamu menekan Terapkan.';
+  static String splitFallbackPart(int number, int total) =>
+      'Bagian $number dari $total';
+  static String splitQuotaLeft(int remaining) => remaining > 0
+      ? 'Sisa jatah Bagi dengan AI hari ini: $remaining kali.'
+      : 'Jatah Bagi dengan AI hari ini sudah habis. Besok tersedia lagi.';
+  static const String splitAppliedTitle = 'Jadwalmu sudah dibuat';
+  static String splitAppliedMessage(int count) =>
+      '$count tugas sudah masuk ke daftarmu.';
+  static const String splitSeeTasks = 'Lihat tugas';
+  static const String splitBackHome = 'Kembali ke Beranda';
+  static String splitUndoLabel(int seconds) => 'Batalkan ($seconds detik)';
+  static const String splitUndone =
+      'Pembagian dibatalkan. Tugasnya sudah dihapus lagi.';
+  static const String splitUndoBlocked =
+      'Sebagian tugas sudah kamu ubah statusnya, jadi tidak ikut dibatalkan. '
+      'Kamu bisa menghapusnya satu per satu.';
+  static const String splitUndoNothing =
+      'Tugasnya sudah tidak ada, jadi tidak ada yang perlu dibatalkan.';
+  static String splitRetryIn(int seconds) => 'Coba lagi dalam $seconds detik';
+  static String splitDailyBack(String wait) =>
+      'Jatahnya kembali sekitar $wait lagi.';
   static const String aiHintTitle = 'Tugas menumpuk?';
   static const String aiHintMessage = 'Biar AI membagi progresnya per hari.';
 }

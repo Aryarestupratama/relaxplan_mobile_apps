@@ -7,10 +7,11 @@ import 'package:relaxplan/features/planner/data/split_result.dart';
 import 'package:relaxplan/features/planner/state/split_preview.dart';
 import 'package:relaxplan/features/planner/ui/day_plan_card.dart';
 import 'package:relaxplan/shared/widgets/app_chip.dart';
+import 'package:relaxplan/shared/widgets/error_alert.dart';
 
 /// Pratinjau usulan pembagian yang dapat diedit (SCR-P15, FR-P014): ubah
-/// porsi, pindah hari, hapus hari. Belum membuat tugas apa pun; tombol
-/// Terapkan datang di TASK-P052 (RULE-P081).
+/// porsi, pindah hari, hapus hari. Tugas baru dibuat hanya saat pengguna
+/// menekan Terapkan, dan hanya bila total porsi 100% (FR-P015, RULE-P081).
 class SplitPreviewView extends StatelessWidget {
   const SplitPreviewView({
     required this.result,
@@ -20,6 +21,9 @@ class SplitPreviewView extends StatelessWidget {
     required this.onRemove,
     required this.onEvenOut,
     required this.onEdit,
+    required this.onApply,
+    this.applying = false,
+    this.applyError,
     super.key,
   });
 
@@ -32,11 +36,19 @@ class SplitPreviewView extends StatelessWidget {
   final VoidCallback onEvenOut;
   final VoidCallback onEdit;
 
+  /// "Terapkan": hanya aktif bila total 100% dan tidak sedang menerapkan.
+  final VoidCallback onApply;
+  final bool applying;
+
+  /// Pesan bila Terapkan gagal; pilihan pengguna tetap utuh.
+  final String? applyError;
+
   @override
   Widget build(BuildContext context) {
     final text = context.rbText;
     final space = context.rbSpace;
     final List<SplitItem> items = preview.items;
+    final String? error = applyError;
 
     return ListView(
       padding: EdgeInsets.all(space.screenPadding),
@@ -47,6 +59,12 @@ class SplitPreviewView extends StatelessWidget {
         ),
         SizedBox(height: space.xs),
         Text(AppTexts.splitMethodNote, style: text.small),
+        SizedBox(height: space.xs),
+        Text(
+          AppTexts.splitQuotaLeft(result.remainingToday),
+          key: const Key('split_quota'),
+          style: text.small,
+        ),
         SizedBox(height: space.sm),
         if (result.aiText)
           const Align(
@@ -114,11 +132,21 @@ class SplitPreviewView extends StatelessWidget {
           ),
         ],
         SizedBox(height: space.lg),
-        Text(AppTexts.splitApplyLater, style: text.small),
+        if (error != null) ...<Widget>[
+          ErrorAlert(icon: RbIcons.info, message: error),
+          SizedBox(height: space.md),
+        ],
+        Text(AppTexts.splitApplyHint, style: text.small),
         SizedBox(height: space.md),
+        FilledButton(
+          key: const Key('split_apply'),
+          onPressed: (preview.isBalanced && !applying) ? onApply : null,
+          child: const Text(AppTexts.splitApply),
+        ),
+        SizedBox(height: space.sm),
         OutlinedButton(
           key: const Key('split_edit'),
-          onPressed: onEdit,
+          onPressed: applying ? null : onEdit,
           child: const Text(AppTexts.splitEditInput),
         ),
       ],

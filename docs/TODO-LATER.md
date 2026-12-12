@@ -1,5 +1,5 @@
 # Relaxplan Mobile - TODO Later
-Version: 0.15 | Last updated: 2026-12-12
+Version: 0.16 | Last updated: 2026-12-12
 Depends on: PRD Relaxplan Mobile, Rules Relaxplan Mobile | Owner: Founder (solo developer)
 
 Tempat menaruh ide di luar PRD (RULE-P003). Item di sini **bukan komitmen**: tidak boleh dikerjakan sebelum masuk PRD dengan ID FR dan prioritas. Format: ide, alasan, dan catatan yang perlu diputuskan lebih dulu.
@@ -38,4 +38,5 @@ Tempat menaruh ide di luar PRD (RULE-P003). Item di sini **bukan komitmen**: tid
 | TL-P30 | Metode pembagian lain (time blocking, spaced distribution) dan teks keilmuannya | OQ-P1 diputuskan bagi rata tanpa klaim; metode lain menarik tetapi butuh rujukan terverifikasi (RULE-P084, RULE-P049) | Butuh FR baru, aturan porsi, dan rujukan yang diperiksa founder |
 | TL-P31 | Batas token keluaran AI yang menyesuaikan jumlah bagian, atau memecah rencana panjang (21+ hari) menjadi beberapa panggilan | Keluaran 31 bagian dekat batas `AI_TODO_MAX_OUTPUT_TOKENS` bawaan 1600 (belum termasuk token penalaran); terpotong berarti teks cadangan (TASK-P018) | Hanya bila uji AI sungguhan menunjukkan rencana panjang sering jatuh ke cadangan; langkah pertama cukup menaikkan nilai di `.env` |
 | TL-P33 | Edit judul dan deskripsi tiap hari di pratinjau Bagi dengan AI, urung (undo) hapus hari, dan kartu "Hari istirahat" untuk hari yang dilewati | FR-P014 hanya mencakup porsi, pindah hari, dan hapus hari (TASK-P051); pengguna yang tidak puas dengan judul AI kini menghapus atau memakai "Atur jadwal sendiri" | Butuh FR baru; judul yang diedit tetap dikirim hanya ke perangkat (tidak ke AI) |
-| TL-P32 | Tombol "Bagi dengan AI" dimatikan saat jelas offline dan hitung mundur `Retry-After` untuk 429 `busy` | Saat ini offline baru diketahui setelah permintaan atau gerbang consent gagal (TASK-P050) | Butuh pemantau koneksi (TL-P26); hitung mundur dapat ikut TASK-P052 |
+| TL-P32 | Tombol "Bagi dengan AI" dimatikan saat jelas offline (hitung mundur `Retry-After` 429 `busy` sudah dibuat di TASK-P052) | Saat ini offline baru diketahui setelah permintaan atau gerbang consent gagal (TASK-P050) | Butuh pemantau koneksi (TL-P26); hitung mundur dapat ikut TASK-P052 |
+| TL-P34 | Kesempatan "Batalkan" setelah Terapkan tetap tersedia (mis. Snack berisi "Batalkan") saat pengguna sudah meninggalkan layar sukses | Kini "Batalkan" hanya di layar sukses selama 10 detik (TASK-P052); pergi lebih cepat berarti hapus satu per satu | Butuh Snack yang hidup di luar layar Bagi dengan AI |

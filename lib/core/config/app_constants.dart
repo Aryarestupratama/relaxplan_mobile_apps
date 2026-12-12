@@ -133,6 +133,13 @@ abstract final class AppConstants {
   static const int splitTotalPercent = 100;
   static const int splitPortionMin = 1;
   static const int splitPortionStep = 5;
+
+  /// Batas `minutes_per_day` pada baris rencana yang disinkron (Schema
+  /// ENT-P02: 15..720). Lebih sempit dari batas `POST /relaxplan/split`
+  /// (1..1440), jadi nilai di baris rencana dipotong ke rentang ini
+  /// (OQ-P34); estimasi tiap tugas tetap memakai menit sebenarnya.
+  static const int planMinutesPerDayMin = 15;
+  static const int planMinutesPerDayMax = 720;
   static const int fallbackSplitNoteMaxChars = 500;
   static const int fallbackSplitPerDay = 10;
   static const int fallbackSubtasksMax = 20;
