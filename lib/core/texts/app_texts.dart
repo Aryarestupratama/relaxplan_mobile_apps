@@ -66,6 +66,50 @@ abstract final class AppTexts {
   static const String focusFinish = 'Selesai';
   static const String focusUnderOneMinute = 'kurang dari 1 menit';
 
+  // Istirahat (TASK-P076; FR-P024). Hanya mengingatkan, selalu bisa dilewati.
+  static const String focusBreakNotificationTitle = 'Istirahat selesai';
+  static const String focusBreakNotificationBody =
+      'Siap lanjut kapan pun kamu mau.';
+  static const String focusBreakShortTitle = 'Istirahat singkat';
+  static const String focusBreakLongTitle = 'Istirahat panjang';
+  static const String focusBreakHint = 'Waktunya jeda sebentar';
+  static const String focusBreakHintBody = 'Pilih satu hal kecil untuk dirimu.';
+  static const String focusBreakWaterTitle = 'Minum air putih';
+  static const String focusBreakWaterBody = 'Segelas air untuk badanmu.';
+  static const String focusBreakStretchTitle = 'Regangkan badan';
+  static const String focusBreakStretchBody =
+      'Gerakkan bahu dan lehermu sebentar.';
+  static const String focusBreakEyesTitle = 'Istirahatkan mata';
+  static const String focusBreakEyesBody = 'Lihat sesuatu yang jauh sebentar.';
+  static const String focusBreakFree = 'Kamu bebas melanjutkan kapan saja.';
+  static const String focusContinue = 'Lanjut fokus';
+  static const String focusExtend = 'Perpanjang 5 menit';
+  static const String focusStartBreak = 'Mulai istirahat';
+  static const String focusBreakDoneTitle = 'Istirahat selesai';
+  static const String focusBreakDoneBody = 'Siap lanjut kapan pun kamu mau.';
+
+  static String focusBreakMark(String title) => 'Tandai: $title';
+
+  // Pengaturan Fokus dan jeda (TASK-P076; FR-P023: dapat diatur).
+  static const String settingsFocusRow = 'Fokus dan jeda';
+  static const String settingsFocusSheetTitle = 'Fokus dan jeda';
+  static const String settingsFocusHint =
+      'Atur lama fokus dan istirahatmu. Bisa diubah kapan saja.';
+  static const String settingsFocusLabelFocus = 'Lama fokus';
+  static const String settingsFocusLabelShort = 'Istirahat singkat';
+  static const String settingsFocusLabelLong = 'Istirahat panjang';
+  static const String settingsFocusLabelCycles = 'Sesi per siklus';
+  static const String settingsFocusSave = 'Simpan';
+
+  static String settingsFocusValue(int focusMinutes, int shortBreakMinutes) =>
+      '$focusMinutes menit fokus, istirahat $shortBreakMinutes menit';
+
+  static String settingsFocusSessions(int count) => '$count sesi';
+
+  static String settingsFocusDecrease(String label) => 'Kurangi $label';
+
+  static String settingsFocusIncrease(String label) => 'Tambah $label';
+
   static String focusMinutes(int minutes) => '$minutes menit';
 
   static String focusPlanned(int minutes) => 'Satu sesi, $minutes menit';

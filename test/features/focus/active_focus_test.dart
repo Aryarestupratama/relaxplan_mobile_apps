@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:relaxplan/features/focus/data/active_focus.dart';
+import 'package:relaxplan/features/focus/data/focus_values.dart';
 
 void main() {
   final DateTime start = DateTime.utc(2026, 12, 12, 10);
@@ -82,5 +83,58 @@ void main() {
     expect(raw, contains('"planned_seconds"'));
     expect(raw, contains('"task_id":"task-1"'));
     expect(raw, isNot(contains('title')));
+  });
+
+  test('jenis, urutan, dan siklus ikut tersimpan', () {
+    final ActiveFocus back = ActiveFocus.decode(
+      ActiveFocus(
+        startedAt: start,
+        plannedSeconds: 300,
+        taskId: 'task-1',
+        kind: FocusKind.shortBreak,
+        cycle: 2,
+        cycles: 4,
+      ).encode(),
+    )!;
+    expect(back.kind, FocusKind.shortBreak);
+    expect(back.isBreak, isTrue);
+    expect(back.cycle, 2);
+    expect(back.cycles, 4);
+    expect(back.taskId, 'task-1');
+    expect(session().isBreak, isFalse);
+  });
+
+  test('bentuk simpan lama (tanpa jenis) dibaca sebagai fokus urutan 1', () {
+    final ActiveFocus old = ActiveFocus.decode(
+      '{"v":1,"started_at":"2026-12-12T10:00:00.000Z",'
+      '"planned_seconds":1500,"task_id":null}',
+    )!;
+    expect(old.kind, FocusKind.focus);
+    expect(old.cycle, 1);
+    expect(old.cycles, 4);
+  });
+
+  test('jenis yang tidak dikenal ditolak', () {
+    expect(
+      ActiveFocus.decode(
+        '{"started_at":"2026-12-12T10:00:00.000Z","planned_seconds":60,'
+        '"kind":"nap"}',
+      ),
+      isNull,
+    );
+  });
+
+  test('extendedBy menambah lama rencana tanpa mengubah awal', () {
+    final ActiveFocus longer = ActiveFocus(
+      startedAt: start,
+      plannedSeconds: 300,
+      kind: FocusKind.shortBreak,
+      cycle: 3,
+    ).extendedBy(300);
+    expect(longer.plannedSeconds, 600);
+    expect(longer.startedAt, start);
+    expect(longer.endsAt, DateTime.utc(2026, 12, 12, 10, 10));
+    expect(longer.kind, FocusKind.shortBreak);
+    expect(longer.cycle, 3);
   });
 }

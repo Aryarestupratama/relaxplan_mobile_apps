@@ -84,6 +84,10 @@ abstract final class AppConstants {
   /// pada satu waktu. Di luar rentang praktis ID pengingat (hash 31 bit).
   static const int focusNotificationId = 2147483000;
 
+  /// Tambahan waktu satu kali ketuk "Perpanjang 5 menit" saat istirahat
+  /// (SCR-P29, TASK-P076).
+  static const int breakExtendSeconds = 5 * 60;
+
   /// Salinan kontak bantuan di `shared_preferences` (tidak sensitif) dan
   /// daftar bawaan di aset, dipakai sebelum ada salinan (FR-P050).
   static const String prefCrisisContacts = 'crisis_contacts';

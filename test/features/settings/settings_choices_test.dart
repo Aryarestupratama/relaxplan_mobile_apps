@@ -2,6 +2,26 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:relaxplan/features/settings/state/settings_choices.dart';
 
 void main() {
+  group('Pomodoro', () {
+    test('stepped bergeser dan dibatasi', () {
+      expect(SettingsChoices.stepped(25, 5, min: 5, max: 90), 30);
+      expect(SettingsChoices.stepped(5, -5, min: 5, max: 90), 5);
+      expect(SettingsChoices.stepped(90, 5, min: 5, max: 90), 90);
+      expect(SettingsChoices.stepped(7, -5, min: 5, max: 90), 5);
+    });
+
+    test('batas sama dengan validasi server', () {
+      expect(SettingsChoices.focusMin, 5);
+      expect(SettingsChoices.focusMax, 90);
+      expect(SettingsChoices.shortBreakMin, 1);
+      expect(SettingsChoices.shortBreakMax, 30);
+      expect(SettingsChoices.longBreakMin, 5);
+      expect(SettingsChoices.longBreakMax, 60);
+      expect(SettingsChoices.cyclesMin, 2);
+      expect(SettingsChoices.cyclesMax, 8);
+    });
+  });
+
   group('offsetLabel', () {
     test('0 menit adalah saat tenggat', () {
       expect(SettingsChoices.offsetLabel(0), 'Saat tenggat');

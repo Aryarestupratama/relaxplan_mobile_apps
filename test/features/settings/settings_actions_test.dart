@@ -6,6 +6,7 @@ import 'package:relaxplan/core/db/app_database.dart';
 import 'package:relaxplan/core/sync/outbox.dart';
 import 'package:relaxplan/features/settings/data/settings_changes.dart';
 import 'package:relaxplan/features/settings/data/settings_repository.dart';
+import 'package:relaxplan/features/settings/state/pomodoro_values.dart';
 import 'package:relaxplan/features/settings/state/settings_actions.dart';
 
 void main() {
@@ -68,6 +69,47 @@ void main() {
       expect(await outbox.pending(), isEmpty);
     },
   );
+
+  test('Pomodoro tersimpan dan masuk antrean', () async {
+    const PomodoroValues values = PomodoroValues(
+      focusMinutes: 50,
+      shortBreakMinutes: 10,
+      longBreakMinutes: 30,
+      cycles: 3,
+    );
+    expect(await actions.setPomodoro(values), isTrue);
+
+    final SettingsRow row = await repository.read();
+    expect(row.pomodoroFocusMinutes, 50);
+    expect(row.pomodoroShortBreakMinutes, 10);
+    expect(row.pomodoroLongBreakMinutes, 30);
+    expect(row.pomodoroCycles, 3);
+    final Map<String, Object?> payload = await lastPayload();
+    expect(payload['pomodoro_focus_minutes'], 50);
+    expect(payload['pomodoro_short_break_minutes'], 10);
+    expect(payload['pomodoro_long_break_minutes'], 30);
+    expect(payload['pomodoro_cycles'], 3);
+  });
+
+  test('Pomodoro di luar batas server ditolak tanpa menulis', () async {
+    const PomodoroValues tooShort = PomodoroValues(
+      focusMinutes: 4,
+      shortBreakMinutes: 5,
+      longBreakMinutes: 15,
+      cycles: 4,
+    );
+    const PomodoroValues tooManyCycles = PomodoroValues(
+      focusMinutes: 25,
+      shortBreakMinutes: 5,
+      longBreakMinutes: 15,
+      cycles: 9,
+    );
+    expect(await actions.setPomodoro(tooShort), isFalse);
+    expect(await actions.setPomodoro(tooManyCycles), isFalse);
+
+    expect((await repository.read()).pomodoroFocusMinutes, 25);
+    expect(await outbox.pending(), isEmpty);
+  });
 
   test('kegagalan repository menjadi false tanpa melempar', () async {
     final SettingsActions failing = SettingsActions(_ThrowingRepository());

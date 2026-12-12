@@ -15,6 +15,10 @@ abstract final class RbIcons {
   static const IconData estimate = LucideIcons.hourglass;
   static const IconData doing = LucideIcons.timer;
   static const IconData focus = LucideIcons.timer;
+  static const IconData breakTime = LucideIcons.coffee;
+  static const IconData water = LucideIcons.droplet;
+  static const IconData stretch = LucideIcons.activity;
+  static const IconData eyeRest = LucideIcons.eye;
   static const IconData delete = LucideIcons.trash2;
   static const IconData expand = LucideIcons.chevronDown;
   static const IconData collapse = LucideIcons.chevronUp;

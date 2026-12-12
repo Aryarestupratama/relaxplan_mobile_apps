@@ -9,6 +9,7 @@ import 'package:relaxplan/core/router/app_routes.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_theme.dart';
 import 'package:relaxplan/features/focus/data/active_focus.dart';
+import 'package:relaxplan/features/focus/data/focus_values.dart';
 import 'package:relaxplan/features/focus/state/focus_controller.dart';
 import 'package:relaxplan/features/focus/state/focus_state.dart';
 import 'package:relaxplan/features/focus/ui/focus_screen.dart';
@@ -26,6 +27,9 @@ class _FakeFocusController extends FocusController {
   int stops = 0;
   int completes = 0;
   int dismisses = 0;
+  int breaks = 0;
+  int continues = 0;
+  int extensions = 0;
   String? startedTaskId;
 
   @override
@@ -54,6 +58,32 @@ class _FakeFocusController extends FocusController {
   Future<bool> completeIfDue() async {
     completes++;
     return false;
+  }
+
+  @override
+  Future<bool> startBreak() async {
+    breaks++;
+    state = FocusRunning(
+      ActiveFocus(
+        startedAt: _now,
+        plannedSeconds: 300,
+        kind: FocusKind.shortBreak,
+      ),
+    );
+    return true;
+  }
+
+  @override
+  Future<bool> continueFocus() async {
+    continues++;
+    state = FocusRunning(ActiveFocus(startedAt: _now, plannedSeconds: 1500));
+    return true;
+  }
+
+  @override
+  Future<bool> extendBreak() async {
+    extensions++;
+    return true;
   }
 
   @override
@@ -217,7 +247,7 @@ void main() {
     expect(find.text('layar:home'), findsOneWidget);
   });
 
-  testWidgets('ringkasan: Mulai sesi lagi kembali ke siap mulai', (
+  testWidgets('ringkasan: Mulai sesi lagi langsung memulai fokus berikutnya', (
     tester,
   ) async {
     final _FakeFocusController controller = _FakeFocusController(
@@ -229,10 +259,117 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(const Key('focus_again_button')));
+    await tester.pump();
+
+    expect(controller.continues, 1);
+    expect(find.byKey(const Key('focus_stop_button')), findsOneWidget);
+    await _dispose(tester);
+  });
+
+  testWidgets('ringkasan fokus menawarkan istirahat, layar istirahat tampil', (
+    tester,
+  ) async {
+    final _FakeFocusController controller = _FakeFocusController(
+      const FocusSummary(
+        FocusResult(plannedSeconds: 1500, actualSeconds: 1500, completed: true),
+      ),
+    );
+    await tester.pumpWidget(_app(controller));
     await tester.pumpAndSettle();
 
-    expect(controller.dismisses, 1);
-    expect(find.byKey(const Key('focus_start_button')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('focus_break_button')));
+    await tester.pump();
+
+    expect(controller.breaks, 1);
+    expect(find.text(AppTexts.focusBreakShortTitle), findsOneWidget);
+    expect(find.text(AppTexts.focusBreakHint), findsOneWidget);
+    expect(find.text(AppTexts.focusBreakHintBody), findsOneWidget);
+    expect(find.text(AppTexts.focusBreakWaterTitle), findsOneWidget);
+    expect(find.text(AppTexts.focusBreakStretchTitle), findsOneWidget);
+    expect(find.text(AppTexts.focusBreakEyesTitle), findsOneWidget);
+    expect(find.text(AppTexts.focusBreakFree), findsOneWidget);
+    expect(find.text(AppTexts.lifestyleNote), findsOneWidget);
+    expect(find.text('05:00'), findsOneWidget);
+    await _dispose(tester);
+  });
+
+  testWidgets('istirahat: Lanjut fokus dan Perpanjang memanggil controller', (
+    tester,
+  ) async {
+    final _FakeFocusController controller = _FakeFocusController(
+      FocusRunning(
+        ActiveFocus(
+          startedAt: _now,
+          plannedSeconds: 300,
+          kind: FocusKind.longBreak,
+        ),
+      ),
+    );
+    await tester.pumpWidget(_app(controller));
+    await tester.pump();
+    expect(find.text(AppTexts.focusBreakLongTitle), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('focus_extend_button')));
+    await tester.pump();
+    expect(controller.extensions, 1);
+
+    await tester.tap(find.byKey(const Key('focus_continue_button')));
+    await tester.pump();
+    expect(controller.continues, 1);
+    expect(find.byKey(const Key('focus_stop_button')), findsOneWidget);
+    await _dispose(tester);
+  });
+
+  testWidgets('istirahat: kartu pengingat hanya penanda dan boleh diabaikan', (
+    tester,
+  ) async {
+    final _FakeFocusController controller = _FakeFocusController(
+      FocusRunning(
+        ActiveFocus(
+          startedAt: _now,
+          plannedSeconds: 300,
+          kind: FocusKind.shortBreak,
+        ),
+      ),
+    );
+    await tester.pumpWidget(_app(controller));
+    await tester.pump();
+
+    final Finder card = find.byKey(const Key('break_card_water'));
+    await tester.ensureVisible(card);
+    await tester.tap(
+      find.descendant(of: card, matching: find.byType(InkResponse)),
+    );
+    await tester.pump();
+
+    // Tidak ada efek samping selain tampilan: tidak ada pemanggilan controller.
+    expect(controller.stops + controller.continues + controller.extensions, 0);
+    await _dispose(tester);
+  });
+
+  testWidgets('ringkasan istirahat: Lanjut fokus dan catatan gaya hidup', (
+    tester,
+  ) async {
+    final _FakeFocusController controller = _FakeFocusController(
+      const FocusSummary(
+        FocusResult(
+          plannedSeconds: 300,
+          actualSeconds: 300,
+          completed: true,
+          kind: FocusKind.shortBreak,
+        ),
+      ),
+    );
+    await tester.pumpWidget(_app(controller));
+    await tester.pumpAndSettle();
+
+    expect(find.text(AppTexts.focusBreakDoneTitle), findsOneWidget);
+    expect(find.text(AppTexts.lifestyleNote), findsOneWidget);
+    expect(find.byKey(const Key('focus_break_button')), findsNothing);
+
+    await tester.tap(find.byKey(const Key('focus_continue_button')));
+    await tester.pump();
+    expect(controller.continues, 1);
     await _dispose(tester);
   });
 
@@ -270,6 +407,29 @@ void main() {
     useNarrowScreenWithLargeText(tester);
     await tester.pumpWidget(
       _app(_FakeFocusController(FocusRunning(_running()))),
+    );
+    await tester.pump();
+
+    await expectAccessibleTargets(tester);
+    await _dispose(tester);
+  });
+
+  testWidgets('aksesibilitas: target sentuh dan teks 200% (istirahat)', (
+    tester,
+  ) async {
+    useNarrowScreenWithLargeText(tester);
+    await tester.pumpWidget(
+      _app(
+        _FakeFocusController(
+          FocusRunning(
+            ActiveFocus(
+              startedAt: _now,
+              plannedSeconds: 300,
+              kind: FocusKind.shortBreak,
+            ),
+          ),
+        ),
+      ),
     );
     await tester.pump();
 

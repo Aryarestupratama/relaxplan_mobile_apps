@@ -11,6 +11,7 @@ import 'package:relaxplan/core/notifications/reminder_payload.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/features/focus/data/active_focus.dart';
 import 'package:relaxplan/features/focus/data/focus_active_store.dart';
+import 'package:relaxplan/features/focus/data/focus_values.dart';
 import 'package:relaxplan/features/focus/state/focus_controller.dart';
 import 'package:relaxplan/features/focus/state/focus_providers.dart';
 import 'package:relaxplan/features/focus/state/focus_state.dart';
@@ -296,4 +297,191 @@ void main() {
     expect(s.state, isA<FocusIdle>());
     expect(await s.sessions(), isEmpty);
   });
+
+  Future<void> setPomodoro(
+    _Setup s, {
+    int shortMinutes = 5,
+    int longMinutes = 15,
+    int cycles = 4,
+  }) async {
+    await s.db
+        .update(s.db.userSettings)
+        .write(
+          UserSettingsCompanion(
+            pomodoroShortBreakMinutes: Value<int>(shortMinutes),
+            pomodoroLongBreakMinutes: Value<int>(longMinutes),
+            pomodoroCycles: Value<int>(cycles),
+          ),
+        );
+  }
+
+  test(
+    'istirahat singkat setelah fokus: lama dari pengaturan, tugas terbawa',
+    () async {
+      final _Setup s = _Setup();
+      await setPomodoro(s, shortMinutes: 7);
+      await s.controller.start(taskId: 'ghost');
+      s.advance(const Duration(minutes: 25));
+      await s.controller.completeIfDue();
+
+      expect(await s.controller.startBreak(), isTrue);
+
+      final ActiveFocus session = (s.state as FocusRunning).session;
+      expect(session.kind, FocusKind.shortBreak);
+      expect(session.plannedSeconds, 420);
+      expect(session.cycle, 1);
+      expect(session.taskId, 'ghost');
+      expect(s.store.value, same(session));
+      expect(
+        s.alarm.scheduled.last.title,
+        AppTexts.focusBreakNotificationTitle,
+      );
+      expect(s.alarm.scheduled.last.payload, ReminderPayload.focus);
+    },
+  );
+
+  test('sesi fokus terakhir siklus diikuti istirahat panjang', () async {
+    final _Setup s = _Setup();
+    await setPomodoro(s, longMinutes: 20, cycles: 2);
+    await s.controller.start();
+    s.advance(const Duration(minutes: 25));
+    await s.controller.completeIfDue();
+    await s.controller.startBreak(); // singkat (fokus 1 dari 2)
+    expect((s.state as FocusRunning).session.kind, FocusKind.shortBreak);
+    s.advance(const Duration(minutes: 5));
+    await s.controller.completeIfDue();
+
+    expect(await s.controller.continueFocus(), isTrue); // fokus 2
+    final ActiveFocus second = (s.state as FocusRunning).session;
+    expect(second.kind, FocusKind.focus);
+    expect(second.cycle, 2);
+    s.advance(const Duration(minutes: 25));
+    await s.controller.completeIfDue();
+    await s.controller.startBreak();
+
+    final ActiveFocus longBreak = (s.state as FocusRunning).session;
+    expect(longBreak.kind, FocusKind.longBreak);
+    expect(longBreak.plannedSeconds, 1200);
+
+    // Setelah istirahat panjang urutan kembali ke 1.
+    s.advance(const Duration(minutes: 20));
+    await s.controller.completeIfDue();
+    await s.controller.continueFocus();
+    expect((s.state as FocusRunning).session.cycle, 1);
+  });
+
+  test(
+    'istirahat dicatat sebagai sesi tanpa tugas dan tertandai selesai',
+    () async {
+      final _Setup s = _Setup();
+      final String taskId = await s.container
+          .read(taskRepositoryProvider)
+          .create(const TaskDraft(title: 'Belajar'));
+      await s.controller.start(taskId: taskId);
+      s.advance(const Duration(minutes: 25));
+      await s.controller.completeIfDue();
+      await s.controller.startBreak();
+      s.advance(
+        const Duration(minutes: 40),
+      ); // aplikasi baru dibuka lama kemudian
+
+      expect(await s.controller.completeIfDue(), isTrue);
+
+      final FocusResult result = (s.state as FocusSummary).result;
+      expect(result.isBreak, isTrue);
+      expect(result.completed, isTrue);
+      expect(result.actualSeconds, 300);
+      final List<FocusSession> rows = await s.sessions();
+      final FocusSession breakRow = rows.firstWhere(
+        (r) => r.kind == 'short_break',
+      );
+      expect(breakRow.taskId, isNull);
+      expect(breakRow.completed, isTrue);
+      expect(breakRow.actualSeconds, 300);
+      expect(breakRow.endedAt, '2026-12-12T10:30:00.000Z');
+    },
+  );
+
+  test(
+    'Lanjut fokus saat istirahat berjalan: mencatat istirahat lalu mulai fokus',
+    () async {
+      final _Setup s = _Setup();
+      final String taskId = await s.container
+          .read(taskRepositoryProvider)
+          .create(const TaskDraft(title: 'Belajar'));
+      await s.controller.start(taskId: taskId);
+      s.advance(const Duration(minutes: 25));
+      await s.controller.completeIfDue();
+      await s.controller.startBreak();
+      s.advance(const Duration(minutes: 2));
+
+      expect(await s.controller.continueFocus(), isTrue);
+
+      final ActiveFocus next = (s.state as FocusRunning).session;
+      expect(next.kind, FocusKind.focus);
+      expect(next.cycle, 2);
+      expect(next.taskId, taskId);
+      final FocusSession breakRow = (await s.sessions()).firstWhere(
+        (r) => r.kind == 'short_break',
+      );
+      expect(breakRow.completed, isFalse);
+      expect(breakRow.actualSeconds, 120);
+    },
+  );
+
+  test(
+    'Perpanjang 5 menit: menambah waktu dan menjadwalkan ulang notifikasi',
+    () async {
+      final _Setup s = _Setup();
+      await s.controller.start();
+      s.advance(const Duration(minutes: 25));
+      await s.controller.completeIfDue();
+      await s.controller.startBreak();
+      final DateTime firstEnd = (s.state as FocusRunning).session.endsAt;
+      s.advance(const Duration(minutes: 1));
+
+      expect(await s.controller.extendBreak(), isTrue);
+
+      final ActiveFocus session = (s.state as FocusRunning).session;
+      expect(session.plannedSeconds, 600);
+      expect(session.endsAt, firstEnd.add(const Duration(minutes: 5)));
+      expect(s.store.value, same(session));
+      expect(s.alarm.scheduled.last.endsAt, session.endsAt);
+    },
+  );
+
+  test(
+    'Perpanjang ditolak untuk sesi fokus dan istirahat yang sudah habis',
+    () async {
+      final _Setup s = _Setup();
+      await s.controller.start();
+      expect(await s.controller.extendBreak(), isFalse);
+
+      s.advance(const Duration(minutes: 25));
+      await s.controller.completeIfDue();
+      await s.controller.startBreak();
+      s.advance(const Duration(minutes: 6));
+      expect(await s.controller.extendBreak(), isFalse);
+    },
+  );
+
+  test('startBreak hanya dari ringkasan sesi fokus', () async {
+    final _Setup s = _Setup();
+    expect(await s.controller.startBreak(), isFalse);
+    await s.controller.start();
+    expect(await s.controller.startBreak(), isFalse);
+  });
+
+  test(
+    'Mulai sesi lagi dari ringkasan fokus melanjutkan urutan siklus',
+    () async {
+      final _Setup s = _Setup();
+      await s.controller.start();
+      await s.controller.stop();
+
+      expect(await s.controller.continueFocus(), isTrue);
+
+      expect((s.state as FocusRunning).session.cycle, 2);
+    },
+  );
 }

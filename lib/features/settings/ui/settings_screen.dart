@@ -12,10 +12,12 @@ import 'package:relaxplan/core/theme/rb_icons.dart';
 import 'package:relaxplan/features/auth/state/session_controller.dart';
 import 'package:relaxplan/features/auth/state/session_state.dart';
 import 'package:relaxplan/features/auth/ui/sign_out_flow.dart';
+import 'package:relaxplan/features/settings/state/pomodoro_values.dart';
 import 'package:relaxplan/features/settings/state/settings_choices.dart';
 import 'package:relaxplan/features/settings/state/settings_providers.dart';
 import 'package:relaxplan/features/settings/ui/about_sheet.dart';
 import 'package:relaxplan/features/settings/ui/day_start_sheet.dart';
+import 'package:relaxplan/features/settings/ui/pomodoro_sheet.dart';
 import 'package:relaxplan/features/settings/ui/profile_card.dart';
 import 'package:relaxplan/features/settings/ui/reminder_offsets_sheet.dart';
 import 'package:relaxplan/shared/widgets/error_alert.dart';
@@ -73,6 +75,30 @@ class SettingsScreen extends ConsumerWidget {
     final bool ok = await ref
         .read(settingsActionsProvider)
         .setDayStartHour(hour);
+    if (!ok && context.mounted) {
+      await _saveFailed(context);
+    }
+  }
+
+  Future<void> _editPomodoro(
+    BuildContext context,
+    WidgetRef ref,
+    SettingsRow settings,
+  ) async {
+    final PomodoroValues current = PomodoroValues(
+      focusMinutes: settings.pomodoroFocusMinutes,
+      shortBreakMinutes: settings.pomodoroShortBreakMinutes,
+      longBreakMinutes: settings.pomodoroLongBreakMinutes,
+      cycles: settings.pomodoroCycles,
+    );
+    final PomodoroValues? chosen = await PomodoroSheet.show(
+      context,
+      current: current,
+    );
+    if (chosen == null || chosen == current) {
+      return;
+    }
+    final bool ok = await ref.read(settingsActionsProvider).setPomodoro(chosen);
     if (!ok && context.mounted) {
       await _saveFailed(context);
     }
@@ -138,6 +164,15 @@ class SettingsScreen extends ConsumerWidget {
                     title: AppTexts.settingsOffsetsRow,
                     value: SettingsChoices.offsetsSummary(row.reminderOffsets),
                     onTap: () => unawaited(_editOffsets(context, ref, row)),
+                  ),
+                  SettingsTile(
+                    icon: RbIcons.focus,
+                    title: AppTexts.settingsFocusRow,
+                    value: AppTexts.settingsFocusValue(
+                      row.pomodoroFocusMinutes,
+                      row.pomodoroShortBreakMinutes,
+                    ),
+                    onTap: () => unawaited(_editPomodoro(context, ref, row)),
                   ),
                   MergeSemantics(
                     child: SettingsTile(

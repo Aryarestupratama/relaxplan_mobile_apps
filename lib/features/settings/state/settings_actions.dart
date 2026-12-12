@@ -1,5 +1,6 @@
 import 'package:relaxplan/features/settings/data/settings_changes.dart';
 import 'package:relaxplan/features/settings/data/settings_repository.dart';
+import 'package:relaxplan/features/settings/state/pomodoro_values.dart';
 import 'package:relaxplan/features/settings/state/settings_choices.dart';
 
 /// Aksi pengguna atas pengaturan untuk lapisan UI. Membungkus
@@ -29,6 +30,21 @@ class SettingsActions {
       return false;
     }
     return _guard(SettingsChanges(dayStartHour: hour));
+  }
+
+  /// Menyimpan keempat nilai Pomodoro; menolak nilai di luar batas server.
+  Future<bool> setPomodoro(PomodoroValues values) async {
+    if (!values.isValid) {
+      return false;
+    }
+    return _guard(
+      SettingsChanges(
+        pomodoroFocusMinutes: values.focusMinutes,
+        pomodoroShortBreakMinutes: values.shortBreakMinutes,
+        pomodoroLongBreakMinutes: values.longBreakMinutes,
+        pomodoroCycles: values.cycles,
+      ),
+    );
   }
 
   Future<bool> _guard(SettingsChanges changes) async {

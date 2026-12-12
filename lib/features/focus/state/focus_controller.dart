@@ -15,7 +15,8 @@ import 'package:relaxplan/features/reminders/state/reminder_providers.dart';
 import 'package:relaxplan/features/settings/state/settings_providers.dart';
 import 'package:relaxplan/features/tasks/state/task_providers.dart';
 
-/// Mengatur satu sesi fokus (FR-P023, ADR-P07, RULE-P075).
+/// Mengatur satu sesi fokus atau istirahat (FR-P023, FR-P024, ADR-P07,
+/// RULE-P075).
 ///
 /// Sumber kebenaran adalah sesi yang tersimpan di [FocusActiveStore] (cap
 /// waktu mulai + lama rencana) dan jam sistem; keadaan di memori hanya
@@ -24,6 +25,11 @@ import 'package:relaxplan/features/tasks/state/task_providers.dart';
 /// notifikasi lokal akhir sesi; tidak ada foreground service. Sesi hanya
 /// dicatat (`FocusSessionRepository.record`) setelah berakhir atau
 /// dihentikan (OQ-P36 b).
+///
+/// Siklus: fokus ke-1 sampai ke-N (`pomodoro_cycles`), tiap fokus diikuti
+/// istirahat singkat dan fokus terakhir diikuti istirahat panjang; sesudah
+/// istirahat panjang urutan kembali ke 1. Semuanya tawaran: tidak ada yang
+/// dipaksa dan siklus tidak pernah menghalangi pengguna.
 class FocusController extends Notifier<FocusState> {
   bool _busy = false;
 
@@ -33,32 +39,72 @@ class FocusController extends Notifier<FocusState> {
     return active == null ? const FocusIdle() : FocusRunning(active);
   }
 
-  /// Memulai sesi baru yang lamanya dari pengaturan Pomodoro; [taskId]
-  /// mengikat sesi ke tugas (opsional). `false` bila sudah ada sesi
+  /// Memulai sesi fokus pertama siklus dengan lama dari pengaturan Pomodoro;
+  /// [taskId] mengikat sesi ke tugas (opsional). `false` bila sudah ada sesi
   /// berjalan atau penyimpanan gagal.
-  Future<bool> start({String? taskId}) async {
-    if (_busy || state is FocusRunning) {
+  Future<bool> start({String? taskId}) =>
+      _begin(kind: FocusKind.focus, taskId: taskId, cycle: 1);
+
+  /// Dari ringkasan sesi fokus ke istirahat (singkat, atau panjang setelah
+  /// sesi terakhir siklus).
+  Future<bool> startBreak() {
+    final FocusState current = state;
+    if (current is! FocusSummary || current.result.isBreak) {
+      return Future<bool>.value(false);
+    }
+    final FocusResult result = current.result;
+    return _begin(
+      kind: result.breakKind,
+      taskId: result.taskId,
+      cycle: result.cycle,
+    );
+  }
+
+  /// Memulai sesi fokus berikutnya dari ringkasan, atau dari istirahat yang
+  /// sedang berjalan (istirahat dicatat dulu menurut waktu yang sudah
+  /// berjalan). Tugas ikut terbawa.
+  Future<bool> continueFocus() async {
+    FocusState current = state;
+    if (current is FocusRunning && current.session.isBreak) {
+      if (!await _finish(requireDue: false)) {
+        return false;
+      }
+      current = state;
+    }
+    if (current is! FocusSummary) {
+      return false;
+    }
+    final FocusResult result = current.result;
+    return _begin(
+      kind: FocusKind.focus,
+      taskId: result.taskId,
+      cycle: result.nextCycle,
+    );
+  }
+
+  /// Menambah [AppConstants.breakExtendSeconds] pada istirahat yang sedang
+  /// berjalan dan menjadwalkan ulang notifikasi akhirnya. `false` bila tidak
+  /// ada istirahat berjalan atau waktunya sudah habis (layar akan mencatat
+  /// dan menampilkan ringkasan).
+  Future<bool> extendBreak() async {
+    final FocusState current = state;
+    if (_busy || current is! FocusRunning || !current.session.isBreak) {
+      return false;
+    }
+    if (current.session.isDue(ref.read(clockProvider)())) {
       return false;
     }
     _busy = true;
     try {
-      final SettingsRow settings = await ref
-          .read(settingsRepositoryProvider)
-          .read();
-      final int minutes = settings.pomodoroFocusMinutes < 1
-          ? AppConstants.defaultPomodoroFocusMinutes
-          : settings.pomodoroFocusMinutes;
-      final ActiveFocus session = ActiveFocus(
-        startedAt: ref.read(clockProvider)(),
-        plannedSeconds: minutes * Duration.secondsPerMinute,
-        taskId: taskId,
+      final ActiveFocus extended = current.session.extendedBy(
+        AppConstants.breakExtendSeconds,
       );
-      await ref.read(focusActiveStoreProvider).write(session);
+      await ref.read(focusActiveStoreProvider).write(extended);
       if (!ref.mounted) {
         return true;
       }
-      state = FocusRunning(session);
-      await _scheduleEnd(session);
+      state = FocusRunning(extended);
+      await _scheduleEnd(extended);
       return true;
     } on Exception {
       return false;
@@ -83,6 +129,63 @@ class FocusController extends Notifier<FocusState> {
     }
   }
 
+  Future<bool> _begin({
+    required String kind,
+    required String? taskId,
+    required int cycle,
+  }) async {
+    if (_busy || state is FocusRunning) {
+      return false;
+    }
+    _busy = true;
+    try {
+      final SettingsRow settings = await ref
+          .read(settingsRepositoryProvider)
+          .read();
+      final ActiveFocus session = ActiveFocus(
+        startedAt: ref.read(clockProvider)(),
+        plannedSeconds: _minutesFor(kind, settings) * Duration.secondsPerMinute,
+        taskId: taskId,
+        kind: kind,
+        cycle: cycle,
+        cycles: settings.pomodoroCycles < 1
+            ? AppConstants.defaultPomodoroCycles
+            : settings.pomodoroCycles,
+      );
+      await ref.read(focusActiveStoreProvider).write(session);
+      if (!ref.mounted) {
+        return true;
+      }
+      state = FocusRunning(session);
+      await _scheduleEnd(session);
+      return true;
+    } on Exception {
+      return false;
+    } finally {
+      _busy = false;
+    }
+  }
+
+  /// Lama sesi dalam menit menurut pengaturan; nilai tak masuk akal diganti
+  /// bawaan.
+  int _minutesFor(String kind, SettingsRow settings) {
+    final (int value, int fallback) = switch (kind) {
+      FocusKind.shortBreak => (
+        settings.pomodoroShortBreakMinutes,
+        AppConstants.defaultPomodoroShortBreakMinutes,
+      ),
+      FocusKind.longBreak => (
+        settings.pomodoroLongBreakMinutes,
+        AppConstants.defaultPomodoroLongBreakMinutes,
+      ),
+      _ => (
+        settings.pomodoroFocusMinutes,
+        AppConstants.defaultPomodoroFocusMinutes,
+      ),
+    };
+    return value < 1 ? fallback : value;
+  }
+
   Future<bool> _finish({required bool requireDue}) async {
     final FocusState current = state;
     if (_busy || current is! FocusRunning) {
@@ -104,12 +207,15 @@ class FocusController extends Notifier<FocusState> {
           .read(focusSessionRepositoryProvider)
           .record(
             FocusSessionDraft(
-              kind: FocusKind.focus,
+              kind: session.kind,
               plannedSeconds: session.plannedSeconds,
               actualSeconds: actualSeconds,
               startedAt: session.startedAt,
               endedAt: endedAt,
-              taskId: await _existingTaskId(session.taskId),
+              // Istirahat bukan kerja pada tugas.
+              taskId: session.isBreak
+                  ? null
+                  : await _existingTaskId(session.taskId),
               completed: due,
             ),
           );
@@ -126,6 +232,9 @@ class FocusController extends Notifier<FocusState> {
           actualSeconds: actualSeconds,
           completed: due,
           taskId: session.taskId,
+          kind: session.kind,
+          cycle: session.cycle,
+          cycles: session.cycles,
         ),
       );
       return true;
@@ -156,8 +265,12 @@ class FocusController extends Notifier<FocusState> {
       final FocusAlarmPlatform alarm = ref.read(focusAlarmPlatformProvider);
       await alarm.scheduleEnd(
         endsAt: session.endsAt,
-        title: AppTexts.focusNotificationTitle,
-        body: AppTexts.focusNotificationBody,
+        title: session.isBreak
+            ? AppTexts.focusBreakNotificationTitle
+            : AppTexts.focusNotificationTitle,
+        body: session.isBreak
+            ? AppTexts.focusBreakNotificationBody
+            : AppTexts.focusNotificationBody,
         payload: ReminderPayload.focus,
       );
     } on Exception {

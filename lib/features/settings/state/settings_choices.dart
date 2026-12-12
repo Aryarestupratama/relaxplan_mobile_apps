@@ -12,6 +12,39 @@ abstract final class SettingsChoices {
   static const int dayStartMin = 0;
   static const int dayStartMax = 6;
 
+  /// Batas dan langkah pengaturan Pomodoro; sama dengan validasi server
+  /// (Schema ENT-P05: fokus 5..90, istirahat singkat 1..30, istirahat
+  /// panjang 5..60, sesi per siklus 2..8).
+  static const int focusMin = 5;
+  static const int focusMax = 90;
+  static const int focusStep = 5;
+  static const int shortBreakMin = 1;
+  static const int shortBreakMax = 30;
+  static const int shortBreakStep = 1;
+  static const int longBreakMin = 5;
+  static const int longBreakMax = 60;
+  static const int longBreakStep = 5;
+  static const int cyclesMin = 2;
+  static const int cyclesMax = 8;
+  static const int cyclesStep = 1;
+
+  /// [value] digeser [delta], dibatasi [min]..[max].
+  static int stepped(
+    int value,
+    int delta, {
+    required int min,
+    required int max,
+  }) {
+    final int next = value + delta;
+    if (next < min) {
+      return min;
+    }
+    if (next > max) {
+      return max;
+    }
+    return next;
+  }
+
   static List<int> get dayStartHours => <int>[
     for (int h = dayStartMin; h <= dayStartMax; h++) h,
   ];

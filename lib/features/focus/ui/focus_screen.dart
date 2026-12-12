@@ -7,6 +7,8 @@ import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
 import 'package:relaxplan/features/focus/state/focus_controller.dart';
 import 'package:relaxplan/features/focus/state/focus_state.dart';
+import 'package:relaxplan/features/focus/data/focus_values.dart';
+import 'package:relaxplan/features/focus/ui/focus_break_view.dart';
 import 'package:relaxplan/features/focus/ui/focus_ready_view.dart';
 import 'package:relaxplan/features/focus/ui/focus_running_view.dart';
 import 'package:relaxplan/features/focus/ui/focus_summary_view.dart';
@@ -28,22 +30,39 @@ class FocusScreen extends ConsumerWidget {
     }
   }
 
+  static String _title(FocusState state) {
+    if (state is FocusRunning && state.session.isBreak) {
+      return state.session.kind == FocusKind.longBreak
+          ? AppTexts.focusBreakLongTitle
+          : AppTexts.focusBreakShortTitle;
+    }
+    return AppTexts.focusTitle;
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final FocusState state = ref.watch(focusControllerProvider);
+    final bool onBreak = state is FocusRunning && state.session.isBreak;
+    // Istirahat memakai latar pastel mint (Design 7, SCR-P29).
+    final Color? background = onBreak ? context.rbColors.softMint : null;
 
     return Scaffold(
+      backgroundColor: background,
       appBar: AppBar(
+        backgroundColor: background,
         leading: IconButton(
           key: const Key('focus_close_button'),
           tooltip: AppTexts.close,
           onPressed: () => _close(context),
           icon: Icon(RbIcons.close, color: context.rbColors.primary),
         ),
-        title: Semantics(header: true, child: const Text(AppTexts.focusTitle)),
+        title: Semantics(header: true, child: Text(_title(state))),
       ),
       body: switch (state) {
         FocusIdle() => FocusReadyView(initialTaskId: taskId),
+        FocusRunning(:final session) when session.isBreak => FocusBreakView(
+          session: session,
+        ),
         FocusRunning(:final session) => FocusRunningView(session: session),
         FocusSummary(:final result) => FocusSummaryView(
           result: result,

@@ -12,6 +12,7 @@ import 'package:relaxplan/core/theme/rb_theme.dart';
 import 'package:relaxplan/features/auth/data/session_profile.dart';
 import 'package:relaxplan/features/auth/state/session_controller.dart';
 import 'package:relaxplan/features/auth/state/session_state.dart';
+import 'package:relaxplan/features/settings/state/pomodoro_values.dart';
 import 'package:relaxplan/features/settings/state/settings_actions.dart';
 import 'package:relaxplan/features/settings/state/settings_providers.dart';
 import 'package:relaxplan/features/settings/ui/settings_screen.dart';
@@ -46,6 +47,15 @@ class _FakeActions implements SettingsActions {
   @override
   Future<bool> setHideTitleOnLockscreen({required bool hide}) async {
     calls.add('hide:$hide');
+    return ok;
+  }
+
+  @override
+  Future<bool> setPomodoro(PomodoroValues values) async {
+    calls.add(
+      'pomodoro:${values.focusMinutes},${values.shortBreakMinutes},'
+      '${values.longBreakMinutes},${values.cycles}',
+    );
     return ok;
   }
 
@@ -233,6 +243,69 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(actions.calls, <String>['dayStart:2']);
+  });
+
+  testWidgets('Fokus dan jeda: menampilkan nilai, mengubah, lalu menyimpan', (
+    tester,
+  ) async {
+    _useTallScreen(tester);
+    final _FakeActions actions = _FakeActions();
+    await tester.pumpWidget(_app(actions));
+    await tester.pumpAndSettle();
+
+    expect(find.text(AppTexts.settingsFocusValue(25, 5)), findsOneWidget);
+    await tester.tap(find.text(AppTexts.settingsFocusRow));
+    await tester.pumpAndSettle();
+
+    expect(find.text(AppTexts.lifestyleNote), findsOneWidget);
+    await tester.tap(find.byKey(const Key('pomodoro_focus_increase')));
+    await tester.tap(find.byKey(const Key('pomodoro_short_decrease')));
+    await tester.tap(find.byKey(const Key('pomodoro_cycles_increase')));
+    await tester.pump();
+    expect(find.text('30 menit'), findsOneWidget);
+    expect(find.text('4 menit'), findsOneWidget);
+    expect(find.text('5 sesi'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('pomodoro_save_button')));
+    await tester.pumpAndSettle();
+
+    expect(actions.calls, <String>['pomodoro:30,4,15,5']);
+  });
+
+  testWidgets('Fokus dan jeda: batas bawah dan atas tidak terlampaui', (
+    tester,
+  ) async {
+    _useTallScreen(tester);
+    final _FakeActions actions = _FakeActions();
+    await tester.pumpWidget(_app(actions));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text(AppTexts.settingsFocusRow));
+    await tester.pumpAndSettle();
+    for (int i = 0; i < 10; i++) {
+      await tester.tap(find.byKey(const Key('pomodoro_short_decrease')));
+      await tester.tap(find.byKey(const Key('pomodoro_cycles_increase')));
+    }
+    await tester.pump();
+    expect(find.text('1 menit'), findsOneWidget);
+    expect(find.text('8 sesi'), findsOneWidget);
+  });
+
+  testWidgets('Fokus dan jeda: menutup tanpa Simpan tidak mengubah apa pun', (
+    tester,
+  ) async {
+    _useTallScreen(tester);
+    final _FakeActions actions = _FakeActions();
+    await tester.pumpWidget(_app(actions));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text(AppTexts.settingsFocusRow));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('pomodoro_focus_increase')));
+    await tester.tap(find.byTooltip(AppTexts.close));
+    await tester.pumpAndSettle();
+
+    expect(actions.calls, isEmpty);
   });
 
   testWidgets('jam awal hari: memilih jam yang sama tidak menyimpan', (
