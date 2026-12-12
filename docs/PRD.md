@@ -1,5 +1,5 @@
 # Relaxplan Mobile - PRD
-Version: 0.6 | Status: Draft | Last updated: 2026-12-11
+Version: 0.7 | Status: Draft | Last updated: 2026-12-12
 Depends on: PRD RelaxBoss (web), PRD RelaxMate Mobile, Architecture RelaxBoss (web), Rules RelaxBoss (web) | Owner: Founder (solo developer)
 
 Label klaim: `[Verified]` = ada sumber yang dicek, `[Inference]` = kesimpulan dari konteks, `[Assumption]` = asumsi yang bisa diubah. Kedalaman: **Lite**.
@@ -146,7 +146,7 @@ Dokumen ini adalah PRD aplikasi To-Do + Pomodoro yang disebut di PRD RelaxMate M
 | FR-P015 | **Terapkan** MUST membuat seluruh tugas hasil pembagian dalam satu operasi lokal (semua atau tidak sama sekali) dengan `plan_id`, lalu menyinkronkannya; "Batalkan" dalam 10 detik MUST menghapus semua tugas dari rencana itu. | Must |
 | FR-P016 | Batas beban AI MUST diatur server: permintaan per hari per pengguna (10, OQ-P3; satuannya permintaan pembagian, bukan pesan chat), 3 per menit, timeout 20 detik; kelebihan ditolak dengan pesan ramah dan sisa kuota tampil. Server tidak menyimpan isi permintaan. | Must |
 | FR-P017 | Teks metode pembagian di antarmuka MUST hanya menyebut metode dan klaim yang terverifikasi dengan rujukan (OQ-P1). Diputuskan 2026-12-10: metode adalah bagi rata per hari kerja tanpa nama teori; antarmuka hanya menjelaskan cara kerjanya dengan kata netral dan tidak memuat klaim ilmiah, efek kesehatan, atau nilai. | Must |
-| FR-P018 | Teks tugas dan catatan yang dikirim ke AI MUST dibatasi pada isian formulir; tidak ada lampiran, kontak, atau data lain. Perlakuan keselamatan bila isi menyiratkan krisis: OQ-P5. | Must |
+| FR-P018 | Teks tugas dan catatan yang dikirim ke AI MUST dibatasi pada isian formulir; tidak ada lampiran, kontak, atau data lain. Teks tidak melewati `CrisisDetector` (OQ-P5 diputuskan tidak, 2026-12-12). | Must |
 
 **Sinkron**
 
@@ -273,7 +273,7 @@ Rincian dan alasan per paket di Architecture bagian 12.
 | OQ-P2 | Consent AI: dipakai bersama dengan RelaxMate (teks diperluas, versi naik) atau terpisah untuk Relaxplan | Alur consent, pengguna RelaxMate diminta menyetujui ulang | **Diputuskan 2026-12-10:** consent terpisah untuk Relaxplan (teks, versi, dan catatan persetujuan sendiri); pengguna RelaxMate tidak diminta menyetujui ulang |
 | OQ-P3 | Kuota harian AI pembagi tugas dan apakah terpisah dari kuota chat RelaxMate | Config server | **Diputuskan 2026-12-06:** 10 permintaan per pengguna per hari, terpisah dari kuota chat; kunci Groq dari `GROQ_KEYS_TODO` (ADR-P14) |
 | OQ-P4 | Apakah basis data lokal dienkripsi (SQLCipher) | Dependensi, performa, ukuran | Open (putuskan sebelum Fase 3) |
-| OQ-P5 | Apakah teks tugas dan catatan yang dikirim ke AI melewati `CrisisDetector` server | Keselamatan, biaya | Open, usulan: ya |
+| OQ-P5 | Apakah teks tugas dan catatan yang dikirim ke AI melewati `CrisisDetector` server | Keselamatan, biaya | **Diputuskan 2026-12-12:** tidak; teks tugas tidak melewati `CrisisDetector` (RULE-P047 tidak berlaku); prompt `todo` tetap menjawab netral untuk isi berbahaya |
 | OQ-P6 | Zona waktu: tenggat mengambang di zona waktu perangkat (usulan) atau tetap WIB | Penjadwalan pengingat, pengguna WITA dan WIT | **Closed 2026-12-06:** mengambang (ADR-P05) |
 | OQ-P7 | Palet pastel: kode website saat ini mengalias sky, mint, dan peach ke lavender; apakah website dan RelaxMate diperbarui agar keempat pastel berbeda | Pembeda kategori secara visual | Open (Design OQ-DP1) |
 | OQ-P8 | Penyimpanan lampiran di hosting bersama: batas ukuran, kuota total, dan lokasi | Fase 3 | Open |

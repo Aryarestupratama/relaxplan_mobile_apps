@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Rules (Aturan Proyek)
-Version: 0.1 | Status: Draft | Last updated: 2026-12-06
+Version: 0.2 | Status: Draft | Last updated: 2026-12-12
 Depends on: PRD Relaxplan Mobile, Architecture Relaxplan Mobile, Schema Relaxplan Mobile, Design Relaxplan Mobile, Rules RelaxMate Mobile, Rules RelaxBoss (web) | Owner: Founder (solo developer)
 
 Dokumen ini adalah panduan kerja founder sebagai pengembang tunggal untuk **repo mobile Relaxplan (Flutter)**; bantuan AI boleh dipakai dengan tetap mengikuti seluruh aturan, melakukan verifikasi manual, dan tidak menganggap keluaran otomatis sebagai bukti kebenaran. Untuk pekerjaan di **repo web** (task backend `TASK-P01x` dan sejenisnya), `Rules.md` web tetap berlaku penuh; aturan di sini hanya menambah. Kata MUST, MUST NOT, SHOULD dipakai secara tegas. Kedalaman: **Lite**. Prinsip: sederhana, fungsi dulu, aman dulu.
@@ -18,7 +18,7 @@ Dokumen ini sengaja pendek: **catatan pemeriksaan per task dan log sesi ditulis 
 | RULE-P005 | **Doc Sync:** setiap perubahan perilaku, endpoint, data, atau keputusan memperbarui dokumen terkait dan `progress.md` pada akhir task yang sama, sebelum task ditandai `Done`. |
 | RULE-P006 | Bila dokumen ambigu atau bertentangan, catat sebagai Open Question di `progress.md` dan putuskan sebelum melanjutkan; jangan menebak lalu menulisnya seolah fakta. |
 | RULE-P007 | **Desain:** token dan komponen di `Design.md` adalah acuan; **nilai kode (bukan mockup Stitch) menang** bila berbeda (Design bagian 2). Tata letak layar yang belum ditulis dibangun sederhana (fungsi dulu); jangan berhenti menunggu desain final. |
-| RULE-P008 | **Data:** sebelum rilis, hanya data dummy bertanda jelas (akun `example.test`, kontak bantuan `dummy`). Build `prod` tidak boleh memuat dummy (RULE-P048). |
+| RULE-P008 | **Data:** sebelum rilis, data uji memakai akun dummy bertanda jelas (`example.test`). Kontak bantuan memakai kontak publik asli Healing119.id (keputusan OQ-P27, 2026-12-12), karena nomor palsu di layar bantuan berisiko; nomor tetap dicoba ditelepon sebelum rilis. Build `prod` tidak boleh memuat data dummy lain (RULE-P048). |
 | RULE-P009 | **Panduan uji manual** diberikan di obrolan pada setiap task (command dan langkah uji), tidak disimpan sebagai berkas di `docs/`. |
 
 ---
@@ -77,7 +77,7 @@ Dokumen ini sengaja pendek: **catatan pemeriksaan per task dan log sesi ditulis 
 | RULE-P044 | Rate limit dan penanganan 429 ditampilkan ramah; klien tidak mencoba ulang otomatis tanpa batas (maks. satu percobaan ulang manual oleh pengguna). |
 | RULE-P045 | Notifikasi MUST mengikuti pengaturan "sembunyikan judul di layar kunci"; payload notifikasi hanya berisi ID. Riwayat notifikasi lokal dibuang setelah 30 hari dan saat keluar akun. |
 | RULE-P046 | Layar yang menyentuh tidur dan istirahat MUST memuat catatan "saran gaya hidup, bukan layanan medis". Aplikasi tidak mengaku punya perasaan, tidak mendiagnosis, dan tidak memicu rasa bersalah (tanpa streak, tanpa perbandingan dengan orang lain). |
-| RULE-P047 | Bila OQ-P5 diputuskan ya (teks tugas melewati `CrisisDetector`), setelah mengubah prompt pembagian tugas, aturan deteksi krisis, atau isian yang dikirim ke AI, **periksa manual** kasus krisis uji (set `cases.json` web) lewat input Bagi dengan AI. |
+| RULE-P047 | **Tidak berlaku** (OQ-P5 diputuskan tidak, 2026-12-12): teks tugas yang dikirim ke AI tidak melewati `CrisisDetector`. Aturan ini hidup lagi bila keputusan itu diubah. |
 | RULE-P048 | **Pengaman rilis:** build `prod` tidak boleh dirilis bila preflight mobile gagal: flavor bukan `prod`, `debuggable=true`, cleartext aktif, `allowBackup` aktif, kontak bantuan fallback kosong atau dummy, versi consent tidak cocok, akun atau endpoint `dev` masih tertanam, atau pengingat belum diuji di >= 2 perangkat nyata. |
 | RULE-P049 | Klaim publik (di toko dan aplikasi): hanya yang terkonfirmasi dan benar (teori manajemen waktu dan rujukannya, dampak tidur, jumlah pengguna, enkripsi). Nama, karakter, dan ilustrasi MUST orisinal; tidak meniru aplikasi atau merek pihak lain. Teks consent dan Privasi menyebut setiap pihak ketiga yang memproses isi tugas. |
 
