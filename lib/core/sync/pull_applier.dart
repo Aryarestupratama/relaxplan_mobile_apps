@@ -13,7 +13,7 @@ class PullApplyResult {
   final int applied;
 
   /// Dilewati: ada perubahan lokal yang menunggu, lebih lama dari baris
-  /// lokal, atau entitas yang belum dikenal klien (Fase 2 ke atas).
+  /// lokal, atau entitas yang belum dikenal klien (mis. `note`, Fase 3).
   final int skipped;
 
   /// Bentuk data tidak sesuai kontrak; dilewati tanpa menghentikan sinkron.
@@ -52,7 +52,7 @@ class PullApplier {
     int invalid = 0;
 
     for (final JsonMap change in changes) {
-      final SyncEntity? entity = _entityFrom(_string(change['entity']));
+      final SyncEntity? entity = SyncEntity.fromWire(_string(change['entity']));
       if (entity == null) {
         skipped++;
         continue;
@@ -63,7 +63,7 @@ class PullApplier {
         invalid++;
         continue;
       }
-      final String key = Outbox.keyOf(entity.name, id);
+      final String key = Outbox.keyOf(entity.wireName, id);
       seenKeys?.add(key);
       if (pendingKeys.contains(key)) {
         skipped++;
@@ -97,7 +97,8 @@ class PullApplier {
 
   /// Menghapus baris lokal secara permanen (tombstone dari server, atau
   /// pembersihan setelah mutasi hapus diterapkan). Hapus tugas ikut
-  /// membuang subtugasnya. `settings` tidak pernah dihapus.
+  /// membuang subtugasnya, tetapi tidak sesi fokusnya (riwayat dipertahankan,
+  /// sama dengan server). `settings` tidak pernah dihapus.
   Future<bool> removeRow(SyncEntity entity, String id) async {
     switch (entity) {
       case SyncEntity.category:
@@ -111,6 +112,10 @@ class PullApplier {
         await (_db.delete(_db.tasks)..where((t) => t.id.equals(id))).go();
       case SyncEntity.subtask:
         await (_db.delete(_db.subtasks)..where((s) => s.id.equals(id))).go();
+      case SyncEntity.focusSession:
+        await (_db.delete(
+          _db.focusSessions,
+        )..where((f) => f.id.equals(id))).go();
       case SyncEntity.settings:
         return false;
     }
@@ -138,6 +143,8 @@ class PullApplier {
         return _upsertSubtask(id, updatedAt, rawData, force);
       case SyncEntity.settings:
         return _upsertSettings(id, updatedAt, rawData, force);
+      case SyncEntity.focusSession:
+        return _upsertFocusSession(id, updatedAt, rawData, force);
     }
   }
 
@@ -274,6 +281,8 @@ class PullApplier {
     final int status = _intOr(d, 'status', 0);
     final String? dueDate = _stringOrNull(d, 'due_date');
     final String? dueTime = _stringOrNull(d, 'due_time');
+    final String? startTime = _stringOrNull(d, 'start_time');
+    final String? endTime = _stringOrNull(d, 'end_time');
     final int? estimateMinutes = _intOrNull(d, 'estimate_minutes');
     final String? completedAt = _stringOrNull(d, 'completed_at');
     if (existing == null) {
@@ -293,6 +302,8 @@ class PullApplier {
               status: Value(status),
               dueDate: Value(dueDate),
               dueTime: Value(dueTime),
+              startTime: Value(startTime),
+              endTime: Value(endTime),
               estimateMinutes: Value(estimateMinutes),
               completedAt: Value(completedAt),
               createdAt: updatedAt,
@@ -313,6 +324,8 @@ class PullApplier {
           status: Value(status),
           dueDate: Value(dueDate),
           dueTime: Value(dueTime),
+          startTime: Value(startTime),
+          endTime: Value(endTime),
           estimateMinutes: Value(estimateMinutes),
           completedAt: Value(completedAt),
           updatedAt: Value(updatedAt),
@@ -404,6 +417,16 @@ class PullApplier {
       dayStartHour: Value.absentIfNull(_intOrNull(d, 'day_start_hour')),
       defaultView: Value.absentIfNull(_stringOrNull(d, 'default_view')),
       priorityMethod: Value.absentIfNull(_stringOrNull(d, 'priority_method')),
+      pomodoroFocusMinutes: Value.absentIfNull(
+        _intOrNull(d, 'pomodoro_focus_minutes'),
+      ),
+      pomodoroShortBreakMinutes: Value.absentIfNull(
+        _intOrNull(d, 'pomodoro_short_break_minutes'),
+      ),
+      pomodoroLongBreakMinutes: Value.absentIfNull(
+        _intOrNull(d, 'pomodoro_long_break_minutes'),
+      ),
+      pomodoroCycles: Value.absentIfNull(_intOrNull(d, 'pomodoro_cycles')),
       updatedAt: Value(updatedAt),
     );
     final int changed = await (_db.update(
@@ -415,16 +438,60 @@ class PullApplier {
     return true;
   }
 
-  static SyncEntity? _entityFrom(String? name) {
-    if (name == null) {
-      return null;
+  Future<bool> _upsertFocusSession(
+    String id,
+    String updatedAt,
+    JsonMap d,
+    bool force,
+  ) async {
+    final FocusSession? existing = await (_db.select(
+      _db.focusSessions,
+    )..where((f) => f.id.equals(id))).getSingleOrNull();
+    if (existing != null && _stale(existing.updatedAt, updatedAt, force)) {
+      return false;
     }
-    for (final SyncEntity entity in SyncEntity.values) {
-      if (entity.name == name) {
-        return entity;
-      }
+    final String kind = _requireString(d, 'kind');
+    final int plannedSeconds = _requireInt(d, 'planned_seconds');
+    final int actualSeconds = _requireInt(d, 'actual_seconds');
+    final String startedAt = _requireString(d, 'started_at');
+    final String endedAt = _requireString(d, 'ended_at');
+    final String? taskId = _stringOrNull(d, 'task_id');
+    final bool completed = _boolOr(d, 'completed', false);
+    if (existing == null) {
+      await _db
+          .into(_db.focusSessions)
+          .insert(
+            FocusSessionsCompanion.insert(
+              id: id,
+              taskId: Value(taskId),
+              kind: kind,
+              plannedSeconds: plannedSeconds,
+              actualSeconds: actualSeconds,
+              startedAt: startedAt,
+              endedAt: endedAt,
+              completed: Value(completed),
+              createdAt: updatedAt,
+              updatedAt: updatedAt,
+            ),
+          );
+    } else {
+      await (_db.update(
+        _db.focusSessions,
+      )..where((f) => f.id.equals(id))).write(
+        FocusSessionsCompanion(
+          taskId: Value(taskId),
+          kind: Value(kind),
+          plannedSeconds: Value(plannedSeconds),
+          actualSeconds: Value(actualSeconds),
+          startedAt: Value(startedAt),
+          endedAt: Value(endedAt),
+          completed: Value(completed),
+          updatedAt: Value(updatedAt),
+          isDeleted: const Value(false),
+        ),
+      );
     }
-    return null;
+    return true;
   }
 
   static String? _string(Object? value) => value is String ? value : null;

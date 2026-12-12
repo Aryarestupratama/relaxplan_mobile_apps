@@ -167,6 +167,204 @@ void main() {
     expect(row.sleepTargetMinutes, 480);
   });
 
+  test('tugas membawa start_time dan end_time dari server', () async {
+    JsonMap withBlock(String updatedAt, String? start, String? end) {
+      final JsonMap change = _task('t1', updatedAt);
+      final Map<String, Object?> data = change['data']! as Map<String, Object?>;
+      data['start_time'] = start;
+      data['end_time'] = end;
+      return change;
+    }
+
+    await applier.apply(
+      <JsonMap>[withBlock('2026-12-06T09:00:00.000000Z', '09:00', '10:30')],
+      pendingKeys: none,
+      forceKeys: none,
+    );
+    Task? task = await taskById('t1');
+    expect(task?.startTime, '09:00');
+    expect(task?.endTime, '10:30');
+
+    // Blok dihapus di perangkat lain: kolom kembali kosong.
+    await applier.apply(
+      <JsonMap>[withBlock('2026-12-06T10:00:00.000000Z', null, null)],
+      pendingKeys: none,
+      forceKeys: none,
+    );
+    task = await taskById('t1');
+    expect(task?.startTime, isNull);
+    expect(task?.endTime, isNull);
+  });
+
+  test('tugas lama tanpa kunci jam blok tetap terbaca', () async {
+    await applier.apply(
+      <JsonMap>[_task('t1', '2026-12-06T09:00:00.000000Z')],
+      pendingKeys: none,
+      forceKeys: none,
+    );
+    final Task? task = await taskById('t1');
+    expect(task?.startTime, isNull);
+    expect(task?.endTime, isNull);
+  });
+
+  test(
+    'settings menerapkan kolom Pomodoro; bila tak ada, bawaan tetap',
+    () async {
+      await applier.apply(
+        <JsonMap>[
+          <String, Object?>{
+            'entity': 'settings',
+            'id': 'me',
+            'deleted': false,
+            'updated_at': '2026-12-06T09:00:00.000000Z',
+            'data': <String, Object?>{'bedtime': '22:30'},
+          },
+        ],
+        pendingKeys: none,
+        forceKeys: none,
+      );
+      SettingsRow row = await db.select(db.userSettings).getSingle();
+      expect(row.pomodoroFocusMinutes, 25);
+      expect(row.pomodoroShortBreakMinutes, 5);
+      expect(row.pomodoroLongBreakMinutes, 15);
+      expect(row.pomodoroCycles, 4);
+
+      await applier.apply(
+        <JsonMap>[
+          <String, Object?>{
+            'entity': 'settings',
+            'id': 'me',
+            'deleted': false,
+            'updated_at': '2026-12-06T10:00:00.000000Z',
+            'data': <String, Object?>{
+              'pomodoro_focus_minutes': 50,
+              'pomodoro_short_break_minutes': 10,
+              'pomodoro_long_break_minutes': 30,
+              'pomodoro_cycles': 3,
+            },
+          },
+        ],
+        pendingKeys: none,
+        forceKeys: none,
+      );
+      row = await db.select(db.userSettings).getSingle();
+      expect(row.pomodoroFocusMinutes, 50);
+      expect(row.pomodoroShortBreakMinutes, 10);
+      expect(row.pomodoroLongBreakMinutes, 30);
+      expect(row.pomodoroCycles, 3);
+      expect(row.bedtime, '22:30');
+    },
+  );
+
+  JsonMap session(
+    String id,
+    String updatedAt, {
+    String? taskId,
+    bool completed = true,
+  }) {
+    return <String, Object?>{
+      'entity': 'focus_session',
+      'id': id,
+      'deleted': false,
+      'updated_at': updatedAt,
+      'data': <String, Object?>{
+        'task_id': taskId,
+        'kind': 'focus',
+        'planned_seconds': 1500,
+        'actual_seconds': 1500,
+        'started_at': '2026-12-06T08:00:00.000000Z',
+        'ended_at': '2026-12-06T08:25:00.000000Z',
+        'completed': completed,
+      },
+    };
+  }
+
+  test(
+    'focus_session disisipkan, diperbarui, dan dihapus oleh tombstone',
+    () async {
+      final PullApplyResult added = await applier.apply(
+        <JsonMap>[session('f1', '2026-12-06T09:00:00.000000Z', taskId: 't1')],
+        pendingKeys: none,
+        forceKeys: none,
+      );
+      expect(added.applied, 1);
+      FocusSession row = await db.select(db.focusSessions).getSingle();
+      expect(row.kind, 'focus');
+      expect(row.plannedSeconds, 1500);
+      expect(row.actualSeconds, 1500);
+      expect(row.startedAt, '2026-12-06T08:00:00.000000Z');
+      expect(row.endedAt, '2026-12-06T08:25:00.000000Z');
+      expect(row.taskId, 't1');
+      expect(row.completed, isTrue);
+      expect(row.createdAt, '2026-12-06T09:00:00.000000Z');
+
+      // Server mengosongkan task_id (tugas kedaluwarsa dibuang).
+      await applier.apply(
+        <JsonMap>[
+          session('f1', '2026-12-06T10:00:00.000000Z', completed: false),
+        ],
+        pendingKeys: none,
+        forceKeys: none,
+      );
+      row = await db.select(db.focusSessions).getSingle();
+      expect(row.taskId, isNull);
+      expect(row.completed, isFalse);
+
+      await applier.apply(
+        <JsonMap>[
+          <String, Object?>{
+            'entity': 'focus_session',
+            'id': 'f1',
+            'deleted': true,
+            'updated_at': '2026-12-06T11:00:00.000000Z',
+            'data': null,
+          },
+        ],
+        pendingKeys: none,
+        forceKeys: none,
+      );
+      expect(await db.select(db.focusSessions).get(), isEmpty);
+    },
+  );
+
+  test('focus_session tanpa kind dihitung invalid', () async {
+    final JsonMap broken = session('f1', '2026-12-06T09:00:00.000000Z');
+    (broken['data']! as Map<String, Object?>).remove('kind');
+    final PullApplyResult r = await applier.apply(
+      <JsonMap>[broken],
+      pendingKeys: none,
+      forceKeys: none,
+    );
+    expect(r.invalid, 1);
+    expect(await db.select(db.focusSessions).get(), isEmpty);
+  });
+
+  test('tombstone tugas tidak menghapus sesi fokusnya', () async {
+    await applier.apply(
+      <JsonMap>[
+        _task('t1', '2026-12-06T09:00:00.000000Z'),
+        session('f1', '2026-12-06T09:00:00.000000Z', taskId: 't1'),
+      ],
+      pendingKeys: none,
+      forceKeys: none,
+    );
+    await applier.apply(
+      <JsonMap>[
+        <String, Object?>{
+          'entity': 'task',
+          'id': 't1',
+          'deleted': true,
+          'updated_at': '2026-12-06T10:00:00.000000Z',
+          'data': null,
+        },
+      ],
+      pendingKeys: none,
+      forceKeys: none,
+    );
+    expect(await taskById('t1'), isNull);
+    expect(await db.select(db.focusSessions).get(), hasLength(1));
+  });
+
   test('data rusak dihitung invalid, entitas asing dilewati', () async {
     final PullApplyResult r = await applier.apply(
       <JsonMap>[
@@ -178,7 +376,7 @@ void main() {
           'data': <String, Object?>{'priority': 1},
         },
         <String, Object?>{
-          'entity': 'focus_session',
+          'entity': 'note',
           'id': 'f',
           'deleted': false,
           'updated_at': '2026-12-06T09:00:00.000000Z',

@@ -2,6 +2,9 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:relaxplan/core/db/app_database.dart';
 import 'package:relaxplan/core/sync/outbox.dart';
+import 'package:relaxplan/features/focus/data/focus_session_draft.dart';
+import 'package:relaxplan/features/focus/data/focus_session_repository.dart';
+import 'package:relaxplan/features/focus/data/focus_values.dart';
 import 'package:relaxplan/features/settings/data/settings_changes.dart';
 import 'package:relaxplan/features/settings/data/settings_repository.dart';
 import 'package:relaxplan/features/tasks/data/task_draft.dart';
@@ -35,7 +38,25 @@ void main() {
         clock: () => now,
       );
 
+      final FocusSessionRepository focus = FocusSessionRepository(
+        db,
+        outbox,
+        newId: () => 'focus-${++counter}',
+        clock: () => now,
+      );
+
       await tasks.create(const TaskDraft(title: 'Tugas contoh'));
+      await focus.record(
+        FocusSessionDraft(
+          kind: FocusKind.focus,
+          plannedSeconds: 1500,
+          actualSeconds: 1500,
+          startedAt: now,
+          endedAt: now.add(const Duration(minutes: 25)),
+          completed: true,
+        ),
+      );
+      expect(await db.select(db.focusSessions).get(), isNotEmpty);
       await settings.update(const SettingsChanges(bedtime: '23:00'));
       expect(await db.select(db.tasks).get(), isNotEmpty);
       expect(await outbox.pending(), isNotEmpty);
@@ -46,6 +67,7 @@ void main() {
       expect(await db.select(db.subtasks).get(), isEmpty);
       expect(await db.select(db.categories).get(), isEmpty);
       expect(await db.select(db.plans).get(), isEmpty);
+      expect(await db.select(db.focusSessions).get(), isEmpty);
       expect(await outbox.pending(), isEmpty);
       final SettingsRow row = await settings.watch().first;
       expect(row.bedtime, '21:00');

@@ -15,6 +15,10 @@ JsonMap taskSyncData(Task task) {
     'status': task.status,
     'due_date': task.dueDate,
     'due_time': task.dueTime,
+    // Selalu dikirim berpasangan: server memakai nilai lama bila salah satu
+    // tidak dikirim, dan hanya pasangan yang dapat memindah atau menghapus blok.
+    'start_time': task.startTime,
+    'end_time': task.endTime,
     'estimate_minutes': task.estimateMinutes,
     'completed_at': task.completedAt,
     'client_updated_at': task.updatedAt,

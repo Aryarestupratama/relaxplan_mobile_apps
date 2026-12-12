@@ -4,8 +4,32 @@ import 'package:drift/drift.dart';
 import 'package:relaxplan/core/api/json_map.dart';
 import 'package:relaxplan/core/db/app_database.dart';
 
-/// Entitas yang disinkron (nama sama dengan kontrak API-P002).
-enum SyncEntity { category, plan, task, subtask, settings }
+/// Entitas yang disinkron. [wireName] adalah nama pada kontrak API-P001 dan
+/// API-P002 sekaligus nilai kolom `outbox.entity`; `name` Dart tidak boleh
+/// dipakai untuk itu (`focusSession` dikirim sebagai `focus_session`).
+enum SyncEntity {
+  category('category'),
+  plan('plan'),
+  task('task'),
+  subtask('subtask'),
+  settings('settings'),
+  focusSession('focus_session');
+
+  const SyncEntity(this.wireName);
+
+  final String wireName;
+
+  /// Entitas menurut nama kontrak, atau `null` bila klien belum
+  /// mengenalnya (mis. `note`, Fase 3).
+  static SyncEntity? fromWire(String? wireName) {
+    for (final SyncEntity entity in values) {
+      if (entity.wireName == wireName) {
+        return entity;
+      }
+    }
+    return null;
+  }
+}
 
 enum SyncOp { upsert, delete }
 
@@ -44,7 +68,7 @@ class Outbox {
           OutboxEntriesCompanion.insert(
             mutationId: _newId(),
             seq: next,
-            entity: entity.name,
+            entity: entity.wireName,
             op: op.name,
             entityId: entityId,
             payloadJson: jsonEncode(data ?? <String, Object?>{}),

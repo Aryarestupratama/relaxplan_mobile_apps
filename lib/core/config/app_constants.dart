@@ -52,6 +52,17 @@ abstract final class AppConstants {
   /// Menit dalam sehari; selisih pengingat "sehari sebelum" memakai ini.
   static const int minutesPerDay = 24 * 60;
 
+  /// Bawaan Pomodoro (FR-P023); sama dengan bawaan server (Schema ENT-P05).
+  static const int defaultPomodoroFocusMinutes = 25;
+  static const int defaultPomodoroShortBreakMinutes = 5;
+  static const int defaultPomodoroLongBreakMinutes = 15;
+  static const int defaultPomodoroCycles = 4;
+
+  /// Batas atas `planned_seconds` dan `actual_seconds` sesi fokus: satu hari
+  /// penuh, sama dengan `relaxplan.focus_max_seconds` di server (Schema
+  /// ENT-P07, OQ-P36). Server tetap yang menentukan (RULE-P023).
+  static const int fallbackFocusMaxSeconds = minutesPerDay * 60;
+
   /// Selisih pengingat bawaan (menit sebelum tenggat) bila isi pengaturan
   /// rusak; sama dengan bawaan server (Schema ENT-P05).
   static const List<int> fallbackReminderOffsets = <int>[1440, 60, 0];

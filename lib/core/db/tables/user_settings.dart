@@ -1,8 +1,8 @@
 import 'package:drift/drift.dart';
 import 'package:relaxplan/core/config/app_constants.dart';
 
-/// ENT-P05 lokal (kolom Fase 1). Selalu tepat satu baris, dibuat saat basis
-/// data dibuat. Bawaan sama dengan server (Schema ENT-P05).
+/// ENT-P05 lokal (kolom Fase 1 dan 2). Selalu tepat satu baris, dibuat saat
+/// basis data dibuat. Bawaan sama dengan server (Schema ENT-P05).
 @DataClassName('SettingsRow')
 class UserSettings extends Table {
   TextColumn get id =>
@@ -33,6 +33,21 @@ class UserSettings extends Table {
   /// `level` atau `matrix`.
   TextColumn get priorityMethod =>
       text().withDefault(const Constant('level'))();
+
+  /// Pomodoro (Fase 2, TASK-P071): menit fokus (5..90), jeda pendek (1..30),
+  /// jeda panjang (5..60), dan jumlah sesi fokus per siklus (2..8).
+  IntColumn get pomodoroFocusMinutes => integer().withDefault(
+    const Constant(AppConstants.defaultPomodoroFocusMinutes),
+  )();
+  IntColumn get pomodoroShortBreakMinutes => integer().withDefault(
+    const Constant(AppConstants.defaultPomodoroShortBreakMinutes),
+  )();
+  IntColumn get pomodoroLongBreakMinutes => integer().withDefault(
+    const Constant(AppConstants.defaultPomodoroLongBreakMinutes),
+  )();
+  IntColumn get pomodoroCycles => integer().withDefault(
+    const Constant(AppConstants.defaultPomodoroCycles),
+  )();
   TextColumn get updatedAt => text().nullable()();
 
   @override

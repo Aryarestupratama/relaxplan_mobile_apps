@@ -16,6 +16,9 @@ import 'package:relaxplan/core/sync/pull_applier.dart';
 import 'package:relaxplan/core/sync/sync_engine.dart';
 import 'package:relaxplan/core/sync/sync_report.dart';
 import 'package:relaxplan/core/sync/sync_state_store.dart';
+import 'package:relaxplan/features/focus/data/focus_session_draft.dart';
+import 'package:relaxplan/features/focus/data/focus_session_repository.dart';
+import 'package:relaxplan/features/focus/data/focus_values.dart';
 import 'package:relaxplan/features/tasks/data/task_draft.dart';
 import 'package:relaxplan/features/tasks/data/task_repository.dart';
 
@@ -319,4 +322,62 @@ void main() {
     expect(await db.select(db.tasks).get(), hasLength(2));
     expect(await state.cursor(), 'c2');
   });
+
+  test(
+    'sesi fokus dikirim sebagai focus_session dan diberi cap server',
+    () async {
+      final FocusSessionRepository focus = FocusSessionRepository(
+        db,
+        outbox,
+        newId: () => 'focus-${++counter}',
+        clock: () => now,
+      );
+      final String id = await focus.record(
+        FocusSessionDraft(
+          kind: FocusKind.focus,
+          plannedSeconds: 1500,
+          actualSeconds: 1480,
+          startedAt: DateTime.utc(2026, 12, 6, 8),
+          endedAt: DateTime.utc(2026, 12, 6, 8, 24, 40),
+        ),
+      );
+      adapter.handler = (o) {
+        if (o.path.endsWith('/push')) {
+          final List<Object?> muts = pushBody(o)['mutations']! as List<Object?>;
+          final Map<String, Object?> m = muts.single! as Map<String, Object?>;
+          expect(m['entity'], 'focus_session');
+          expect(m['op'], 'upsert');
+          final Map<String, Object?> data = m['data']! as Map<String, Object?>;
+          expect(data['kind'], 'focus');
+          expect(data['planned_seconds'], 1500);
+          expect(data['actual_seconds'], 1480);
+          expect(data['started_at'], '2026-12-06T08:00:00.000Z');
+          expect(data['ended_at'], '2026-12-06T08:24:40.000Z');
+          expect(data['completed'], false);
+          expect(data['task_id'], isNull);
+          return _json(<String, Object?>{
+            'data': <String, Object?>{
+              'results': <Object?>[
+                <String, Object?>{
+                  'mutation_id': m['mutation_id'],
+                  'status': 'applied',
+                  'entity': 'focus_session',
+                  'id': id,
+                  'updated_at': '2026-12-06T09:00:02.000000Z',
+                  'error': null,
+                },
+              ],
+            },
+          });
+        }
+        return _json(_emptyPull());
+      };
+      final SyncReport r = await engine.sync();
+      expect(r.outcome, SyncOutcome.synced);
+      expect(r.pushed, 1);
+      expect(await outbox.pending(), isEmpty);
+      final FocusSession row = await db.select(db.focusSessions).getSingle();
+      expect(row.updatedAt, '2026-12-06T09:00:02.000000Z');
+    },
+  );
 }

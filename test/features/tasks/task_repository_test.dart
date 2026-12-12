@@ -172,6 +172,60 @@ void main() {
     });
   });
 
+  group('jam blok (Fase 2)', () {
+    Future<void> setBlock(String id, String start, String end) {
+      return (env.db.update(env.db.tasks)..where((t) => t.id.equals(id))).write(
+        TasksCompanion(startTime: Value(start), endTime: Value(end)),
+      );
+    }
+
+    test('mutasi tugas selalu memuat start_time dan end_time', () async {
+      await env.tasks.create(const TaskDraft(title: 'A'));
+      final Map<String, Object?> payload = jsonDecode(
+        (await env.outbox.pending()).single.payloadJson,
+      ) as Map<String, Object?>;
+      expect(payload.containsKey('start_time'), isTrue);
+      expect(payload.containsKey('end_time'), isTrue);
+      expect(payload['start_time'], isNull);
+    });
+
+    test('update dengan tanggal tidak menyentuh blok jam', () async {
+      final String id = await env.tasks.create(
+        const TaskDraft(title: 'A', dueDate: '2026-12-09'),
+      );
+      await setBlock(id, '09:00', '10:30');
+      await env.tasks.update(
+        id,
+        const TaskDraft(title: 'A baru', dueDate: '2026-12-10'),
+      );
+      final Task task = (await env.allTasks()).single;
+      expect(task.startTime, '09:00');
+      expect(task.endTime, '10:30');
+      final Map<String, Object?> payload = jsonDecode(
+        (await env.outbox.pending()).last.payloadJson,
+      ) as Map<String, Object?>;
+      expect(payload['start_time'], '09:00');
+      expect(payload['end_time'], '10:30');
+    });
+
+    test('mengosongkan tanggal ikut mengosongkan blok jam', () async {
+      final String id = await env.tasks.create(
+        const TaskDraft(title: 'A', dueDate: '2026-12-09'),
+      );
+      await setBlock(id, '09:00', '10:30');
+      await env.tasks.update(id, const TaskDraft(title: 'A'));
+      final Task task = (await env.allTasks()).single;
+      expect(task.startTime, isNull);
+      expect(task.endTime, isNull);
+      final Map<String, Object?> payload = jsonDecode(
+        (await env.outbox.pending()).last.payloadJson,
+      ) as Map<String, Object?>;
+      expect(payload['due_date'], isNull);
+      expect(payload['start_time'], isNull);
+      expect(payload['end_time'], isNull);
+    });
+  });
+
   group('delete', () {
     test('menandai tugas dan subtugas terhapus, kirim mutasi hapus', () async {
       final String id = await env.tasks.create(const TaskDraft(title: 'A'));

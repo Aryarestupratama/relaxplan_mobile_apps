@@ -98,6 +98,15 @@ class TaskRepository {
           priority: Value(draft.priority),
           dueDate: Value(dueDate),
           dueTime: Value(dueDate == null ? null : draft.dueTime),
+          // Blok jam butuh tanggal (server menolak sebaliknya), jadi ikut
+          // dikosongkan saat tenggat dikosongkan. Selain itu tidak disentuh;
+          // isiannya baru ada di formulir pada TASK-P072.
+          startTime: dueDate == null
+              ? const Value<String?>(null)
+              : const Value<String?>.absent(),
+          endTime: dueDate == null
+              ? const Value<String?>(null)
+              : const Value<String?>.absent(),
           estimateMinutes: Value(draft.estimateMinutes),
           updatedAt: Value(_now()),
         ),

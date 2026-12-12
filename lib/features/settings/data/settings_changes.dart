@@ -11,6 +11,10 @@ class SettingsChanges {
     this.dayStartHour,
     this.defaultView,
     this.priorityMethod,
+    this.pomodoroFocusMinutes,
+    this.pomodoroShortBreakMinutes,
+    this.pomodoroLongBreakMinutes,
+    this.pomodoroCycles,
   });
 
   final String? bedtime;
@@ -23,4 +27,8 @@ class SettingsChanges {
   final int? dayStartHour;
   final String? defaultView;
   final String? priorityMethod;
+  final int? pomodoroFocusMinutes;
+  final int? pomodoroShortBreakMinutes;
+  final int? pomodoroLongBreakMinutes;
+  final int? pomodoroCycles;
 }

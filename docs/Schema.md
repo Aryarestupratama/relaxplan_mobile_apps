@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Schema
-Version: 0.14 | Status: Draft | Last updated: 2026-12-12
+Version: 0.15 | Status: Draft | Last updated: 2026-12-12
 Depends on: PRD Relaxplan Mobile, Architecture Relaxplan Mobile, Schema RelaxBoss (web) | Owner: Founder (solo developer)
 
 Label: `[Assumption]` bisa diubah. Migration server Fase 1 ditulis di TASK-P010 (repo web, `2026_12_06_000018` sampai `000024`); tabel lokal (bagian 3) sudah ada di kode sejak TASK-P030. Dokumen ini harus diperbarui mengikuti kode (RULE-P005). Kedalaman: **Lite**. Skema ini menambah tabel di database RelaxBoss yang sama (MySQL, Laravel); tabel pengguna, token, consent, dan lainnya tidak diubah kecuali dicatat di bawah. Dokumen ini juga memuat tabel **lokal** di perangkat (Drift).
@@ -21,7 +21,7 @@ Label: `[Assumption]` bisa diubah. Migration server Fase 1 ditulis di TASK-P010 
 
 ## 2. Entitas Server
 
-**Implementasi server (TASK-P010, P070):** ENT-P01 s.d. P06 dan P10 sudah menjadi migration (TASK-P010); sejak TASK-P070 ENT-P07 (`relaxplan_focus_sessions`), `start_time` dan `end_time` pada tugas, dan kolom Pomodoro di `relaxplan_settings` juga ada (migration `2026_12_12_000026` sampai `000028`, belum diuji founder). Kolom Fase 4 (`is_important`, `is_urgent`) belum ada. Cap waktu (`created_at`, `updated_at`, `deleted_at`, `completed_at`, `applied_at`) berpresisi 6 digit. FK: `user_id` `ON DELETE CASCADE` di semua tabel; `category_id` dan `plan_id` `ON DELETE SET NULL`; `subtasks.task_id` `ON DELETE CASCADE`. `relaxplan_settings` tidak punya kolom `id`: PK-nya `user_id` (lihat OQ-P12). FK hanya menjamin keberadaan induk, bukan kepemilikan; pemeriksaan pemilik dan penolakan `id` yang sudah dimiliki pengguna lain dilakukan di TASK-P012.
+**Implementasi server (TASK-P010, P070):** ENT-P01 s.d. P06 dan P10 sudah menjadi migration (TASK-P010); sejak TASK-P070 ENT-P07 (`relaxplan_focus_sessions`), `start_time` dan `end_time` pada tugas, dan kolom Pomodoro di `relaxplan_settings` juga ada (migration `2026_12_12_000026` sampai `000028`; uji Postman dan uji manual lolos semua, dikonfirmasi founder 2026-12-12). Kolom Fase 4 (`is_important`, `is_urgent`) belum ada. Cap waktu (`created_at`, `updated_at`, `deleted_at`, `completed_at`, `applied_at`) berpresisi 6 digit. FK: `user_id` `ON DELETE CASCADE` di semua tabel; `category_id` dan `plan_id` `ON DELETE SET NULL`; `subtasks.task_id` `ON DELETE CASCADE`. `relaxplan_settings` tidak punya kolom `id`: PK-nya `user_id` (lihat OQ-P12). FK hanya menjamin keberadaan induk, bukan kepemilikan; pemeriksaan pemilik dan penolakan `id` yang sudah dimiliki pengguna lain dilakukan di TASK-P012.
 
 ### ENT-P01 `relaxplan_categories` (Fase 1)
 
@@ -206,13 +206,14 @@ Terpisah dari `ai_consent_*` milik RelaxMate (ADR-P16); tanpa kolom pilihan pela
 
 ## 3. Entitas Lokal (Drift, di perangkat)
 
-Tabel lokal untuk entitas yang disinkron mencerminkan kolom server (nama `camelCase` di Dart, `snake_case` di SQLite) tanpa `user_id` (satu akun per instalasi). Tabel yang sudah ada di kode (TASK-P030; skema versi 2 sejak TASK-P031): `categories`, `plans`, `tasks`, `subtasks`, `user_settings`, `outbox`, `sync_state`; kolom Fase 2 sampai 4 belum ada. Aturan penyimpanan lokal:
+Tabel lokal untuk entitas yang disinkron mencerminkan kolom server (nama `camelCase` di Dart, `snake_case` di SQLite) tanpa `user_id` (satu akun per instalasi). Tabel yang sudah ada di kode (TASK-P030; skema versi 2 sejak TASK-P031, versi 3 sejak TASK-P040, versi 4 sejak TASK-P071): `categories`, `plans`, `tasks`, `subtasks`, `user_settings`, `outbox`, `sync_state`, `scheduled_reminders`, `focus_sessions`. Kolom Fase 2 untuk tugas (`start_time`, `end_time`) dan pengaturan (empat kolom Pomodoro) sudah ada; kolom Fase 3 dan 4 belum. Aturan penyimpanan lokal:
 
-- Cap waktu (`created_at`, `updated_at`, `completed_at`) disimpan sebagai **teks ISO-8601 UTC**, agar presisi dari server tidak hilang. Tanggal (`due_date`, `start_date`, `end_date`) dan jam (`due_time`, `bedtime`) disimpan sebagai teks mengambang `YYYY-MM-DD` dan `HH:mm`.
+- Cap waktu (`created_at`, `updated_at`, `completed_at`) disimpan sebagai **teks ISO-8601 UTC**, agar presisi dari server tidak hilang. Tanggal (`due_date`, `start_date`, `end_date`) dan jam (`due_time`, `start_time`, `end_time`, `bedtime`) disimpan sebagai teks mengambang `YYYY-MM-DD` dan `HH:mm`.
 - Setiap tabel entitas memiliki kolom lokal `is_deleted` (tanda hapus sampai mutasi hapus diterapkan; baris lalu dibuang). Kolom ini tidak dikirim.
 - `user_settings` selalu satu baris dengan `id = 'me'`, dibuat saat basis data dibuat; sama dengan ID entitas `settings` di protokol sinkron (OQ-P12, pilihan B). Skema versi 2 (TASK-P031) memigrasi baris lama `settings` menjadi `me`, termasuk `entity_id` mutasi `settings` di `outbox` (`AppDatabase.renameSettingsIdToMe`). Server tetap memakai `user_id` dari token sebagai kunci baris.
 - `created_at` tidak ikut di data pull server; baris yang pertama kali datang dari server memakai `updated_at` sebagai `created_at` lokal (OQ-P20).
 - Kategori bawaan tidak diisi lokal; datang dari pull pertama (ADR-P11).
+- **Skema versi 4 (TASK-P071) `[Unverified: belum dijalankan founder]`:** `tasks` mendapat `start_time` dan `end_time` (teks `HH:mm` nullable); `user_settings` mendapat `pomodoro_focus_minutes` (25), `pomodoro_short_break_minutes` (5), `pomodoro_long_break_minutes` (15), dan `pomodoro_cycles` (4), bawaan sama dengan server dan baris lama mendapat bawaan tanpa mengubah `updated_at`; tabel baru `focus_sessions` mencerminkan ENT-P07 (`id`, `task_id` nullable, `kind`, `planned_seconds`, `actual_seconds`, `started_at`, `ended_at` teks UTC, `completed`, `created_at`, `updated_at`, `is_deleted`). `focus_sessions.task_id` tidak memakai kunci asing: sesi tetap menjadi riwayat walau tugasnya dihapus, sama dengan server (menghapus tugas tidak menghapus sesinya). Kolom tidur di `user_settings` sudah ada sejak versi 1. Hanya angka dan cap waktu; tanpa judul atau isi (RULE-P040).
 
 Tambahan khusus lokal:
 
@@ -280,7 +281,8 @@ Bentuk `data` untuk entitas yang disinkron sama dengan kolom di atas dalam `snak
 ```
 { "category_id": "<uuid>|null", "plan_id": "<uuid>|null", "plan_part": 2, "portion_percent": 20,
   "source": "ai", "title": "Olah data praktikum", "description": "...", "priority": 1, "status": 0,
-  "due_date": "2026-12-04", "due_time": null, "estimate_minutes": 120, "completed_at": null }
+  "due_date": "2026-12-04", "due_time": null, "start_time": null, "end_time": null,
+  "estimate_minutes": 120, "completed_at": null }
 ```
 
 Objek di balasan `pull` menambah `updated_at` (ISO UTC 6 digit) di tingkat perubahan.
@@ -319,3 +321,4 @@ Objek di balasan `pull` menambah `updated_at` (ISO UTC 6 digit) di tingkat perub
 | 0.12 | 2026-12-11 | ENT-P11: kolom consent AI Relaxplan di `users` (TASK-P022). Tanpa perubahan skema lokal. |
 | 0.13 | 2026-12-12 | ENT-P02: catatan pemotongan `minutes_per_day` (OQ-P34, TASK-P052). Tanpa perubahan skema. |
 | 0.14 | 2026-12-12 | TASK-P070: ENT-P03 `start_time` dan `end_time`, ENT-P05 kolom Pomodoro, dan ENT-P07 sudah menjadi migration server beserta aturan push (OQ-P36). Skema lokal (Drift) belum berubah; itu TASK-P071. |
+| 0.15 | 2026-12-12 | TASK-P070 **Done** (uji Postman dan uji manual lolos, dikonfirmasi founder). TASK-P071: skema lokal versi 4 (`start_time`, `end_time`, empat kolom Pomodoro, tabel `focus_sessions`); contoh `task` di bagian 5 memuat jam blok. Belum diuji founder. |

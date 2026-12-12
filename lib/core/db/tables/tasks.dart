@@ -1,6 +1,6 @@
 import 'package:drift/drift.dart';
 
-/// ENT-P03 lokal (kolom Fase 1).
+/// ENT-P03 lokal (kolom Fase 1 dan 2).
 @DataClassName('Task')
 @TableIndex(name: 'idx_tasks_due_date', columns: {#dueDate})
 @TableIndex(name: 'idx_tasks_plan_id', columns: {#planId})
@@ -26,6 +26,13 @@ class Tasks extends Table {
   /// Tanggal `YYYY-MM-DD` dan jam `HH:mm` mengambang (ADR-P05, RULE-P033).
   TextColumn get dueDate => text().nullable()();
   TextColumn get dueTime => text().nullable()();
+
+  /// Blok jam pada timeline Jadwal (Fase 2, TASK-P071): `HH:mm` mengambang
+  /// pada hari [dueDate]. Kosong bila tugas tidak punya blok. Aturan server:
+  /// jam mulai butuh [dueDate]; jam selesai butuh jam mulai dan harus
+  /// setelahnya pada hari yang sama (OQ-P36).
+  TextColumn get startTime => text().nullable()();
+  TextColumn get endTime => text().nullable()();
   IntColumn get estimateMinutes => integer().nullable()();
 
   /// UTC ISO-8601; terisi saat status Selesai.

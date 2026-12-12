@@ -1415,6 +1415,28 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, Task> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _startTimeMeta = const VerificationMeta(
+    'startTime',
+  );
+  @override
+  late final GeneratedColumn<String> startTime = GeneratedColumn<String>(
+    'start_time',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _endTimeMeta = const VerificationMeta(
+    'endTime',
+  );
+  @override
+  late final GeneratedColumn<String> endTime = GeneratedColumn<String>(
+    'end_time',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _estimateMinutesMeta = const VerificationMeta(
     'estimateMinutes',
   );
@@ -1488,6 +1510,8 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, Task> {
     status,
     dueDate,
     dueTime,
+    startTime,
+    endTime,
     estimateMinutes,
     completedAt,
     createdAt,
@@ -1583,6 +1607,18 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, Task> {
       context.handle(
         _dueTimeMeta,
         dueTime.isAcceptableOrUnknown(data['due_time']!, _dueTimeMeta),
+      );
+    }
+    if (data.containsKey('start_time')) {
+      context.handle(
+        _startTimeMeta,
+        startTime.isAcceptableOrUnknown(data['start_time']!, _startTimeMeta),
+      );
+    }
+    if (data.containsKey('end_time')) {
+      context.handle(
+        _endTimeMeta,
+        endTime.isAcceptableOrUnknown(data['end_time']!, _endTimeMeta),
       );
     }
     if (data.containsKey('estimate_minutes')) {
@@ -1682,6 +1718,14 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, Task> {
         DriftSqlType.string,
         data['${effectivePrefix}due_time'],
       ),
+      startTime: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}start_time'],
+      ),
+      endTime: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}end_time'],
+      ),
       estimateMinutes: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}estimate_minutes'],
@@ -1732,6 +1776,13 @@ class Task extends DataClass implements Insertable<Task> {
   /// Tanggal `YYYY-MM-DD` dan jam `HH:mm` mengambang (ADR-P05, RULE-P033).
   final String? dueDate;
   final String? dueTime;
+
+  /// Blok jam pada timeline Jadwal (Fase 2, TASK-P071): `HH:mm` mengambang
+  /// pada hari [dueDate]. Kosong bila tugas tidak punya blok. Aturan server:
+  /// jam mulai butuh [dueDate]; jam selesai butuh jam mulai dan harus
+  /// setelahnya pada hari yang sama (OQ-P36).
+  final String? startTime;
+  final String? endTime;
   final int? estimateMinutes;
 
   /// UTC ISO-8601; terisi saat status Selesai.
@@ -1752,6 +1803,8 @@ class Task extends DataClass implements Insertable<Task> {
     required this.status,
     this.dueDate,
     this.dueTime,
+    this.startTime,
+    this.endTime,
     this.estimateMinutes,
     this.completedAt,
     required this.createdAt,
@@ -1786,6 +1839,12 @@ class Task extends DataClass implements Insertable<Task> {
     }
     if (!nullToAbsent || dueTime != null) {
       map['due_time'] = Variable<String>(dueTime);
+    }
+    if (!nullToAbsent || startTime != null) {
+      map['start_time'] = Variable<String>(startTime);
+    }
+    if (!nullToAbsent || endTime != null) {
+      map['end_time'] = Variable<String>(endTime);
     }
     if (!nullToAbsent || estimateMinutes != null) {
       map['estimate_minutes'] = Variable<int>(estimateMinutes);
@@ -1827,6 +1886,12 @@ class Task extends DataClass implements Insertable<Task> {
       dueTime: dueTime == null && nullToAbsent
           ? const Value.absent()
           : Value(dueTime),
+      startTime: startTime == null && nullToAbsent
+          ? const Value.absent()
+          : Value(startTime),
+      endTime: endTime == null && nullToAbsent
+          ? const Value.absent()
+          : Value(endTime),
       estimateMinutes: estimateMinutes == null && nullToAbsent
           ? const Value.absent()
           : Value(estimateMinutes),
@@ -1857,6 +1922,8 @@ class Task extends DataClass implements Insertable<Task> {
       status: serializer.fromJson<int>(json['status']),
       dueDate: serializer.fromJson<String?>(json['dueDate']),
       dueTime: serializer.fromJson<String?>(json['dueTime']),
+      startTime: serializer.fromJson<String?>(json['startTime']),
+      endTime: serializer.fromJson<String?>(json['endTime']),
       estimateMinutes: serializer.fromJson<int?>(json['estimateMinutes']),
       completedAt: serializer.fromJson<String?>(json['completedAt']),
       createdAt: serializer.fromJson<String>(json['createdAt']),
@@ -1880,6 +1947,8 @@ class Task extends DataClass implements Insertable<Task> {
       'status': serializer.toJson<int>(status),
       'dueDate': serializer.toJson<String?>(dueDate),
       'dueTime': serializer.toJson<String?>(dueTime),
+      'startTime': serializer.toJson<String?>(startTime),
+      'endTime': serializer.toJson<String?>(endTime),
       'estimateMinutes': serializer.toJson<int?>(estimateMinutes),
       'completedAt': serializer.toJson<String?>(completedAt),
       'createdAt': serializer.toJson<String>(createdAt),
@@ -1901,6 +1970,8 @@ class Task extends DataClass implements Insertable<Task> {
     int? status,
     Value<String?> dueDate = const Value.absent(),
     Value<String?> dueTime = const Value.absent(),
+    Value<String?> startTime = const Value.absent(),
+    Value<String?> endTime = const Value.absent(),
     Value<int?> estimateMinutes = const Value.absent(),
     Value<String?> completedAt = const Value.absent(),
     String? createdAt,
@@ -1921,6 +1992,8 @@ class Task extends DataClass implements Insertable<Task> {
     status: status ?? this.status,
     dueDate: dueDate.present ? dueDate.value : this.dueDate,
     dueTime: dueTime.present ? dueTime.value : this.dueTime,
+    startTime: startTime.present ? startTime.value : this.startTime,
+    endTime: endTime.present ? endTime.value : this.endTime,
     estimateMinutes: estimateMinutes.present
         ? estimateMinutes.value
         : this.estimateMinutes,
@@ -1949,6 +2022,8 @@ class Task extends DataClass implements Insertable<Task> {
       status: data.status.present ? data.status.value : this.status,
       dueDate: data.dueDate.present ? data.dueDate.value : this.dueDate,
       dueTime: data.dueTime.present ? data.dueTime.value : this.dueTime,
+      startTime: data.startTime.present ? data.startTime.value : this.startTime,
+      endTime: data.endTime.present ? data.endTime.value : this.endTime,
       estimateMinutes: data.estimateMinutes.present
           ? data.estimateMinutes.value
           : this.estimateMinutes,
@@ -1976,6 +2051,8 @@ class Task extends DataClass implements Insertable<Task> {
           ..write('status: $status, ')
           ..write('dueDate: $dueDate, ')
           ..write('dueTime: $dueTime, ')
+          ..write('startTime: $startTime, ')
+          ..write('endTime: $endTime, ')
           ..write('estimateMinutes: $estimateMinutes, ')
           ..write('completedAt: $completedAt, ')
           ..write('createdAt: $createdAt, ')
@@ -1999,6 +2076,8 @@ class Task extends DataClass implements Insertable<Task> {
     status,
     dueDate,
     dueTime,
+    startTime,
+    endTime,
     estimateMinutes,
     completedAt,
     createdAt,
@@ -2021,6 +2100,8 @@ class Task extends DataClass implements Insertable<Task> {
           other.status == this.status &&
           other.dueDate == this.dueDate &&
           other.dueTime == this.dueTime &&
+          other.startTime == this.startTime &&
+          other.endTime == this.endTime &&
           other.estimateMinutes == this.estimateMinutes &&
           other.completedAt == this.completedAt &&
           other.createdAt == this.createdAt &&
@@ -2041,6 +2122,8 @@ class TasksCompanion extends UpdateCompanion<Task> {
   final Value<int> status;
   final Value<String?> dueDate;
   final Value<String?> dueTime;
+  final Value<String?> startTime;
+  final Value<String?> endTime;
   final Value<int?> estimateMinutes;
   final Value<String?> completedAt;
   final Value<String> createdAt;
@@ -2060,6 +2143,8 @@ class TasksCompanion extends UpdateCompanion<Task> {
     this.status = const Value.absent(),
     this.dueDate = const Value.absent(),
     this.dueTime = const Value.absent(),
+    this.startTime = const Value.absent(),
+    this.endTime = const Value.absent(),
     this.estimateMinutes = const Value.absent(),
     this.completedAt = const Value.absent(),
     this.createdAt = const Value.absent(),
@@ -2080,6 +2165,8 @@ class TasksCompanion extends UpdateCompanion<Task> {
     this.status = const Value.absent(),
     this.dueDate = const Value.absent(),
     this.dueTime = const Value.absent(),
+    this.startTime = const Value.absent(),
+    this.endTime = const Value.absent(),
     this.estimateMinutes = const Value.absent(),
     this.completedAt = const Value.absent(),
     required String createdAt,
@@ -2103,6 +2190,8 @@ class TasksCompanion extends UpdateCompanion<Task> {
     Expression<int>? status,
     Expression<String>? dueDate,
     Expression<String>? dueTime,
+    Expression<String>? startTime,
+    Expression<String>? endTime,
     Expression<int>? estimateMinutes,
     Expression<String>? completedAt,
     Expression<String>? createdAt,
@@ -2123,6 +2212,8 @@ class TasksCompanion extends UpdateCompanion<Task> {
       if (status != null) 'status': status,
       if (dueDate != null) 'due_date': dueDate,
       if (dueTime != null) 'due_time': dueTime,
+      if (startTime != null) 'start_time': startTime,
+      if (endTime != null) 'end_time': endTime,
       if (estimateMinutes != null) 'estimate_minutes': estimateMinutes,
       if (completedAt != null) 'completed_at': completedAt,
       if (createdAt != null) 'created_at': createdAt,
@@ -2145,6 +2236,8 @@ class TasksCompanion extends UpdateCompanion<Task> {
     Value<int>? status,
     Value<String?>? dueDate,
     Value<String?>? dueTime,
+    Value<String?>? startTime,
+    Value<String?>? endTime,
     Value<int?>? estimateMinutes,
     Value<String?>? completedAt,
     Value<String>? createdAt,
@@ -2165,6 +2258,8 @@ class TasksCompanion extends UpdateCompanion<Task> {
       status: status ?? this.status,
       dueDate: dueDate ?? this.dueDate,
       dueTime: dueTime ?? this.dueTime,
+      startTime: startTime ?? this.startTime,
+      endTime: endTime ?? this.endTime,
       estimateMinutes: estimateMinutes ?? this.estimateMinutes,
       completedAt: completedAt ?? this.completedAt,
       createdAt: createdAt ?? this.createdAt,
@@ -2213,6 +2308,12 @@ class TasksCompanion extends UpdateCompanion<Task> {
     if (dueTime.present) {
       map['due_time'] = Variable<String>(dueTime.value);
     }
+    if (startTime.present) {
+      map['start_time'] = Variable<String>(startTime.value);
+    }
+    if (endTime.present) {
+      map['end_time'] = Variable<String>(endTime.value);
+    }
     if (estimateMinutes.present) {
       map['estimate_minutes'] = Variable<int>(estimateMinutes.value);
     }
@@ -2249,6 +2350,8 @@ class TasksCompanion extends UpdateCompanion<Task> {
           ..write('status: $status, ')
           ..write('dueDate: $dueDate, ')
           ..write('dueTime: $dueTime, ')
+          ..write('startTime: $startTime, ')
+          ..write('endTime: $endTime, ')
           ..write('estimateMinutes: $estimateMinutes, ')
           ..write('completedAt: $completedAt, ')
           ..write('createdAt: $createdAt, ')
@@ -2911,6 +3014,57 @@ class $UserSettingsTable extends UserSettings
     requiredDuringInsert: false,
     defaultValue: const Constant('level'),
   );
+  static const VerificationMeta _pomodoroFocusMinutesMeta =
+      const VerificationMeta('pomodoroFocusMinutes');
+  @override
+  late final GeneratedColumn<int> pomodoroFocusMinutes = GeneratedColumn<int>(
+    'pomodoro_focus_minutes',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(AppConstants.defaultPomodoroFocusMinutes),
+  );
+  static const VerificationMeta _pomodoroShortBreakMinutesMeta =
+      const VerificationMeta('pomodoroShortBreakMinutes');
+  @override
+  late final GeneratedColumn<int> pomodoroShortBreakMinutes =
+      GeneratedColumn<int>(
+        'pomodoro_short_break_minutes',
+        aliasedName,
+        false,
+        type: DriftSqlType.int,
+        requiredDuringInsert: false,
+        defaultValue: const Constant(
+          AppConstants.defaultPomodoroShortBreakMinutes,
+        ),
+      );
+  static const VerificationMeta _pomodoroLongBreakMinutesMeta =
+      const VerificationMeta('pomodoroLongBreakMinutes');
+  @override
+  late final GeneratedColumn<int> pomodoroLongBreakMinutes =
+      GeneratedColumn<int>(
+        'pomodoro_long_break_minutes',
+        aliasedName,
+        false,
+        type: DriftSqlType.int,
+        requiredDuringInsert: false,
+        defaultValue: const Constant(
+          AppConstants.defaultPomodoroLongBreakMinutes,
+        ),
+      );
+  static const VerificationMeta _pomodoroCyclesMeta = const VerificationMeta(
+    'pomodoroCycles',
+  );
+  @override
+  late final GeneratedColumn<int> pomodoroCycles = GeneratedColumn<int>(
+    'pomodoro_cycles',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(AppConstants.defaultPomodoroCycles),
+  );
   static const VerificationMeta _updatedAtMeta = const VerificationMeta(
     'updatedAt',
   );
@@ -2935,6 +3089,10 @@ class $UserSettingsTable extends UserSettings
     dayStartHour,
     defaultView,
     priorityMethod,
+    pomodoroFocusMinutes,
+    pomodoroShortBreakMinutes,
+    pomodoroLongBreakMinutes,
+    pomodoroCycles,
     updatedAt,
   ];
   @override
@@ -3039,6 +3197,42 @@ class $UserSettingsTable extends UserSettings
         ),
       );
     }
+    if (data.containsKey('pomodoro_focus_minutes')) {
+      context.handle(
+        _pomodoroFocusMinutesMeta,
+        pomodoroFocusMinutes.isAcceptableOrUnknown(
+          data['pomodoro_focus_minutes']!,
+          _pomodoroFocusMinutesMeta,
+        ),
+      );
+    }
+    if (data.containsKey('pomodoro_short_break_minutes')) {
+      context.handle(
+        _pomodoroShortBreakMinutesMeta,
+        pomodoroShortBreakMinutes.isAcceptableOrUnknown(
+          data['pomodoro_short_break_minutes']!,
+          _pomodoroShortBreakMinutesMeta,
+        ),
+      );
+    }
+    if (data.containsKey('pomodoro_long_break_minutes')) {
+      context.handle(
+        _pomodoroLongBreakMinutesMeta,
+        pomodoroLongBreakMinutes.isAcceptableOrUnknown(
+          data['pomodoro_long_break_minutes']!,
+          _pomodoroLongBreakMinutesMeta,
+        ),
+      );
+    }
+    if (data.containsKey('pomodoro_cycles')) {
+      context.handle(
+        _pomodoroCyclesMeta,
+        pomodoroCycles.isAcceptableOrUnknown(
+          data['pomodoro_cycles']!,
+          _pomodoroCyclesMeta,
+        ),
+      );
+    }
     if (data.containsKey('updated_at')) {
       context.handle(
         _updatedAtMeta,
@@ -3098,6 +3292,22 @@ class $UserSettingsTable extends UserSettings
         DriftSqlType.string,
         data['${effectivePrefix}priority_method'],
       )!,
+      pomodoroFocusMinutes: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}pomodoro_focus_minutes'],
+      )!,
+      pomodoroShortBreakMinutes: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}pomodoro_short_break_minutes'],
+      )!,
+      pomodoroLongBreakMinutes: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}pomodoro_long_break_minutes'],
+      )!,
+      pomodoroCycles: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}pomodoro_cycles'],
+      )!,
       updatedAt: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}updated_at'],
@@ -3131,6 +3341,13 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
 
   /// `level` atau `matrix`.
   final String priorityMethod;
+
+  /// Pomodoro (Fase 2, TASK-P071): menit fokus (5..90), jeda pendek (1..30),
+  /// jeda panjang (5..60), dan jumlah sesi fokus per siklus (2..8).
+  final int pomodoroFocusMinutes;
+  final int pomodoroShortBreakMinutes;
+  final int pomodoroLongBreakMinutes;
+  final int pomodoroCycles;
   final String? updatedAt;
   const SettingsRow({
     required this.id,
@@ -3144,6 +3361,10 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
     required this.dayStartHour,
     required this.defaultView,
     required this.priorityMethod,
+    required this.pomodoroFocusMinutes,
+    required this.pomodoroShortBreakMinutes,
+    required this.pomodoroLongBreakMinutes,
+    required this.pomodoroCycles,
     this.updatedAt,
   });
   @override
@@ -3164,6 +3385,14 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
     map['day_start_hour'] = Variable<int>(dayStartHour);
     map['default_view'] = Variable<String>(defaultView);
     map['priority_method'] = Variable<String>(priorityMethod);
+    map['pomodoro_focus_minutes'] = Variable<int>(pomodoroFocusMinutes);
+    map['pomodoro_short_break_minutes'] = Variable<int>(
+      pomodoroShortBreakMinutes,
+    );
+    map['pomodoro_long_break_minutes'] = Variable<int>(
+      pomodoroLongBreakMinutes,
+    );
+    map['pomodoro_cycles'] = Variable<int>(pomodoroCycles);
     if (!nullToAbsent || updatedAt != null) {
       map['updated_at'] = Variable<String>(updatedAt);
     }
@@ -3183,6 +3412,10 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
       dayStartHour: Value(dayStartHour),
       defaultView: Value(defaultView),
       priorityMethod: Value(priorityMethod),
+      pomodoroFocusMinutes: Value(pomodoroFocusMinutes),
+      pomodoroShortBreakMinutes: Value(pomodoroShortBreakMinutes),
+      pomodoroLongBreakMinutes: Value(pomodoroLongBreakMinutes),
+      pomodoroCycles: Value(pomodoroCycles),
       updatedAt: updatedAt == null && nullToAbsent
           ? const Value.absent()
           : Value(updatedAt),
@@ -3214,6 +3447,16 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
       dayStartHour: serializer.fromJson<int>(json['dayStartHour']),
       defaultView: serializer.fromJson<String>(json['defaultView']),
       priorityMethod: serializer.fromJson<String>(json['priorityMethod']),
+      pomodoroFocusMinutes: serializer.fromJson<int>(
+        json['pomodoroFocusMinutes'],
+      ),
+      pomodoroShortBreakMinutes: serializer.fromJson<int>(
+        json['pomodoroShortBreakMinutes'],
+      ),
+      pomodoroLongBreakMinutes: serializer.fromJson<int>(
+        json['pomodoroLongBreakMinutes'],
+      ),
+      pomodoroCycles: serializer.fromJson<int>(json['pomodoroCycles']),
       updatedAt: serializer.fromJson<String?>(json['updatedAt']),
     );
   }
@@ -3236,6 +3479,14 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
       'dayStartHour': serializer.toJson<int>(dayStartHour),
       'defaultView': serializer.toJson<String>(defaultView),
       'priorityMethod': serializer.toJson<String>(priorityMethod),
+      'pomodoroFocusMinutes': serializer.toJson<int>(pomodoroFocusMinutes),
+      'pomodoroShortBreakMinutes': serializer.toJson<int>(
+        pomodoroShortBreakMinutes,
+      ),
+      'pomodoroLongBreakMinutes': serializer.toJson<int>(
+        pomodoroLongBreakMinutes,
+      ),
+      'pomodoroCycles': serializer.toJson<int>(pomodoroCycles),
       'updatedAt': serializer.toJson<String?>(updatedAt),
     };
   }
@@ -3252,6 +3503,10 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
     int? dayStartHour,
     String? defaultView,
     String? priorityMethod,
+    int? pomodoroFocusMinutes,
+    int? pomodoroShortBreakMinutes,
+    int? pomodoroLongBreakMinutes,
+    int? pomodoroCycles,
     Value<String?> updatedAt = const Value.absent(),
   }) => SettingsRow(
     id: id ?? this.id,
@@ -3267,6 +3522,12 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
     dayStartHour: dayStartHour ?? this.dayStartHour,
     defaultView: defaultView ?? this.defaultView,
     priorityMethod: priorityMethod ?? this.priorityMethod,
+    pomodoroFocusMinutes: pomodoroFocusMinutes ?? this.pomodoroFocusMinutes,
+    pomodoroShortBreakMinutes:
+        pomodoroShortBreakMinutes ?? this.pomodoroShortBreakMinutes,
+    pomodoroLongBreakMinutes:
+        pomodoroLongBreakMinutes ?? this.pomodoroLongBreakMinutes,
+    pomodoroCycles: pomodoroCycles ?? this.pomodoroCycles,
     updatedAt: updatedAt.present ? updatedAt.value : this.updatedAt,
   );
   SettingsRow copyWithCompanion(UserSettingsCompanion data) {
@@ -3300,6 +3561,18 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
       priorityMethod: data.priorityMethod.present
           ? data.priorityMethod.value
           : this.priorityMethod,
+      pomodoroFocusMinutes: data.pomodoroFocusMinutes.present
+          ? data.pomodoroFocusMinutes.value
+          : this.pomodoroFocusMinutes,
+      pomodoroShortBreakMinutes: data.pomodoroShortBreakMinutes.present
+          ? data.pomodoroShortBreakMinutes.value
+          : this.pomodoroShortBreakMinutes,
+      pomodoroLongBreakMinutes: data.pomodoroLongBreakMinutes.present
+          ? data.pomodoroLongBreakMinutes.value
+          : this.pomodoroLongBreakMinutes,
+      pomodoroCycles: data.pomodoroCycles.present
+          ? data.pomodoroCycles.value
+          : this.pomodoroCycles,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
     );
   }
@@ -3318,6 +3591,10 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
           ..write('dayStartHour: $dayStartHour, ')
           ..write('defaultView: $defaultView, ')
           ..write('priorityMethod: $priorityMethod, ')
+          ..write('pomodoroFocusMinutes: $pomodoroFocusMinutes, ')
+          ..write('pomodoroShortBreakMinutes: $pomodoroShortBreakMinutes, ')
+          ..write('pomodoroLongBreakMinutes: $pomodoroLongBreakMinutes, ')
+          ..write('pomodoroCycles: $pomodoroCycles, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
         .toString();
@@ -3336,6 +3613,10 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
     dayStartHour,
     defaultView,
     priorityMethod,
+    pomodoroFocusMinutes,
+    pomodoroShortBreakMinutes,
+    pomodoroLongBreakMinutes,
+    pomodoroCycles,
     updatedAt,
   );
   @override
@@ -3353,6 +3634,10 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
           other.dayStartHour == this.dayStartHour &&
           other.defaultView == this.defaultView &&
           other.priorityMethod == this.priorityMethod &&
+          other.pomodoroFocusMinutes == this.pomodoroFocusMinutes &&
+          other.pomodoroShortBreakMinutes == this.pomodoroShortBreakMinutes &&
+          other.pomodoroLongBreakMinutes == this.pomodoroLongBreakMinutes &&
+          other.pomodoroCycles == this.pomodoroCycles &&
           other.updatedAt == this.updatedAt);
 }
 
@@ -3368,6 +3653,10 @@ class UserSettingsCompanion extends UpdateCompanion<SettingsRow> {
   final Value<int> dayStartHour;
   final Value<String> defaultView;
   final Value<String> priorityMethod;
+  final Value<int> pomodoroFocusMinutes;
+  final Value<int> pomodoroShortBreakMinutes;
+  final Value<int> pomodoroLongBreakMinutes;
+  final Value<int> pomodoroCycles;
   final Value<String?> updatedAt;
   final Value<int> rowid;
   const UserSettingsCompanion({
@@ -3382,6 +3671,10 @@ class UserSettingsCompanion extends UpdateCompanion<SettingsRow> {
     this.dayStartHour = const Value.absent(),
     this.defaultView = const Value.absent(),
     this.priorityMethod = const Value.absent(),
+    this.pomodoroFocusMinutes = const Value.absent(),
+    this.pomodoroShortBreakMinutes = const Value.absent(),
+    this.pomodoroLongBreakMinutes = const Value.absent(),
+    this.pomodoroCycles = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -3397,6 +3690,10 @@ class UserSettingsCompanion extends UpdateCompanion<SettingsRow> {
     this.dayStartHour = const Value.absent(),
     this.defaultView = const Value.absent(),
     this.priorityMethod = const Value.absent(),
+    this.pomodoroFocusMinutes = const Value.absent(),
+    this.pomodoroShortBreakMinutes = const Value.absent(),
+    this.pomodoroLongBreakMinutes = const Value.absent(),
+    this.pomodoroCycles = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -3412,6 +3709,10 @@ class UserSettingsCompanion extends UpdateCompanion<SettingsRow> {
     Expression<int>? dayStartHour,
     Expression<String>? defaultView,
     Expression<String>? priorityMethod,
+    Expression<int>? pomodoroFocusMinutes,
+    Expression<int>? pomodoroShortBreakMinutes,
+    Expression<int>? pomodoroLongBreakMinutes,
+    Expression<int>? pomodoroCycles,
     Expression<String>? updatedAt,
     Expression<int>? rowid,
   }) {
@@ -3432,6 +3733,13 @@ class UserSettingsCompanion extends UpdateCompanion<SettingsRow> {
       if (dayStartHour != null) 'day_start_hour': dayStartHour,
       if (defaultView != null) 'default_view': defaultView,
       if (priorityMethod != null) 'priority_method': priorityMethod,
+      if (pomodoroFocusMinutes != null)
+        'pomodoro_focus_minutes': pomodoroFocusMinutes,
+      if (pomodoroShortBreakMinutes != null)
+        'pomodoro_short_break_minutes': pomodoroShortBreakMinutes,
+      if (pomodoroLongBreakMinutes != null)
+        'pomodoro_long_break_minutes': pomodoroLongBreakMinutes,
+      if (pomodoroCycles != null) 'pomodoro_cycles': pomodoroCycles,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (rowid != null) 'rowid': rowid,
     });
@@ -3449,6 +3757,10 @@ class UserSettingsCompanion extends UpdateCompanion<SettingsRow> {
     Value<int>? dayStartHour,
     Value<String>? defaultView,
     Value<String>? priorityMethod,
+    Value<int>? pomodoroFocusMinutes,
+    Value<int>? pomodoroShortBreakMinutes,
+    Value<int>? pomodoroLongBreakMinutes,
+    Value<int>? pomodoroCycles,
     Value<String?>? updatedAt,
     Value<int>? rowid,
   }) {
@@ -3467,6 +3779,12 @@ class UserSettingsCompanion extends UpdateCompanion<SettingsRow> {
       dayStartHour: dayStartHour ?? this.dayStartHour,
       defaultView: defaultView ?? this.defaultView,
       priorityMethod: priorityMethod ?? this.priorityMethod,
+      pomodoroFocusMinutes: pomodoroFocusMinutes ?? this.pomodoroFocusMinutes,
+      pomodoroShortBreakMinutes:
+          pomodoroShortBreakMinutes ?? this.pomodoroShortBreakMinutes,
+      pomodoroLongBreakMinutes:
+          pomodoroLongBreakMinutes ?? this.pomodoroLongBreakMinutes,
+      pomodoroCycles: pomodoroCycles ?? this.pomodoroCycles,
       updatedAt: updatedAt ?? this.updatedAt,
       rowid: rowid ?? this.rowid,
     );
@@ -3516,6 +3834,22 @@ class UserSettingsCompanion extends UpdateCompanion<SettingsRow> {
     if (priorityMethod.present) {
       map['priority_method'] = Variable<String>(priorityMethod.value);
     }
+    if (pomodoroFocusMinutes.present) {
+      map['pomodoro_focus_minutes'] = Variable<int>(pomodoroFocusMinutes.value);
+    }
+    if (pomodoroShortBreakMinutes.present) {
+      map['pomodoro_short_break_minutes'] = Variable<int>(
+        pomodoroShortBreakMinutes.value,
+      );
+    }
+    if (pomodoroLongBreakMinutes.present) {
+      map['pomodoro_long_break_minutes'] = Variable<int>(
+        pomodoroLongBreakMinutes.value,
+      );
+    }
+    if (pomodoroCycles.present) {
+      map['pomodoro_cycles'] = Variable<int>(pomodoroCycles.value);
+    }
     if (updatedAt.present) {
       map['updated_at'] = Variable<String>(updatedAt.value);
     }
@@ -3539,6 +3873,10 @@ class UserSettingsCompanion extends UpdateCompanion<SettingsRow> {
           ..write('dayStartHour: $dayStartHour, ')
           ..write('defaultView: $defaultView, ')
           ..write('priorityMethod: $priorityMethod, ')
+          ..write('pomodoroFocusMinutes: $pomodoroFocusMinutes, ')
+          ..write('pomodoroShortBreakMinutes: $pomodoroShortBreakMinutes, ')
+          ..write('pomodoroLongBreakMinutes: $pomodoroLongBreakMinutes, ')
+          ..write('pomodoroCycles: $pomodoroCycles, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -4804,6 +5142,677 @@ class ScheduledRemindersCompanion
   }
 }
 
+class $FocusSessionsTable extends FocusSessions
+    with TableInfo<$FocusSessionsTable, FocusSession> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $FocusSessionsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _taskIdMeta = const VerificationMeta('taskId');
+  @override
+  late final GeneratedColumn<String> taskId = GeneratedColumn<String>(
+    'task_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
+  @override
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _plannedSecondsMeta = const VerificationMeta(
+    'plannedSeconds',
+  );
+  @override
+  late final GeneratedColumn<int> plannedSeconds = GeneratedColumn<int>(
+    'planned_seconds',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _actualSecondsMeta = const VerificationMeta(
+    'actualSeconds',
+  );
+  @override
+  late final GeneratedColumn<int> actualSeconds = GeneratedColumn<int>(
+    'actual_seconds',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _startedAtMeta = const VerificationMeta(
+    'startedAt',
+  );
+  @override
+  late final GeneratedColumn<String> startedAt = GeneratedColumn<String>(
+    'started_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _endedAtMeta = const VerificationMeta(
+    'endedAt',
+  );
+  @override
+  late final GeneratedColumn<String> endedAt = GeneratedColumn<String>(
+    'ended_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _completedMeta = const VerificationMeta(
+    'completed',
+  );
+  @override
+  late final GeneratedColumn<bool> completed = GeneratedColumn<bool>(
+    'completed',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("completed" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<String> createdAt = GeneratedColumn<String>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<String> updatedAt = GeneratedColumn<String>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _isDeletedMeta = const VerificationMeta(
+    'isDeleted',
+  );
+  @override
+  late final GeneratedColumn<bool> isDeleted = GeneratedColumn<bool>(
+    'is_deleted',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_deleted" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    taskId,
+    kind,
+    plannedSeconds,
+    actualSeconds,
+    startedAt,
+    endedAt,
+    completed,
+    createdAt,
+    updatedAt,
+    isDeleted,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'focus_sessions';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<FocusSession> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('task_id')) {
+      context.handle(
+        _taskIdMeta,
+        taskId.isAcceptableOrUnknown(data['task_id']!, _taskIdMeta),
+      );
+    }
+    if (data.containsKey('kind')) {
+      context.handle(
+        _kindMeta,
+        kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_kindMeta);
+    }
+    if (data.containsKey('planned_seconds')) {
+      context.handle(
+        _plannedSecondsMeta,
+        plannedSeconds.isAcceptableOrUnknown(
+          data['planned_seconds']!,
+          _plannedSecondsMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_plannedSecondsMeta);
+    }
+    if (data.containsKey('actual_seconds')) {
+      context.handle(
+        _actualSecondsMeta,
+        actualSeconds.isAcceptableOrUnknown(
+          data['actual_seconds']!,
+          _actualSecondsMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_actualSecondsMeta);
+    }
+    if (data.containsKey('started_at')) {
+      context.handle(
+        _startedAtMeta,
+        startedAt.isAcceptableOrUnknown(data['started_at']!, _startedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_startedAtMeta);
+    }
+    if (data.containsKey('ended_at')) {
+      context.handle(
+        _endedAtMeta,
+        endedAt.isAcceptableOrUnknown(data['ended_at']!, _endedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_endedAtMeta);
+    }
+    if (data.containsKey('completed')) {
+      context.handle(
+        _completedMeta,
+        completed.isAcceptableOrUnknown(data['completed']!, _completedMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('is_deleted')) {
+      context.handle(
+        _isDeletedMeta,
+        isDeleted.isAcceptableOrUnknown(data['is_deleted']!, _isDeletedMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  FocusSession map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return FocusSession(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      taskId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}task_id'],
+      ),
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      )!,
+      plannedSeconds: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}planned_seconds'],
+      )!,
+      actualSeconds: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}actual_seconds'],
+      )!,
+      startedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}started_at'],
+      )!,
+      endedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}ended_at'],
+      )!,
+      completed: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}completed'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      isDeleted: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_deleted'],
+      )!,
+    );
+  }
+
+  @override
+  $FocusSessionsTable createAlias(String alias) {
+    return $FocusSessionsTable(attachedDatabase, alias);
+  }
+}
+
+class FocusSession extends DataClass implements Insertable<FocusSession> {
+  final String id;
+  final String? taskId;
+
+  /// `focus`, `short_break`, atau `long_break`.
+  final String kind;
+  final int plannedSeconds;
+  final int actualSeconds;
+
+  /// UTC ISO-8601.
+  final String startedAt;
+  final String endedAt;
+
+  /// Selesai penuh (true) atau dihentikan lebih awal (false).
+  final bool completed;
+  final String createdAt;
+  final String updatedAt;
+  final bool isDeleted;
+  const FocusSession({
+    required this.id,
+    this.taskId,
+    required this.kind,
+    required this.plannedSeconds,
+    required this.actualSeconds,
+    required this.startedAt,
+    required this.endedAt,
+    required this.completed,
+    required this.createdAt,
+    required this.updatedAt,
+    required this.isDeleted,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    if (!nullToAbsent || taskId != null) {
+      map['task_id'] = Variable<String>(taskId);
+    }
+    map['kind'] = Variable<String>(kind);
+    map['planned_seconds'] = Variable<int>(plannedSeconds);
+    map['actual_seconds'] = Variable<int>(actualSeconds);
+    map['started_at'] = Variable<String>(startedAt);
+    map['ended_at'] = Variable<String>(endedAt);
+    map['completed'] = Variable<bool>(completed);
+    map['created_at'] = Variable<String>(createdAt);
+    map['updated_at'] = Variable<String>(updatedAt);
+    map['is_deleted'] = Variable<bool>(isDeleted);
+    return map;
+  }
+
+  FocusSessionsCompanion toCompanion(bool nullToAbsent) {
+    return FocusSessionsCompanion(
+      id: Value(id),
+      taskId: taskId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(taskId),
+      kind: Value(kind),
+      plannedSeconds: Value(plannedSeconds),
+      actualSeconds: Value(actualSeconds),
+      startedAt: Value(startedAt),
+      endedAt: Value(endedAt),
+      completed: Value(completed),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      isDeleted: Value(isDeleted),
+    );
+  }
+
+  factory FocusSession.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return FocusSession(
+      id: serializer.fromJson<String>(json['id']),
+      taskId: serializer.fromJson<String?>(json['taskId']),
+      kind: serializer.fromJson<String>(json['kind']),
+      plannedSeconds: serializer.fromJson<int>(json['plannedSeconds']),
+      actualSeconds: serializer.fromJson<int>(json['actualSeconds']),
+      startedAt: serializer.fromJson<String>(json['startedAt']),
+      endedAt: serializer.fromJson<String>(json['endedAt']),
+      completed: serializer.fromJson<bool>(json['completed']),
+      createdAt: serializer.fromJson<String>(json['createdAt']),
+      updatedAt: serializer.fromJson<String>(json['updatedAt']),
+      isDeleted: serializer.fromJson<bool>(json['isDeleted']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'taskId': serializer.toJson<String?>(taskId),
+      'kind': serializer.toJson<String>(kind),
+      'plannedSeconds': serializer.toJson<int>(plannedSeconds),
+      'actualSeconds': serializer.toJson<int>(actualSeconds),
+      'startedAt': serializer.toJson<String>(startedAt),
+      'endedAt': serializer.toJson<String>(endedAt),
+      'completed': serializer.toJson<bool>(completed),
+      'createdAt': serializer.toJson<String>(createdAt),
+      'updatedAt': serializer.toJson<String>(updatedAt),
+      'isDeleted': serializer.toJson<bool>(isDeleted),
+    };
+  }
+
+  FocusSession copyWith({
+    String? id,
+    Value<String?> taskId = const Value.absent(),
+    String? kind,
+    int? plannedSeconds,
+    int? actualSeconds,
+    String? startedAt,
+    String? endedAt,
+    bool? completed,
+    String? createdAt,
+    String? updatedAt,
+    bool? isDeleted,
+  }) => FocusSession(
+    id: id ?? this.id,
+    taskId: taskId.present ? taskId.value : this.taskId,
+    kind: kind ?? this.kind,
+    plannedSeconds: plannedSeconds ?? this.plannedSeconds,
+    actualSeconds: actualSeconds ?? this.actualSeconds,
+    startedAt: startedAt ?? this.startedAt,
+    endedAt: endedAt ?? this.endedAt,
+    completed: completed ?? this.completed,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    isDeleted: isDeleted ?? this.isDeleted,
+  );
+  FocusSession copyWithCompanion(FocusSessionsCompanion data) {
+    return FocusSession(
+      id: data.id.present ? data.id.value : this.id,
+      taskId: data.taskId.present ? data.taskId.value : this.taskId,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      plannedSeconds: data.plannedSeconds.present
+          ? data.plannedSeconds.value
+          : this.plannedSeconds,
+      actualSeconds: data.actualSeconds.present
+          ? data.actualSeconds.value
+          : this.actualSeconds,
+      startedAt: data.startedAt.present ? data.startedAt.value : this.startedAt,
+      endedAt: data.endedAt.present ? data.endedAt.value : this.endedAt,
+      completed: data.completed.present ? data.completed.value : this.completed,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      isDeleted: data.isDeleted.present ? data.isDeleted.value : this.isDeleted,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FocusSession(')
+          ..write('id: $id, ')
+          ..write('taskId: $taskId, ')
+          ..write('kind: $kind, ')
+          ..write('plannedSeconds: $plannedSeconds, ')
+          ..write('actualSeconds: $actualSeconds, ')
+          ..write('startedAt: $startedAt, ')
+          ..write('endedAt: $endedAt, ')
+          ..write('completed: $completed, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('isDeleted: $isDeleted')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    taskId,
+    kind,
+    plannedSeconds,
+    actualSeconds,
+    startedAt,
+    endedAt,
+    completed,
+    createdAt,
+    updatedAt,
+    isDeleted,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is FocusSession &&
+          other.id == this.id &&
+          other.taskId == this.taskId &&
+          other.kind == this.kind &&
+          other.plannedSeconds == this.plannedSeconds &&
+          other.actualSeconds == this.actualSeconds &&
+          other.startedAt == this.startedAt &&
+          other.endedAt == this.endedAt &&
+          other.completed == this.completed &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.isDeleted == this.isDeleted);
+}
+
+class FocusSessionsCompanion extends UpdateCompanion<FocusSession> {
+  final Value<String> id;
+  final Value<String?> taskId;
+  final Value<String> kind;
+  final Value<int> plannedSeconds;
+  final Value<int> actualSeconds;
+  final Value<String> startedAt;
+  final Value<String> endedAt;
+  final Value<bool> completed;
+  final Value<String> createdAt;
+  final Value<String> updatedAt;
+  final Value<bool> isDeleted;
+  final Value<int> rowid;
+  const FocusSessionsCompanion({
+    this.id = const Value.absent(),
+    this.taskId = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.plannedSeconds = const Value.absent(),
+    this.actualSeconds = const Value.absent(),
+    this.startedAt = const Value.absent(),
+    this.endedAt = const Value.absent(),
+    this.completed = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.isDeleted = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  FocusSessionsCompanion.insert({
+    required String id,
+    this.taskId = const Value.absent(),
+    required String kind,
+    required int plannedSeconds,
+    required int actualSeconds,
+    required String startedAt,
+    required String endedAt,
+    this.completed = const Value.absent(),
+    required String createdAt,
+    required String updatedAt,
+    this.isDeleted = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       kind = Value(kind),
+       plannedSeconds = Value(plannedSeconds),
+       actualSeconds = Value(actualSeconds),
+       startedAt = Value(startedAt),
+       endedAt = Value(endedAt),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<FocusSession> custom({
+    Expression<String>? id,
+    Expression<String>? taskId,
+    Expression<String>? kind,
+    Expression<int>? plannedSeconds,
+    Expression<int>? actualSeconds,
+    Expression<String>? startedAt,
+    Expression<String>? endedAt,
+    Expression<bool>? completed,
+    Expression<String>? createdAt,
+    Expression<String>? updatedAt,
+    Expression<bool>? isDeleted,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (taskId != null) 'task_id': taskId,
+      if (kind != null) 'kind': kind,
+      if (plannedSeconds != null) 'planned_seconds': plannedSeconds,
+      if (actualSeconds != null) 'actual_seconds': actualSeconds,
+      if (startedAt != null) 'started_at': startedAt,
+      if (endedAt != null) 'ended_at': endedAt,
+      if (completed != null) 'completed': completed,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (isDeleted != null) 'is_deleted': isDeleted,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  FocusSessionsCompanion copyWith({
+    Value<String>? id,
+    Value<String?>? taskId,
+    Value<String>? kind,
+    Value<int>? plannedSeconds,
+    Value<int>? actualSeconds,
+    Value<String>? startedAt,
+    Value<String>? endedAt,
+    Value<bool>? completed,
+    Value<String>? createdAt,
+    Value<String>? updatedAt,
+    Value<bool>? isDeleted,
+    Value<int>? rowid,
+  }) {
+    return FocusSessionsCompanion(
+      id: id ?? this.id,
+      taskId: taskId ?? this.taskId,
+      kind: kind ?? this.kind,
+      plannedSeconds: plannedSeconds ?? this.plannedSeconds,
+      actualSeconds: actualSeconds ?? this.actualSeconds,
+      startedAt: startedAt ?? this.startedAt,
+      endedAt: endedAt ?? this.endedAt,
+      completed: completed ?? this.completed,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      isDeleted: isDeleted ?? this.isDeleted,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (taskId.present) {
+      map['task_id'] = Variable<String>(taskId.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (plannedSeconds.present) {
+      map['planned_seconds'] = Variable<int>(plannedSeconds.value);
+    }
+    if (actualSeconds.present) {
+      map['actual_seconds'] = Variable<int>(actualSeconds.value);
+    }
+    if (startedAt.present) {
+      map['started_at'] = Variable<String>(startedAt.value);
+    }
+    if (endedAt.present) {
+      map['ended_at'] = Variable<String>(endedAt.value);
+    }
+    if (completed.present) {
+      map['completed'] = Variable<bool>(completed.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<String>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<String>(updatedAt.value);
+    }
+    if (isDeleted.present) {
+      map['is_deleted'] = Variable<bool>(isDeleted.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FocusSessionsCompanion(')
+          ..write('id: $id, ')
+          ..write('taskId: $taskId, ')
+          ..write('kind: $kind, ')
+          ..write('plannedSeconds: $plannedSeconds, ')
+          ..write('actualSeconds: $actualSeconds, ')
+          ..write('startedAt: $startedAt, ')
+          ..write('endedAt: $endedAt, ')
+          ..write('completed: $completed, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('isDeleted: $isDeleted, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -4818,6 +5827,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   );
   late final $ScheduledRemindersTable scheduledReminders =
       $ScheduledRemindersTable(this);
+  late final $FocusSessionsTable focusSessions = $FocusSessionsTable(this);
   late final Index idxTasksDueDate = Index(
     'idx_tasks_due_date',
     'CREATE INDEX idx_tasks_due_date ON tasks (due_date)',
@@ -4838,6 +5848,14 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'idx_outbox_seq',
     'CREATE UNIQUE INDEX idx_outbox_seq ON outbox (seq)',
   );
+  late final Index idxFocusSessionsStartedAt = Index(
+    'idx_focus_sessions_started_at',
+    'CREATE INDEX idx_focus_sessions_started_at ON focus_sessions (started_at)',
+  );
+  late final Index idxFocusSessionsTaskId = Index(
+    'idx_focus_sessions_task_id',
+    'CREATE INDEX idx_focus_sessions_task_id ON focus_sessions (task_id)',
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -4851,38 +5869,43 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     outboxEntries,
     syncStateEntries,
     scheduledReminders,
+    focusSessions,
     idxTasksDueDate,
     idxTasksPlanId,
     idxTasksStatus,
     idxSubtasksTaskId,
     idxOutboxSeq,
+    idxFocusSessionsStartedAt,
+    idxFocusSessionsTaskId,
   ];
 }
 
-typedef $$CategoriesTableCreateCompanionBuilder = CategoriesCompanion Function({
-  required String id,
-  required String name,
-  required String colorKey,
-  required String iconKey,
-  Value<int> sortOrder,
-  Value<bool> isDefault,
-  required String createdAt,
-  required String updatedAt,
-  Value<bool> isDeleted,
-  Value<int> rowid,
-});
-typedef $$CategoriesTableUpdateCompanionBuilder = CategoriesCompanion Function({
-  Value<String> id,
-  Value<String> name,
-  Value<String> colorKey,
-  Value<String> iconKey,
-  Value<int> sortOrder,
-  Value<bool> isDefault,
-  Value<String> createdAt,
-  Value<String> updatedAt,
-  Value<bool> isDeleted,
-  Value<int> rowid,
-});
+typedef $$CategoriesTableCreateCompanionBuilder =
+    CategoriesCompanion Function({
+      required String id,
+      required String name,
+      required String colorKey,
+      required String iconKey,
+      Value<int> sortOrder,
+      Value<bool> isDefault,
+      required String createdAt,
+      required String updatedAt,
+      Value<bool> isDeleted,
+      Value<int> rowid,
+    });
+typedef $$CategoriesTableUpdateCompanionBuilder =
+    CategoriesCompanion Function({
+      Value<String> id,
+      Value<String> name,
+      Value<String> colorKey,
+      Value<String> iconKey,
+      Value<int> sortOrder,
+      Value<bool> isDefault,
+      Value<String> createdAt,
+      Value<String> updatedAt,
+      Value<bool> isDeleted,
+      Value<int> rowid,
+    });
 
 class $$CategoriesTableFilterComposer
     extends Composer<_$AppDatabase, $CategoriesTable> {
@@ -5127,36 +6150,38 @@ typedef $$CategoriesTableProcessedTableManager =
       Category,
       PrefetchHooks Function()
     >;
-typedef $$PlansTableCreateCompanionBuilder = PlansCompanion Function({
-  required String id,
-  required String title,
-  Value<String?> categoryId,
-  required String startDate,
-  required String endDate,
-  required int minutesPerDay,
-  Value<String?> skipWeekdays,
-  required String methodKey,
-  Value<bool> aiText,
-  required String createdAt,
-  required String updatedAt,
-  Value<bool> isDeleted,
-  Value<int> rowid,
-});
-typedef $$PlansTableUpdateCompanionBuilder = PlansCompanion Function({
-  Value<String> id,
-  Value<String> title,
-  Value<String?> categoryId,
-  Value<String> startDate,
-  Value<String> endDate,
-  Value<int> minutesPerDay,
-  Value<String?> skipWeekdays,
-  Value<String> methodKey,
-  Value<bool> aiText,
-  Value<String> createdAt,
-  Value<String> updatedAt,
-  Value<bool> isDeleted,
-  Value<int> rowid,
-});
+typedef $$PlansTableCreateCompanionBuilder =
+    PlansCompanion Function({
+      required String id,
+      required String title,
+      Value<String?> categoryId,
+      required String startDate,
+      required String endDate,
+      required int minutesPerDay,
+      Value<String?> skipWeekdays,
+      required String methodKey,
+      Value<bool> aiText,
+      required String createdAt,
+      required String updatedAt,
+      Value<bool> isDeleted,
+      Value<int> rowid,
+    });
+typedef $$PlansTableUpdateCompanionBuilder =
+    PlansCompanion Function({
+      Value<String> id,
+      Value<String> title,
+      Value<String?> categoryId,
+      Value<String> startDate,
+      Value<String> endDate,
+      Value<int> minutesPerDay,
+      Value<String?> skipWeekdays,
+      Value<String> methodKey,
+      Value<bool> aiText,
+      Value<String> createdAt,
+      Value<String> updatedAt,
+      Value<bool> isDeleted,
+      Value<int> rowid,
+    });
 
 class $$PlansTableFilterComposer extends Composer<_$AppDatabase, $PlansTable> {
   $$PlansTableFilterComposer({
@@ -5457,46 +6482,52 @@ typedef $$PlansTableProcessedTableManager =
       Plan,
       PrefetchHooks Function()
     >;
-typedef $$TasksTableCreateCompanionBuilder = TasksCompanion Function({
-  required String id,
-  Value<String?> categoryId,
-  Value<String?> planId,
-  Value<int?> planPart,
-  Value<int?> portionPercent,
-  Value<String> source,
-  required String title,
-  Value<String?> description,
-  Value<int> priority,
-  Value<int> status,
-  Value<String?> dueDate,
-  Value<String?> dueTime,
-  Value<int?> estimateMinutes,
-  Value<String?> completedAt,
-  required String createdAt,
-  required String updatedAt,
-  Value<bool> isDeleted,
-  Value<int> rowid,
-});
-typedef $$TasksTableUpdateCompanionBuilder = TasksCompanion Function({
-  Value<String> id,
-  Value<String?> categoryId,
-  Value<String?> planId,
-  Value<int?> planPart,
-  Value<int?> portionPercent,
-  Value<String> source,
-  Value<String> title,
-  Value<String?> description,
-  Value<int> priority,
-  Value<int> status,
-  Value<String?> dueDate,
-  Value<String?> dueTime,
-  Value<int?> estimateMinutes,
-  Value<String?> completedAt,
-  Value<String> createdAt,
-  Value<String> updatedAt,
-  Value<bool> isDeleted,
-  Value<int> rowid,
-});
+typedef $$TasksTableCreateCompanionBuilder =
+    TasksCompanion Function({
+      required String id,
+      Value<String?> categoryId,
+      Value<String?> planId,
+      Value<int?> planPart,
+      Value<int?> portionPercent,
+      Value<String> source,
+      required String title,
+      Value<String?> description,
+      Value<int> priority,
+      Value<int> status,
+      Value<String?> dueDate,
+      Value<String?> dueTime,
+      Value<String?> startTime,
+      Value<String?> endTime,
+      Value<int?> estimateMinutes,
+      Value<String?> completedAt,
+      required String createdAt,
+      required String updatedAt,
+      Value<bool> isDeleted,
+      Value<int> rowid,
+    });
+typedef $$TasksTableUpdateCompanionBuilder =
+    TasksCompanion Function({
+      Value<String> id,
+      Value<String?> categoryId,
+      Value<String?> planId,
+      Value<int?> planPart,
+      Value<int?> portionPercent,
+      Value<String> source,
+      Value<String> title,
+      Value<String?> description,
+      Value<int> priority,
+      Value<int> status,
+      Value<String?> dueDate,
+      Value<String?> dueTime,
+      Value<String?> startTime,
+      Value<String?> endTime,
+      Value<int?> estimateMinutes,
+      Value<String?> completedAt,
+      Value<String> createdAt,
+      Value<String> updatedAt,
+      Value<bool> isDeleted,
+      Value<int> rowid,
+    });
 
 class $$TasksTableFilterComposer extends Composer<_$AppDatabase, $TasksTable> {
   $$TasksTableFilterComposer({
@@ -5563,6 +6594,16 @@ class $$TasksTableFilterComposer extends Composer<_$AppDatabase, $TasksTable> {
 
   ColumnFilters<String> get dueTime => $composableBuilder(
     column: $table.dueTime,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get startTime => $composableBuilder(
+    column: $table.startTime,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get endTime => $composableBuilder(
+    column: $table.endTime,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -5661,6 +6702,16 @@ class $$TasksTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get startTime => $composableBuilder(
+    column: $table.startTime,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get endTime => $composableBuilder(
+    column: $table.endTime,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get estimateMinutes => $composableBuilder(
     column: $table.estimateMinutes,
     builder: (column) => ColumnOrderings(column),
@@ -5738,6 +6789,12 @@ class $$TasksTableAnnotationComposer
   GeneratedColumn<String> get dueTime =>
       $composableBuilder(column: $table.dueTime, builder: (column) => column);
 
+  GeneratedColumn<String> get startTime =>
+      $composableBuilder(column: $table.startTime, builder: (column) => column);
+
+  GeneratedColumn<String> get endTime =>
+      $composableBuilder(column: $table.endTime, builder: (column) => column);
+
   GeneratedColumn<int> get estimateMinutes => $composableBuilder(
     column: $table.estimateMinutes,
     builder: (column) => column,
@@ -5798,6 +6855,8 @@ class $$TasksTableTableManager
                 Value<int> status = const Value.absent(),
                 Value<String?> dueDate = const Value.absent(),
                 Value<String?> dueTime = const Value.absent(),
+                Value<String?> startTime = const Value.absent(),
+                Value<String?> endTime = const Value.absent(),
                 Value<int?> estimateMinutes = const Value.absent(),
                 Value<String?> completedAt = const Value.absent(),
                 Value<String> createdAt = const Value.absent(),
@@ -5817,6 +6876,8 @@ class $$TasksTableTableManager
                 status: status,
                 dueDate: dueDate,
                 dueTime: dueTime,
+                startTime: startTime,
+                endTime: endTime,
                 estimateMinutes: estimateMinutes,
                 completedAt: completedAt,
                 createdAt: createdAt,
@@ -5838,6 +6899,8 @@ class $$TasksTableTableManager
                 Value<int> status = const Value.absent(),
                 Value<String?> dueDate = const Value.absent(),
                 Value<String?> dueTime = const Value.absent(),
+                Value<String?> startTime = const Value.absent(),
+                Value<String?> endTime = const Value.absent(),
                 Value<int?> estimateMinutes = const Value.absent(),
                 Value<String?> completedAt = const Value.absent(),
                 required String createdAt,
@@ -5857,6 +6920,8 @@ class $$TasksTableTableManager
                 status: status,
                 dueDate: dueDate,
                 dueTime: dueTime,
+                startTime: startTime,
+                endTime: endTime,
                 estimateMinutes: estimateMinutes,
                 completedAt: completedAt,
                 createdAt: createdAt,
@@ -5886,28 +6951,30 @@ typedef $$TasksTableProcessedTableManager =
       Task,
       PrefetchHooks Function()
     >;
-typedef $$SubtasksTableCreateCompanionBuilder = SubtasksCompanion Function({
-  required String id,
-  required String taskId,
-  required String title,
-  Value<bool> done,
-  Value<int> sortOrder,
-  required String createdAt,
-  required String updatedAt,
-  Value<bool> isDeleted,
-  Value<int> rowid,
-});
-typedef $$SubtasksTableUpdateCompanionBuilder = SubtasksCompanion Function({
-  Value<String> id,
-  Value<String> taskId,
-  Value<String> title,
-  Value<bool> done,
-  Value<int> sortOrder,
-  Value<String> createdAt,
-  Value<String> updatedAt,
-  Value<bool> isDeleted,
-  Value<int> rowid,
-});
+typedef $$SubtasksTableCreateCompanionBuilder =
+    SubtasksCompanion Function({
+      required String id,
+      required String taskId,
+      required String title,
+      Value<bool> done,
+      Value<int> sortOrder,
+      required String createdAt,
+      required String updatedAt,
+      Value<bool> isDeleted,
+      Value<int> rowid,
+    });
+typedef $$SubtasksTableUpdateCompanionBuilder =
+    SubtasksCompanion Function({
+      Value<String> id,
+      Value<String> taskId,
+      Value<String> title,
+      Value<bool> done,
+      Value<int> sortOrder,
+      Value<String> createdAt,
+      Value<String> updatedAt,
+      Value<bool> isDeleted,
+      Value<int> rowid,
+    });
 
 class $$SubtasksTableFilterComposer
     extends Composer<_$AppDatabase, $SubtasksTable> {
@@ -6148,6 +7215,10 @@ typedef $$UserSettingsTableCreateCompanionBuilder =
       Value<int> dayStartHour,
       Value<String> defaultView,
       Value<String> priorityMethod,
+      Value<int> pomodoroFocusMinutes,
+      Value<int> pomodoroShortBreakMinutes,
+      Value<int> pomodoroLongBreakMinutes,
+      Value<int> pomodoroCycles,
       Value<String?> updatedAt,
       Value<int> rowid,
     });
@@ -6164,6 +7235,10 @@ typedef $$UserSettingsTableUpdateCompanionBuilder =
       Value<int> dayStartHour,
       Value<String> defaultView,
       Value<String> priorityMethod,
+      Value<int> pomodoroFocusMinutes,
+      Value<int> pomodoroShortBreakMinutes,
+      Value<int> pomodoroLongBreakMinutes,
+      Value<int> pomodoroCycles,
       Value<String?> updatedAt,
       Value<int> rowid,
     });
@@ -6229,6 +7304,26 @@ class $$UserSettingsTableFilterComposer
 
   ColumnFilters<String> get priorityMethod => $composableBuilder(
     column: $table.priorityMethod,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get pomodoroFocusMinutes => $composableBuilder(
+    column: $table.pomodoroFocusMinutes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get pomodoroShortBreakMinutes => $composableBuilder(
+    column: $table.pomodoroShortBreakMinutes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get pomodoroLongBreakMinutes => $composableBuilder(
+    column: $table.pomodoroLongBreakMinutes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get pomodoroCycles => $composableBuilder(
+    column: $table.pomodoroCycles,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -6302,6 +7397,26 @@ class $$UserSettingsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get pomodoroFocusMinutes => $composableBuilder(
+    column: $table.pomodoroFocusMinutes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get pomodoroShortBreakMinutes => $composableBuilder(
+    column: $table.pomodoroShortBreakMinutes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get pomodoroLongBreakMinutes => $composableBuilder(
+    column: $table.pomodoroLongBreakMinutes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get pomodoroCycles => $composableBuilder(
+    column: $table.pomodoroCycles,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get updatedAt => $composableBuilder(
     column: $table.updatedAt,
     builder: (column) => ColumnOrderings(column),
@@ -6368,6 +7483,26 @@ class $$UserSettingsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<int> get pomodoroFocusMinutes => $composableBuilder(
+    column: $table.pomodoroFocusMinutes,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get pomodoroShortBreakMinutes => $composableBuilder(
+    column: $table.pomodoroShortBreakMinutes,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get pomodoroLongBreakMinutes => $composableBuilder(
+    column: $table.pomodoroLongBreakMinutes,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get pomodoroCycles => $composableBuilder(
+    column: $table.pomodoroCycles,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<String> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
 }
@@ -6414,6 +7549,10 @@ class $$UserSettingsTableTableManager
                 Value<int> dayStartHour = const Value.absent(),
                 Value<String> defaultView = const Value.absent(),
                 Value<String> priorityMethod = const Value.absent(),
+                Value<int> pomodoroFocusMinutes = const Value.absent(),
+                Value<int> pomodoroShortBreakMinutes = const Value.absent(),
+                Value<int> pomodoroLongBreakMinutes = const Value.absent(),
+                Value<int> pomodoroCycles = const Value.absent(),
                 Value<String?> updatedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => UserSettingsCompanion(
@@ -6428,6 +7567,10 @@ class $$UserSettingsTableTableManager
                 dayStartHour: dayStartHour,
                 defaultView: defaultView,
                 priorityMethod: priorityMethod,
+                pomodoroFocusMinutes: pomodoroFocusMinutes,
+                pomodoroShortBreakMinutes: pomodoroShortBreakMinutes,
+                pomodoroLongBreakMinutes: pomodoroLongBreakMinutes,
+                pomodoroCycles: pomodoroCycles,
                 updatedAt: updatedAt,
                 rowid: rowid,
               ),
@@ -6444,6 +7587,10 @@ class $$UserSettingsTableTableManager
                 Value<int> dayStartHour = const Value.absent(),
                 Value<String> defaultView = const Value.absent(),
                 Value<String> priorityMethod = const Value.absent(),
+                Value<int> pomodoroFocusMinutes = const Value.absent(),
+                Value<int> pomodoroShortBreakMinutes = const Value.absent(),
+                Value<int> pomodoroLongBreakMinutes = const Value.absent(),
+                Value<int> pomodoroCycles = const Value.absent(),
                 Value<String?> updatedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => UserSettingsCompanion.insert(
@@ -6458,6 +7605,10 @@ class $$UserSettingsTableTableManager
                 dayStartHour: dayStartHour,
                 defaultView: defaultView,
                 priorityMethod: priorityMethod,
+                pomodoroFocusMinutes: pomodoroFocusMinutes,
+                pomodoroShortBreakMinutes: pomodoroShortBreakMinutes,
+                pomodoroLongBreakMinutes: pomodoroLongBreakMinutes,
+                pomodoroCycles: pomodoroCycles,
                 updatedAt: updatedAt,
                 rowid: rowid,
               ),
@@ -6891,11 +8042,16 @@ class $$SyncStateEntriesTableTableManager
               $$SyncStateEntriesTableOrderingComposer($db: db, $table: table),
           createComputedFieldComposer: () =>
               $$SyncStateEntriesTableAnnotationComposer($db: db, $table: table),
-          updateCompanionCallback: ({
-            Value<String> key = const Value.absent(),
-            Value<String> value = const Value.absent(),
-            Value<int> rowid = const Value.absent(),
-          }) => SyncStateEntriesCompanion(key: key, value: value, rowid: rowid),
+          updateCompanionCallback:
+              ({
+                Value<String> key = const Value.absent(),
+                Value<String> value = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SyncStateEntriesCompanion(
+                key: key,
+                value: value,
+                rowid: rowid,
+              ),
           createCompanionCallback:
               ({
                 required String key,
@@ -7165,6 +8321,324 @@ typedef $$ScheduledRemindersTableProcessedTableManager =
       ScheduledReminderRow,
       PrefetchHooks Function()
     >;
+typedef $$FocusSessionsTableCreateCompanionBuilder =
+    FocusSessionsCompanion Function({
+      required String id,
+      Value<String?> taskId,
+      required String kind,
+      required int plannedSeconds,
+      required int actualSeconds,
+      required String startedAt,
+      required String endedAt,
+      Value<bool> completed,
+      required String createdAt,
+      required String updatedAt,
+      Value<bool> isDeleted,
+      Value<int> rowid,
+    });
+typedef $$FocusSessionsTableUpdateCompanionBuilder =
+    FocusSessionsCompanion Function({
+      Value<String> id,
+      Value<String?> taskId,
+      Value<String> kind,
+      Value<int> plannedSeconds,
+      Value<int> actualSeconds,
+      Value<String> startedAt,
+      Value<String> endedAt,
+      Value<bool> completed,
+      Value<String> createdAt,
+      Value<String> updatedAt,
+      Value<bool> isDeleted,
+      Value<int> rowid,
+    });
+
+class $$FocusSessionsTableFilterComposer
+    extends Composer<_$AppDatabase, $FocusSessionsTable> {
+  $$FocusSessionsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get taskId => $composableBuilder(
+    column: $table.taskId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get plannedSeconds => $composableBuilder(
+    column: $table.plannedSeconds,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get actualSeconds => $composableBuilder(
+    column: $table.actualSeconds,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get startedAt => $composableBuilder(
+    column: $table.startedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get endedAt => $composableBuilder(
+    column: $table.endedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get completed => $composableBuilder(
+    column: $table.completed,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isDeleted => $composableBuilder(
+    column: $table.isDeleted,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$FocusSessionsTableOrderingComposer
+    extends Composer<_$AppDatabase, $FocusSessionsTable> {
+  $$FocusSessionsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get taskId => $composableBuilder(
+    column: $table.taskId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get plannedSeconds => $composableBuilder(
+    column: $table.plannedSeconds,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get actualSeconds => $composableBuilder(
+    column: $table.actualSeconds,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get startedAt => $composableBuilder(
+    column: $table.startedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get endedAt => $composableBuilder(
+    column: $table.endedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get completed => $composableBuilder(
+    column: $table.completed,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isDeleted => $composableBuilder(
+    column: $table.isDeleted,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$FocusSessionsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $FocusSessionsTable> {
+  $$FocusSessionsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get taskId =>
+      $composableBuilder(column: $table.taskId, builder: (column) => column);
+
+  GeneratedColumn<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<int> get plannedSeconds => $composableBuilder(
+    column: $table.plannedSeconds,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get actualSeconds => $composableBuilder(
+    column: $table.actualSeconds,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get startedAt =>
+      $composableBuilder(column: $table.startedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get endedAt =>
+      $composableBuilder(column: $table.endedAt, builder: (column) => column);
+
+  GeneratedColumn<bool> get completed =>
+      $composableBuilder(column: $table.completed, builder: (column) => column);
+
+  GeneratedColumn<String> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<String> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<bool> get isDeleted =>
+      $composableBuilder(column: $table.isDeleted, builder: (column) => column);
+}
+
+class $$FocusSessionsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $FocusSessionsTable,
+          FocusSession,
+          $$FocusSessionsTableFilterComposer,
+          $$FocusSessionsTableOrderingComposer,
+          $$FocusSessionsTableAnnotationComposer,
+          $$FocusSessionsTableCreateCompanionBuilder,
+          $$FocusSessionsTableUpdateCompanionBuilder,
+          (
+            FocusSession,
+            BaseReferences<_$AppDatabase, $FocusSessionsTable, FocusSession>,
+          ),
+          FocusSession,
+          PrefetchHooks Function()
+        > {
+  $$FocusSessionsTableTableManager(_$AppDatabase db, $FocusSessionsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$FocusSessionsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$FocusSessionsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$FocusSessionsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String?> taskId = const Value.absent(),
+                Value<String> kind = const Value.absent(),
+                Value<int> plannedSeconds = const Value.absent(),
+                Value<int> actualSeconds = const Value.absent(),
+                Value<String> startedAt = const Value.absent(),
+                Value<String> endedAt = const Value.absent(),
+                Value<bool> completed = const Value.absent(),
+                Value<String> createdAt = const Value.absent(),
+                Value<String> updatedAt = const Value.absent(),
+                Value<bool> isDeleted = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => FocusSessionsCompanion(
+                id: id,
+                taskId: taskId,
+                kind: kind,
+                plannedSeconds: plannedSeconds,
+                actualSeconds: actualSeconds,
+                startedAt: startedAt,
+                endedAt: endedAt,
+                completed: completed,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                isDeleted: isDeleted,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                Value<String?> taskId = const Value.absent(),
+                required String kind,
+                required int plannedSeconds,
+                required int actualSeconds,
+                required String startedAt,
+                required String endedAt,
+                Value<bool> completed = const Value.absent(),
+                required String createdAt,
+                required String updatedAt,
+                Value<bool> isDeleted = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => FocusSessionsCompanion.insert(
+                id: id,
+                taskId: taskId,
+                kind: kind,
+                plannedSeconds: plannedSeconds,
+                actualSeconds: actualSeconds,
+                startedAt: startedAt,
+                endedAt: endedAt,
+                completed: completed,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                isDeleted: isDeleted,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$FocusSessionsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $FocusSessionsTable,
+      FocusSession,
+      $$FocusSessionsTableFilterComposer,
+      $$FocusSessionsTableOrderingComposer,
+      $$FocusSessionsTableAnnotationComposer,
+      $$FocusSessionsTableCreateCompanionBuilder,
+      $$FocusSessionsTableUpdateCompanionBuilder,
+      (
+        FocusSession,
+        BaseReferences<_$AppDatabase, $FocusSessionsTable, FocusSession>,
+      ),
+      FocusSession,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -7185,4 +8659,6 @@ class $AppDatabaseManager {
       $$SyncStateEntriesTableTableManager(_db, _db.syncStateEntries);
   $$ScheduledRemindersTableTableManager get scheduledReminders =>
       $$ScheduledRemindersTableTableManager(_db, _db.scheduledReminders);
+  $$FocusSessionsTableTableManager get focusSessions =>
+      $$FocusSessionsTableTableManager(_db, _db.focusSessions);
 }

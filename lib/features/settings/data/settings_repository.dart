@@ -50,6 +50,16 @@ class SettingsRepository {
           dayStartHour: Value.absentIfNull(changes.dayStartHour),
           defaultView: Value.absentIfNull(changes.defaultView),
           priorityMethod: Value.absentIfNull(changes.priorityMethod),
+          pomodoroFocusMinutes: Value.absentIfNull(
+            changes.pomodoroFocusMinutes,
+          ),
+          pomodoroShortBreakMinutes: Value.absentIfNull(
+            changes.pomodoroShortBreakMinutes,
+          ),
+          pomodoroLongBreakMinutes: Value.absentIfNull(
+            changes.pomodoroLongBreakMinutes,
+          ),
+          pomodoroCycles: Value.absentIfNull(changes.pomodoroCycles),
           updatedAt: Value(_clock().toUtc().toIso8601String()),
         ),
       );

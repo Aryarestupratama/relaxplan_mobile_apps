@@ -263,7 +263,7 @@ class SyncEngine {
     if (stillPending.contains(key)) {
       return;
     }
-    final SyncEntity? entity = _entityFrom(entry.entity);
+    final SyncEntity? entity = SyncEntity.fromWire(entry.entity);
     if (entity == null) {
       return;
     }
@@ -297,16 +297,10 @@ class SyncEngine {
       case SyncEntity.settings:
         await (_db.update(_db.userSettings)..where((s) => s.id.equals(id)))
             .write(UserSettingsCompanion(updatedAt: Value(updatedAt)));
+      case SyncEntity.focusSession:
+        await (_db.update(_db.focusSessions)..where((f) => f.id.equals(id)))
+            .write(FocusSessionsCompanion(updatedAt: Value(updatedAt)));
     }
-  }
-
-  static SyncEntity? _entityFrom(String name) {
-    for (final SyncEntity entity in SyncEntity.values) {
-      if (entity.name == name) {
-        return entity;
-      }
-    }
-    return null;
   }
 
   // ---------------------------------------------------------------- pull
@@ -413,7 +407,7 @@ class SyncEngine {
           continue;
         }
         final int split = key.indexOf(':');
-        final SyncEntity? entity = _entityFrom(key.substring(0, split));
+        final SyncEntity? entity = SyncEntity.fromWire(key.substring(0, split));
         if (entity != null) {
           await _applier.removeRow(entity, key.substring(split + 1));
         }

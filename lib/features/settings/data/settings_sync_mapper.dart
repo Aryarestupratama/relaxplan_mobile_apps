@@ -1,7 +1,7 @@
 import 'package:relaxplan/core/api/json_map.dart';
 import 'package:relaxplan/core/db/app_database.dart';
 
-/// Bentuk `data` mutasi `settings` (ENT-P05, kolom Fase 1).
+/// Bentuk `data` mutasi `settings` (ENT-P05, kolom Fase 1 dan 2).
 JsonMap settingsSyncData(SettingsRow row) {
   return <String, Object?>{
     'bedtime': row.bedtime,
@@ -14,6 +14,10 @@ JsonMap settingsSyncData(SettingsRow row) {
     'day_start_hour': row.dayStartHour,
     'default_view': row.defaultView,
     'priority_method': row.priorityMethod,
+    'pomodoro_focus_minutes': row.pomodoroFocusMinutes,
+    'pomodoro_short_break_minutes': row.pomodoroShortBreakMinutes,
+    'pomodoro_long_break_minutes': row.pomodoroLongBreakMinutes,
+    'pomodoro_cycles': row.pomodoroCycles,
     'client_updated_at': row.updatedAt,
   };
 }

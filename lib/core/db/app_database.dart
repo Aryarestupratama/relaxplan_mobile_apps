@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:relaxplan/core/config/app_constants.dart';
 import 'package:relaxplan/core/db/tables/categories.dart';
+import 'package:relaxplan/core/db/tables/focus_sessions.dart';
 import 'package:relaxplan/core/db/tables/outbox_entries.dart';
 import 'package:relaxplan/core/db/tables/plans.dart';
 import 'package:relaxplan/core/db/tables/scheduled_reminders.dart';
@@ -23,6 +24,7 @@ part 'app_database.g.dart';
     OutboxEntries,
     SyncStateEntries,
     ScheduledReminders,
+    FocusSessions,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -31,7 +33,7 @@ class AppDatabase extends _$AppDatabase {
   /// Naikkan setiap perubahan skema dan tambah langkah di [migration]
   /// (RULE-P037). Berkas `app_database.g.dart` di-commit (TASK-P005).
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   /// Menghapus seluruh data lokal akun lalu membuat ulang baris pengaturan
   /// bawaan, dalam satu transaksi. Hanya untuk keluar akun dan sesi yang
@@ -89,6 +91,27 @@ class AppDatabase extends _$AppDatabase {
         // TASK-P040: tabel pengingat terjadwal (ENT-L03). Data lain tidak
         // disentuh (RULE-P037).
         await migrator.createTable(scheduledReminders);
+      }
+      if (from < 4) {
+        // TASK-P071 (Fase 2): jam blok tugas, pengaturan Pomodoro, dan tabel
+        // sesi fokus (ENT-P07). Baris yang ada mendapat nilai bawaan yang sama
+        // dengan server; data lain tidak disentuh (RULE-P037).
+        await migrator.addColumn(tasks, tasks.startTime);
+        await migrator.addColumn(tasks, tasks.endTime);
+        await migrator.addColumn(
+          userSettings,
+          userSettings.pomodoroFocusMinutes,
+        );
+        await migrator.addColumn(
+          userSettings,
+          userSettings.pomodoroShortBreakMinutes,
+        );
+        await migrator.addColumn(
+          userSettings,
+          userSettings.pomodoroLongBreakMinutes,
+        );
+        await migrator.addColumn(userSettings, userSettings.pomodoroCycles);
+        await migrator.createTable(focusSessions);
       }
     },
   );

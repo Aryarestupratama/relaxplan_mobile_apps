@@ -46,4 +46,31 @@ void main() {
     expect(payload['bedtime'], '22:30');
     expect(payload['day_start_hour'], 4);
   });
+
+  test('bawaan Pomodoro sama dengan server', () async {
+    final SettingsRow row = await settings.watch().first;
+    expect(row.pomodoroFocusMinutes, 25);
+    expect(row.pomodoroShortBreakMinutes, 5);
+    expect(row.pomodoroLongBreakMinutes, 15);
+    expect(row.pomodoroCycles, 4);
+  });
+
+  test('update Pomodoro mengubah kolomnya dan ikut di mutasi', () async {
+    await settings.update(
+      const SettingsChanges(pomodoroFocusMinutes: 50, pomodoroCycles: 3),
+    );
+    final SettingsRow row = await settings.watch().first;
+    expect(row.pomodoroFocusMinutes, 50);
+    expect(row.pomodoroCycles, 3);
+    expect(row.pomodoroShortBreakMinutes, 5);
+    expect(row.pomodoroLongBreakMinutes, 15);
+
+    final OutboxEntry entry = (await outbox.pending()).single;
+    final Map<String, Object?> payload =
+        jsonDecode(entry.payloadJson) as Map<String, Object?>;
+    expect(payload['pomodoro_focus_minutes'], 50);
+    expect(payload['pomodoro_short_break_minutes'], 5);
+    expect(payload['pomodoro_long_break_minutes'], 15);
+    expect(payload['pomodoro_cycles'], 3);
+  });
 }
