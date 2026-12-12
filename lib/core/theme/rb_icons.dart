@@ -14,6 +14,7 @@ abstract final class RbIcons {
   static const IconData flag = LucideIcons.flag;
   static const IconData estimate = LucideIcons.hourglass;
   static const IconData doing = LucideIcons.timer;
+  static const IconData focus = LucideIcons.timer;
   static const IconData delete = LucideIcons.trash2;
   static const IconData expand = LucideIcons.chevronDown;
   static const IconData collapse = LucideIcons.chevronUp;

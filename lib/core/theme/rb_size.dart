@@ -44,4 +44,11 @@ abstract final class RbSize {
   /// Pegangan seret pada sheet.
   static const double dragHandleWidth = 40;
   static const double dragHandleHeight = 4;
+
+  /// Cincin timer Fokus (SCR-P28) dan tebal garisnya.
+  static const double focusDial = 260;
+  static const double focusDialStroke = 12;
+
+  /// Lingkaran ikon pada ringkasan sesi (SCR-P30).
+  static const double summaryIconCircle = 88;
 }

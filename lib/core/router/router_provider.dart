@@ -11,6 +11,7 @@ import 'package:relaxplan/features/auth/ui/sign_up_screen.dart';
 import 'package:relaxplan/features/auth/ui/splash_screen.dart';
 import 'package:relaxplan/features/auth/ui/verify_email_screen.dart';
 import 'package:relaxplan/features/crisis/ui/crisis_contacts_screen.dart';
+import 'package:relaxplan/features/focus/ui/focus_screen.dart';
 import 'package:relaxplan/features/home/ui/home_screen.dart';
 import 'package:relaxplan/features/legal/data/legal_kind.dart';
 import 'package:relaxplan/features/legal/ui/legal_screen.dart';
@@ -121,6 +122,12 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.tasks,
         builder: (context, state) => TasksScreen(
           categoryId: state.uri.queryParameters[AppRoutes.categoryQuery],
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.focus,
+        builder: (context, state) => FocusScreen(
+          taskId: state.uri.queryParameters[AppRoutes.focusTaskQuery],
         ),
       ),
       GoRoute(

@@ -3,6 +3,11 @@
 abstract final class ReminderPayload {
   static const String _taskPrefix = 'task:';
 
+  /// Notifikasi akhir sesi fokus: membuka layar Fokus (TASK-P075).
+  static const String focus = 'focus';
+
+  static bool isFocus(String? payload) => payload == focus;
+
   static String forTask(String taskId) => '$_taskPrefix$taskId';
 
   /// ID tugas dari [payload]; null bila bukan payload tugas atau kosong.

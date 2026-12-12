@@ -60,4 +60,19 @@ abstract final class AppRoutes {
 
   static String taskDetailPath(String id) =>
       '/tasks/${Uri.encodeComponent(id)}';
+
+  /// Fokus (SCR-P27, P28, P30; FR-P023): layar imersif tanpa navigasi
+  /// bawah. Parameter kueri [focusTaskQuery] mengikat sesi ke satu tugas.
+  static const String focus = '/focus';
+  static const String focusTaskQuery = 'task';
+
+  static String focusPath({String? taskId}) {
+    if (taskId == null) {
+      return focus;
+    }
+    return Uri(
+      path: focus,
+      queryParameters: <String, String>{focusTaskQuery: taskId},
+    ).toString();
+  }
 }

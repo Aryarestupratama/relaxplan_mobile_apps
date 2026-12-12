@@ -67,6 +67,7 @@ class _Setup {
         reminderPlatformProvider.overrideWithValue(platform),
         sessionControllerProvider.overrideWith(() => sessionNotifier),
         reminderTaskOpenerProvider.overrideWithValue(opened.add),
+        reminderFocusOpenerProvider.overrideWithValue(() => focusOpened++),
       ],
     );
     addTearDown(() async {
@@ -78,6 +79,7 @@ class _Setup {
 
   final _Platform platform = _Platform();
   final List<String> opened = <String>[];
+  int focusOpened = 0;
   late final _Session sessionNotifier;
   late final ProviderContainer container;
 
@@ -135,4 +137,37 @@ void main() {
       expect(s.opened, <String>['xyz']);
     },
   );
+
+  test('ketuk notifikasi akhir sesi fokus membuka layar Fokus', () async {
+    final _Setup s = _Setup(const SignedIn(_verified));
+    await s.tap('focus');
+    expect(s.focusOpened, 1);
+    expect(s.opened, isEmpty);
+    expect(s.container.read(pendingFocusTargetProvider), isFalse);
+  });
+
+  test('Fokus: menunggu sesi siap, lalu dibuka sekali', () async {
+    final _Setup s = _Setup(const SessionLoading());
+    await s.tap('focus');
+    expect(s.focusOpened, 0);
+    expect(s.container.read(pendingFocusTargetProvider), isTrue);
+
+    s.sessionNotifier.set(const SignedIn(_verified));
+    await pumpEventQueue();
+    expect(s.focusOpened, 1);
+    expect(s.container.read(pendingFocusTargetProvider), isFalse);
+  });
+
+  test('Fokus: belum masuk, tujuan dibuang', () async {
+    final _Setup s = _Setup(const SignedOut());
+    await s.tap('focus');
+    expect(s.focusOpened, 0);
+    expect(s.container.read(pendingFocusTargetProvider), isFalse);
+  });
+
+  test('aplikasi dibuka dari notifikasi Fokus (proses mati)', () async {
+    final _Setup s = _Setup(const SignedIn(_verified), launch: 'focus');
+    await pumpEventQueue();
+    expect(s.focusOpened, 1);
+  });
 }

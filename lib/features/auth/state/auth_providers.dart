@@ -4,6 +4,7 @@ import 'package:relaxplan/core/db/db_providers.dart';
 import 'package:relaxplan/features/auth/data/auth_repository.dart';
 import 'package:relaxplan/features/auth/data/profile_storage.dart';
 import 'package:relaxplan/features/auth/data/secure_profile_storage.dart';
+import 'package:relaxplan/features/focus/state/focus_providers.dart';
 import 'package:relaxplan/features/reminders/state/reminder_providers.dart';
 
 /// Penyimpanan ringkasan akun (Keystore). Di-override pada pengujian.
@@ -26,8 +27,16 @@ final Provider<Future<void> Function()> localDataWiperProvider =
 
 /// Membatalkan semua pengingat terjadwal saat keluar akun atau sesi berakhir
 /// (Architecture 6.5, RULE-P072). Di-override pada pengujian.
+///
+/// Sesi fokus yang sedang berjalan ikut dibuang: notifikasi akhirnya sudah
+/// dibatalkan oleh `cancelAll`, dan sesinya tidak boleh terbawa ke akun lain.
 final Provider<Future<void> Function()> reminderCancellerProvider =
     Provider<Future<void> Function()>(
-      (ref) =>
-          () => ref.read(reminderSchedulerProvider).cancelAll(),
+      (ref) => () async {
+        try {
+          await ref.read(reminderSchedulerProvider).cancelAll();
+        } finally {
+          await ref.read(focusActiveStoreProvider).clear();
+        }
+      },
     );

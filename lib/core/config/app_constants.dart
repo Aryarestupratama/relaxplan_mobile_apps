@@ -76,6 +76,14 @@ abstract final class AppConstants {
   /// Onboarding (SCR-P02) sudah dilihat atau dilewati di perangkat ini.
   static const String prefOnboardingDone = 'onboarding_done';
 
+  /// Sesi fokus yang sedang berjalan (TASK-P075): hanya angka, cap waktu, dan
+  /// ID tugas, tanpa judul (RULE-P031, RULE-P040).
+  static const String prefFocusActive = 'focus_active';
+
+  /// ID notifikasi tetap untuk akhir sesi fokus; hanya satu sesi berjalan
+  /// pada satu waktu. Di luar rentang praktis ID pengingat (hash 31 bit).
+  static const int focusNotificationId = 2147483000;
+
   /// Salinan kontak bantuan di `shared_preferences` (tidak sensitif) dan
   /// daftar bawaan di aset, dipakai sebelum ada salinan (FR-P050).
   static const String prefCrisisContacts = 'crisis_contacts';

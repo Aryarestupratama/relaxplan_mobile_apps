@@ -296,6 +296,16 @@ class _Header extends StatelessWidget {
           ),
         ),
         IconButton(
+          key: const Key('focus_button'),
+          tooltip: AppTexts.focusOpen,
+          constraints: const BoxConstraints(
+            minWidth: RbSize.touchTarget,
+            minHeight: RbSize.touchTarget,
+          ),
+          onPressed: () => unawaited(context.push(AppRoutes.focus)),
+          icon: const Icon(RbIcons.focus),
+        ),
+        IconButton(
           key: const Key('settings_button'),
           tooltip: AppTexts.settingsOpen,
           constraints: const BoxConstraints(

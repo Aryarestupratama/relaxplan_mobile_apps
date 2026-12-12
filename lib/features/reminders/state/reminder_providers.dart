@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:relaxplan/core/db/app_database.dart';
 import 'package:relaxplan/core/db/db_providers.dart';
+import 'package:relaxplan/core/notifications/focus_alarm_platform.dart';
 import 'package:relaxplan/core/notifications/local_notifications_platform.dart';
 import 'package:relaxplan/core/notifications/planned_reminder.dart';
 import 'package:relaxplan/core/notifications/reminder_plan_input.dart';
@@ -11,9 +12,22 @@ import 'package:relaxplan/core/notifications/scheduled_reminder_repository.dart'
 import 'package:relaxplan/features/settings/state/settings_providers.dart';
 import 'package:relaxplan/features/tasks/state/task_providers.dart';
 
+/// Satu-satunya instance plugin notifikasi, dibagi oleh pengingat dan alarm
+/// akhir sesi fokus (satu aliran ketukan, satu inisialisasi).
+final Provider<LocalNotificationsPlatform> localNotificationsPlatformProvider =
+    Provider<LocalNotificationsPlatform>((ref) => LocalNotificationsPlatform());
+
 /// Pembatas ke plugin notifikasi. Di-override pada pengujian.
 final Provider<ReminderPlatform> reminderPlatformProvider =
-    Provider<ReminderPlatform>((ref) => LocalNotificationsPlatform());
+    Provider<ReminderPlatform>(
+      (ref) => ref.watch(localNotificationsPlatformProvider),
+    );
+
+/// Alarm akhir sesi fokus (TASK-P075). Di-override pada pengujian.
+final Provider<FocusAlarmPlatform> focusAlarmPlatformProvider =
+    Provider<FocusAlarmPlatform>(
+      (ref) => ref.watch(localNotificationsPlatformProvider),
+    );
 
 final Provider<ReminderStore> reminderStoreProvider = Provider<ReminderStore>(
   (ref) => ScheduledReminderRepository(ref.watch(appDatabaseProvider)),

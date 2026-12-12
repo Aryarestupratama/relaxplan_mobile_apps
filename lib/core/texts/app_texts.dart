@@ -30,6 +30,52 @@ abstract final class AppTexts {
   static const String reminderChannelDeadlineDescription =
       'Pengingat sebelum tugasmu jatuh tempo.';
 
+  // Fokus / Pomodoro (TASK-P075; FR-P023). Nada hangat, tanpa rasa bersalah.
+  static const String focusChannelName = 'Sesi fokus';
+  static const String focusChannelDescription =
+      'Pemberitahuan saat sesi fokus selesai.';
+
+  /// Notifikasi akhir sesi tidak memuat judul tugas (RULE-P045).
+  static const String focusNotificationTitle = 'Sesi fokus selesai';
+  static const String focusNotificationBody =
+      'Kerja bagus! Kamu bebas jeda sebentar.';
+
+  static const String focusTitle = 'Fokus';
+  static const String focusOpen = 'Mulai fokus';
+  static const String focusReadyHint =
+      'Pilih satu hal kecil, lalu mulai pelan-pelan.';
+  static const String focusTaskLabel = 'Tugas';
+  static const String focusNoTask = 'Tanpa tugas';
+  static const String focusPickTask = 'Pilih tugas';
+  static const String focusChangeTask = 'Ganti tugas';
+  static const String focusRemoveTask = 'Lepas tugas';
+  static const String focusPickTaskEmpty = 'Belum ada tugas yang bisa dipilih.';
+  static const String focusStart = 'Mulai fokus';
+  static const String focusStop = 'Hentikan sesi';
+  static const String focusRunningHint =
+      'Pelan-pelan saja, kamu sedang melangkah.';
+  static const String focusStartFailed = 'Belum bisa memulai. Coba lagi, ya.';
+  static const String focusStopFailed =
+      'Belum bisa menyimpan sesi. Coba lagi, ya.';
+  static const String focusDoneTitle = 'Sesi selesai, kerja bagus!';
+  static const String focusDoneBody = 'Kamu sudah melakukan yang terbaik.';
+  static const String focusStoppedTitle = 'Sesi dihentikan';
+  static const String focusStoppedBody =
+      'Tidak apa-apa. Langkah kecil tetap berarti.';
+  static const String focusAgain = 'Mulai sesi lagi';
+  static const String focusFinish = 'Selesai';
+  static const String focusUnderOneMinute = 'kurang dari 1 menit';
+
+  static String focusMinutes(int minutes) => '$minutes menit';
+
+  static String focusPlanned(int minutes) => 'Satu sesi, $minutes menit';
+
+  static String focusRemainingSemantics(int minutes) =>
+      minutes <= 0 ? 'Sisa kurang dari 1 menit' : 'Sisa $minutes menit';
+
+  static String focusSummaryDuration(String duration) =>
+      'Fokus selama $duration';
+
   /// Judul notifikasi bila pengguna menyembunyikan judul tugas (RULE-P045,
   /// OQ-P30).
   static const String reminderTitleHidden = 'Ada tugas yang menunggu';

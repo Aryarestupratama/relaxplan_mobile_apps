@@ -2,9 +2,11 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:relaxplan/core/config/app_constants.dart';
 import 'package:relaxplan/core/db/app_database.dart';
 import 'package:relaxplan/core/db/db_providers.dart';
+import 'package:relaxplan/core/router/app_routes.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
@@ -143,6 +145,20 @@ class _DetailBody extends ConsumerWidget {
             now: now,
             onReschedule: () => _openForm(context, task),
           ),
+          if (!isDone) ...<Widget>[
+            SizedBox(height: space.md),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: OutlinedButton.icon(
+                key: const Key('task_detail_focus_button'),
+                onPressed: () => unawaited(
+                  context.push(AppRoutes.focusPath(taskId: task.id)),
+                ),
+                icon: const Icon(RbIcons.focus),
+                label: const Text(AppTexts.focusOpen),
+              ),
+            ),
+          ],
           if (description != null && description.isNotEmpty) ...<Widget>[
             SizedBox(height: space.sectionGap),
             Semantics(

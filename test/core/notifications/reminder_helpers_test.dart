@@ -38,6 +38,13 @@ void main() {
       expect(ReminderPayload.taskIdOf('task:'), isNull);
       expect(ReminderPayload.taskIdOf(null), isNull);
     });
+
+    test('payload Fokus dikenali dan bukan payload tugas', () {
+      expect(ReminderPayload.isFocus('focus'), isTrue);
+      expect(ReminderPayload.isFocus('task:abc'), isFalse);
+      expect(ReminderPayload.isFocus(null), isFalse);
+      expect(ReminderPayload.taskIdOf(ReminderPayload.focus), isNull);
+    });
   });
 
   group('ReminderHash', () {

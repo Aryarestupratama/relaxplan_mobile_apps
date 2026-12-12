@@ -1,0 +1,55 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:relaxplan/core/router/app_routes.dart';
+import 'package:relaxplan/core/texts/app_texts.dart';
+import 'package:relaxplan/core/theme/rb_context.dart';
+import 'package:relaxplan/core/theme/rb_icons.dart';
+import 'package:relaxplan/features/focus/state/focus_controller.dart';
+import 'package:relaxplan/features/focus/state/focus_state.dart';
+import 'package:relaxplan/features/focus/ui/focus_ready_view.dart';
+import 'package:relaxplan/features/focus/ui/focus_running_view.dart';
+import 'package:relaxplan/features/focus/ui/focus_summary_view.dart';
+
+/// Fokus (SCR-P27, P28, P30; FR-P023): layar imersif tanpa navigasi bawah,
+/// dengan tombol tutup. Semua keadaan berasal dari [FocusController]. Layar
+/// ini bekerja penuh tanpa internet (data lokal).
+class FocusScreen extends ConsumerWidget {
+  const FocusScreen({super.key, this.taskId});
+
+  /// Tugas yang diikat sejak awal (dari Detail tugas); opsional.
+  final String? taskId;
+
+  void _close(BuildContext context) {
+    if (context.canPop()) {
+      context.pop();
+    } else {
+      context.go(AppRoutes.home);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final FocusState state = ref.watch(focusControllerProvider);
+
+    return Scaffold(
+      appBar: AppBar(
+        leading: IconButton(
+          key: const Key('focus_close_button'),
+          tooltip: AppTexts.close,
+          onPressed: () => _close(context),
+          icon: Icon(RbIcons.close, color: context.rbColors.primary),
+        ),
+        title: Semantics(header: true, child: const Text(AppTexts.focusTitle)),
+      ),
+      body: switch (state) {
+        FocusIdle() => FocusReadyView(initialTaskId: taskId),
+        FocusRunning(:final session) => FocusRunningView(session: session),
+        FocusSummary(:final result) => FocusSummaryView(
+          result: result,
+          onFinish: () => _close(context),
+        ),
+      },
+    );
+  }
+}

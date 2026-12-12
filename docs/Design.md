@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Design System dan Spesifikasi Layar
-Version: 0.21 | Status: Draft | Last updated: 2026-12-12
+Version: 0.22 | Status: Draft | Last updated: 2026-12-12
 Depends on: PRD Relaxplan Mobile, Architecture Relaxplan Mobile, Design RelaxMate Mobile, Design RelaxBoss (web) | Owner: Founder (solo developer)
 
 Label: `[Verified]` ada sumber, `[Assumption]` bisa diubah. Kedalaman: **Lite**. Platform: Android (phone) dulu, mode terang, portrait saja. Tata letak layar yang tidak tertulis dibangun sederhana (fungsi dulu) memakai token dan komponen di dokumen ini (RULE-P007). **Layar yang sudah dibangun: SCR-P18 (Pengaturan, Fase 1), SCR-P09 (Beranda), SCR-P10 (Tambah dan ubah tugas), SCR-P11 (Detail tugas), dan SCR-P12 (Tugas, tampilan Daftar), dan SCR-P03 s.d. SCR-P06 (Daftar, Masuk, Lupa kata sandi, Cek email), SCR-P20 (Hapus akun), SCR-P47 (teks Ketentuan dan Privasi), SCR-P22 (Perbarui aplikasi), SCR-P07 (Penyiapan, notifikasi saja), SCR-P21 (Kontak bantuan), dan SCR-P02 (Onboarding); lihat bagian 4.**
@@ -279,6 +279,8 @@ Kartu profil, lalu `SettingsGroup`: Pengingat (Notifikasi, Tidur dan istirahat [
 ### SCR-P27 s.d. P30 Fokus (Fase 2)
 Layar timer dan istirahat imersif (tanpa navigasi bawah, dengan tombol tutup). Timer dihitung dari cap waktu (ADR-P07). Istirahat memakai latar `softMint`/pastel dengan tiga `BreakReminderCard` bersifat opsional dan teks "Kamu bebas melanjutkan kapan saja."
 
+**Dibangun (TASK-P075)** `[Assumption: tata letak sederhana, tanpa mockup F1, F2, F4]`: `AppBar` "Fokus" dengan tombol tutup (X; menutup tidak menghentikan sesi), isi di tengah dan dapat digulir, tombol utama di dasar. **SCR-P27:** "Satu sesi, n menit" (n dari pengaturan Pomodoro), "Pilih satu hal kecil, lalu mulai pelan-pelan.", kartu tugas opsional ("Tanpa tugas" dengan "Pilih tugas"; bila terikat: judul, "Ganti tugas", "Lepas tugas"; pemilih berupa `AppBottomSheet` berisi tugas belum selesai), "Mulai fokus". **SCR-P28:** cincin 260dp (`FocusTimerDial`: lintasan `border`, isian `primary` bertambah seiring waktu, `mm:ss` bergaya `timer` di tengah), "Pelan-pelan saja, kamu sedang melangkah.", kartu tugas (hanya baca), "Hentikan sesi" (tombol sekunder, tanpa dialog). **SCR-P30:** lingkaran `softMint` 88dp berisi centang, judul "Sesi selesai, kerja bagus!" atau (dihentikan lebih awal) "Sesi dihentikan" dengan isi "Tidak apa-apa. Langkah kecil tetap berarti.", "Fokus selama n menit", kartu tugas, "Selesai" dan "Mulai sesi lagi". Status layar: memuat = tidak ada (data lokal); kosong = tidak berlaku; galat = Snack "Belum bisa memulai" atau "Belum bisa menyimpan sesi"; offline = tidak berlaku. Pembaca layar mendengar sisa menit, bukan tiap detik. Belum ada: tombol putar kecil di `TaskCard` (CMP-P03, menunggu navigasi bawah, TASK-P072) dan SCR-P29 (istirahat, TASK-P076). Pintu masuk sementara: tombol "Mulai fokus" di Detail tugas dan ikon timer di bar atas Beranda.
+
 ### SCR-P39 s.d. P42 Statistik (Fase 3)
 `ChartCard` dengan hari mendatang kosong, padanan teks, perbandingan hanya dengan minggu lalu pengguna sendiri, nada apresiasi. Batang di bawah target tidur tidak berganti warna.
 
@@ -372,3 +374,4 @@ Jangan memakai: "gagal", "malas", "buruk", "terlambat!", hitungan streak, atau k
 | 0.18 | 2026-12-11 | TASK-P022: SCR-P08 dibangun sebagai gerbang consent AI (belum dipasang; TASK-P050). Belum dijalankan di perangkat. |
 | 0.19 | 2026-12-12 | TASK-P050: SCR-P13, P14, P17 dibangun (sederhana) dan hasil sementara; CMP-P11 `AiHintCard` di Beranda. Belum dijalankan di perangkat. |
 | 0.21 | 2026-12-12 | TASK-P052: SCR-P15 (Terapkan, sisa jatah), SCR-P16 (sukses dan Batalkan), SCR-P17 (hitung mundur 429) dibangun. Belum dijalankan di perangkat. |
+| 0.22 | 2026-12-12 | TASK-P075: SCR-P27 (siap mulai), SCR-P28 (timer berjalan), SCR-P30 (ringkasan sesi) dibangun sederhana (fungsi dulu). Belum dijalankan di perangkat. |

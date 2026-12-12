@@ -1,10 +1,12 @@
 /// Saluran notifikasi Android (ADR-P13, RULE-P071).
 ///
-/// Fase 1 hanya memakai `deadline`. Saluran `focus`, `sleep`, dan
-/// `sleep_affirmation` ditambahkan pada task Fase 2 yang memakainya; tingkat
-/// penting saluran tidak bisa diubah setelah dibuat, jadi tidak dibuat dulu.
+/// Fase 1 hanya memakai `deadline`; `focus` ditambahkan di TASK-P075.
+/// Saluran `sleep` dan `sleep_affirmation` ditambahkan pada task Fase 2 yang
+/// memakainya; tingkat penting saluran tidak bisa diubah setelah dibuat,
+/// jadi tidak dibuat dulu.
 enum ReminderChannel {
-  deadline('deadline');
+  deadline('deadline'),
+  focus('focus');
 
   const ReminderChannel(this.id);
 

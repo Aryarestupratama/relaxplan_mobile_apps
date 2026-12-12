@@ -25,6 +25,31 @@ final NotifierProvider<PendingReminderTarget, String?>
 pendingReminderTargetProvider =
     NotifierProvider<PendingReminderTarget, String?>(PendingReminderTarget.new);
 
+/// Notifikasi akhir sesi fokus diketuk dan menunggu aplikasi siap membuka
+/// layar Fokus (TASK-P075).
+class PendingFocusTarget extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  void set() => state = true;
+
+  void clear() => state = false;
+}
+
+final NotifierProvider<PendingFocusTarget, bool> pendingFocusTargetProvider =
+    NotifierProvider<PendingFocusTarget, bool>(PendingFocusTarget.new);
+
+/// Membuka layar Fokus dari notifikasi. Di-override pada pengujian. Beranda
+/// lebih dulu agar tombol kembali berakhir di sana.
+final Provider<void Function()> reminderFocusOpenerProvider =
+    Provider<void Function()>((ref) {
+      return () {
+        final GoRouter router = ref.read(routerProvider);
+        router.go(AppRoutes.home);
+        unawaited(router.push<void>(AppRoutes.focus));
+      };
+    });
+
 /// Membuka Detail tugas dari notifikasi. Di-override pada pengujian.
 ///
 /// Beranda lebih dulu agar tombol kembali berakhir di sana, juga saat
@@ -38,30 +63,43 @@ final Provider<void Function(String taskId)> reminderTaskOpenerProvider =
       };
     });
 
-/// Mengarahkan ketukan notifikasi ke Detail tugas (Architecture 6.3 langkah
-/// 6). Payload hanya berisi ID (RULE-P045). Dibuka hanya bila sudah masuk
+/// Mengarahkan ketukan notifikasi ke Detail tugas atau layar Fokus
+/// (Architecture 6.3 langkah 6). Payload hanya berisi ID (RULE-P045). Dibuka hanya bila sudah masuk
 /// dan terverifikasi; bila belum masuk, tujuan dibuang.
 final Provider<void> reminderNavigationProvider = Provider<void>((ref) {
   final ReminderPlatform platform = ref.watch(reminderPlatformProvider);
 
   void openIfReady() {
     final String? taskId = ref.read(pendingReminderTargetProvider);
-    if (taskId == null) {
+    final bool focus = ref.read(pendingFocusTargetProvider);
+    if (taskId == null && !focus) {
       return;
     }
     final SessionState session = ref.read(sessionControllerProvider);
     if (session is SignedOut) {
       ref.read(pendingReminderTargetProvider.notifier).clear();
+      ref.read(pendingFocusTargetProvider.notifier).clear();
       return;
     }
     if (session is! SignedIn || !session.isVerified) {
       return;
     }
-    ref.read(pendingReminderTargetProvider.notifier).clear();
-    ref.read(reminderTaskOpenerProvider)(taskId);
+    if (taskId != null) {
+      ref.read(pendingReminderTargetProvider.notifier).clear();
+      ref.read(reminderTaskOpenerProvider)(taskId);
+    }
+    if (focus) {
+      ref.read(pendingFocusTargetProvider.notifier).clear();
+      ref.read(reminderFocusOpenerProvider)();
+    }
   }
 
   void receive(String? payload) {
+    if (ReminderPayload.isFocus(payload)) {
+      ref.read(pendingFocusTargetProvider.notifier).set();
+      openIfReady();
+      return;
+    }
     final String? taskId = ReminderPayload.taskIdOf(payload);
     if (taskId == null) {
       return;

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:relaxplan/core/config/app_constants.dart';
+import 'package:relaxplan/core/notifications/focus_alarm_platform.dart';
 import 'package:relaxplan/core/notifications/reminder_channel.dart';
 import 'package:relaxplan/core/notifications/reminder_platform.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
@@ -15,7 +16,8 @@ import 'package:timezone/timezone.dart' as tz;
 ///
 /// Tidak pernah meminta izin: permintaan izin dan penjelasannya milik
 /// TASK-P041 (RULE-P041, RULE-P074).
-class LocalNotificationsPlatform implements ReminderPlatform {
+class LocalNotificationsPlatform
+    implements ReminderPlatform, FocusAlarmPlatform {
   LocalNotificationsPlatform({FlutterLocalNotificationsPlugin? plugin})
     : _plugin = plugin ?? FlutterLocalNotificationsPlugin();
 
@@ -66,6 +68,14 @@ class LocalNotificationsPlatform implements ReminderPlatform {
         ReminderChannel.deadline.id,
         AppTexts.reminderChannelDeadlineName,
         description: AppTexts.reminderChannelDeadlineDescription,
+        importance: Importance.high,
+      ),
+    );
+    await _android?.createNotificationChannel(
+      AndroidNotificationChannel(
+        ReminderChannel.focus.id,
+        AppTexts.focusChannelName,
+        description: AppTexts.focusChannelDescription,
         importance: Importance.high,
       ),
     );
@@ -137,6 +147,53 @@ class LocalNotificationsPlatform implements ReminderPlatform {
       payload: request.payload,
     );
     return true;
+  }
+
+  @override
+  Future<bool> scheduleEnd({
+    required DateTime endsAt,
+    required String title,
+    required String body,
+    required String payload,
+  }) async {
+    await initialize();
+    await _syncLocalTimezone();
+    // Instan mutlak berpresisi detik: sesi 25 menit yang mulai pukul 10.03.40
+    // berakhir 10.28.40, bukan 10.28.00 (bandingkan `schedule`).
+    final tz.TZDateTime when = tz.TZDateTime.from(endsAt, tz.local);
+    final tz.TZDateTime earliest = tz.TZDateTime.now(tz.local)
+        .add(AppConstants.reminderMinLead);
+    if (!when.isAfter(earliest)) {
+      return false;
+    }
+    final bool exact = await _android?.canScheduleExactNotifications() ?? false;
+    final AndroidNotificationDetails details = AndroidNotificationDetails(
+      ReminderChannel.focus.id,
+      AppTexts.focusChannelName,
+      channelDescription: AppTexts.focusChannelDescription,
+      icon: _smallIcon,
+      importance: Importance.high,
+      priority: Priority.high,
+      category: AndroidNotificationCategory.reminder,
+    );
+    await _plugin.zonedSchedule(
+      id: AppConstants.focusNotificationId,
+      scheduledDate: when,
+      notificationDetails: NotificationDetails(android: details),
+      androidScheduleMode: exact
+          ? AndroidScheduleMode.exactAllowWhileIdle
+          : AndroidScheduleMode.inexactAllowWhileIdle,
+      title: title,
+      body: body,
+      payload: payload,
+    );
+    return true;
+  }
+
+  @override
+  Future<void> cancelEnd() async {
+    await initialize();
+    await _plugin.cancel(id: AppConstants.focusNotificationId);
   }
 
   @override
