@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Design System dan Spesifikasi Layar
-Version: 0.29 | Status: Draft | Last updated: 2026-12-13
+Version: 0.30 | Status: Draft | Last updated: 2026-12-13
 Depends on: PRD Relaxplan Mobile, Architecture Relaxplan Mobile, Design RelaxMate Mobile, Design RelaxBoss (web) | Owner: Founder (solo developer)
 
 Label: `[Verified]` ada sumber, `[Assumption]` bisa diubah. Kedalaman: **Lite**. Platform: Android (phone) dulu, mode terang, portrait saja. Tata letak layar yang tidak tertulis dibangun sederhana (fungsi dulu) memakai token dan komponen di dokumen ini (RULE-P007). **Layar yang sudah dibangun: SCR-P18 (Pengaturan, Fase 1), SCR-P09 (Beranda), SCR-P10 (Tambah dan ubah tugas), SCR-P11 (Detail tugas), dan SCR-P12 (Tugas, tampilan Daftar), dan SCR-P03 s.d. SCR-P06 (Daftar, Masuk, Lupa kata sandi, Cek email), SCR-P20 (Hapus akun), SCR-P47 (teks Ketentuan dan Privasi), SCR-P22 (Perbarui aplikasi), SCR-P07 (Penyiapan, notifikasi dan jam tidur), SCR-P31 (Pengaturan tidur dan istirahat), SCR-P21 (Kontak bantuan), dan SCR-P02 (Onboarding); lihat bagian 4.**
@@ -391,3 +391,4 @@ Jangan memakai: "gagal", "malas", "buruk", "terlambat!", hitungan streak, atau k
 | 0.27 | 2026-12-13 | OQ-DP2 diputuskan: navigasi bawah mengikuti desain Stitch founder (CMP-P06, bagian 6). TASK-P080 Done. Hanya docs. |
 | 0.28 | 2026-12-13 | TASK-P072: CMP-P06 (navigasi bawah) dibangun sebagai `AppBottomNavBar`; tab Catatan sementara ("Segera hadir"); FAB dan ikon timer di Beranda dihapus; blok waktu di formulir tugas (SCR-P10). Belum dijalankan di perangkat. |
 | 0.29 | 2026-12-13 | TASK-P073: SCR-P24 (Jadwal minggu) dan SCR-P26 (Pilih tampilan) dibangun sederhana; CMP-P19 `WeekStrip` dibangun (titik penanda `brandSoft`, maks. 3); chip "Dari AI" (CMP-P02). Belum dijalankan di perangkat. |
+| 0.30 | 2026-12-13 | TASK-P073 Done: SCR-P24, SCR-P26, dan CMP-P19 terverifikasi (uji manual founder). Hanya docs. |
