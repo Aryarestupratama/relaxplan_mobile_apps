@@ -45,6 +45,12 @@ abstract final class AppConstants {
   static const int reminderWindowDays = 30;
   static const int maxScheduledReminders = 200;
 
+  /// Jendela pengingat tidur (TASK-P077, OQ-AP5): lebih pendek dari jendela
+  /// tugas karena dua alarm per hari. 14 hari = paling banyak sekitar 30
+  /// alarm yang dicadangkan dari batas 200; sisanya untuk tugas.
+  /// `[Assumption]` dapat diubah di sini.
+  static const int sleepReminderWindowDays = 14;
+
   /// Jam pengingat untuk tugas yang tenggatnya hanya tanggal (tanpa jam).
   /// `[Assumption]` OQ-P24: pagi hari, bukan malam saat "hari" berakhir.
   static const int reminderDateOnlyHour = 9;

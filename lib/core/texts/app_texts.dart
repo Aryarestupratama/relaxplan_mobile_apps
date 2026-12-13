@@ -30,6 +30,56 @@ abstract final class AppTexts {
   static const String reminderChannelDeadlineDescription =
       'Pengingat sebelum tugasmu jatuh tempo.';
 
+  // Pengingat tidur (TASK-P077; FR-P025). Nada saran, tanpa klaim kesehatan
+  // (RULE-P046, RULE-P073). Tanpa judul atau isi tugas (RULE-P045).
+  static const String sleepChannelName = 'Pengingat tidur';
+  static const String sleepChannelDescription =
+      'Pengingat lembut saat jam tidurmu tiba.';
+  static const String sleepAffirmationChannelName = 'Pesan tengah tidur';
+  static const String sleepAffirmationChannelDescription =
+      'Pesan hangat tanpa suara di tengah waktu tidurmu.';
+  static const String sleepReminderTitle = 'Waktunya istirahat';
+  static const String sleepReminderBody =
+      'Yuk istirahat, biar kualitas tidur terjaga.';
+  static const String sleepAffirmationTitle = 'Untukmu';
+  static const String sleepAffirmationBody =
+      'Kamu sudah melakukan yang terbaik hari ini. Kamu berharga.';
+
+  // Pengaturan tidur dan istirahat (TASK-P077; SCR-P31, SCR-P07).
+  static const String settingsSleepRow = 'Tidur dan istirahat';
+  static const String settingsSleepOff = 'Pengingat mati';
+  static const String sleepTitle = 'Tidur & istirahat';
+  static const String sleepHeadline = 'Tidur cukup itu bagian dari rencana';
+  static const String sleepIntro =
+      'Atur jam tidurmu. Pengingat ini hanya saran, kamu yang menentukan.';
+  static const String sleepBedtimeLabel = 'Jam tidur';
+  static const String sleepBedtimeHint = 'Pilih jam tidur';
+  static const String sleepTargetLabel = 'Target tidur';
+  static const String sleepGroupReminders = 'Pengingat';
+  static const String sleepReminderRow = 'Ingatkan saat jam tidur';
+  static const String sleepReminderHint = 'Satu pengingat setiap jam tidurmu.';
+  static const String sleepAffirmationRow = 'Pesan di tengah tidur';
+  static const String setupSleepTitle = 'Tidur dan istirahat';
+  static const String setupSleepHint =
+      'Boleh diisi nanti. Pengingat tidur hanya saran, '
+      'dan bisa dimatikan di Pengaturan.';
+
+  /// "21.00" dari "21:00" (gaya jam di seluruh aplikasi).
+  static String clockText(String hhmm) => hhmm.replaceAll(':', '.');
+
+  /// "8 jam" atau "7 jam 30 menit".
+  static String sleepTargetValue(int minutes) {
+    final int hours = minutes ~/ 60;
+    final int rest = minutes % 60;
+    return rest == 0 ? '$hours jam' : '$hours jam $rest menit';
+  }
+
+  static String settingsSleepValue(String bedtime, int targetMinutes) =>
+      'Tidur pukul ${clockText(bedtime)}, target ${sleepTargetValue(targetMinutes)}';
+
+  static String sleepAffirmationHint(String midsleep) =>
+      'Notifikasi tanpa suara sekitar pukul ${clockText(midsleep)}.';
+
   // Fokus / Pomodoro (TASK-P075; FR-P023). Nada hangat, tanpa rasa bersalah.
   static const String focusChannelName = 'Sesi fokus';
   static const String focusChannelDescription =

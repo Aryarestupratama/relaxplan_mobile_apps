@@ -39,6 +39,12 @@ void main() {
       expect(ReminderPayload.taskIdOf(null), isNull);
     });
 
+    test('payload tidur hanya penanda, bukan payload tugas atau Fokus', () {
+      expect(ReminderPayload.sleep, 'sleep');
+      expect(ReminderPayload.taskIdOf(ReminderPayload.sleep), isNull);
+      expect(ReminderPayload.isFocus(ReminderPayload.sleep), isFalse);
+    });
+
     test('payload Fokus dikenali dan bukan payload tugas', () {
       expect(ReminderPayload.isFocus('focus'), isTrue);
       expect(ReminderPayload.isFocus('task:abc'), isFalse);

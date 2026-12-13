@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Schema
-Version: 0.15 | Status: Draft | Last updated: 2026-12-12
+Version: 0.16 | Status: Draft | Last updated: 2026-12-13
 Depends on: PRD Relaxplan Mobile, Architecture Relaxplan Mobile, Schema RelaxBoss (web) | Owner: Founder (solo developer)
 
 Label: `[Assumption]` bisa diubah. Migration server Fase 1 ditulis di TASK-P010 (repo web, `2026_12_06_000018` sampai `000024`); tabel lokal (bagian 3) sudah ada di kode sejak TASK-P030. Dokumen ini harus diperbarui mengikuti kode (RULE-P005). Kedalaman: **Lite**. Skema ini menambah tabel di database RelaxBoss yang sama (MySQL, Laravel); tabel pengguna, token, consent, dan lainnya tidak diubah kecuali dicatat di bawah. Dokumen ini juga memuat tabel **lokal** di perangkat (Drift).
@@ -238,14 +238,14 @@ Pasangan kunci dan nilai: `device_id` (UUID instalasi, dibuat saat sinkron perta
 
 | Kolom | Tipe | Keterangan |
 |---|---|---|
-| reminder_key | text PK | Contoh: `task:<id>:offset:60`, `sleep:bedtime`, `sleep:mid` |
+| reminder_key | text PK | Contoh: `task:<id>:offset:60`, `sleep:bedtime:<tanggal>`, `sleep:mid:<tanggal>` |
 | notif_id | int unik | Diturunkan stabil dari kunci |
 | fire_at | text | Waktu lokal mengambang (ISO tanpa zona) |
 | channel | text | `deadline`, `focus`, `sleep`, `sleep_affirmation` |
-| task_id | text nullable | |
+| task_id | text nullable | Kosong untuk pengingat tidur (TASK-P077) |
 | signature | text | Sidik jari isi (waktu, judul, teks, saluran, mode tepat, visibilitas); berubah bila pengingat harus dijadwalkan ulang. Ditambahkan di TASK-P040 (skema Drift 3, migrasi `createTable`); judul tugas tidak disalin ke sini |
 
-`notif_id` unik. Kunci: `task:<id>:offset:<menit>` (tugas berjam) dan `task:<id>:day:<hari>` (tugas hanya bertanggal). Ikut terhapus oleh `clearAllData` (keluar akun).
+`notif_id` unik. Kunci: `task:<id>:offset:<menit>` (tugas berjam) dan `task:<id>:day:<hari>` (tugas hanya bertanggal); pengingat tidur: `sleep:bedtime:<YYYY-MM-DD>` dan `sleep:mid:<YYYY-MM-DD>` (tanggal jam tidurnya). Ikut terhapus oleh `clearAllData` (keluar akun).
 
 ### ENT-L04 `inbox_notifications` (Fase 2)
 
@@ -322,3 +322,4 @@ Objek di balasan `pull` menambah `updated_at` (ISO UTC 6 digit) di tingkat perub
 | 0.13 | 2026-12-12 | ENT-P02: catatan pemotongan `minutes_per_day` (OQ-P34, TASK-P052). Tanpa perubahan skema. |
 | 0.14 | 2026-12-12 | TASK-P070: ENT-P03 `start_time` dan `end_time`, ENT-P05 kolom Pomodoro, dan ENT-P07 sudah menjadi migration server beserta aturan push (OQ-P36). Skema lokal (Drift) belum berubah; itu TASK-P071. |
 | 0.15 | 2026-12-12 | TASK-P070 **Done** (uji Postman dan uji manual lolos, dikonfirmasi founder). TASK-P071: skema lokal versi 4 (`start_time`, `end_time`, empat kolom Pomodoro, tabel `focus_sessions`); contoh `task` di bagian 5 memuat jam blok. Belum diuji founder. |
+| 0.16 | 2026-12-13 | TASK-P077: ENT-L03 memuat kunci dan saluran pengingat tidur (`sleep:bedtime:<tanggal>`, `sleep:mid:<tanggal>`; `task_id` kosong). Tanpa perubahan skema. |

@@ -3,6 +3,7 @@ import 'package:relaxplan/core/notifications/planned_reminder.dart';
 import 'package:relaxplan/core/notifications/reminder_channel.dart';
 import 'package:relaxplan/core/notifications/reminder_offsets.dart';
 import 'package:relaxplan/core/notifications/reminder_payload.dart';
+import 'package:relaxplan/core/notifications/sleep_reminder_planner.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/time/floating_time.dart';
 
@@ -20,6 +21,10 @@ import 'package:relaxplan/core/time/floating_time.dart';
 /// - Pengingat yang waktunya sudah lewat, atau lebih jauh dari jendela, tidak
 ///   dibuat. Hasil diurutkan menurut waktu lalu kunci dan dipotong pada
 ///   batas maksimum (jendela bergulir, ADR-P06).
+/// - [sleep] (TASK-P077) menambah pengingat tidur harian
+///   ([SleepReminderPlanner]); jatahnya dihitung lebih dulu dari batas
+///   [maxReminders], sisanya untuk tugas. Tanpa [sleep], hasilnya sama
+///   dengan sebelum Fase 2.
 /// - Bila [hideTitle] aktif, judul notifikasi diganti teks netral
 ///   ([AppTexts.reminderTitleHidden]); judul tugas tidak muncul di judul,
 ///   isi, maupun payload (RULE-P045, OQ-P30). Isi pengingat hanya memuat
@@ -30,8 +35,52 @@ abstract final class ReminderPlanner {
     required String reminderOffsets,
     required DateTime now,
     bool hideTitle = false,
+    SleepPlan? sleep,
     int windowDays = AppConstants.reminderWindowDays,
     int maxReminders = AppConstants.maxScheduledReminders,
+  }) {
+    if (maxReminders <= 0) {
+      return const <PlannedReminder>[];
+    }
+    // Pengingat tidur memakai jatahnya lebih dulu (dua alarm per hari dalam
+    // jendela sendiri); tugas mengisi sisa batas (OQ-AP5, Architecture 6.29).
+    final List<PlannedReminder> sleepReminders = sleep == null
+        ? const <PlannedReminder>[]
+        : _first(
+            SleepReminderPlanner.build(plan: sleep, now: now),
+            maxReminders,
+          );
+    final List<PlannedReminder> taskReminders = _taskReminders(
+      tasks: tasks,
+      reminderOffsets: reminderOffsets,
+      now: now,
+      hideTitle: hideTitle,
+      windowDays: windowDays,
+      maxReminders: maxReminders - sleepReminders.length,
+    );
+    if (sleepReminders.isEmpty) {
+      return taskReminders;
+    }
+    return <PlannedReminder>[...taskReminders, ...sleepReminders]
+      ..sort(_byTimeThenKey);
+  }
+
+  static List<PlannedReminder> _first(List<PlannedReminder> list, int count) {
+    return list.length <= count ? list : list.sublist(0, count);
+  }
+
+  static int _byTimeThenKey(PlannedReminder a, PlannedReminder b) {
+    final int byTime = a.fireAt.compareTo(b.fireAt);
+    return byTime != 0 ? byTime : a.key.compareTo(b.key);
+  }
+
+  static List<PlannedReminder> _taskReminders({
+    required Iterable<ReminderTask> tasks,
+    required String reminderOffsets,
+    required DateTime now,
+    required bool hideTitle,
+    required int windowDays,
+    required int maxReminders,
   }) {
     final List<int> offsets = ReminderOffsets.parse(reminderOffsets);
     if (offsets.isEmpty || maxReminders <= 0) {
@@ -57,13 +106,8 @@ abstract final class ReminderPlanner {
         all
             .where((r) => r.fireAt.isAfter(now) && !r.fireAt.isAfter(horizon))
             .toList()
-          ..sort((a, b) {
-            final int byTime = a.fireAt.compareTo(b.fireAt);
-            return byTime != 0 ? byTime : a.key.compareTo(b.key);
-          });
-    return inWindow.length <= maxReminders
-        ? inWindow
-        : inWindow.sublist(0, maxReminders);
+          ..sort(_byTimeThenKey);
+    return _first(inWindow, maxReminders);
   }
 
   static List<PlannedReminder> _timed(

@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:relaxplan/core/notifications/planned_reminder.dart';
+import 'package:relaxplan/core/notifications/reminder_channel.dart';
 import 'package:relaxplan/core/notifications/reminder_planner.dart';
+import 'package:relaxplan/core/notifications/sleep_reminder_planner.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 
 String _at(DateTime d) => d.toIso8601String().substring(0, 16);
@@ -222,4 +224,111 @@ void main() {
       );
     },
   );
+
+  group('pengingat tidur ikut jadwal (TASK-P077)', () {
+    const SleepPlan sleepOn = SleepPlan(
+      bedtime: '21:00',
+      targetMinutes: 480,
+      bedtimeEnabled: true,
+      affirmationEnabled: true,
+    );
+    const SleepPlan sleepOff = SleepPlan(
+      bedtime: '21:00',
+      targetMinutes: 480,
+      bedtimeEnabled: false,
+      affirmationEnabled: false,
+    );
+    final DateTime now = DateTime(2026, 12, 9, 10);
+
+    List<ReminderTask> manyTasks(int count) => <ReminderTask>[
+      for (int i = 0; i < count; i++)
+        ReminderTask(
+          id: 'k$i',
+          title: 'Tugas $i',
+          dueDate: '2026-12-${(10 + i % 10).toString().padLeft(2, '0')}',
+          dueTime: '1${i % 10}:00',
+        ),
+    ];
+
+    test('tanpa pengaturan tidur atau semuanya mati: sama seperti Fase 1', () {
+      final List<ReminderTask> tasks = manyTasks(3);
+      final List<String> base = _build(tasks).map((r) => r.key).toList();
+
+      final List<String> off = ReminderPlanner.build(
+        tasks: tasks,
+        reminderOffsets: '1440,60,0',
+        now: now,
+        sleep: sleepOff,
+      ).map((r) => r.key).toList();
+
+      expect(off, base);
+    });
+
+    test('pengingat tidur dan tugas digabung, urut menurut waktu', () {
+      final List<PlannedReminder> list = ReminderPlanner.build(
+        tasks: const <ReminderTask>[
+          ReminderTask(
+            id: 't1',
+            title: 'Laporan',
+            dueDate: '2026-12-10',
+            dueTime: '08:00',
+          ),
+        ],
+        reminderOffsets: '0',
+        now: now,
+        sleep: sleepOn,
+      );
+
+      final List<String> keys = list.map((r) => r.key).toList();
+      expect(keys.take(3).toList(), <String>[
+        'sleep:bedtime:2026-12-09',
+        'sleep:mid:2026-12-09',
+        'task:t1:offset:0',
+      ]);
+      for (int i = 1; i < list.length; i++) {
+        expect(list[i].fireAt.isBefore(list[i - 1].fireAt), isFalse);
+      }
+    });
+
+    test('jatah tidur dihitung lebih dulu; tugas mengisi sisa batas', () {
+      // 28 pengingat tidur tersedia; batas 40 menyisakan 12 untuk tugas
+      // walau tugasnya jauh lebih banyak.
+      final List<PlannedReminder> list = ReminderPlanner.build(
+        tasks: manyTasks(20),
+        reminderOffsets: '1440,60,0',
+        now: now,
+        sleep: sleepOn,
+        maxReminders: 40,
+      );
+
+      expect(list, hasLength(40));
+      expect(list.where((r) => r.key.startsWith('sleep:')), hasLength(28));
+      expect(list.where((r) => r.key.startsWith('task:')), hasLength(12));
+    });
+
+    test('batas total tidak pernah dilewati dan tidur dipotong bila perlu', () {
+      final List<PlannedReminder> list = ReminderPlanner.build(
+        tasks: manyTasks(20),
+        reminderOffsets: '1440,60,0',
+        now: now,
+        sleep: sleepOn,
+        maxReminders: 10,
+      );
+
+      expect(list, hasLength(10));
+      expect(list.every((r) => r.channel != ReminderChannel.deadline), isTrue);
+    });
+
+    test('tanpa selisih tugas, pengingat tidur tetap dibuat', () {
+      final List<PlannedReminder> list = ReminderPlanner.build(
+        tasks: manyTasks(3),
+        reminderOffsets: '',
+        now: now,
+        sleep: sleepOn,
+      );
+
+      expect(list, hasLength(28));
+      expect(list.every((r) => r.key.startsWith('sleep:')), isTrue);
+    });
+  });
 }

@@ -111,12 +111,64 @@ void main() {
     expect(await outbox.pending(), isEmpty);
   });
 
+  test('jam tidur tersimpan dalam bentuk HH:mm dan masuk antrean', () async {
+    expect(await actions.setBedtime('22:30'), isTrue);
+
+    expect((await repository.read()).bedtime, '22:30');
+    expect((await lastPayload())['bedtime'], '22:30');
+  });
+
+  test('jam tidur yang salah ditolak tanpa mengubah apa pun', () async {
+    expect(await actions.setBedtime('25:00'), isFalse);
+    expect(await actions.setBedtime('9:00'), isFalse);
+    expect(await actions.setBedtime(''), isFalse);
+
+    expect((await repository.read()).bedtime, '21:00');
+    expect(await outbox.pending(), isEmpty);
+  });
+
+  test('target tidur 240 sampai 720 menit diterima', () async {
+    expect(await actions.setSleepTargetMinutes(420), isTrue);
+    expect(await actions.setSleepTargetMinutes(240), isTrue);
+    expect(await actions.setSleepTargetMinutes(720), isTrue);
+
+    expect((await repository.read()).sleepTargetMinutes, 720);
+    expect((await lastPayload())['sleep_target_minutes'], 720);
+  });
+
+  test('target tidur di luar batas server ditolak tanpa menulis', () async {
+    expect(await actions.setSleepTargetMinutes(239), isFalse);
+    expect(await actions.setSleepTargetMinutes(721), isFalse);
+
+    expect((await repository.read()).sleepTargetMinutes, 480);
+    expect(await outbox.pending(), isEmpty);
+  });
+
+  test('pengingat tidur dan pesan tengah tidur dimatikan terpisah', () async {
+    expect(await actions.setSleepReminderEnabled(enabled: false), isTrue);
+
+    SettingsRow row = await repository.read();
+    expect(row.sleepReminderEnabled, isFalse);
+    expect(row.midsleepAffirmationEnabled, isTrue);
+    expect((await lastPayload())['sleep_reminder_enabled'], false);
+
+    expect(await actions.setMidsleepAffirmationEnabled(enabled: false), isTrue);
+
+    row = await repository.read();
+    expect(row.sleepReminderEnabled, isFalse);
+    expect(row.midsleepAffirmationEnabled, isFalse);
+    expect((await lastPayload())['midsleep_affirmation_enabled'], false);
+  });
+
   test('kegagalan repository menjadi false tanpa melempar', () async {
     final SettingsActions failing = SettingsActions(_ThrowingRepository());
 
     expect(await failing.setHideTitleOnLockscreen(hide: true), isFalse);
     expect(await failing.setDayStartHour(2), isFalse);
     expect(await failing.setReminderOffsets(<int>{0}), isFalse);
+    expect(await failing.setBedtime('22:00'), isFalse);
+    expect(await failing.setSleepTargetMinutes(420), isFalse);
+    expect(await failing.setSleepReminderEnabled(enabled: false), isFalse);
   });
 }
 

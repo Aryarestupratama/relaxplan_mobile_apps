@@ -79,6 +79,29 @@ class LocalNotificationsPlatform
         importance: Importance.high,
       ),
     );
+    // Pengingat tidur (TASK-P077): lembut, tanpa heads-up.
+    await _android?.createNotificationChannel(
+      AndroidNotificationChannel(
+        ReminderChannel.sleep.id,
+        AppTexts.sleepChannelName,
+        description: AppTexts.sleepChannelDescription,
+        importance: Importance.defaultImportance,
+      ),
+    );
+    // Pesan tengah tidur: tanpa suara, tanpa getar, tanpa heads-up
+    // (RULE-P071, FR-P025). Tingkat penting saluran tidak bisa dinaikkan
+    // lagi setelah dibuat.
+    await _android?.createNotificationChannel(
+      AndroidNotificationChannel(
+        ReminderChannel.sleepAffirmation.id,
+        AppTexts.sleepAffirmationChannelName,
+        description: AppTexts.sleepAffirmationChannelDescription,
+        importance: Importance.low,
+        playSound: false,
+        enableVibration: false,
+        showBadge: false,
+      ),
+    );
   }
 
   void _onResponse(NotificationResponse response) {
@@ -121,20 +144,7 @@ class LocalNotificationsPlatform
     if (!when.isAfter(earliest)) {
       return false;
     }
-    final AndroidNotificationDetails details = AndroidNotificationDetails(
-      request.channel.id,
-      AppTexts.reminderChannelDeadlineName,
-      channelDescription: AppTexts.reminderChannelDeadlineDescription,
-      icon: _smallIcon,
-      importance: Importance.high,
-      priority: Priority.high,
-      category: AndroidNotificationCategory.reminder,
-      // Layar kunci: `private` menyembunyikan isi di layar kunci aman
-      // (RULE-P045); plugin tidak menyediakan versi publik sendiri.
-      visibility: request.hideOnLockscreen
-          ? NotificationVisibility.private
-          : NotificationVisibility.public,
-    );
+    final AndroidNotificationDetails details = _detailsFor(request);
     await _plugin.zonedSchedule(
       id: request.notifId,
       scheduledDate: when,
@@ -147,6 +157,56 @@ class LocalNotificationsPlatform
       payload: request.payload,
     );
     return true;
+  }
+
+  /// Rincian notifikasi menurut saluran. Layar kunci: `private`
+  /// menyembunyikan isi di layar kunci aman (RULE-P045); plugin tidak
+  /// menyediakan versi publik sendiri.
+  AndroidNotificationDetails _detailsFor(ReminderRequest request) {
+    final NotificationVisibility visibility = request.hideOnLockscreen
+        ? NotificationVisibility.private
+        : NotificationVisibility.public;
+    switch (request.channel) {
+      case ReminderChannel.sleep:
+        return AndroidNotificationDetails(
+          ReminderChannel.sleep.id,
+          AppTexts.sleepChannelName,
+          channelDescription: AppTexts.sleepChannelDescription,
+          icon: _smallIcon,
+          importance: Importance.defaultImportance,
+          priority: Priority.defaultPriority,
+          category: AndroidNotificationCategory.reminder,
+          visibility: visibility,
+        );
+      case ReminderChannel.sleepAffirmation:
+        return AndroidNotificationDetails(
+          ReminderChannel.sleepAffirmation.id,
+          AppTexts.sleepAffirmationChannelName,
+          channelDescription: AppTexts.sleepAffirmationChannelDescription,
+          icon: _smallIcon,
+          importance: Importance.low,
+          priority: Priority.low,
+          playSound: false,
+          enableVibration: false,
+          silent: true,
+          category: AndroidNotificationCategory.reminder,
+          visibility: visibility,
+        );
+      case ReminderChannel.deadline:
+      case ReminderChannel.focus:
+        // `focus` tidak lewat jalur ini (lihat `scheduleEnd`); pengingat
+        // tenggat memakai rincian bawaan.
+        return AndroidNotificationDetails(
+          request.channel.id,
+          AppTexts.reminderChannelDeadlineName,
+          channelDescription: AppTexts.reminderChannelDeadlineDescription,
+          icon: _smallIcon,
+          importance: Importance.high,
+          priority: Priority.high,
+          category: AndroidNotificationCategory.reminder,
+          visibility: visibility,
+        );
+    }
   }
 
   @override

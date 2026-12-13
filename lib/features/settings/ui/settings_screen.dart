@@ -166,6 +166,21 @@ class SettingsScreen extends ConsumerWidget {
                     onTap: () => unawaited(_editOffsets(context, ref, row)),
                   ),
                   SettingsTile(
+                    icon: RbIcons.sleep,
+                    title: AppTexts.settingsSleepRow,
+                    value:
+                        row.sleepReminderEnabled ||
+                            row.midsleepAffirmationEnabled
+                        ? AppTexts.settingsSleepValue(
+                            row.bedtime,
+                            row.sleepTargetMinutes,
+                          )
+                        : AppTexts.settingsSleepOff,
+                    onTap: () =>
+                        unawaited(context.push(AppRoutes.sleepSettings)),
+                  ),
+
+                  SettingsTile(
                     icon: RbIcons.focus,
                     title: AppTexts.settingsFocusRow,
                     value: AppTexts.settingsFocusValue(

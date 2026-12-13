@@ -14,6 +14,7 @@ import 'package:relaxplan/features/reminders/state/reminder_setup_state.dart';
 import 'package:relaxplan/features/reminders/state/setup_providers.dart';
 import 'package:relaxplan/features/reminders/ui/battery_guide_card.dart';
 import 'package:relaxplan/features/reminders/ui/permission_status_card.dart';
+import 'package:relaxplan/features/reminders/ui/sleep_setup_card.dart';
 
 /// Penyiapan pengingat (SCR-P07, FR-P011): menjelaskan izin notifikasi dan
 /// alarm tepat waktu sebelum memintanya, lalu panduan penghemat baterai.
@@ -22,7 +23,8 @@ import 'package:relaxplan/features/reminders/ui/permission_status_card.dart';
 /// berakhir dengan "Mulai pakai" atau "Nanti saja". `false`: dibuka lagi
 /// dari Pengaturan dan ditutup dengan "Selesai" atau tombol kembali.
 ///
-/// Jam tidur ikut layar ini di Fase 2 (FR-P025); belum ada di Fase 1.
+/// Jam tidur dan target tidur ikut layar ini sejak Fase 2 (FR-P025,
+/// TASK-P077): kartu [SleepSetupCard] di antara izin dan panduan baterai.
 class ReminderSetupScreen extends ConsumerStatefulWidget {
   const ReminderSetupScreen({required this.firstRun, super.key});
 
@@ -168,6 +170,7 @@ class _ReminderSetupScreenState extends ConsumerState<ReminderSetupScreen>
               actionKey: const Key('exact_card_action'),
               prominent: false,
             ),
+            const SleepSetupCard(),
             SizedBox(height: space.cardGap),
             BatteryGuideCard(
               onOpenBattery: () => unawaited(controller.openBatterySettings()),

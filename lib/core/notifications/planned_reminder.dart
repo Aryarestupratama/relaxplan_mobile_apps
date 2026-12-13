@@ -25,19 +25,22 @@ class PlannedReminder {
     required this.key,
     required this.fireAt,
     required this.channel,
-    required this.taskId,
     required this.title,
     required this.body,
     required this.payload,
+    this.taskId,
   });
 
-  /// Kunci stabil, mis. `task:<id>:offset:60` (Schema ENT-L03).
+  /// Kunci stabil, mis. `task:<id>:offset:60` atau `sleep:bedtime:<tanggal>`
+  /// (Schema ENT-L03).
   final String key;
 
   /// Waktu tembak, tanggal dan jam lokal mengambang (RULE-P033).
   final DateTime fireAt;
   final ReminderChannel channel;
-  final String taskId;
+
+  /// Null untuk pengingat tidur (tidak terkait tugas).
+  final String? taskId;
   final String title;
   final String body;
 

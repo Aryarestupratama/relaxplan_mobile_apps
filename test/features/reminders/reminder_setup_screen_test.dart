@@ -3,18 +3,61 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:relaxplan/core/config/app_constants.dart';
+import 'package:relaxplan/core/db/app_database.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_theme.dart';
 import 'package:relaxplan/features/reminders/state/setup_providers.dart';
 import 'package:relaxplan/features/reminders/ui/reminder_setup_screen.dart';
+import 'package:relaxplan/features/settings/state/settings_actions.dart';
+import 'package:relaxplan/features/settings/state/settings_providers.dart';
 
 import 'reminder_test_fakes.dart';
+
+/// Pengganti [SettingsActions] yang mencatat panggilan tanpa basis data.
+class _SleepActions extends Fake implements SettingsActions {
+  final List<String> calls = <String>[];
+
+  @override
+  Future<bool> setBedtime(String bedtime) async {
+    calls.add('bedtime:$bedtime');
+    return true;
+  }
+
+  @override
+  Future<bool> setSleepTargetMinutes(int minutes) async {
+    calls.add('target:$minutes');
+    return true;
+  }
+}
+
+SettingsRow _settingsRow() {
+  return SettingsRow(
+    id: 'me',
+    bedtime: '21:00',
+    sleepTargetMinutes: 480,
+    sleepReminderEnabled: true,
+    midsleepAffirmationEnabled: true,
+    sleepConflictHintEnabled: true,
+    reminderOffsets: '1440,60,0',
+    hideTitleOnLockscreen: false,
+    dayStartHour: 4,
+    defaultView: 'list',
+    priorityMethod: 'level',
+    pomodoroFocusMinutes: AppConstants.defaultPomodoroFocusMinutes,
+    pomodoroShortBreakMinutes: AppConstants.defaultPomodoroShortBreakMinutes,
+    pomodoroLongBreakMinutes: AppConstants.defaultPomodoroLongBreakMinutes,
+    pomodoroCycles: AppConstants.defaultPomodoroCycles,
+  );
+}
 
 Widget _app({
   required FakeReminderPermissions permissions,
   required FakeSettingsLauncher launcher,
   required FakeSetupPreferences prefs,
   required bool firstRun,
+  _SleepActions? sleepActions,
+  Stream<SettingsRow>? settings,
 }) {
   final GoRouter router = GoRouter(
     initialLocation: '/setup',
@@ -35,6 +78,14 @@ Widget _app({
       systemSettingsLauncherProvider.overrideWithValue(launcher),
       setupPreferencesProvider.overrideWithValue(prefs),
       reminderReplanRequestProvider.overrideWithValue(() {}),
+      // Tanpa ini layar membuka basis data asli (kartu jam tidur membaca
+      // pengaturan).
+      settingsProvider.overrideWith(
+        (ref) => settings ?? Stream<SettingsRow>.value(_settingsRow()),
+      ),
+      settingsActionsProvider.overrideWithValue(
+        sleepActions ?? _SleepActions(),
+      ),
     ],
     child: MaterialApp.router(
       theme: RbTheme.light(),
@@ -74,6 +125,52 @@ void main() {
     expect(find.text(AppTexts.exactCardWhy), findsOneWidget);
     expect(perms.calls, isNot(contains('requestNotifications')));
     expect(perms.calls, isNot(contains('requestExactAlarms')));
+  });
+
+  testWidgets('kartu jam tidur: nilai, catatan gaya hidup, dan ubah target', (
+    tester,
+  ) async {
+    _tall(tester);
+    final _SleepActions actions = _SleepActions();
+    await tester.pumpWidget(
+      _app(
+        permissions: FakeReminderPermissions(),
+        launcher: FakeSettingsLauncher(),
+        prefs: FakeSetupPreferences(),
+        firstRun: true,
+        sleepActions: actions,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text(AppTexts.setupSleepTitle), findsOneWidget);
+    expect(find.text('21.00'), findsOneWidget);
+    expect(find.text('8 jam'), findsOneWidget);
+    expect(find.text(AppTexts.lifestyleNote), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('sleep_target_increase')));
+    await tester.pumpAndSettle();
+    expect(actions.calls, <String>['target:510']);
+  });
+
+  testWidgets('pengaturan gagal dibaca: kartu jam tidur tidak tampil', (
+    tester,
+  ) async {
+    _tall(tester);
+    await tester.pumpWidget(
+      _app(
+        permissions: FakeReminderPermissions(),
+        launcher: FakeSettingsLauncher(),
+        prefs: FakeSetupPreferences(),
+        firstRun: true,
+        settings: Stream<SettingsRow>.error(StateError('gagal')),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text(AppTexts.setupSleepTitle), findsNothing);
+    // Izin notifikasi tetap bisa disiapkan.
+    expect(find.text(AppTexts.notifCardWhy), findsOneWidget);
   });
 
   testWidgets('izinkan notifikasi: berubah menjadi Aktif', (tester) async {

@@ -64,19 +64,45 @@ class _FakeActions implements SettingsActions {
     calls.add('dayStart:$hour');
     return ok;
   }
+
+  @override
+  Future<bool> setBedtime(String bedtime) async {
+    calls.add('bedtime:$bedtime');
+    return ok;
+  }
+
+  @override
+  Future<bool> setSleepTargetMinutes(int minutes) async {
+    calls.add('sleepTarget:$minutes');
+    return ok;
+  }
+
+  @override
+  Future<bool> setSleepReminderEnabled({required bool enabled}) async {
+    calls.add('sleepReminder:$enabled');
+    return ok;
+  }
+
+  @override
+  Future<bool> setMidsleepAffirmationEnabled({required bool enabled}) async {
+    calls.add('midsleep:$enabled');
+    return ok;
+  }
 }
 
 SettingsRow _row({
   String offsets = '1440,60,0',
   bool hide = false,
   int dayStart = 4,
+  bool sleepReminder = true,
+  bool midsleep = true,
 }) {
   return SettingsRow(
     id: 'me',
     bedtime: '21:00',
     sleepTargetMinutes: 480,
-    sleepReminderEnabled: true,
-    midsleepAffirmationEnabled: true,
+    sleepReminderEnabled: sleepReminder,
+    midsleepAffirmationEnabled: midsleep,
     sleepConflictHintEnabled: true,
     reminderOffsets: offsets,
     hideTitleOnLockscreen: hide,
@@ -96,6 +122,7 @@ Widget _app(_FakeActions actions, {Stream<SettingsRow>? settings}) {
       GoRoute(path: '/', builder: (context, state) => const SettingsScreen()),
       for (final String path in <String>[
         AppRoutes.reminders,
+        AppRoutes.sleepSettings,
         AppRoutes.terms,
         AppRoutes.privacy,
         AppRoutes.crisisContacts,
@@ -155,6 +182,37 @@ void main() {
     expect(find.text(AppTexts.crisisTitle), findsOneWidget);
     // Bantuan dan umpan balik belum punya tujuan (OQ-P26).
     expect(find.textContaining('umpan balik'), findsNothing);
+  });
+
+  testWidgets('baris Tidur dan istirahat: nilai dan membuka layarnya', (
+    tester,
+  ) async {
+    _useTallScreen(tester);
+    await tester.pumpWidget(_app(_FakeActions()));
+    await tester.pumpAndSettle();
+
+    expect(find.text(AppTexts.settingsSleepRow), findsOneWidget);
+    expect(find.text('Tidur pukul 21.00, target 8 jam'), findsOneWidget);
+
+    await tester.tap(find.text(AppTexts.settingsSleepRow));
+    await tester.pumpAndSettle();
+
+    expect(find.text('layar:${AppRoutes.sleepSettings}'), findsOneWidget);
+  });
+
+  testWidgets('baris Tidur dan istirahat: dua pengingat mati', (tester) async {
+    _useTallScreen(tester);
+    await tester.pumpWidget(
+      _app(
+        _FakeActions(),
+        settings: Stream<SettingsRow>.value(
+          _row(sleepReminder: false, midsleep: false),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text(AppTexts.settingsSleepOff), findsOneWidget);
   });
 
   testWidgets('saklar sembunyikan judul memanggil aksi', (tester) async {

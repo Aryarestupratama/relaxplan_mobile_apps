@@ -7,6 +7,8 @@ import 'package:relaxplan/core/notifications/reminder_plan_input.dart';
 import 'package:relaxplan/core/notifications/reminder_platform.dart';
 import 'package:relaxplan/core/notifications/reminder_scheduler.dart';
 import 'package:relaxplan/core/notifications/reminder_store.dart';
+import 'package:relaxplan/core/notifications/reminder_channel.dart';
+import 'package:relaxplan/core/notifications/sleep_reminder_planner.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 
 class _FakePlatform implements ReminderPlatform {
@@ -90,6 +92,7 @@ class _Env {
           tasks: List<ReminderTask>.of(tasks),
           reminderOffsets: offsets,
           hideTitleOnLockscreen: hide,
+          sleep: sleep,
         );
       },
       clock: () => now,
@@ -105,6 +108,7 @@ class _Env {
   ];
   String offsets = '1440,60,0';
   bool hide = false;
+  SleepPlan? sleep;
   int loads = 0;
   late final ReminderScheduler scheduler;
 }
@@ -353,5 +357,126 @@ void main() {
     await e.scheduler.replan();
     expect(e.store.rows, isEmpty);
     expect(e.platform.cancelled, hasLength(5));
+  });
+
+  group('pengingat tidur (TASK-P077)', () {
+    const SleepPlan both = SleepPlan(
+      bedtime: '21:00',
+      targetMinutes: 480,
+      bedtimeEnabled: true,
+      affirmationEnabled: true,
+    );
+    const SleepPlan bedOnly = SleepPlan(
+      bedtime: '21:00',
+      targetMinutes: 480,
+      bedtimeEnabled: true,
+      affirmationEnabled: false,
+    );
+
+    test(
+      'dijadwalkan pada saluran masing-masing dan tercatat tanpa tugas',
+      () async {
+        final _Env e = _Env()
+          ..tasks = <ReminderTask>[]
+          ..sleep = both;
+        await e.scheduler.replan();
+
+        expect(e.platform.scheduled, hasLength(28));
+        final Set<ReminderChannel> channels = e.platform.scheduled
+            .map((r) => r.channel)
+            .toSet();
+        expect(channels, <ReminderChannel>{
+          ReminderChannel.sleep,
+          ReminderChannel.sleepAffirmation,
+        });
+        expect(e.store.rows, hasLength(28));
+        expect(e.store.rows.values.every((r) => r.taskId == null), isTrue);
+        expect(e.store.rows.values.map((r) => r.channel).toSet(), <String>{
+          'sleep',
+          'sleep_affirmation',
+        });
+      },
+    );
+
+    test(
+      'pesan tengah tidur dimatikan: hanya yang tersisa dibatalkan',
+      () async {
+        final _Env e = _Env()
+          ..tasks = <ReminderTask>[]
+          ..sleep = both;
+        await e.scheduler.replan();
+        e.platform.scheduled.clear();
+
+        e.sleep = bedOnly;
+        await e.scheduler.replan();
+
+        expect(e.platform.cancelled, hasLength(14));
+        expect(e.platform.scheduled, isEmpty);
+        expect(e.store.rows, hasLength(14));
+        expect(e.store.rows.values.every((r) => r.channel == 'sleep'), isTrue);
+      },
+    );
+
+    test(
+      'jam tidur berubah: semua pengingat tidur dijadwalkan ulang, ID sama',
+      () async {
+        final _Env e = _Env()
+          ..tasks = <ReminderTask>[]
+          ..sleep = bedOnly;
+        await e.scheduler.replan();
+        final Map<String, int> idsBefore = <String, int>{
+          for (final r in e.store.rows.values) r.key: r.notifId,
+        };
+        e.platform.scheduled.clear();
+
+        e.sleep = const SleepPlan(
+          bedtime: '22:00',
+          targetMinutes: 480,
+          bedtimeEnabled: true,
+          affirmationEnabled: false,
+        );
+        await e.scheduler.replan();
+
+        expect(e.platform.scheduled, hasLength(14));
+        for (final r in e.store.rows.values) {
+          expect(r.notifId, idsBefore[r.key]);
+          expect(r.fireAt.contains('T22:00'), isTrue);
+        }
+      },
+    );
+
+    test('tanpa perubahan: tidak ada penjadwalan ulang', () async {
+      final _Env e = _Env()
+        ..tasks = <ReminderTask>[]
+        ..sleep = both;
+      await e.scheduler.replan();
+      e.platform.scheduled.clear();
+
+      await e.scheduler.replan();
+
+      expect(e.platform.scheduled, isEmpty);
+      expect(e.platform.cancelled, isEmpty);
+    });
+
+    test('isi tidak memuat judul tugas dan ikut bersama tugas', () async {
+      final _Env e = _Env()..sleep = both;
+      await e.scheduler.replan();
+
+      final sleepRequests = e.platform.scheduled
+          .where(
+            (r) =>
+                r.channel == ReminderChannel.sleep ||
+                r.channel == ReminderChannel.sleepAffirmation,
+          )
+          .toList();
+      expect(sleepRequests, hasLength(28));
+      expect(sleepRequests.every((r) => !r.title.contains('Judul')), isTrue);
+      expect(
+        e.platform.scheduled.where(
+          (r) => r.channel == ReminderChannel.deadline,
+        ),
+        hasLength(5),
+      );
+    });
   });
 }

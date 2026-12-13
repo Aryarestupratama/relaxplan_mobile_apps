@@ -8,6 +8,10 @@ abstract final class ReminderPayload {
 
   static bool isFocus(String? payload) => payload == focus;
 
+  /// Pengingat tidur dan pesan tengah tidur (TASK-P077). Hanya membuka
+  /// aplikasi; tidak ada layar tujuan (RULE-P045: payload hanya ID).
+  static const String sleep = 'sleep';
+
   static String forTask(String taskId) => '$_taskPrefix$taskId';
 
   /// ID tugas dari [payload]; null bila bukan payload tugas atau kosong.

@@ -36,6 +36,9 @@ abstract final class AppRoutes {
 
   /// Pengaturan (SCR-P18, FR-P051).
   static const String settings = '/settings';
+
+  /// Pengaturan tidur dan istirahat (SCR-P31, FR-P025).
+  static const String sleepSettings = '/settings/sleep';
   static const String tasks = '/tasks';
 
   /// Bagi dengan AI (SCR-P13 s.d. P17, FR-P012).

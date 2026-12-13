@@ -28,6 +28,12 @@ abstract final class SettingsChoices {
   static const int cyclesMax = 8;
   static const int cyclesStep = 1;
 
+  /// Target tidur (menit); sama dengan validasi server (Schema ENT-P05:
+  /// 240..720), digeser per setengah jam.
+  static const int sleepTargetMin = 240;
+  static const int sleepTargetMax = 720;
+  static const int sleepTargetStep = 30;
+
   /// [value] digeser [delta], dibatasi [min]..[max].
   static int stepped(
     int value,

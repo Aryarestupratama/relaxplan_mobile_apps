@@ -1,3 +1,4 @@
+import 'package:relaxplan/core/time/floating_time.dart';
 import 'package:relaxplan/features/settings/data/settings_changes.dart';
 import 'package:relaxplan/features/settings/data/settings_repository.dart';
 import 'package:relaxplan/features/settings/state/pomodoro_values.dart';
@@ -45,6 +46,35 @@ class SettingsActions {
         pomodoroCycles: values.cycles,
       ),
     );
+  }
+
+  /// Menyimpan jam tidur `HH:mm`; menolak bentuk yang salah (FR-P025).
+  Future<bool> setBedtime(String bedtime) async {
+    final ({int hour, int minute})? time = FloatingTime.parseTime(bedtime);
+    if (time == null) {
+      return false;
+    }
+    return _guard(
+      SettingsChanges(bedtime: FloatingTime.formatTime(time.hour, time.minute)),
+    );
+  }
+
+  /// Menyimpan target tidur; menolak nilai di luar 240..720 menit (server
+  /// juga menolak).
+  Future<bool> setSleepTargetMinutes(int minutes) async {
+    if (minutes < SettingsChoices.sleepTargetMin ||
+        minutes > SettingsChoices.sleepTargetMax) {
+      return false;
+    }
+    return _guard(SettingsChanges(sleepTargetMinutes: minutes));
+  }
+
+  Future<bool> setSleepReminderEnabled({required bool enabled}) {
+    return _guard(SettingsChanges(sleepReminderEnabled: enabled));
+  }
+
+  Future<bool> setMidsleepAffirmationEnabled({required bool enabled}) {
+    return _guard(SettingsChanges(midsleepAffirmationEnabled: enabled));
   }
 
   Future<bool> _guard(SettingsChanges changes) async {
