@@ -96,6 +96,17 @@ Widget _app(
   );
 }
 
+/// Menggulirkan [finder] ke area terlihat, memproses frame-nya, lalu
+/// mengetuknya. `WidgetTester.ensureVisible` hanya memindahkan posisi gulir
+/// tanpa `pump`, jadi tanpa langkah ini `tap` masih memakai posisi lama dan
+/// meleset dari layar uji 800 x 600.
+Future<void> _tapVisible(WidgetTester tester, Finder finder) async {
+  await tester.ensureVisible(finder);
+  await tester.pumpAndSettle();
+  await tester.tap(finder);
+  await tester.pumpAndSettle();
+}
+
 void main() {
   setUpAll(() async {
     await initializeDateFormatting('id');
@@ -133,18 +144,14 @@ void main() {
     expect(find.text('Tugas Senin'), findsOneWidget);
 
     // 15 Desember 2026 adalah Selasa pada baris ketiga (indeks 2).
-    await tester.ensureVisible(find.byKey(const Key('month_day_2_1')));
-    await tester.tap(find.byKey(const Key('month_day_2_1')));
-    await tester.pumpAndSettle();
+    await _tapVisible(tester, find.byKey(const Key('month_day_2_1')));
 
     expect(find.text('Selasa, 15 Desember'), findsOneWidget);
     expect(find.text('Tugas tanggal 15'), findsOneWidget);
     expect(find.text('Tugas Senin'), findsNothing);
     expect(find.byKey(const Key('month_today')), findsOneWidget);
 
-    await tester.ensureVisible(find.byKey(const Key('month_today')));
-    await tester.tap(find.byKey(const Key('month_today')));
-    await tester.pumpAndSettle();
+    await _tapVisible(tester, find.byKey(const Key('month_today')));
     expect(find.text('Senin, 7 Desember'), findsOneWidget);
     expect(find.text('Tugas Senin'), findsOneWidget);
   });
@@ -186,9 +193,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Belum ada tugas di hari ini'), findsOneWidget);
-    await tester.ensureVisible(find.text('Tambah tugas'));
-    await tester.tap(find.text('Tambah tugas'));
-    await tester.pumpAndSettle();
+    await _tapVisible(tester, find.text('Tambah tugas'));
     expect(find.byKey(const Key('task_title_field')), findsOneWidget);
   });
 
@@ -240,9 +245,7 @@ void main() {
     expect(find.byKey(const Key('reschedule_b')), findsOneWidget);
     expect(find.byKey(const Key('reschedule_c')), findsNothing);
 
-    await tester.ensureVisible(find.byKey(const Key('reschedule_b')));
-    await tester.tap(find.byKey(const Key('reschedule_b')));
-    await tester.pumpAndSettle();
+    await _tapVisible(tester, find.byKey(const Key('reschedule_b')));
     // Atur ulang membuka formulir ubah tugas dengan isian tugas itu.
     expect(find.byKey(const Key('task_title_field')), findsOneWidget);
     expect(find.text('Rapat'), findsWidgets);
