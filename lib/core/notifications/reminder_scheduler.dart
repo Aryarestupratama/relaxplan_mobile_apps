@@ -1,5 +1,6 @@
 import 'package:relaxplan/core/notifications/planned_reminder.dart';
 import 'package:relaxplan/core/notifications/reminder_hash.dart';
+import 'package:relaxplan/core/notifications/reminder_inbox.dart';
 import 'package:relaxplan/core/notifications/reminder_plan_input.dart';
 import 'package:relaxplan/core/notifications/reminder_planner.dart';
 import 'package:relaxplan/core/notifications/reminder_platform.dart';
@@ -11,18 +12,26 @@ import 'package:relaxplan/core/notifications/reminder_store.dart';
 ///
 /// Tidak membaca basis data tugas sendiri: masukan datang dari
 /// [loadInput]. Tidak pernah meminta izin (itu urusan TASK-P041).
+///
+/// Bila [inbox] diberikan (TASK-P079), setiap pengingat yang berhasil
+/// dijadwalkan juga dicatat ke Kotak Notifikasi, pengingat yang dibatalkan
+/// sebelum berbunyi dibuang dari sana, dan penundaan dari Kotak Notifikasi
+/// dipulihkan atau dibatalkan bersama jadwal. Kegagalan [inbox] tidak
+/// pernah menghentikan penjadwalan.
 class ReminderScheduler {
   ReminderScheduler({
     required this._platform,
     required this._store,
     required this._loadInput,
     required this._clock,
+    this._inbox,
   });
 
   final ReminderPlatform _platform;
   final ReminderStore _store;
   final Future<ReminderPlanInput> Function() _loadInput;
   final DateTime Function() _clock;
+  final ReminderInbox? _inbox;
 
   Future<void>? _running;
   bool _again = false;
@@ -107,12 +116,18 @@ class ReminderScheduler {
       }
       deleteKeys.add(row.key);
     }
+    if (deleteKeys.isNotEmpty) {
+      await _inboxStep(
+        (ReminderInbox inbox) => inbox.discardPending(deleteKeys, now: now),
+      );
+    }
 
     // 2. Pengingat baru atau berubah.
     final Set<int> usedIds = <int>{
       for (final StoredReminder row in existing.values) row.notifId,
     };
     final List<StoredReminder> upserts = <StoredReminder>[];
+    final List<InboxEntryDraft> inboxDrafts = <InboxEntryDraft>[];
     for (final PlannedReminder p in planned) {
       final StoredReminder? row = existing[p.key];
       final int notifId = row?.notifId ?? _newId(p.key, usedIds);
@@ -155,12 +170,91 @@ class ReminderScheduler {
           taskId: p.taskId,
         ),
       );
+      inboxDrafts.add(
+        InboxEntryDraft(
+          reminderKey: p.key,
+          fireAt: p.fireAt,
+          channel: p.channel,
+          title: p.title,
+          body: p.body,
+          payload: p.payload,
+        ),
+      );
     }
 
+    // Kotak Notifikasi lebih dulu daripada catatan jadwal: bila penulisan
+    // catatan gagal, putaran berikutnya mencatat ulang (ID sama, idempoten).
+    if (inboxDrafts.isNotEmpty) {
+      await _inboxStep(
+        (ReminderInbox inbox) => inbox.record(inboxDrafts, now: now),
+      );
+    }
     if (upserts.isNotEmpty || deleteKeys.isNotEmpty) {
       await _store.apply(upserts: upserts, deleteKeys: deleteKeys);
     }
+    await _inboxStep((ReminderInbox inbox) => inbox.purge(now: now));
+    await _inboxStep(
+      (ReminderInbox inbox) => _syncSnoozes(
+        inbox,
+        now: now,
+        openTaskIds: <String>{for (final ReminderTask t in input.tasks) t.id},
+        full: full,
+        hide: input.hideTitleOnLockscreen,
+        exact: caps.exactAlarmsAllowed,
+      ),
+    );
     _refreshedOnce = true;
+  }
+
+  /// Penundaan dari Kotak Notifikasi: yang tugasnya sudah selesai, dihapus,
+  /// atau tak lagi bertenggat dibatalkan; pada putaran penuh sisanya
+  /// dijadwalkan ulang (alarm bisa hilang karena hentikan paksa).
+  Future<void> _syncSnoozes(
+    ReminderInbox inbox, {
+    required DateTime now,
+    required Set<String> openTaskIds,
+    required bool full,
+    required bool hide,
+    required bool exact,
+  }) async {
+    final List<PendingSnooze> snoozes = await inbox.pendingSnoozes(now: now);
+    final List<String> stale = <String>[];
+    for (final PendingSnooze snooze in snoozes) {
+      final String? taskId = snooze.taskId;
+      if (taskId != null && !openTaskIds.contains(taskId)) {
+        try {
+          await _platform.cancel(snooze.notifId);
+        } on Exception {
+          continue;
+        }
+        stale.add(snooze.id);
+      } else if (full) {
+        try {
+          await _platform.schedule(snooze.toRequest(hide: hide, exact: exact));
+        } on Exception {
+          // Dicoba lagi pada putaran penuh berikutnya.
+        }
+      }
+    }
+    if (stale.isNotEmpty) {
+      await inbox.clearSnoozes(stale);
+    }
+  }
+
+  /// Menjalankan langkah Kotak Notifikasi; galatnya tidak boleh menghentikan
+  /// penjadwalan pengingat (tanpa log yang memuat data pengguna, RULE-P040).
+  Future<void> _inboxStep(
+    Future<void> Function(ReminderInbox inbox) step,
+  ) async {
+    final ReminderInbox? inbox = _inbox;
+    if (inbox == null) {
+      return;
+    }
+    try {
+      await step(inbox);
+    } on Exception {
+      // Dicatat ulang pada putaran berikutnya.
+    }
   }
 
   bool _isPending(StoredReminder row, DateTime now) {

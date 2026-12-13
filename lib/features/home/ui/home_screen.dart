@@ -22,6 +22,7 @@ import 'package:relaxplan/features/home/ui/home_labels.dart';
 import 'package:relaxplan/features/home/ui/in_progress_carousel.dart';
 import 'package:relaxplan/features/home/ui/progress_card.dart';
 import 'package:relaxplan/features/home/ui/reminder_hint_card.dart';
+import 'package:relaxplan/features/inbox/ui/inbox_bell_button.dart';
 import 'package:relaxplan/features/reminders/state/reminder_setup_controller.dart';
 import 'package:relaxplan/features/settings/state/settings_providers.dart';
 import 'package:relaxplan/features/sync/state/sync_controller.dart';
@@ -295,6 +296,7 @@ class _Header extends StatelessWidget {
             ],
           ),
         ),
+        const InboxBellButton(),
         IconButton(
           key: const Key('focus_button'),
           tooltip: AppTexts.focusOpen,

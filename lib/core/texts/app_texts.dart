@@ -717,4 +717,46 @@ abstract final class AppTexts {
       'Jatahnya kembali sekitar $wait lagi.';
   static const String aiHintTitle = 'Tugas menumpuk?';
   static const String aiHintMessage = 'Biar AI membagi progresnya per hari.';
+
+  // Kotak Notifikasi (TASK-P079; SCR-P33, FR-P027). Hangat, tanpa rasa
+  // bersalah (RULE-P046).
+  static const String inboxTitle = 'Notifikasi';
+  static const String inboxOpen = 'Buka Notifikasi';
+
+  static String inboxOpenUnread(int count) =>
+      'Buka Notifikasi, $count belum dibaca';
+  static const String inboxEmptyTitle = 'Belum ada notifikasi';
+  static const String inboxEmptyMessage =
+      'Pengingat yang sudah berbunyi akan muncul di sini.';
+  static const String inboxRetentionNote =
+      'Riwayat pengingat disimpan di HP-mu selama 30 hari.';
+  static const String inboxLoadFailed =
+      'Notifikasi belum bisa dimuat. Coba lagi ya.';
+  static const String inboxMarkAllRead = 'Tandai semua dibaca';
+  static const String inboxUnread = 'Belum dibaca';
+  static const String inboxSnooze = 'Tunda';
+  static const String inboxSnoozeTitle = 'Ingatkan lagi';
+  static const String inboxSnoozeTomorrow = 'Besok pagi';
+
+  static String inboxSnoozeIn(int minutes) {
+    if (minutes < 60) {
+      return '$minutes menit lagi';
+    }
+    return '${minutes ~/ 60} jam lagi';
+  }
+
+  static String inboxSnoozedUntil(String time) => 'Ditunda sampai $time';
+  static String inboxSnoozedDone(String time) =>
+      'Oke, kami ingatkan lagi pukul $time.';
+  static const String inboxSnoozeFailed =
+      'Belum bisa menunda sekarang. Coba lagi ya.';
+  static const String inboxDeleted = 'Notifikasi dihapus.';
+  static const String inboxDeleteFailed =
+      'Notifikasi belum bisa dihapus. Coba lagi ya.';
+  static const String inboxRestoreFailed =
+      'Notifikasi belum bisa dikembalikan.';
+  static const String inboxYesterday = 'Kemarin';
+
+  static String inboxSnoozeItem(String title) => 'Tunda: $title';
+  static String inboxDeleteItem(String title) => 'Hapus: $title';
 }

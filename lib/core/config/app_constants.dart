@@ -58,6 +58,19 @@ abstract final class AppConstants {
   /// Menit dalam sehari; selisih pengingat "sehari sebelum" memakai ini.
   static const int minutesPerDay = 24 * 60;
 
+  /// Kotak Notifikasi (TASK-P079, FR-P027): riwayat pengingat lokal dibuang
+  /// setelah 30 hari (Schema ENT-L04).
+  static const int inboxRetentionDays = 30;
+
+  /// Pilihan Tunda di Kotak Notifikasi `[Assumption]`: menit dari sekarang,
+  /// dan "besok pagi" pada [reminderDateOnlyHour] hari berikutnya.
+  static const int inboxSnoozeShortMinutes = 10;
+  static const int inboxSnoozeLongMinutes = 60;
+
+  /// Selang hitung ulang daftar Kotak Notifikasi agar pengingat yang baru
+  /// jatuh tempo muncul tanpa perubahan data.
+  static const Duration inboxRefreshInterval = Duration(minutes: 1);
+
   /// Bawaan Pomodoro (FR-P023); sama dengan bawaan server (Schema ENT-P05).
   static const int defaultPomodoroFocusMinutes = 25;
   static const int defaultPomodoroShortBreakMinutes = 5;

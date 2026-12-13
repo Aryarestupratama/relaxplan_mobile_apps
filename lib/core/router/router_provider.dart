@@ -13,6 +13,7 @@ import 'package:relaxplan/features/auth/ui/verify_email_screen.dart';
 import 'package:relaxplan/features/crisis/ui/crisis_contacts_screen.dart';
 import 'package:relaxplan/features/focus/ui/focus_screen.dart';
 import 'package:relaxplan/features/home/ui/home_screen.dart';
+import 'package:relaxplan/features/inbox/ui/inbox_screen.dart';
 import 'package:relaxplan/features/legal/data/legal_kind.dart';
 import 'package:relaxplan/features/legal/ui/legal_screen.dart';
 import 'package:relaxplan/features/onboarding/state/onboarding_providers.dart';
@@ -109,6 +110,10 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.sleepSettings,
         builder: (context, state) => const SleepSettingsScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.notifications,
+        builder: (context, state) => const InboxScreen(),
       ),
       GoRoute(
         path: AppRoutes.home,

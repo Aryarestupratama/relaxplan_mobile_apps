@@ -5813,6 +5813,585 @@ class FocusSessionsCompanion extends UpdateCompanion<FocusSession> {
   }
 }
 
+class $InboxNotificationsTable extends InboxNotifications
+    with TableInfo<$InboxNotificationsTable, InboxNotificationRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $InboxNotificationsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _reminderKeyMeta = const VerificationMeta(
+    'reminderKey',
+  );
+  @override
+  late final GeneratedColumn<String> reminderKey = GeneratedColumn<String>(
+    'reminder_key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
+  @override
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+    'title',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _bodyMeta = const VerificationMeta('body');
+  @override
+  late final GeneratedColumn<String> body = GeneratedColumn<String>(
+    'body',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _payloadMeta = const VerificationMeta(
+    'payload',
+  );
+  @override
+  late final GeneratedColumn<String> payload = GeneratedColumn<String>(
+    'payload',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _firedAtMeta = const VerificationMeta(
+    'firedAt',
+  );
+  @override
+  late final GeneratedColumn<String> firedAt = GeneratedColumn<String>(
+    'fired_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _isReadMeta = const VerificationMeta('isRead');
+  @override
+  late final GeneratedColumn<bool> isRead = GeneratedColumn<bool>(
+    'is_read',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_read" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _snoozedUntilMeta = const VerificationMeta(
+    'snoozedUntil',
+  );
+  @override
+  late final GeneratedColumn<String> snoozedUntil = GeneratedColumn<String>(
+    'snoozed_until',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    reminderKey,
+    kind,
+    title,
+    body,
+    payload,
+    firedAt,
+    isRead,
+    snoozedUntil,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'inbox_notifications';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<InboxNotificationRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('reminder_key')) {
+      context.handle(
+        _reminderKeyMeta,
+        reminderKey.isAcceptableOrUnknown(
+          data['reminder_key']!,
+          _reminderKeyMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_reminderKeyMeta);
+    }
+    if (data.containsKey('kind')) {
+      context.handle(
+        _kindMeta,
+        kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_kindMeta);
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+        _titleMeta,
+        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_titleMeta);
+    }
+    if (data.containsKey('body')) {
+      context.handle(
+        _bodyMeta,
+        body.isAcceptableOrUnknown(data['body']!, _bodyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_bodyMeta);
+    }
+    if (data.containsKey('payload')) {
+      context.handle(
+        _payloadMeta,
+        payload.isAcceptableOrUnknown(data['payload']!, _payloadMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_payloadMeta);
+    }
+    if (data.containsKey('fired_at')) {
+      context.handle(
+        _firedAtMeta,
+        firedAt.isAcceptableOrUnknown(data['fired_at']!, _firedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_firedAtMeta);
+    }
+    if (data.containsKey('is_read')) {
+      context.handle(
+        _isReadMeta,
+        isRead.isAcceptableOrUnknown(data['is_read']!, _isReadMeta),
+      );
+    }
+    if (data.containsKey('snoozed_until')) {
+      context.handle(
+        _snoozedUntilMeta,
+        snoozedUntil.isAcceptableOrUnknown(
+          data['snoozed_until']!,
+          _snoozedUntilMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  InboxNotificationRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return InboxNotificationRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      reminderKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}reminder_key'],
+      )!,
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      )!,
+      title: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title'],
+      )!,
+      body: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}body'],
+      )!,
+      payload: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}payload'],
+      )!,
+      firedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}fired_at'],
+      )!,
+      isRead: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_read'],
+      )!,
+      snoozedUntil: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}snoozed_until'],
+      ),
+    );
+  }
+
+  @override
+  $InboxNotificationsTable createAlias(String alias) {
+    return $InboxNotificationsTable(attachedDatabase, alias);
+  }
+}
+
+class InboxNotificationRow extends DataClass
+    implements Insertable<InboxNotificationRow> {
+  /// `<reminder_key>@<fired_at>`: waktu tembak ikut di ID supaya pengingat
+  /// yang sudah berbunyi tidak tertimpa saat tenggat tugas digeser.
+  final String id;
+
+  /// Kunci pengingat asal (Schema ENT-L03), mis. `task:<id>:offset:60`.
+  final String reminderKey;
+
+  /// Saluran: `deadline`, `sleep`, atau `sleep_affirmation`.
+  final String kind;
+  final String title;
+  final String body;
+
+  /// Hanya ID (RULE-P045): `task:<id>` atau `sleep`.
+  final String payload;
+
+  /// Waktu tembak lokal mengambang, ISO-8601 tanpa zona (RULE-P033).
+  final String firedAt;
+  final bool isRead;
+
+  /// Waktu lokal mengambang pengingat ini berbunyi lagi; null bila tidak
+  /// ditunda.
+  final String? snoozedUntil;
+  const InboxNotificationRow({
+    required this.id,
+    required this.reminderKey,
+    required this.kind,
+    required this.title,
+    required this.body,
+    required this.payload,
+    required this.firedAt,
+    required this.isRead,
+    this.snoozedUntil,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['reminder_key'] = Variable<String>(reminderKey);
+    map['kind'] = Variable<String>(kind);
+    map['title'] = Variable<String>(title);
+    map['body'] = Variable<String>(body);
+    map['payload'] = Variable<String>(payload);
+    map['fired_at'] = Variable<String>(firedAt);
+    map['is_read'] = Variable<bool>(isRead);
+    if (!nullToAbsent || snoozedUntil != null) {
+      map['snoozed_until'] = Variable<String>(snoozedUntil);
+    }
+    return map;
+  }
+
+  InboxNotificationsCompanion toCompanion(bool nullToAbsent) {
+    return InboxNotificationsCompanion(
+      id: Value(id),
+      reminderKey: Value(reminderKey),
+      kind: Value(kind),
+      title: Value(title),
+      body: Value(body),
+      payload: Value(payload),
+      firedAt: Value(firedAt),
+      isRead: Value(isRead),
+      snoozedUntil: snoozedUntil == null && nullToAbsent
+          ? const Value.absent()
+          : Value(snoozedUntil),
+    );
+  }
+
+  factory InboxNotificationRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return InboxNotificationRow(
+      id: serializer.fromJson<String>(json['id']),
+      reminderKey: serializer.fromJson<String>(json['reminderKey']),
+      kind: serializer.fromJson<String>(json['kind']),
+      title: serializer.fromJson<String>(json['title']),
+      body: serializer.fromJson<String>(json['body']),
+      payload: serializer.fromJson<String>(json['payload']),
+      firedAt: serializer.fromJson<String>(json['firedAt']),
+      isRead: serializer.fromJson<bool>(json['isRead']),
+      snoozedUntil: serializer.fromJson<String?>(json['snoozedUntil']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'reminderKey': serializer.toJson<String>(reminderKey),
+      'kind': serializer.toJson<String>(kind),
+      'title': serializer.toJson<String>(title),
+      'body': serializer.toJson<String>(body),
+      'payload': serializer.toJson<String>(payload),
+      'firedAt': serializer.toJson<String>(firedAt),
+      'isRead': serializer.toJson<bool>(isRead),
+      'snoozedUntil': serializer.toJson<String?>(snoozedUntil),
+    };
+  }
+
+  InboxNotificationRow copyWith({
+    String? id,
+    String? reminderKey,
+    String? kind,
+    String? title,
+    String? body,
+    String? payload,
+    String? firedAt,
+    bool? isRead,
+    Value<String?> snoozedUntil = const Value.absent(),
+  }) => InboxNotificationRow(
+    id: id ?? this.id,
+    reminderKey: reminderKey ?? this.reminderKey,
+    kind: kind ?? this.kind,
+    title: title ?? this.title,
+    body: body ?? this.body,
+    payload: payload ?? this.payload,
+    firedAt: firedAt ?? this.firedAt,
+    isRead: isRead ?? this.isRead,
+    snoozedUntil: snoozedUntil.present ? snoozedUntil.value : this.snoozedUntil,
+  );
+  InboxNotificationRow copyWithCompanion(InboxNotificationsCompanion data) {
+    return InboxNotificationRow(
+      id: data.id.present ? data.id.value : this.id,
+      reminderKey: data.reminderKey.present
+          ? data.reminderKey.value
+          : this.reminderKey,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      title: data.title.present ? data.title.value : this.title,
+      body: data.body.present ? data.body.value : this.body,
+      payload: data.payload.present ? data.payload.value : this.payload,
+      firedAt: data.firedAt.present ? data.firedAt.value : this.firedAt,
+      isRead: data.isRead.present ? data.isRead.value : this.isRead,
+      snoozedUntil: data.snoozedUntil.present
+          ? data.snoozedUntil.value
+          : this.snoozedUntil,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('InboxNotificationRow(')
+          ..write('id: $id, ')
+          ..write('reminderKey: $reminderKey, ')
+          ..write('kind: $kind, ')
+          ..write('title: $title, ')
+          ..write('body: $body, ')
+          ..write('payload: $payload, ')
+          ..write('firedAt: $firedAt, ')
+          ..write('isRead: $isRead, ')
+          ..write('snoozedUntil: $snoozedUntil')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    reminderKey,
+    kind,
+    title,
+    body,
+    payload,
+    firedAt,
+    isRead,
+    snoozedUntil,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is InboxNotificationRow &&
+          other.id == this.id &&
+          other.reminderKey == this.reminderKey &&
+          other.kind == this.kind &&
+          other.title == this.title &&
+          other.body == this.body &&
+          other.payload == this.payload &&
+          other.firedAt == this.firedAt &&
+          other.isRead == this.isRead &&
+          other.snoozedUntil == this.snoozedUntil);
+}
+
+class InboxNotificationsCompanion
+    extends UpdateCompanion<InboxNotificationRow> {
+  final Value<String> id;
+  final Value<String> reminderKey;
+  final Value<String> kind;
+  final Value<String> title;
+  final Value<String> body;
+  final Value<String> payload;
+  final Value<String> firedAt;
+  final Value<bool> isRead;
+  final Value<String?> snoozedUntil;
+  final Value<int> rowid;
+  const InboxNotificationsCompanion({
+    this.id = const Value.absent(),
+    this.reminderKey = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.title = const Value.absent(),
+    this.body = const Value.absent(),
+    this.payload = const Value.absent(),
+    this.firedAt = const Value.absent(),
+    this.isRead = const Value.absent(),
+    this.snoozedUntil = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  InboxNotificationsCompanion.insert({
+    required String id,
+    required String reminderKey,
+    required String kind,
+    required String title,
+    required String body,
+    required String payload,
+    required String firedAt,
+    this.isRead = const Value.absent(),
+    this.snoozedUntil = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       reminderKey = Value(reminderKey),
+       kind = Value(kind),
+       title = Value(title),
+       body = Value(body),
+       payload = Value(payload),
+       firedAt = Value(firedAt);
+  static Insertable<InboxNotificationRow> custom({
+    Expression<String>? id,
+    Expression<String>? reminderKey,
+    Expression<String>? kind,
+    Expression<String>? title,
+    Expression<String>? body,
+    Expression<String>? payload,
+    Expression<String>? firedAt,
+    Expression<bool>? isRead,
+    Expression<String>? snoozedUntil,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (reminderKey != null) 'reminder_key': reminderKey,
+      if (kind != null) 'kind': kind,
+      if (title != null) 'title': title,
+      if (body != null) 'body': body,
+      if (payload != null) 'payload': payload,
+      if (firedAt != null) 'fired_at': firedAt,
+      if (isRead != null) 'is_read': isRead,
+      if (snoozedUntil != null) 'snoozed_until': snoozedUntil,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  InboxNotificationsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? reminderKey,
+    Value<String>? kind,
+    Value<String>? title,
+    Value<String>? body,
+    Value<String>? payload,
+    Value<String>? firedAt,
+    Value<bool>? isRead,
+    Value<String?>? snoozedUntil,
+    Value<int>? rowid,
+  }) {
+    return InboxNotificationsCompanion(
+      id: id ?? this.id,
+      reminderKey: reminderKey ?? this.reminderKey,
+      kind: kind ?? this.kind,
+      title: title ?? this.title,
+      body: body ?? this.body,
+      payload: payload ?? this.payload,
+      firedAt: firedAt ?? this.firedAt,
+      isRead: isRead ?? this.isRead,
+      snoozedUntil: snoozedUntil ?? this.snoozedUntil,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (reminderKey.present) {
+      map['reminder_key'] = Variable<String>(reminderKey.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (body.present) {
+      map['body'] = Variable<String>(body.value);
+    }
+    if (payload.present) {
+      map['payload'] = Variable<String>(payload.value);
+    }
+    if (firedAt.present) {
+      map['fired_at'] = Variable<String>(firedAt.value);
+    }
+    if (isRead.present) {
+      map['is_read'] = Variable<bool>(isRead.value);
+    }
+    if (snoozedUntil.present) {
+      map['snoozed_until'] = Variable<String>(snoozedUntil.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('InboxNotificationsCompanion(')
+          ..write('id: $id, ')
+          ..write('reminderKey: $reminderKey, ')
+          ..write('kind: $kind, ')
+          ..write('title: $title, ')
+          ..write('body: $body, ')
+          ..write('payload: $payload, ')
+          ..write('firedAt: $firedAt, ')
+          ..write('isRead: $isRead, ')
+          ..write('snoozedUntil: $snoozedUntil, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -5828,6 +6407,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $ScheduledRemindersTable scheduledReminders =
       $ScheduledRemindersTable(this);
   late final $FocusSessionsTable focusSessions = $FocusSessionsTable(this);
+  late final $InboxNotificationsTable inboxNotifications =
+      $InboxNotificationsTable(this);
   late final Index idxTasksDueDate = Index(
     'idx_tasks_due_date',
     'CREATE INDEX idx_tasks_due_date ON tasks (due_date)',
@@ -5856,6 +6437,14 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'idx_focus_sessions_task_id',
     'CREATE INDEX idx_focus_sessions_task_id ON focus_sessions (task_id)',
   );
+  late final Index idxInboxFiredAt = Index(
+    'idx_inbox_fired_at',
+    'CREATE INDEX idx_inbox_fired_at ON inbox_notifications (fired_at)',
+  );
+  late final Index idxInboxReminderKey = Index(
+    'idx_inbox_reminder_key',
+    'CREATE INDEX idx_inbox_reminder_key ON inbox_notifications (reminder_key)',
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -5870,6 +6459,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     syncStateEntries,
     scheduledReminders,
     focusSessions,
+    inboxNotifications,
     idxTasksDueDate,
     idxTasksPlanId,
     idxTasksStatus,
@@ -5877,6 +6467,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     idxOutboxSeq,
     idxFocusSessionsStartedAt,
     idxFocusSessionsTaskId,
+    idxInboxFiredAt,
+    idxInboxReminderKey,
   ];
 }
 
@@ -8639,6 +9231,299 @@ typedef $$FocusSessionsTableProcessedTableManager =
       FocusSession,
       PrefetchHooks Function()
     >;
+typedef $$InboxNotificationsTableCreateCompanionBuilder =
+    InboxNotificationsCompanion Function({
+      required String id,
+      required String reminderKey,
+      required String kind,
+      required String title,
+      required String body,
+      required String payload,
+      required String firedAt,
+      Value<bool> isRead,
+      Value<String?> snoozedUntil,
+      Value<int> rowid,
+    });
+typedef $$InboxNotificationsTableUpdateCompanionBuilder =
+    InboxNotificationsCompanion Function({
+      Value<String> id,
+      Value<String> reminderKey,
+      Value<String> kind,
+      Value<String> title,
+      Value<String> body,
+      Value<String> payload,
+      Value<String> firedAt,
+      Value<bool> isRead,
+      Value<String?> snoozedUntil,
+      Value<int> rowid,
+    });
+
+class $$InboxNotificationsTableFilterComposer
+    extends Composer<_$AppDatabase, $InboxNotificationsTable> {
+  $$InboxNotificationsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get reminderKey => $composableBuilder(
+    column: $table.reminderKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get body => $composableBuilder(
+    column: $table.body,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get payload => $composableBuilder(
+    column: $table.payload,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get firedAt => $composableBuilder(
+    column: $table.firedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isRead => $composableBuilder(
+    column: $table.isRead,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get snoozedUntil => $composableBuilder(
+    column: $table.snoozedUntil,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$InboxNotificationsTableOrderingComposer
+    extends Composer<_$AppDatabase, $InboxNotificationsTable> {
+  $$InboxNotificationsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get reminderKey => $composableBuilder(
+    column: $table.reminderKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get body => $composableBuilder(
+    column: $table.body,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get payload => $composableBuilder(
+    column: $table.payload,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get firedAt => $composableBuilder(
+    column: $table.firedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isRead => $composableBuilder(
+    column: $table.isRead,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get snoozedUntil => $composableBuilder(
+    column: $table.snoozedUntil,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$InboxNotificationsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $InboxNotificationsTable> {
+  $$InboxNotificationsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get reminderKey => $composableBuilder(
+    column: $table.reminderKey,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<String> get body =>
+      $composableBuilder(column: $table.body, builder: (column) => column);
+
+  GeneratedColumn<String> get payload =>
+      $composableBuilder(column: $table.payload, builder: (column) => column);
+
+  GeneratedColumn<String> get firedAt =>
+      $composableBuilder(column: $table.firedAt, builder: (column) => column);
+
+  GeneratedColumn<bool> get isRead =>
+      $composableBuilder(column: $table.isRead, builder: (column) => column);
+
+  GeneratedColumn<String> get snoozedUntil => $composableBuilder(
+    column: $table.snoozedUntil,
+    builder: (column) => column,
+  );
+}
+
+class $$InboxNotificationsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $InboxNotificationsTable,
+          InboxNotificationRow,
+          $$InboxNotificationsTableFilterComposer,
+          $$InboxNotificationsTableOrderingComposer,
+          $$InboxNotificationsTableAnnotationComposer,
+          $$InboxNotificationsTableCreateCompanionBuilder,
+          $$InboxNotificationsTableUpdateCompanionBuilder,
+          (
+            InboxNotificationRow,
+            BaseReferences<
+              _$AppDatabase,
+              $InboxNotificationsTable,
+              InboxNotificationRow
+            >,
+          ),
+          InboxNotificationRow,
+          PrefetchHooks Function()
+        > {
+  $$InboxNotificationsTableTableManager(
+    _$AppDatabase db,
+    $InboxNotificationsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$InboxNotificationsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$InboxNotificationsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$InboxNotificationsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> reminderKey = const Value.absent(),
+                Value<String> kind = const Value.absent(),
+                Value<String> title = const Value.absent(),
+                Value<String> body = const Value.absent(),
+                Value<String> payload = const Value.absent(),
+                Value<String> firedAt = const Value.absent(),
+                Value<bool> isRead = const Value.absent(),
+                Value<String?> snoozedUntil = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => InboxNotificationsCompanion(
+                id: id,
+                reminderKey: reminderKey,
+                kind: kind,
+                title: title,
+                body: body,
+                payload: payload,
+                firedAt: firedAt,
+                isRead: isRead,
+                snoozedUntil: snoozedUntil,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String reminderKey,
+                required String kind,
+                required String title,
+                required String body,
+                required String payload,
+                required String firedAt,
+                Value<bool> isRead = const Value.absent(),
+                Value<String?> snoozedUntil = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => InboxNotificationsCompanion.insert(
+                id: id,
+                reminderKey: reminderKey,
+                kind: kind,
+                title: title,
+                body: body,
+                payload: payload,
+                firedAt: firedAt,
+                isRead: isRead,
+                snoozedUntil: snoozedUntil,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$InboxNotificationsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $InboxNotificationsTable,
+      InboxNotificationRow,
+      $$InboxNotificationsTableFilterComposer,
+      $$InboxNotificationsTableOrderingComposer,
+      $$InboxNotificationsTableAnnotationComposer,
+      $$InboxNotificationsTableCreateCompanionBuilder,
+      $$InboxNotificationsTableUpdateCompanionBuilder,
+      (
+        InboxNotificationRow,
+        BaseReferences<
+          _$AppDatabase,
+          $InboxNotificationsTable,
+          InboxNotificationRow
+        >,
+      ),
+      InboxNotificationRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -8661,4 +9546,6 @@ class $AppDatabaseManager {
       $$ScheduledRemindersTableTableManager(_db, _db.scheduledReminders);
   $$FocusSessionsTableTableManager get focusSessions =>
       $$FocusSessionsTableTableManager(_db, _db.focusSessions);
+  $$InboxNotificationsTableTableManager get inboxNotifications =>
+      $$InboxNotificationsTableTableManager(_db, _db.inboxNotifications);
 }

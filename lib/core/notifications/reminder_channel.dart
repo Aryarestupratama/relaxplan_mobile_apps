@@ -17,4 +17,14 @@ enum ReminderChannel {
 
   /// ID saluran di sistem dan nilai kolom `channel` (Schema ENT-L03).
   final String id;
+
+  /// Saluran dari [id] (kolom `channel` atau `kind`); null bila tak dikenal.
+  static ReminderChannel? fromId(String id) {
+    for (final ReminderChannel channel in ReminderChannel.values) {
+      if (channel.id == id) {
+        return channel;
+      }
+    }
+    return null;
+  }
 }

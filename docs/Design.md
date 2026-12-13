@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Design System dan Spesifikasi Layar
-Version: 0.24 | Status: Draft | Last updated: 2026-12-13
+Version: 0.25 | Status: Draft | Last updated: 2026-12-13
 Depends on: PRD Relaxplan Mobile, Architecture Relaxplan Mobile, Design RelaxMate Mobile, Design RelaxBoss (web) | Owner: Founder (solo developer)
 
 Label: `[Verified]` ada sumber, `[Assumption]` bisa diubah. Kedalaman: **Lite**. Platform: Android (phone) dulu, mode terang, portrait saja. Tata letak layar yang tidak tertulis dibangun sederhana (fungsi dulu) memakai token dan komponen di dokumen ini (RULE-P007). **Layar yang sudah dibangun: SCR-P18 (Pengaturan, Fase 1), SCR-P09 (Beranda), SCR-P10 (Tambah dan ubah tugas), SCR-P11 (Detail tugas), dan SCR-P12 (Tugas, tampilan Daftar), dan SCR-P03 s.d. SCR-P06 (Daftar, Masuk, Lupa kata sandi, Cek email), SCR-P20 (Hapus akun), SCR-P47 (teks Ketentuan dan Privasi), SCR-P22 (Perbarui aplikasi), SCR-P07 (Penyiapan, notifikasi dan jam tidur), SCR-P31 (Pengaturan tidur dan istirahat), SCR-P21 (Kontak bantuan), dan SCR-P02 (Onboarding); lihat bagian 4.**
@@ -121,7 +121,7 @@ Komponen yang sudah ada di RelaxMate (`AuthScaffold`, `PasswordField`, `EmptySta
 | CMP-P20 | `TimelineBlock` | Blok pastel dengan aksen kiri 4dp, judul, rentang waktu, ikon status; berdampingan setengah lebar bila bertumpuk, dengan chip "Bentrok"; penanda "Waktu tidur" berupa garis tipis dan area di bawahnya `surfaceAlt` | 2 |
 | CMP-P21 | `FocusRing` | Cincin ~260dp, lintasan `border`, isian `primary`, angka 56sp di tengah, "+5 menit" pil di bawah, kontrol: berhenti (sekunder 52dp), putar atau jeda (utama 72dp), lewati (sekunder 52dp) | 2 |
 | CMP-P22 | `BreakReminderCard` | Kartu putih dengan kotak ikon pastel, judul, deskripsi satu baris, dan tombol centang bulat 48dp; hanya penanda tampilan | 2 |
-| CMP-P23 | `NotificationRow` | Kartu putih: kotak ikon pastel 40dp, judul, satu baris deskripsi, waktu di kanan, titik belum dibaca `primary`; geser untuk Tunda dan Hapus | 2 |
+| CMP-P23 | `NotificationRow` | Kartu putih: kotak ikon pastel 40dp, judul, satu baris deskripsi, waktu di kanan, titik belum dibaca `primary`; geser untuk Tunda dan Hapus. **Dibangun (TASK-P079) dengan selisih:** aksi Tunda dan Hapus berupa dua tombol teks berikon di dalam kartu (bukan geser) agar terjangkau TalkBack; item ditunda memakai ikon jam dan teks "Ditunda sampai ..."; judul item yang sudah dibaca memakai `textSecondary` | 2 |
 | CMP-P24 | `NoteCard`, `DateHeader` | Kartu catatan (topik, kutipan 2 baris, chip kategori dan tugas tertaut); header tanggal yang menempel saat gulir | 3 |
 | CMP-P25 | `ChartCard` | Batang `primary` di atas kartu putih, garis kisi `border`, label nilai di atas batang, pita `softLavender` untuk hari ini, hari mendatang berupa placeholder garis, padanan teks satu baris di bawah grafik | 3 |
 | CMP-P26 | `MatrixMiniMap` dan `QuadrantPage` | Kartu 2x2 petak kuadran (ikon, nama pendek, jumlah), satu kuadran per halaman dengan indikator halaman; geser antarkuadran | 4 |
@@ -202,7 +202,7 @@ Kolom "Mockup" merujuk ke kelompok prompt Stitch (O: Onboarding, B: Beranda, A: 
 | SCR-P30 | Fokus: ringkasan sesi | Login | FR-P023 | 2 | F4 |
 | SCR-P31 | Pengaturan: tidur dan istirahat | Login | FR-P025 | 2 | P2 |
 | SCR-P32 | Dialog bentrok jam tidur | Login | FR-P026 | 2 | P4 |
-| SCR-P33 | Notifikasi (kotak masuk) | Login | FR-P027 | 2 | P3 |
+| SCR-P33 | Notifikasi (kotak masuk); dibangun sederhana di TASK-P079 `[Assumption: tanpa mockup P3]`: daftar `NotificationRow` terbaru dulu, "Tandai semua dibaca", catatan retensi 30 hari, `LifestyleNote` bila ada pengingat tidur, sheet Tunda (10 menit, 1 jam, besok pagi); dibuka dari lonceng di bar atas Beranda | Login | FR-P027 | 2 | P3 |
 | SCR-P34 | Pencarian (hasil dan kosong) | Login | FR-P027 | 2 | R2-3 |
 | SCR-P35 | Catatan: daftar | Login | FR-P030 | 3 | C1 |
 | SCR-P36 | Catatan baru | Login | FR-P030 | 3 | C2 |
@@ -381,3 +381,4 @@ Jangan memakai: "gagal", "malas", "buruk", "terlambat!", hitungan streak, atau k
 | 0.22 | 2026-12-12 | TASK-P075: SCR-P27 (siap mulai), SCR-P28 (timer berjalan), SCR-P30 (ringkasan sesi) dibangun sederhana (fungsi dulu). Belum dijalankan di perangkat. |
 | 0.23 | 2026-12-12 | TASK-P076: SCR-P29 (istirahat) dibangun dengan CMP-P22 `BreakReminderCard`; ringkasan SCR-P30 menawarkan istirahat; baris "Fokus dan jeda" dan sheetnya di Pengaturan (SCR-P18). Belum dijalankan di perangkat. |
 | 0.24 | 2026-12-13 | TASK-P077: SCR-P31 (tidur dan istirahat) dibangun, jam tidur ditambahkan ke SCR-P07, baris "Tidur dan istirahat" di SCR-P18. Belum dijalankan di perangkat. |
+| 0.25 | 2026-12-13 | TASK-P079: SCR-P33 dan CMP-P23 dibangun sederhana (aksi berupa tombol, bukan geser); lonceng dengan lencana `primary` di bar atas Beranda. Belum dijalankan di perangkat. |

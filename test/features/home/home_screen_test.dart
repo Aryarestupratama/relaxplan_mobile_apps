@@ -15,6 +15,7 @@ import 'package:relaxplan/core/time/day_clock.dart';
 import 'package:relaxplan/features/auth/state/session_controller.dart';
 import 'package:relaxplan/features/categories/state/category_providers.dart';
 import 'package:relaxplan/features/home/ui/home_screen.dart';
+import 'package:relaxplan/features/inbox/state/inbox_providers.dart';
 import 'package:relaxplan/features/reminders/state/setup_providers.dart';
 import 'package:relaxplan/features/settings/state/settings_providers.dart';
 import 'package:relaxplan/features/sync/state/sync_controller.dart';
@@ -74,6 +75,7 @@ Widget _app(
   bool notificationsOn = true,
   SyncStatus syncStatus = SyncStatus.synced,
   int pendingMutations = 0,
+  int inboxUnread = 0,
 }) {
   final GoRouter router = GoRouter(
     routes: <RouteBase>[
@@ -83,6 +85,10 @@ Widget _app(
         builder: (context, state) => Scaffold(
           body: Text('tasks:${state.uri.queryParameters['category']}'),
         ),
+      ),
+      GoRoute(
+        path: '/notifications',
+        builder: (context, state) => const Scaffold(body: Text('notifikasi')),
       ),
       GoRoute(
         path: '/settings',
@@ -105,6 +111,7 @@ Widget _app(
       // Minggu, 6 Des 2026, pukul 10.00.
       clockProvider.overrideWithValue(() => DateTime(2026, 12, 6, 10)),
       taskActionsProvider.overrideWithValue(actions),
+      inboxUnreadCountProvider.overrideWithValue(inboxUnread),
       userDisplayNameProvider.overrideWithValue(null),
       reminderPermissionsProvider.overrideWithValue(
         FakeReminderPermissions(notifications: notificationsOn),
@@ -274,6 +281,29 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('pengaturan'), findsOneWidget);
+  });
+
+  testWidgets('lonceng membuka Notifikasi dan lencana memuat jumlah', (
+    tester,
+  ) async {
+    _useTallScreen(tester);
+    await tester.pumpWidget(_app(_FakeActions(), inboxUnread: 3));
+    await tester.pumpAndSettle();
+
+    expect(find.byTooltip('Buka Notifikasi, 3 belum dibaca'), findsOneWidget);
+    expect(find.text('3'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('inbox_button')));
+    await tester.pumpAndSettle();
+    expect(find.text('notifikasi'), findsOneWidget);
+  });
+
+  testWidgets('tanpa notifikasi baru lencana tidak tampil', (tester) async {
+    _useTallScreen(tester);
+    await tester.pumpWidget(_app(_FakeActions()));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Buka Notifikasi'), findsOneWidget);
+    expect(find.text('0'), findsNothing);
   });
 
   testWidgets('Lihat semua membuka layar Tugas', (tester) async {

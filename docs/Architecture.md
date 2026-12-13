@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Architecture
-Version: 0.59 | Status: Draft | Last updated: 2026-12-13
+Version: 0.60 | Status: Draft | Last updated: 2026-12-13
 Depends on: PRD Relaxplan Mobile, Architecture RelaxMate Mobile, Architecture RelaxBoss (web), Schema Relaxplan Mobile, Rules Relaxplan Mobile | Owner: Founder (solo developer)
 
 Label: `[Verified]` ada sumber (untuk bagian yang disalin dari RelaxMate: Architecture RelaxMate Mobile), `[Inference]` kesimpulan, `[Assumption]` bisa diubah. **Belum ada kode Relaxplan**; semua yang tidak berlabel `[Verified]` adalah rencana dan harus diperbarui mengikuti kode begitu ada (bila berbeda dari kode, kode yang benar). Kedalaman: **Lite**. Dokumen ini hanya mengatur sisi mobile dan tambahan di backend. Subsistem AI (rotasi key, `ChatCompletionClient`, `CrisisDetector`), enkripsi, dan admin tetap di Architecture web dan tidak diulang.
@@ -87,7 +87,7 @@ relaxplan-mobile-apps/              # nama repo; paket Dart: relaxplan
       schedule/   # (Fase 2) minggu, bulan, timeline, bentrok
       focus/      # (Fase 2) Pomodoro, jeda, ringkasan sesi
       sleep/      # (Fase 2) pengingat tidur, dialog bentrok jam tidur
-      inbox/      # (Fase 2) riwayat notifikasi lokal
+      inbox/      # (Fase 2, TASK-P079) Kotak Notifikasi: riwayat pengingat lokal
       search/     # (Fase 2) pencarian
       notes/      # (Fase 3) catatan, tracker
       attachments/# (Fase 3) lampiran
@@ -527,6 +527,18 @@ Manifest debug dan profile hanya menambah `INTERNET`; cleartext hanya di debug. 
 - **Belum dikerjakan:** saklar dan dialog bentrok jam tidur (`sleep_conflict_hint_enabled`, TASK-P078); statistik tidur (Fase 3).
 - **Verifikasi:** sandbox menjalankan `dart format` dan tes murni (`SleepClock`, `SleepReminderPlanner`, `ReminderPlanner`, `ReminderScheduler`, helper, dan uji skala: 77 lulus dengan shim `flutter_test`). Harus diuji founder: `analyze`, `test` penuh, dan uji perangkat (pengingat tidur dan pesan tanpa suara berbunyi tepat waktu, pesan tengah tidur tanpa suara dan getar, ubah jam lalu jadwal bergeser, matikan saklar, hidup ulang HP, sinkron pengaturan).
 
+### 6.30 Kotak Notifikasi (implementasi TASK-P079) `[Assumption: dikerjakan, belum diuji founder]`
+
+- **Berkas:** baru `core/db/tables/inbox_notifications.dart`, `core/notifications/reminder_inbox.dart` (`ReminderInbox`, `InboxEntryDraft`, `PendingSnooze`, `InboxStamp`), `features/inbox/data/{inbox_item,inbox_repository,snooze_option}.dart`, `features/inbox/state/{inbox_providers,inbox_actions}.dart`, `features/inbox/ui/{inbox_screen,notification_row,snooze_sheet,inbox_bell_button,inbox_labels}.dart`. Diubah: `app_database` (skema 5), `reminder_scheduler`, `reminder_channel` (`fromId`), `reminder_providers`, `app_routes` dan `router_provider` (`/notifications`), `home_screen` (lonceng), `app_constants`, `app_texts`. Tanpa paket, izin, atau perubahan backend.
+- **Pengisian riwayat:** aplikasi tidak punya kait saat notifikasi berbunyi dan tidak boleh punya proses latar belakang (RULE-P032). Karena itu `ReminderScheduler` mencatat baris `inbox_notifications` **saat pengingat dijadwalkan** (ID `<reminder_key>@<fired_at>`, `fired_at` = waktu tembak), dan layar hanya menampilkan baris yang `fired_at`-nya sudah lewat (`InboxItem.visible`). Pengingat yang dibatalkan sebelum berbunyi (tugas selesai, dihapus, atau jadwal bergeser) dibuang dari tabel; yang sudah berbunyi tetap sebagai riwayat. Waktu tembak ikut di ID agar menggeser tenggat tidak menimpa riwayat. Urutan di `_runOnce`: `discardPending`, `record`, `store.apply`, `purge`, lalu pemeliharaan penundaan; catat ke inbox lebih dulu daripada ke `scheduled_reminders` supaya kegagalan di tengah pulih sendiri pada putaran berikutnya. Galat inbox tidak pernah menghentikan penjadwalan.
+- **Batasan:** baris berarti "jadwal sudah tiba", bukan bukti notifikasi tampil (izin ditolak, alarm tidak tepat dapat tertunda, hentikan paksa). Pengingat yang berbunyi sebelum TASK-P079 terpasang tidak punya riwayat. Notifikasi akhir sesi Fokus (`FocusAlarmPlatform`) tidak dimasukkan; hanya `deadline`, `sleep`, `sleep_affirmation`.
+- **Retensi:** `AppConstants.inboxRetentionDays` = 30; `purge` dipanggil tiap `replan()` dan saat layar dibuka; baris yang masih ditunda ke masa depan tidak dibuang. `clearAllData` mengosongkan tabel (keluar akun dan 401).
+- **Tunda (FR-P027) `[Assumption]`:** tiga pilihan `SnoozeOption` (10 menit, 1 jam, besok pukul 09.00 = `reminderDateOnlyHour`). `InboxActions.snooze` menjadwalkan alarm sistem lebih dulu (ID `ReminderHash.notificationId('snooze:<id>')`, saluran asal, isi sama, judul netral bila "sembunyikan judul" menyala), baru menulis `snoozed_until` dan menandai belum dibaca; gagal berarti baris tidak berubah. Penjadwal memelihara penundaan: pada putaran penuh (hidup pertama, ganti zona waktu, `force`) alarm penundaan dijadwalkan ulang, dan penundaan untuk tugas yang selesai, dihapus, atau tak lagi bertenggat dibatalkan dan `snoozed_until`-nya dikosongkan. Tabrakan ID penundaan dengan ID pengingat (hash 31 bit) diabaikan.
+- **Hapus:** `InboxActions.delete` membatalkan alarm penundaan bila ada, lalu menghapus baris; "Batalkan" di Snack memanggil `restore` (baris kembali apa adanya, penundaan yang masih berlaku dijadwalkan lagi).
+- **Status baca:** ketuk baris menandai dibaca lalu membuka Detail tugas (pengingat tidur tidak punya tujuan); "Tandai semua dibaca" menandai yang sudah waktunya. Lencana lonceng (`inboxUnreadCountProvider`) menghitung yang sudah waktunya, belum dibaca, dan tidak sedang ditunda. `inboxItemsProvider` menghitung ulang tiap menit (`ref.invalidateSelf` lewat `Timer`) agar pengingat yang baru tiba muncul tanpa perubahan data.
+- **UI:** `InboxScreen` (SCR-P33, `/notifications`) dari lonceng `InboxBellButton` di bar atas Beranda (lencana `primary`, bukan merah). Memuat, kosong, galat, dan sukses ada; tanpa status offline (sepenuhnya lokal). Karena pengingat tidur ikut tampil, layar memuat `LifestyleNote` bila ada (RULE-P046). Aksi Tunda dan Hapus berupa tombol di tiap baris, bukan geser (selisih dari CMP-P23, lihat Design).
+- **Verifikasi:** sandbox menjalankan `dart format` dan tes murni dengan shim `flutter_test`: `InboxStamp`, `PendingSnooze`, `InboxItem`, `SnoozeOption`, dan `ReminderScheduler` dengan inbox palsu (33 lulus), ditambah regresi `reminder_scheduler_test`, `reminder_planner_test`, `sleep_reminder_planner_test` (43 lulus). Harus diuji founder: `build_runner`, `analyze`, `test` penuh (termasuk tes Drift dan widget baru), migrasi dari skema 4, dan uji perangkat.
+
 ## 7. Autentikasi (Sanctum Personal Access Token)
 
 | Hal | Keputusan |
@@ -788,3 +800,4 @@ Alat pengembangan di luar aplikasi: Node.js untuk `tool/mock_api.mjs` dan `tool/
 | 0.57 | 2026-12-12 | TASK-P075 **Done** (dikonfirmasi founder; 6.27 menjadi `[Verified]`). TASK-P076: bagian 6.28 (istirahat singkat dan panjang, siklus, Perpanjang 5 menit, pengaturan Fokus dan jeda, SCR-P29). OQ-P37 dikerjakan. Belum diuji founder. |
 | 0.58 | 2026-12-13 | TASK-P076 **Done** (dikonfirmasi founder; 6.28 menjadi `[Verified]`). TASK-P077: bagian 6.29 (pengingat tidur dan pesan tengah tidur, saluran `sleep` dan `sleep_affirmation`, jatah dari batas 200 dan jendela 14 hari, SCR-P31, jam tidur di SCR-P07, `StepperRow` bersama); 6.4 dan 6.16 menunjuk 6.29; OQ-AP5 ditinjau. Belum diuji founder. |
 | 0.59 | 2026-12-13 | TASK-P077 **Done** (dikonfirmasi founder; 6.29 menjadi `[Verified]`). Tanpa perubahan perilaku. |
+| 0.60 | 2026-12-13 | TASK-P077 **Done**. TASK-P079: bagian 6.30 (Kotak Notifikasi lokal: skema Drift 5, pencatatan saat penjadwalan, Tunda dengan alarm sistem, Hapus dan Batalkan, lencana lonceng, SCR-P33). Belum diuji founder. |

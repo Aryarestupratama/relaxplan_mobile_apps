@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:relaxplan/core/config/app_constants.dart';
 import 'package:relaxplan/core/db/tables/categories.dart';
 import 'package:relaxplan/core/db/tables/focus_sessions.dart';
+import 'package:relaxplan/core/db/tables/inbox_notifications.dart';
 import 'package:relaxplan/core/db/tables/outbox_entries.dart';
 import 'package:relaxplan/core/db/tables/plans.dart';
 import 'package:relaxplan/core/db/tables/scheduled_reminders.dart';
@@ -25,6 +26,7 @@ part 'app_database.g.dart';
     SyncStateEntries,
     ScheduledReminders,
     FocusSessions,
+    InboxNotifications,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -33,7 +35,7 @@ class AppDatabase extends _$AppDatabase {
   /// Naikkan setiap perubahan skema dan tambah langkah di [migration]
   /// (RULE-P037). Berkas `app_database.g.dart` di-commit (TASK-P005).
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   /// Menghapus seluruh data lokal akun lalu membuat ulang baris pengaturan
   /// bawaan, dalam satu transaksi. Hanya untuk keluar akun dan sesi yang
@@ -112,6 +114,12 @@ class AppDatabase extends _$AppDatabase {
         );
         await migrator.addColumn(userSettings, userSettings.pomodoroCycles);
         await migrator.createTable(focusSessions);
+      }
+      if (from < 5) {
+        // TASK-P079 (Fase 2): riwayat pengingat untuk Kotak Notifikasi
+        // (ENT-L04). Hanya menambah tabel; data lain tidak disentuh
+        // (RULE-P037).
+        await migrator.createTable(inboxNotifications);
       }
     },
   );

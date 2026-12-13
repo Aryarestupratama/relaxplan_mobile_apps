@@ -1,6 +1,9 @@
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:relaxplan/core/db/app_database.dart';
+import 'package:relaxplan/core/notifications/reminder_channel.dart';
+import 'package:relaxplan/core/notifications/reminder_inbox.dart';
+import 'package:relaxplan/features/inbox/data/inbox_repository.dart';
 import 'package:relaxplan/core/sync/outbox.dart';
 import 'package:relaxplan/features/focus/data/focus_session_draft.dart';
 import 'package:relaxplan/features/focus/data/focus_session_repository.dart';
@@ -57,6 +60,17 @@ void main() {
         ),
       );
       expect(await db.select(db.focusSessions).get(), isNotEmpty);
+      await InboxRepository(db).record(<InboxEntryDraft>[
+        InboxEntryDraft(
+          reminderKey: 'task:x:offset:0',
+          fireAt: now,
+          channel: ReminderChannel.deadline,
+          title: 'Judul',
+          body: 'Isi',
+          payload: 'task:x',
+        ),
+      ], now: now);
+      expect(await db.select(db.inboxNotifications).get(), isNotEmpty);
       await settings.update(const SettingsChanges(bedtime: '23:00'));
       expect(await db.select(db.tasks).get(), isNotEmpty);
       expect(await outbox.pending(), isNotEmpty);
@@ -68,6 +82,7 @@ void main() {
       expect(await db.select(db.categories).get(), isEmpty);
       expect(await db.select(db.plans).get(), isEmpty);
       expect(await db.select(db.focusSessions).get(), isEmpty);
+      expect(await db.select(db.inboxNotifications).get(), isEmpty);
       expect(await outbox.pending(), isEmpty);
       final SettingsRow row = await settings.watch().first;
       expect(row.bedtime, '21:00');

@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Schema
-Version: 0.16 | Status: Draft | Last updated: 2026-12-13
+Version: 0.17 | Status: Draft | Last updated: 2026-12-13
 Depends on: PRD Relaxplan Mobile, Architecture Relaxplan Mobile, Schema RelaxBoss (web) | Owner: Founder (solo developer)
 
 Label: `[Assumption]` bisa diubah. Migration server Fase 1 ditulis di TASK-P010 (repo web, `2026_12_06_000018` sampai `000024`); tabel lokal (bagian 3) sudah ada di kode sejak TASK-P030. Dokumen ini harus diperbarui mengikuti kode (RULE-P005). Kedalaman: **Lite**. Skema ini menambah tabel di database RelaxBoss yang sama (MySQL, Laravel); tabel pengguna, token, consent, dan lainnya tidak diubah kecuali dicatat di bawah. Dokumen ini juga memuat tabel **lokal** di perangkat (Drift).
@@ -247,18 +247,20 @@ Pasangan kunci dan nilai: `device_id` (UUID instalasi, dibuat saat sinkron perta
 
 `notif_id` unik. Kunci: `task:<id>:offset:<menit>` (tugas berjam) dan `task:<id>:day:<hari>` (tugas hanya bertanggal); pengingat tidur: `sleep:bedtime:<YYYY-MM-DD>` dan `sleep:mid:<YYYY-MM-DD>` (tanggal jam tidurnya). Ikut terhapus oleh `clearAllData` (keluar akun).
 
-### ENT-L04 `inbox_notifications` (Fase 2)
+### ENT-L04 `inbox_notifications` (Fase 2, TASK-P079, skema Drift 5)
 
 | Kolom | Tipe | Keterangan |
 |---|---|---|
-| id | text PK | |
-| kind | text | |
-| title, body | text | Sama dengan isi notifikasi (mengikuti pengaturan sembunyikan judul) |
-| fired_at | datetime | |
-| read | boolean | |
-| snoozed_until | datetime nullable | |
+| id | text PK | `<reminder_key>@<fired_at>`, mis. `task:<id>:offset:60@2026-12-13T09:00:00` |
+| reminder_key | text | Kunci pengingat asal (ENT-L03); ditambahkan di TASK-P079 untuk mengganti atau membuang baris yang belum berbunyi. Indeks `idx_inbox_reminder_key` |
+| kind | text | Saluran: `deadline`, `sleep`, `sleep_affirmation` |
+| title, body | text | Sama dengan isi notifikasi (mengikuti pengaturan sembunyikan judul saat dijadwalkan) |
+| payload | text | Hanya ID (RULE-P045): `task:<id>` atau `sleep`; ditambahkan di TASK-P079 untuk tujuan ketukan |
+| fired_at | text | Waktu tembak, lokal mengambang `YYYY-MM-DDTHH:mm:ss` (RULE-P033). Baris hanya tampil setelah waktu ini lewat. Indeks `idx_inbox_fired_at` |
+| is_read | boolean | Bawaan false (di rancangan awal bernama `read`) |
+| snoozed_until | text nullable | Waktu berbunyi lagi, format sama dengan `fired_at`; null bila tidak ditunda |
 
-Dibuang otomatis setelah 30 hari dan saat keluar akun.
+Ditulis `ReminderScheduler` saat pengingat dijadwalkan (bukan saat berbunyi; tanpa proses latar belakang). Pengingat yang dibatalkan sebelum berbunyi dibuang; riwayat dibuang otomatis setelah 30 hari (kecuali masih ditunda ke masa depan) dan saat keluar akun (`clearAllData`). Tidak disinkron. Migrasi 4 ke 5 hanya membuat tabel.
 
 ---
 
@@ -323,3 +325,4 @@ Objek di balasan `pull` menambah `updated_at` (ISO UTC 6 digit) di tingkat perub
 | 0.14 | 2026-12-12 | TASK-P070: ENT-P03 `start_time` dan `end_time`, ENT-P05 kolom Pomodoro, dan ENT-P07 sudah menjadi migration server beserta aturan push (OQ-P36). Skema lokal (Drift) belum berubah; itu TASK-P071. |
 | 0.15 | 2026-12-12 | TASK-P070 **Done** (uji Postman dan uji manual lolos, dikonfirmasi founder). TASK-P071: skema lokal versi 4 (`start_time`, `end_time`, empat kolom Pomodoro, tabel `focus_sessions`); contoh `task` di bagian 5 memuat jam blok. Belum diuji founder. |
 | 0.16 | 2026-12-13 | TASK-P077: ENT-L03 memuat kunci dan saluran pengingat tidur (`sleep:bedtime:<tanggal>`, `sleep:mid:<tanggal>`; `task_id` kosong). Tanpa perubahan skema. |
+| 0.17 | 2026-12-13 | TASK-P079: ENT-L04 dibangun (skema lokal 5): kolom `reminder_key` dan `payload` ditambahkan, `read` menjadi `is_read`, waktu berbentuk teks lokal mengambang. |

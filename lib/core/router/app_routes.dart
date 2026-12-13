@@ -39,6 +39,9 @@ abstract final class AppRoutes {
 
   /// Pengaturan tidur dan istirahat (SCR-P31, FR-P025).
   static const String sleepSettings = '/settings/sleep';
+
+  /// Kotak Notifikasi (SCR-P33, FR-P027): riwayat pengingat lokal.
+  static const String notifications = '/notifications';
   static const String tasks = '/tasks';
 
   /// Bagi dengan AI (SCR-P13 s.d. P17, FR-P012).
