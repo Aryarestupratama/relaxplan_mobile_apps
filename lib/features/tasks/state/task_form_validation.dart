@@ -1,15 +1,28 @@
 import 'package:relaxplan/core/config/app_constants.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
+import 'package:relaxplan/core/time/floating_time.dart';
 
 /// Hasil validasi formulir tugas; null berarti isian itu baik.
 class TaskFormErrors {
-  const TaskFormErrors({this.title, this.description, this.estimate});
+  const TaskFormErrors({
+    this.title,
+    this.description,
+    this.estimate,
+    this.timeBlock,
+  });
 
   final String? title;
   final String? description;
   final String? estimate;
 
-  bool get hasAny => title != null || description != null || estimate != null;
+  /// Galat blok waktu (jam mulai dan selesai), TASK-P072.
+  final String? timeBlock;
+
+  bool get hasAny =>
+      title != null ||
+      description != null ||
+      estimate != null ||
+      timeBlock != null;
 }
 
 /// Validasi formulir tugas. Hanya untuk kemudahan pengguna; server tetap
@@ -20,11 +33,14 @@ abstract final class TaskFormValidator {
     required String title,
     required String description,
     required String estimateText,
+    String? startTime,
+    String? endTime,
   }) {
     return TaskFormErrors(
       title: _title(title),
       description: _description(description),
       estimate: _estimate(estimateText),
+      timeBlock: _timeBlock(startTime, endTime),
     );
   }
 
@@ -65,6 +81,25 @@ abstract final class TaskFormValidator {
       return AppTexts.errorEstimateInvalid;
     }
     return null;
+  }
+
+  /// Blok waktu pada hari yang sama: jam selesai butuh jam mulai dan harus
+  /// setelahnya (Schema ENT-P03, OQ-P36). Jam mulai saja diperbolehkan.
+  static String? _timeBlock(String? start, String? end) {
+    if (end == null) {
+      return null;
+    }
+    if (start == null) {
+      return AppTexts.errorTimeBlockNeedsStart;
+    }
+    final ({int hour, int minute})? from = FloatingTime.parseTime(start);
+    final ({int hour, int minute})? to = FloatingTime.parseTime(end);
+    if (from == null || to == null) {
+      return AppTexts.errorTimeBlockOrder;
+    }
+    final int startMinutes = from.hour * 60 + from.minute;
+    final int endMinutes = to.hour * 60 + to.minute;
+    return endMinutes > startMinutes ? null : AppTexts.errorTimeBlockOrder;
   }
 
   /// Panjang dalam karakter (titik kode), bukan satuan UTF-16, agar emoji

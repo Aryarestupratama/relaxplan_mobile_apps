@@ -16,6 +16,7 @@ import 'package:relaxplan/features/home/ui/home_screen.dart';
 import 'package:relaxplan/features/inbox/ui/inbox_screen.dart';
 import 'package:relaxplan/features/legal/data/legal_kind.dart';
 import 'package:relaxplan/features/legal/ui/legal_screen.dart';
+import 'package:relaxplan/features/notes/ui/notes_screen.dart';
 import 'package:relaxplan/features/onboarding/state/onboarding_providers.dart';
 import 'package:relaxplan/features/onboarding/ui/onboarding_screen.dart';
 import 'package:relaxplan/features/planner/state/split_prefill.dart';
@@ -25,6 +26,7 @@ import 'package:relaxplan/features/reminders/ui/reminder_setup_screen.dart';
 import 'package:relaxplan/features/search/ui/search_screen.dart';
 import 'package:relaxplan/features/settings/ui/settings_screen.dart';
 import 'package:relaxplan/features/settings/ui/sleep_settings_screen.dart';
+import 'package:relaxplan/features/shell/ui/main_shell.dart';
 import 'package:relaxplan/features/tasks/ui/task_detail_screen.dart';
 import 'package:relaxplan/features/tasks/ui/tasks_screen.dart';
 
@@ -120,9 +122,33 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.search,
         builder: (context, state) => const SearchScreen(),
       ),
-      GoRoute(
-        path: AppRoutes.home,
-        builder: (context, state) => const HomeScreen(),
+      // Rute tab di dalam kerangka navigasi bawah (CMP-P06, OQ-DP2). Rute
+      // lain berada di luarnya, jadi dibuka di atas dan menutup bar.
+      ShellRoute(
+        builder: (context, state, child) =>
+            MainShell(location: state.uri.path, child: child),
+        routes: <RouteBase>[
+          GoRoute(
+            path: AppRoutes.home,
+            builder: (context, state) => const HomeScreen(),
+          ),
+          GoRoute(
+            path: AppRoutes.tasks,
+            builder: (context, state) => TasksScreen(
+              categoryId: state.uri.queryParameters[AppRoutes.categoryQuery],
+            ),
+          ),
+          GoRoute(
+            path: AppRoutes.focus,
+            builder: (context, state) => FocusScreen(
+              taskId: state.uri.queryParameters[AppRoutes.focusTaskQuery],
+            ),
+          ),
+          GoRoute(
+            path: AppRoutes.notes,
+            builder: (context, state) => const NotesScreen(),
+          ),
+        ],
       ),
       GoRoute(
         path: AppRoutes.split,
@@ -132,18 +158,6 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((ref) {
             prefill: extra is SplitPrefill ? extra : const SplitPrefill(),
           );
         },
-      ),
-      GoRoute(
-        path: AppRoutes.tasks,
-        builder: (context, state) => TasksScreen(
-          categoryId: state.uri.queryParameters[AppRoutes.categoryQuery],
-        ),
-      ),
-      GoRoute(
-        path: AppRoutes.focus,
-        builder: (context, state) => FocusScreen(
-          taskId: state.uri.queryParameters[AppRoutes.focusTaskQuery],
-        ),
       ),
       GoRoute(
         path: AppRoutes.taskDetail,

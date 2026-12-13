@@ -14,6 +14,17 @@ abstract final class RbShadow {
     ];
   }
 
+  /// Navigasi bawah: bayangan lembut di sisi atas bar (CMP-P06).
+  static List<BoxShadow> navBar(RbColors colors) {
+    return <BoxShadow>[
+      BoxShadow(
+        color: colors.primary.withValues(alpha: 0.06),
+        blurRadius: 12,
+        offset: const Offset(0, -4),
+      ),
+    ];
+  }
+
   /// Panel dan sheet: 12%, blur 24, offset (0, 8).
   static List<BoxShadow> panel(RbColors colors) {
     return <BoxShadow>[

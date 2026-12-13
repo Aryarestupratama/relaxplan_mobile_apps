@@ -40,6 +40,12 @@ abstract final class RbIcons {
   static const IconData alarm = LucideIcons.alarmClock;
   static const IconData search = LucideIcons.search;
 
+  // Navigasi bawah (CMP-P06, OQ-DP2).
+  static const IconData navHome = LucideIcons.house;
+  static const IconData navSchedule = LucideIcons.calendar;
+  static const IconData navFocus = LucideIcons.timer;
+  static const IconData navNotes = LucideIcons.notebookPen;
+
   /// Tidur dan istirahat (SCR-P31, SCR-P07).
   static const IconData sleep = LucideIcons.moon;
   static const IconData battery = LucideIcons.batteryCharging;

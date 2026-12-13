@@ -9,6 +9,11 @@ abstract final class RbSize {
   static const double progressBarHeight = 8;
   static const double navAddButton = 52;
 
+  /// Navigasi bawah (CMP-P06): tinggi minimal bar dan pil tint item aktif.
+  static const double navBarHeight = 64;
+  static const double navPillWidth = 56;
+  static const double navPillHeight = 32;
+
   /// Wadah ikon pada `EmptyState`.
   static const double illustration = 96;
 

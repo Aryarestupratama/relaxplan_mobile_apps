@@ -1,0 +1,62 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:relaxplan/core/texts/app_texts.dart';
+import 'package:relaxplan/core/theme/rb_icons.dart';
+import 'package:relaxplan/features/shell/state/nav_tab.dart';
+import 'package:relaxplan/features/tasks/ui/task_screen_actions.dart';
+import 'package:relaxplan/shared/widgets/app_bottom_nav_bar.dart';
+import 'package:relaxplan/shared/widgets/app_nav_item.dart';
+
+/// Kerangka layar utama dengan navigasi bawah (CMP-P06, OQ-DP2): Beranda,
+/// Jadwal, "+" (Tambah tugas), Fokus, dan Catatan. Hanya rute tab yang
+/// berada di dalam kerangka ini; layar lain (Detail tugas, Pengaturan,
+/// Pencarian, Bagi dengan AI, dan seterusnya) dibuka di atasnya sehingga
+/// bar tertutup.
+///
+/// [location] adalah jalur rute saat ini (tanpa kueri); tab yang cocok
+/// ditandai aktif. Memilih tab memakai `go`, jadi tumpukan layar diganti.
+class MainShell extends StatelessWidget {
+  const MainShell({super.key, required this.location, required this.child});
+
+  final String location;
+  final Widget child;
+
+  static const List<NavTab> _tabs = <NavTab>[
+    NavTab.home,
+    NavTab.schedule,
+    NavTab.focus,
+    NavTab.notes,
+  ];
+
+  static const List<AppNavItem> _items = <AppNavItem>[
+    AppNavItem(id: 'home', icon: RbIcons.navHome, label: AppTexts.navHome),
+    AppNavItem(
+      id: 'schedule',
+      icon: RbIcons.navSchedule,
+      label: AppTexts.navSchedule,
+    ),
+    AppNavItem(id: 'focus', icon: RbIcons.navFocus, label: AppTexts.navFocus),
+    AppNavItem(id: 'notes', icon: RbIcons.navNotes, label: AppTexts.navNotes),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final NavTab? current = NavTab.fromPath(location);
+    final int? selected = current == null ? null : _tabs.indexOf(current);
+
+    return Scaffold(
+      // Layar di dalamnya mengatur sendiri ruang papan ketik.
+      resizeToAvoidBottomInset: false,
+      body: child,
+      bottomNavigationBar: AppBottomNavBar(
+        items: _items,
+        selectedIndex: selected,
+        onSelected: (int index) => context.go(_tabs[index].path),
+        onAdd: () => unawaited(openTaskForm(context)),
+        addLabel: AppTexts.addTask,
+      ),
+    );
+  }
+}

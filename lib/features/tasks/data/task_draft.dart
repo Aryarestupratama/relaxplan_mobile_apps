@@ -10,6 +10,8 @@ class TaskDraft {
     this.priority = TaskPriority.medium,
     this.dueDate,
     this.dueTime,
+    this.startTime,
+    this.endTime,
     this.estimateMinutes,
   });
 
@@ -23,5 +25,11 @@ class TaskDraft {
 
   /// `HH:mm` mengambang; diabaikan bila [dueDate] kosong (Schema ENT-P03).
   final String? dueTime;
+
+  /// Blok waktu pada hari [dueDate] (TASK-P072), `HH:mm` mengambang.
+  /// Diabaikan bila [dueDate] kosong; [endTime] diabaikan bila [startTime]
+  /// kosong (Schema ENT-P03).
+  final String? startTime;
+  final String? endTime;
   final int? estimateMinutes;
 }

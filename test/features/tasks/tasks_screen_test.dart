@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -16,6 +18,7 @@ import 'package:relaxplan/features/tasks/data/task_values.dart';
 import 'package:relaxplan/features/tasks/state/task_actions.dart';
 import 'package:relaxplan/features/tasks/state/task_providers.dart';
 import 'package:relaxplan/features/tasks/ui/task_checkbox.dart';
+import 'package:relaxplan/features/tasks/ui/task_screen_actions.dart';
 import 'package:relaxplan/features/tasks/ui/tasks_screen.dart';
 
 import '../../a11y/a11y_helpers.dart';
@@ -97,6 +100,13 @@ Widget _app(
 Finder _field(String key) =>
     find.descendant(of: find.byKey(Key(key)), matching: find.byType(TextField));
 
+/// Membuka formulir tugas seperti tombol "+" di navigasi bawah (TASK-P072):
+/// tombol itu bukan bagian layar Tugas lagi.
+Future<void> _openForm(WidgetTester tester, {Task? task}) async {
+  unawaited(openTaskForm(tester.element(find.byType(TasksScreen)), task: task));
+  await tester.pumpAndSettle();
+}
+
 Future<void> _tapVisible(WidgetTester tester, Finder finder) async {
   await tester.ensureVisible(finder);
   await tester.pumpAndSettle();
@@ -116,7 +126,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Belum ada tugas'), findsOneWidget);
-    expect(find.text('Tambah tugas'), findsNWidgets(2)); // aksi + tombol
+    // Hanya aksi pada keadaan kosong; tombol "+" ada di navigasi bawah.
+    expect(find.text('Tambah tugas'), findsOneWidget);
+    expect(find.byType(FloatingActionButton), findsNothing);
   });
 
   testWidgets('tugas belum selesai tampil; grup Selesai terlipat', (
@@ -175,8 +187,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byType(FloatingActionButton));
-    await tester.pumpAndSettle();
+    await _openForm(tester);
     expect(find.text('Nama tugas'), findsOneWidget);
 
     // Kosong: galat tampil dan tidak ada yang disimpan.
@@ -238,8 +249,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byType(FloatingActionButton));
-    await tester.pumpAndSettle();
+    await _openForm(tester);
 
     expect(find.text('Tanpa kategori'), findsWidgets);
     expect(find.text('Kuliah'), findsWidgets);
@@ -305,4 +315,117 @@ void main() {
       await expectAccessibleTargets(tester);
     },
   );
+  group('blok waktu (TASK-P072)', () {
+    testWidgets('tanpa tenggat, isian blok waktu tidak tampil', (tester) async {
+      await tester.pumpWidget(
+        _app(
+          _FakeActions(),
+          tasks: <Task>[makeTask(id: 'a', title: 'Tugas aktif')],
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await _openForm(tester);
+
+      expect(find.byKey(const Key('task_due_date_pill')), findsOneWidget);
+      expect(find.byKey(const Key('task_start_time_pill')), findsNothing);
+      expect(find.byKey(const Key('task_end_time_pill')), findsNothing);
+    });
+
+    testWidgets('tugas dengan blok: nilai tampil dan ikut tersimpan', (
+      tester,
+    ) async {
+      final _FakeActions actions = _FakeActions();
+      final Task task = makeTask(
+        id: 'a',
+        title: 'Tugas aktif',
+        dueDate: '2026-12-09',
+        startTime: '09:00',
+        endTime: '10:30',
+      );
+      await tester.pumpWidget(_app(actions, tasks: <Task>[task]));
+      await tester.pumpAndSettle();
+
+      await _openForm(tester, task: task);
+      expect(find.text('09.00'), findsOneWidget);
+      expect(find.text('10.30'), findsOneWidget);
+
+      await _tapVisible(tester, find.byKey(const Key('task_save_button')));
+
+      expect(actions.calls, <String>['update:a']);
+      expect(actions.lastDraft?.startTime, '09:00');
+      expect(actions.lastDraft?.endTime, '10:30');
+    });
+
+    testWidgets('jam selesai sebelum jam mulai: galat ramah, tidak disimpan', (
+      tester,
+    ) async {
+      final _FakeActions actions = _FakeActions();
+      final Task task = makeTask(
+        id: 'a',
+        title: 'Tugas aktif',
+        dueDate: '2026-12-09',
+        startTime: '10:00',
+        endTime: '09:00',
+      );
+      await tester.pumpWidget(_app(actions, tasks: <Task>[task]));
+      await tester.pumpAndSettle();
+
+      await _openForm(tester, task: task);
+      await _tapVisible(tester, find.byKey(const Key('task_save_button')));
+
+      expect(find.text('Jam selesai harus setelah jam mulai.'), findsOneWidget);
+      expect(actions.calls, isEmpty);
+    });
+
+    testWidgets('Hapus blok waktu mengosongkan kedua jam', (tester) async {
+      final _FakeActions actions = _FakeActions();
+      final Task task = makeTask(
+        id: 'a',
+        title: 'Tugas aktif',
+        dueDate: '2026-12-09',
+        startTime: '09:00',
+        endTime: '10:30',
+      );
+      await tester.pumpWidget(_app(actions, tasks: <Task>[task]));
+      await tester.pumpAndSettle();
+
+      await _openForm(tester, task: task);
+      await _tapVisible(
+        tester,
+        find.byKey(const Key('task_clear_block_button')),
+      );
+      expect(find.text('09.00'), findsNothing);
+      expect(find.text('Jam mulai'), findsOneWidget);
+      expect(find.byKey(const Key('task_clear_block_button')), findsNothing);
+
+      await _tapVisible(tester, find.byKey(const Key('task_save_button')));
+
+      expect(actions.lastDraft?.startTime, isNull);
+      expect(actions.lastDraft?.endTime, isNull);
+    });
+
+    testWidgets('Hapus tenggat ikut mengosongkan blok waktu', (tester) async {
+      final _FakeActions actions = _FakeActions();
+      final Task task = makeTask(
+        id: 'a',
+        title: 'Tugas aktif',
+        dueDate: '2026-12-09',
+        startTime: '09:00',
+        endTime: '10:30',
+      );
+      await tester.pumpWidget(_app(actions, tasks: <Task>[task]));
+      await tester.pumpAndSettle();
+
+      await _openForm(tester, task: task);
+      await _tapVisible(tester, find.text('Hapus tenggat'));
+      expect(find.byKey(const Key('task_start_time_pill')), findsNothing);
+
+      await _tapVisible(tester, find.byKey(const Key('task_save_button')));
+
+      expect(actions.lastDraft?.dueDate, isNull);
+      expect(actions.lastDraft?.startTime, isNull);
+      expect(actions.lastDraft?.endTime, isNull);
+    });
+  });
 }

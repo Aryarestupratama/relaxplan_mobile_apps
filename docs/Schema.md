@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Schema
-Version: 0.17 | Status: Draft | Last updated: 2026-12-13
+Version: 0.18 | Status: Draft | Last updated: 2026-12-13
 Depends on: PRD Relaxplan Mobile, Architecture Relaxplan Mobile, Schema RelaxBoss (web) | Owner: Founder (solo developer)
 
 Label: `[Assumption]` bisa diubah. Migration server Fase 1 ditulis di TASK-P010 (repo web, `2026_12_06_000018` sampai `000024`); tabel lokal (bagian 3) sudah ada di kode sejak TASK-P030. Dokumen ini harus diperbarui mengikuti kode (RULE-P005). Kedalaman: **Lite**. Skema ini menambah tabel di database RelaxBoss yang sama (MySQL, Laravel); tabel pengguna, token, consent, dan lainnya tidak diubah kecuali dicatat di bawah. Dokumen ini juga memuat tabel **lokal** di perangkat (Drift).
@@ -78,7 +78,7 @@ Rencana dihapus (tombstone) bila semua tugasnya dihapus atau dibatalkan lewat "B
 | due_time | time nullable | Hanya bila `due_date` terisi |
 | estimate_minutes | smallint nullable | 1..1440 |
 | completed_at | timestamp nullable | UTC; diisi saat status 2 |
-| start_time, end_time | time nullable | **F2 (server sejak TASK-P070):** blok pada timeline Jadwal (hari = `due_date`). Aturan server: `start_time` butuh `due_date`; `end_time` butuh `start_time` dan harus setelah `start_time` pada hari yang sama (tidak melewati tengah malam) `[Assumption, OQ-P36]`; nilai yang tidak dikirim memakai nilai lama. Pull selalu `H:i` |
+| start_time, end_time | time nullable | **F2 (server sejak TASK-P070):** blok pada timeline Jadwal (hari = `due_date`). Aturan server: `start_time` butuh `due_date`; `end_time` butuh `start_time` dan harus setelah `start_time` pada hari yang sama (tidak melewati tengah malam) `[Assumption, OQ-P36]`; nilai yang tidak dikirim memakai nilai lama. Pull selalu `H:i`. **Klien (TASK-P072):** formulir tugas mengisi keduanya; klien selalu mengirim berpasangan, mengosongkan keduanya bila `due_date` kosong, dan membuang `end_time` bila `start_time` kosong |
 | is_important, is_urgent | boolean nullable | **F4:** penilaian Eisenhower |
 | created_at, updated_at, deleted_at | | |
 
@@ -326,3 +326,4 @@ Objek di balasan `pull` menambah `updated_at` (ISO UTC 6 digit) di tingkat perub
 | 0.15 | 2026-12-12 | TASK-P070 **Done** (uji Postman dan uji manual lolos, dikonfirmasi founder). TASK-P071: skema lokal versi 4 (`start_time`, `end_time`, empat kolom Pomodoro, tabel `focus_sessions`); contoh `task` di bagian 5 memuat jam blok. Belum diuji founder. |
 | 0.16 | 2026-12-13 | TASK-P077: ENT-L03 memuat kunci dan saluran pengingat tidur (`sleep:bedtime:<tanggal>`, `sleep:mid:<tanggal>`; `task_id` kosong). Tanpa perubahan skema. |
 | 0.17 | 2026-12-13 | TASK-P079: ENT-L04 dibangun (skema lokal 5): kolom `reminder_key` dan `payload` ditambahkan, `read` menjadi `is_read`, waktu berbentuk teks lokal mengambang. |
+| 0.18 | 2026-12-13 | TASK-P072: catatan ENT-P03 bahwa formulir tugas klien mengisi `start_time` dan `end_time` (berpasangan, dibuang bila tanggal atau jam mulai kosong). Tanpa perubahan skema. |

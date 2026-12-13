@@ -46,7 +46,8 @@ import 'package:relaxplan/shared/widgets/snack.dart';
 /// penuh tanpa internet. "Hari" mengikuti jam awal hari (FR-P009).
 /// Status sinkron tampil halus lewat `SyncStatusChip`; bila putaran
 /// sinkron terakhir tidak menjangkau server, `OfflineBanner` muncul sampai
-/// ditutup (Design bagian 4, TASK-P035).
+/// ditutup (Design bagian 4, TASK-P035). Tombol Tambah tugas dan pintu ke
+/// Fokus ada di navigasi bawah (TASK-P072).
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
 
@@ -74,11 +75,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
 
     return Scaffold(
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => openTaskForm(context),
-        icon: const Icon(RbIcons.add),
-        label: const Text(AppTexts.addTask),
-      ),
       body: SafeArea(
         bottom: false,
         child: today.when(
@@ -139,8 +135,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           space.screenPadding,
           space.lg,
           space.screenPadding,
-          // Ruang agar tombol Tambah tugas tidak menutupi kartu terakhir.
-          space.xxxl + RbSize.touchTarget,
+          space.xl,
         ),
         children: <Widget>[
           _Header(
@@ -304,16 +299,6 @@ class _Header extends StatelessWidget {
           ),
         ),
         const InboxBellButton(),
-        IconButton(
-          key: const Key('focus_button'),
-          tooltip: AppTexts.focusOpen,
-          constraints: const BoxConstraints(
-            minWidth: RbSize.touchTarget,
-            minHeight: RbSize.touchTarget,
-          ),
-          onPressed: () => unawaited(context.push(AppRoutes.focus)),
-          icon: const Icon(RbIcons.focus),
-        ),
         IconButton(
           key: const Key('settings_button'),
           tooltip: AppTexts.settingsOpen,

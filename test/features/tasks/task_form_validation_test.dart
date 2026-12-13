@@ -6,11 +6,15 @@ TaskFormErrors _validate({
   String title = 'Laporan',
   String description = '',
   String estimate = '',
+  String? startTime,
+  String? endTime,
 }) {
   return TaskFormValidator.validate(
     title: title,
     description: description,
     estimateText: estimate,
+    startTime: startTime,
+    endTime: endTime,
   );
 }
 
@@ -46,6 +50,33 @@ void main() {
     expect(_validate(estimate: '0').estimate, isNotNull);
     expect(_validate(estimate: '1441').estimate, isNotNull);
     expect(_validate(estimate: 'abc').estimate, isNotNull);
+  });
+
+  test('blok waktu: kosong, jam mulai saja, dan rentang valid diterima', () {
+    expect(_validate().timeBlock, isNull);
+    expect(_validate(startTime: '09:00').timeBlock, isNull);
+    expect(_validate(startTime: '09:00', endTime: '09:01').timeBlock, isNull);
+    expect(_validate(startTime: '00:00', endTime: '23:59').hasAny, isFalse);
+  });
+
+  test('blok waktu: jam selesai tanpa jam mulai ditolak', () {
+    expect(_validate(endTime: '10:00').timeBlock, isNotNull);
+    expect(_validate(endTime: '10:00').hasAny, isTrue);
+  });
+
+  test('blok waktu: jam selesai harus setelah jam mulai', () {
+    expect(
+      _validate(startTime: '10:00', endTime: '10:00').timeBlock,
+      isNotNull,
+    );
+    expect(
+      _validate(startTime: '10:00', endTime: '09:59').timeBlock,
+      isNotNull,
+    );
+    expect(
+      _validate(startTime: '23:30', endTime: '00:30').timeBlock,
+      isNotNull,
+    );
   });
 
   test('parseEstimate', () {

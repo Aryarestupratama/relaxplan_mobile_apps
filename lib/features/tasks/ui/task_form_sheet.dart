@@ -11,6 +11,7 @@ import 'package:relaxplan/core/router/app_routes.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
+import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/core/time/day_clock.dart';
 import 'package:relaxplan/core/time/floating_time.dart';
 import 'package:relaxplan/features/categories/state/category_providers.dart';
@@ -49,7 +50,7 @@ Future<TaskFormOutcome?> showTaskFormSheet(
 }
 
 /// Isi formulir tugas: nama, deskripsi, kategori, prioritas, tenggat
-/// (tanggal dan jam), estimasi, dan (saat ubah) status. Subtugas dikelola di
+/// (tanggal dan jam), blok waktu (jam mulai dan selesai, TASK-P072), estimasi, dan (saat ubah) status. Subtugas dikelola di
 /// Detail tugas. Formulir tambah juga membuka "Bagi dengan AI".
 class TaskFormSheet extends ConsumerStatefulWidget {
   const TaskFormSheet({super.key, this.task, this.prefill});
@@ -71,6 +72,8 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
   late int _priority;
   late String? _dueDate;
   late String? _dueTime;
+  late String? _startTime;
+  late String? _endTime;
   late int _status;
   TaskFormErrors _errors = const TaskFormErrors();
   bool _saving = false;
@@ -90,6 +93,8 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
     _priority = task?.priority ?? TaskPriority.medium;
     _dueDate = task?.dueDate ?? prefill?.dueDate;
     _dueTime = task?.dueTime;
+    _startTime = task?.startTime;
+    _endTime = task?.endTime;
     _status = task?.status ?? TaskStatus.todo;
   }
 
@@ -139,10 +144,56 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
     });
   }
 
+  /// Memilih jam mulai ([isStart]) atau jam selesai blok waktu (TASK-P072).
+  /// Jam awal pemilih: nilai yang ada, lalu jam mulai, lalu jam sekarang.
+  Future<void> _pickBlockTime({required bool isStart}) async {
+    final ({int hour, int minute})? current = FloatingTime.parseTime(
+      isStart ? _startTime : (_endTime ?? _startTime),
+    );
+    final TimeOfDay initial = current == null
+        ? TimeOfDay.fromDateTime(ref.read(clockProvider)())
+        : TimeOfDay(hour: current.hour, minute: current.minute);
+    final TimeOfDay? picked = await showTimePicker(
+      context: context,
+      initialTime: initial,
+    );
+    if (picked == null || !mounted) {
+      return;
+    }
+    final String value = FloatingTime.formatTime(picked.hour, picked.minute);
+    setState(() {
+      if (isStart) {
+        _startTime = value;
+      } else {
+        _endTime = value;
+      }
+      _errors = TaskFormErrors(
+        title: _errors.title,
+        description: _errors.description,
+        estimate: _errors.estimate,
+      );
+    });
+  }
+
+  void _clearBlock() {
+    setState(() {
+      _startTime = null;
+      _endTime = null;
+      _errors = TaskFormErrors(
+        title: _errors.title,
+        description: _errors.description,
+        estimate: _errors.estimate,
+      );
+    });
+  }
+
   void _clearDue() {
     setState(() {
       _dueDate = null;
       _dueTime = null;
+      // Blok waktu hanya berarti bila tanggal ada (Schema ENT-P03).
+      _startTime = null;
+      _endTime = null;
     });
   }
 
@@ -151,6 +202,8 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
       title: _title.text,
       description: _description.text,
       estimateText: _estimate.text,
+      startTime: _dueDate == null ? null : _startTime,
+      endTime: _dueDate == null ? null : _endTime,
     );
     if (errors.hasAny) {
       setState(() {
@@ -172,6 +225,8 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
       priority: _priority,
       dueDate: _dueDate,
       dueTime: _dueTime,
+      startTime: _dueDate == null ? null : _startTime,
+      endTime: _dueDate == null || _startTime == null ? null : _endTime,
       estimateMinutes: TaskFormValidator.parseEstimate(_estimate.text),
     );
     final Task? task = widget.task;
@@ -246,6 +301,9 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
         ref.watch(categoriesProvider).value ?? const <Category>[];
     final String? dueDate = _dueDate;
     final String? dueTime = _dueTime;
+    final String? startTime = _startTime;
+    final String? endTime = _endTime;
+    final String? blockError = _errors.timeBlock;
 
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(
@@ -347,6 +405,71 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
                 child: const Text(AppTexts.clearDue),
               ),
             ),
+          if (dueDate != null) ...<Widget>[
+            SizedBox(height: space.lg),
+            const _FieldLabel(AppTexts.timeBlockLabel),
+            Text(AppTexts.timeBlockHint, style: context.rbText.small),
+            SizedBox(height: space.sm),
+            Wrap(
+              spacing: space.sm,
+              runSpacing: space.sm,
+              children: <Widget>[
+                DateTimePill(
+                  key: const Key('task_start_time_pill'),
+                  icon: RbIcons.clock,
+                  hint: AppTexts.pickStartTime,
+                  semanticsLabel: AppTexts.startTimeSemantics,
+                  value: startTime == null ? null : TaskLabels.time(startTime),
+                  onTap: () => _pickBlockTime(isStart: true),
+                ),
+                DateTimePill(
+                  key: const Key('task_end_time_pill'),
+                  icon: RbIcons.clock,
+                  hint: AppTexts.pickEndTime,
+                  semanticsLabel: AppTexts.endTimeSemantics,
+                  value: endTime == null ? null : TaskLabels.time(endTime),
+                  onTap: () => _pickBlockTime(isStart: false),
+                ),
+              ],
+            ),
+            if (blockError != null)
+              Semantics(
+                liveRegion: true,
+                container: true,
+                child: Padding(
+                  key: const Key('task_time_block_error'),
+                  padding: EdgeInsets.only(top: space.xs),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Icon(
+                        RbIcons.errorField,
+                        size: RbSize.iconSmall,
+                        color: colors.danger,
+                      ),
+                      SizedBox(width: space.xs),
+                      Expanded(
+                        child: Text(
+                          blockError,
+                          style: context.rbText.small.copyWith(
+                            color: colors.danger,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            if (startTime != null || endTime != null)
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton(
+                  key: const Key('task_clear_block_button'),
+                  onPressed: _clearBlock,
+                  child: const Text(AppTexts.clearTimeBlock),
+                ),
+              ),
+          ],
           SizedBox(height: space.lg),
           InputField(
             key: const Key('task_estimate_field'),

@@ -45,21 +45,21 @@ class TasksScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        leading: IconButton(
-          tooltip: AppTexts.back,
-          onPressed: () => Navigator.of(context).maybePop(),
-          icon: Icon(RbIcons.back, color: context.rbColors.primary),
-        ),
+        // Sebagai tab Jadwal tidak ada layar di bawahnya, jadi tombol
+        // kembali hanya tampil bila layar dibuka di atas layar lain.
+        automaticallyImplyLeading: false,
+        leading: Navigator.of(context).canPop()
+            ? IconButton(
+                tooltip: AppTexts.back,
+                onPressed: () => Navigator.of(context).maybePop(),
+                icon: Icon(RbIcons.back, color: context.rbColors.primary),
+              )
+            : null,
         title: Semantics(
           header: true,
           child: Text(filter?.name ?? AppTexts.tasksTitle),
         ),
         actions: const <Widget>[SearchButton()],
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => openTaskForm(context),
-        icon: const Icon(RbIcons.add),
-        label: const Text(AppTexts.addTask),
       ),
       body: list.when(
         // Data lokal tampil seketika; tidak ada spinner penuh layar
@@ -130,8 +130,7 @@ class _TaskList extends ConsumerWidget {
         space.screenPadding,
         space.sm,
         space.screenPadding,
-        // Ruang agar tombol Tambah tugas tidak menutupi kartu terakhir.
-        space.xxxl + RbSize.touchTarget,
+        space.xl,
       ),
       children: <Widget>[
         if (model.active.isNotEmpty) ...<Widget>[

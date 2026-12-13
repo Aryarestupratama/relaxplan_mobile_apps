@@ -345,6 +345,17 @@ abstract final class AppTexts {
   static const String pickDate = 'Pilih tanggal';
   static const String pickTime = 'Pilih jam';
   static const String clearDue = 'Hapus tenggat';
+
+  // Blok waktu tugas (TASK-P072; FR-P021): jam mulai dan selesai pada hari
+  // tenggat, dipakai Jadwal.
+  static const String timeBlockLabel = 'Blok waktu (opsional)';
+  static const String timeBlockHint =
+      'Atur kapan kamu mengerjakannya pada hari tenggat.';
+  static const String pickStartTime = 'Jam mulai';
+  static const String pickEndTime = 'Jam selesai';
+  static const String startTimeSemantics = 'Jam mulai blok waktu';
+  static const String endTimeSemantics = 'Jam selesai blok waktu';
+  static const String clearTimeBlock = 'Hapus blok waktu';
   static const String estimateLabel = 'Estimasi (menit)';
   static const String estimateHint = 'mis. 90';
   static const String statusLabel = 'Status';
@@ -359,6 +370,9 @@ abstract final class AppTexts {
   static const String errorTitleRequired = 'Tulis nama tugasnya dulu, ya.';
   static const String errorEstimateInvalid =
       'Isi estimasi dengan angka 1 sampai 1440 menit.';
+  static const String errorTimeBlockNeedsStart = 'Isi jam mulai dulu, ya.';
+  static const String errorTimeBlockOrder =
+      'Jam selesai harus setelah jam mulai.';
 
   static String errorTitleTooLong(int max) =>
       'Nama tugas paling banyak $max karakter.';
@@ -773,4 +787,17 @@ abstract final class AppTexts {
 
   static String inboxSnoozeItem(String title) => 'Tunda: $title';
   static String inboxDeleteItem(String title) => 'Hapus: $title';
+
+  // Navigasi bawah (TASK-P072; CMP-P06, OQ-DP2).
+  static const String navHome = 'Beranda';
+  static const String navSchedule = 'Jadwal';
+  static const String navFocus = 'Fokus';
+  static const String navNotes = 'Catatan';
+  static const String navBarLabel = 'Navigasi utama';
+
+  // Catatan: tempat sementara sampai Fase 3.
+  static const String notesTitle = 'Catatan';
+  static const String notesSoonTitle = 'Segera hadir';
+  static const String notesSoonMessage =
+      'Tempat untuk catatan belajarmu sedang kami siapkan.';
 }

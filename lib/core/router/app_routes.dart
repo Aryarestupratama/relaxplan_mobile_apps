@@ -44,6 +44,9 @@ abstract final class AppRoutes {
   static const String notifications = '/notifications';
   static const String tasks = '/tasks';
 
+  /// Catatan (tab Catatan): tempat sementara sampai Fase 3.
+  static const String notes = '/notes';
+
   /// Pencarian tugas (SCR-P34, FR-P027).
   static const String search = '/search';
 
@@ -70,8 +73,8 @@ abstract final class AppRoutes {
   static String taskDetailPath(String id) =>
       '/tasks/${Uri.encodeComponent(id)}';
 
-  /// Fokus (SCR-P27, P28, P30; FR-P023): layar imersif tanpa navigasi
-  /// bawah. Parameter kueri [focusTaskQuery] mengikat sesi ke satu tugas.
+  /// Fokus (SCR-P27, P28, P30; FR-P023): tab Fokus di navigasi bawah.
+  /// Parameter kueri [focusTaskQuery] mengikat sesi ke satu tugas.
   static const String focus = '/focus';
   static const String focusTaskQuery = 'task';
 

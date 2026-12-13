@@ -189,23 +189,84 @@ void main() {
       expect(payload['start_time'], isNull);
     });
 
-    test('update dengan tanggal tidak menyentuh blok jam', () async {
-      final String id = await env.tasks.create(
-        const TaskDraft(title: 'A', dueDate: '2026-12-09'),
-      );
-      await setBlock(id, '09:00', '10:30');
-      await env.tasks.update(
-        id,
-        const TaskDraft(title: 'A baru', dueDate: '2026-12-10'),
+    test('create menyimpan blok jam dan mengirimnya', () async {
+      await env.tasks.create(
+        const TaskDraft(
+          title: 'A',
+          dueDate: '2026-12-09',
+          startTime: '09:00',
+          endTime: '10:30',
+        ),
       );
       final Task task = (await env.allTasks()).single;
       expect(task.startTime, '09:00');
       expect(task.endTime, '10:30');
       final Map<String, Object?> payload = jsonDecode(
-        (await env.outbox.pending()).last.payloadJson,
+        (await env.outbox.pending()).single.payloadJson,
       ) as Map<String, Object?>;
       expect(payload['start_time'], '09:00');
       expect(payload['end_time'], '10:30');
+    });
+
+    test('create tanpa tanggal membuang blok jam', () async {
+      await env.tasks.create(
+        const TaskDraft(title: 'A', startTime: '09:00', endTime: '10:30'),
+      );
+      final Task task = (await env.allTasks()).single;
+      expect(task.startTime, isNull);
+      expect(task.endTime, isNull);
+    });
+
+    test('jam selesai tanpa jam mulai tidak disimpan', () async {
+      await env.tasks.create(
+        const TaskDraft(title: 'A', dueDate: '2026-12-09', endTime: '10:30'),
+      );
+      final Task task = (await env.allTasks()).single;
+      expect(task.startTime, isNull);
+      expect(task.endTime, isNull);
+    });
+
+    test('jam mulai saja boleh disimpan', () async {
+      await env.tasks.create(
+        const TaskDraft(title: 'A', dueDate: '2026-12-09', startTime: '09:00'),
+      );
+      final Task task = (await env.allTasks()).single;
+      expect(task.startTime, '09:00');
+      expect(task.endTime, isNull);
+    });
+
+    test('update mengganti dan mengosongkan blok jam sesuai draf', () async {
+      final String id = await env.tasks.create(
+        const TaskDraft(title: 'A', dueDate: '2026-12-09'),
+      );
+      await setBlock(id, '09:00', '10:30');
+
+      await env.tasks.update(
+        id,
+        const TaskDraft(
+          title: 'A baru',
+          dueDate: '2026-12-10',
+          startTime: '13:00',
+          endTime: '14:00',
+        ),
+      );
+      Task task = (await env.allTasks()).single;
+      expect(task.startTime, '13:00');
+      expect(task.endTime, '14:00');
+      final Map<String, Object?> payload = jsonDecode(
+        (await env.outbox.pending()).last.payloadJson,
+      ) as Map<String, Object?>;
+      expect(payload['start_time'], '13:00');
+      expect(payload['end_time'], '14:00');
+
+      // Tanggal tetap, blok dikosongkan oleh pengguna.
+      await env.tasks.update(
+        id,
+        const TaskDraft(title: 'A baru', dueDate: '2026-12-10'),
+      );
+      task = (await env.allTasks()).single;
+      expect(task.startTime, isNull);
+      expect(task.endTime, isNull);
     });
 
     test('mengosongkan tanggal ikut mengosongkan blok jam', () async {
