@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Design System dan Spesifikasi Layar
-Version: 0.25 | Status: Draft | Last updated: 2026-12-13
+Version: 0.26 | Status: Draft | Last updated: 2026-12-13
 Depends on: PRD Relaxplan Mobile, Architecture Relaxplan Mobile, Design RelaxMate Mobile, Design RelaxBoss (web) | Owner: Founder (solo developer)
 
 Label: `[Verified]` ada sumber, `[Assumption]` bisa diubah. Kedalaman: **Lite**. Platform: Android (phone) dulu, mode terang, portrait saja. Tata letak layar yang tidak tertulis dibangun sederhana (fungsi dulu) memakai token dan komponen di dokumen ini (RULE-P007). **Layar yang sudah dibangun: SCR-P18 (Pengaturan, Fase 1), SCR-P09 (Beranda), SCR-P10 (Tambah dan ubah tugas), SCR-P11 (Detail tugas), dan SCR-P12 (Tugas, tampilan Daftar), dan SCR-P03 s.d. SCR-P06 (Daftar, Masuk, Lupa kata sandi, Cek email), SCR-P20 (Hapus akun), SCR-P47 (teks Ketentuan dan Privasi), SCR-P22 (Perbarui aplikasi), SCR-P07 (Penyiapan, notifikasi dan jam tidur), SCR-P31 (Pengaturan tidur dan istirahat), SCR-P21 (Kontak bantuan), dan SCR-P02 (Onboarding); lihat bagian 4.**
@@ -146,6 +146,7 @@ Penerapan per layar yang sudah dibangun:
 | Layar | Memuat | Kosong | Galat | Sukses | Offline |
 |---|---|---|---|---|---|
 | SCR-P09 Beranda | Tanpa spinner; data lokal tampil seketika | Tidak ada tugas hari ini: `EmptyState` "Belum ada tugas hari ini" dengan aksi "Tambah tugas"; tab tanpa isi: satu baris teks hangat; kartu progres dan "Sedang dikerjakan" disembunyikan bila tidak berlaku | `ErrorAlert` dengan "Coba lagi" (memuat ulang aliran) | `Snack`: "Tugas ditambahkan.", "Perubahan tersimpan.", "Kerja bagus! Satu tugas selesai." dengan "Batalkan" | `SyncStatusChip` di bawah sapaan ("Tersimpan", "Menunggu sinkron", "Offline"); `OfflineBanner` saat sinkron terakhir tidak menjangkau server, "Mengerti" menutupnya sampai offline berikutnya; semua fitur tetap jalan (TASK-P035) |
+| SCR-P34 Pencarian | Tanpa spinner; data lokal tampil seketika | Belum mengetik: "Cari tugasmu"; tanpa hasil: "Tidak ada yang cocok" dengan aksi "Hapus pencarian" | `ErrorAlert` dengan "Coba lagi" (memuat ulang aliran) | Jumlah hasil (liveRegion); selesaikan tugas memakai `Snack` yang sama dengan layar Tugas | Tidak berlaku: sepenuhnya lokal |
 | SCR-P12 Tugas (Daftar) | Tanpa spinner; data lokal tampil seketika | `EmptyState` "Belum ada tugas" dengan aksi "Tambah tugas" | `ErrorAlert` dengan "Coba lagi" (memuat ulang aliran) | `Snack`: "Tugas ditambahkan.", "Perubahan tersimpan.", "Tugas dihapus.", "Kerja bagus! Satu tugas selesai." dengan "Batalkan" | Tidak berlaku: layar sepenuhnya lokal |
 | SCR-P11 Detail tugas | Tanpa spinner; data lokal tampil seketika | Bagian subtugas: teks ajakan "Belum ada subtugas. Pecah tugas jadi langkah kecil, ya."; tugas tidak ada: `EmptyState` "Tugas tidak ditemukan" dengan aksi "Kembali" | `ErrorAlert` dengan "Coba lagi" (memuat ulang aliran); galat kolom di bawah isian subtugas | `Snack`: "Subtugas dihapus.", "Perubahan tersimpan.", "Tugas dihapus.", "Kerja bagus! Satu tugas selesai." dengan "Batalkan" | Tidak berlaku: layar sepenuhnya lokal |
 | SCR-P20 Hapus akun | Tombol "Memproses..." dan nonaktif saat menghapus | - | Galat sandi di bawah kolom (ikon + teks `danger`); admin terakhir dan galat lain sebagai `ErrorAlert`; isian tetap | Pindah ke Masuk dengan pesan "Akunmu sudah dihapus." | Pesan `errorOffline` pada kartu galat; tombol tetap dapat dicoba lagi |
@@ -203,7 +204,7 @@ Kolom "Mockup" merujuk ke kelompok prompt Stitch (O: Onboarding, B: Beranda, A: 
 | SCR-P31 | Pengaturan: tidur dan istirahat | Login | FR-P025 | 2 | P2 |
 | SCR-P32 | Dialog bentrok jam tidur | Login | FR-P026 | 2 | P4 |
 | SCR-P33 | Notifikasi (kotak masuk); dibangun sederhana di TASK-P079 `[Assumption: tanpa mockup P3]`: daftar `NotificationRow` terbaru dulu, "Tandai semua dibaca", catatan retensi 30 hari, `LifestyleNote` bila ada pengingat tidur, sheet Tunda (10 menit, 1 jam, besok pagi); dibuka dari lonceng di bar atas Beranda | Login | FR-P027 | 2 | P3 |
-| SCR-P34 | Pencarian (hasil dan kosong) | Login | FR-P027 | 2 | R2-3 |
+| SCR-P34 | Pencarian (hasil dan kosong); dibangun sederhana di TASK-P080 `[Assumption: tanpa mockup R2-3]`: isian di atas, hasil `TaskCard` langsung saat mengetik, dengan jumlah hasil dan grup Selesai terbuka; dibuka dari kaca pembesar di Beranda (sebaris status sinkron) dan di bar atas Tugas | Login | FR-P027 | 2 | R2-3 |
 | SCR-P35 | Catatan: daftar | Login | FR-P030 | 3 | C1 |
 | SCR-P36 | Catatan baru | Login | FR-P030 | 3 | C2 |
 | SCR-P37 | Detail catatan | Login | FR-P030 | 3 | C3 |
@@ -382,3 +383,4 @@ Jangan memakai: "gagal", "malas", "buruk", "terlambat!", hitungan streak, atau k
 | 0.23 | 2026-12-12 | TASK-P076: SCR-P29 (istirahat) dibangun dengan CMP-P22 `BreakReminderCard`; ringkasan SCR-P30 menawarkan istirahat; baris "Fokus dan jeda" dan sheetnya di Pengaturan (SCR-P18). Belum dijalankan di perangkat. |
 | 0.24 | 2026-12-13 | TASK-P077: SCR-P31 (tidur dan istirahat) dibangun, jam tidur ditambahkan ke SCR-P07, baris "Tidur dan istirahat" di SCR-P18. Belum dijalankan di perangkat. |
 | 0.25 | 2026-12-13 | TASK-P079: SCR-P33 dan CMP-P23 dibangun sederhana (aksi berupa tombol, bukan geser); lonceng dengan lencana `primary` di bar atas Beranda. Belum dijalankan di perangkat. |
+| 0.26 | 2026-12-13 | TASK-P080: SCR-P34 (Pencarian) dibangun sederhana; tombol cari di Beranda dan Tugas; `InputField` mendapat `autofocus`. Belum dijalankan di perangkat. |

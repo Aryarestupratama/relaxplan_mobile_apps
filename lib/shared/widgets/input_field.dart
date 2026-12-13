@@ -24,6 +24,7 @@ class InputField extends StatelessWidget {
     this.onSubmitted,
     this.obscureText = false,
     this.autocorrect = true,
+    this.autofocus = false,
     this.autofillHints,
     this.suffix,
   });
@@ -42,6 +43,7 @@ class InputField extends StatelessWidget {
   /// Menyamarkan isi (kata sandi). Hanya untuk isian satu baris.
   final bool obscureText;
   final bool autocorrect;
+  final bool autofocus;
   final Iterable<String>? autofillHints;
 
   /// Widget di ujung kanan isian (mis. tombol tampilkan kata sandi).
@@ -84,6 +86,7 @@ class InputField extends StatelessWidget {
             onSubmitted: onSubmitted,
             obscureText: obscureText,
             autocorrect: autocorrect,
+            autofocus: autofocus,
             autofillHints: autofillHints,
             style: text.body,
             decoration: InputDecoration(

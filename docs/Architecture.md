@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Architecture
-Version: 0.61 | Status: Draft | Last updated: 2026-12-13
+Version: 0.62 | Status: Draft | Last updated: 2026-12-13
 Depends on: PRD Relaxplan Mobile, Architecture RelaxMate Mobile, Architecture RelaxBoss (web), Schema Relaxplan Mobile, Rules Relaxplan Mobile | Owner: Founder (solo developer)
 
 Label: `[Verified]` ada sumber (untuk bagian yang disalin dari RelaxMate: Architecture RelaxMate Mobile), `[Inference]` kesimpulan, `[Assumption]` bisa diubah. **Belum ada kode Relaxplan**; semua yang tidak berlabel `[Verified]` adalah rencana dan harus diperbarui mengikuti kode begitu ada (bila berbeda dari kode, kode yang benar). Kedalaman: **Lite**. Dokumen ini hanya mengatur sisi mobile dan tambahan di backend. Subsistem AI (rotasi key, `ChatCompletionClient`, `CrisisDetector`), enkripsi, dan admin tetap di Architecture web dan tidak diulang.
@@ -539,6 +539,14 @@ Manifest debug dan profile hanya menambah `INTERNET`; cleartext hanya di debug. 
 - **UI:** `InboxScreen` (SCR-P33, `/notifications`) dari lonceng `InboxBellButton` di bar atas Beranda (lencana `primary`, bukan merah). Memuat, kosong, galat, dan sukses ada; tanpa status offline (sepenuhnya lokal). Karena pengingat tidur ikut tampil, layar memuat `LifestyleNote` bila ada (RULE-P046). Aksi Tunda dan Hapus berupa tombol di tiap baris, bukan geser (selisih dari CMP-P23, lihat Design).
 - **Verifikasi:** sandbox menjalankan `dart format` dan tes murni dengan shim `flutter_test`: `InboxStamp`, `PendingSnooze`, `InboxItem`, `SnoozeOption`, dan `ReminderScheduler` dengan inbox palsu (33 lulus), ditambah regresi `reminder_scheduler_test`, `reminder_planner_test`, `sleep_reminder_planner_test` (43 lulus). Harus diuji founder: `build_runner`, `analyze`, `test` penuh (termasuk tes Drift dan widget baru), migrasi dari skema 4, dan uji perangkat.
 
+### 6.31 Pencarian tugas (implementasi TASK-P080) `[Unverified: kode ditulis 2026-12-13, belum dijalankan founder]`
+
+- **Berkas:** baru `features/search/data/task_search.dart`, `features/search/state/search_providers.dart`, `features/search/ui/{search_screen,search_result_list,search_button}.dart`. Diubah: `app_routes` dan `router_provider` (`/search`), `home_screen`, `tasks_screen`, `input_field` (opsi `autofocus`), `rb_icons`, `app_texts`, `app_constants`. Tanpa paket, izin, skema Drift, atau perubahan backend.
+- **Pencocokan (`TaskSearch.filter`, fungsi murni) `[Assumption, OQ-P39]`:** judul, deskripsi, dan nama subtugas; tanpa membedakan huruf besar dan kecil; boleh sebagian kata. Kueri dipecah per spasi dan **semua** kata harus ada (boleh di isian berbeda). Kategori, tanggal, dan prioritas tidak dicari. Kueri kosong tidak menampilkan apa pun.
+- **Data:** `searchResultsProvider(query)` (autoDispose) menyaring aliran `tasksProvider` dan `allSubtasksProvider`, jadi hasil mengikuti perubahan lokal dan sinkron. Penyaringan di memori tanpa debounce; belum diukur pada ribuan tugas di perangkat. Kueri tidak disimpan, tidak dicatat di log, dan tidak dikirim ke mana pun (RULE-P031, P040).
+- **UI (SCR-P34):** rute `/search` dari tombol kaca pembesar di Beranda (sebaris dengan `SyncStatusChip`) dan di bar atas Tugas (pencarian tetap ke semua tugas walau layar Tugas sedang terfilter kategori). Isian fokus otomatis, maks. `searchQueryMaxChars` (120), dengan tombol hapus. Hasil memakai `TaskCard` (centang, buka Detail, geser jadwal), urutan `TaskListModel`; grup Selesai tidak dilipat. Status: ajakan mengetik, kosong ("Tidak ada yang cocok"), galat; tanpa spinner dan tanpa status offline (sepenuhnya lokal).
+- **Belum:** catatan dan nama lampiran (FR-P027, Fase 3).
+
 ## 7. Autentikasi (Sanctum Personal Access Token)
 
 | Hal | Keputusan |
@@ -802,3 +810,4 @@ Alat pengembangan di luar aplikasi: Node.js untuk `tool/mock_api.mjs` dan `tool/
 | 0.59 | 2026-12-13 | TASK-P077 **Done** (dikonfirmasi founder; 6.29 menjadi `[Verified]`). Tanpa perubahan perilaku. |
 | 0.60 | 2026-12-13 | TASK-P077 **Done**. TASK-P079: bagian 6.30 (Kotak Notifikasi lokal: skema Drift 5, pencatatan saat penjadwalan, Tunda dengan alarm sistem, Hapus dan Batalkan, lencana lonceng, SCR-P33). Belum diuji founder. |
 | 0.61 | 2026-12-13 | TASK-P079 **Done** (dikonfirmasi founder; 6.30 menjadi `[Verified]`). Tanpa perubahan perilaku. |
+| 0.62 | 2026-12-13 | TASK-P080: bagian 6.31 (pencarian tugas di perangkat, SCR-P34, rute `/search`). Belum diuji founder. |

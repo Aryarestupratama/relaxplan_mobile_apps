@@ -24,6 +24,7 @@ import 'package:relaxplan/features/home/ui/progress_card.dart';
 import 'package:relaxplan/features/home/ui/reminder_hint_card.dart';
 import 'package:relaxplan/features/inbox/ui/inbox_bell_button.dart';
 import 'package:relaxplan/features/reminders/state/reminder_setup_controller.dart';
+import 'package:relaxplan/features/search/ui/search_button.dart';
 import 'package:relaxplan/features/settings/state/settings_providers.dart';
 import 'package:relaxplan/features/sync/state/sync_controller.dart';
 import 'package:relaxplan/features/sync/state/sync_display.dart';
@@ -147,9 +148,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             name: ref.watch(userDisplayNameProvider),
           ),
           SizedBox(height: space.sm),
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: SyncStatusChip(display: ref.watch(syncDisplayProvider)),
+          // Tombol cari di baris ini, bukan di bar atas yang sudah berisi tiga
+          // ikon. Wrap: pada teks besar tombol turun ke baris berikutnya.
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: <Widget>[
+              SyncStatusChip(display: ref.watch(syncDisplayProvider)),
+              const SearchButton(),
+            ],
           ),
           SizedBox(height: space.sectionGap),
           if (ref.watch(offlineBannerVisibleProvider)) ...<Widget>[

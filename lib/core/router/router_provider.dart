@@ -22,6 +22,7 @@ import 'package:relaxplan/features/planner/state/split_prefill.dart';
 import 'package:relaxplan/features/planner/ui/split_screen.dart';
 import 'package:relaxplan/features/reminders/state/setup_providers.dart';
 import 'package:relaxplan/features/reminders/ui/reminder_setup_screen.dart';
+import 'package:relaxplan/features/search/ui/search_screen.dart';
 import 'package:relaxplan/features/settings/ui/settings_screen.dart';
 import 'package:relaxplan/features/settings/ui/sleep_settings_screen.dart';
 import 'package:relaxplan/features/tasks/ui/task_detail_screen.dart';
@@ -114,6 +115,10 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.notifications,
         builder: (context, state) => const InboxScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.search,
+        builder: (context, state) => const SearchScreen(),
       ),
       GoRoute(
         path: AppRoutes.home,

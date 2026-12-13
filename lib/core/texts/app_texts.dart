@@ -12,6 +12,20 @@ abstract final class AppTexts {
   static const String close = 'Tutup';
   static const String back = 'Kembali';
 
+  // Pencarian (SCR-P34, TASK-P080).
+  static const String searchOpen = 'Cari tugas';
+  static const String searchTitle = 'Pencarian';
+  static const String searchFieldLabel = 'Cari tugas';
+  static const String searchFieldHint = 'Judul, deskripsi, atau subtugas';
+  static const String searchClear = 'Hapus pencarian';
+  static const String searchStartTitle = 'Cari tugasmu';
+  static const String searchStartMessage =
+      'Ketik satu atau dua kata yang kamu ingat.';
+  static const String searchEmptyTitle = 'Tidak ada yang cocok';
+  static const String searchEmptyMessage =
+      'Coba kata lain yang lebih singkat, ya.';
+  static String searchResultCount(int count) => '$count tugas ditemukan';
+
   // Tugas (TASK-P032).
   static const String tasksTitle = 'Tugas';
   static const String addTask = 'Tambah tugas';

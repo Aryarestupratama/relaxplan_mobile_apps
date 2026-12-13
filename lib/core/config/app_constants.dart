@@ -133,6 +133,9 @@ abstract final class AppConstants {
   static const int estimateMinMinutes = 1;
   static const int estimateMaxMinutes = 1440;
 
+  /// Panjang kata pencarian tugas (SCR-P34); sama dengan batas judul.
+  static const int searchQueryMaxChars = fallbackTitleMaxChars;
+
   /// Sinkron (Architecture 5.1, 6.1). Batas server (100 mutasi, 256 KB)
   /// hanya nilai cadangan; klien memakai batas yang lebih kecil agar tidak
   /// pernah menyentuh batas itu.

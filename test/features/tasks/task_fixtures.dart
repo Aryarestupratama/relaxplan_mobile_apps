@@ -4,6 +4,7 @@ import 'package:relaxplan/core/db/app_database.dart';
 Task makeTask({
   String id = 't1',
   String title = 'Tugas',
+  String? description,
   String? categoryId,
   int priority = 2,
   int status = 0,
@@ -18,6 +19,7 @@ Task makeTask({
     categoryId: categoryId,
     source: 'manual',
     title: title,
+    description: description,
     priority: priority,
     status: status,
     dueDate: dueDate,

@@ -91,6 +91,10 @@ Widget _app(
         builder: (context, state) => const Scaffold(body: Text('notifikasi')),
       ),
       GoRoute(
+        path: '/search',
+        builder: (context, state) => const Scaffold(body: Text('pencarian')),
+      ),
+      GoRoute(
         path: '/settings',
         builder: (context, state) => const Scaffold(body: Text('pengaturan')),
       ),
@@ -270,6 +274,17 @@ void main() {
     await tester.tap(find.text('Kuliah'));
     await tester.pumpAndSettle();
     expect(find.text('tasks:c1'), findsOneWidget);
+  });
+
+  testWidgets('tombol cari membuka Pencarian', (tester) async {
+    _useTallScreen(tester);
+    await tester.pumpWidget(_app(_FakeActions()));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('search_button')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('pencarian'), findsOneWidget);
   });
 
   testWidgets('tombol Pengaturan membuka layar Pengaturan', (tester) async {

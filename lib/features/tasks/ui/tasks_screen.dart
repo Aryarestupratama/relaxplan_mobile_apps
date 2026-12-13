@@ -10,6 +10,7 @@ import 'package:relaxplan/core/theme/rb_icons.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/core/time/day_clock.dart';
 import 'package:relaxplan/features/categories/state/category_providers.dart';
+import 'package:relaxplan/features/search/ui/search_button.dart';
 import 'package:relaxplan/features/settings/state/settings_providers.dart';
 import 'package:relaxplan/features/tasks/data/subtask_progress.dart';
 import 'package:relaxplan/features/tasks/state/task_list_model.dart';
@@ -53,6 +54,7 @@ class TasksScreen extends ConsumerWidget {
           header: true,
           child: Text(filter?.name ?? AppTexts.tasksTitle),
         ),
+        actions: const <Widget>[SearchButton()],
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => openTaskForm(context),

@@ -38,6 +38,7 @@ abstract final class RbIcons {
   static const IconData update = LucideIcons.download;
   static const IconData bell = LucideIcons.bell;
   static const IconData alarm = LucideIcons.alarmClock;
+  static const IconData search = LucideIcons.search;
 
   /// Tidur dan istirahat (SCR-P31, SCR-P07).
   static const IconData sleep = LucideIcons.moon;

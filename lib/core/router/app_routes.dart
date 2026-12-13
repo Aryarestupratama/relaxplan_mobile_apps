@@ -44,6 +44,9 @@ abstract final class AppRoutes {
   static const String notifications = '/notifications';
   static const String tasks = '/tasks';
 
+  /// Pencarian tugas (SCR-P34, FR-P027).
+  static const String search = '/search';
+
   /// Bagi dengan AI (SCR-P13 s.d. P17, FR-P012).
   static const String split = '/split';
 

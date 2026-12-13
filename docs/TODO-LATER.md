@@ -1,5 +1,5 @@
 # Relaxplan Mobile - TODO Later
-Version: 0.17 | Last updated: 2026-12-13
+Version: 0.18 | Last updated: 2026-12-13
 Depends on: PRD Relaxplan Mobile, Rules Relaxplan Mobile | Owner: Founder (solo developer)
 
 Tempat menaruh ide di luar PRD (RULE-P003). Item di sini **bukan komitmen**: tidak boleh dikerjakan sebelum masuk PRD dengan ID FR dan prioritas. Format: ide, alasan, dan catatan yang perlu diputuskan lebih dulu.
@@ -42,3 +42,4 @@ Tempat menaruh ide di luar PRD (RULE-P003). Item di sini **bukan komitmen**: tid
 | TL-P34 | Kesempatan "Batalkan" setelah Terapkan tetap tersedia (mis. Snack berisi "Batalkan") saat pengguna sudah meninggalkan layar sukses | Kini "Batalkan" hanya di layar sukses selama 10 detik (TASK-P052); pergi lebih cepat berarti hapus satu per satu | Butuh Snack yang hidup di luar layar Bagi dengan AI |
 | TL-P35 | Geser untuk Tunda dan Hapus di Kotak Notifikasi (CMP-P23) selain tombol, dengan aksi semantik untuk TalkBack | TASK-P079 memakai tombol agar aksesibel dan sederhana | |
 | TL-P36 | Memasukkan notifikasi akhir sesi Fokus dan riwayat penundaan ke Kotak Notifikasi; memberi penanda "belum tentu tampil" bila izin notifikasi mati | Kotak Notifikasi hanya memuat pengingat tenggat dan tidur, dicatat saat penjadwalan | |
+| TL-P37 | Pencarian menunjukkan di isian mana kata cocok (mis. "Cocok di subtugas: ...") dan menyorot katanya | TASK-P080 menampilkan kartu tugas biasa, jadi kecocokan di deskripsi atau subtugas tidak terlihat di kartu | Hanya bila uji menunjukkan hasilnya membingungkan |
