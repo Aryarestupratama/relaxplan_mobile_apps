@@ -160,6 +160,18 @@ void main() {
     expect((await lastPayload())['midsleep_affirmation_enabled'], false);
   });
 
+  test('saran jam tidur dimatikan dan dinyalakan, tersinkron', () async {
+    expect((await repository.read()).sleepConflictHintEnabled, isTrue);
+
+    expect(await actions.setSleepConflictHintEnabled(enabled: false), isTrue);
+    expect((await repository.read()).sleepConflictHintEnabled, isFalse);
+    expect((await lastPayload())['sleep_conflict_hint_enabled'], false);
+
+    expect(await actions.setSleepConflictHintEnabled(enabled: true), isTrue);
+    expect((await repository.read()).sleepConflictHintEnabled, isTrue);
+    expect((await lastPayload())['sleep_conflict_hint_enabled'], true);
+  });
+
   test('kegagalan repository menjadi false tanpa melempar', () async {
     final SettingsActions failing = SettingsActions(_ThrowingRepository());
 
@@ -169,6 +181,7 @@ void main() {
     expect(await failing.setBedtime('22:00'), isFalse);
     expect(await failing.setSleepTargetMinutes(420), isFalse);
     expect(await failing.setSleepReminderEnabled(enabled: false), isFalse);
+    expect(await failing.setSleepConflictHintEnabled(enabled: false), isFalse);
   });
 }
 

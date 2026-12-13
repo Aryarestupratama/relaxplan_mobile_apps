@@ -6,6 +6,7 @@ import 'package:relaxplan/features/auth/data/profile_storage.dart';
 import 'package:relaxplan/features/auth/data/secure_profile_storage.dart';
 import 'package:relaxplan/features/focus/state/focus_providers.dart';
 import 'package:relaxplan/features/reminders/state/reminder_providers.dart';
+import 'package:relaxplan/features/sleep/state/sleep_providers.dart';
 
 /// Penyimpanan ringkasan akun (Keystore). Di-override pada pengujian.
 final Provider<ProfileStorage> profileStorageProvider =
@@ -30,13 +31,19 @@ final Provider<Future<void> Function()> localDataWiperProvider =
 ///
 /// Sesi fokus yang sedang berjalan ikut dibuang: notifikasi akhirnya sudah
 /// dibatalkan oleh `cancelAll`, dan sesinya tidak boleh terbawa ke akun lain.
+/// Penanda "sudah ditanya" dialog jam tidur (TASK-P078) ikut dibuang.
 final Provider<Future<void> Function()> reminderCancellerProvider =
     Provider<Future<void> Function()>(
       (ref) => () async {
         try {
           await ref.read(reminderSchedulerProvider).cancelAll();
         } finally {
-          await ref.read(focusActiveStoreProvider).clear();
+          try {
+            await ref.read(focusActiveStoreProvider).clear();
+          } finally {
+            // Penanda dialog jam tidur tidak boleh terbawa ke akun lain.
+            await ref.read(sleepPromptStoreProvider).clear();
+          }
         }
       },
     );

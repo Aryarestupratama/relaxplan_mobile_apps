@@ -10,10 +10,19 @@ class TaskActions {
   final TaskRepository _tasks;
 
   /// Membuat tugas baru.
-  Future<bool> create(TaskDraft draft) {
-    return _guard(() async {
-      await _tasks.create(draft);
-    });
+  Future<bool> create(TaskDraft draft) async {
+    return await createReturningId(draft) != null;
+  }
+
+  /// Membuat tugas baru dan mengembalikan ID-nya; null bila gagal. Dipakai
+  /// formulir untuk mengingat bahwa dialog jam tidur sudah ditanyakan
+  /// (TASK-P078).
+  Future<String?> createReturningId(TaskDraft draft) async {
+    try {
+      return await _tasks.create(draft);
+    } on Object {
+      return null;
+    }
   }
 
   /// Mengubah isian tugas; [status] diberikan hanya bila berubah.

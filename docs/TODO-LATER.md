@@ -1,5 +1,5 @@
 # Relaxplan Mobile - TODO Later
-Version: 0.20 | Last updated: 2026-12-13
+Version: 0.21 | Last updated: 2026-12-13
 Depends on: PRD Relaxplan Mobile, Rules Relaxplan Mobile | Owner: Founder (solo developer)
 
 Tempat menaruh ide di luar PRD (RULE-P003). Item di sini **bukan komitmen**: tidak boleh dikerjakan sebelum masuk PRD dengan ID FR dan prioritas. Format: ide, alasan, dan catatan yang perlu diputuskan lebih dulu.
@@ -46,3 +46,4 @@ Tempat menaruh ide di luar PRD (RULE-P003). Item di sini **bukan komitmen**: tid
 | TL-P38 | Mengingat tampilan terakhir tab Jadwal (Minggu atau Daftar) antar kunjungan | TASK-P073 menyimpan tampilan di URL; membuka tab Jadwal selalu Minggu | Butuh preferensi lokal (`shared_preferences`, bukan data tugas; RULE-P031) |
 | TL-P39 | Timeline kisi jam (blok berposisi dan bertinggi sesuai durasi) dan geser horizontal antar minggu | TASK-P073 memakai daftar berurutan dan panah minggu | Tata letak blok tumpang tindih sebaiknya ikut TASK-P074 (bentrok) |
 | TL-P40 | Geser horizontal antar bulan di Jadwal bulan, titik penanda per warna kategori, dan sel bulan lain (tanggal akhir bulan lalu dan awal bulan depan) ikut tampil dan bisa diketuk | TASK-P074 memakai panah bulan, titik satu warna, dan sel pengisi kosong | |
+| TL-P41 | Dialog jam tidur: mencari slot kosong terdekat otomatis ("pindah ke slot lain"), menyinkronkan penanda "sudah ditanya" antarperangkat, dan menawarkan geser ke hari berikutnya bila tenggat memungkinkan | TASK-P078 mengembalikan pengguna ke formulir untuk memilih jam sendiri, menyimpan penanda lokal per perangkat, dan menggeser hanya ke jam bangun di tanggal yang sama | Penanda lintas perangkat butuh perubahan di server |

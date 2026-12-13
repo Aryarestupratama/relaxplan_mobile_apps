@@ -22,6 +22,9 @@ import '../../a11y/a11y_helpers.dart';
 import 'task_fixtures.dart';
 
 class _FakeTaskActions implements TaskActions {
+  @override
+  Future<String?> createReturningId(TaskDraft draft) async => 'new-id';
+
   final List<String> calls = <String>[];
   int? lastStatus;
 

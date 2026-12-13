@@ -51,6 +51,12 @@ class _FakeActions implements SettingsActions {
   }
 
   @override
+  Future<bool> setSleepConflictHintEnabled({required bool enabled}) async {
+    calls.add('hint:$enabled');
+    return ok;
+  }
+
+  @override
   Future<bool> setPomodoro(PomodoroValues values) async {
     calls.add(
       'pomodoro:${values.focusMinutes},${values.shortBreakMinutes},'

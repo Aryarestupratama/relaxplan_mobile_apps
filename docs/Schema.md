@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Schema
-Version: 0.18 | Status: Draft | Last updated: 2026-12-13
+Version: 0.19 | Status: Draft | Last updated: 2026-12-13
 Depends on: PRD Relaxplan Mobile, Architecture Relaxplan Mobile, Schema RelaxBoss (web) | Owner: Founder (solo developer)
 
 Label: `[Assumption]` bisa diubah. Migration server Fase 1 ditulis di TASK-P010 (repo web, `2026_12_06_000018` sampai `000024`); tabel lokal (bagian 3) sudah ada di kode sejak TASK-P030. Dokumen ini harus diperbarui mengikuti kode (RULE-P005). Kedalaman: **Lite**. Skema ini menambah tabel di database RelaxBoss yang sama (MySQL, Laravel); tabel pengguna, token, consent, dan lainnya tidak diubah kecuali dicatat di bawah. Dokumen ini juga memuat tabel **lokal** di perangkat (Drift).
@@ -264,6 +264,10 @@ Ditulis `ReminderScheduler` saat pengingat dijadwalkan (bukan saat berbunyi; tan
 
 ---
 
+### Preferensi: tugas yang sudah ditanya dialog jam tidur (`shared_preferences`, TASK-P078)
+
+Kunci `sleep_prompted_ids`: daftar teks berisi ID tugas (UUID) yang sudah pernah ditanya dialog bentrok jam tidur (FR-P026), maksimum 500 (yang paling lama dibuang). Hanya ID, tanpa judul atau isi (RULE-P031); lokal per perangkat, tidak disinkron, dibuang saat keluar akun. Pengaturan `sleep_conflict_hint_enabled` (ENT-P05) mengatur apakah dialog tampil; tanpa perubahan skema Drift atau server.
+
 ### Preferensi: salinan kontak bantuan (`shared_preferences`, TASK-P054)
 
 Kunci `crisis_contacts`: teks JSON `{version, contacts[{name, phone, url, note, dummy}]}`, sama dengan `data` pada API-M011. Bukan data pengguna; tidak masuk Drift, tidak disinkronkan, dan tidak dihapus saat keluar akun.
@@ -327,3 +331,4 @@ Objek di balasan `pull` menambah `updated_at` (ISO UTC 6 digit) di tingkat perub
 | 0.16 | 2026-12-13 | TASK-P077: ENT-L03 memuat kunci dan saluran pengingat tidur (`sleep:bedtime:<tanggal>`, `sleep:mid:<tanggal>`; `task_id` kosong). Tanpa perubahan skema. |
 | 0.17 | 2026-12-13 | TASK-P079: ENT-L04 dibangun (skema lokal 5): kolom `reminder_key` dan `payload` ditambahkan, `read` menjadi `is_read`, waktu berbentuk teks lokal mengambang. |
 | 0.18 | 2026-12-13 | TASK-P072: catatan ENT-P03 bahwa formulir tugas klien mengisi `start_time` dan `end_time` (berpasangan, dibuang bila tanggal atau jam mulai kosong). Tanpa perubahan skema. |
+| 0.19 | 2026-12-14 | TASK-P078: preferensi lokal `sleep_prompted_ids` (tugas yang sudah ditanya dialog jam tidur). Tanpa perubahan skema Drift atau server. |

@@ -77,6 +77,11 @@ class SettingsActions {
     return _guard(SettingsChanges(midsleepAffirmationEnabled: enabled));
   }
 
+  /// Menyalakan atau mematikan dialog bentrok jam tidur (FR-P026).
+  Future<bool> setSleepConflictHintEnabled({required bool enabled}) {
+    return _guard(SettingsChanges(sleepConflictHintEnabled: enabled));
+  }
+
   Future<bool> _guard(SettingsChanges changes) async {
     try {
       await _settings.update(changes);

@@ -33,6 +33,23 @@ void main() {
     expect(await db.select(db.outboxEntries).get(), hasLength(1));
   });
 
+  test('createReturningId mengembalikan ID tugas yang tersimpan', () async {
+    final String? id = await actions.createReturningId(
+      const TaskDraft(title: 'Laporan'),
+    );
+    expect(id, isNotNull);
+    expect((await tasks()).single.id, id);
+  });
+
+  test('createReturningId mengembalikan null bila gagal', () async {
+    final TaskActions failing = TaskActions(_ThrowingTaskRepository());
+    expect(
+      await failing.createReturningId(const TaskDraft(title: 'Laporan')),
+      isNull,
+    );
+    expect(await failing.create(const TaskDraft(title: 'Laporan')), isFalse);
+  });
+
   test('update mengubah isian dan status sekaligus', () async {
     await actions.create(const TaskDraft(title: 'Awal'));
     final String id = (await tasks()).single.id;
@@ -77,4 +94,12 @@ void main() {
       isFalse,
     );
   });
+}
+
+/// Repository yang selalu gagal membuat tugas.
+class _ThrowingTaskRepository extends Fake implements TaskRepository {
+  @override
+  Future<String> create(TaskDraft draft) {
+    throw StateError('gagal');
+  }
 }

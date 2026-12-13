@@ -40,6 +40,12 @@ class _Actions extends Fake implements SettingsActions {
     calls.add('midsleep:$enabled');
     return ok;
   }
+
+  @override
+  Future<bool> setSleepConflictHintEnabled({required bool enabled}) async {
+    calls.add('hint:$enabled');
+    return ok;
+  }
 }
 
 SettingsRow _row({
@@ -47,6 +53,7 @@ SettingsRow _row({
   int target = 480,
   bool reminder = true,
   bool midsleep = true,
+  bool hint = true,
 }) {
   return SettingsRow(
     id: 'me',
@@ -54,7 +61,7 @@ SettingsRow _row({
     sleepTargetMinutes: target,
     sleepReminderEnabled: reminder,
     midsleepAffirmationEnabled: midsleep,
-    sleepConflictHintEnabled: true,
+    sleepConflictHintEnabled: hint,
     reminderOffsets: '1440,60,0',
     hideTitleOnLockscreen: false,
     dayStartHour: 4,
@@ -110,6 +117,8 @@ void main() {
     );
     expect(find.byKey(const Key('sleep_reminder_switch')), findsOneWidget);
     expect(find.byKey(const Key('sleep_affirmation_switch')), findsOneWidget);
+    expect(find.byKey(const Key('sleep_conflict_hint_switch')), findsOneWidget);
+    expect(find.text(AppTexts.sleepConflictHintRow), findsOneWidget);
     // RULE-P046, FR-P050.
     expect(find.text(AppTexts.lifestyleNote), findsOneWidget);
   });
@@ -138,6 +147,36 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(actions.calls, <String>['midsleep:false']);
+  });
+
+  testWidgets('saklar saran jam tidur memanggil aksi (FR-P026)', (
+    tester,
+  ) async {
+    _tall(tester);
+    final _Actions actions = _Actions();
+    await tester.pumpWidget(_app(actions));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('sleep_conflict_hint_switch')));
+    await tester.pumpAndSettle();
+
+    expect(actions.calls, <String>['hint:false']);
+  });
+
+  testWidgets('saran jam tidur yang mati dinyalakan lewat ketuk baris', (
+    tester,
+  ) async {
+    _tall(tester);
+    final _Actions actions = _Actions();
+    await tester.pumpWidget(
+      _app(actions, settings: Stream<SettingsRow>.value(_row(hint: false))),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text(AppTexts.sleepConflictHintRow));
+    await tester.pumpAndSettle();
+
+    expect(actions.calls, <String>['hint:true']);
   });
 
   testWidgets('mengetuk barisnya juga mengganti saklar', (tester) async {

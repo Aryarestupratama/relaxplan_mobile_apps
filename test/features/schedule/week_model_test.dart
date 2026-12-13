@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:relaxplan/core/db/app_database.dart';
+import 'package:relaxplan/core/time/sleep_window.dart';
 import 'package:relaxplan/features/schedule/state/week_model.dart';
 
 import '../tasks/task_fixtures.dart';
@@ -52,5 +53,27 @@ void main() {
     );
     expect(week.days.first.dateText, '2026-12-14');
     expect(week.agenda.untimed.single.id, 'd');
+  });
+
+  test('jendela tidur menandai blok malam pada agenda hari terpilih', () {
+    final WeekData week = WeekData.from(
+      tasks: <Task>[
+        makeTask(id: 'n', dueDate: '2026-12-07', startTime: '22:00'),
+        makeTask(id: 'd', dueDate: '2026-12-07', startTime: '10:00'),
+      ],
+      selected: DateTime(2026, 12, 7),
+      sleep: SleepWindow.from(bedtime: '21:00', targetMinutes: 480),
+    );
+    expect(week.agenda.pastBedtimeIds, <String>{'n'});
+  });
+
+  test('tanpa jendela tidur agenda tidak menandai apa pun', () {
+    final WeekData week = WeekData.from(
+      tasks: <Task>[
+        makeTask(id: 'n', dueDate: '2026-12-07', startTime: '22:00'),
+      ],
+      selected: DateTime(2026, 12, 7),
+    );
+    expect(week.agenda.pastBedtimeIds, isEmpty);
   });
 }

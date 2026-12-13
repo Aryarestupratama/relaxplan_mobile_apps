@@ -1,5 +1,6 @@
 import 'package:relaxplan/core/db/app_database.dart';
 import 'package:relaxplan/core/time/floating_time.dart';
+import 'package:relaxplan/core/time/sleep_window.dart';
 import 'package:relaxplan/features/schedule/state/day_agenda.dart';
 
 /// Satu hari pada strip minggu: tanggal dan jumlah tugasnya.
@@ -28,10 +29,12 @@ class WeekData {
     required this.agenda,
   });
 
-  /// [selected] adalah tanggal kalender (jamnya diabaikan).
+  /// [selected] adalah tanggal kalender (jamnya diabaikan). [sleep] bila
+  /// ada menandai blok yang melewati jam tidur pada agenda (FR-P022).
   factory WeekData.from({
     required List<Task> tasks,
     required DateTime selected,
+    SleepWindow? sleep,
   }) {
     final DateTime day = DateTime(selected.year, selected.month, selected.day);
     final DateTime start = FloatingTime.weekStart(day);
@@ -49,7 +52,7 @@ class WeekData {
     return WeekData(
       days: days,
       selected: day,
-      agenda: DayAgenda.from(tasks, FloatingTime.formatDate(day)),
+      agenda: DayAgenda.from(tasks, FloatingTime.formatDate(day), sleep: sleep),
     );
   }
 

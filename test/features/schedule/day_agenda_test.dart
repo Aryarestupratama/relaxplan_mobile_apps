@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:relaxplan/core/db/app_database.dart';
+import 'package:relaxplan/core/time/sleep_window.dart';
 import 'package:relaxplan/features/schedule/state/day_agenda.dart';
 
 import '../tasks/task_fixtures.dart';
@@ -8,6 +9,7 @@ void main() {
   const String day = '2026-12-07';
 
   group('bentrok (FR-P022)', conflictTests);
+  group('melewati jam tidur (FR-P022)', pastBedtimeTests);
 
   test('hanya tugas pada tanggal itu yang masuk', () {
     final DayAgenda agenda = DayAgenda.from(<Task>[
@@ -176,5 +178,101 @@ void conflictTests() {
       ),
     ], day);
     expect(agenda.conflictIds, isEmpty);
+  });
+}
+
+void pastBedtimeTests() {
+  const String day = '2026-12-07';
+  final SleepWindow sleep = SleepWindow.from(
+    bedtime: '21:00',
+    targetMinutes: 480,
+  )!;
+
+  test('blok malam dan dini hari ditandai; blok siang tidak', () {
+    final DayAgenda agenda = DayAgenda.from(
+      <Task>[
+        makeTask(
+          id: 'noon',
+          dueDate: day,
+          startTime: '12:00',
+          endTime: '13:00',
+        ),
+        makeTask(
+          id: 'night',
+          dueDate: day,
+          startTime: '22:00',
+          endTime: '23:00',
+        ),
+        makeTask(
+          id: 'dawn',
+          dueDate: day,
+          startTime: '03:00',
+          endTime: '04:00',
+        ),
+      ],
+      day,
+      sleep: sleep,
+    );
+    expect(agenda.pastBedtimeIds, <String>{'night', 'dawn'});
+    final Task noon = agenda.blocks.firstWhere((b) => b.task.id == 'noon').task;
+    expect(agenda.isPastBedtime(noon), isFalse);
+    final Task night = agenda.blocks
+        .firstWhere((b) => b.task.id == 'night')
+        .task;
+    expect(agenda.isPastBedtime(night), isTrue);
+  });
+
+  test('tanpa jendela tidur tidak ada yang ditandai', () {
+    final DayAgenda agenda = DayAgenda.from(<Task>[
+      makeTask(id: 'night', dueDate: day, startTime: '22:00', endTime: '23:00'),
+    ], day);
+    expect(agenda.pastBedtimeIds, isEmpty);
+  });
+
+  test('tugas selesai dan tugas tanpa jam tidak ditandai', () {
+    final DayAgenda agenda = DayAgenda.from(
+      <Task>[
+        makeTask(
+          id: 'done',
+          dueDate: day,
+          startTime: '22:00',
+          endTime: '23:00',
+          status: 2,
+        ),
+        makeTask(id: 'free', dueDate: day),
+      ],
+      day,
+      sleep: sleep,
+    );
+    expect(agenda.pastBedtimeIds, isEmpty);
+  });
+
+  test('blok tanpa jam selesai dihitung satu jam', () {
+    final DayAgenda agenda = DayAgenda.from(
+      <Task>[
+        makeTask(id: 'a', dueDate: day, startTime: '20:30'),
+        makeTask(id: 'b', dueDate: day, startTime: '19:30'),
+      ],
+      day,
+      sleep: sleep,
+    );
+    expect(agenda.pastBedtimeIds, <String>{'a'});
+  });
+
+  test('melewati jam tidur tidak sama dengan bentrok antarblok', () {
+    final DayAgenda agenda = DayAgenda.from(
+      <Task>[
+        makeTask(
+          id: 'night',
+          dueDate: day,
+          startTime: '22:00',
+          endTime: '23:00',
+        ),
+      ],
+      day,
+      sleep: sleep,
+    );
+    expect(agenda.conflictIds, isEmpty);
+    expect(agenda.hasConflict, isFalse);
   });
 }

@@ -25,16 +25,12 @@ import 'package:relaxplan/shared/widgets/snack.dart';
 class SleepSettingsScreen extends ConsumerWidget {
   const SleepSettingsScreen({super.key});
 
-  Future<void> _toggle(
+  Future<void> _save(
     BuildContext context,
-    WidgetRef ref, {
-    required bool reminder,
-    required bool enabled,
-  }) async {
-    final SettingsActions actions = ref.read(settingsActionsProvider);
-    final bool ok = reminder
-        ? await actions.setSleepReminderEnabled(enabled: enabled)
-        : await actions.setMidsleepAffirmationEnabled(enabled: enabled);
+    WidgetRef ref,
+    Future<bool> Function(SettingsActions actions) change,
+  ) async {
+    final bool ok = await change(ref.read(settingsActionsProvider));
     if (!ok && context.mounted) {
       Snack.show(context, AppTexts.settingsSaveFailed);
     }
@@ -96,22 +92,23 @@ class SleepSettingsScreen extends ConsumerWidget {
                         title: AppTexts.sleepReminderRow,
                         value: AppTexts.sleepReminderHint,
                         onTap: () => unawaited(
-                          _toggle(
+                          _save(
                             context,
                             ref,
-                            reminder: true,
-                            enabled: !row.sleepReminderEnabled,
+                            (SettingsActions a) => a.setSleepReminderEnabled(
+                              enabled: !row.sleepReminderEnabled,
+                            ),
                           ),
                         ),
                         trailing: Switch(
                           key: const Key('sleep_reminder_switch'),
                           value: row.sleepReminderEnabled,
                           onChanged: (bool value) => unawaited(
-                            _toggle(
+                            _save(
                               context,
                               ref,
-                              reminder: true,
-                              enabled: value,
+                              (SettingsActions a) =>
+                                  a.setSleepReminderEnabled(enabled: value),
                             ),
                           ),
                         ),
@@ -125,22 +122,61 @@ class SleepSettingsScreen extends ConsumerWidget {
                             ? null
                             : AppTexts.sleepAffirmationHint(midsleep),
                         onTap: () => unawaited(
-                          _toggle(
+                          _save(
                             context,
                             ref,
-                            reminder: false,
-                            enabled: !row.midsleepAffirmationEnabled,
+                            (SettingsActions a) =>
+                                a.setMidsleepAffirmationEnabled(
+                                  enabled: !row.midsleepAffirmationEnabled,
+                                ),
                           ),
                         ),
                         trailing: Switch(
                           key: const Key('sleep_affirmation_switch'),
                           value: row.midsleepAffirmationEnabled,
                           onChanged: (bool value) => unawaited(
-                            _toggle(
+                            _save(
                               context,
                               ref,
-                              reminder: false,
-                              enabled: value,
+                              (SettingsActions a) =>
+                                  a.setMidsleepAffirmationEnabled(
+                                    enabled: value,
+                                  ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                SizedBox(height: space.sectionGap),
+                SettingsGroup(
+                  label: AppTexts.sleepGroupSuggestions,
+                  rows: <Widget>[
+                    MergeSemantics(
+                      child: SettingsTile(
+                        icon: RbIcons.sleep,
+                        title: AppTexts.sleepConflictHintRow,
+                        value: AppTexts.sleepConflictHintHint,
+                        onTap: () => unawaited(
+                          _save(
+                            context,
+                            ref,
+                            (SettingsActions a) =>
+                                a.setSleepConflictHintEnabled(
+                                  enabled: !row.sleepConflictHintEnabled,
+                                ),
+                          ),
+                        ),
+                        trailing: Switch(
+                          key: const Key('sleep_conflict_hint_switch'),
+                          value: row.sleepConflictHintEnabled,
+                          onChanged: (bool value) => unawaited(
+                            _save(
+                              context,
+                              ref,
+                              (SettingsActions a) =>
+                                  a.setSleepConflictHintEnabled(enabled: value),
                             ),
                           ),
                         ),

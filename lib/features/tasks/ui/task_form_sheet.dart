@@ -14,9 +14,13 @@ import 'package:relaxplan/core/theme/rb_icons.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/core/time/day_clock.dart';
 import 'package:relaxplan/core/time/floating_time.dart';
+import 'package:relaxplan/core/time/sleep_window.dart';
 import 'package:relaxplan/features/categories/state/category_providers.dart';
 import 'package:relaxplan/features/planner/state/split_prefill.dart';
 import 'package:relaxplan/features/settings/state/settings_providers.dart';
+import 'package:relaxplan/features/sleep/state/sleep_conflict.dart';
+import 'package:relaxplan/features/sleep/state/sleep_providers.dart';
+import 'package:relaxplan/features/sleep/ui/sleep_conflict_dialog.dart';
 import 'package:relaxplan/features/tasks/data/task_draft.dart';
 import 'package:relaxplan/features/tasks/data/task_values.dart';
 import 'package:relaxplan/features/tasks/state/task_actions.dart';
@@ -35,7 +39,8 @@ import 'package:relaxplan/shared/widgets/input_field.dart';
 enum TaskFormOutcome { created, updated, deleted }
 
 /// Membuka formulir tambah tugas (SCR-P10) atau ubah tugas bila [task]
-/// diberikan. [prefill] mengisi formulir tambah (dari Bagi dengan AI).
+/// diberikan. [prefill] mengisi formulir tambah (dari Bagi dengan AI atau
+/// tanggal hari yang dibuka di Jadwal; bisa juga membawa blok waktu).
 /// Mengembalikan null bila ditutup tanpa perubahan.
 Future<TaskFormOutcome?> showTaskFormSheet(
   BuildContext context, {
@@ -79,6 +84,10 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
   bool _saving = false;
   bool _failed = false;
 
+  /// Dialog jam tidur sudah tampil pada formulir ini (sekali per tugas,
+  /// FR-P026); dipakai juga untuk mengingatnya setelah tersimpan.
+  bool _sleepAsked = false;
+
   @override
   void initState() {
     super.initState();
@@ -93,9 +102,14 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
     _priority = task?.priority ?? TaskPriority.medium;
     _dueDate = task?.dueDate ?? prefill?.dueDate;
     _dueTime = task?.dueTime;
-    _startTime = task?.startTime;
-    _endTime = task?.endTime;
+    _startTime = task?.startTime ?? prefill?.startTime;
+    _endTime = task?.endTime ?? prefill?.endTime;
     _status = task?.status ?? TaskStatus.todo;
+    // Menjaga pengaturan tetap termuat untuk dialog jam tidur (FR-P026).
+    ref.listenManual<AsyncValue<SettingsRow>>(
+      settingsProvider,
+      (previous, next) {},
+    );
   }
 
   @override
@@ -197,6 +211,101 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
     });
   }
 
+  /// Menanyakan dialog bentrok jam tidur bila perlu (SCR-P32, FR-P026).
+  /// Mengembalikan false bila pengguna memilih tetap di formulir (pindah ke
+  /// slot lain atau menutup dialog); true bila penyimpanan boleh lanjut,
+  /// dengan jam blok sudah digeser bila pengguna memilih begitu.
+  ///
+  /// Dialog hanya muncul bila saklar "saran jam tidur" menyala, tugas
+  /// belum selesai, jadwalnya baru atau berubah, melewati jendela tidur,
+  /// dan tugasnya belum pernah ditanya.
+  Future<bool> _resolveSleepConflict() async {
+    final String? dueDate = _dueDate;
+    final String? startTime = dueDate == null ? null : _startTime;
+    final String? endTime = startTime == null ? null : _endTime;
+    if (_sleepAsked || startTime == null || _status == TaskStatus.done) {
+      return true;
+    }
+    // Dipantau sejak formulir dibuka (initState), jadi sudah termuat saat
+    // Simpan; tidak ditunggu agar simpan tidak pernah tertahan.
+    final SettingsRow? settings = ref.read(settingsProvider).value;
+    if (settings == null || !settings.sleepConflictHintEnabled) {
+      return true;
+    }
+    final SleepWindow? window = SleepWindow.from(
+      bedtime: settings.bedtime,
+      targetMinutes: settings.sleepTargetMinutes,
+    );
+    final Task? task = widget.task;
+    if (window == null ||
+        !SleepConflictCheck.blockChanged(
+          saved: task == null
+              ? null
+              : (
+                  dueDate: task.dueDate,
+                  startTime: task.startTime,
+                  endTime: task.endTime,
+                ),
+          dueDate: dueDate,
+          startTime: startTime,
+          endTime: endTime,
+        )) {
+      return true;
+    }
+    final SleepConflict? conflict = SleepConflictCheck.find(
+      window: window,
+      startTime: startTime,
+      endTime: endTime,
+    );
+    if (conflict == null) {
+      return true;
+    }
+    if (task != null &&
+        ref.read(sleepPromptStoreProvider).wasPrompted(task.id)) {
+      return true;
+    }
+    final String? shiftedStart = conflict.shiftedStart;
+    // Ditandai sebelum dialog tampil: ketukan ganda pada "Simpan" tidak
+    // boleh membuka dialog dua kali.
+    _sleepAsked = true;
+    final SleepChoice? choice = await showSleepConflictDialog(
+      context,
+      shiftedStart: shiftedStart,
+      shiftedIsMorning:
+          shiftedStart == null || window.wakeMinutes < AppConstants.noonMinutes,
+    );
+    if (!mounted) {
+      return false;
+    }
+    switch (choice) {
+      case SleepChoice.keep:
+        return true;
+      case SleepChoice.shift:
+        setState(() {
+          _startTime = conflict.shiftedStart;
+          _endTime = conflict.shiftedEnd;
+        });
+        return true;
+      case SleepChoice.pickAnother:
+      case null:
+        return false;
+    }
+  }
+
+  /// Mengingat bahwa dialog jam tidur sudah ditanyakan untuk [taskId], agar
+  /// tidak muncul lagi (FR-P026). Gagal menyimpan penanda tidak boleh
+  /// menggagalkan penyimpanan tugas.
+  Future<void> _rememberSleepPrompt(String? taskId) async {
+    if (!_sleepAsked || taskId == null) {
+      return;
+    }
+    try {
+      await ref.read(sleepPromptStoreProvider).markPrompted(taskId);
+    } on Object {
+      // Paling buruk dialog tampil sekali lagi; bukan galat bagi pengguna.
+    }
+  }
+
   Future<void> _save() async {
     final TaskFormErrors errors = TaskFormValidator.validate(
       title: _title.text,
@@ -210,6 +319,12 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
         _errors = errors;
         _failed = false;
       });
+      return;
+    }
+    if (!await _resolveSleepConflict()) {
+      return;
+    }
+    if (!mounted) {
       return;
     }
     setState(() {
@@ -231,13 +346,24 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
     );
     final Task? task = widget.task;
     final TaskActions actions = ref.read(taskActionsProvider);
-    final bool ok = task == null
-        ? await actions.create(draft)
-        : await actions.update(
-            task.id,
-            draft,
-            status: _status == task.status ? null : _status,
-          );
+    String? savedId = task?.id;
+    final bool ok;
+    if (task != null) {
+      ok = await actions.update(
+        task.id,
+        draft,
+        status: _status == task.status ? null : _status,
+      );
+    } else if (_sleepAsked) {
+      // ID dibutuhkan untuk mengingat bahwa dialog jam tidur sudah ditanya.
+      savedId = await actions.createReturningId(draft);
+      ok = savedId != null;
+    } else {
+      ok = await actions.create(draft);
+    }
+    if (ok) {
+      await _rememberSleepPrompt(savedId);
+    }
     if (!mounted) {
       return;
     }

@@ -1,5 +1,6 @@
 import 'package:relaxplan/core/db/app_database.dart';
 import 'package:relaxplan/core/time/floating_time.dart';
+import 'package:relaxplan/core/time/sleep_window.dart';
 import 'package:relaxplan/features/schedule/state/day_agenda.dart';
 
 /// Satu sel pada kisi bulan: tanggal, jumlah tugas, dan tanda bentrok.
@@ -39,10 +40,13 @@ class MonthData {
     required this.agenda,
   });
 
-  /// [selected] adalah tanggal kalender (jamnya diabaikan).
+  /// [selected] adalah tanggal kalender (jamnya diabaikan). [sleep] bila
+  /// ada menandai blok yang melewati jam tidur pada agenda hari terpilih
+  /// (FR-P022); sel kisi hanya menandai bentrok antarblok.
   factory MonthData.from({
     required List<Task> tasks,
     required DateTime selected,
+    SleepWindow? sleep,
   }) {
     final DateTime day = DateTime(selected.year, selected.month, selected.day);
     final DateTime first = DateTime(day.year, day.month, 1);
@@ -72,7 +76,7 @@ class MonthData {
       month: first,
       weeks: List<List<MonthDay>>.unmodifiable(weeks),
       selected: day,
-      agenda: DayAgenda.from(tasks, FloatingTime.formatDate(day)),
+      agenda: DayAgenda.from(tasks, FloatingTime.formatDate(day), sleep: sleep),
     );
   }
 

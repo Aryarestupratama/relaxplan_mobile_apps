@@ -1,6 +1,7 @@
 import 'package:relaxplan/core/config/app_constants.dart';
 import 'package:relaxplan/core/db/app_database.dart';
 import 'package:relaxplan/core/time/floating_time.dart';
+import 'package:relaxplan/core/time/sleep_window.dart';
 import 'package:relaxplan/features/schedule/state/block_conflicts.dart';
 import 'package:relaxplan/features/tasks/data/task_values.dart';
 import 'package:relaxplan/features/tasks/state/task_list_model.dart';
@@ -45,13 +46,15 @@ class DayAgenda {
     required this.blocks,
     required this.untimed,
     this.conflictIds = const <String>{},
+    this.pastBedtimeIds = const <String>{},
   });
 
   /// Tugas yang tenggatnya [date] (`YYYY-MM-DD`) dari [tasks]. Blok diurutkan
   /// menurut jam mulai, lalu jam selesai (tanpa jam selesai paling akhir),
   /// lalu judul. Tugas tanpa blok memakai urutan daftar tugas: belum
-  /// selesai dulu, selesai di bawahnya.
-  factory DayAgenda.from(List<Task> tasks, String date) {
+  /// selesai dulu, selesai di bawahnya. Bila [sleep] diberikan, blok yang
+  /// melewati jendela tidur ditandai di [pastBedtimeIds] (FR-P022).
+  factory DayAgenda.from(List<Task> tasks, String date, {SleepWindow? sleep}) {
     final List<TimeBlock> blocks = <TimeBlock>[];
     final List<Task> rest = <Task>[];
     for (final Task task in tasks) {
@@ -72,6 +75,7 @@ class DayAgenda {
       blocks: blocks,
       untimed: <Task>[...ordered.active, ...ordered.done],
       conflictIds: _conflictsOf(blocks),
+      pastBedtimeIds: _pastBedtimeOf(blocks, sleep),
     );
   }
 
@@ -83,9 +87,16 @@ class DayAgenda {
   /// (FR-P022). Tugas selesai tidak dihitung.
   final Set<String> conflictIds;
 
+  /// ID tugas yang blok waktunya melewati jam tidur (FR-P022, bagian
+  /// kedua; OQ-P42d). Kosong bila jendela tidur tidak diberikan. Tugas
+  /// selesai tidak dihitung.
+  final Set<String> pastBedtimeIds;
+
   bool get hasConflict => conflictIds.isNotEmpty;
 
   bool isConflict(Task task) => conflictIds.contains(task.id);
+
+  bool isPastBedtime(Task task) => pastBedtimeIds.contains(task.id);
 
   bool get isEmpty => blocks.isEmpty && untimed.isEmpty;
 
@@ -101,6 +112,21 @@ class DayAgenda {
             end: block.endMinutes,
           ),
     ]);
+  }
+
+  static Set<String> _pastBedtimeOf(
+    List<TimeBlock> blocks,
+    SleepWindow? sleep,
+  ) {
+    if (sleep == null) {
+      return const <String>{};
+    }
+    return <String>{
+      for (final TimeBlock block in blocks)
+        if (block.task.status != TaskStatus.done &&
+            sleep.overlaps(start: block.startMinutes, end: block.endMinutes))
+          block.task.id,
+    };
   }
 
   static TimeBlock? _blockOf(Task task) {

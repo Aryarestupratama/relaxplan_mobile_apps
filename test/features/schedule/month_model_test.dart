@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:relaxplan/core/db/app_database.dart';
+import 'package:relaxplan/core/time/sleep_window.dart';
 import 'package:relaxplan/features/schedule/state/month_model.dart';
 
 import '../tasks/task_fixtures.dart';
@@ -138,5 +139,21 @@ void main() {
     final MonthDay filler = data.weeks.first.first;
     expect(filler.inMonth, isFalse);
     expect(filler.hasConflict, isFalse);
+  });
+
+  test('jendela tidur menandai agenda hari terpilih, bukan sel kisi', () {
+    final MonthData data = MonthData.from(
+      tasks: <Task>[
+        makeTask(id: 'n', dueDate: '2026-12-07', startTime: '22:00'),
+      ],
+      selected: DateTime(2026, 12, 7),
+      sleep: SleepWindow.from(bedtime: '21:00', targetMinutes: 480),
+    );
+    expect(data.agenda.pastBedtimeIds, <String>{'n'});
+    final MonthDay cell = data.weeks
+        .expand((List<MonthDay> row) => row)
+        .firstWhere((MonthDay d) => d.dateText == '2026-12-07');
+    // Sel kisi hanya menandai bentrok antarblok (CMP-P28).
+    expect(cell.hasConflict, isFalse);
   });
 }

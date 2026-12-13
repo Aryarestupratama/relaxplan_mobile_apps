@@ -22,6 +22,9 @@ import '../tasks/task_fixtures.dart';
 
 /// Pengganti [TaskActions] yang mencatat panggilan tanpa basis data.
 class _FakeActions implements TaskActions {
+  @override
+  Future<String?> createReturningId(TaskDraft draft) async => 'new-id';
+
   final List<String> calls = <String>[];
 
   @override

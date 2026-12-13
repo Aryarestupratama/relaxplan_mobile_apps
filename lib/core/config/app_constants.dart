@@ -62,6 +62,9 @@ abstract final class AppConstants {
   /// Menit dalam sehari; selisih pengingat "sehari sebelum" memakai ini.
   static const int minutesPerDay = 24 * 60;
 
+  /// Menit sejak 00.00 pada pukul 12.00; batas "pagi" untuk teks saran.
+  static const int noonMinutes = 12 * 60;
+
   /// Kotak Notifikasi (TASK-P079, FR-P027): riwayat pengingat lokal dibuang
   /// setelah 30 hari (Schema ENT-L04).
   static const int inboxRetentionDays = 30;
@@ -102,6 +105,13 @@ abstract final class AppConstants {
   /// Sesi fokus yang sedang berjalan (TASK-P075): hanya angka, cap waktu, dan
   /// ID tugas, tanpa judul (RULE-P031, RULE-P040).
   static const String prefFocusActive = 'focus_active';
+
+  /// ID tugas yang sudah ditanya dialog bentrok jam tidur (TASK-P078,
+  /// FR-P026): hanya ID, tanpa judul (RULE-P031, RULE-P040).
+  static const String prefSleepPrompted = 'sleep_prompted_ids';
+
+  /// Batas ID yang diingat; yang paling lama dibuang lebih dulu.
+  static const int sleepPromptedMax = 500;
 
   /// ID notifikasi tetap untuk akhir sesi fokus; hanya satu sesi berjalan
   /// pada satu waktu. Di luar rentang praktis ID pengingat (hash 31 bit).

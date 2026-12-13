@@ -98,6 +98,7 @@ class DayAgendaView extends ConsumerWidget {
               onToggleDone: () =>
                   unawaited(toggleTaskDone(context, ref, block.task)),
               conflict: agenda.isConflict(block.task),
+              pastBedtime: agenda.isPastBedtime(block.task),
               onReschedule: () =>
                   unawaited(openTaskForm(context, task: block.task)),
             ),
