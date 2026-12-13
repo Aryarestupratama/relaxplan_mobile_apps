@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Design System dan Spesifikasi Layar
-Version: 0.26 | Status: Draft | Last updated: 2026-12-13
+Version: 0.27 | Status: Draft | Last updated: 2026-12-13
 Depends on: PRD Relaxplan Mobile, Architecture Relaxplan Mobile, Design RelaxMate Mobile, Design RelaxBoss (web) | Owner: Founder (solo developer)
 
 Label: `[Verified]` ada sumber, `[Assumption]` bisa diubah. Kedalaman: **Lite**. Platform: Android (phone) dulu, mode terang, portrait saja. Tata letak layar yang tidak tertulis dibangun sederhana (fungsi dulu) memakai token dan komponen di dokumen ini (RULE-P007). **Layar yang sudah dibangun: SCR-P18 (Pengaturan, Fase 1), SCR-P09 (Beranda), SCR-P10 (Tambah dan ubah tugas), SCR-P11 (Detail tugas), dan SCR-P12 (Tugas, tampilan Daftar), dan SCR-P03 s.d. SCR-P06 (Daftar, Masuk, Lupa kata sandi, Cek email), SCR-P20 (Hapus akun), SCR-P47 (teks Ketentuan dan Privasi), SCR-P22 (Perbarui aplikasi), SCR-P07 (Penyiapan, notifikasi dan jam tidur), SCR-P31 (Pengaturan tidur dan istirahat), SCR-P21 (Kontak bantuan), dan SCR-P02 (Onboarding); lihat bagian 4.**
@@ -104,7 +104,7 @@ Komponen yang sudah ada di RelaxMate (`AuthScaffold`, `PasswordField`, `EmptySta
 | CMP-P03 | `TaskCard` | Kartu putih radius 12: kotak centang bulat (24dp tampak, area 48dp), judul (H3, maks. 2 baris), baris meta (kategori, prioritas, tenggat, lampiran, hitungan subtugas), bilah progres tipis bila ada subtugas atau bagian AI, tombol putar kecil ke Fokus (Fase 2). Selesai: judul dicoret, `textSecondary`. Terlambat: teks `warning` + ikon jam + tautan "Geser jadwal?" | 1 |
 | CMP-P04 | `CategoryTile` | Kartu pastel radius 12 dengan ikon di lingkaran putih, nama, "n Tugas", panah kecil; dalam baris gulir horizontal dengan intipan item berikutnya | 1 |
 | CMP-P05 | `ProgressRing`, `ProgressBar` | Cincin: lintasan `border`, isian `primary`, persentase di tengah. Bar: tinggi 8dp. Selalu disertai teks ("3 dari 5 tugas selesai") | 1 |
-| CMP-P06 | `BottomNavBar` | Bar putih dengan bayangan atas lembut dan tombol "+" bulat 52dp `primary` di tengah (membuka Tambah tugas). Item aktif: ikon + label tebal `primary` dengan tint `brandSoft` 30%; tidak aktif `textSecondary`; label selalu tampil. Isi per fase: OQ-DP2 | 1 |
+| CMP-P06 | `BottomNavBar` | Bar putih dengan bayangan atas lembut dan tombol "+" bulat 52dp `primary` di tengah (membuka Tambah tugas). Item aktif: ikon + label tebal `primary` dengan tint `brandSoft` 30%; tidak aktif `textSecondary`; label selalu tampil. **Diputuskan 2026-12-13 (OQ-DP2), mengikuti desain Stitch founder:** Beranda (ikon rumah), Jadwal (kalender), "+" di tengah, Fokus (stopwatch), Catatan (buku dan pena); item aktif bertint pil lavender di belakang ikon | 1 |
 | CMP-P07 | `AppSegmentedControl` | Pil di atas `surfaceAlt`; tab aktif putih berbayang dan label tebal; dipakai untuk status (Belum, Dikerjakan, Selesai), tampilan, dan rentang | 1 |
 | CMP-P08 | `AppBottomSheet` | Sudut atas radius 24, pegangan seret, tombol tutup, bayangan panel; dipakai untuk Tambah tugas, Pilih tampilan, Pindahkan tugas, Kategori baru | 1 |
 | CMP-P09 | `AppDialog` | Radius 24, ikon di lingkaran pastel, judul H2, tombol pil; fokus awal pada aksi aman; aksi merusak tepi dan teks `danger`, nonaktif sampai kata konfirmasi diketik | 1 |
@@ -234,7 +234,7 @@ Perubahan yang berlaku saat membangun dari mockup Stitch:
 - **Layar chat Relaxmate** tidak dibangun; "Hubungkan Relaxmate" hanya tautan keluar (FR-P042).
 - **Pratinjau Bagi dengan AI pada Fase 1** menampilkan porsi dan estimasi menit per hari tanpa jam dan tanpa chip "Bentrok" (A-DP2). Diwujudkan di TASK-P051: `DayPlanCard` dengan stepper porsi (langkah 5 titik), "Pindahkan ke hari lain", dan "Hapus hari"; status total 100% memakai ikon dan teks, bukan merah; hari dilewati hanya berupa hitungan teks (kartu "Hari istirahat" belum dibuat).
 - **Kategori** berwarna sama sementara (alias lavender); pembeda adalah ikon dan teks (OQ-DP1).
-- **Navigasi bawah pada Fase 1** hanya memuat tujuan yang sudah ada (OQ-DP2).
+- **Navigasi bawah** (diputuskan 2026-12-13, OQ-DP2): mengikuti desain Stitch, lima posisi: Beranda, Jadwal, "+", Fokus, Catatan. Dibangun di TASK-P072. Sebelum layarnya ada `[Assumption]`: Jadwal membuka layar Tugas (sampai P073) dan Catatan menampilkan keadaan kosong "Segera hadir" (sampai Fase 3; rilis menunggu semua fitur, jadi pengguna tidak melihatnya). Pengaturan tidak masuk navigasi.
 - **Warna dan ukuran** mengikuti bagian 2, bukan nilai di mockup.
 - **Teks tugas tertaut ke Detail tugas** dan notifikasi membuka rute dalam aplikasi (Architecture 6.3).
 
@@ -351,7 +351,7 @@ Jangan memakai: "gagal", "malas", "buruk", "terlambat!", hitungan streak, atau k
 | ID | Pertanyaan | Status |
 |---|---|---|
 | OQ-DP1 | Apakah website (`app.css`), RelaxMate, dan Relaxplan memperbarui `softSky`, `softMint`, `softPeach` menjadi pastel yang berbeda (nilai mockup `#C9E2F8`, `#CDEEDD`, `#FBDCCD` memenuhi kontras dengan teks navy?) atau tetap alias lavender | Open; bila diubah, ubah di website dulu lalu salin ke kedua aplikasi |
-| OQ-DP2 | Isi navigasi bawah per fase. Usulan Fase 1: Beranda, Tugas, "+", Pengaturan; Fase 2: Beranda, Jadwal, "+", Fokus, Catatan (Tugas menjadi tampilan di dalam Jadwal) | Open |
+| OQ-DP2 | Isi navigasi bawah | **Diputuskan 2026-12-13 (founder):** mengikuti desain Stitch: Beranda, Jadwal, "+", Fokus, Catatan; Tugas menjadi tampilan di dalam Jadwal |
 | OQ-DP3 | Apakah berat font mockup (H1 600) atau kode (H1 800) yang dipakai untuk Relaxplan | Open, usulan: kode |
 | OQ-DP4 | Pasangan warna baru (jika ada) diperiksa dengan rumus kontras WCAG dan dicatat di tabel kontras Design RelaxMate bagian 8 | Open |
 
@@ -384,3 +384,4 @@ Jangan memakai: "gagal", "malas", "buruk", "terlambat!", hitungan streak, atau k
 | 0.24 | 2026-12-13 | TASK-P077: SCR-P31 (tidur dan istirahat) dibangun, jam tidur ditambahkan ke SCR-P07, baris "Tidur dan istirahat" di SCR-P18. Belum dijalankan di perangkat. |
 | 0.25 | 2026-12-13 | TASK-P079: SCR-P33 dan CMP-P23 dibangun sederhana (aksi berupa tombol, bukan geser); lonceng dengan lencana `primary` di bar atas Beranda. Belum dijalankan di perangkat. |
 | 0.26 | 2026-12-13 | TASK-P080: SCR-P34 (Pencarian) dibangun sederhana; tombol cari di Beranda dan Tugas; `InputField` mendapat `autofocus`. Belum dijalankan di perangkat. |
+| 0.27 | 2026-12-13 | OQ-DP2 diputuskan: navigasi bawah mengikuti desain Stitch founder (CMP-P06, bagian 6). TASK-P080 Done. Hanya docs. |
