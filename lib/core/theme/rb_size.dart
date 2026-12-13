@@ -64,4 +64,7 @@ abstract final class RbSize {
 
   /// Pil angka tanggal pada `WeekStrip` (CMP-P19).
   static const double weekDayPill = 40;
+
+  /// Ikon penanda bentrok pada sel `MonthGrid` (SCR-P25).
+  static const double monthMarker = 14;
 }

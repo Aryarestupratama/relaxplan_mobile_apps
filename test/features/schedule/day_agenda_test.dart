@@ -7,6 +7,8 @@ import '../tasks/task_fixtures.dart';
 void main() {
   const String day = '2026-12-07';
 
+  group('bentrok (FR-P022)', conflictTests);
+
   test('hanya tugas pada tanggal itu yang masuk', () {
     final DayAgenda agenda = DayAgenda.from(<Task>[
       makeTask(id: 'a', dueDate: day),
@@ -103,5 +105,76 @@ void main() {
     final DayAgenda agenda = DayAgenda.from(<Task>[], day);
     expect(agenda.isEmpty, isTrue);
     expect(agenda.taskCount, 0);
+  });
+}
+
+void conflictTests() {
+  const String day = '2026-12-07';
+
+  test('blok yang beririsan masuk conflictIds; yang terpisah tidak', () {
+    final DayAgenda agenda = DayAgenda.from(<Task>[
+      makeTask(id: 'a', dueDate: day, startTime: '09:00', endTime: '10:00'),
+      makeTask(id: 'b', dueDate: day, startTime: '09:30', endTime: '10:30'),
+      makeTask(id: 'c', dueDate: day, startTime: '13:00', endTime: '14:00'),
+    ], day);
+    expect(agenda.conflictIds, <String>{'a', 'b'});
+    expect(agenda.hasConflict, isTrue);
+    expect(agenda.isConflict(agenda.blocks[0].task), isTrue);
+    expect(agenda.isConflict(agenda.blocks[2].task), isFalse);
+  });
+
+  test('blok tanpa jam selesai dianggap satu jam', () {
+    final DayAgenda overlap = DayAgenda.from(<Task>[
+      makeTask(id: 'a', dueDate: day, startTime: '09:00'),
+      makeTask(id: 'b', dueDate: day, startTime: '09:30', endTime: '10:00'),
+    ], day);
+    expect(overlap.conflictIds, <String>{'a', 'b'});
+
+    final DayAgenda apart = DayAgenda.from(<Task>[
+      makeTask(id: 'a', dueDate: day, startTime: '09:00'),
+      makeTask(id: 'b', dueDate: day, startTime: '10:00', endTime: '11:00'),
+    ], day);
+    expect(apart.conflictIds, isEmpty);
+  });
+
+  test('endMinutes memakai jam selesai atau satu jam setelah mulai', () {
+    final DayAgenda agenda = DayAgenda.from(<Task>[
+      makeTask(id: 'a', dueDate: day, startTime: '09:00', endTime: '09:45'),
+      makeTask(id: 'b', dueDate: day, startTime: '10:00'),
+      // Jam selesai tidak sah (sebelum mulai) dibuang, jadi satu jam.
+      makeTask(id: 'c', dueDate: day, startTime: '11:00', endTime: '10:00'),
+    ], day);
+    expect(agenda.blocks[0].endMinutes, 9 * 60 + 45);
+    expect(agenda.blocks[1].endMinutes, 11 * 60);
+    expect(agenda.blocks[2].endMinutes, 12 * 60);
+  });
+
+  test('tugas selesai dan tugas tanpa jam tidak dihitung bentrok', () {
+    final DayAgenda agenda = DayAgenda.from(<Task>[
+      makeTask(
+        id: 'done',
+        dueDate: day,
+        startTime: '09:00',
+        endTime: '10:00',
+        status: 2,
+      ),
+      makeTask(id: 'a', dueDate: day, startTime: '09:30', endTime: '10:30'),
+      makeTask(id: 'free', dueDate: day),
+    ], day);
+    expect(agenda.conflictIds, isEmpty);
+    expect(agenda.hasConflict, isFalse);
+  });
+
+  test('blok pada tanggal lain tidak ikut membandingkan', () {
+    final DayAgenda agenda = DayAgenda.from(<Task>[
+      makeTask(id: 'a', dueDate: day, startTime: '09:00', endTime: '10:00'),
+      makeTask(
+        id: 'b',
+        dueDate: '2026-12-08',
+        startTime: '09:00',
+        endTime: '10:00',
+      ),
+    ], day);
+    expect(agenda.conflictIds, isEmpty);
   });
 }

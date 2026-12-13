@@ -25,9 +25,13 @@ import 'package:relaxplan/shared/widgets/empty_state.dart';
 /// tugas pada tanggal itu yang tidak punya jam mulai. Hari tanpa tugas
 /// menampilkan keadaan kosong dengan aksi tambah (tanggal sudah terisi).
 class DayAgendaView extends ConsumerWidget {
-  const DayAgendaView({super.key, required this.agenda});
+  const DayAgendaView({super.key, required this.agenda, this.embedded = false});
 
   final DayAgenda agenda;
+
+  /// True bila dipasang di dalam daftar gulir milik layar (Jadwal bulan):
+  /// isi tidak menggulir sendiri dan mengikuti tinggi isinya.
+  final bool embedded;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -35,22 +39,25 @@ class DayAgendaView extends ConsumerWidget {
     final space = context.rbSpace;
 
     if (agenda.isEmpty) {
-      return Center(
-        child: SingleChildScrollView(
-          child: EmptyState(
-            icon: RbIcons.tasksEmpty,
-            title: AppTexts.scheduleEmptyTitle,
-            message: AppTexts.scheduleEmptyMessage,
-            actionLabel: AppTexts.addTask,
-            onAction: () => unawaited(
-              openTaskForm(
-                context,
-                prefill: TaskDraft(title: '', dueDate: agenda.date),
-              ),
-            ),
+      final Widget empty = EmptyState(
+        icon: RbIcons.tasksEmpty,
+        title: AppTexts.scheduleEmptyTitle,
+        message: AppTexts.scheduleEmptyMessage,
+        actionLabel: AppTexts.addTask,
+        onAction: () => unawaited(
+          openTaskForm(
+            context,
+            prefill: TaskDraft(title: '', dueDate: agenda.date),
           ),
         ),
       );
+      if (embedded) {
+        return Padding(
+          padding: EdgeInsets.symmetric(vertical: space.lg),
+          child: empty,
+        );
+      }
+      return Center(child: SingleChildScrollView(child: empty));
     }
 
     final Map<String, Category> categories = ref.watch(categoryMapProvider);
@@ -70,52 +77,62 @@ class DayAgendaView extends ConsumerWidget {
       child: Semantics(header: true, child: Text(title, style: text.h3)),
     );
 
-    return ListView(
-      padding: EdgeInsets.fromLTRB(
-        space.screenPadding,
-        space.sm,
-        space.screenPadding,
-        space.xl,
-      ),
-      children: <Widget>[
-        if (agenda.blocks.isNotEmpty) ...<Widget>[
-          header(AppTexts.scheduleTimelineTitle),
-          for (final TimeBlock block in agenda.blocks)
-            Padding(
-              padding: EdgeInsets.only(bottom: space.cardGap),
-              child: TimelineBlockRow(
-                block: block,
-                category: categoryOf(block.task),
-                onOpen: () => unawaited(
-                  context.push(AppRoutes.taskDetailPath(block.task.id)),
-                ),
-                onToggleDone: () =>
-                    unawaited(toggleTaskDone(context, ref, block.task)),
-              ),
-            ),
-          SizedBox(height: space.sm),
-        ],
-        if (agenda.untimed.isNotEmpty) ...<Widget>[
-          header(AppTexts.scheduleAllDayTitle),
-          for (final Task task in agenda.untimed)
-            Padding(
-              padding: EdgeInsets.only(bottom: space.cardGap),
-              child: TaskCard(
-                task: task,
-                category: categoryOf(task),
-                clock: clock,
-                now: now,
-                subtaskProgress: progress[task.id],
-                onToggleDone: () =>
-                    unawaited(toggleTaskDone(context, ref, task)),
-                onOpen: () =>
-                    unawaited(context.push(AppRoutes.taskDetailPath(task.id))),
-                onReschedule: () =>
-                    unawaited(openTaskForm(context, task: task)),
-              ),
-            ),
-        ],
-      ],
+    final EdgeInsets padding = EdgeInsets.fromLTRB(
+      space.screenPadding,
+      space.sm,
+      space.screenPadding,
+      space.xl,
     );
+    final List<Widget> children = <Widget>[
+      if (agenda.blocks.isNotEmpty) ...<Widget>[
+        header(AppTexts.scheduleTimelineTitle),
+        for (final TimeBlock block in agenda.blocks)
+          Padding(
+            padding: EdgeInsets.only(bottom: space.cardGap),
+            child: TimelineBlockRow(
+              block: block,
+              category: categoryOf(block.task),
+              onOpen: () => unawaited(
+                context.push(AppRoutes.taskDetailPath(block.task.id)),
+              ),
+              onToggleDone: () =>
+                  unawaited(toggleTaskDone(context, ref, block.task)),
+              conflict: agenda.isConflict(block.task),
+              onReschedule: () =>
+                  unawaited(openTaskForm(context, task: block.task)),
+            ),
+          ),
+        SizedBox(height: space.sm),
+      ],
+      if (agenda.untimed.isNotEmpty) ...<Widget>[
+        header(AppTexts.scheduleAllDayTitle),
+        for (final Task task in agenda.untimed)
+          Padding(
+            padding: EdgeInsets.only(bottom: space.cardGap),
+            child: TaskCard(
+              task: task,
+              category: categoryOf(task),
+              clock: clock,
+              now: now,
+              subtaskProgress: progress[task.id],
+              onToggleDone: () => unawaited(toggleTaskDone(context, ref, task)),
+              onOpen: () =>
+                  unawaited(context.push(AppRoutes.taskDetailPath(task.id))),
+              onReschedule: () => unawaited(openTaskForm(context, task: task)),
+            ),
+          ),
+      ],
+    ];
+
+    if (embedded) {
+      return Padding(
+        padding: padding,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: children,
+        ),
+      );
+    }
+    return ListView(padding: padding, children: children);
   }
 }

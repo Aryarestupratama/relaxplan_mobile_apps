@@ -29,8 +29,20 @@ abstract final class ScheduleLabels {
     return '${day.format(start)} - ${full.format(end)}';
   }
 
-  /// Label pembaca layar satu tanggal pada strip, mis.
-  /// "Senin, 7 Desember, 3 tugas".
-  static String daySemantics(DateTime date, int taskCount) =>
-      '${dayHeading(date)}, ${AppTexts.scheduleTaskCount(taskCount)}';
+  /// Label pembaca layar satu tanggal pada strip atau kisi bulan, mis.
+  /// "Senin, 7 Desember, 3 tugas"; bila [hasConflict], ditambah
+  /// ", ada bentrok".
+  static String daySemantics(
+    DateTime date,
+    int taskCount, {
+    bool hasConflict = false,
+  }) {
+    final String base =
+        '${dayHeading(date)}, ${AppTexts.scheduleTaskCount(taskCount)}';
+    return hasConflict ? '$base, ${AppTexts.scheduleDayConflict}' : base;
+  }
+
+  /// Judul bulan, mis. "Desember 2026".
+  static String monthTitle(DateTime date) =>
+      DateFormat('MMMM y', _locale).format(date);
 }

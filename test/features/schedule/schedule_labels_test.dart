@@ -36,4 +36,21 @@ void main() {
     );
     expect(ScheduleLabels.daySemantics(day, 3), 'Senin, 7 Desember, 3 tugas');
   });
+
+  test('label pembaca layar menyebut bentrok bila ada', () {
+    final DateTime day = DateTime(2026, 12, 7);
+    expect(
+      ScheduleLabels.daySemantics(day, 2, hasConflict: true),
+      'Senin, 7 Desember, 2 tugas, ada bentrok',
+    );
+    expect(
+      ScheduleLabels.daySemantics(day, 2, hasConflict: false),
+      'Senin, 7 Desember, 2 tugas',
+    );
+  });
+
+  test('judul bulan', () {
+    expect(ScheduleLabels.monthTitle(DateTime(2026, 12, 1)), 'Desember 2026');
+    expect(ScheduleLabels.monthTitle(DateTime(2027, 1, 15)), 'Januari 2027');
+  });
 }

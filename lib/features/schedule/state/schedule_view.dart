@@ -1,8 +1,10 @@
 import 'package:relaxplan/core/router/app_routes.dart';
 
-/// Tampilan tab Jadwal (SCR-P26). Tampilan Bulan menyusul di TASK-P074.
+/// Tampilan tab Jadwal (SCR-P26): Minggu (SCR-P24), Bulan (SCR-P25), dan
+/// Daftar tugas (SCR-P12).
 enum ScheduleView {
   week(AppRoutes.viewWeek),
+  month(AppRoutes.viewMonth),
   list(AppRoutes.viewList);
 
   const ScheduleView(this.query);

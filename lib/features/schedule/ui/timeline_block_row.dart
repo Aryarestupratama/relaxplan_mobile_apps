@@ -22,6 +22,8 @@ class TimelineBlockRow extends StatelessWidget {
     required this.category,
     required this.onOpen,
     required this.onToggleDone,
+    this.conflict = false,
+    this.onReschedule,
   });
 
   final TimeBlock block;
@@ -30,6 +32,13 @@ class TimelineBlockRow extends StatelessWidget {
   final Category? category;
   final VoidCallback onOpen;
   final VoidCallback onToggleDone;
+
+  /// Blok ini bertumpuk dengan blok lain (FR-P022): tampil chip "Bentrok"
+  /// dan tautan "Atur ulang". Hanya saran; tidak memblokir apa pun.
+  final bool conflict;
+
+  /// Aksi tautan "Atur ulang" (membuka formulir ubah tugas).
+  final VoidCallback? onReschedule;
 
   /// Rentang jam, mis. "09.00 - 10.30" (hanya jam mulai bila tanpa selesai).
   String get rangeText {
@@ -123,6 +132,14 @@ class TimelineBlockRow extends StatelessWidget {
                               icon: RbIcons.uncategorized,
                               background: colors.card,
                             ),
+                          if (conflict)
+                            AppChip(
+                              label: AppTexts.conflict,
+                              icon: RbIcons.clock,
+                              background: colors.card,
+                              foreground: colors.warning,
+                              semanticsLabel: AppTexts.conflictSemantics,
+                            ),
                           if (task.source == TaskSource.ai)
                             AppChip(
                               label: AppTexts.fromAi,
@@ -143,6 +160,23 @@ class TimelineBlockRow extends StatelessWidget {
                             ),
                         ],
                       ),
+                      if (conflict && onReschedule != null)
+                        Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: Semantics(
+                            button: true,
+                            label: AppTexts.rescheduleBlockSemantics(
+                              task.title,
+                            ),
+                            excludeSemantics: true,
+                            onTap: onReschedule,
+                            child: TextButton(
+                              key: Key('reschedule_${task.id}'),
+                              onPressed: onReschedule,
+                              child: const Text(AppTexts.rescheduleBlock),
+                            ),
+                          ),
+                        ),
                     ],
                   ),
                 ),

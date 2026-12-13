@@ -1,5 +1,8 @@
+import 'package:relaxplan/core/config/app_constants.dart';
 import 'package:relaxplan/core/db/app_database.dart';
 import 'package:relaxplan/core/time/floating_time.dart';
+import 'package:relaxplan/features/schedule/state/block_conflicts.dart';
+import 'package:relaxplan/features/tasks/data/task_values.dart';
 import 'package:relaxplan/features/tasks/state/task_list_model.dart';
 
 /// Blok waktu pada timeline satu hari (FR-P021): tugas dengan jam mulai.
@@ -22,6 +25,16 @@ class TimeBlock {
 
   /// Menit sejak pukul 00.00, untuk mengurutkan.
   final int startMinutes;
+
+  /// Menit sejak pukul 00.00 saat blok berakhir. Tanpa jam selesai sah, blok
+  /// dianggap berlangsung [AppConstants.defaultBlockMinutes] (OQ-P42).
+  int get endMinutes {
+    final ({int hour, int minute})? parsed = FloatingTime.parseTime(end);
+    if (parsed == null) {
+      return startMinutes + AppConstants.defaultBlockMinutes;
+    }
+    return parsed.hour * 60 + parsed.minute;
+  }
 }
 
 /// Isi satu hari pada Jadwal minggu: blok waktu berurutan dan tugas lain
@@ -31,6 +44,7 @@ class DayAgenda {
     required this.date,
     required this.blocks,
     required this.untimed,
+    this.conflictIds = const <String>{},
   });
 
   /// Tugas yang tenggatnya [date] (`YYYY-MM-DD`) dari [tasks]. Blok diurutkan
@@ -57,6 +71,7 @@ class DayAgenda {
       date: date,
       blocks: blocks,
       untimed: <Task>[...ordered.active, ...ordered.done],
+      conflictIds: _conflictsOf(blocks),
     );
   }
 
@@ -64,9 +79,29 @@ class DayAgenda {
   final List<TimeBlock> blocks;
   final List<Task> untimed;
 
+  /// ID tugas yang blok waktunya bertumpuk dengan blok lain pada hari ini
+  /// (FR-P022). Tugas selesai tidak dihitung.
+  final Set<String> conflictIds;
+
+  bool get hasConflict => conflictIds.isNotEmpty;
+
+  bool isConflict(Task task) => conflictIds.contains(task.id);
+
   bool get isEmpty => blocks.isEmpty && untimed.isEmpty;
 
   int get taskCount => blocks.length + untimed.length;
+
+  static Set<String> _conflictsOf(List<TimeBlock> blocks) {
+    return BlockConflicts.detect(<BlockSpan>[
+      for (final TimeBlock block in blocks)
+        if (block.task.status != TaskStatus.done)
+          BlockSpan(
+            id: block.task.id,
+            start: block.startMinutes,
+            end: block.endMinutes,
+          ),
+    ]);
+  }
 
   static TimeBlock? _blockOf(Task task) {
     final String? start = task.startTime;

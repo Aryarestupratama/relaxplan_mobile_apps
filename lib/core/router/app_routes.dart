@@ -56,10 +56,12 @@ abstract final class AppRoutes {
   /// Nama parameter kueri untuk memfilter layar Tugas menurut kategori.
   static const String categoryQuery = 'category';
 
-  /// Parameter kueri tampilan tab Jadwal (SCR-P24, SCR-P26): [viewWeek]
-  /// (bawaan) atau [viewList] (daftar tugas, SCR-P12).
+  /// Parameter kueri tampilan tab Jadwal (SCR-P24 s.d. P26): [viewWeek]
+  /// (bawaan), [viewMonth] (SCR-P25), atau [viewList] (daftar tugas,
+  /// SCR-P12).
   static const String viewQuery = 'view';
   static const String viewWeek = 'week';
+  static const String viewMonth = 'month';
   static const String viewList = 'list';
 
   /// Jadwal atau Tugas; [categoryId] membatasi daftar pada satu kategori

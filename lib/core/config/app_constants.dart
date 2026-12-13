@@ -41,6 +41,10 @@ abstract final class AppConstants {
   /// Jam awal hari tampilan (FR-P009), dapat diatur pengguna.
   static const int defaultDayStartHour = 4;
 
+  /// Lama blok waktu (menit) yang dianggap untuk tugas dengan jam mulai tetapi
+  /// tanpa jam selesai, dipakai deteksi bentrok (FR-P022, OQ-P42).
+  static const int defaultBlockMinutes = 60;
+
   /// Jendela penjadwalan pengingat bergulir (ADR-P06).
   static const int reminderWindowDays = 30;
   static const int maxScheduledReminders = 200;

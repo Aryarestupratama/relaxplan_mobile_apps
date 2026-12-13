@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Design System dan Spesifikasi Layar
-Version: 0.30 | Status: Draft | Last updated: 2026-12-13
+Version: 0.31 | Status: Draft | Last updated: 2026-12-13
 Depends on: PRD Relaxplan Mobile, Architecture Relaxplan Mobile, Design RelaxMate Mobile, Design RelaxBoss (web) | Owner: Founder (solo developer)
 
 Label: `[Verified]` ada sumber, `[Assumption]` bisa diubah. Kedalaman: **Lite**. Platform: Android (phone) dulu, mode terang, portrait saja. Tata letak layar yang tidak tertulis dibangun sederhana (fungsi dulu) memakai token dan komponen di dokumen ini (RULE-P007). **Layar yang sudah dibangun: SCR-P18 (Pengaturan, Fase 1), SCR-P09 (Beranda), SCR-P10 (Tambah dan ubah tugas), SCR-P11 (Detail tugas), dan SCR-P12 (Tugas, tampilan Daftar), dan SCR-P03 s.d. SCR-P06 (Daftar, Masuk, Lupa kata sandi, Cek email), SCR-P20 (Hapus akun), SCR-P47 (teks Ketentuan dan Privasi), SCR-P22 (Perbarui aplikasi), SCR-P07 (Penyiapan, notifikasi dan jam tidur), SCR-P31 (Pengaturan tidur dan istirahat), SCR-P21 (Kontak bantuan), dan SCR-P02 (Onboarding); lihat bagian 4.**
@@ -126,6 +126,7 @@ Komponen yang sudah ada di RelaxMate (`AuthScaffold`, `PasswordField`, `EmptySta
 | CMP-P25 | `ChartCard` | Batang `primary` di atas kartu putih, garis kisi `border`, label nilai di atas batang, pita `softLavender` untuk hari ini, hari mendatang berupa placeholder garis, padanan teks satu baris di bawah grafik | 3 |
 | CMP-P26 | `MatrixMiniMap` dan `QuadrantPage` | Kartu 2x2 petak kuadran (ikon, nama pendek, jumlah), satu kuadran per halaman dengan indikator halaman; geser antarkuadran | 4 |
 | CMP-P27 | `KanbanColumnPage` dan `MoveTaskSheet` | Penyeleksi kolom berupa chip dengan hitungan, satu kolom per halaman, kartu dengan aksen kiri dan pegangan seret; sheet "Pindahkan tugas" sebagai alternatif seret | 4 |
+| CMP-P28 | `MonthGrid` | Kisi bulan: baris nama hari, lalu satu baris per minggu (7 sel >= 48dp). Sel = pil angka 40dp (hari ini = `softLavender` + tebal, terpilih = `primary` + putih), titik penanda `brandSoft` maks. 3, dan ikon jam `warning` bila ada blok bertumpuk (label pembaca layar menyebut "ada bentrok"). Sel bulan lain kosong. **Dibangun (TASK-P074)** | 2 |
 
 ---
 
@@ -290,6 +291,8 @@ Layar timer dan istirahat berada di tab Fokus (navigasi bawah tetap tampil sejak
 
 **Dibangun (TASK-P073)** `[Assumption: tata letak sederhana, tanpa mockup J1 dan J4]`: **SCR-P24** (tab Jadwal, `/tasks`, tampilan Minggu bawaan): `AppBar` "Jadwal" dengan pencarian dan tombol "Pilih tampilan"; baris geser minggu (panah kiri, rentang "7 - 13 Des 2026", panah kanan); `WeekStrip` (CMP-P19); judul hari (H2, "Senin, 7 Desember") dengan tombol "Hari ini" bila bukan hari ini; lalu bagian "Blok waktu" (timeline: jam mulai di kiri, kartu pastel kategori berisi kotak centang, judul, chip rentang jam, kategori, "Dari AI") dan "Tanpa jam tertentu" (`TaskCard`). Status layar: memuat = kosong sesaat; kosong = ikon, "Belum ada tugas di hari ini", "Hari yang lega. Tambahkan tugas bila perlu.", "Tambah tugas" (tanggal terisi); galat = `ErrorAlert` dengan "Coba lagi"; offline = tidak berlaku (lokal). Timeline berupa daftar berurutan, belum kisi jam. **SCR-P26:** sheet "Pilih tampilan" berisi dua pilihan (Minggu, Daftar tugas) berikon dan berketerangan, pilihan aktif bertepi 2dp, berlatar lavender, dan berikon centang; Bulan menyusul di TASK-P074. Tampilan Daftar adalah layar Tugas (SCR-P12) dengan tombol "Pilih tampilan" di bar atas.
 
+**Dibangun (TASK-P074)** `[Assumption: tata letak sederhana, tanpa mockup J2]`: **SCR-P25** (`/tasks?view=month`): `AppBar` sama dengan SCR-P24; baris geser bulan (panah kiri, "Desember 2026", panah kanan); `MonthGrid` (CMP-P28; sel bulan lain kosong); judul hari terpilih (H2) dengan tombol "Hari ini" bila perlu; lalu bagian "Blok waktu" dan "Tanpa jam tertentu" seperti SCR-P24, semuanya dalam satu daftar gulir. Pindah bulan memilih tanggal 1 bulan itu (atau hari ini bila bulan itu bulan hari ini). Status layar: memuat = kosong sesaat; kosong = "Belum ada tugas di hari ini" dengan "Tambah tugas"; galat = `ErrorAlert`; offline = tidak berlaku (lokal). **Bentrok (FR-P022, CMP-P02 varian "Bentrok", CMP-P20):** blok yang bertumpuk menampilkan chip "Bentrok" (ikon jam, teks `warning`, bukan merah) dan tautan teks "Atur ulang" yang membuka formulir ubah tugas; blok tetap berurutan, belum berdampingan setengah lebar (TL-P39). **SCR-P26** kini berisi tiga pilihan: Minggu, Bulan, Daftar tugas. Bentrok di SCR-P15 belum dibuat (OQ-P42e).
+
 ### SCR-P39 s.d. P42 Statistik (Fase 3)
 `ChartCard` dengan hari mendatang kosong, padanan teks, perbandingan hanya dengan minggu lalu pengguna sendiri, nada apresiasi. Batang di bawah target tidur tidak berganti warna.
 
@@ -392,3 +395,4 @@ Jangan memakai: "gagal", "malas", "buruk", "terlambat!", hitungan streak, atau k
 | 0.28 | 2026-12-13 | TASK-P072: CMP-P06 (navigasi bawah) dibangun sebagai `AppBottomNavBar`; tab Catatan sementara ("Segera hadir"); FAB dan ikon timer di Beranda dihapus; blok waktu di formulir tugas (SCR-P10). Belum dijalankan di perangkat. |
 | 0.29 | 2026-12-13 | TASK-P073: SCR-P24 (Jadwal minggu) dan SCR-P26 (Pilih tampilan) dibangun sederhana; CMP-P19 `WeekStrip` dibangun (titik penanda `brandSoft`, maks. 3); chip "Dari AI" (CMP-P02). Belum dijalankan di perangkat. |
 | 0.30 | 2026-12-13 | TASK-P073 Done: SCR-P24, SCR-P26, dan CMP-P19 terverifikasi (uji manual founder). Hanya docs. |
+| 0.31 | 2026-12-13 | TASK-P074: SCR-P25 (Jadwal bulan) dibangun sederhana; CMP-P28 `MonthGrid` ditambahkan; chip "Bentrok" dan tautan "Atur ulang" di blok timeline; SCR-P26 berisi tiga pilihan. Bentrok di SCR-P15 belum dibuat. Belum dijalankan di perangkat. |

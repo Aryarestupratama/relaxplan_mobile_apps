@@ -409,4 +409,55 @@ void main() {
 
     await expectAccessibleTargets(tester);
   });
+
+  testWidgets('blok bertumpuk ditandai Bentrok dengan tautan Atur ulang', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _app(
+        _FakeActions(),
+        tasks: <Task>[
+          makeTask(
+            id: 'a',
+            title: 'Kuliah',
+            dueDate: '2026-12-07',
+            startTime: '09:00',
+            endTime: '10:00',
+          ),
+          makeTask(
+            id: 'b',
+            title: 'Rapat',
+            dueDate: '2026-12-07',
+            startTime: '09:30',
+            endTime: '10:30',
+          ),
+          makeTask(
+            id: 'c',
+            title: 'Olahraga',
+            dueDate: '2026-12-07',
+            startTime: '10:30',
+            endTime: '11:30',
+          ),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Kuliah-Rapat bertumpuk; Rapat-Olahraga hanya bersentuhan.
+    expect(find.text('Bentrok'), findsNWidgets(2));
+    expect(find.byKey(const Key('reschedule_a')), findsOneWidget);
+    expect(find.byKey(const Key('reschedule_b')), findsOneWidget);
+    expect(find.byKey(const Key('reschedule_c')), findsNothing);
+  });
+
+  testWidgets('pemilih tampilan memuat tiga pilihan', (tester) async {
+    await tester.pumpWidget(_app(_FakeActions()));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('view_picker_button')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('view_option_week')), findsOneWidget);
+    expect(find.byKey(const Key('view_option_month')), findsOneWidget);
+    expect(find.byKey(const Key('view_option_list')), findsOneWidget);
+  });
 }

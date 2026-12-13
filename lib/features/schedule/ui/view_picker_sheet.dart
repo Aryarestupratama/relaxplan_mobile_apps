@@ -55,6 +55,15 @@ class _ViewOptions extends StatelessWidget {
           ),
           SizedBox(height: space.sm),
           _ViewOption(
+            optionKey: const Key('view_option_month'),
+            icon: RbIcons.viewMonth,
+            title: AppTexts.viewMonthLabel,
+            hint: AppTexts.viewMonthHint,
+            selected: current == ScheduleView.month,
+            onTap: () => Navigator.of(context).pop(ScheduleView.month),
+          ),
+          SizedBox(height: space.sm),
+          _ViewOption(
             optionKey: const Key('view_option_list'),
             icon: RbIcons.viewList,
             title: AppTexts.viewListLabel,

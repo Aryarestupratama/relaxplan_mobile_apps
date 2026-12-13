@@ -808,10 +808,22 @@ abstract final class AppTexts {
   static const String viewWeekLabel = 'Minggu';
   static const String viewWeekHint =
       'Tanggal dan jam tugasmu dalam satu minggu.';
+  static const String viewMonthLabel = 'Bulan';
+  static const String viewMonthHint = 'Semua tanggal dalam satu bulan.';
   static const String viewListLabel = 'Daftar tugas';
   static const String viewListHint = 'Semua tugas, yang belum selesai di atas.';
   static const String weekPrevious = 'Minggu sebelumnya';
   static const String weekNext = 'Minggu berikutnya';
+  static const String monthPrevious = 'Bulan sebelumnya';
+  static const String monthNext = 'Bulan berikutnya';
+
+  // Bentrok blok waktu (FR-P022): saran, bukan larangan; tanpa warna merah.
+  static const String conflict = 'Bentrok';
+  static const String conflictSemantics = 'Bentrok dengan blok lain';
+  static const String rescheduleBlock = 'Atur ulang';
+  static String rescheduleBlockSemantics(String title) =>
+      'Atur ulang waktu $title';
+  static const String scheduleDayConflict = 'ada bentrok';
   static const String weekStripLabel = 'Pilih tanggal';
   static const String scheduleTimelineTitle = 'Blok waktu';
   static const String scheduleAllDayTitle = 'Tanpa jam tertentu';
