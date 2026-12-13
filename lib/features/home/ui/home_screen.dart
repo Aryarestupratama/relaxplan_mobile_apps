@@ -201,7 +201,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             children: <Widget>[
               const _SectionTitle(AppTexts.homeTodayTitle),
               TextButton(
-                onPressed: () => context.push(AppRoutes.tasks),
+                onPressed: () =>
+                    context.push(AppRoutes.tasksPath(view: AppRoutes.viewList)),
                 child: const Text(AppTexts.homeSeeAll),
               ),
             ],

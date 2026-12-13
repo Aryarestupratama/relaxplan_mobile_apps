@@ -28,9 +28,17 @@ import 'package:relaxplan/shared/widgets/error_alert.dart';
 /// Bila [categoryId] diberikan (dari ubin kategori di Beranda), daftar hanya
 /// memuat tugas kategori itu dan judulnya memakai nama kategori.
 class TasksScreen extends ConsumerWidget {
-  const TasksScreen({super.key, this.categoryId});
+  const TasksScreen({
+    super.key,
+    this.categoryId,
+    this.extraActions = const <Widget>[],
+  });
 
   final String? categoryId;
+
+  /// Aksi tambahan di bar atas setelah pencarian (mis. "Pilih tampilan"
+  /// saat layar ini menjadi tampilan Daftar di tab Jadwal, TASK-P073).
+  final List<Widget> extraActions;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -59,7 +67,7 @@ class TasksScreen extends ConsumerWidget {
           header: true,
           child: Text(filter?.name ?? AppTexts.tasksTitle),
         ),
-        actions: const <Widget>[SearchButton()],
+        actions: <Widget>[const SearchButton(), ...extraActions],
       ),
       body: list.when(
         // Data lokal tampil seketika; tidak ada spinner penuh layar

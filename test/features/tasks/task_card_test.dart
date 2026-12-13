@@ -159,4 +159,14 @@ void main() {
     expect(find.textContaining('subtugas'), findsNothing);
     expect(find.byType(LinearProgressIndicator), findsNothing);
   });
+
+  testWidgets('tugas hasil AI berlabel Dari AI, tugas manual tidak', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_wrap(makeTask(source: 'ai')));
+    expect(find.text('Dari AI'), findsOneWidget);
+
+    await tester.pumpWidget(_wrap(makeTask()));
+    expect(find.text('Dari AI'), findsNothing);
+  });
 }

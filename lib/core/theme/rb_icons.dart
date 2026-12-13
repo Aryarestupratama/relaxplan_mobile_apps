@@ -46,6 +46,12 @@ abstract final class RbIcons {
   static const IconData navFocus = LucideIcons.timer;
   static const IconData navNotes = LucideIcons.notebookPen;
 
+  // Jadwal (SCR-P24, SCR-P26): pemilih tampilan dan geser minggu.
+  static const IconData viewPicker = LucideIcons.layoutList;
+  static const IconData viewWeek = LucideIcons.calendar;
+  static const IconData viewList = LucideIcons.listTodo;
+  static const IconData chevronLeft = LucideIcons.chevronLeft;
+
   /// Tidur dan istirahat (SCR-P31, SCR-P07).
   static const IconData sleep = LucideIcons.moon;
   static const IconData battery = LucideIcons.batteryCharging;

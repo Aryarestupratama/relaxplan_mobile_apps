@@ -56,4 +56,12 @@ abstract final class RbSize {
 
   /// Lingkaran ikon pada ringkasan sesi (SCR-P30).
   static const double summaryIconCircle = 88;
+
+  /// Jadwal minggu (CMP-P19): lebar kolom jam pada timeline dan titik
+  /// penanda jumlah tugas di bawah tanggal.
+  static const double timelineTimeColumn = 56;
+  static const double weekDot = 6;
+
+  /// Pil angka tanggal pada `WeekStrip` (CMP-P19).
+  static const double weekDayPill = 40;
 }

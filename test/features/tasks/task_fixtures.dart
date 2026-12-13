@@ -6,6 +6,7 @@ Task makeTask({
   String title = 'Tugas',
   String? description,
   String? categoryId,
+  String source = 'manual',
   int priority = 2,
   int status = 0,
   String? dueDate,
@@ -19,7 +20,7 @@ Task makeTask({
   return Task(
     id: id,
     categoryId: categoryId,
-    source: 'manual',
+    source: source,
     title: title,
     description: description,
     priority: priority,

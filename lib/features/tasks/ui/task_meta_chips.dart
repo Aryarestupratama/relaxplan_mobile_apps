@@ -65,6 +65,8 @@ class TaskMetaChips extends StatelessWidget {
               ? colors.softLavender
               : colors.surfaceAlt,
         ),
+        if (task.source == TaskSource.ai)
+          const AppChip(label: AppTexts.fromAi, icon: RbIcons.ai),
         if (task.status == TaskStatus.doing)
           AppChip(
             label: TaskLabels.status(task.status),

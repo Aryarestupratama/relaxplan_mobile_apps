@@ -73,6 +73,17 @@ abstract final class FloatingTime {
     ).difference(DateTime.utc(a.year, a.month, a.day)).inDays;
   }
 
+  /// Tanggal [date] digeser [days] hari kalender (negatif ke belakang),
+  /// pukul 00.00. Hanya komponen tanggal yang dipakai.
+  static DateTime addDays(DateTime date, int days) {
+    return DateTime(date.year, date.month, date.day + days);
+  }
+
+  /// Hari Senin pada minggu [date] (minggu Indonesia dimulai Senin).
+  static DateTime weekStart(DateTime date) {
+    return addDays(date, -(date.weekday - DateTime.monday));
+  }
+
   static final RegExp _datePattern = RegExp(r'^(\d{4})-(\d{2})-(\d{2})$');
   static final RegExp _timePattern = RegExp(r'^(\d{2}):(\d{2})$');
 

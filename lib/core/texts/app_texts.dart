@@ -800,4 +800,29 @@ abstract final class AppTexts {
   static const String notesSoonTitle = 'Segera hadir';
   static const String notesSoonMessage =
       'Tempat untuk catatan belajarmu sedang kami siapkan.';
+
+  // Jadwal: minggu dan pilih tampilan (TASK-P073; SCR-P24, SCR-P26).
+  static const String scheduleTitle = 'Jadwal';
+  static const String viewPickerOpen = 'Pilih tampilan';
+  static const String viewPickerTitle = 'Pilih tampilan';
+  static const String viewWeekLabel = 'Minggu';
+  static const String viewWeekHint =
+      'Tanggal dan jam tugasmu dalam satu minggu.';
+  static const String viewListLabel = 'Daftar tugas';
+  static const String viewListHint = 'Semua tugas, yang belum selesai di atas.';
+  static const String weekPrevious = 'Minggu sebelumnya';
+  static const String weekNext = 'Minggu berikutnya';
+  static const String weekStripLabel = 'Pilih tanggal';
+  static const String scheduleTimelineTitle = 'Blok waktu';
+  static const String scheduleAllDayTitle = 'Tanpa jam tertentu';
+  static const String scheduleEmptyTitle = 'Belum ada tugas di hari ini';
+  static const String scheduleEmptyMessage =
+      'Hari yang lega. Tambahkan tugas bila perlu.';
+  static const String fromAi = 'Dari AI';
+
+  static String scheduleTaskCount(int count) =>
+      count == 0 ? 'Tidak ada tugas' : '$count tugas';
+
+  static String scheduleBlockLabel(String time, String title) =>
+      '$time: $title';
 }

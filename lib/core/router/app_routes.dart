@@ -56,15 +56,23 @@ abstract final class AppRoutes {
   /// Nama parameter kueri untuk memfilter layar Tugas menurut kategori.
   static const String categoryQuery = 'category';
 
-  /// Layar Tugas; [categoryId] membatasi daftar pada satu kategori.
-  static String tasksPath({String? categoryId}) {
-    if (categoryId == null) {
+  /// Parameter kueri tampilan tab Jadwal (SCR-P24, SCR-P26): [viewWeek]
+  /// (bawaan) atau [viewList] (daftar tugas, SCR-P12).
+  static const String viewQuery = 'view';
+  static const String viewWeek = 'week';
+  static const String viewList = 'list';
+
+  /// Jadwal atau Tugas; [categoryId] membatasi daftar pada satu kategori
+  /// (selalu tampilan daftar), [view] memilih tampilan tab Jadwal.
+  static String tasksPath({String? categoryId, String? view}) {
+    final Map<String, String> query = <String, String>{
+      categoryQuery: ?categoryId,
+      viewQuery: ?view,
+    };
+    if (query.isEmpty) {
       return tasks;
     }
-    return Uri(
-      path: tasks,
-      queryParameters: <String, String>{categoryQuery: categoryId},
-    ).toString();
+    return Uri(path: tasks, queryParameters: query).toString();
   }
 
   /// Detail tugas (SCR-P11); parameter jalur `id` adalah ID tugas.

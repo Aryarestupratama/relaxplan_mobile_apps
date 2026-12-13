@@ -23,12 +23,13 @@ import 'package:relaxplan/features/planner/state/split_prefill.dart';
 import 'package:relaxplan/features/planner/ui/split_screen.dart';
 import 'package:relaxplan/features/reminders/state/setup_providers.dart';
 import 'package:relaxplan/features/reminders/ui/reminder_setup_screen.dart';
+import 'package:relaxplan/features/schedule/state/schedule_view.dart';
+import 'package:relaxplan/features/schedule/ui/schedule_screen.dart';
 import 'package:relaxplan/features/search/ui/search_screen.dart';
 import 'package:relaxplan/features/settings/ui/settings_screen.dart';
 import 'package:relaxplan/features/settings/ui/sleep_settings_screen.dart';
 import 'package:relaxplan/features/shell/ui/main_shell.dart';
 import 'package:relaxplan/features/tasks/ui/task_detail_screen.dart';
-import 'package:relaxplan/features/tasks/ui/tasks_screen.dart';
 
 /// Router aplikasi. Pengalihan mengikuti keadaan sesi (masuk, keluar,
 /// sesi berakhir) lewat [authRedirect]. Rute fitur ditambahkan pada task
@@ -134,7 +135,10 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((ref) {
           ),
           GoRoute(
             path: AppRoutes.tasks,
-            builder: (context, state) => TasksScreen(
+            builder: (context, state) => ScheduleScreen(
+              view: ScheduleView.fromQuery(
+                state.uri.queryParameters[AppRoutes.viewQuery],
+              ),
               categoryId: state.uri.queryParameters[AppRoutes.categoryQuery],
             ),
           ),
