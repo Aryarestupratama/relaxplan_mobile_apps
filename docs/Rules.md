@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Rules (Aturan Proyek)
-Version: 0.2 | Status: Draft | Last updated: 2026-12-12
+Version: 0.3 | Status: Draft | Last updated: 2026-12-14
 Depends on: PRD Relaxplan Mobile, Architecture Relaxplan Mobile, Schema Relaxplan Mobile, Design Relaxplan Mobile, Rules RelaxMate Mobile, Rules RelaxBoss (web) | Owner: Founder (solo developer)
 
 Dokumen ini adalah panduan kerja founder sebagai pengembang tunggal untuk **repo mobile Relaxplan (Flutter)**; bantuan AI boleh dipakai dengan tetap mengikuti seluruh aturan, melakukan verifikasi manual, dan tidak menganggap keluaran otomatis sebagai bukti kebenaran. Untuk pekerjaan di **repo web** (task backend `TASK-P01x` dan sejenisnya), `Rules.md` web tetap berlaku penuh; aturan di sini hanya menambah. Kata MUST, MUST NOT, SHOULD dipakai secara tegas. Kedalaman: **Lite**. Prinsip: sederhana, fungsi dulu, aman dulu.
@@ -93,6 +93,7 @@ Dokumen ini sengaja pendek: **catatan pemeriksaan per task dan log sesi ditulis 
 | RULE-P053 | Setiap layar punya status memuat, kosong, galat, sukses, dan offline (Design bagian 4). |
 | RULE-P054 | Teks UI pendek diambil dari bank teks Design yang diwujudkan di `core/texts/app_texts.dart` (`AppTexts`); teks panjang (privasi, ketentuan) dari `assets/texts`; teks baru mengikuti nada yang sama ("kamu", hangat, tidak menghakimi). |
 | RULE-P055 | Setiap layar: `Semantics` untuk kontrol, target sentuh >= 48dp, teks tetap utuh pada skala 200%, hormati pengurangan gerak (`MediaQuery.disableAnimations`), padanan teks untuk grafik dan cincin; diperiksa dengan TalkBack saat mengerjakan UI. |
+| RULE-P056 | **Selaras mockup (TASK-P083):** tata letak, komposisi komponen, urutan, dan teks layar mengikuti mockup yang diserahkan founder; nilai token (warna, ukuran, radius) tetap dari kode (RULE-P007, RULE-P050). Bila mockup memuat **fitur atau perilaku yang belum dibangun** di kode, atau **bertentangan dengan perilaku yang sudah didokumentasikan**, asisten MUST langsung memberi tahu founder di obrolan pada sesi itu, mencatatnya di "Daftar Selisih Mockup" di `progress.md` (dan sebagai Open Question bila butuh keputusan), dan tidak membangunnya diam-diam (RULE-P003, RULE-P006). Mockup tidak disimpan di repo bila memuat data pengguna nyata (RULE-P013). |
 
 ---
 
@@ -161,3 +162,4 @@ Jangan: menambah fitur di luar PRD, memanggil Groq atau layanan AI langsung dari
 | Versi | Tanggal | Perubahan |
 |---|---|---|
 | 0.1 | 2026-12-06 | Draf awal: adaptasi Rules RelaxMate untuk Relaxplan (offline-first, sinkron, pengingat lokal, AI pembagi tugas); dokumen di `docs/` ikut di-commit; catatan pemeriksaan dipindah ke `progress.md`. |
+| 0.3 | 2026-12-14 | RULE-P056: aturan menyelaraskan UI dengan mockup dan melaporkan selisih fitur ke founder (TASK-P083). |

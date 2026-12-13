@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Design System dan Spesifikasi Layar
-Version: 0.33 | Status: Draft | Last updated: 2026-12-13
+Version: 0.34 | Status: Draft | Last updated: 2026-12-13
 Depends on: PRD Relaxplan Mobile, Architecture Relaxplan Mobile, Design RelaxMate Mobile, Design RelaxBoss (web) | Owner: Founder (solo developer)
 
 Label: `[Verified]` ada sumber, `[Assumption]` bisa diubah. Kedalaman: **Lite**. Platform: Android (phone) dulu, mode terang, portrait saja. Tata letak layar yang tidak tertulis dibangun sederhana (fungsi dulu) memakai token dan komponen di dokumen ini (RULE-P007). **Layar yang sudah dibangun: SCR-P18 (Pengaturan, Fase 1), SCR-P09 (Beranda), SCR-P10 (Tambah dan ubah tugas), SCR-P11 (Detail tugas), dan SCR-P12 (Tugas, tampilan Daftar), dan SCR-P03 s.d. SCR-P06 (Daftar, Masuk, Lupa kata sandi, Cek email), SCR-P20 (Hapus akun), SCR-P47 (teks Ketentuan dan Privasi), SCR-P22 (Perbarui aplikasi), SCR-P07 (Penyiapan, notifikasi dan jam tidur), SCR-P31 (Pengaturan tidur dan istirahat), SCR-P21 (Kontak bantuan), dan SCR-P02 (Onboarding); lihat bagian 4.**
@@ -166,6 +166,8 @@ Komponen yang sudah dibangun: CMP-P04 `CategoryTile` (tanpa panah kecil dan tanp
 ---
 
 ## 5. Inventaris Layar
+
+**Selaras mockup (TASK-P083, RULE-P056):** layar yang dibangun tanpa mockup (label `[Assumption: tata letak sederhana, tanpa mockup ...]`) diselaraskan dengan mockup yang diserahkan founder, bertahap per kelompok di bawah. Selisih fitur dicatat di "Daftar Selisih Mockup" di `progress.md`; token tetap dari kode.
 
 Kolom "Mockup" merujuk ke kelompok prompt Stitch (O: Onboarding, B: Beranda, A: Bagi dengan AI, J: Jadwal, F: Fokus, C: Catatan, P: Pengaturan dan tidur, E: Eisenhower dan Kanban, S: Statistik, X: Akun masuk, K: Akun dan kustomisasi, R: Relaxmate dan pencarian, Z: Kondisi khusus).
 
@@ -398,3 +400,4 @@ Jangan memakai: "gagal", "malas", "buruk", "terlambat!", hitungan streak, atau k
 | 0.31 | 2026-12-13 | TASK-P074: SCR-P25 (Jadwal bulan) dibangun sederhana; CMP-P28 `MonthGrid` ditambahkan; chip "Bentrok" dan tautan "Atur ulang" di blok timeline; SCR-P26 berisi tiga pilihan. Bentrok di SCR-P15 belum dibuat. Belum dijalankan di perangkat. |
 | 0.32 | 2026-12-14 | TASK-P078: SCR-P32 (dialog bentrok jam tidur) dibangun sederhana; chip "Lewat jam tidur" di blok timeline (CMP-P20); saklar saran di SCR-P31. Belum dijalankan di perangkat. |
 | 0.33 | 2026-12-14 | TASK-P078 Done: SCR-P32, chip "Lewat jam tidur", dan saklar saran di SCR-P31 terverifikasi (uji manual founder). Hanya docs. |
+| 0.34 | 2026-12-14 | TASK-P083 ditambahkan: menyelaraskan semua layar dengan mockup (RULE-P056). Mockup SCR-P32 (kelompok P4) dan SCR-P16 (A4) diterima; selisih dicatat di progress.md. Hanya docs. |
