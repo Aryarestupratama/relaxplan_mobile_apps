@@ -2,14 +2,17 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:relaxplan/core/router/app_routes.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
+import 'package:relaxplan/core/theme/rb_radius.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/features/focus/state/focus_controller.dart';
 import 'package:relaxplan/features/focus/state/focus_state.dart';
-import 'package:relaxplan/features/focus/ui/focus_labels.dart';
-import 'package:relaxplan/features/focus/ui/focus_task_card.dart';
+import 'package:relaxplan/features/focus/ui/focus_summary_stats.dart';
+import 'package:relaxplan/features/focus/ui/focus_summary_task_card.dart';
 import 'package:relaxplan/shared/widgets/lifestyle_note.dart';
 
 /// Fokus: ringkasan sesi (SCR-P30). Nada hangat tanpa rasa bersalah
@@ -71,7 +74,7 @@ class FocusSummaryView extends ConsumerWidget {
                           height: RbSize.summaryIconCircle,
                           decoration: BoxDecoration(
                             color: colors.softMint,
-                            shape: BoxShape.circle,
+                            borderRadius: RbRadius.card,
                           ),
                           child: Icon(
                             RbIcons.check,
@@ -96,17 +99,23 @@ class FocusSummaryView extends ConsumerWidget {
                         textAlign: TextAlign.center,
                       ),
                       if (!result.isBreak) ...<Widget>[
-                        SizedBox(height: space.md),
-                        Text(
-                          AppTexts.focusSummaryDuration(
-                            FocusLabels.duration(result.actualSeconds),
-                          ),
-                          key: const Key('focus_summary_duration'),
-                          style: text.h3,
-                          textAlign: TextAlign.center,
-                        ),
                         SizedBox(height: space.sectionGap),
-                        FocusTaskCard(taskId: result.taskId),
+                        FocusSummaryStats(result: result),
+                        FocusSummaryTaskCard(taskId: result.taskId),
+                        SizedBox(height: space.sm),
+                        // Jeda (FR-P024) tetap ditawarkan (OQ-P65).
+                        Center(
+                          child: TextButton.icon(
+                            key: const Key('focus_break_button'),
+                            onPressed: () => unawaited(
+                              ref
+                                  .read(focusControllerProvider.notifier)
+                                  .startBreak(),
+                            ),
+                            icon: const Icon(RbIcons.navFocus),
+                            label: const Text(AppTexts.focusStartBreak),
+                          ),
+                        ),
                       ] else ...<Widget>[
                         SizedBox(height: space.sectionGap),
                         const LifestyleNote(),
@@ -124,32 +133,33 @@ class FocusSummaryView extends ConsumerWidget {
                 ),
                 child: const Text(AppTexts.focusContinue),
               )
-            else ...<Widget>[
+            else
               FilledButton(
-                key: const Key('focus_break_button'),
-                onPressed: () => unawaited(
-                  ref.read(focusControllerProvider.notifier).startBreak(),
-                ),
-                child: const Text(AppTexts.focusStartBreak),
-              ),
-              SizedBox(height: space.sm),
-              OutlinedButton(
                 key: const Key('focus_again_button'),
                 onPressed: () => unawaited(
                   ref.read(focusControllerProvider.notifier).continueFocus(),
                 ),
-                child: const Text(AppTexts.focusAgain),
+                child: const Text(AppTexts.focusNextSession),
               ),
-            ],
             SizedBox(height: space.sm),
-            TextButton(
-              key: const Key('focus_finish_button'),
-              onPressed: () {
-                ref.read(focusControllerProvider.notifier).dismissSummary();
-                onFinish();
-              },
-              child: const Text(AppTexts.focusFinish),
-            ),
+            if (result.isBreak)
+              TextButton(
+                key: const Key('focus_finish_button'),
+                onPressed: () {
+                  ref.read(focusControllerProvider.notifier).dismissSummary();
+                  onFinish();
+                },
+                child: const Text(AppTexts.focusFinish),
+              )
+            else
+              OutlinedButton(
+                key: const Key('focus_finish_button'),
+                onPressed: () {
+                  ref.read(focusControllerProvider.notifier).dismissSummary();
+                  context.go(AppRoutes.home);
+                },
+                child: const Text(AppTexts.focusBackHome),
+              ),
           ],
         ),
       ),

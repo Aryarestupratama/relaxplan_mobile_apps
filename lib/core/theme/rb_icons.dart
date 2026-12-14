@@ -8,6 +8,8 @@ abstract final class RbIcons {
   static const IconData minus = LucideIcons.minus;
   static const IconData back = LucideIcons.arrowLeft;
   static const IconData check = LucideIcons.check;
+  static const IconData statToday = LucideIcons.target;
+  static const IconData statCycle = LucideIcons.repeat;
   static const IconData close = LucideIcons.x;
   static const IconData calendar = LucideIcons.calendar;
   static const IconData clock = LucideIcons.clock;

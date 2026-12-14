@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:relaxplan/core/config/app_constants.dart';
 import 'package:relaxplan/core/db/db_providers.dart';
+import 'package:relaxplan/core/time/day_clock.dart';
 import 'package:relaxplan/features/focus/data/focus_active_store.dart';
 import 'package:relaxplan/features/focus/data/focus_session_repository.dart';
 import 'package:relaxplan/features/focus/data/focus_values.dart';
@@ -42,6 +43,25 @@ final Provider<int> focusCyclesProvider = Provider<int>((ref) {
   return settings == null
       ? AppConstants.defaultPomodoroCycles
       : FocusDurations.cycles(settings);
+});
+
+/// Jumlah sesi fokus yang tercatat pada "hari" tampilan ini, termasuk yang
+/// dihentikan lebih awal (SCR-P30).
+final focusSessionsTodayProvider = StreamProvider.autoDispose<int>((ref) {
+  final DayClock day = DayClock(
+    dayStartHour:
+        ref.watch(settingsProvider).value?.dayStartHour ??
+        AppConstants.defaultDayStartHour,
+  );
+  final DateTime Function() clock = ref.watch(clockProvider);
+  return ref.watch(focusSessionRepositoryProvider).watchFocusStartedAt().map((
+    List<String> all,
+  ) {
+    final String today = day.displayDate(clock());
+    return all
+        .where((s) => day.displayDate(DateTime.parse(s).toLocal()) == today)
+        .length;
+  });
 });
 
 int _defaultMinutes(String kind) => switch (kind) {

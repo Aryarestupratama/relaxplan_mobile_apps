@@ -78,9 +78,7 @@ Widget _pickButton(Task? task, VoidCallback pick) {
   return TextButton(
     key: const Key('focus_pick_task_button'),
     onPressed: pick,
-    child: Text(
-      task == null ? AppTexts.focusPickTask : AppTexts.focusSwapTask,
-    ),
+    child: Text(task == null ? AppTexts.focusPickTask : AppTexts.focusSwapTask),
   );
 }
 

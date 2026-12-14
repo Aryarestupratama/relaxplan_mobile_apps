@@ -82,6 +82,14 @@ class FocusSessionRepository {
     });
   }
 
+  /// Cap waktu mulai (UTC ISO-8601) semua sesi berjenis fokus.
+  Stream<List<String>> watchFocusStartedAt() {
+    final query = _db.select(
+      _db.focusSessions,
+    )..where((f) => f.kind.equals(FocusKind.focus) & f.isDeleted.equals(false));
+    return query.map((FocusSession row) => row.startedAt).watch();
+  }
+
   static int _bound(int value, int min, int max) {
     if (value < min) {
       return min;

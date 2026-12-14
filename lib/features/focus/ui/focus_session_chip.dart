@@ -30,10 +30,7 @@ class FocusSessionChip extends StatelessWidget {
     return FittedBox(
       fit: BoxFit.scaleDown,
       child: Container(
-        padding: EdgeInsets.symmetric(
-          horizontal: space.md,
-          vertical: space.xs,
-        ),
+        padding: EdgeInsets.symmetric(horizontal: space.md, vertical: space.xs),
         decoration: BoxDecoration(
           color: background ?? colors.surfaceAlt,
           borderRadius: RbRadius.pill,

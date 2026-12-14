@@ -152,7 +152,12 @@ abstract final class AppTexts {
   static const String focusStoppedTitle = 'Sesi dihentikan';
   static const String focusStoppedBody =
       'Tidak apa-apa. Langkah kecil tetap berarti.';
-  static const String focusAgain = 'Mulai sesi lagi';
+  static const String focusNextSession = 'Sesi berikutnya';
+  static const String focusBackHome = 'Kembali ke Beranda';
+  static const String focusStatTime = 'Waktu fokus';
+  static const String focusStatToday = 'Hari ini';
+  static const String focusStatCycle = 'Siklus berjalan';
+  static String focusStatSessions(int count) => '$count sesi';
   static const String focusFinish = 'Selesai';
   static const String focusUnderOneMinute = 'kurang dari 1 menit';
 
@@ -220,9 +225,6 @@ abstract final class AppTexts {
 
   static String focusRemainingSemantics(int minutes) =>
       minutes <= 0 ? 'Sisa kurang dari 1 menit' : 'Sisa $minutes menit';
-
-  static String focusSummaryDuration(String duration) =>
-      'Fokus selama $duration';
 
   /// Judul notifikasi bila pengguna menyembunyikan judul tugas (RULE-P045,
   /// OQ-P30).

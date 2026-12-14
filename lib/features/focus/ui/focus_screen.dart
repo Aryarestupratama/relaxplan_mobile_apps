@@ -62,6 +62,8 @@ class FocusScreen extends ConsumerWidget {
       _ => null,
     };
 
+    final bool done = state is FocusSummary && !state.result.isBreak;
+
     return Scaffold(
       appBar: AppBar(
         backgroundColor: background,
@@ -97,10 +99,12 @@ class FocusScreen extends ConsumerWidget {
                     resting.plannedSeconds ~/ Duration.secondsPerMinute,
                   ),
                 )
+              : done
+              ? null
               : Text(_title(state)),
         ),
         actions: <Widget>[
-          if (ready || focusing != null || resting != null)
+          if (ready || done || focusing != null || resting != null)
             IconButton(
               key: const Key('focus_settings_button'),
               tooltip: AppTexts.focusSettingsOpen,

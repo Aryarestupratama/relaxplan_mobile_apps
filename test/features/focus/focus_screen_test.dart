@@ -139,6 +139,10 @@ Widget _app(
       ),
       focusCyclesProvider.overrideWithValue(4),
       clockProvider.overrideWithValue(() => clockNow ?? _now),
+      focusSessionsTodayProvider.overrideWith((ref) => Stream<int>.value(1)),
+      allSubtasksProvider.overrideWith(
+        (ref) => Stream<List<Subtask>>.value(const <Subtask>[]),
+      ),
       taskByIdProvider.overrideWith((ref, id) => Stream<Task?>.value(task)),
     ],
     child: MaterialApp.router(
@@ -336,7 +340,10 @@ void main() {
       ),
     );
     await tester.pumpWidget(
-      _app(controller, task: makeTask(id: 'task-1', title: 'Olah data')),
+      _app(
+        controller,
+        task: makeTask(id: 'task-1', title: 'Olah data'),
+      ),
     );
     await tester.pump();
 
@@ -424,7 +431,7 @@ void main() {
     expect(controller.stops, 1);
     expect(find.text(AppTexts.focusStoppedTitle), findsOneWidget);
     expect(find.text(AppTexts.focusStoppedBody), findsOneWidget);
-    expect(find.text('Fokus selama 10 menit'), findsOneWidget);
+    expect(find.text('10 menit'), findsOneWidget);
     await _dispose(tester);
   });
 
@@ -458,16 +465,20 @@ void main() {
 
     expect(find.text(AppTexts.focusDoneTitle), findsOneWidget);
     expect(find.text(AppTexts.focusDoneBody), findsOneWidget);
-    expect(find.text('Fokus selama 25 menit'), findsOneWidget);
+    expect(find.text('25 menit'), findsOneWidget);
+    expect(find.text(AppTexts.focusStatSessions(1)), findsOneWidget);
+    expect(find.text('1/4'), findsOneWidget);
+    expect(find.text(AppTexts.focusBackHome), findsOneWidget);
+    expect(find.byKey(const Key('focus_settings_button')), findsOneWidget);
 
-    await tester.tap(find.byKey(const Key('focus_finish_button')));
+    await _tapVisible(tester, find.byKey(const Key('focus_finish_button')));
     await tester.pumpAndSettle();
 
     expect(controller.dismisses, 1);
     expect(find.text('layar:home'), findsOneWidget);
   });
 
-  testWidgets('ringkasan: Mulai sesi lagi langsung memulai fokus berikutnya', (
+  testWidgets('ringkasan: Sesi berikutnya langsung memulai fokus berikutnya', (
     tester,
   ) async {
     final _FakeFocusController controller = _FakeFocusController(
@@ -497,7 +508,7 @@ void main() {
     await tester.pumpWidget(_app(controller));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byKey(const Key('focus_break_button')));
+    await _tapVisible(tester, find.byKey(const Key('focus_break_button')));
     await tester.pump();
 
     expect(controller.breaks, 1);
