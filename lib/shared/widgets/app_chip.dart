@@ -19,6 +19,7 @@ class AppChip extends StatelessWidget {
     this.selected = false,
     this.onTap,
     this.semanticsLabel,
+    this.dense = false,
   });
 
   final String label;
@@ -33,6 +34,10 @@ class AppChip extends StatelessWidget {
   final VoidCallback? onTap;
   final String? semanticsLabel;
 
+  /// Varian rapat (24dp, teks kecil) untuk kartu timeline; hanya penanda,
+  /// jadi tidak dipakai bersama [onTap].
+  final bool dense;
+
   @override
   Widget build(BuildContext context) {
     final colors = context.rbColors;
@@ -43,8 +48,13 @@ class AppChip extends StatelessWidget {
     final VoidCallback? tap = onTap;
 
     final Widget pill = Container(
-      constraints: const BoxConstraints(minHeight: RbSize.chipHeight),
-      padding: EdgeInsets.symmetric(horizontal: space.md, vertical: space.xs),
+      constraints: BoxConstraints(
+        minHeight: dense ? RbSize.chipHeightDense : RbSize.chipHeight,
+      ),
+      padding: EdgeInsets.symmetric(
+        horizontal: dense ? space.sm : space.md,
+        vertical: dense ? space.xs / 2 : space.xs,
+      ),
       decoration: BoxDecoration(
         color: selected ? colors.softLavender : background ?? colors.surfaceAlt,
         borderRadius: RbRadius.pill,
@@ -59,13 +69,17 @@ class AppChip extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
           if (leading != null) ...<Widget>[
-            Icon(leading, size: RbSize.iconSmall, color: ink),
+            Icon(
+              leading,
+              size: dense ? RbSize.iconTiny : RbSize.iconSmall,
+              color: ink,
+            ),
             SizedBox(width: space.xs),
           ],
           Flexible(
             child: Text(
               label,
-              style: text.small.copyWith(
+              style: (dense ? text.caption : text.small).copyWith(
                 color: ink,
                 fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
               ),

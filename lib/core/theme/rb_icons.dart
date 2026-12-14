@@ -47,7 +47,7 @@ abstract final class RbIcons {
   static const IconData navNotes = LucideIcons.notebookPen;
 
   // Jadwal (SCR-P24, SCR-P26): pemilih tampilan dan geser minggu.
-  static const IconData viewPicker = LucideIcons.layoutList;
+  static const IconData viewPicker = LucideIcons.layoutGrid;
   static const IconData viewWeek = LucideIcons.calendar;
   static const IconData viewMonth = LucideIcons.calendarDays;
   static const IconData viewList = LucideIcons.listTodo;

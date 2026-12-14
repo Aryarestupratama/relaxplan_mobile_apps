@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
+import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/features/schedule/state/schedule_view.dart';
@@ -24,7 +25,16 @@ class ViewPickerButton extends StatelessWidget {
         minHeight: RbSize.touchTarget,
       ),
       onPressed: () => unawaited(showViewPicker(context, current: current)),
-      icon: const Icon(RbIcons.viewPicker),
+      // Lingkaran abu muda (mockup 13); area sentuh tetap 48dp.
+      icon: Container(
+        width: RbSize.circleButton,
+        height: RbSize.circleButton,
+        decoration: BoxDecoration(
+          color: context.rbColors.surfaceAlt,
+          shape: BoxShape.circle,
+        ),
+        child: const Icon(RbIcons.viewPicker),
+      ),
     );
   }
 }

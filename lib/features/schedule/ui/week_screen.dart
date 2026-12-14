@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:relaxplan/core/config/app_constants.dart';
 import 'package:relaxplan/core/db/db_providers.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
@@ -10,20 +13,21 @@ import 'package:relaxplan/features/schedule/state/schedule_providers.dart';
 import 'package:relaxplan/features/schedule/state/schedule_view.dart';
 import 'package:relaxplan/features/schedule/state/week_model.dart';
 import 'package:relaxplan/features/schedule/ui/day_agenda_view.dart';
-import 'package:relaxplan/features/schedule/ui/day_title_row.dart';
-import 'package:relaxplan/features/schedule/ui/period_navigator.dart';
+import 'package:relaxplan/features/schedule/ui/month_picker_button.dart';
 import 'package:relaxplan/features/schedule/ui/schedule_app_bar.dart';
 import 'package:relaxplan/features/schedule/ui/schedule_labels.dart';
+import 'package:relaxplan/features/schedule/ui/schedule_view_switch.dart';
 import 'package:relaxplan/features/settings/state/settings_providers.dart';
 import 'package:relaxplan/features/tasks/state/task_providers.dart';
 import 'package:relaxplan/shared/widgets/error_alert.dart';
 import 'package:relaxplan/shared/widgets/week_strip.dart';
 
-/// Jadwal: minggu (SCR-P24, FR-P021). Bar atas berisi pencarian dan
-/// "Pilih tampilan"; di bawahnya geser minggu, strip tujuh tanggal, dan
-/// agenda hari terpilih. Hari terpilih bermula pada "hari ini" menurut
-/// `DayClock` (RULE-P033). Semua data dari basis data lokal, jadi layar
-/// bekerja tanpa internet (FR-P019).
+/// Jadwal: minggu (SCR-P24, FR-P021; mockup 13). Bar atas berisi pencarian,
+/// "Pilih tampilan", dan lonceng; di bawahnya bulan dan "Minggu | Bulan",
+/// strip tujuh tanggal (geser untuk ganti minggu), dan agenda hari terpilih.
+/// Hari terpilih bermula pada "hari ini" menurut `DayClock` (RULE-P033).
+/// Semua data dari basis data lokal, jadi layar bekerja tanpa internet
+/// (FR-P019).
 class WeekScreen extends ConsumerStatefulWidget {
   const WeekScreen({super.key});
 
@@ -43,6 +47,20 @@ class _WeekScreenState extends ConsumerState<WeekScreen> {
   }
 
   void _select(DateTime date) => setState(() => _picked = date);
+
+  Future<void> _pickDate(DateTime selected) async {
+    final DateTime first = DateTime(AppConstants.datePickerFirstYear);
+    final DateTime last = DateTime(AppConstants.datePickerLastYear, 12, 31);
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: selected,
+      firstDate: selected.isBefore(first) ? selected : first,
+      lastDate: selected.isAfter(last) ? selected : last,
+    );
+    if (picked != null && mounted) {
+      _select(picked);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -64,37 +82,51 @@ class _WeekScreenState extends ConsumerState<WeekScreen> {
             onRetry: () => ref.invalidate(tasksProvider),
           ),
         ),
-        data: (WeekData week) => Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            PeriodNavigator(
-              label: ScheduleLabels.weekRange(
-                week.days.first.date,
-                week.days.last.date,
+        data: (WeekData week) {
+          final bool isToday =
+              FloatingTime.formatDate(week.selected) ==
+              FloatingTime.formatDate(today);
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: space.screenPadding,
+                  vertical: space.xs,
+                ),
+                // Wrap: pada teks 200% pemilih turun ke baris berikutnya.
+                child: Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  runSpacing: space.xs,
+                  children: <Widget>[
+                    MonthPickerButton(
+                      label: ScheduleLabels.monthTitle(week.selected),
+                      onPressed: () => unawaited(_pickDate(week.selected)),
+                    ),
+                    const ScheduleViewSwitch(current: ScheduleView.week),
+                  ],
+                ),
               ),
-              previousTooltip: AppTexts.weekPrevious,
-              nextTooltip: AppTexts.weekNext,
-              previousKey: const Key('week_previous'),
-              nextKey: const Key('week_next'),
-              onPrevious: () =>
-                  _select(FloatingTime.addDays(week.selected, -7)),
-              onNext: () => _select(FloatingTime.addDays(week.selected, 7)),
-            ),
-            WeekStrip(
-              days: _stripDays(week, today),
-              onSelected: (int index) => _select(week.days[index].date),
-            ),
-            DayTitleRow(
-              todayKey: const Key('week_today'),
-              selected: week.selected,
-              showToday:
-                  FloatingTime.formatDate(week.selected) !=
-                  FloatingTime.formatDate(today),
-              onToday: () => setState(() => _picked = null),
-            ),
-            Expanded(child: DayAgendaView(agenda: week.agenda)),
-          ],
-        ),
+              WeekStrip(
+                days: _stripDays(week, today),
+                onSelected: (int index) => _select(week.days[index].date),
+                onPrevious: () =>
+                    _select(FloatingTime.addDays(week.selected, -7)),
+                onNext: () => _select(FloatingTime.addDays(week.selected, 7)),
+              ),
+              Expanded(
+                child: DayAgendaView(
+                  agenda: week.agenda,
+                  isToday: isToday,
+                  onToday: isToday
+                      ? null
+                      : () => setState(() => _picked = null),
+                ),
+              ),
+            ],
+          );
+        },
       ),
     );
   }

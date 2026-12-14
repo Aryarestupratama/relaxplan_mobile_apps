@@ -9,6 +9,7 @@ import 'package:relaxplan/core/db/db_providers.dart';
 import 'package:relaxplan/core/theme/rb_theme.dart';
 import 'package:relaxplan/core/time/day_clock.dart';
 import 'package:relaxplan/features/categories/state/category_providers.dart';
+import 'package:relaxplan/features/inbox/state/inbox_providers.dart';
 import 'package:relaxplan/features/schedule/ui/schedule_screen.dart';
 import 'package:relaxplan/features/schedule/state/schedule_view.dart';
 import 'package:relaxplan/features/settings/state/settings_providers.dart';
@@ -80,6 +81,7 @@ Widget _app(
   return ProviderScope(
     overrides: [
       tasksProvider.overrideWith((ref) => Stream.value(tasks)),
+      inboxUnreadCountProvider.overrideWithValue(0),
       categoriesProvider.overrideWith((ref) => Stream.value(categories)),
       subtaskProgressProvider.overrideWithValue(
         const <String, SubtaskProgress>{},
@@ -110,6 +112,13 @@ Future<void> _tapVisible(WidgetTester tester, Finder finder) async {
   await tester.pumpAndSettle();
 }
 
+/// Layar uji tinggi agar seluruh isi Jadwal terbangun dan bisa diketuk.
+void _tallScreen(WidgetTester tester) {
+  tester.view.physicalSize = const Size(800, 1600);
+  tester.view.devicePixelRatio = 1.0;
+  addTearDown(tester.view.reset);
+}
+
 void main() {
   setUpAll(() async {
     await initializeDateFormatting('id');
@@ -118,6 +127,7 @@ void main() {
   testWidgets(
     'rute view=month menampilkan bulan ini dengan hari ini terpilih',
     (tester) async {
+      _tallScreen(tester);
       await tester.pumpWidget(_app(_FakeActions()));
       await tester.pumpAndSettle();
 
@@ -134,6 +144,7 @@ void main() {
   );
 
   testWidgets('memilih tanggal mengganti judul dan agenda', (tester) async {
+    _tallScreen(tester);
     await tester.pumpWidget(
       _app(
         _FakeActions(),
@@ -160,6 +171,7 @@ void main() {
   });
 
   testWidgets('bulan berikutnya dan sebelumnya', (tester) async {
+    _tallScreen(tester);
     await tester.pumpWidget(
       _app(
         _FakeActions(),
@@ -192,6 +204,7 @@ void main() {
   testWidgets('hari kosong menampilkan keadaan kosong dengan aksi tambah', (
     tester,
   ) async {
+    _tallScreen(tester);
     await tester.pumpWidget(_app(_FakeActions()));
     await tester.pumpAndSettle();
 
@@ -200,9 +213,10 @@ void main() {
     expect(find.byKey(const Key('task_title_field')), findsOneWidget);
   });
 
-  testWidgets('blok bertumpuk: sel bertanda bentrok, agenda punya Atur ulang', (
+  testWidgets('blok bertumpuk: sel bertanda bentrok, agenda punya ringkasan', (
     tester,
   ) async {
+    _tallScreen(tester);
     final _FakeActions actions = _FakeActions();
     await tester.pumpWidget(
       _app(
@@ -242,13 +256,11 @@ void main() {
       ),
       findsOneWidget,
     );
-    // Dua blok bentrok: dua chip dan dua tautan; blok ketiga bersih.
+    // Dua blok bentrok: dua chip dan satu ringkasan.
     expect(find.text('Bentrok'), findsNWidgets(2));
-    expect(find.byKey(const Key('reschedule_a')), findsOneWidget);
-    expect(find.byKey(const Key('reschedule_b')), findsOneWidget);
-    expect(find.byKey(const Key('reschedule_c')), findsNothing);
+    expect(find.text('1 jadwal bentrok di hari ini'), findsOneWidget);
 
-    await _tapVisible(tester, find.byKey(const Key('reschedule_b')));
+    await _tapVisible(tester, find.byKey(const Key('conflict_reschedule')));
     // Atur ulang membuka formulir ubah tugas dengan isian tugas itu.
     expect(find.byKey(const Key('task_title_field')), findsOneWidget);
     expect(find.text('Rapat'), findsWidgets);
@@ -257,6 +269,7 @@ void main() {
   testWidgets('pemilih tampilan memuat Bulan dan berpindah ke sana', (
     tester,
   ) async {
+    _tallScreen(tester);
     await tester.pumpWidget(_app(_FakeActions(), initial: '/tasks'));
     await tester.pumpAndSettle();
 

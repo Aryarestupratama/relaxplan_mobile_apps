@@ -13,21 +13,6 @@ void main() {
     expect(ScheduleLabels.dayHeading(monday), 'Senin, 7 Desember');
   });
 
-  test('rentang minggu dalam satu bulan, dua bulan, dan dua tahun', () {
-    expect(
-      ScheduleLabels.weekRange(DateTime(2026, 12, 7), DateTime(2026, 12, 13)),
-      '7 - 13 Des 2026',
-    );
-    expect(
-      ScheduleLabels.weekRange(DateTime(2026, 11, 30), DateTime(2026, 12, 6)),
-      '30 Nov - 6 Des 2026',
-    );
-    expect(
-      ScheduleLabels.weekRange(DateTime(2026, 12, 28), DateTime(2027, 1, 3)),
-      '28 Des 2026 - 3 Jan 2027',
-    );
-  });
-
   test('label pembaca layar memuat jumlah tugas', () {
     final DateTime day = DateTime(2026, 12, 7);
     expect(

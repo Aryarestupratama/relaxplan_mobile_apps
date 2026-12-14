@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Architecture
-Version: 0.79 | Status: Draft | Last updated: 2026-12-14
+Version: 0.80 | Status: Draft | Last updated: 2026-12-14
 Depends on: PRD Relaxplan Mobile, Architecture RelaxMate Mobile, Architecture RelaxBoss (web), Schema Relaxplan Mobile, Rules Relaxplan Mobile | Owner: Founder (solo developer)
 
 Label: `[Verified]` ada sumber (untuk bagian yang disalin dari RelaxMate: Architecture RelaxMate Mobile), `[Inference]` kesimpulan, `[Assumption]` bisa diubah. **Belum ada kode Relaxplan**; semua yang tidak berlabel `[Verified]` adalah rencana dan harus diperbarui mengikuti kode begitu ada (bila berbeda dari kode, kode yang benar). Kedalaman: **Lite**. Dokumen ini hanya mengatur sisi mobile dan tambahan di backend. Subsistem AI (rotasi key, `ChatCompletionClient`, `CrisisDetector`), enkripsi, dan admin tetap di Architecture web dan tidak diulang.
@@ -668,7 +668,7 @@ Manifest debug dan profile hanya menambah `INTERNET`; cleartext hanya di debug. 
 - **Tes:** `split_screen_test.dart` grup "selaras mockup 11 (pratinjau)" (11 tes) dan penyesuaian tes lama (membuka kartu lebih dulu); `split_preview_test.dart` grup menit mengikuti porsi; `split_labels_test.dart` (`approx`).
 - **Belum diuji:** `analyze`, `test` widget, perangkat; tampilan skala 200% dan TalkBack pada layar ini; `IntrinsicHeight` pada baris garis waktu belum dijalankan.
 
-### 6.42 Selaras mockup: Bagi dengan AI, sukses (implementasi TASK-P083, kelompok A, mockup 12) `[Assumption: belum diuji founder]`
+### 6.42 Selaras mockup: Bagi dengan AI, sukses (implementasi TASK-P083, kelompok A, mockup 12) `[Verified: dikonfirmasi founder 2026-12-14; hasil per butir tidak dirinci]`
 
 - **Berkas:** baru `planner/ui/split_success_mark.dart` (`SplitSuccessMark`). Diubah: `planner/ui/{split_applied_view,split_screen}.dart`, `planner/data/{applied_plan,plan_repository}.dart` (`AppliedPart`, `AppliedPlan.parts`), token `RbSize.splitSuccessArea` 120, `splitSuccessTile` 72, `splitSuccessDot` 12, `splitAppliedBullet` 6, dan `AppTexts`.
 - **Kepala:** tidak berubah; langkah 3 sudah memakai judul "Bagi dengan AI", "Langkah 3 dari 3", dan tiga segmen terisi (6.39).
@@ -680,6 +680,17 @@ Manifest debug dan profile hanya menambah `INTERNET`; cleartext hanya di debug. 
 - **Tanpa perubahan:** skema Drift, sinkron, backend (repo web tidak berubah), izin, paket, `SplitController` (termasuk `undo`), `PlanUndoResult`, layar isian, memuat, pratinjau, dan gagal.
 - **Tes:** `split_screen_test.dart` grup baru "selaras mockup 12 (sukses)" (7 tes) dan penyesuaian tes "Terapkan dan Batalkan" (teks, kunci, keterangan sisa waktu); `plan_repository_test.dart` (`AppliedPlan.parts`).
 - **Belum diuji:** `analyze`, `test`, perangkat; tampilan teks 200% dan TalkBack pada layar ini (bilah bawah berisi tiga tombol dan keterangan, perlu dilihat pada layar kecil).
+
+### 6.43 Selaras mockup: Jadwal minggu (implementasi TASK-P083, kelompok J, mockup 13) `[Assumption: belum diuji founder]`
+
+- **Berkas:** baru `features/schedule/ui/{timeline_row,timeline_block_card,conflict_banner,sleep_time_row,today_button,month_picker_button,schedule_view_switch}.dart`. Dihapus: `timeline_block_row.dart`. Diubah: `week_screen`, `month_screen`, `day_agenda_view`, `schedule_app_bar`, `view_picker_button`, `schedule_labels`, `state/{day_agenda,block_conflicts}`, `shared/widgets/{week_strip,app_chip}`, token `RbSize.chipHeightDense`, `timelineAccent`, `scheduleSwitchWidth`, `sideBySideMinWidth`, `RbIcons.viewPicker` (`layoutGrid`), `AppTexts`.
+- **Kepala:** bar atas Jadwal berisi pencarian, Pilih tampilan (lingkaran `surfaceAlt`), dan `InboxBellButton`. Di bawahnya `MonthPickerButton` (bulan dari hari terpilih; membuka `showDatePicker`, batas sama dengan formulir tugas) dan `ScheduleViewSwitch` (`AppSegmentedControl`, `context.replace` ke `?view=week|month`; juga dipakai Jadwal bulan).
+- **`WeekStrip`:** latar mengisi seluruh kolom hari (`Ink`). Geser mendatar memanggil `onPrevious` atau `onNext` (tujuh hari dari hari terpilih); keduanya juga `customSemanticsActions` pada tiap hari.
+- **Bentrok:** `BlockConflicts.groups` mengembalikan kelompok blok yang bertumpuk langsung atau berantai; `detect` diturunkan darinya. `DayAgenda.conflictGroups` menggantikan `conflictIds` sebagai data (getter `conflictIds` tetap ada). `ConflictBanner` menampilkan jumlah kelompok dan "Atur ulang" untuk blok kedua pada kelompok pertama. Kelompok berisi tepat dua blok tampil berdampingan (`compact`) bila skala teks <= 1,3 dan lebar >= 340dp.
+- **Timeline (`DayAgendaView`, minggu dan bulan):** `TimelineRow` (garis, jam, isi) dan `TimelineBlockCard` (aksen kiri `primary`, pastel kategori atau `surfaceAlt`; susunan menurut jenis, OQ-P58). Porsi dari `portionPercent`. `SleepTimeRow` disisipkan sebelum blok pertama yang mulai pada atau setelah jam tidur (jam tidur sebelum pukul 12.00 ditaruh di akhir). Pil "Hari ini" (`onToday`, hanya minggu) ada di baris itu, atau berdiri sendiri bila tidak ada jendela tidur atau hari kosong.
+- **Tanpa perubahan:** skema Drift, sinkron, backend, izin, paket, daftar tugas, dialog jam tidur.
+- **Tes:** `week_screen_test` disesuaikan dan ditambah (geser minggu, pemilih tanggal, pemilih Minggu/Bulan, baris Waktu tidur, porsi AI, berdampingan dan ditumpuk); `month_screen_test`, `block_conflicts_test`, `schedule_labels_test`, `task_fixtures` (`portionPercent`).
+- **Belum diuji:** `analyze`, `test`, perangkat; TalkBack (aksi geser minggu), teks 200% pada kepala dan kartu.
 
 ## 7. Autentikasi (Sanctum Personal Access Token)
 
@@ -962,3 +973,4 @@ Alat pengembangan di luar aplikasi: Node.js untuk `tool/mock_api.mjs` dan `tool/
 | 0.77 | 2026-12-14 | TASK-P083 kelompok A (mockup 10): bagian 6.40 (Bagi dengan AI, memuat: panel ilustrasi, kerangka tiga baris, tombol Batal dengan `SplitController.cancel`). Belum diuji. |
 | 0.78 | 2026-12-14 | TASK-P083 kelompok A (mockup 11): bagian 6.41 (Bagi dengan AI, pratinjau: panel ringkasan, garis waktu dengan hari istirahat, kartu hari yang dapat dibuka, menit mengikuti porsi, bilah bawah). Belum diuji. |
 | 0.79 | 2026-12-14 | TASK-P083 kelompok A3 dikonfirmasi founder (6.41 menjadi `[Verified]`); kelompok A4 (mockup 12): bagian 6.42 (Bagi dengan AI, sukses: penanda sukses, kartu ringkasan, "Lihat jadwal", "Batalkan" dengan keterangan hitung mundur; `AppliedPlan.parts`; OQ-P56). Belum dijalankan di perangkat. |
+| 0.80 | 2026-12-14 | TASK-P083 kelompok A4 dikonfirmasi founder (6.42 menjadi `[Verified]`); kelompok J (mockup 13): bagian 6.43 (Jadwal minggu: kepala, strip, ringkasan bentrok, kartu timeline, blok berdampingan, Waktu tidur; OQ-P57, P58). Belum dijalankan di perangkat. |

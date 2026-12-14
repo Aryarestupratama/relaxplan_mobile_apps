@@ -61,4 +61,19 @@ void main() {
     ]);
     expect(ids, isEmpty);
   });
+
+  test('groups: berantai jadi satu kelompok, berurutan menurut mulai', () {
+    final List<List<String>> groups = BlockConflicts.groups(const <BlockSpan>[
+      BlockSpan(id: 'c', start: 110, end: 180),
+      BlockSpan(id: 'a', start: 0, end: 60),
+      BlockSpan(id: 'b', start: 30, end: 120),
+      BlockSpan(id: 'alone', start: 180, end: 200),
+      BlockSpan(id: 'd', start: 300, end: 360),
+      BlockSpan(id: 'e', start: 300, end: 330),
+    ]);
+    expect(groups, <List<String>>[
+      <String>['a', 'b', 'c'],
+      <String>['d', 'e'],
+    ]);
+  });
 }

@@ -10,7 +10,7 @@ import 'package:relaxplan/core/theme/rb_icons.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/features/inbox/state/inbox_providers.dart';
 
-/// Lonceng di bar atas Beranda yang membuka Kotak Notifikasi (SCR-P33),
+/// Lonceng di bar atas Beranda dan Jadwal yang membuka Kotak Notifikasi (SCR-P33),
 /// dengan lencana jumlah belum dibaca. Lencana memakai `primary`, bukan
 /// merah (RULE-P052), dan jumlahnya juga ada di label aksesibilitas.
 class InboxBellButton extends ConsumerWidget {

@@ -9,6 +9,9 @@ abstract final class RbSize {
   /// Ikon centang kecil di atas nama hari pada pemilih hari (mockup 9).
   static const double iconTiny = 14;
   static const double chipHeight = 32;
+
+  /// Chip rapat di kartu timeline Jadwal (mockup 13).
+  static const double chipHeightDense = 24;
   static const double progressBarHeight = 8;
   static const double navAddButton = 52;
 
@@ -104,6 +107,12 @@ abstract final class RbSize {
 
   /// Ikon penanda bentrok pada sel `MonthGrid` (SCR-P25).
   static const double monthMarker = 14;
+
+  /// Jadwal minggu (mockup 13): aksen kiri blok, lebar minimal pemilih
+  /// Minggu/Bulan, dan lebar layar minimal untuk blok berdampingan.
+  static const double timelineAccent = 4;
+  static const double scheduleSwitchWidth = 156;
+  static const double sideBySideMinWidth = 340;
 
   /// Garis waktu pratinjau Bagi dengan AI (mockup 11): lebar rel di kiri
   /// kartu dan titik penanda hari.

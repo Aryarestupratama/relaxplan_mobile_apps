@@ -894,7 +894,6 @@ abstract final class AppTexts {
       'Atur ulang waktu $title';
   static const String scheduleDayConflict = 'ada bentrok';
   static const String weekStripLabel = 'Pilih tanggal';
-  static const String scheduleTimelineTitle = 'Blok waktu';
   static const String scheduleAllDayTitle = 'Tanpa jam tertentu';
   static const String scheduleEmptyTitle = 'Belum ada tugas di hari ini';
   static const String scheduleEmptyMessage =
@@ -906,4 +905,11 @@ abstract final class AppTexts {
 
   static String scheduleBlockLabel(String time, String title) =>
       '$time: $title';
+
+  // Jadwal minggu selaras mockup 13 (TASK-P083, kelompok J).
+  static String scheduleConflictSummary(int count, {required bool isToday}) =>
+      '$count jadwal bentrok di ${isToday ? 'hari ini' : 'tanggal ini'}';
+  static const String scheduleSleepRow = 'Waktu tidur';
+  static String portionValue(int percent) => '$percent%';
+  static String portionSemantics(int percent) => 'Porsi $percent persen';
 }

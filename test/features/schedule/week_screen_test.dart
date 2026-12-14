@@ -8,15 +8,19 @@ import 'package:relaxplan/core/db/app_database.dart';
 import 'package:relaxplan/core/db/db_providers.dart';
 import 'package:relaxplan/core/theme/rb_theme.dart';
 import 'package:relaxplan/core/time/day_clock.dart';
+import 'package:relaxplan/core/time/sleep_window.dart';
 import 'package:relaxplan/features/categories/state/category_providers.dart';
+import 'package:relaxplan/features/inbox/state/inbox_providers.dart';
 import 'package:relaxplan/features/schedule/ui/schedule_screen.dart';
 import 'package:relaxplan/features/schedule/state/schedule_view.dart';
 import 'package:relaxplan/features/settings/state/settings_providers.dart';
+import 'package:relaxplan/features/sleep/state/sleep_providers.dart';
 import 'package:relaxplan/features/tasks/data/subtask_progress.dart';
 import 'package:relaxplan/features/tasks/data/task_draft.dart';
 import 'package:relaxplan/features/tasks/state/task_actions.dart';
 import 'package:relaxplan/features/tasks/state/task_providers.dart';
 import 'package:relaxplan/features/tasks/ui/task_checkbox.dart';
+import 'package:relaxplan/shared/widgets/week_strip.dart';
 
 import '../../a11y/a11y_helpers.dart';
 import '../tasks/task_fixtures.dart';
@@ -60,6 +64,7 @@ Widget _app(
   List<Task> tasks = const <Task>[],
   List<Category> categories = const <Category>[],
   String initial = '/tasks',
+  SleepWindow? sleep,
 }) {
   final GoRouter router = GoRouter(
     initialLocation: initial,
@@ -82,6 +87,8 @@ Widget _app(
     overrides: [
       tasksProvider.overrideWith((ref) => Stream.value(tasks)),
       categoriesProvider.overrideWith((ref) => Stream.value(categories)),
+      inboxUnreadCountProvider.overrideWithValue(0),
+      sleepWindowProvider.overrideWithValue(sleep),
       subtaskProgressProvider.overrideWithValue(
         const <String, SubtaskProgress>{},
       ),
@@ -100,18 +107,53 @@ Widget _app(
   );
 }
 
+/// Geser strip minggu: ke kiri = minggu berikutnya.
+Future<void> _swipeWeek(WidgetTester tester, {required bool next}) async {
+  await tester.fling(
+    find.byType(WeekStrip),
+    Offset(next ? -300 : 300, 0),
+    1000,
+  );
+  await tester.pumpAndSettle();
+}
+
+List<Task> _overlapping() => <Task>[
+  makeTask(
+    id: 'a',
+    title: 'Kuliah',
+    dueDate: '2026-12-07',
+    startTime: '09:00',
+    endTime: '10:00',
+  ),
+  makeTask(
+    id: 'b',
+    title: 'Rapat',
+    dueDate: '2026-12-07',
+    startTime: '09:30',
+    endTime: '10:30',
+  ),
+];
+
+/// Layar uji tinggi agar seluruh isi Jadwal terbangun dan bisa diketuk.
+void _tallScreen(WidgetTester tester) {
+  tester.view.physicalSize = const Size(800, 1600);
+  tester.view.devicePixelRatio = 1.0;
+  addTearDown(tester.view.reset);
+}
+
 void main() {
   setUpAll(() async {
     await initializeDateFormatting('id');
   });
 
   testWidgets('membuka minggu ini dengan hari ini terpilih', (tester) async {
+    _tallScreen(tester);
     await tester.pumpWidget(_app(_FakeActions()));
     await tester.pumpAndSettle();
 
     expect(find.text('Jadwal'), findsOneWidget);
-    expect(find.text('7 - 13 Des 2026'), findsOneWidget);
-    expect(find.text('Senin, 7 Desember'), findsOneWidget);
+    expect(find.text('Desember 2026'), findsOneWidget);
+    expect(find.byKey(const Key('inbox_button')), findsOneWidget);
     for (int i = 0; i < 7; i++) {
       expect(find.byKey(Key('week_day_$i')), findsOneWidget);
     }
@@ -124,6 +166,7 @@ void main() {
   testWidgets('hari kosong menampilkan keadaan kosong dengan aksi tambah', (
     tester,
   ) async {
+    _tallScreen(tester);
     await tester.pumpWidget(_app(_FakeActions()));
     await tester.pumpAndSettle();
 
@@ -134,6 +177,7 @@ void main() {
   testWidgets('Tambah tugas membuka formulir dengan tanggal hari itu', (
     tester,
   ) async {
+    _tallScreen(tester);
     await tester.pumpWidget(_app(_FakeActions()));
     await tester.pumpAndSettle();
 
@@ -153,6 +197,7 @@ void main() {
   testWidgets('blok waktu tampil berurutan, tugas tanpa jam di bagian lain', (
     tester,
   ) async {
+    _tallScreen(tester);
     await tester.pumpWidget(
       _app(
         _FakeActions(),
@@ -180,10 +225,9 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Blok waktu'), findsOneWidget);
     expect(find.text('Tanpa jam tertentu'), findsOneWidget);
-    expect(find.text('08.00 - 09.40'), findsOneWidget);
-    expect(find.text('14.00 - 15.30'), findsOneWidget);
+    expect(find.text('08.00–09.40'), findsOneWidget);
+    expect(find.text('14.00–15.30'), findsOneWidget);
     expect(find.text('Tugas besok'), findsNothing);
 
     final double early = tester.getTopLeft(find.text('Kuliah pagi')).dy;
@@ -194,6 +238,7 @@ void main() {
   });
 
   testWidgets('blok hasil AI berlabel Dari AI', (tester) async {
+    _tallScreen(tester);
     await tester.pumpWidget(
       _app(
         _FakeActions(),
@@ -215,7 +260,8 @@ void main() {
     expect(find.text('10.00'), findsWidgets);
   });
 
-  testWidgets('memilih hari lain mengganti judul dan agenda', (tester) async {
+  testWidgets('memilih hari lain mengganti agenda', (tester) async {
+    _tallScreen(tester);
     await tester.pumpWidget(
       _app(
         _FakeActions(),
@@ -231,7 +277,6 @@ void main() {
     await tester.tap(find.byKey(const Key('week_day_2')));
     await tester.pumpAndSettle();
 
-    expect(find.text('Rabu, 9 Desember'), findsOneWidget);
     expect(find.text('Tugas Rabu'), findsOneWidget);
     expect(find.text('Tugas Senin'), findsNothing);
     // Bukan hari ini lagi: tombol "Hari ini" muncul.
@@ -239,13 +284,12 @@ void main() {
 
     await tester.tap(find.byKey(const Key('week_today')));
     await tester.pumpAndSettle();
-    expect(find.text('Senin, 7 Desember'), findsOneWidget);
     expect(find.text('Tugas Senin'), findsOneWidget);
+    expect(find.byKey(const Key('week_today')), findsNothing);
   });
 
-  testWidgets('minggu sebelumnya dan berikutnya menggeser tujuh hari', (
-    tester,
-  ) async {
+  testWidgets('geser strip mengganti minggu tujuh hari', (tester) async {
+    _tallScreen(tester);
     await tester.pumpWidget(
       _app(
         _FakeActions(),
@@ -256,20 +300,152 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byKey(const Key('week_next')));
-    await tester.pumpAndSettle();
-    expect(find.text('14 - 20 Des 2026'), findsOneWidget);
-    expect(find.text('Senin, 14 Desember'), findsOneWidget);
+    await _swipeWeek(tester, next: true);
     expect(find.text('Tugas depan'), findsOneWidget);
 
-    await tester.tap(find.byKey(const Key('week_previous')));
+    await _swipeWeek(tester, next: false);
+    await _swipeWeek(tester, next: false);
+    // Senin, 30 November: bulan mengikuti hari terpilih.
+    expect(find.text('November 2026'), findsOneWidget);
+    expect(find.text('Tugas depan'), findsNothing);
+  });
+
+  testWidgets('judul bulan membuka pemilih tanggal dan melompat', (
+    tester,
+  ) async {
+    _tallScreen(tester);
+    await tester.pumpWidget(
+      _app(
+        _FakeActions(),
+        tasks: <Task>[
+          makeTask(id: 'j', title: 'Tugas tanggal 22', dueDate: '2026-12-22'),
+        ],
+      ),
+    );
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('week_previous')));
+
+    await tester.tap(find.byKey(const Key('month_picker_button')));
     await tester.pumpAndSettle();
-    expect(find.text('30 Nov - 6 Des 2026'), findsOneWidget);
+    await tester.tap(find.text('22'));
+    // Tombol terakhir dialog = setuju (teksnya ikut lokal).
+    await tester.tap(
+      find
+          .descendant(
+            of: find.byType(DatePickerDialog),
+            matching: find.byType(TextButton),
+          )
+          .last,
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Tugas tanggal 22'), findsOneWidget);
+    expect(find.byKey(const Key('week_today')), findsOneWidget);
+  });
+
+  testWidgets('pemilih Minggu | Bulan berpindah tampilan', (tester) async {
+    _tallScreen(tester);
+    await tester.pumpWidget(_app(_FakeActions()));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Bulan'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('month_day_1_0')), findsOneWidget);
+    expect(find.byKey(const Key('week_day_0')), findsNothing);
+
+    await tester.tap(find.text('Minggu'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('week_day_0')), findsOneWidget);
+  });
+
+  testWidgets('baris Waktu tidur menyela blok sesuai jam tidur', (
+    tester,
+  ) async {
+    _tallScreen(tester);
+    await tester.pumpWidget(
+      _app(
+        _FakeActions(),
+        sleep: SleepWindow.from(bedtime: '21:00', targetMinutes: 480),
+        tasks: <Task>[
+          makeTask(
+            id: 'e',
+            title: 'Sore',
+            dueDate: '2026-12-07',
+            startTime: '16:00',
+          ),
+          makeTask(
+            id: 'n',
+            title: 'Malam',
+            dueDate: '2026-12-07',
+            startTime: '22:00',
+          ),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Waktu tidur'), findsOneWidget);
+    expect(find.text('21.00'), findsOneWidget);
+    final double row = tester.getTopLeft(find.text('Waktu tidur')).dy;
+    expect(tester.getTopLeft(find.text('Sore')).dy, lessThan(row));
+    expect(tester.getTopLeft(find.text('Malam')).dy, greaterThan(row));
+    expect(find.byKey(const Key('reschedule_n')), findsOneWidget);
+    // Hari ini: tanpa tombol "Hari ini".
+    expect(find.byKey(const Key('week_today')), findsNothing);
+  });
+
+  testWidgets('tombol Hari ini berada di baris Waktu tidur', (tester) async {
+    _tallScreen(tester);
+    await tester.pumpWidget(
+      _app(
+        _FakeActions(),
+        sleep: SleepWindow.from(bedtime: '21:00', targetMinutes: 480),
+        tasks: <Task>[makeTask(id: 'b', title: 'Besok', dueDate: '2026-12-08')],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('week_day_1')));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('sleep_time_row')),
+        matching: find.byKey(const Key('week_today')),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('blok AI menampilkan porsi dan kategori', (tester) async {
+    _tallScreen(tester);
+    await tester.pumpWidget(
+      _app(
+        _FakeActions(),
+        categories: <Category>[makeCategory()],
+        tasks: <Task>[
+          makeTask(
+            id: 'ai',
+            title: 'Olah data',
+            source: 'ai',
+            categoryId: 'c1',
+            portionPercent: 20,
+            dueDate: '2026-12-07',
+            startTime: '10:30',
+            endTime: '12:30',
+          ),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Dari AI'), findsOneWidget);
+    expect(find.text('20%'), findsOneWidget);
+    expect(find.text('Kuliah'), findsOneWidget);
+    expect(find.text('10.30–12.30'), findsOneWidget);
   });
 
   testWidgets('mengetuk kartu membuka Detail tugas', (tester) async {
+    _tallScreen(tester);
     await tester.pumpWidget(
       _app(
         _FakeActions(),
@@ -292,6 +468,7 @@ void main() {
   });
 
   testWidgets('kotak centang pada blok menyelesaikan tugas', (tester) async {
+    _tallScreen(tester);
     final _FakeActions actions = _FakeActions();
     await tester.pumpWidget(
       _app(
@@ -316,6 +493,7 @@ void main() {
   testWidgets('pemilih tampilan berpindah ke Daftar dan kembali ke Minggu', (
     tester,
   ) async {
+    _tallScreen(tester);
     await tester.pumpWidget(_app(_FakeActions()));
     await tester.pumpAndSettle();
 
@@ -344,6 +522,7 @@ void main() {
   testWidgets('memilih tampilan yang sama menutup sheet tanpa berpindah', (
     tester,
   ) async {
+    _tallScreen(tester);
     await tester.pumpWidget(_app(_FakeActions()));
     await tester.pumpAndSettle();
 
@@ -359,6 +538,7 @@ void main() {
   testWidgets('rute dengan view=list langsung menampilkan daftar', (
     tester,
   ) async {
+    _tallScreen(tester);
     await tester.pumpWidget(_app(_FakeActions(), initial: '/tasks?view=list'));
     await tester.pumpAndSettle();
 
@@ -369,6 +549,7 @@ void main() {
   testWidgets('rute dengan kategori menampilkan daftar tanpa pemilih', (
     tester,
   ) async {
+    _tallScreen(tester);
     await tester.pumpWidget(
       _app(
         _FakeActions(),
@@ -413,27 +594,15 @@ void main() {
     await expectAccessibleTargets(tester);
   });
 
-  testWidgets('blok bertumpuk ditandai Bentrok dengan tautan Atur ulang', (
+  testWidgets('blok bertumpuk: ringkasan bentrok dan kartu berdampingan', (
     tester,
   ) async {
+    _tallScreen(tester);
     await tester.pumpWidget(
       _app(
         _FakeActions(),
         tasks: <Task>[
-          makeTask(
-            id: 'a',
-            title: 'Kuliah',
-            dueDate: '2026-12-07',
-            startTime: '09:00',
-            endTime: '10:00',
-          ),
-          makeTask(
-            id: 'b',
-            title: 'Rapat',
-            dueDate: '2026-12-07',
-            startTime: '09:30',
-            endTime: '10:30',
-          ),
+          ..._overlapping(),
           makeTask(
             id: 'c',
             title: 'Olahraga',
@@ -448,12 +617,43 @@ void main() {
 
     // Kuliah-Rapat bertumpuk; Rapat-Olahraga hanya bersentuhan.
     expect(find.text('Bentrok'), findsNWidgets(2));
-    expect(find.byKey(const Key('reschedule_a')), findsOneWidget);
-    expect(find.byKey(const Key('reschedule_b')), findsOneWidget);
-    expect(find.byKey(const Key('reschedule_c')), findsNothing);
+    expect(find.text('1 jadwal bentrok di hari ini'), findsOneWidget);
+    final Offset first = tester.getTopLeft(find.byKey(const Key('block_a')));
+    final Offset second = tester.getTopLeft(find.byKey(const Key('block_b')));
+    expect(second.dx, greaterThan(first.dx));
+    expect(second.dy, greaterThan(first.dy));
+    // Kartu berdampingan tanpa kotak centang; blok bersih tetap punya.
+    expect(find.byType(TaskCheckbox), findsOneWidget);
+
+    // "Atur ulang" membuka blok yang datang belakangan.
+    await tester.tap(find.byKey(const Key('conflict_reschedule')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('task_title_field')), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('task_title_field')),
+        matching: find.text('Rapat'),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('teks 200%: blok bentrok ditumpuk, bukan berdampingan', (
+    tester,
+  ) async {
+    useNarrowScreenWithLargeText(tester);
+    await tester.pumpWidget(_app(_FakeActions(), tasks: _overlapping()));
+    await tester.pumpAndSettle();
+
+    final Offset first = tester.getTopLeft(find.byKey(const Key('block_a')));
+    final Offset second = tester.getTopLeft(find.byKey(const Key('block_b')));
+    expect(second.dx, first.dx);
+    expect(find.byType(TaskCheckbox), findsNWidgets(2));
+    await expectAccessibleTargets(tester);
   });
 
   testWidgets('pemilih tampilan memuat tiga pilihan', (tester) async {
+    _tallScreen(tester);
     await tester.pumpWidget(_app(_FakeActions()));
     await tester.pumpAndSettle();
 

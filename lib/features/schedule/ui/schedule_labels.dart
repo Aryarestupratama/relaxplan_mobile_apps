@@ -14,21 +14,6 @@ abstract final class ScheduleLabels {
   static String dayHeading(DateTime date) =>
       DateFormat('EEEE, d MMMM', _locale).format(date);
 
-  /// Rentang minggu: "7 - 13 Des 2026", "30 Nov - 6 Des 2026", atau
-  /// "28 Des 2026 - 3 Jan 2027".
-  static String weekRange(DateTime start, DateTime end) {
-    final DateFormat day = DateFormat('d', _locale);
-    final DateFormat dayMonth = DateFormat('d MMM', _locale);
-    final DateFormat full = DateFormat('d MMM y', _locale);
-    if (start.year != end.year) {
-      return '${full.format(start)} - ${full.format(end)}';
-    }
-    if (start.month != end.month) {
-      return '${dayMonth.format(start)} - ${full.format(end)}';
-    }
-    return '${day.format(start)} - ${full.format(end)}';
-  }
-
   /// Label pembaca layar satu tanggal pada strip atau kisi bulan, mis.
   /// "Senin, 7 Desember, 3 tugas"; bila [hasConflict], ditambah
   /// ", ada bentrok".

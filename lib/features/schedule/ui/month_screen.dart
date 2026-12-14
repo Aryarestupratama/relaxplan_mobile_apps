@@ -14,6 +14,7 @@ import 'package:relaxplan/features/schedule/ui/day_title_row.dart';
 import 'package:relaxplan/features/schedule/ui/period_navigator.dart';
 import 'package:relaxplan/features/schedule/ui/schedule_app_bar.dart';
 import 'package:relaxplan/features/schedule/ui/schedule_labels.dart';
+import 'package:relaxplan/features/schedule/ui/schedule_view_switch.dart';
 import 'package:relaxplan/features/settings/state/settings_providers.dart';
 import 'package:relaxplan/features/tasks/state/task_providers.dart';
 import 'package:relaxplan/shared/widgets/error_alert.dart';
@@ -74,6 +75,13 @@ class _MonthScreenState extends ConsumerState<MonthScreen> {
         ),
         data: (MonthData month) => ListView(
           children: <Widget>[
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: space.screenPadding),
+              child: const Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: ScheduleViewSwitch(current: ScheduleView.month),
+              ),
+            ),
             PeriodNavigator(
               label: ScheduleLabels.monthTitle(month.month),
               previousTooltip: AppTexts.monthPrevious,
@@ -97,7 +105,13 @@ class _MonthScreenState extends ConsumerState<MonthScreen> {
                   FloatingTime.formatDate(today),
               onToday: () => setState(() => _picked = null),
             ),
-            DayAgendaView(agenda: month.agenda, embedded: true),
+            DayAgendaView(
+              agenda: month.agenda,
+              embedded: true,
+              isToday:
+                  FloatingTime.formatDate(month.selected) ==
+                  FloatingTime.formatDate(today),
+            ),
           ],
         ),
       ),

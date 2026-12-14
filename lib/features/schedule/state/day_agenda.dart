@@ -45,7 +45,7 @@ class DayAgenda {
     required this.date,
     required this.blocks,
     required this.untimed,
-    this.conflictIds = const <String>{},
+    this.conflictGroups = const <List<String>>[],
     this.pastBedtimeIds = const <String>{},
   });
 
@@ -74,7 +74,7 @@ class DayAgenda {
       date: date,
       blocks: blocks,
       untimed: <Task>[...ordered.active, ...ordered.done],
-      conflictIds: _conflictsOf(blocks),
+      conflictGroups: _conflictsOf(blocks),
       pastBedtimeIds: _pastBedtimeOf(blocks, sleep),
     );
   }
@@ -83,18 +83,24 @@ class DayAgenda {
   final List<TimeBlock> blocks;
   final List<Task> untimed;
 
-  /// ID tugas yang blok waktunya bertumpuk dengan blok lain pada hari ini
-  /// (FR-P022). Tugas selesai tidak dihitung.
-  final Set<String> conflictIds;
+  /// Kelompok ID tugas yang blok waktunya saling bertumpuk pada hari ini
+  /// (FR-P022), berurutan menurut jam mulai. Tugas selesai tidak dihitung.
+  final List<List<String>> conflictGroups;
 
   /// ID tugas yang blok waktunya melewati jam tidur (FR-P022, bagian
   /// kedua; OQ-P42d). Kosong bila jendela tidur tidak diberikan. Tugas
   /// selesai tidak dihitung.
   final Set<String> pastBedtimeIds;
 
-  bool get hasConflict => conflictIds.isNotEmpty;
+  /// Semua ID pada [conflictGroups].
+  Set<String> get conflictIds => <String>{
+    for (final List<String> group in conflictGroups) ...group,
+  };
 
-  bool isConflict(Task task) => conflictIds.contains(task.id);
+  bool get hasConflict => conflictGroups.isNotEmpty;
+
+  bool isConflict(Task task) =>
+      conflictGroups.any((List<String> group) => group.contains(task.id));
 
   bool isPastBedtime(Task task) => pastBedtimeIds.contains(task.id);
 
@@ -102,8 +108,8 @@ class DayAgenda {
 
   int get taskCount => blocks.length + untimed.length;
 
-  static Set<String> _conflictsOf(List<TimeBlock> blocks) {
-    return BlockConflicts.detect(<BlockSpan>[
+  static List<List<String>> _conflictsOf(List<TimeBlock> blocks) {
+    return BlockConflicts.groups(<BlockSpan>[
       for (final TimeBlock block in blocks)
         if (block.task.status != TaskStatus.done)
           BlockSpan(
