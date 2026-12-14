@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Architecture
-Version: 0.75 | Status: Draft | Last updated: 2026-12-14
+Version: 0.76 | Status: Draft | Last updated: 2026-12-14
 Depends on: PRD Relaxplan Mobile, Architecture RelaxMate Mobile, Architecture RelaxBoss (web), Schema Relaxplan Mobile, Rules Relaxplan Mobile | Owner: Founder (solo developer)
 
 Label: `[Verified]` ada sumber (untuk bagian yang disalin dari RelaxMate: Architecture RelaxMate Mobile), `[Inference]` kesimpulan, `[Assumption]` bisa diubah. **Belum ada kode Relaxplan**; semua yang tidak berlabel `[Verified]` adalah rencana dan harus diperbarui mengikuti kode begitu ada (bila berbeda dari kode, kode yang benar). Kedalaman: **Lite**. Dokumen ini hanya mengatur sisi mobile dan tambahan di backend. Subsistem AI (rotasi key, `ChatCompletionClient`, `CrisisDetector`), enkripsi, dan admin tetap di Architecture web dan tidak diulang.
@@ -630,7 +630,7 @@ Manifest debug dan profile hanya menambah `INTERNET`; cleartext hanya di debug. 
 - **Tanpa perubahan:** skema Drift, sinkron (entitas `subtask` sudah ada), backend, izin manifest, paket (Architecture 12 tidak berubah).
 - **Belum diuji:** `analyze`, `test`, tampilan di perangkat (skala teks 200%, TalkBack, lebar 360dp, papan ketik naik saat mengisi subtugas), nama ikon `LucideIcons.bookOpen`, `Semantics.expanded` pada `_MoreToggle`.
 
-### 6.39 Selaras mockup: Bagi dengan AI, input (implementasi TASK-P083, kelompok A, mockup 9) `[Assumption: belum diuji founder; analyze, test, dan tampilan di perangkat belum dijalankan]`
+### 6.39 Selaras mockup: Bagi dengan AI, input (implementasi TASK-P083, kelompok A, mockup 9) `[Verified: analyze, test, dan uji manual lolos, dikonfirmasi founder 2026-12-14; hasil uji manual per butir tidak dirinci]`
 
 - **Berkas:** baru `shared/widgets/step_progress_bar.dart` (`StepProgressBar`, segmen sama lebar), `planner/ui/{split_header,split_minutes_stepper,split_weekday_row}.dart` (`SplitHeader`, `SplitMinutesStepper`, `SplitWeekdayRow`). Diubah: `split_screen.dart`, `split_form.dart`, `state/{split_draft,split_form_validation}.dart`, `tasks/ui/task_labels.dart` (`shortFormDate`), `AppConstants` (`splitMinutesDefault` 60, `splitMinutesStep` 15, `splitMinutesMin` 15, `splitMinutesMax` 720), token `RbSize.stepSegmentHeight` 4 dan `iconTiny` 14, `AppTexts`.
 - **Kepala:** `SplitScreen` tidak lagi memakai `AppBar`; `SplitHeader` berisi tombol kembali (`split_back`, `Navigator.maybePop` sehingga `PopScope` tetap berlaku), judul, teks "Langkah n dari 3" di kanan (`split_step_label`), dan tiga segmen `StepProgressBar`. Judul dan teks langkah memakai `Expanded` agar boleh turun baris pada teks 200%. Langkah dari state: sukses = 3, pratinjau (`result` dan `preview`) = 2, selain itu 1 (isian, memuat, gagal).
@@ -639,7 +639,7 @@ Manifest debug dan profile hanya menambah `INTERNET`; cleartext hanya di debug. 
 - **Hari yang dilewati:** tujuh lingkaran 40dp (`RbSize.circleButton`) dalam satu baris `Expanded`; terpilih = latar `softLavender`, tepi `primary` 2dp, ikon centang kecil di atas nama (label dan ikon di `FittedBox` agar utuh pada teks besar). Kunci lama `split_skip_<1..7>` dipertahankan; label pembaca layar "Lewati hari Senin". Baris diberi jarak horizontal `space.sm`, bukan `screenPadding`, supaya tiap sel >= 48dp pada layar 360dp (49dp); di bawah 344dp sel menyempit sedikit (RULE-P055, perlu dilihat dengan TalkBack).
 - **Dihapus:** `SplitForm` tidak lagi memantau `splitLimitsProvider` (tetap dipantau `SplitScreen`); label catatan tidak lagi memuat batas karakter (batas 500 tetap divalidasi dan galatnya tampil); kolom angka `split_minutes_field`.
 - **Tanpa perubahan:** skema Drift, sinkron, backend (repo web tidak berubah), izin, paket, `SplitController`, `SplitRequest`, pratinjau, hasil, dan layar gagal (selain kepala baru).
-- **Belum diuji:** `analyze`, `test`, tampilan di perangkat (teks 200%, lebar 360dp, TalkBack pada stepper dan lingkaran hari, papan ketik naik di atas bilah tombol), nama ikon yang dipakai (semua sudah ada di `RbIcons`).
+- **Belum diuji:** tidak dirinci oleh founder; TalkBack dan lebar di bawah 344dp (sel hari menyempit) tidak dilaporkan terpisah.
 
 ## 7. Autentikasi (Sanctum Personal Access Token)
 
@@ -918,3 +918,4 @@ Alat pengembangan di luar aplikasi: Node.js untuk `tool/mock_api.mjs` dan `tool/
 | 0.73 | 2026-12-14 | TASK-P083 kelompok B dikonfirmasi founder (6.37 menjadi `[Verified]`); kelompok T: bagian 6.38 (Beranda kosong selaras mockup 7; formulir Tambah tugas selaras mockup 8 dengan "Detail lainnya" terlipat dan subtugas sementara dalam satu transaksi). Belum diuji. |
 | 0.74 | 2026-12-14 | TASK-P083 kelompok T dikonfirmasi founder (6.38 menjadi `[Verified]`). Tanpa perubahan perilaku. |
 | 0.75 | 2026-12-14 | TASK-P083 kelompok A: bagian 6.39 (Bagi dengan AI, input, selaras mockup 9: kepala dengan penanda langkah, pil tanggal sebaris, stepper waktu per hari, lingkaran hari, tombol menempel di bawah). Belum diuji. |
+| 0.76 | 2026-12-14 | TASK-P083 kelompok A dikonfirmasi founder (6.39 menjadi `[Verified]`). Tanpa perubahan perilaku. |
