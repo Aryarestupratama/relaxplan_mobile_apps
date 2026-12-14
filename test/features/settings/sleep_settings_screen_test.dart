@@ -243,7 +243,7 @@ void main() {
 
     expect(find.text('7 jam 30 menit'), findsOneWidget);
     expect(
-      find.text('Notifikasi tanpa suara sekitar pukul 00.45.'),
+      find.text('Muncul sekitar pukul 00.45, tanpa suara'),
       findsOneWidget,
     );
   });
