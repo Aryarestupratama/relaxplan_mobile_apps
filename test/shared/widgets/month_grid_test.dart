@@ -54,14 +54,17 @@ List<List<MonthGridDay?>> _weeks() => <List<MonthGridDay?>>[
   ],
 ];
 
-Widget _wrap(void Function(int, int) onSelected) {
+Widget _wrap(
+  void Function(int, int) onSelected, {
+  List<List<MonthGridDay?>>? weeks,
+}) {
   return MaterialApp(
     theme: RbTheme.light(),
     home: Scaffold(
       body: SingleChildScrollView(
         child: MonthGrid(
           weekdayLabels: _labels,
-          weeks: _weeks(),
+          weeks: weeks ?? _weeks(),
           onSelected: onSelected,
         ),
       ),
@@ -91,6 +94,39 @@ void main() {
     await tester.tap(find.byKey(const Key('month_day_0_2')));
     await tester.pump();
     expect(taps, <String>['1:3', '0:2']);
+  });
+
+  testWidgets('sel bulan lain tampil abu-abu tanpa penanda dan tanpa tap', (
+    tester,
+  ) async {
+    final List<String> taps = <String>[];
+    await tester.pumpWidget(
+      _wrap(
+        (w, d) => taps.add('$w:$d'),
+        weeks: <List<MonthGridDay?>>[
+          <MonthGridDay?>[
+            const MonthGridDay(
+              dayNumber: '30',
+              taskCount: 0,
+              isToday: false,
+              isSelected: false,
+              hasConflict: false,
+              semanticsLabel: '',
+              isOutside: true,
+            ),
+            _day(1, count: 2),
+          ],
+        ],
+      ),
+    );
+
+    expect(find.text('30'), findsOneWidget);
+    await tester.tap(
+      find.byKey(const Key('month_day_0_0')),
+      warnIfMissed: false,
+    );
+    await tester.pump();
+    expect(taps, isEmpty);
   });
 
   testWidgets('sel pengisi tidak bisa diketuk', (tester) async {

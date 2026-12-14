@@ -12,7 +12,11 @@ class DayTitleRow extends StatelessWidget {
     required this.showToday,
     required this.onToday,
     required this.todayKey,
+    this.countLabel,
   });
+
+  /// Jumlah tugas hari itu di kanan judul (mockup 14), mis. "4 tugas".
+  final String? countLabel;
 
   final DateTime selected;
   final bool showToday;
@@ -24,6 +28,7 @@ class DayTitleRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final space = context.rbSpace;
+    final String? count = countLabel;
 
     // Wrap: pada teks 200% tombol turun ke baris berikutnya.
     return Padding(
@@ -44,12 +49,18 @@ class DayTitleRow extends StatelessWidget {
               style: context.rbText.h2,
             ),
           ),
-          if (showToday)
-            TextButton(
-              key: todayKey,
-              onPressed: onToday,
-              child: const Text(AppTexts.today),
-            ),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              if (count != null) Text(count, style: context.rbText.caption),
+              if (showToday)
+                TextButton(
+                  key: todayKey,
+                  onPressed: onToday,
+                  child: const Text(AppTexts.today),
+                ),
+            ],
+          ),
         ],
       ),
     );

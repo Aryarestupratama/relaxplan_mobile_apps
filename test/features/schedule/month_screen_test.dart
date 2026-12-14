@@ -17,6 +17,7 @@ import 'package:relaxplan/features/tasks/data/subtask_progress.dart';
 import 'package:relaxplan/features/tasks/data/task_draft.dart';
 import 'package:relaxplan/features/tasks/state/task_actions.dart';
 import 'package:relaxplan/features/tasks/state/task_providers.dart';
+import 'package:relaxplan/features/tasks/ui/task_checkbox.dart';
 
 import '../../a11y/a11y_helpers.dart';
 import '../tasks/task_fixtures.dart';
@@ -170,7 +171,7 @@ void main() {
     expect(find.text('Tugas Senin'), findsOneWidget);
   });
 
-  testWidgets('bulan berikutnya dan sebelumnya', (tester) async {
+  testWidgets('geser kisi mengganti bulan', (tester) async {
     _tallScreen(tester);
     await tester.pumpWidget(
       _app(
@@ -182,23 +183,132 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byKey(const Key('month_next')));
+    await tester.fling(
+      find.byKey(const Key('month_swipe')),
+      const Offset(-300, 0),
+      1000,
+    );
     await tester.pumpAndSettle();
     // Pindah bulan memilih tanggal 1 bulan itu.
     expect(find.text('Januari 2027'), findsOneWidget);
     expect(find.text('Jumat, 1 Januari'), findsOneWidget);
     expect(find.text('Tugas Januari'), findsOneWidget);
 
-    await tester.tap(find.byKey(const Key('month_previous')));
+    await tester.fling(
+      find.byKey(const Key('month_swipe')),
+      const Offset(300, 0),
+      1000,
+    );
     await tester.pumpAndSettle();
     // Kembali ke bulan hari ini: hari ini terpilih lagi.
     expect(find.text('Desember 2026'), findsOneWidget);
     expect(find.text('Senin, 7 Desember'), findsOneWidget);
 
-    await tester.tap(find.byKey(const Key('month_previous')));
+    await tester.fling(
+      find.byKey(const Key('month_swipe')),
+      const Offset(300, 0),
+      1000,
+    );
     await tester.pumpAndSettle();
     expect(find.text('November 2026'), findsOneWidget);
     expect(find.text('Minggu, 1 November'), findsOneWidget);
+  });
+
+  group('selaras mockup 14 (bulan)', () {
+    testWidgets('bulan dan pemilih satu baris, tanpa panah bulan', (
+      tester,
+    ) async {
+      _tallScreen(tester);
+      await tester.pumpWidget(_app(_FakeActions()));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('month_picker_button')), findsOneWidget);
+      expect(find.byKey(const Key('month_previous')), findsNothing);
+      expect(find.byKey(const Key('month_next')), findsNothing);
+      expect(find.text('Minggu'), findsWidgets);
+    });
+
+    testWidgets('judul hari memuat jumlah tugas dan daftar berupa kartu', (
+      tester,
+    ) async {
+      _tallScreen(tester);
+      await tester.pumpWidget(
+        _app(
+          _FakeActions(),
+          tasks: <Task>[
+            makeTask(
+              id: 'a',
+              title: 'Kuliah Termodinamika',
+              dueDate: '2026-12-07',
+              startTime: '08:00',
+              endTime: '09:30',
+            ),
+            makeTask(id: 'b', title: 'Tanpa jam', dueDate: '2026-12-07'),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('2 tugas'), findsOneWidget);
+      expect(find.byKey(const Key('month_task_a')), findsOneWidget);
+      expect(find.byKey(const Key('month_task_b')), findsOneWidget);
+      expect(find.text('08.00'), findsOneWidget);
+      expect(find.text('Tambah tugas di hari ini'), findsOneWidget);
+    });
+
+    testWidgets('tombol tambah membuka formulir', (tester) async {
+      _tallScreen(tester);
+      await tester.pumpWidget(
+        _app(
+          _FakeActions(),
+          tasks: <Task>[makeTask(id: 'a', dueDate: '2026-12-07')],
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await _tapVisible(tester, find.byKey(const Key('month_add_task')));
+      expect(find.byKey(const Key('task_title_field')), findsOneWidget);
+    });
+
+    testWidgets('kotak centang pada kartu menyelesaikan tugas', (
+      tester,
+    ) async {
+      _tallScreen(tester);
+      final _FakeActions actions = _FakeActions();
+      await tester.pumpWidget(
+        _app(
+          actions,
+          tasks: <Task>[makeTask(id: 'a', dueDate: '2026-12-07')],
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await _tapVisible(
+        tester,
+        find.descendant(
+          of: find.byKey(const Key('month_task_a')),
+          matching: find.byType(TaskCheckbox),
+        ),
+      );
+      expect(actions.calls, contains('setStatus:a:2'));
+    });
+
+    testWidgets('sel bulan lain tampil abu-abu dan tidak bisa dipilih', (
+      tester,
+    ) async {
+      _tallScreen(tester);
+      await tester.pumpWidget(_app(_FakeActions()));
+      await tester.pumpAndSettle();
+
+      // 30 November pada baris pertama, kolom pertama.
+      expect(find.text('30'), findsOneWidget);
+      await tester.tap(
+        find.byKey(const Key('month_day_0_0')),
+        warnIfMissed: false,
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Senin, 7 Desember'), findsOneWidget);
+    });
   });
 
   testWidgets('hari kosong menampilkan keadaan kosong dengan aksi tambah', (

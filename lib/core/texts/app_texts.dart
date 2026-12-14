@@ -912,4 +912,8 @@ abstract final class AppTexts {
   static const String scheduleSleepRow = 'Waktu tidur';
   static String portionValue(int percent) => '$percent%';
   static String portionSemantics(int percent) => 'Porsi $percent persen';
+
+  // Jadwal bulan selaras mockup 14 (TASK-P083, kelompok J).
+  static String monthAddTask({required bool isToday}) =>
+      'Tambah tugas di ${isToday ? 'hari ini' : 'tanggal ini'}';
 }

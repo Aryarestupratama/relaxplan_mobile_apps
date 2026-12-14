@@ -14,7 +14,12 @@ class MonthGridDay {
     required this.isSelected,
     required this.hasConflict,
     required this.semanticsLabel,
+    this.isOutside = false,
   });
+
+  /// Sel bulan lain (mis. 30 November di kisi Desember, mockup 14): angka
+  /// abu-abu tanpa penanda, tidak bisa diketuk, dan tidak dibacakan.
+  final bool isOutside;
 
   /// Angka tanggal, mis. "7".
   final String dayNumber;
@@ -114,6 +119,19 @@ class _MonthCell extends StatelessWidget {
     final colors = context.rbColors;
     final text = context.rbText;
     final space = context.rbSpace;
+    if (data.isOutside) {
+      return ExcludeSemantics(
+        child: SizedBox(
+          height: RbSize.touchTarget,
+          child: Center(
+            child: Text(
+              data.dayNumber,
+              style: text.body.copyWith(color: colors.textSecondary),
+            ),
+          ),
+        ),
+      );
+    }
     final bool selected = data.isSelected;
     final Color? fill = selected
         ? colors.primary

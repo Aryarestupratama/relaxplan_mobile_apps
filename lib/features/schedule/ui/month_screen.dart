@@ -1,5 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:relaxplan/core/config/app_constants.dart';
 import 'package:relaxplan/core/db/db_providers.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
@@ -9,9 +13,9 @@ import 'package:relaxplan/core/time/floating_time.dart';
 import 'package:relaxplan/features/schedule/state/month_model.dart';
 import 'package:relaxplan/features/schedule/state/schedule_providers.dart';
 import 'package:relaxplan/features/schedule/state/schedule_view.dart';
-import 'package:relaxplan/features/schedule/ui/day_agenda_view.dart';
 import 'package:relaxplan/features/schedule/ui/day_title_row.dart';
-import 'package:relaxplan/features/schedule/ui/period_navigator.dart';
+import 'package:relaxplan/features/schedule/ui/month_day_list.dart';
+import 'package:relaxplan/features/schedule/ui/month_picker_button.dart';
 import 'package:relaxplan/features/schedule/ui/schedule_app_bar.dart';
 import 'package:relaxplan/features/schedule/ui/schedule_labels.dart';
 import 'package:relaxplan/features/schedule/ui/schedule_view_switch.dart';
@@ -19,9 +23,12 @@ import 'package:relaxplan/features/settings/state/settings_providers.dart';
 import 'package:relaxplan/features/tasks/state/task_providers.dart';
 import 'package:relaxplan/shared/widgets/error_alert.dart';
 import 'package:relaxplan/shared/widgets/month_grid.dart';
+import 'package:relaxplan/shared/widgets/surface_card.dart';
 
-/// Jadwal: bulan (SCR-P25, FR-P021). Geser bulan, kisi tanggal dengan titik
-/// penanda dan tanda bentrok, lalu judul dan agenda hari terpilih. Hari
+/// Jadwal: bulan (SCR-P25, FR-P021; mockup 14). Bulan dan "Minggu | Bulan"
+/// di satu baris, kisi tanggal di dalam kartu (geser mendatar untuk ganti
+/// bulan; judul bulan membuka pemilih tanggal), lalu judul dengan jumlah
+/// tugas dan daftar tugas hari terpilih. Hari
 /// terpilih bermula pada "hari ini" menurut `DayClock` (RULE-P033). Semua
 /// data dari basis data lokal, jadi layar bekerja tanpa internet (FR-P019).
 class MonthScreen extends ConsumerStatefulWidget {
@@ -43,6 +50,20 @@ class _MonthScreenState extends ConsumerState<MonthScreen> {
   }
 
   void _select(DateTime date) => setState(() => _picked = date);
+
+  Future<void> _pickDate(DateTime selected) async {
+    final DateTime first = DateTime(AppConstants.datePickerFirstYear);
+    final DateTime last = DateTime(AppConstants.datePickerLastYear, 12, 31);
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: selected,
+      firstDate: selected.isBefore(first) ? selected : first,
+      lastDate: selected.isAfter(last) ? selected : last,
+    );
+    if (picked != null && mounted) {
+      _select(picked);
+    }
+  }
 
   /// Pindah [delta] bulan: ke tanggal 1 bulan itu, atau ke "hari ini" bila
   /// bulan itu adalah bulan hari ini `[Assumption, OQ-P42]`.
@@ -76,38 +97,69 @@ class _MonthScreenState extends ConsumerState<MonthScreen> {
         data: (MonthData month) => ListView(
           children: <Widget>[
             Padding(
-              padding: EdgeInsets.symmetric(horizontal: space.screenPadding),
-              child: const Align(
-                alignment: AlignmentDirectional.centerEnd,
-                child: ScheduleViewSwitch(current: ScheduleView.month),
+              padding: EdgeInsets.symmetric(
+                horizontal: space.screenPadding,
+                vertical: space.xs,
+              ),
+              // Wrap: pada teks 200% pemilih turun ke baris berikutnya.
+              child: Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                runSpacing: space.xs,
+                children: <Widget>[
+                  MonthPickerButton(
+                    label: ScheduleLabels.monthTitle(month.month),
+                    onPressed: () => unawaited(_pickDate(month.selected)),
+                  ),
+                  const ScheduleViewSwitch(current: ScheduleView.month),
+                ],
               ),
             ),
-            PeriodNavigator(
-              label: ScheduleLabels.monthTitle(month.month),
-              previousTooltip: AppTexts.monthPrevious,
-              nextTooltip: AppTexts.monthNext,
-              previousKey: const Key('month_previous'),
-              nextKey: const Key('month_next'),
-              onPrevious: () => _shiftMonth(month.selected, today, -1),
-              onNext: () => _shiftMonth(month.selected, today, 1),
-            ),
-            MonthGrid(
-              weekdayLabels: _weekdayLabels(month),
-              weeks: _gridWeeks(month, today),
-              onSelected: (int week, int day) =>
-                  _select(month.weeks[week][day].date),
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: space.screenPadding),
+              // Geser mendatar mengganti bulan; TalkBack lewat aksi khusus.
+              child: Semantics(
+                customSemanticsActions: <CustomSemanticsAction, VoidCallback>{
+                  const CustomSemanticsAction(label: AppTexts.monthPrevious):
+                      () => _shiftMonth(month.selected, today, -1),
+                  const CustomSemanticsAction(label: AppTexts.monthNext): () =>
+                      _shiftMonth(month.selected, today, 1),
+                },
+                child: GestureDetector(
+                  key: const Key('month_swipe'),
+                  behavior: HitTestBehavior.translucent,
+                  excludeFromSemantics: true,
+                  onHorizontalDragEnd: (DragEndDetails details) {
+                    final double velocity = details.primaryVelocity ?? 0;
+                    if (velocity != 0) {
+                      _shiftMonth(month.selected, today, velocity < 0 ? 1 : -1);
+                    }
+                  },
+                  child: SurfaceCard(
+                    padding: EdgeInsets.symmetric(vertical: space.sm),
+                    child: MonthGrid(
+                      weekdayLabels: _weekdayLabels(month),
+                      weeks: _gridWeeks(month, today),
+                      onSelected: (int week, int day) =>
+                          _select(month.weeks[week][day].date),
+                    ),
+                  ),
+                ),
+              ),
             ),
             DayTitleRow(
               todayKey: const Key('month_today'),
               selected: month.selected,
+              countLabel: AppTexts.scheduleTaskCount(
+                month.agenda.blocks.length + month.agenda.untimed.length,
+              ),
               showToday:
                   FloatingTime.formatDate(month.selected) !=
                   FloatingTime.formatDate(today),
               onToday: () => setState(() => _picked = null),
             ),
-            DayAgendaView(
+            MonthDayList(
               agenda: month.agenda,
-              embedded: true,
               isToday:
                   FloatingTime.formatDate(month.selected) ==
                   FloatingTime.formatDate(today),
@@ -143,7 +195,15 @@ class _MonthScreenState extends ConsumerState<MonthScreen> {
                       hasConflict: day.hasConflict,
                     ),
                   )
-                : null,
+                : MonthGridDay(
+                    dayNumber: '${day.date.day}',
+                    taskCount: 0,
+                    isToday: false,
+                    isSelected: false,
+                    hasConflict: false,
+                    semanticsLabel: '',
+                    isOutside: true,
+                  ),
         ],
     ];
   }

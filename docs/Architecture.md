@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Architecture
-Version: 0.80 | Status: Draft | Last updated: 2026-12-14
+Version: 0.81 | Status: Draft | Last updated: 2026-12-14
 Depends on: PRD Relaxplan Mobile, Architecture RelaxMate Mobile, Architecture RelaxBoss (web), Schema Relaxplan Mobile, Rules Relaxplan Mobile | Owner: Founder (solo developer)
 
 Label: `[Verified]` ada sumber (untuk bagian yang disalin dari RelaxMate: Architecture RelaxMate Mobile), `[Inference]` kesimpulan, `[Assumption]` bisa diubah. **Belum ada kode Relaxplan**; semua yang tidak berlabel `[Verified]` adalah rencana dan harus diperbarui mengikuti kode begitu ada (bila berbeda dari kode, kode yang benar). Kedalaman: **Lite**. Dokumen ini hanya mengatur sisi mobile dan tambahan di backend. Subsistem AI (rotasi key, `ChatCompletionClient`, `CrisisDetector`), enkripsi, dan admin tetap di Architecture web dan tidak diulang.
@@ -681,7 +681,7 @@ Manifest debug dan profile hanya menambah `INTERNET`; cleartext hanya di debug. 
 - **Tes:** `split_screen_test.dart` grup baru "selaras mockup 12 (sukses)" (7 tes) dan penyesuaian tes "Terapkan dan Batalkan" (teks, kunci, keterangan sisa waktu); `plan_repository_test.dart` (`AppliedPlan.parts`).
 - **Belum diuji:** `analyze`, `test`, perangkat; tampilan teks 200% dan TalkBack pada layar ini (bilah bawah berisi tiga tombol dan keterangan, perlu dilihat pada layar kecil).
 
-### 6.43 Selaras mockup: Jadwal minggu (implementasi TASK-P083, kelompok J, mockup 13) `[Assumption: belum diuji founder]`
+### 6.43 Selaras mockup: Jadwal minggu (implementasi TASK-P083, kelompok J, mockup 13) `[Verified]`
 
 - **Berkas:** baru `features/schedule/ui/{timeline_row,timeline_block_card,conflict_banner,sleep_time_row,today_button,month_picker_button,schedule_view_switch}.dart`. Dihapus: `timeline_block_row.dart`. Diubah: `week_screen`, `month_screen`, `day_agenda_view`, `schedule_app_bar`, `view_picker_button`, `schedule_labels`, `state/{day_agenda,block_conflicts}`, `shared/widgets/{week_strip,app_chip}`, token `RbSize.chipHeightDense`, `timelineAccent`, `scheduleSwitchWidth`, `sideBySideMinWidth`, `RbIcons.viewPicker` (`layoutGrid`), `AppTexts`.
 - **Kepala:** bar atas Jadwal berisi pencarian, Pilih tampilan (lingkaran `surfaceAlt`), dan `InboxBellButton`. Di bawahnya `MonthPickerButton` (bulan dari hari terpilih; membuka `showDatePicker`, batas sama dengan formulir tugas) dan `ScheduleViewSwitch` (`AppSegmentedControl`, `context.replace` ke `?view=week|month`; juga dipakai Jadwal bulan).
@@ -691,6 +691,16 @@ Manifest debug dan profile hanya menambah `INTERNET`; cleartext hanya di debug. 
 - **Tanpa perubahan:** skema Drift, sinkron, backend, izin, paket, daftar tugas, dialog jam tidur.
 - **Tes:** `week_screen_test` disesuaikan dan ditambah (geser minggu, pemilih tanggal, pemilih Minggu/Bulan, baris Waktu tidur, porsi AI, berdampingan dan ditumpuk); `month_screen_test`, `block_conflicts_test`, `schedule_labels_test`, `task_fixtures` (`portionPercent`).
 - **Belum diuji:** `analyze`, `test`, perangkat; TalkBack (aksi geser minggu), teks 200% pada kepala dan kartu.
+
+### 6.44 Selaras mockup: Jadwal bulan (implementasi TASK-P083, kelompok J2, mockup 14) `[Assumption: belum diuji founder]`
+
+Layar `MonthScreen` (SCR-P25) disamakan dengan mockup 14; token tetap dari kode (RULE-P056). Perubahan:
+
+- **Kepala:** judul bulan (`MonthPickerButton`, membuka pemilih tanggal) dan `ScheduleViewSwitch` di satu baris, sama dengan Jadwal minggu. `PeriodNavigator` (panah bulan) dihapus beserta berkasnya; bulan diganti lewat geser mendatar pada kartu kalender (`GestureDetector` `month_swipe`) dan aksi TalkBack "Bulan sebelumnya/berikutnya" (`CustomSemanticsAction`). Pindah bulan tetap memilih tanggal 1 (atau hari ini bila bulan ini; OQ-P42c).
+- **Kisi:** `MonthGrid` dibungkus `SurfaceCard`. Sel bulan lain kini tampil sebagai angka abu-abu (`MonthGridDay.isOutside`, tanpa penanda, tidak bisa diketuk, tidak dibacakan); sel kosong (`null`) tetap didukung widget.
+- **Judul hari:** `DayTitleRow` mendapat `countLabel` ("n tugas", dari `AppTexts.scheduleTaskCount`, jumlah blok ditambah tugas tanpa jam); tombol "Hari ini" tetap di sampingnya.
+- **Daftar hari terpilih:** `MonthDayList` (baru) menggantikan `DayAgendaView` di bulan: satu `SurfaceCard` per tugas (jam di kiri, judul, chip "Dari AI" bila hasil AI, chip kategori, chip "Bentrok" dan "Lewat jam tidur", kotak centang di kanan), lalu tombol garis "Tambah tugas di hari ini" (`AppTexts.monthAddTask`). Ringkasan bentrok (`ConflictBanner`) dan tautan "Atur ulang" untuk blok lewat jam tidur dipertahankan (FR-P022). Hari kosong memakai `EmptyState` seperti sebelumnya. Tidak ada timeline, baris "Waktu tidur", atau blok berdampingan di bulan (itu milik Jadwal minggu).
+- Tanpa paket, izin, skema Drift, atau backend. Bagian yang butuh keputusan: OQ-P59.
 
 ## 7. Autentikasi (Sanctum Personal Access Token)
 
@@ -974,3 +984,4 @@ Alat pengembangan di luar aplikasi: Node.js untuk `tool/mock_api.mjs` dan `tool/
 | 0.78 | 2026-12-14 | TASK-P083 kelompok A (mockup 11): bagian 6.41 (Bagi dengan AI, pratinjau: panel ringkasan, garis waktu dengan hari istirahat, kartu hari yang dapat dibuka, menit mengikuti porsi, bilah bawah). Belum diuji. |
 | 0.79 | 2026-12-14 | TASK-P083 kelompok A3 dikonfirmasi founder (6.41 menjadi `[Verified]`); kelompok A4 (mockup 12): bagian 6.42 (Bagi dengan AI, sukses: penanda sukses, kartu ringkasan, "Lihat jadwal", "Batalkan" dengan keterangan hitung mundur; `AppliedPlan.parts`; OQ-P56). Belum dijalankan di perangkat. |
 | 0.80 | 2026-12-14 | TASK-P083 kelompok A4 dikonfirmasi founder (6.42 menjadi `[Verified]`); kelompok J (mockup 13): bagian 6.43 (Jadwal minggu: kepala, strip, ringkasan bentrok, kartu timeline, blok berdampingan, Waktu tidur; OQ-P57, P58). Belum dijalankan di perangkat. |
+| 0.81 | 2026-12-14 | TASK-P083 kelompok J dikonfirmasi founder (6.43 menjadi `[Verified]`); kelompok J2 (mockup 14): bagian 6.44 (Jadwal bulan: kepala, kartu kalender, sel bulan lain, jumlah tugas, daftar kartu, tombol tambah; OQ-P59). Belum dijalankan di perangkat. |
