@@ -65,18 +65,27 @@ abstract final class AppTexts {
   static const String sleepTitle = 'Tidur & istirahat';
   static const String sleepHeadline = 'Tidur cukup itu bagian dari rencana';
   static const String sleepIntro =
-      'Atur jam tidurmu. Pengingat ini hanya saran, kamu yang menentukan.';
+      'Kami mengingatkanmu dengan lembut, tanpa menghakimi.';
+  static const String sleepMasterRow = 'Pengingat tidur';
+  static const String sleepScheduleTitle = 'Jadwal tidurmu';
+  static const String sleepWakeLabel = 'Bangun sekitar';
+  static const String sleepWakeHint = 'Dihitung dari jam tidur dan target.';
+  static const String sleepGroupReceived = 'Pengingat yang kamu terima';
+  static const String sleepSaveButton = 'Simpan pengaturan';
+  static const String sleepSaved = 'Pengaturan tersimpan.';
   static const String sleepBedtimeLabel = 'Jam tidur';
   static const String sleepBedtimeHint = 'Pilih jam tidur';
   static const String sleepTargetLabel = 'Target tidur';
-  static const String sleepGroupReminders = 'Pengingat';
-  static const String sleepReminderRow = 'Ingatkan saat jam tidur';
-  static const String sleepReminderHint = 'Satu pengingat setiap jam tidurmu.';
-  static const String sleepAffirmationRow = 'Pesan di tengah tidur';
-  static const String sleepGroupSuggestions = 'Saran';
-  static const String sleepConflictHintRow = 'Saran saat melewati jam tidur';
+  static const String sleepReminderRow = 'Saat jam tidur';
+  static String sleepReminderAt(String bedtime) =>
+      'Muncul pukul ${clockText(bedtime)}';
+  static const String sleepAffirmationRow = 'Di tengah tidur';
+  static const String sleepAffirmationNote =
+      'Pengingat ini hanya berbentuk afirmasi dan dikirim tanpa suara supaya tidurmu tidak terganggu.';
+  static const String sleepConflictHintRow =
+      'Saat jadwal bentrok dengan jam tidur';
   static const String sleepConflictHintHint =
-      'Tanya dulu bila jam tugas melewati jam tidurmu.';
+      'Kami beri tahu dengan lembut kalau ada tugas yang dijadwalkan setelah jam tidur.';
 
   // Dialog bentrok jam tidur (SCR-P32, FR-P026): saran, bukan larangan.
   static const String sleepConflictTitle = 'Ini sudah lewat jam tidurmu';
@@ -114,7 +123,7 @@ abstract final class AppTexts {
       '${clockText(bedtime)} · ${sleepTargetValue(targetMinutes)}';
 
   static String sleepAffirmationHint(String midsleep) =>
-      'Notifikasi tanpa suara sekitar pukul ${clockText(midsleep)}.';
+      'Muncul sekitar pukul ${clockText(midsleep)}, tanpa suara';
 
   // Fokus / Pomodoro (TASK-P075; FR-P023). Nada hangat, tanpa rasa bersalah.
   static const String focusChannelName = 'Sesi fokus';

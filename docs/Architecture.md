@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Architecture
-Version: 1.00 | Status: Draft | Last updated: 2026-12-14
+Version: 1.01 | Status: Draft | Last updated: 2026-12-14
 Depends on: PRD Relaxplan Mobile, Architecture RelaxMate Mobile, Architecture RelaxBoss (web), Schema Relaxplan Mobile, Rules Relaxplan Mobile | Owner: Founder (solo developer)
 
 Label: `[Verified]` ada sumber (untuk bagian yang disalin dari RelaxMate: Architecture RelaxMate Mobile), `[Inference]` kesimpulan, `[Assumption]` bisa diubah. **Belum ada kode Relaxplan**; semua yang tidak berlabel `[Verified]` adalah rencana dan harus diperbarui mengikuti kode begitu ada (bila berbeda dari kode, kode yang benar). Kedalaman: **Lite**. Dokumen ini hanya mengatur sisi mobile dan tambahan di backend. Subsistem AI (rotasi key, `ChatCompletionClient`, `CrisisDetector`), enkripsi, dan admin tetap di Architecture web dan tidak diulang.
@@ -777,6 +777,10 @@ Segmen Tracker di `NotesScreen` kini memakai `StudyTrackerView`. `StudyTracker.b
 
 Hanya tampilan dan teks; tanpa rute, data, paket, izin, atau backend baru. `SettingsTile.tone` mewarnai kotak ikon pastel (makna tetap dari ikon dan teks). `ProfileCard` menampilkan huruf awal dua kata pertama nama (`initialsOf`); subjudul tetap email. `SettingsScreen`: judul baris dan nilai disamakan ("Notifikasi", "Tidur & istirahat" nilai "21.00 · 8 jam", "Fokus & jeda" nilai "25/5 menit", "Tampilan & tugas"); kaki halaman memuat `AppTexts.settingsFooter(versi)` dari `appVersionProvider` (disembunyikan sampai versi terbaca) dan tombol teks merah "Hapus akun" (kunci `settings_delete_account` tetap). **Tidak dibangun:** Ubah profil, Kebiasaan (minum air), Cara menilai prioritas, Kategori saya, Hubungkan Relaxmate, Bantuan & umpan balik. Lihat OQ-P70.
 
+### 6.54 Tidur dan istirahat selaras mockup 26 (TASK-P083 kelompok T; SCR-P31, FR-P025, FR-P026) `[Assumption]` sampai diuji
+
+Hanya tampilan dan teks; tanpa rute, data, paket, izin, atau backend baru. Baru: `SleepReminderCard` (judul dengan saklar, pratinjau pesan, keterangan waktu, catatan; mengetuk judul mengubah saklar). `SleepTimingCard` memuat judul "Jadwal tidurmu", baris jam tidur dengan pil di kanan, stepper target, dan baris "Bangun sekitar" dari `SleepClock.wakeTime`. `SleepSettingsScreen`: banner, saklar utama (turunan: menyala bila `sleepReminderEnabled` atau `midsleepAffirmationEnabled`; mengubahnya memanggil kedua aksi), tiga kartu pengingat (kunci saklar lama dipertahankan), catatan gaya hidup, dan tombol "Simpan pengaturan" yang hanya memberi tahu dan menutup karena setiap perubahan sudah disimpan langsung (RULE-P034). **Tidak dibangun:** jam tidur akhir pekan. Lihat OQ-P71.
+
 ## 7. Autentikasi (Sanctum Personal Access Token)
 
 | Hal | Keputusan |
@@ -1079,3 +1083,4 @@ Alat pengembangan di luar aplikasi: Node.js untuk `tool/mock_api.mjs` dan `tool/
 | 0.98 | 2026-12-14 | TASK-P095 dikonfirmasi founder. Hanya label. |
 | 0.99 | 2026-12-14 | TASK-P083 kelompok P: 6.53 (Pengaturan, mockup 25). Belum dijalankan. |
 | 1.00 | 2026-12-14 | Kelompok P dikonfirmasi founder. Hanya label. |
+| 1.01 | 2026-12-14 | TASK-P083 kelompok T: 6.54 (Tidur dan istirahat, mockup 26). Belum dijalankan. |

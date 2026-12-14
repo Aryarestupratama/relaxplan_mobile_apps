@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
+import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/features/settings/state/settings_choices.dart';
 import 'package:relaxplan/features/settings/ui/bedtime_picker.dart';
 import 'package:relaxplan/shared/widgets/date_time_pill.dart';
@@ -20,12 +21,16 @@ class SleepTimingCard extends StatelessWidget {
     required this.targetMinutes,
     required this.onBedtimeChanged,
     required this.onTargetChanged,
+    this.wakeTime,
     super.key,
   });
 
   /// `HH:mm` mengambang.
   final String bedtime;
   final int targetMinutes;
+
+  /// Perkiraan jam bangun `HH:mm` (jam tidur + target); null menyembunyikan baris.
+  final String? wakeTime;
   final ValueChanged<String> onBedtimeChanged;
   final ValueChanged<int> onTargetChanged;
 
@@ -55,22 +60,33 @@ class SleepTimingCard extends StatelessWidget {
     final text = context.rbText;
     final space = context.rbSpace;
 
+    final colors = context.rbColors;
+    final String? wake = wakeTime;
+
     return SurfaceCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          Text(AppTexts.sleepBedtimeLabel, style: text.body),
-          SizedBox(height: space.sm),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: DateTimePill(
-              key: const Key('sleep_bedtime_pill'),
-              icon: RbIcons.sleep,
-              hint: AppTexts.sleepBedtimeHint,
-              value: AppTexts.clockText(bedtime),
-              semanticsLabel: AppTexts.sleepBedtimeLabel,
-              onTap: () => unawaited(_pickBedtime(context)),
-            ),
+          Semantics(
+            header: true,
+            child: Text(AppTexts.sleepScheduleTitle, style: text.h3),
+          ),
+          SizedBox(height: space.md),
+          Row(
+            spacing: space.sm,
+            children: <Widget>[
+              Expanded(
+                child: Text(AppTexts.sleepBedtimeLabel, style: text.body),
+              ),
+              DateTimePill(
+                key: const Key('sleep_bedtime_pill'),
+                icon: RbIcons.sleep,
+                hint: AppTexts.sleepBedtimeHint,
+                value: AppTexts.clockText(bedtime),
+                semanticsLabel: AppTexts.sleepBedtimeLabel,
+                onTap: () => unawaited(_pickBedtime(context)),
+              ),
+            ],
           ),
           SizedBox(height: space.md),
           StepperRow(
@@ -80,6 +96,41 @@ class SleepTimingCard extends StatelessWidget {
             onDecrease: () => _step(-SettingsChoices.sleepTargetStep),
             onIncrease: () => _step(SettingsChoices.sleepTargetStep),
           ),
+          if (wake != null) ...<Widget>[
+            SizedBox(height: space.md),
+            Divider(
+              height: RbSize.borderWidth,
+              thickness: RbSize.borderWidth,
+              color: colors.border,
+            ),
+            SizedBox(height: space.md),
+            MergeSemantics(
+              child: Row(
+                spacing: space.sm,
+                children: <Widget>[
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(AppTexts.sleepWakeLabel, style: text.body),
+                        Text(
+                          AppTexts.sleepWakeHint,
+                          style: text.caption.copyWith(
+                            color: colors.textSecondary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Text(
+                    AppTexts.clockText(wake),
+                    key: const Key('sleep_wake_time'),
+                    style: text.h3,
+                  ),
+                ],
+              ),
+            ),
+          ],
         ],
       ),
     );

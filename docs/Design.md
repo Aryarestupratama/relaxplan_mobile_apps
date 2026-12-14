@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Design System dan Spesifikasi Layar
-Version: 0.53 | Status: Draft | Last updated: 2026-12-14
+Version: 0.54 | Status: Draft | Last updated: 2026-12-14
 Depends on: PRD Relaxplan Mobile, Architecture Relaxplan Mobile, Design RelaxMate Mobile, Design RelaxBoss (web) | Owner: Founder (solo developer)
 
 Label: `[Verified]` ada sumber, `[Assumption]` bisa diubah. Kedalaman: **Lite**. Platform: Android (phone) dulu, mode terang, portrait saja. Tata letak layar yang tidak tertulis dibangun sederhana (fungsi dulu) memakai token dan komponen di dokumen ini (RULE-P007). **Layar yang sudah dibangun: SCR-P18 (Pengaturan, Fase 1), SCR-P09 (Beranda), SCR-P10 (Tambah dan ubah tugas), SCR-P11 (Detail tugas), dan SCR-P12 (Tugas, tampilan Daftar), dan SCR-P03 s.d. SCR-P06 (Daftar, Masuk, Lupa kata sandi, Cek email), SCR-P20 (Hapus akun), SCR-P47 (teks Ketentuan dan Privasi), SCR-P22 (Perbarui aplikasi), SCR-P07 (Penyiapan, notifikasi dan jam tidur), SCR-P31 (Pengaturan tidur dan istirahat), SCR-P21 (Kontak bantuan), dan SCR-P02 (Onboarding); lihat bagian 4.**
@@ -448,3 +448,4 @@ Jangan memakai: "gagal", "malas", "buruk", "terlambat!", hitungan streak, atau k
 | 0.51 | 2026-12-14 | TASK-P093: layar Catatan baru dan ubah (mockup 22) dibangun, tanpa toolbar format dan lampiran. Belum dijalankan. |
 | 0.52 | 2026-12-14 | TASK-P095: Tracker belajar (mockup 24) dibangun, tanpa kartu Relaxmate. Belum dijalankan. |
 | 0.53 | 2026-12-14 | TASK-P083 kelompok P: Pengaturan (mockup 25) selaras, tujuh elemen belum ada fitur dilaporkan. Belum dijalankan. |
+| 0.54 | 2026-12-14 | TASK-P083 kelompok T: SCR-P31 selaras mockup 26, tanpa jam tidur akhir pekan. Belum dijalankan. |

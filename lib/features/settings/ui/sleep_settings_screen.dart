@@ -6,16 +6,18 @@ import 'package:relaxplan/core/db/app_database.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
+import 'package:relaxplan/core/theme/rb_radius.dart';
+import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/core/time/sleep_clock.dart';
 import 'package:relaxplan/features/settings/state/settings_actions.dart';
 import 'package:relaxplan/features/settings/state/settings_providers.dart';
+import 'package:relaxplan/features/settings/ui/sleep_reminder_card.dart';
 import 'package:relaxplan/features/settings/ui/sleep_saver.dart';
 import 'package:relaxplan/features/settings/ui/sleep_timing_card.dart';
 import 'package:relaxplan/shared/widgets/error_alert.dart';
 import 'package:relaxplan/shared/widgets/lifestyle_note.dart';
-import 'package:relaxplan/shared/widgets/settings_group.dart';
-import 'package:relaxplan/shared/widgets/settings_tile.dart';
 import 'package:relaxplan/shared/widgets/snack.dart';
+import 'package:relaxplan/shared/widgets/surface_card.dart';
 
 /// Pengaturan tidur dan istirahat (SCR-P31, FR-P025, FR-P050): jam tidur,
 /// target tidur, serta dua pengingat yang dapat dimatikan terpisah
@@ -34,6 +36,21 @@ class SleepSettingsScreen extends ConsumerWidget {
     if (!ok && context.mounted) {
       Snack.show(context, AppTexts.settingsSaveFailed);
     }
+  }
+
+  /// Saklar utama: menyalakan atau mematikan kedua pengingat sekaligus.
+  Future<void> _setAll(
+    BuildContext context,
+    WidgetRef ref, {
+    required bool enabled,
+  }) {
+    return _save(context, ref, (SettingsActions a) async {
+      final bool first = await a.setSleepReminderEnabled(enabled: enabled);
+      final bool second = await a.setMidsleepAffirmationEnabled(
+        enabled: enabled,
+      );
+      return first && second;
+    });
   }
 
   @override
@@ -61,131 +78,177 @@ class SleepSettingsScreen extends ConsumerWidget {
               row.bedtime,
               row.sleepTargetMinutes,
             );
-            return ListView(
-              padding: EdgeInsets.all(space.screenPadding),
+            final bool anyReminder =
+                row.sleepReminderEnabled || row.midsleepAffirmationEnabled;
+            return Column(
               children: <Widget>[
-                Semantics(
-                  header: true,
-                  child: Text(AppTexts.sleepHeadline, style: text.h2),
-                ),
-                SizedBox(height: space.sm),
-                Text(
-                  AppTexts.sleepIntro,
-                  style: text.body.copyWith(color: colors.textSecondary),
-                ),
-                SizedBox(height: space.sectionGap),
-                SleepTimingCard(
-                  bedtime: row.bedtime,
-                  targetMinutes: row.sleepTargetMinutes,
-                  onBedtimeChanged: (String value) =>
-                      unawaited(SleepSaver.saveBedtime(context, ref, value)),
-                  onTargetChanged: (int value) =>
-                      unawaited(SleepSaver.saveTarget(context, ref, value)),
-                ),
-                SizedBox(height: space.sectionGap),
-                SettingsGroup(
-                  label: AppTexts.sleepGroupReminders,
-                  rows: <Widget>[
-                    MergeSemantics(
-                      child: SettingsTile(
-                        icon: RbIcons.bell,
-                        title: AppTexts.sleepReminderRow,
-                        value: AppTexts.sleepReminderHint,
-                        onTap: () => unawaited(
-                          _save(
-                            context,
-                            ref,
-                            (SettingsActions a) => a.setSleepReminderEnabled(
-                              enabled: !row.sleepReminderEnabled,
+                Expanded(
+                  child: ListView(
+                    padding: EdgeInsets.all(space.screenPadding),
+                    children: <Widget>[
+                      SurfaceCard(
+                        color: colors.softLavender,
+                        child: Row(
+                          spacing: space.md,
+                          children: <Widget>[
+                            Container(
+                              width: RbSize.settingsIconBox,
+                              height: RbSize.settingsIconBox,
+                              decoration: BoxDecoration(
+                                color: colors.card,
+                                shape: BoxShape.circle,
+                              ),
+                              child: Icon(RbIcons.sleep, color: colors.primary),
                             ),
-                          ),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: <Widget>[
+                                  Semantics(
+                                    header: true,
+                                    child: Text(
+                                      AppTexts.sleepHeadline,
+                                      style: text.h3,
+                                    ),
+                                  ),
+                                  Text(AppTexts.sleepIntro, style: text.small),
+                                ],
+                              ),
+                            ),
+                          ],
                         ),
-                        trailing: Switch(
-                          key: const Key('sleep_reminder_switch'),
-                          value: row.sleepReminderEnabled,
-                          onChanged: (bool value) => unawaited(
-                            _save(
-                              context,
-                              ref,
-                              (SettingsActions a) =>
-                                  a.setSleepReminderEnabled(enabled: value),
+                      ),
+                      SizedBox(height: space.md),
+                      MergeSemantics(
+                        child: InkWell(
+                          borderRadius: RbRadius.card,
+                          onTap: () => unawaited(
+                            _setAll(context, ref, enabled: !anyReminder),
+                          ),
+                          child: Container(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: space.cardPadding,
+                              vertical: space.xs,
+                            ),
+                            decoration: BoxDecoration(
+                              color: colors.surfaceAlt,
+                              borderRadius: RbRadius.card,
+                            ),
+                            child: Row(
+                              spacing: space.sm,
+                              children: <Widget>[
+                                Expanded(
+                                  child: Text(
+                                    AppTexts.sleepMasterRow,
+                                    style: text.body,
+                                  ),
+                                ),
+                                Switch(
+                                  key: const Key('sleep_master_switch'),
+                                  value: anyReminder,
+                                  onChanged: (bool value) => unawaited(
+                                    _setAll(context, ref, enabled: value),
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                         ),
                       ),
-                    ),
-                    MergeSemantics(
-                      child: SettingsTile(
-                        icon: RbIcons.sleep,
+                      SizedBox(height: space.md),
+                      SleepTimingCard(
+                        bedtime: row.bedtime,
+                        targetMinutes: row.sleepTargetMinutes,
+                        wakeTime: SleepClock.wakeTime(
+                          row.bedtime,
+                          row.sleepTargetMinutes,
+                        ),
+                        onBedtimeChanged: (String value) => unawaited(
+                          SleepSaver.saveBedtime(context, ref, value),
+                        ),
+                        onTargetChanged: (int value) => unawaited(
+                          SleepSaver.saveTarget(context, ref, value),
+                        ),
+                      ),
+                      SizedBox(height: space.sectionGap),
+                      Padding(
+                        padding: EdgeInsets.only(bottom: space.sm),
+                        child: Semantics(
+                          header: true,
+                          child: Text(
+                            AppTexts.sleepGroupReceived,
+                            style: text.h3,
+                          ),
+                        ),
+                      ),
+                      SleepReminderCard(
+                        title: AppTexts.sleepReminderRow,
+                        value: row.sleepReminderEnabled,
+                        switchKey: const Key('sleep_reminder_switch'),
+                        preview: AppTexts.sleepReminderBody,
+                        caption: AppTexts.sleepReminderAt(row.bedtime),
+                        onChanged: (bool value) => unawaited(
+                          _save(
+                            context,
+                            ref,
+                            (SettingsActions a) =>
+                                a.setSleepReminderEnabled(enabled: value),
+                          ),
+                        ),
+                      ),
+                      SizedBox(height: space.md),
+                      SleepReminderCard(
                         title: AppTexts.sleepAffirmationRow,
-                        value: midsleep == null
+                        value: row.midsleepAffirmationEnabled,
+                        switchKey: const Key('sleep_affirmation_switch'),
+                        preview: AppTexts.sleepAffirmationBody,
+                        caption: midsleep == null
                             ? null
                             : AppTexts.sleepAffirmationHint(midsleep),
-                        onTap: () => unawaited(
+                        note: AppTexts.sleepAffirmationNote,
+                        onChanged: (bool value) => unawaited(
                           _save(
                             context,
                             ref,
                             (SettingsActions a) =>
-                                a.setMidsleepAffirmationEnabled(
-                                  enabled: !row.midsleepAffirmationEnabled,
-                                ),
-                          ),
-                        ),
-                        trailing: Switch(
-                          key: const Key('sleep_affirmation_switch'),
-                          value: row.midsleepAffirmationEnabled,
-                          onChanged: (bool value) => unawaited(
-                            _save(
-                              context,
-                              ref,
-                              (SettingsActions a) =>
-                                  a.setMidsleepAffirmationEnabled(
-                                    enabled: value,
-                                  ),
-                            ),
+                                a.setMidsleepAffirmationEnabled(enabled: value),
                           ),
                         ),
                       ),
-                    ),
-                  ],
-                ),
-                SizedBox(height: space.sectionGap),
-                SettingsGroup(
-                  label: AppTexts.sleepGroupSuggestions,
-                  rows: <Widget>[
-                    MergeSemantics(
-                      child: SettingsTile(
-                        icon: RbIcons.sleep,
+                      SizedBox(height: space.md),
+                      SleepReminderCard(
                         title: AppTexts.sleepConflictHintRow,
-                        value: AppTexts.sleepConflictHintHint,
-                        onTap: () => unawaited(
+                        value: row.sleepConflictHintEnabled,
+                        switchKey: const Key('sleep_conflict_hint_switch'),
+                        description: AppTexts.sleepConflictHintHint,
+                        onChanged: (bool value) => unawaited(
                           _save(
                             context,
                             ref,
                             (SettingsActions a) =>
-                                a.setSleepConflictHintEnabled(
-                                  enabled: !row.sleepConflictHintEnabled,
-                                ),
-                          ),
-                        ),
-                        trailing: Switch(
-                          key: const Key('sleep_conflict_hint_switch'),
-                          value: row.sleepConflictHintEnabled,
-                          onChanged: (bool value) => unawaited(
-                            _save(
-                              context,
-                              ref,
-                              (SettingsActions a) =>
-                                  a.setSleepConflictHintEnabled(enabled: value),
-                            ),
+                                a.setSleepConflictHintEnabled(enabled: value),
                           ),
                         ),
                       ),
-                    ),
-                  ],
+                      SizedBox(height: space.sectionGap),
+                      const LifestyleNote(),
+                    ],
+                  ),
                 ),
-                SizedBox(height: space.sectionGap),
-                const LifestyleNote(),
+                Padding(
+                  padding: EdgeInsets.all(space.screenPadding),
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: FilledButton(
+                      key: const Key('sleep_done_button'),
+                      onPressed: () {
+                        Snack.show(context, AppTexts.sleepSaved);
+                        unawaited(Navigator.of(context).maybePop());
+                      },
+                      child: const Text(AppTexts.sleepSaveButton),
+                    ),
+                  ),
+                ),
               ],
             );
           },

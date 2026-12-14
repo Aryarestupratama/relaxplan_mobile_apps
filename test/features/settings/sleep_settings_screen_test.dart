@@ -112,7 +112,7 @@ void main() {
     expect(find.text('8 jam'), findsOneWidget);
     // 21.00 + setengah dari 8 jam = 01.00 (FR-P025).
     expect(
-      find.text('Notifikasi tanpa suara sekitar pukul 01.00.'),
+      find.text('Muncul sekitar pukul 01.00, tanpa suara'),
       findsOneWidget,
     );
     expect(find.byKey(const Key('sleep_reminder_switch')), findsOneWidget);
@@ -293,5 +293,73 @@ void main() {
 
     expect(find.text(AppTexts.settingsLoadFailed), findsOneWidget);
     expect(find.byKey(const Key('sleep_reminder_switch')), findsNothing);
+  });
+
+  testWidgets('menampilkan jam bangun dan pratinjau pesan (mockup 26)', (
+    tester,
+  ) async {
+    _tall(tester);
+    await tester.pumpWidget(_app(_Actions()));
+    await tester.pumpAndSettle();
+
+    // 21.00 + 8 jam = 05.00.
+    expect(
+      tester.widget<Text>(find.byKey(const Key('sleep_wake_time'))).data,
+      '05.00',
+    );
+    expect(find.text(AppTexts.sleepReminderBody), findsOneWidget);
+    expect(find.text(AppTexts.sleepAffirmationBody), findsOneWidget);
+    expect(find.text('Muncul pukul 21.00'), findsOneWidget);
+    expect(find.text(AppTexts.sleepAffirmationNote), findsOneWidget);
+  });
+
+  testWidgets('saklar utama mematikan kedua pengingat sekaligus', (
+    tester,
+  ) async {
+    _tall(tester);
+    final _Actions actions = _Actions();
+    await tester.pumpWidget(_app(actions));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('sleep_master_switch')));
+    await tester.pumpAndSettle();
+
+    expect(actions.calls, <String>['reminder:false', 'midsleep:false']);
+  });
+
+  testWidgets('saklar utama menyala bila salah satu pengingat menyala', (
+    tester,
+  ) async {
+    _tall(tester);
+    await tester.pumpWidget(
+      _app(
+        _Actions(),
+        settings: Stream<SettingsRow>.value(
+          _row(reminder: false, midsleep: true),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.widget<Switch>(find.byKey(const Key('sleep_master_switch'))).value,
+      isTrue,
+    );
+  });
+
+  testWidgets('Simpan pengaturan memberi tahu bahwa sudah tersimpan', (
+    tester,
+  ) async {
+    _tall(tester);
+    final _Actions actions = _Actions();
+    await tester.pumpWidget(_app(actions));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('sleep_done_button')));
+    await tester.pump();
+
+    expect(find.text(AppTexts.sleepSaved), findsOneWidget);
+    // Perubahan sudah tersimpan saat diubah; tombol tidak menulis lagi.
+    expect(actions.calls, isEmpty);
   });
 }
