@@ -132,6 +132,9 @@ abstract final class AppTexts {
   static const String focusNoTask = 'Tanpa tugas';
   static const String focusPickTask = 'Pilih tugas';
   static const String focusSwapTask = 'Ganti';
+  static const String focusCurrentTaskLabel = 'Tugas saat ini';
+  static const String focusOpenTask = 'Buka tugas';
+  static const String focusRemainingCaption = 'tersisa';
   static const String focusStartNoTask = 'Mulai tanpa memilih tugas';
   static const String focusJedaHint =
       'Jeda akan mengingatkanmu minum air dan meregangkan badan.';
@@ -200,6 +203,9 @@ abstract final class AppTexts {
   static String focusMinutes(int minutes) => '$minutes menit';
 
   static String focusExtendChip(int minutes) => '+$minutes menit';
+
+  static String focusRunningChip(int number, int total) =>
+      'Fokus · Sesi $number dari $total';
 
   static String focusSessionOf(int number, int total) =>
       'Sesi $number dari $total.';

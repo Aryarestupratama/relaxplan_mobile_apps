@@ -5,10 +5,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:relaxplan/core/db/db_providers.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
+import 'package:relaxplan/core/theme/rb_icons.dart';
+import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/features/focus/data/active_focus.dart';
 import 'package:relaxplan/features/focus/state/focus_controller.dart';
 import 'package:relaxplan/features/focus/state/focus_state.dart';
-import 'package:relaxplan/features/focus/ui/focus_task_card.dart';
+import 'package:relaxplan/features/focus/ui/focus_current_task_card.dart';
 import 'package:relaxplan/features/focus/ui/focus_timer_dial.dart';
 import 'package:relaxplan/shared/widgets/countdown_builder.dart';
 import 'package:relaxplan/shared/widgets/snack.dart';
@@ -63,33 +65,49 @@ class FocusRunningView extends ConsumerWidget {
                           return FocusTimerDial(
                             remaining: remaining,
                             plannedSeconds: session.plannedSeconds,
+                            caption: AppTexts.focusRemainingCaption,
+                            showKnob: true,
                           );
                         },
                       ),
                       SizedBox(height: space.sectionGap),
-                      Text(
-                        AppTexts.focusRunningHint,
-                        style: text.body.copyWith(color: colors.textSecondary),
-                        textAlign: TextAlign.center,
-                      ),
-                      SizedBox(height: space.sectionGap),
-                      FocusTaskCard(taskId: session.taskId),
+                      FocusCurrentTaskCard(taskId: session.taskId),
                     ],
                   ),
                 ),
               ),
             ),
-            OutlinedButton(
-              key: const Key('focus_stop_button'),
-              onPressed: () async {
-                final bool stopped = await controller.stop();
-                if (!stopped &&
-                    context.mounted &&
-                    ref.read(focusControllerProvider) is FocusRunning) {
-                  Snack.show(context, AppTexts.focusStopFailed);
-                }
-              },
-              child: const Text(AppTexts.focusStop),
+            SizedBox(height: space.md),
+            Text(
+              AppTexts.focusRunningHint,
+              style: text.body.copyWith(color: colors.textSecondary),
+              textAlign: TextAlign.center,
+            ),
+            SizedBox(height: space.md),
+            // Jeda dan lompat ke sesi berikutnya ada di mockup 18 tetapi
+            // belum didefinisikan (OQ-P63); sementara hanya Hentikan.
+            Center(
+              child: IconButton.outlined(
+                key: const Key('focus_stop_button'),
+                tooltip: AppTexts.focusStop,
+                style: IconButton.styleFrom(
+                  fixedSize: const Size.square(RbSize.focusSideButton),
+                  foregroundColor: colors.primary,
+                  side: BorderSide(
+                    color: colors.border,
+                    width: RbSize.borderWidth,
+                  ),
+                ),
+                onPressed: () async {
+                  final bool stopped = await controller.stop();
+                  if (!stopped &&
+                      context.mounted &&
+                      ref.read(focusControllerProvider) is FocusRunning) {
+                    Snack.show(context, AppTexts.focusStopFailed);
+                  }
+                },
+                icon: const Icon(RbIcons.stop, size: RbSize.icon),
+              ),
             ),
           ],
         ),

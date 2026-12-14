@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Architecture
-Version: 0.86 | Status: Draft | Last updated: 2026-12-14
+Version: 0.87 | Status: Draft | Last updated: 2026-12-14
 Depends on: PRD Relaxplan Mobile, Architecture RelaxMate Mobile, Architecture RelaxBoss (web), Schema Relaxplan Mobile, Rules Relaxplan Mobile | Owner: Founder (solo developer)
 
 Label: `[Verified]` ada sumber (untuk bagian yang disalin dari RelaxMate: Architecture RelaxMate Mobile), `[Inference]` kesimpulan, `[Assumption]` bisa diubah. **Belum ada kode Relaxplan**; semua yang tidak berlabel `[Verified]` adalah rencana dan harus diperbarui mengikuti kode begitu ada (bila berbeda dari kode, kode yang benar). Kedalaman: **Lite**. Dokumen ini hanya mengatur sisi mobile dan tambahan di backend. Subsistem AI (rotasi key, `ChatCompletionClient`, `CrisisDetector`), enkripsi, dan admin tetap di Architecture web dan tidak diulang.
@@ -726,7 +726,7 @@ Sheet "Pilih tampilan" (SCR-P26) disamakan dengan mockup 16; token tetap dari ko
 - **Asumsi (OQ-P61):** Eisenhower dan Kanban tampil tidak dapat dipilih; "Jadwal" mencakup Minggu dan Bulan; memilih baru berlaku setelah "Terapkan tampilan".
 - **Verifikasi:** belum ada yang dijalankan di sandbox (tanpa Flutter dan Dart). Founder perlu menjalankan `analyze`, `test` (`view_option_test`, `view_option_card_test`, `week_screen_test`, `month_screen_test`), dan uji perangkat.
 
-### 6.47 Selaras mockup: Fokus, siap mulai (implementasi TASK-P083, kelompok F, mockup 17) `[Assumption: belum diuji founder]`
+### 6.47 Selaras mockup: Fokus, siap mulai (implementasi TASK-P083, kelompok F, mockup 17) `[Verified]`
 
 `FocusReadyView` (SCR-P27) disamakan dengan mockup 17; token tetap dari kode (RULE-P056):
 
@@ -740,6 +740,17 @@ Sheet "Pilih tampilan" (SCR-P26) disamakan dengan mockup 16; token tetap dari ko
 - **Dihapus:** `focusPlannedMinutesProvider`, `AppTexts.focusPlanned`, `focusReadyHint`, `focusChangeTask`, `focusRemoveTask`, kunci `focus_clear_task_button`.
 - **Asumsi (OQ-P62):** istirahat langsung dari siap mulai; "+5 menit" hanya sesi ini; gerigi = pengaturan Fokus dan jeda; tanpa "hari ini".
 - **Verifikasi:** belum ada yang dijalankan di sandbox (tanpa Flutter dan Dart). Founder perlu menjalankan `analyze`, `test` (`focus_durations_test`, `focus_screen_test`, `focus_controller_test`), dan uji perangkat (timer dan notifikasi akhir untuk sesi dengan tambahan menit dan untuk istirahat dari layar siap mulai).
+
+### 6.48 Selaras mockup: Fokus berjalan (implementasi TASK-P083, kelompok G, mockup 18) `[Assumption: belum diuji founder]`
+
+`FocusRunningView` (SCR-P28) disamakan dengan mockup 18; token tetap dari kode (RULE-P056):
+
+- **Berkas:** baru `features/focus/ui/{focus_session_chip,focus_current_task_card}.dart`. Diubah: `focus_timer_dial.dart`, `focus_running_view.dart`, `focus_screen.dart`, `RbIcons` (`stop`, `wave`), `RbSize` (`focusSideButton`, `focusTaskAccent`, `focusKnob`, `focusKnobBorder`), `AppTexts`.
+- **Bar atas (`FocusScreen`):** pada sesi fokus yang berjalan, judul diganti `FocusSessionChip` (\"Fokus · Sesi n dari m\" dari `ActiveFocus.cycle` dan `cycles`; hanya penanda, `FittedBox` agar muat pada teks 200%) dan gerigi tampil (membuka `FocusPomodoroEditor`, sama dengan siap mulai). Istirahat dan ringkasan tidak berubah.
+- **`FocusTimerDial`:** lintasan, busur berujung bulat dari jam 12 searah jarum jam, dan titik di ujung busur digambar `CustomPainter` (`showKnob`, tanpa titik pada cincin penuh); `caption` (\"tersisa\") di bawah angka. Label semantik tetap sisa menit.
+- **`FocusCurrentTaskCard`:** \"Tugas saat ini\", judul, judul rencana AI, dan pensil (`focus_current_task_edit`) yang membuka Detail tugas lewat `context.push`; garis aksen kiri `Positioned` di dalam `ClipRRect` (garis tepi tak seragam tidak bisa memakai `borderRadius`). Tersembunyi tanpa tugas.
+- **Tombol:** hanya Hentikan (`focus_stop_button`, `IconButton.outlined` 56dp, ikon kotak). Jeda, lompat, dan \"Setelah sesi ini\" tidak dibangun (OQ-P63).
+- **Terverifikasi:** belum (sandbox tanpa Flutter).
 
 ## 7. Autentikasi (Sanctum Personal Access Token)
 
@@ -1029,3 +1040,4 @@ Alat pengembangan di luar aplikasi: Node.js untuk `tool/mock_api.mjs` dan `tool/
 | 0.84 | 2026-12-14 | TASK-P083 kelompok D dikonfirmasi founder (6.45 menjadi `[Verified]`); kelompok V (mockup 16): bagian 6.46 (Pilih tampilan: `ViewOption`, `ViewOptionCard`, pilih lalu "Terapkan tampilan"; OQ-P61). Belum dijalankan di perangkat. |
 | 0.85 | 2026-12-14 | TASK-P083 kelompok V dikonfirmasi founder (6.46 menjadi `[Verified]`); kelompok F (mockup 17): bagian 6.47 (Fokus siap mulai: segmen, "+5 menit", istirahat langsung, gerigi, `FocusDurations`; OQ-P62). Belum dijalankan di perangkat. |
 | 0.86 | 2026-12-14 | 6.47: perbaikan (juga `FocusTaskCard`: tombol di bawah teks pada teks sistem besar) setelah `flutter test` founder (cincin `FocusTimerDial`: chip di luar `FittedBox`; tes mengetuk dengan `_tapVisible`; peringatan Drift dimatikan di tes). Belum dijalankan. |
+| 0.87 | 2026-12-14 | TASK-P083 kelompok F dikonfirmasi (6.47 `[Verified]`); kelompok G (mockup 18): bagian 6.48 (Fokus berjalan: pil sesi, cincin dengan titik, kartu tugas saat ini; OQ-P63). Belum dijalankan. |

@@ -18,6 +18,7 @@ import 'package:relaxplan/features/tasks/state/task_providers.dart';
 import 'package:relaxplan/shared/widgets/app_segmented_control.dart';
 
 import '../../a11y/a11y_helpers.dart';
+import '../tasks/task_fixtures.dart';
 
 /// Controller palsu: keadaan awal ditentukan tes dan tidak menyentuh basis
 /// data, jam, maupun notifikasi.
@@ -109,6 +110,7 @@ Widget _app(
   _FakeFocusController controller, {
   String? taskId,
   DateTime? clockNow,
+  Task? task,
 }) {
   final GoRouter router = GoRouter(
     initialLocation: AppRoutes.focusPath(taskId: taskId),
@@ -137,7 +139,7 @@ Widget _app(
       ),
       focusCyclesProvider.overrideWithValue(4),
       clockProvider.overrideWithValue(() => clockNow ?? _now),
-      taskByIdProvider.overrideWith((ref, id) => Stream<Task?>.value(null)),
+      taskByIdProvider.overrideWith((ref, id) => Stream<Task?>.value(task)),
     ],
     child: MaterialApp.router(
       theme: RbTheme.light(),
@@ -316,6 +318,75 @@ void main() {
     expect(find.text('25:00'), findsOneWidget);
     expect(find.text(AppTexts.focusRunningHint), findsOneWidget);
     expect(find.byKey(const Key('focus_stop_button')), findsOneWidget);
+    await _dispose(tester);
+  });
+
+  testWidgets('berjalan (mockup 18): pil sesi, tersisa, tugas saat ini', (
+    tester,
+  ) async {
+    final _FakeFocusController controller = _FakeFocusController(
+      FocusRunning(
+        ActiveFocus(
+          startedAt: _now,
+          plannedSeconds: 1500,
+          taskId: 'task-1',
+          cycle: 2,
+          cycles: 4,
+        ),
+      ),
+    );
+    await tester.pumpWidget(
+      _app(controller, task: makeTask(id: 'task-1', title: 'Olah data')),
+    );
+    await tester.pump();
+
+    expect(find.text('Fokus · Sesi 2 dari 4'), findsOneWidget);
+    expect(find.text(AppTexts.focusRemainingCaption), findsOneWidget);
+    expect(
+      find.text(AppTexts.focusCurrentTaskLabel.toUpperCase()),
+      findsOneWidget,
+    );
+    expect(find.text('Olah data'), findsOneWidget);
+    expect(find.byKey(const Key('focus_current_task_edit')), findsOneWidget);
+    expect(find.byKey(const Key('focus_settings_button')), findsOneWidget);
+    expect(find.text(AppTexts.focusRunningHint), findsOneWidget);
+    expect(find.text(AppTexts.focusTaskLabel), findsNothing);
+    await _dispose(tester);
+  });
+
+  testWidgets('berjalan tanpa tugas: kartu tugas tersembunyi', (tester) async {
+    await tester.pumpWidget(
+      _app(_FakeFocusController(FocusRunning(_running()))),
+    );
+    await tester.pump();
+
+    expect(find.byKey(const Key('focus_current_task_edit')), findsNothing);
+    expect(
+      find.text(AppTexts.focusCurrentTaskLabel.toUpperCase()),
+      findsNothing,
+    );
+    expect(find.byKey(const Key('focus_stop_button')), findsOneWidget);
+    await _dispose(tester);
+  });
+
+  testWidgets('istirahat tidak memakai pil sesi maupun gerigi', (tester) async {
+    await tester.pumpWidget(
+      _app(
+        _FakeFocusController(
+          FocusRunning(
+            ActiveFocus(
+              startedAt: _now,
+              plannedSeconds: 300,
+              kind: FocusKind.shortBreak,
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.byKey(const Key('focus_settings_button')), findsNothing);
+    expect(find.textContaining('Sesi 1 dari'), findsNothing);
     await _dispose(tester);
   });
 
@@ -550,6 +621,30 @@ void main() {
     useNarrowScreenWithLargeText(tester);
     await tester.pumpWidget(
       _app(_FakeFocusController(FocusRunning(_running()))),
+    );
+    await tester.pump();
+
+    await expectAccessibleTargets(tester);
+    await _dispose(tester);
+  });
+
+  testWidgets('aksesibilitas: target sentuh dan teks 200% (berjalan, tugas)', (
+    tester,
+  ) async {
+    useNarrowScreenWithLargeText(tester);
+    await tester.pumpWidget(
+      _app(
+        _FakeFocusController(
+          FocusRunning(
+            ActiveFocus(
+              startedAt: _now,
+              plannedSeconds: 1500,
+              taskId: 'task-1',
+            ),
+          ),
+        ),
+        task: makeTask(id: 'task-1', title: 'Olah data praktikum'),
+      ),
     );
     await tester.pump();
 

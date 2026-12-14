@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
@@ -14,7 +16,9 @@ class FocusTimerDial extends StatelessWidget {
     required this.remaining,
     required this.plannedSeconds,
     this.footer,
+    this.caption,
     this.fullRing = false,
+    this.showKnob = false,
   });
 
   final Duration remaining;
@@ -23,9 +27,15 @@ class FocusTimerDial extends StatelessWidget {
   /// Widget di bawah angka waktu (mis. chip "+5 menit" di layar siap mulai).
   final Widget? footer;
 
+  /// Teks kecil di bawah angka waktu (mis. "tersisa" di layar berjalan).
+  final String? caption;
+
   /// Cincin terisi penuh (layar siap mulai, mockup 17) alih-alih mengikuti
   /// waktu yang berjalan.
   final bool fullRing;
+
+  /// Titik di ujung busur (layar berjalan, mockup 18).
+  final bool showKnob;
 
   @override
   Widget build(BuildContext context) {
@@ -34,6 +44,7 @@ class FocusTimerDial extends StatelessWidget {
     final int plannedMs = plannedSeconds * Duration.millisecondsPerSecond;
     final double progress = _progress(plannedMs);
     final Widget? extra = footer;
+    final String? note = caption;
 
     final Widget dial = SizedBox(
       width: RbSize.focusDial,
@@ -42,11 +53,14 @@ class FocusTimerDial extends StatelessWidget {
         alignment: Alignment.center,
         children: <Widget>[
           SizedBox.expand(
-            child: CircularProgressIndicator(
-              value: progress,
-              strokeWidth: RbSize.focusDialStroke,
-              backgroundColor: colors.border,
-              color: colors.primary,
+            child: CustomPaint(
+              painter: _RingPainter(
+                progress: progress,
+                track: colors.border,
+                arc: colors.primary,
+                knobBorder: colors.card,
+                showKnob: showKnob && !fullRing,
+              ),
             ),
           ),
           Padding(
@@ -61,6 +75,12 @@ class FocusTimerDial extends StatelessWidget {
                   fit: BoxFit.scaleDown,
                   child: Text(FocusLabels.clock(remaining), style: text.timer),
                 ),
+                if (note != null)
+                  Text(
+                    note,
+                    style: text.small.copyWith(color: colors.primary),
+                    textAlign: TextAlign.center,
+                  ),
                 ?extra,
               ],
             ),
@@ -91,5 +111,75 @@ class FocusTimerDial extends StatelessWidget {
     }
     final double elapsed = 1 - remaining.inMilliseconds / plannedMs;
     return elapsed.clamp(0.0, 1.0).toDouble();
+  }
+}
+
+/// Lintasan, busur berujung bulat dari jam 12 searah jarum jam, dan (opsional)
+/// titik di ujung busur.
+class _RingPainter extends CustomPainter {
+  const _RingPainter({
+    required this.progress,
+    required this.track,
+    required this.arc,
+    required this.knobBorder,
+    required this.showKnob,
+  });
+
+  final double progress;
+  final Color track;
+  final Color arc;
+  final Color knobBorder;
+  final bool showKnob;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const double stroke = RbSize.focusDialStroke;
+    final Offset center = size.center(Offset.zero);
+    final double radius = (math.min(size.width, size.height) - stroke) / 2;
+    final Rect rect = Rect.fromCircle(center: center, radius: radius);
+
+    canvas.drawCircle(
+      center,
+      radius,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = stroke
+        ..color = track,
+    );
+    if (progress <= 0) {
+      return;
+    }
+    const double start = -math.pi / 2;
+    final double sweep = 2 * math.pi * progress;
+    canvas.drawArc(
+      rect,
+      start,
+      sweep,
+      false,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = stroke
+        ..strokeCap = StrokeCap.round
+        ..color = arc,
+    );
+    if (showKnob && progress < 1) {
+      final double angle = start + sweep;
+      final Offset knob = Offset(
+        center.dx + radius * math.cos(angle),
+        center.dy + radius * math.sin(angle),
+      );
+      const double r = RbSize.focusKnob / 2;
+      canvas.drawCircle(knob, r, Paint()..color = knobBorder);
+      canvas.drawCircle(knob, r - RbSize.focusKnobBorder, Paint()..color = arc);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_RingPainter old) {
+    return old.progress != progress ||
+        old.track != track ||
+        old.arc != arc ||
+        old.knobBorder != knobBorder ||
+        old.showKnob != showKnob;
   }
 }

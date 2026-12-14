@@ -54,6 +54,8 @@ abstract final class RbIcons {
   static const IconData viewEisenhower = LucideIcons.layoutGrid;
   static const IconData viewKanban = LucideIcons.squareKanban;
   static const IconData play = LucideIcons.play;
+  static const IconData stop = LucideIcons.square;
+  static const IconData wave = LucideIcons.audioLines;
   static const IconData chevronLeft = LucideIcons.chevronLeft;
 
   /// Tidur dan istirahat (SCR-P31, SCR-P07).

@@ -103,6 +103,13 @@ abstract final class RbSize {
   static const double focusCycleDot = 12;
   static const double focusTaskIconBox = 40;
 
+  /// Layar berjalan (mockup 18): tombol bulat samping, garis aksen kiri
+  /// kartu tugas, serta titik ujung busur cincin dan tepi putihnya.
+  static const double focusSideButton = 56;
+  static const double focusTaskAccent = 4;
+  static const double focusKnob = 20;
+  static const double focusKnobBorder = 3;
+
   /// Lingkaran ikon pada ringkasan sesi (SCR-P30).
   static const double summaryIconCircle = 88;
 

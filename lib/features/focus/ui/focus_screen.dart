@@ -8,6 +8,7 @@ import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
+import 'package:relaxplan/features/focus/data/active_focus.dart';
 import 'package:relaxplan/features/focus/state/focus_controller.dart';
 import 'package:relaxplan/features/focus/state/focus_state.dart';
 import 'package:relaxplan/features/focus/data/focus_values.dart';
@@ -15,6 +16,7 @@ import 'package:relaxplan/features/focus/ui/focus_break_view.dart';
 import 'package:relaxplan/features/focus/ui/focus_pomodoro_editor.dart';
 import 'package:relaxplan/features/focus/ui/focus_ready_view.dart';
 import 'package:relaxplan/features/focus/ui/focus_running_view.dart';
+import 'package:relaxplan/features/focus/ui/focus_session_chip.dart';
 import 'package:relaxplan/features/focus/ui/focus_summary_view.dart';
 
 /// Fokus (SCR-P27, P28, P30; FR-P023): layar imersif tanpa navigasi bawah,
@@ -50,6 +52,10 @@ class FocusScreen extends ConsumerWidget {
     // Istirahat memakai latar pastel mint (Design 7, SCR-P29).
     final Color? background = onBreak ? context.rbColors.softMint : null;
     final bool ready = state is FocusIdle;
+    final ActiveFocus? focusing = switch (state) {
+      FocusRunning(:final session) when !session.isBreak => session,
+      _ => null,
+    };
 
     return Scaffold(
       backgroundColor: background,
@@ -66,9 +72,18 @@ class FocusScreen extends ConsumerWidget {
             color: context.rbColors.primary,
           ),
         ),
-        title: Semantics(header: true, child: Text(_title(state))),
+        centerTitle: focusing != null,
+        title: Semantics(
+          header: true,
+          child: focusing == null
+              ? Text(_title(state))
+              : FocusSessionChip(
+                  cycle: focusing.cycle,
+                  cycles: focusing.cycles,
+                ),
+        ),
         actions: <Widget>[
-          if (ready)
+          if (ready || focusing != null)
             IconButton(
               key: const Key('focus_settings_button'),
               tooltip: AppTexts.focusSettingsOpen,
