@@ -1,16 +1,18 @@
-import 'package:flutter/widgets.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
-import 'package:relaxplan/core/theme/rb_icons.dart';
+
+/// Jenis ilustrasi satu slide Onboarding; `OnboardingPanel` memetakannya ke
+/// warna dan gambar (data di sini tidak mengenal tampilan).
+enum OnboardingSlideKind { tasks, split, focus, rest }
 
 /// Isi satu slide Onboarding (SCR-P02).
 class OnboardingSlide {
   const OnboardingSlide({
-    required this.icon,
+    required this.kind,
     required this.title,
     required this.body,
   });
 
-  final IconData icon;
+  final OnboardingSlideKind kind;
   final String title;
   final String body;
 }
@@ -20,22 +22,22 @@ class OnboardingSlide {
 /// diputuskan lewat OQ-P28 (cukup ubah daftar ini).
 const List<OnboardingSlide> onboardingSlides = <OnboardingSlide>[
   OnboardingSlide(
-    icon: RbIcons.onboardingTasks,
+    kind: OnboardingSlideKind.tasks,
     title: AppTexts.onboardingTasksTitle,
     body: AppTexts.onboardingTasksBody,
   ),
   OnboardingSlide(
-    icon: RbIcons.onboardingSplit,
+    kind: OnboardingSlideKind.split,
     title: AppTexts.onboardingSplitTitle,
     body: AppTexts.onboardingSplitBody,
   ),
   OnboardingSlide(
-    icon: RbIcons.onboardingFocus,
+    kind: OnboardingSlideKind.focus,
     title: AppTexts.onboardingFocusTitle,
     body: AppTexts.onboardingFocusBody,
   ),
   OnboardingSlide(
-    icon: RbIcons.onboardingRest,
+    kind: OnboardingSlideKind.rest,
     title: AppTexts.onboardingRestTitle,
     body: AppTexts.onboardingRestBody,
   ),

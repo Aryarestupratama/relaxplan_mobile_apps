@@ -4,15 +4,15 @@ import 'package:flutter/material.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
-import 'package:relaxplan/core/time/floating_time.dart';
 import 'package:relaxplan/features/settings/state/settings_choices.dart';
+import 'package:relaxplan/features/settings/ui/bedtime_picker.dart';
 import 'package:relaxplan/shared/widgets/date_time_pill.dart';
 import 'package:relaxplan/shared/widgets/stepper_row.dart';
 import 'package:relaxplan/shared/widgets/surface_card.dart';
 
 /// Jam tidur dan target tidur (FR-P025): satu pil jam dan satu stepper
-/// setengah jam. Dipakai Penyiapan (SCR-P07) dan Pengaturan tidur
-/// (SCR-P31). Hanya tampilan: perubahan diteruskan lewat callback dan
+/// setengah jam, dipakai Pengaturan tidur (SCR-P31). Penyiapan (SCR-P07)
+/// memakai baris jam tidur sendiri sesuai mockup. Hanya tampilan: perubahan diteruskan lewat callback dan
 /// disimpan oleh pemanggil (RULE-P022).
 class SleepTimingCard extends StatelessWidget {
   const SleepTimingCard({
@@ -30,18 +30,8 @@ class SleepTimingCard extends StatelessWidget {
   final ValueChanged<int> onTargetChanged;
 
   Future<void> _pickBedtime(BuildContext context) async {
-    final ({int hour, int minute})? current = FloatingTime.parseTime(bedtime);
-    final TimeOfDay? picked = await showTimePicker(
-      context: context,
-      initialTime: current == null
-          ? const TimeOfDay(hour: 21, minute: 0)
-          : TimeOfDay(hour: current.hour, minute: current.minute),
-    );
-    if (picked == null) {
-      return;
-    }
-    final String chosen = FloatingTime.formatTime(picked.hour, picked.minute);
-    if (chosen != bedtime) {
+    final String? chosen = await BedtimePicker.pick(context, bedtime);
+    if (chosen != null) {
       onBedtimeChanged(chosen);
     }
   }

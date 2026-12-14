@@ -120,14 +120,19 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text(AppTexts.setupTitle), findsOneWidget);
-    expect(find.text(AppTexts.notifCardWhy), findsOneWidget);
-    expect(find.text(AppTexts.notifCardAllow), findsOneWidget);
+    expect(find.text(AppTexts.notifRowTitle), findsOneWidget);
+    expect(find.text(AppTexts.notifRowHint), findsOneWidget);
+    expect(
+      tester.widget<Switch>(find.byKey(const Key('notif_switch'))).value,
+      isFalse,
+    );
     expect(find.text(AppTexts.exactCardWhy), findsOneWidget);
+    expect(find.text(AppTexts.setupFooter), findsOneWidget);
     expect(perms.calls, isNot(contains('requestNotifications')));
     expect(perms.calls, isNot(contains('requestExactAlarms')));
   });
 
-  testWidgets('kartu jam tidur: nilai, catatan gaya hidup, dan ubah target', (
+  testWidgets('baris jam tidur: nilai, target, catatan, dan ubah jam', (
     tester,
   ) async {
     _tall(tester);
@@ -143,17 +148,23 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text(AppTexts.setupSleepTitle), findsOneWidget);
+    expect(find.text(AppTexts.sleepBedtimeLabel), findsOneWidget);
     expect(find.text('21.00'), findsOneWidget);
-    expect(find.text('8 jam'), findsOneWidget);
+    expect(find.text(AppTexts.setupSleepTarget(480)), findsOneWidget);
+    expect(find.text(AppTexts.setupSleepHint), findsOneWidget);
     expect(find.text(AppTexts.lifestyleNote), findsOneWidget);
+    // Target tidak diubah di sini lagi (mockup O5); ada di Pengaturan tidur.
+    expect(find.byKey(const Key('sleep_target_increase')), findsNothing);
 
-    await tester.tap(find.byKey(const Key('sleep_target_increase')));
+    await tester.tap(find.byKey(const Key('setup_bedtime_pill')));
     await tester.pumpAndSettle();
-    expect(actions.calls, <String>['target:510']);
+    // Pemilih jam sistem terbuka; batalkan: tidak ada yang tersimpan.
+    await tester.tap(find.text('Batal'));
+    await tester.pumpAndSettle();
+    expect(actions.calls, isEmpty);
   });
 
-  testWidgets('pengaturan gagal dibaca: kartu jam tidur tidak tampil', (
+  testWidgets('pengaturan gagal dibaca: baris jam tidur tidak tampil', (
     tester,
   ) async {
     _tall(tester);
@@ -168,12 +179,15 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text(AppTexts.setupSleepTitle), findsNothing);
+    expect(find.byKey(const Key('setup_bedtime_pill')), findsNothing);
+    expect(find.text(AppTexts.lifestyleNote), findsNothing);
     // Izin notifikasi tetap bisa disiapkan.
-    expect(find.text(AppTexts.notifCardWhy), findsOneWidget);
+    expect(find.byKey(const Key('notif_switch')), findsOneWidget);
   });
 
-  testWidgets('izinkan notifikasi: berubah menjadi Aktif', (tester) async {
+  testWidgets('saklar notifikasi: menyala setelah izin diberikan', (
+    tester,
+  ) async {
     _tall(tester);
     final FakeReminderPermissions perms = FakeReminderPermissions();
     await tester.pumpWidget(
@@ -186,15 +200,18 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byKey(const Key('notif_card_action')));
+    await tester.tap(find.byKey(const Key('notif_switch')));
     await tester.pumpAndSettle();
 
     expect(perms.calls, contains('requestNotifications'));
-    expect(find.text(AppTexts.notifCardOn), findsOneWidget);
-    expect(find.byKey(const Key('notif_card_action')), findsNothing);
+    expect(
+      tester.widget<Switch>(find.byKey(const Key('notif_switch'))).value,
+      isTrue,
+    );
+    expect(find.byKey(const Key('notif_open_settings')), findsNothing);
   });
 
-  testWidgets('ditolak: kartu penjelasan dan tombol ke pengaturan', (
+  testWidgets('ditolak: penjelasan dan jalur ke pengaturan, bukan galat', (
     tester,
   ) async {
     _tall(tester);
@@ -210,15 +227,23 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('notif_card_action')));
+    await tester.tap(find.byKey(const Key('notif_switch')));
     await tester.pumpAndSettle();
 
     expect(find.text(AppTexts.notifCardDenied), findsOneWidget);
     expect(find.text(AppTexts.notifCardOpenSettings), findsOneWidget);
+    expect(
+      tester.widget<Switch>(find.byKey(const Key('notif_switch'))).value,
+      isFalse,
+    );
 
-    await tester.tap(find.byKey(const Key('notif_card_action')));
+    // Setelah pernah ditolak, saklar dan tombol membuka pengaturan sistem;
+    // dialog izin tidak diminta lagi.
+    await tester.tap(find.byKey(const Key('notif_switch')));
     await tester.pumpAndSettle();
-    expect(perms.calls, contains('openNotificationSettings'));
+    await tester.tap(find.byKey(const Key('notif_open_settings')));
+    await tester.pumpAndSettle();
+    expect(perms.calls.where((c) => c == 'openNotificationSettings').length, 2);
     expect(perms.calls.where((c) => c == 'requestNotifications').length, 1);
   });
 
@@ -308,6 +333,52 @@ void main() {
 
     expect(find.byKey(const Key('setup_start')), findsNothing);
     expect(find.byKey(const Key('setup_finish')), findsOneWidget);
-    expect(find.text(AppTexts.notifCardOn), findsOneWidget);
+    expect(
+      tester.widget<Switch>(find.byKey(const Key('notif_switch'))).value,
+      isTrue,
+    );
+  });
+
+  testWidgets('sudah menyala: mengetuk saklar membuka pengaturan sistem', (
+    tester,
+  ) async {
+    _tall(tester);
+    final FakeReminderPermissions perms = FakeReminderPermissions(
+      notifications: true,
+    );
+    await tester.pumpWidget(
+      _app(
+        permissions: perms,
+        launcher: FakeSettingsLauncher(),
+        prefs: FakeSetupPreferences(),
+        firstRun: true,
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('notif_switch')));
+    await tester.pumpAndSettle();
+
+    expect(perms.calls, contains('openNotificationSettings'));
+    expect(perms.calls, isNot(contains('requestNotifications')));
+  });
+
+  testWidgets('tombol bawah menempel di dasar layar bila isi pendek', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(800, 3200);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      _app(
+        permissions: FakeReminderPermissions(),
+        launcher: FakeSettingsLauncher(),
+        prefs: FakeSetupPreferences(),
+        firstRun: true,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final Rect later = tester.getRect(find.byKey(const Key('setup_later')));
+    expect(later.bottom, greaterThan(3000));
   });
 }

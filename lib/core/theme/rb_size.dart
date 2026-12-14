@@ -17,8 +17,18 @@ abstract final class RbSize {
   /// Wadah ikon pada `EmptyState`.
   static const double illustration = 96;
 
-  /// Wadah ilustrasi sementara pada slide Onboarding (SCR-P02).
-  static const double onboardingIllustration = 160;
+  /// Panel ilustrasi slide Onboarding (SCR-P02): perbandingan lebar dibagi
+  /// tinggi, jarak isi dari tepi panel, dan cincin timer pada slide fokus.
+  static const double onboardingPanelAspect = 0.92;
+  static const double onboardingPanelInset = 16;
+  static const double onboardingDial = 112;
+  static const double onboardingDialStroke = 8;
+
+  /// Kotak logo di sebelah nama aplikasi (`BrandMark`).
+  static const double brandMark = 36;
+
+  /// Lingkaran ikon di kepala layar Penyiapan (SCR-P07).
+  static const double setupIconCircle = 56;
 
   /// Titik `PageIndicator` (CMP-P17): lingkaran tidak aktif dan pil aktif.
   static const double pageDot = 8;

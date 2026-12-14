@@ -69,12 +69,10 @@ abstract final class RbIcons {
   /// Bagi dengan AI (CMP-P11).
   static const IconData ai = LucideIcons.sparkles;
 
-  // Onboarding (SCR-P02): ikon di wadah ilustrasi sementara.
   static const IconData aiConsent = LucideIcons.sparkles;
-  static const IconData onboardingTasks = LucideIcons.listTodo;
-  static const IconData onboardingSplit = LucideIcons.sparkles;
-  static const IconData onboardingFocus = LucideIcons.coffee;
-  static const IconData onboardingRest = LucideIcons.moon;
+
+  /// Logo aplikasi di `BrandMark` (kalender bercentang).
+  static const IconData brand = LucideIcons.calendarCheck;
 
   // Status sinkron dan offline (CMP-P15, CMP-P16).
   static const IconData syncSaved = LucideIcons.check;

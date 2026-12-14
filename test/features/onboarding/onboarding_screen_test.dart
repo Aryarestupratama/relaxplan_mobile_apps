@@ -8,7 +8,12 @@ import 'package:relaxplan/core/theme/rb_theme.dart';
 import 'package:relaxplan/features/onboarding/data/onboarding_preferences.dart';
 import 'package:relaxplan/features/onboarding/state/onboarding_providers.dart';
 import 'package:relaxplan/features/onboarding/state/onboarding_slides.dart';
+import 'package:relaxplan/features/onboarding/ui/onboarding_focus_illustration.dart';
+import 'package:relaxplan/features/onboarding/ui/onboarding_rest_illustration.dart';
 import 'package:relaxplan/features/onboarding/ui/onboarding_screen.dart';
+import 'package:relaxplan/features/onboarding/ui/onboarding_split_illustration.dart';
+import 'package:relaxplan/features/onboarding/ui/onboarding_tasks_illustration.dart';
+import 'package:relaxplan/shared/widgets/brand_mark.dart';
 
 import '../../a11y/a11y_helpers.dart';
 
@@ -91,6 +96,53 @@ void main() {
     expect(find.text(AppTexts.onboardingSplitTitle), findsOneWidget);
     expect(find.bySemanticsLabel('Langkah 2 dari 4'), findsOneWidget);
     expect(prefs.done, isFalse);
+  });
+
+  testWidgets('nama aplikasi dengan logo tampil di atas', (tester) async {
+    await tester.pumpWidget(_app(_FakeOnboardingPreferences()));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(BrandMark), findsOneWidget);
+    expect(find.text(AppTexts.appName), findsOneWidget);
+  });
+
+  testWidgets('tiap slide punya panel ilustrasi sesuai jenisnya', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_app(_FakeOnboardingPreferences()));
+    await tester.pumpAndSettle();
+    expect(find.byType(OnboardingTasksIllustration), findsOneWidget);
+    expect(find.text(AppTexts.onboardingDemoTask1), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('onboarding_next')));
+    await tester.pumpAndSettle();
+    expect(find.byType(OnboardingSplitIllustration), findsOneWidget);
+    expect(find.text(AppTexts.splitAiLabel), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('onboarding_next')));
+    await tester.pumpAndSettle();
+    expect(find.byType(OnboardingFocusIllustration), findsOneWidget);
+    expect(find.text(AppTexts.onboardingDemoTimer), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('onboarding_next')));
+    await tester.pumpAndSettle();
+    expect(find.byType(OnboardingRestIllustration), findsOneWidget);
+    expect(find.text(AppTexts.onboardingDemoRest), findsOneWidget);
+  });
+
+  testWidgets('ilustrasi dekoratif: tidak dibaca pembaca layar', (
+    tester,
+  ) async {
+    final SemanticsHandle handle = tester.ensureSemantics();
+    await tester.pumpWidget(_app(_FakeOnboardingPreferences()));
+    await tester.pumpAndSettle();
+
+    expect(find.bySemanticsLabel(AppTexts.onboardingDemoTask1), findsNothing);
+    expect(
+      find.bySemanticsLabel(AppTexts.onboardingTasksTitle),
+      findsAtLeastNWidgets(1),
+    );
+    handle.dispose();
   });
 
   testWidgets('geser berpindah slide', (tester) async {

@@ -94,7 +94,8 @@ abstract final class AppTexts {
   // Penanda blok yang melewati jam tidur di Jadwal (FR-P022): tanpa merah.
   static const String pastBedtime = 'Lewat jam tidur';
   static const String pastBedtimeSemantics = 'Melewati jam tidur';
-  static const String setupSleepTitle = 'Tidur dan istirahat';
+  static String setupSleepTarget(int minutes) =>
+      'Target tidur ${sleepTargetValue(minutes)}';
   static const String setupSleepHint =
       'Boleh diisi nanti. Pengingat tidur hanya saran, '
       'dan bisa dimatikan di Pengaturan.';
@@ -229,18 +230,13 @@ abstract final class AppTexts {
   static const String setupStart = 'Mulai pakai $appName';
   static const String setupLater = 'Nanti saja';
   static const String setupFinish = 'Selesai';
-  static const String setupFooter =
-      'Kamu bisa mengubah ini kapan saja di Pengaturan.';
+  static const String setupFooter = 'Kamu bisa mengubah ini di Pengaturan.';
   static const String permissionActive = 'Aktif';
   static const String permissionInactive = 'Belum aktif';
   static const String permissionChecking = 'Memeriksa...';
-  static const String notifCardTitle = 'Notifikasi';
-  static const String notifCardWhy =
-      '$appName memakai notifikasi untuk mengingatkan tenggat tugasmu. '
-      'Tanpa izin ini, pengingat tidak akan muncul.';
-  static const String notifCardOn =
-      'Siap. Pengingat tenggat akan muncul di HP-mu.';
-  static const String notifCardAllow = 'Izinkan notifikasi';
+  static const String notifRowTitle = 'Izinkan notifikasi';
+  static const String notifRowHint =
+      'Untuk pengingat tugas, jeda fokus, dan istirahat';
   static const String notifCardDenied =
       'Notifikasi belum menyala, jadi pengingat belum akan muncul. '
       'Kamu bisa menyalakannya di pengaturan HP kapan saja.';
@@ -619,6 +615,27 @@ abstract final class AppTexts {
   static const String onboardingRestTitle = 'Tidurmu juga penting';
   static const String onboardingRestBody =
       'Kami mengingatkanmu untuk istirahat dengan lembut, tanpa menghakimi.';
+
+  // Isi contoh pada ilustrasi Onboarding (TASK-P083, mockup O1 s.d. O4).
+  // Dekoratif: tidak dibaca TalkBack dan bukan data pengguna.
+  static const String onboardingDemoTask1 = 'Laporan Praktikum';
+  static const String onboardingDemoTask2 = 'Rapat Himpunan';
+  static const String onboardingDemoTask3 = 'Baca Bab 3';
+  static const String onboardingDemoDone = 'Kirim tugas';
+  static const String onboardingDemoTag1 = 'Penting';
+  static const String onboardingDemoTag2 = 'Organisasi';
+  static const String onboardingDemoTag3 = 'Santai';
+  static const String onboardingDemoPlanTitle = 'Laporan Praktikum · 5 hari';
+  static const String onboardingDemoPercent = '20%';
+  static const String onboardingDemoStep1 = 'Sen: Kerangka & data';
+  static const String onboardingDemoStep2 = 'Sel: Bab Pendahuluan';
+  static const String onboardingDemoTimer = '25:00';
+  static const String onboardingDemoWater = 'Minum air dulu';
+  static const String onboardingDemoStretch = 'Regangkan badan';
+  static const String onboardingDemoRest =
+      'Yuk istirahat, biar kualitas tidur terjaga.';
+  static const String onboardingDemoKind =
+      'Kamu sudah melakukan yang terbaik hari ini.';
 
   /// Teks tersembunyi `PageIndicator` (CMP-P17) untuk TalkBack.
   static String pageIndicatorLabel(int current, int total) =>

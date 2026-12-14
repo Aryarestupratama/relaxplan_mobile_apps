@@ -8,13 +8,19 @@ import 'package:relaxplan/core/theme/rb_motion.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/features/onboarding/state/onboarding_providers.dart';
 import 'package:relaxplan/features/onboarding/state/onboarding_slides.dart';
+import 'package:relaxplan/features/onboarding/ui/onboarding_panel.dart';
+import 'package:relaxplan/shared/widgets/brand_mark.dart';
 import 'package:relaxplan/shared/widgets/page_indicator.dart';
 
 /// Onboarding (SCR-P02): slide pengenalan untuk tamu, sekali per perangkat.
+/// Tata letak mengikuti mockup O1 s.d. O4 (TASK-P083): nama dengan logo dan
+/// "Lewati" di atas, panel ilustrasi pastel, judul dan keterangan rata
+/// kiri, penanda langkah, lalu tombol "Lanjut".
+///
 /// "Lewati" menuju Masuk; slide terakhir menawarkan Daftar atau Masuk
-/// (Design bagian 6). Penyiapan pengingat (SCR-P07) baru muncul setelah
-/// akun ada. Layar ini sepenuhnya lokal: tanpa status memuat, galat, atau
-/// offline.
+/// (Design bagian 6, OQ-P45). Penyiapan pengingat (SCR-P07) baru muncul
+/// setelah akun ada. Layar ini sepenuhnya lokal: tanpa status memuat,
+/// galat, atau offline.
 class OnboardingScreen extends ConsumerStatefulWidget {
   const OnboardingScreen({super.key});
 
@@ -63,8 +69,6 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.rbColors;
-    final text = context.rbText;
     final space = context.rbSpace;
 
     return Scaffold(
@@ -85,10 +89,13 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 ),
                 child: Row(
                   children: <Widget>[
-                    Expanded(
-                      child: Text(
-                        AppTexts.appName,
-                        style: text.h3.copyWith(color: colors.primary),
+                    // Mengecil bila sempit (teks 200%) agar nama tetap utuh
+                    // dan "Lewati" tidak terdorong keluar.
+                    const Expanded(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: BrandMark(),
                       ),
                     ),
                     if (!_isLast)
@@ -163,7 +170,6 @@ class _SlideView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.rbColors;
     final text = context.rbText;
     final space = context.rbSpace;
 
@@ -171,38 +177,16 @@ class _SlideView extends StatelessWidget {
     return SingleChildScrollView(
       padding: EdgeInsets.symmetric(
         horizontal: space.guestPadding,
-        vertical: space.xl,
+        vertical: space.lg,
       ),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          // Ilustrasi sementara: wadah pastel dengan ikon (Design bagian
-          // 10); dekoratif, jadi disembunyikan dari pembaca layar.
-          ExcludeSemantics(
-            child: Container(
-              width: RbSize.onboardingIllustration,
-              height: RbSize.onboardingIllustration,
-              decoration: BoxDecoration(
-                color: colors.softLavender,
-                shape: BoxShape.circle,
-              ),
-              child: Icon(
-                slide.icon,
-                size: RbSize.illustration,
-                color: colors.primary,
-              ),
-            ),
-          ),
-          SizedBox(height: space.xxl),
-          Semantics(
-            header: true,
-            child: Text(
-              slide.title,
-              style: text.h1,
-              textAlign: TextAlign.center,
-            ),
-          ),
-          SizedBox(height: space.md),
-          Text(slide.body, style: text.body, textAlign: TextAlign.center),
+          OnboardingPanel(kind: slide.kind),
+          SizedBox(height: space.xl),
+          Semantics(header: true, child: Text(slide.title, style: text.h1)),
+          SizedBox(height: space.sm),
+          Text(slide.body, style: text.body),
         ],
       ),
     );
