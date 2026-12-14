@@ -1,8 +1,10 @@
 import 'package:drift/drift.dart';
+import 'package:relaxplan/core/sync/sync_state_store.dart';
 import 'package:relaxplan/core/config/app_constants.dart';
 import 'package:relaxplan/core/db/tables/categories.dart';
 import 'package:relaxplan/core/db/tables/focus_sessions.dart';
 import 'package:relaxplan/core/db/tables/inbox_notifications.dart';
+import 'package:relaxplan/core/db/tables/notes.dart';
 import 'package:relaxplan/core/db/tables/outbox_entries.dart';
 import 'package:relaxplan/core/db/tables/plans.dart';
 import 'package:relaxplan/core/db/tables/scheduled_reminders.dart';
@@ -27,6 +29,7 @@ part 'app_database.g.dart';
     ScheduledReminders,
     FocusSessions,
     InboxNotifications,
+    Notes,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -35,7 +38,7 @@ class AppDatabase extends _$AppDatabase {
   /// Naikkan setiap perubahan skema dan tambah langkah di [migration]
   /// (RULE-P037). Berkas `app_database.g.dart` di-commit (TASK-P005).
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   /// Menghapus seluruh data lokal akun lalu membuat ulang baris pengaturan
   /// bawaan, dalam satu transaksi. Hanya untuk keluar akun dan sesi yang
@@ -120,6 +123,16 @@ class AppDatabase extends _$AppDatabase {
         // (ENT-L04). Hanya menambah tabel; data lain tidak disentuh
         // (RULE-P037).
         await migrator.createTable(inboxNotifications);
+      }
+      if (from < 6) {
+        // TASK-P091 (Fase 3): catatan. Kursor dibuang karena versi lama
+        // melewati entitas `note`; pull berikutnya menarik semuanya lagi.
+        // Antrean dan baris lokal tidak disentuh (RULE-P037).
+        await migrator.createTable(notes);
+        await migrator.createIndex(idxNotesNoteDate);
+        await (delete(
+          syncStateEntries,
+        )..where((s) => s.key.equals(SyncStateStore.cursorKey))).go();
       }
     },
   );

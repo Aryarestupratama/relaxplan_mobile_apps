@@ -1,5 +1,5 @@
 # Relaxplan Mobile - PRD
-Version: 0.7 | Status: Draft | Last updated: 2026-12-12
+Version: 0.8 | Status: Draft | Last updated: 2026-12-12
 Depends on: PRD RelaxBoss (web), PRD RelaxMate Mobile, Architecture RelaxBoss (web), Rules RelaxBoss (web) | Owner: Founder (solo developer)
 
 Label klaim: `[Verified]` = ada sumber yang dicek, `[Inference]` = kesimpulan dari konteks, `[Assumption]` = asumsi yang bisa diubah. Kedalaman: **Lite**.
@@ -171,7 +171,7 @@ Dokumen ini adalah PRD aplikasi To-Do + Pomodoro yang disebut di PRD RelaxMate M
 
 | ID | Requirement | Prioritas |
 |---|---|---|
-| FR-P030 | Catatan belajar MUST dapat dibuat per tanggal dengan topik, isi, kategori, tautan tugas, dan lampiran opsional; daftar dikelompokkan per tanggal. Isian "Seberapa paham kamu hari ini?" bersifat opsional, hanya untuk refleksi diri, dan tidak dinilai. | Should |
+| FR-P030 | Catatan belajar MUST dapat dibuat per tanggal dengan topik, isi, kategori, tautan tugas, dan lampiran opsional; daftar dikelompokkan per tanggal. Isian "Seberapa paham kamu hari ini?" bersifat opsional, hanya untuk refleksi diri, dan tidak dinilai. Catatan dapat disematkan. | Should |
 | FR-P031 | Tracker belajar MUST menampilkan hari belajar dalam minggu berjalan, jumlah catatan, waktu fokus, dan progres per tugas, tanpa streak dan tanpa tanda untuk hari terlewat. | Should |
 | FR-P032 | Lampiran MUST dibatasi (foto atau PDF, maks. 5 MB, maks. 3 per tugas atau catatan; OQ-P8), disimpan privat di server, dan hanya dapat diakses pemiliknya. | Should |
 | FR-P033 | Statistik mingguan (tugas selesai, waktu fokus, rata-rata tidur) dan rekap akhir minggu MUST dihitung di klien dari data lokal, dengan nada apresiasi; perbandingan hanya dengan minggu lalu milik pengguna sendiri; hari yang belum lewat tampil kosong, bukan nol. | Should |
@@ -272,7 +272,7 @@ Rincian dan alasan per paket di Architecture bagian 12.
 | OQ-P1 | Teori atau metode pembagian tugas yang dipakai (mis. time blocking, spaced distribution) dan rujukannya | Aturan porsi di server, teks UI, klaim toko | **Diputuskan 2026-12-10:** bagi rata per hari kerja (`even_spread`), deterministik di server, tanpa nama teori dan tanpa klaim; time blocking dan spaced distribution ditunda (TL-P30) |
 | OQ-P2 | Consent AI: dipakai bersama dengan RelaxMate (teks diperluas, versi naik) atau terpisah untuk Relaxplan | Alur consent, pengguna RelaxMate diminta menyetujui ulang | **Diputuskan 2026-12-10:** consent terpisah untuk Relaxplan (teks, versi, dan catatan persetujuan sendiri); pengguna RelaxMate tidak diminta menyetujui ulang |
 | OQ-P3 | Kuota harian AI pembagi tugas dan apakah terpisah dari kuota chat RelaxMate | Config server | **Diputuskan 2026-12-06:** 10 permintaan per pengguna per hari, terpisah dari kuota chat; kunci Groq dari `GROQ_KEYS_TODO` (ADR-P14) |
-| OQ-P4 | Apakah basis data lokal dienkripsi (SQLCipher) | Dependensi, performa, ukuran | Open (putuskan sebelum Fase 3) |
+| OQ-P4 | Apakah basis data lokal dienkripsi (SQLCipher) | Dependensi, performa, ukuran | Diputuskan 2026-12-14: tidak dienkripsi; teks Privasi tidak mengklaim enkripsi |
 | OQ-P5 | Apakah teks tugas dan catatan yang dikirim ke AI melewati `CrisisDetector` server | Keselamatan, biaya | **Diputuskan 2026-12-12:** tidak; teks tugas tidak melewati `CrisisDetector` (RULE-P047 tidak berlaku); prompt `todo` tetap menjawab netral untuk isi berbahaya |
 | OQ-P6 | Zona waktu: tenggat mengambang di zona waktu perangkat (usulan) atau tetap WIB | Penjadwalan pengingat, pengguna WITA dan WIT | **Closed 2026-12-06:** mengambang (ADR-P05) |
 | OQ-P7 | Palet pastel: kode website saat ini mengalias sky, mint, dan peach ke lavender; apakah website dan RelaxMate diperbarui agar keempat pastel berbeda | Pembeda kategori secara visual | Open (Design OQ-DP1) |
@@ -293,3 +293,4 @@ Rincian dan alasan per paket di Architecture bagian 12.
 | 0.4 | 2026-12-10 | FR-P011 dan OQ-P11: judul disembunyikan di notifikasi dengan teks netral, bukan hanya di layar kunci (OQ-P30, TASK-P063). |
 | 0.5 | 2026-12-10 | OQ-P1 (bagi rata tanpa klaim), OQ-P2 (consent terpisah), dan OQ-P9 (nama dipakai) diputuskan; FR-P002, FR-P017, dan prasyarat disesuaikan. Hanya docs. |
 | 0.6 | 2026-12-11 | FR-P002: tanpa pilihan pelatihan (OQ-P13). Hanya docs. |
+| 0.8 | 2026-12-14 | FR-P030: sematkan catatan (OQ-P66). OQ-P4 diputuskan. |

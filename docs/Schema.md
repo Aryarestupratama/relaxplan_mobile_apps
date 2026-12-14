@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Schema
-Version: 0.19 | Status: Draft | Last updated: 2026-12-13
+Version: 0.20 | Status: Draft | Last updated: 2026-12-13
 Depends on: PRD Relaxplan Mobile, Architecture Relaxplan Mobile, Schema RelaxBoss (web) | Owner: Founder (solo developer)
 
 Label: `[Assumption]` bisa diubah. Migration server Fase 1 ditulis di TASK-P010 (repo web, `2026_12_06_000018` sampai `000024`); tabel lokal (bagian 3) sudah ada di kode sejak TASK-P030. Dokumen ini harus diperbarui mengikuti kode (RULE-P005). Kedalaman: **Lite**. Skema ini menambah tabel di database RelaxBoss yang sama (MySQL, Laravel); tabel pengguna, token, consent, dan lainnya tidak diubah kecuali dicatat di bawah. Dokumen ini juga memuat tabel **lokal** di perangkat (Drift).
@@ -157,6 +157,7 @@ Saklar per perangkat (izin notifikasi, getar, suara) **tidak** disimpan di serve
 | topic | varchar(255) | Batas isi 120 (validasi) |
 | body | longtext nullable | Maks. `note_max_chars` (10.000) |
 | understanding | tinyint nullable | 1 Masih bingung, 2 Cukup paham, 3 Paham sekali; hanya refleksi, tidak pernah dinilai |
+| is_pinned | boolean | Bawaan false (TASK-P091) |
 | created_at, updated_at, deleted_at | | |
 
 Isi catatan tidak boleh muncul di log, analitik, atau tampilan admin (RULE-P040).
@@ -332,3 +333,4 @@ Objek di balasan `pull` menambah `updated_at` (ISO UTC 6 digit) di tingkat perub
 | 0.17 | 2026-12-13 | TASK-P079: ENT-L04 dibangun (skema lokal 5): kolom `reminder_key` dan `payload` ditambahkan, `read` menjadi `is_read`, waktu berbentuk teks lokal mengambang. |
 | 0.18 | 2026-12-13 | TASK-P072: catatan ENT-P03 bahwa formulir tugas klien mengisi `start_time` dan `end_time` (berpasangan, dibuang bila tanggal atau jam mulai kosong). Tanpa perubahan skema. |
 | 0.19 | 2026-12-14 | TASK-P078: preferensi lokal `sleep_prompted_ids` (tugas yang sudah ditanya dialog jam tidur). Tanpa perubahan skema Drift atau server. |
+| 0.20 | 2026-12-14 | TASK-P091: ENT-P08 `is_pinned`; skema lokal versi 6 (`notes`, kursor pull direset). |

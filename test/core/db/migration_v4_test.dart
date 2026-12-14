@@ -53,6 +53,10 @@ void main() {
             'INSERT INTO user_settings (id, bedtime, day_start_hour, '
             "updated_at) VALUES ('me', '22:15', 5, '2026-12-06T09:00:00.000Z')",
           );
+          rawDb.execute(
+            'CREATE TABLE sync_state (key TEXT NOT NULL, value TEXT NOT NULL, '
+            'PRIMARY KEY (key))',
+          );
           rawDb.execute('PRAGMA user_version = 3');
         },
       ),

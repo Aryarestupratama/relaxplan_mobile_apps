@@ -112,6 +112,8 @@ class PullApplier {
         await (_db.delete(_db.tasks)..where((t) => t.id.equals(id))).go();
       case SyncEntity.subtask:
         await (_db.delete(_db.subtasks)..where((s) => s.id.equals(id))).go();
+      case SyncEntity.note:
+        await (_db.delete(_db.notes)..where((n) => n.id.equals(id))).go();
       case SyncEntity.focusSession:
         await (_db.delete(
           _db.focusSessions,
@@ -145,6 +147,8 @@ class PullApplier {
         return _upsertSettings(id, updatedAt, rawData, force);
       case SyncEntity.focusSession:
         return _upsertFocusSession(id, updatedAt, rawData, force);
+      case SyncEntity.note:
+        return _upsertNote(id, updatedAt, rawData, force);
     }
   }
 
@@ -490,6 +494,40 @@ class PullApplier {
           isDeleted: const Value(false),
         ),
       );
+    }
+    return true;
+  }
+
+  Future<bool> _upsertNote(
+    String id,
+    String updatedAt,
+    JsonMap d,
+    bool force,
+  ) async {
+    final Note? existing = await (_db.select(
+      _db.notes,
+    )..where((n) => n.id.equals(id))).getSingleOrNull();
+    if (existing != null && _stale(existing.updatedAt, updatedAt, force)) {
+      return false;
+    }
+    final NotesCompanion row = NotesCompanion(
+      id: Value(id),
+      taskId: Value(_stringOrNull(d, 'task_id')),
+      categoryId: Value(_stringOrNull(d, 'category_id')),
+      noteDate: Value(_requireString(d, 'note_date')),
+      topic: Value(_requireString(d, 'topic')),
+      body: Value(_stringOrNull(d, 'body')),
+      understanding: Value(_intOrNull(d, 'understanding')),
+      isPinned: Value(_boolOr(d, 'is_pinned', false)),
+      updatedAt: Value(updatedAt),
+      isDeleted: const Value(false),
+    );
+    if (existing == null) {
+      await _db
+          .into(_db.notes)
+          .insert(row.copyWith(createdAt: Value(updatedAt)));
+    } else {
+      await (_db.update(_db.notes)..where((n) => n.id.equals(id))).write(row);
     }
     return true;
   }

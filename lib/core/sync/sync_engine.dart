@@ -297,6 +297,10 @@ class SyncEngine {
       case SyncEntity.settings:
         await (_db.update(_db.userSettings)..where((s) => s.id.equals(id)))
             .write(UserSettingsCompanion(updatedAt: Value(updatedAt)));
+      case SyncEntity.note:
+        await (_db.update(_db.notes)..where((n) => n.id.equals(id))).write(
+          NotesCompanion(updatedAt: Value(updatedAt)),
+        );
       case SyncEntity.focusSession:
         await (_db.update(_db.focusSessions)..where((f) => f.id.equals(id)))
             .write(FocusSessionsCompanion(updatedAt: Value(updatedAt)));

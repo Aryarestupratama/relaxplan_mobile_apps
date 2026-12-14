@@ -23,6 +23,10 @@ void main() {
               "('task:a:offset:60', 11, '2026-12-09T15:00:00', 'deadline', "
               "'a', 'sig')",
             );
+            rawDb.execute(
+              'CREATE TABLE sync_state (key TEXT NOT NULL, value TEXT NOT NULL, '
+              'PRIMARY KEY (key))',
+            );
             rawDb.execute('PRAGMA user_version = 4');
           },
         ),

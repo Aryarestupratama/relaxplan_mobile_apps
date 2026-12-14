@@ -13,6 +13,7 @@ void main() {
       'subtask',
       'settings',
       'focus_session',
+      'note',
     ]);
   });
 
@@ -23,7 +24,7 @@ void main() {
   });
 
   test('fromWire mengembalikan null untuk entitas yang belum dikenal', () {
-    expect(SyncEntity.fromWire('note'), isNull);
+    expect(SyncEntity.fromWire('attachment'), isNull);
     expect(SyncEntity.fromWire(''), isNull);
     expect(SyncEntity.fromWire(null), isNull);
   });

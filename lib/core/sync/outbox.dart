@@ -13,14 +13,15 @@ enum SyncEntity {
   task('task'),
   subtask('subtask'),
   settings('settings'),
-  focusSession('focus_session');
+  focusSession('focus_session'),
+  note('note');
 
   const SyncEntity(this.wireName);
 
   final String wireName;
 
   /// Entitas menurut nama kontrak, atau `null` bila klien belum
-  /// mengenalnya (mis. `note`, Fase 3).
+  /// mengenalnya.
   static SyncEntity? fromWire(String? wireName) {
     for (final SyncEntity entity in values) {
       if (entity.wireName == wireName) {
