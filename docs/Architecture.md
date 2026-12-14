@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Architecture
-Version: 0.97 | Status: Draft | Last updated: 2026-12-14
+Version: 0.98 | Status: Draft | Last updated: 2026-12-14
 Depends on: PRD Relaxplan Mobile, Architecture RelaxMate Mobile, Architecture RelaxBoss (web), Schema Relaxplan Mobile, Rules Relaxplan Mobile | Owner: Founder (solo developer)
 
 Label: `[Verified]` ada sumber (untuk bagian yang disalin dari RelaxMate: Architecture RelaxMate Mobile), `[Inference]` kesimpulan, `[Assumption]` bisa diubah. **Belum ada kode Relaxplan**; semua yang tidak berlabel `[Verified]` adalah rencana dan harus diperbarui mengikuti kode begitu ada (bila berbeda dari kode, kode yang benar). Kedalaman: **Lite**. Dokumen ini hanya mengatur sisi mobile dan tambahan di backend. Subsistem AI (rotasi key, `ChatCompletionClient`, `CrisisDetector`), enkripsi, dan admin tetap di Architecture web dan tidak diulang.
@@ -769,7 +769,7 @@ Sheet "Pilih tampilan" (SCR-P26) disamakan dengan mockup 16; token tetap dari ko
 
 Rute di luar bilah bawah: `/note/new` dan `/note/:id` (`AppRoutes.noteNew`, `noteEdit`, `notePath`). Baru: `NoteDraft` dan `NoteValidator` (`features/notes/data/note_draft.dart`; topik wajib dan maks. 120 (`AppConstants.noteTopicMaxChars`), isi maks. `fallbackNoteMaxChars`), `NoteRepository.create`, `update`, `watchById` (tulis lokal dan antrean `note` dalam satu transaksi, RULE-P034; `update` tidak mengubah `is_pinned`), `noteByIdProvider`, `NoteFormScreen`, `NoteUnderstandingPicker`. Diubah: `NoteRepository` (parameter `newId`), `NotesScreen` (tombol "Tambah catatan" di bar atas), `NoteCard` (ketuk membuka ubah). Tanggal bawaan = `noteTodayProvider` (hari tampilan, RULE-P033). Tautan tugas memakai `FocusTaskPicker` (tugas yang belum selesai). Hapus tetap lewat kartu (geser atau tekan lama). Tanpa paket, izin, skema Drift, atau backend. **Tidak dibangun:** toolbar format (tebal, daftar, centang, gambar) karena `body` teks polos di Schema ENT-P08; "Lampirkan file atau foto" menunggu P094 (OQ-P8). Lihat OQ-P68.
 
-### 6.52 Tracker belajar (TASK-P095, mockup 24; FR-P031) `[Assumption]` sampai diuji
+### 6.52 Tracker belajar (TASK-P095, mockup 24; FR-P031) `[Verified]`
 
 Segmen Tracker di `NotesScreen` kini memakai `StudyTrackerView`. `StudyTracker.build` (murni, `features/notes/data/study_tracker.dart`) menghitung dari catatan, sesi fokus, tugas, dan subtugas lokal: tujuh hari Senin sampai Minggu dari `noteTodayProvider`, hari belajar (ada catatan atau sesi fokus, jeda tidak dihitung), jumlah catatan, detik fokus, topik unik, Per tugas, dan topik terakhir (maks. 6). `studyTrackerProvider` menggabungkan `notesProvider`, `studyFocusSessionsProvider`, `tasksProvider`, `allSubtasksProvider`. Tanpa streak, tanpa tanda untuk hari terlewat, tanpa perbandingan (RULE-P046). Hanya data lokal, jadi bekerja tanpa internet. Tanpa paket, izin, skema, atau backend. **Tidak dibangun:** kartu "Tanya Relaxmate" (Fase 4, OQ-P35). Lihat OQ-P69.
 
@@ -1072,3 +1072,4 @@ Alat pengembangan di luar aplikasi: Node.js untuk `tool/mock_api.mjs` dan `tool/
 | 0.95 | 2026-12-14 | TASK-P093: 6.51 (catatan baru dan ubah). Belum dijalankan. |
 | 0.96 | 2026-12-14 | TASK-P093 dikonfirmasi founder. Hanya label. |
 | 0.97 | 2026-12-14 | TASK-P095: 6.52 (tracker belajar). Belum dijalankan. |
+| 0.98 | 2026-12-14 | TASK-P095 dikonfirmasi founder. Hanya label. |
