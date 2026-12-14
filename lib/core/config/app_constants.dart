@@ -190,6 +190,9 @@ abstract final class AppConstants {
   static const int fallbackTitleMaxChars = 120;
   static const int fallbackDescriptionMaxChars = 2000;
   static const int fallbackNoteMaxChars = 10000;
+
+  /// Batas topik catatan (Schema ENT-P08).
+  static const int noteTopicMaxChars = 120;
   static const int fallbackSplitMaxDays = 31;
 
   /// Total porsi pembagian (FR-P014) dan batas serta langkah stepper porsi

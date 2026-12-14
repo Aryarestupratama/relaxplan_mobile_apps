@@ -14,8 +14,13 @@ final Provider<NoteRepository> noteRepositoryProvider =
         ref.watch(appDatabaseProvider),
         ref.watch(outboxProvider),
         clock: ref.watch(clockProvider),
+        newId: ref.watch(idGeneratorProvider),
       ),
     );
+
+final noteByIdProvider = StreamProvider.autoDispose.family<Note?, String>(
+  (ref, id) => ref.watch(noteRepositoryProvider).watchById(id),
+);
 
 final notesProvider = StreamProvider<List<Note>>(
   (ref) => ref.watch(noteRepositoryProvider).watchAll(),

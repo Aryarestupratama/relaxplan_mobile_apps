@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:relaxplan/core/db/app_database.dart';
+import 'package:relaxplan/core/router/app_routes.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
@@ -114,6 +116,9 @@ class _NoteCardState extends ConsumerState<NoteCard> {
         const CustomSemanticsAction(label: AppTexts.delete): _delete,
       },
       child: GestureDetector(
+        onTap: () async {
+          await context.push(AppRoutes.notePath(note.id));
+        },
         onLongPress: () => _show(!_open),
         onHorizontalDragEnd: (details) =>
             _show((details.primaryVelocity ?? 0) < 0),

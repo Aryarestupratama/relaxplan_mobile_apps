@@ -905,6 +905,34 @@ abstract final class AppTexts {
   static String noteCount(int count) => '$count catatan';
   static String noteFocusMinutes(int minutes) => '$minutes menit fokus';
 
+  // Catatan baru dan ubah (TASK-P093; SCR catatan, mockup 22).
+  static const String noteAdd = 'Tambah catatan';
+  static const String noteNewTitle = 'Catatan baru';
+  static const String noteEditTitle = 'Ubah catatan';
+  static const String noteSaveShort = 'Simpan';
+  static const String noteSaveButton = 'Simpan catatan';
+  static const String noteTopicLabel = 'Topik yang dipelajari';
+  static const String noteTopicHint = 'Misalnya: Hukum I Termodinamika';
+  static const String noteLinkLabel = 'Hubungkan ke tugas';
+  static const String noteLinkHint = 'Pilih tugas (opsional)';
+  static const String noteLinkRemove = 'Lepas tugas';
+  static const String noteBodyLabel = 'Isi catatan';
+  static const String noteBodyHint = 'Tulis apa yang kamu pahami hari ini.';
+  static const String noteUnderstandingLabel = 'Seberapa paham kamu hari ini?';
+  static const String noteUnderstanding1 = 'Masih bingung';
+  static const String noteUnderstanding2 = 'Cukup paham';
+  static const String noteUnderstanding3 = 'Paham sekali';
+  static const String noteDateSemantics = 'Tanggal catatan';
+  static const String noteCategorySemantics = 'Kategori catatan';
+  static const String noteCategoryHint = 'Kategori';
+  static const String noteCategoryTitle = 'Pilih kategori';
+  static const String noteTopicRequired = 'Tulis topiknya dulu, ya.';
+  static const String noteTopicTooLong = 'Topik terlalu panjang.';
+  static const String noteBodyTooLong = 'Isi catatan terlalu panjang.';
+  static const String noteSaved = 'Catatan tersimpan.';
+  static const String noteNotFoundTitle = 'Catatan tidak ditemukan';
+  static const String noteNotFoundBody = 'Catatan ini mungkin sudah dihapus.';
+
   // Jadwal: minggu dan pilih tampilan (TASK-P073; SCR-P24, SCR-P26).
   static const String scheduleTitle = 'Jadwal';
   static const String viewPickerOpen = 'Pilih tampilan';

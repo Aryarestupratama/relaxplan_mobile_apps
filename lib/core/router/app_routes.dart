@@ -47,6 +47,11 @@ abstract final class AppRoutes {
   /// Catatan (tab Catatan): tempat sementara sampai Fase 3.
   static const String notes = '/notes';
 
+  /// Catatan baru dan ubah catatan (TASK-P093, FR-P030); di luar bilah bawah.
+  static const String noteNew = '/note/new';
+  static const String noteEdit = '/note/:id';
+  static String notePath(String id) => '/note/$id';
+
   /// Pencarian tugas (SCR-P34, FR-P027).
   static const String search = '/search';
 

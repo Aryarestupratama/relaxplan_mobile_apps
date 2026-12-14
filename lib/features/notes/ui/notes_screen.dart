@@ -48,6 +48,7 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
       appBar: AppBar(
         title: Semantics(header: true, child: const Text(AppTexts.notesTitle)),
         actions: <Widget>[
+          _headerButton(AppTexts.noteAdd, RbIcons.add, AppRoutes.noteNew),
           _headerButton(
             AppTexts.noteSearchOpen,
             RbIcons.search,
