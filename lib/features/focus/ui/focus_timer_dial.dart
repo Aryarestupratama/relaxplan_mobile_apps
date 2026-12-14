@@ -19,6 +19,8 @@ class FocusTimerDial extends StatelessWidget {
     this.caption,
     this.fullRing = false,
     this.showKnob = false,
+    this.depleting = false,
+    this.track,
   });
 
   final Duration remaining;
@@ -36,6 +38,13 @@ class FocusTimerDial extends StatelessWidget {
 
   /// Titik di ujung busur (layar berjalan, mockup 18).
   final bool showKnob;
+
+  /// Busur menunjukkan sisa waktu dan menyusut (istirahat, mockup 19);
+  /// bawaannya menunjukkan waktu yang sudah berjalan dan bertambah.
+  final bool depleting;
+
+  /// Warna lintasan; bawaan `border` (putih di atas panel mint).
+  final Color? track;
 
   @override
   Widget build(BuildContext context) {
@@ -56,7 +65,7 @@ class FocusTimerDial extends StatelessWidget {
             child: CustomPaint(
               painter: _RingPainter(
                 progress: progress,
-                track: colors.border,
+                track: track ?? colors.border,
                 arc: colors.primary,
                 knobBorder: colors.card,
                 showKnob: showKnob && !fullRing,
@@ -109,8 +118,8 @@ class FocusTimerDial extends StatelessWidget {
     if (plannedMs <= 0) {
       return 0;
     }
-    final double elapsed = 1 - remaining.inMilliseconds / plannedMs;
-    return elapsed.clamp(0.0, 1.0).toDouble();
+    final double left = remaining.inMilliseconds / plannedMs;
+    return (depleting ? left : 1 - left).clamp(0.0, 1.0).toDouble();
   }
 }
 

@@ -207,6 +207,9 @@ abstract final class AppTexts {
   static String focusRunningChip(int number, int total) =>
       'Fokus · Sesi $number dari $total';
 
+  static String focusBreakChip(String title, int minutes) =>
+      '$title · $minutes menit';
+
   static String focusSessionOf(int number, int total) =>
       'Sesi $number dari $total.';
 

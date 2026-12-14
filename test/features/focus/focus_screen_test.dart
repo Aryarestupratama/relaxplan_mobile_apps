@@ -369,7 +369,9 @@ void main() {
     await _dispose(tester);
   });
 
-  testWidgets('istirahat tidak memakai pil sesi maupun gerigi', (tester) async {
+  testWidgets('istirahat (mockup 19): pil lama, gerigi, tersisa, kartu', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       _app(
         _FakeFocusController(
@@ -385,8 +387,12 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.byKey(const Key('focus_settings_button')), findsNothing);
+    expect(find.text('Istirahat singkat · 5 menit'), findsOneWidget);
+    expect(find.byKey(const Key('focus_settings_button')), findsOneWidget);
+    expect(find.text(AppTexts.focusRemainingCaption), findsOneWidget);
     expect(find.textContaining('Sesi 1 dari'), findsNothing);
+    expect(find.text(AppTexts.focusExtend), findsOneWidget);
+    expect(find.text(AppTexts.focusBreakFree), findsOneWidget);
     await _dispose(tester);
   });
 
@@ -495,7 +501,10 @@ void main() {
     await tester.pump();
 
     expect(controller.breaks, 1);
-    expect(find.text(AppTexts.focusBreakShortTitle), findsOneWidget);
+    expect(
+      find.text(AppTexts.focusBreakChip(AppTexts.focusBreakShortTitle, 5)),
+      findsOneWidget,
+    );
     expect(find.text(AppTexts.focusBreakHint), findsOneWidget);
     expect(find.text(AppTexts.focusBreakHintBody), findsOneWidget);
     expect(find.text(AppTexts.focusBreakWaterTitle), findsOneWidget);
@@ -521,7 +530,10 @@ void main() {
     );
     await tester.pumpWidget(_app(controller));
     await tester.pump();
-    expect(find.text(AppTexts.focusBreakLongTitle), findsOneWidget);
+    expect(
+      find.text(AppTexts.focusBreakChip(AppTexts.focusBreakLongTitle, 5)),
+      findsOneWidget,
+    );
 
     await tester.tap(find.byKey(const Key('focus_extend_button')));
     await tester.pump();

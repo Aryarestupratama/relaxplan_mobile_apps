@@ -49,18 +49,24 @@ class FocusScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final FocusState state = ref.watch(focusControllerProvider);
     final bool onBreak = state is FocusRunning && state.session.isBreak;
-    // Istirahat memakai latar pastel mint (Design 7, SCR-P29).
+    // Istirahat: kepala layar berlatar pastel mint, menyatu dengan panel di
+    // badan (Design 7, SCR-P29, mockup 19).
     final Color? background = onBreak ? context.rbColors.softMint : null;
     final bool ready = state is FocusIdle;
     final ActiveFocus? focusing = switch (state) {
       FocusRunning(:final session) when !session.isBreak => session,
       _ => null,
     };
+    final ActiveFocus? resting = switch (state) {
+      FocusRunning(:final session) when session.isBreak => session,
+      _ => null,
+    };
 
     return Scaffold(
-      backgroundColor: background,
       appBar: AppBar(
         backgroundColor: background,
+        surfaceTintColor: background,
+        scrolledUnderElevation: 0,
         leading: IconButton(
           key: const Key('focus_close_button'),
           tooltip: AppTexts.close,
@@ -72,18 +78,29 @@ class FocusScreen extends ConsumerWidget {
             color: context.rbColors.primary,
           ),
         ),
-        centerTitle: focusing != null,
+        centerTitle: focusing != null || resting != null,
         title: Semantics(
           header: true,
-          child: focusing == null
-              ? Text(_title(state))
-              : FocusSessionChip(
-                  cycle: focusing.cycle,
-                  cycles: focusing.cycles,
-                ),
+          child: focusing != null
+              ? FocusSessionChip(
+                  icon: RbIcons.wave,
+                  label: AppTexts.focusRunningChip(
+                    focusing.cycle,
+                    focusing.cycles,
+                  ),
+                )
+              : resting != null
+              ? FocusSessionChip(
+                  background: context.rbColors.card,
+                  label: AppTexts.focusBreakChip(
+                    _title(state),
+                    resting.plannedSeconds ~/ Duration.secondsPerMinute,
+                  ),
+                )
+              : Text(_title(state)),
         ),
         actions: <Widget>[
-          if (ready || focusing != null)
+          if (ready || focusing != null || resting != null)
             IconButton(
               key: const Key('focus_settings_button'),
               tooltip: AppTexts.focusSettingsOpen,
@@ -93,12 +110,15 @@ class FocusScreen extends ConsumerWidget {
               ),
               onPressed: () =>
                   unawaited(FocusPomodoroEditor.open(context, ref)),
-              // Lingkaran abu muda seperti tombol di bar atas lain.
+              // Lingkaran seperti tombol di bar atas lain; putih di atas
+              // panel istirahat.
               icon: Container(
                 width: RbSize.circleButton,
                 height: RbSize.circleButton,
                 decoration: BoxDecoration(
-                  color: context.rbColors.surfaceAlt,
+                  color: onBreak
+                      ? context.rbColors.card
+                      : context.rbColors.surfaceAlt,
                   shape: BoxShape.circle,
                 ),
                 child: Icon(RbIcons.settings, color: context.rbColors.primary),

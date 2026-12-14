@@ -6,6 +6,7 @@ import 'package:relaxplan/core/db/db_providers.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
+import 'package:relaxplan/core/theme/rb_radius.dart';
 import 'package:relaxplan/features/focus/data/active_focus.dart';
 import 'package:relaxplan/features/focus/state/focus_controller.dart';
 import 'package:relaxplan/features/focus/state/focus_state.dart';
@@ -15,7 +16,8 @@ import 'package:relaxplan/shared/widgets/countdown_builder.dart';
 import 'package:relaxplan/shared/widgets/lifestyle_note.dart';
 import 'package:relaxplan/shared/widgets/snack.dart';
 
-/// Fokus: istirahat (SCR-P29, FR-P024). Tiga kartu pengingat (minum, regang,
+/// Fokus: istirahat (SCR-P29, FR-P024; mockup 19: panel mint berisi cincin
+/// yang menyusut, lalu tiga kartu). Tiga kartu pengingat (minum, regang,
 /// mata) hanya penanda tampilan yang opsional; "Lanjut fokus" dan
 /// "Perpanjang 5 menit" selalu tersedia dan tidak ada yang dipaksa.
 /// Sisa waktu dihitung dari cap waktu (RULE-P075), dan istirahat yang waktunya
@@ -69,22 +71,22 @@ class _FocusBreakViewState extends ConsumerState<FocusBreakView> {
     );
 
     return SafeArea(
-      child: Padding(
-        padding: EdgeInsets.fromLTRB(
-          space.screenPadding,
-          space.sm,
-          space.screenPadding,
-          space.screenPadding,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            Expanded(
-              child: SingleChildScrollView(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: <Widget>[
-                    Center(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Expanded(
+            child: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  // Panel mint menyatu dengan bar atas (mockup 19).
+                  Container(
+                    padding: EdgeInsets.symmetric(vertical: space.lg),
+                    decoration: BoxDecoration(
+                      color: colors.softMint,
+                      borderRadius: RbRadius.panelBottom,
+                    ),
+                    child: Center(
                       child: CountdownBuilder(
                         until: session.endsAt,
                         now: ref.watch(clockProvider),
@@ -99,81 +101,103 @@ class _FocusBreakViewState extends ConsumerState<FocusBreakView> {
                           return FocusTimerDial(
                             remaining: remaining,
                             plannedSeconds: session.plannedSeconds,
+                            caption: AppTexts.focusRemainingCaption,
+                            depleting: true,
+                            track: colors.card,
                           );
                         },
                       ),
                     ),
-                    SizedBox(height: space.sectionGap),
-                    Semantics(
-                      header: true,
-                      child: Text(
-                        AppTexts.focusBreakHint,
-                        style: text.h2,
-                        textAlign: TextAlign.center,
-                      ),
+                  ),
+                  Padding(
+                    padding: EdgeInsets.fromLTRB(
+                      space.screenPadding,
+                      space.sectionGap,
+                      space.screenPadding,
+                      space.md,
                     ),
-                    SizedBox(height: space.xs),
-                    Text(
-                      AppTexts.focusBreakHintBody,
-                      style: text.body.copyWith(color: colors.textSecondary),
-                      textAlign: TextAlign.center,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: <Widget>[
+                        Semantics(
+                          header: true,
+                          child: Text(AppTexts.focusBreakHint, style: text.h2),
+                        ),
+                        SizedBox(height: space.xs),
+                        Text(
+                          AppTexts.focusBreakHintBody,
+                          style: text.body.copyWith(
+                            color: colors.textSecondary,
+                          ),
+                        ),
+                        SizedBox(height: space.md),
+                        BreakReminderCard(
+                          key: const Key('break_card_water'),
+                          icon: RbIcons.water,
+                          iconBackground: colors.softSky,
+                          title: AppTexts.focusBreakWaterTitle,
+                          body: AppTexts.focusBreakWaterBody,
+                          checked: _marked.contains('water'),
+                          onChanged: () => _toggle('water'),
+                        ),
+                        SizedBox(height: space.cardGap),
+                        BreakReminderCard(
+                          key: const Key('break_card_stretch'),
+                          icon: RbIcons.stretch,
+                          iconBackground: colors.softLavender,
+                          title: AppTexts.focusBreakStretchTitle,
+                          body: AppTexts.focusBreakStretchBody,
+                          checked: _marked.contains('stretch'),
+                          onChanged: () => _toggle('stretch'),
+                        ),
+                        SizedBox(height: space.cardGap),
+                        BreakReminderCard(
+                          key: const Key('break_card_eyes'),
+                          icon: RbIcons.eyeRest,
+                          iconBackground: colors.softPeach,
+                          title: AppTexts.focusBreakEyesTitle,
+                          body: AppTexts.focusBreakEyesBody,
+                          checked: _marked.contains('eyes'),
+                          onChanged: () => _toggle('eyes'),
+                        ),
+                        SizedBox(height: space.md),
+                        const LifestyleNote(),
+                      ],
                     ),
-                    SizedBox(height: space.sectionGap),
-                    BreakReminderCard(
-                      key: const Key('break_card_water'),
-                      icon: RbIcons.water,
-                      iconBackground: colors.softSky,
-                      title: AppTexts.focusBreakWaterTitle,
-                      body: AppTexts.focusBreakWaterBody,
-                      checked: _marked.contains('water'),
-                      onChanged: () => _toggle('water'),
-                    ),
-                    SizedBox(height: space.cardGap),
-                    BreakReminderCard(
-                      key: const Key('break_card_stretch'),
-                      icon: RbIcons.stretch,
-                      iconBackground: colors.softLavender,
-                      title: AppTexts.focusBreakStretchTitle,
-                      body: AppTexts.focusBreakStretchBody,
-                      checked: _marked.contains('stretch'),
-                      onChanged: () => _toggle('stretch'),
-                    ),
-                    SizedBox(height: space.cardGap),
-                    BreakReminderCard(
-                      key: const Key('break_card_eyes'),
-                      icon: RbIcons.eyeRest,
-                      iconBackground: colors.softPeach,
-                      title: AppTexts.focusBreakEyesTitle,
-                      body: AppTexts.focusBreakEyesBody,
-                      checked: _marked.contains('eyes'),
-                      onChanged: () => _toggle('eyes'),
-                    ),
-                    SizedBox(height: space.sectionGap),
-                    Text(
-                      AppTexts.focusBreakFree,
-                      style: text.body.copyWith(color: colors.textSecondary),
-                      textAlign: TextAlign.center,
-                    ),
-                    SizedBox(height: space.md),
-                    const LifestyleNote(),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
-            SizedBox(height: space.md),
-            FilledButton(
-              key: const Key('focus_continue_button'),
-              onPressed: _continue,
-              child: const Text(AppTexts.focusContinue),
+          ),
+          Padding(
+            padding: EdgeInsets.fromLTRB(
+              space.screenPadding,
+              space.sm,
+              space.screenPadding,
+              space.screenPadding,
             ),
-            SizedBox(height: space.sm),
-            OutlinedButton(
-              key: const Key('focus_extend_button'),
-              onPressed: _extend,
-              child: const Text(AppTexts.focusExtend),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                FilledButton(
+                  key: const Key('focus_continue_button'),
+                  onPressed: _continue,
+                  child: const Text(AppTexts.focusContinue),
+                ),
+                TextButton(
+                  key: const Key('focus_extend_button'),
+                  onPressed: _extend,
+                  child: const Text(AppTexts.focusExtend),
+                ),
+                Text(
+                  AppTexts.focusBreakFree,
+                  style: text.small.copyWith(color: colors.textSecondary),
+                  textAlign: TextAlign.center,
+                ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

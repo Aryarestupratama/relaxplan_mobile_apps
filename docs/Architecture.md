@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Architecture
-Version: 0.87 | Status: Draft | Last updated: 2026-12-14
+Version: 0.88 | Status: Draft | Last updated: 2026-12-14
 Depends on: PRD Relaxplan Mobile, Architecture RelaxMate Mobile, Architecture RelaxBoss (web), Schema Relaxplan Mobile, Rules Relaxplan Mobile | Owner: Founder (solo developer)
 
 Label: `[Verified]` ada sumber (untuk bagian yang disalin dari RelaxMate: Architecture RelaxMate Mobile), `[Inference]` kesimpulan, `[Assumption]` bisa diubah. **Belum ada kode Relaxplan**; semua yang tidak berlabel `[Verified]` adalah rencana dan harus diperbarui mengikuti kode begitu ada (bila berbeda dari kode, kode yang benar). Kedalaman: **Lite**. Dokumen ini hanya mengatur sisi mobile dan tambahan di backend. Subsistem AI (rotasi key, `ChatCompletionClient`, `CrisisDetector`), enkripsi, dan admin tetap di Architecture web dan tidak diulang.
@@ -741,7 +741,7 @@ Sheet "Pilih tampilan" (SCR-P26) disamakan dengan mockup 16; token tetap dari ko
 - **Asumsi (OQ-P62):** istirahat langsung dari siap mulai; "+5 menit" hanya sesi ini; gerigi = pengaturan Fokus dan jeda; tanpa "hari ini".
 - **Verifikasi:** belum ada yang dijalankan di sandbox (tanpa Flutter dan Dart). Founder perlu menjalankan `analyze`, `test` (`focus_durations_test`, `focus_screen_test`, `focus_controller_test`), dan uji perangkat (timer dan notifikasi akhir untuk sesi dengan tambahan menit dan untuk istirahat dari layar siap mulai).
 
-### 6.48 Selaras mockup: Fokus berjalan (implementasi TASK-P083, kelompok G, mockup 18) `[Assumption: belum diuji founder]`
+### 6.48 Selaras mockup: Fokus berjalan (implementasi TASK-P083, kelompok G, mockup 18) `[Verified]`
 
 `FocusRunningView` (SCR-P28) disamakan dengan mockup 18; token tetap dari kode (RULE-P056):
 
@@ -750,6 +750,15 @@ Sheet "Pilih tampilan" (SCR-P26) disamakan dengan mockup 16; token tetap dari ko
 - **`FocusTimerDial`:** lintasan, busur berujung bulat dari jam 12 searah jarum jam, dan titik di ujung busur digambar `CustomPainter` (`showKnob`, tanpa titik pada cincin penuh); `caption` (\"tersisa\") di bawah angka. Label semantik tetap sisa menit.
 - **`FocusCurrentTaskCard`:** \"Tugas saat ini\", judul, judul rencana AI, dan pensil (`focus_current_task_edit`) yang membuka Detail tugas lewat `context.push`; garis aksen kiri `Positioned` di dalam `ClipRRect` (garis tepi tak seragam tidak bisa memakai `borderRadius`). Tersembunyi tanpa tugas.
 - **Tombol:** hanya Hentikan (`focus_stop_button`, `IconButton.outlined` 56dp, ikon kotak). Jeda, lompat, dan \"Setelah sesi ini\" tidak dibangun (OQ-P63).
+- **Terverifikasi:** belum (sandbox tanpa Flutter).
+
+### 6.49 Selaras mockup: Fokus istirahat (implementasi TASK-P083, kelompok H, mockup 19) `[Assumption: belum diuji founder]`
+
+`FocusBreakView` (SCR-P29) disamakan dengan mockup 19; token tetap dari kode (RULE-P056):
+
+- **Berkas:** diubah `focus_break_view.dart`, `focus_screen.dart`, `focus_session_chip.dart` (`label`, `icon`, `background`), `focus_timer_dial.dart` (`depleting`, `track`), `RbRadius.panelBottom`, `AppTexts.focusBreakChip`.
+- **Bar atas (`FocusScreen`):** pada istirahat bar atas berlatar `softMint` (tanpa tint dan bayangan) dan menyatu dengan panel di badan; pil putih \"Istirahat singkat · n menit\" (n = `plannedSeconds` / 60) dan gerigi di lingkaran putih (OQ-P64). Latar layar tidak lagi mint penuh.
+- **Badan:** panel `softMint` berradius bawah 24 berisi `FocusTimerDial(depleting: true, track: card, caption: tersisa)` tanpa titik ujung; judul dan kalimat pengantar rata kiri; tiga `BreakReminderCard` (penanda opsional, tanpa pilihan awal, boleh lebih dari satu); `LifestyleNote` dipertahankan (RULE-P046). Bagian atas dapat digulir; \"Lanjut fokus\" (`focus_continue_button`), tautan \"Perpanjang 5 menit\" (`focus_extend_button`), dan \"Kamu bebas melanjutkan kapan saja.\" menempel di bawah.
 - **Terverifikasi:** belum (sandbox tanpa Flutter).
 
 ## 7. Autentikasi (Sanctum Personal Access Token)
@@ -1041,3 +1050,4 @@ Alat pengembangan di luar aplikasi: Node.js untuk `tool/mock_api.mjs` dan `tool/
 | 0.85 | 2026-12-14 | TASK-P083 kelompok V dikonfirmasi founder (6.46 menjadi `[Verified]`); kelompok F (mockup 17): bagian 6.47 (Fokus siap mulai: segmen, "+5 menit", istirahat langsung, gerigi, `FocusDurations`; OQ-P62). Belum dijalankan di perangkat. |
 | 0.86 | 2026-12-14 | 6.47: perbaikan (juga `FocusTaskCard`: tombol di bawah teks pada teks sistem besar) setelah `flutter test` founder (cincin `FocusTimerDial`: chip di luar `FittedBox`; tes mengetuk dengan `_tapVisible`; peringatan Drift dimatikan di tes). Belum dijalankan. |
 | 0.87 | 2026-12-14 | TASK-P083 kelompok F dikonfirmasi (6.47 `[Verified]`); kelompok G (mockup 18): bagian 6.48 (Fokus berjalan: pil sesi, cincin dengan titik, kartu tugas saat ini; OQ-P63). Belum dijalankan. |
+| 0.88 | 2026-12-14 | TASK-P083 kelompok G dikonfirmasi (6.48 `[Verified]`); kelompok H (mockup 19): bagian 6.49 (Fokus istirahat: bar atas mint, panel dengan cincin menyusut, tata letak kartu dan tombol; OQ-P64). Belum dijalankan. |
