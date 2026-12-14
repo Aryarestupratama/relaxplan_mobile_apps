@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Architecture
-Version: 0.90 | Status: Draft | Last updated: 2026-12-14
+Version: 0.91 | Status: Draft | Last updated: 2026-12-14
 Depends on: PRD Relaxplan Mobile, Architecture RelaxMate Mobile, Architecture RelaxBoss (web), Schema Relaxplan Mobile, Rules Relaxplan Mobile | Owner: Founder (solo developer)
 
 Label: `[Verified]` ada sumber (untuk bagian yang disalin dari RelaxMate: Architecture RelaxMate Mobile), `[Inference]` kesimpulan, `[Assumption]` bisa diubah. **Belum ada kode Relaxplan**; semua yang tidak berlabel `[Verified]` adalah rencana dan harus diperbarui mengikuti kode begitu ada (bila berbeda dari kode, kode yang benar). Kedalaman: **Lite**. Dokumen ini hanya mengatur sisi mobile dan tambahan di backend. Subsistem AI (rotasi key, `ChatCompletionClient`, `CrisisDetector`), enkripsi, dan admin tetap di Architecture web dan tidak diulang.
@@ -761,7 +761,7 @@ Sheet "Pilih tampilan" (SCR-P26) disamakan dengan mockup 16; token tetap dari ko
 - **Badan:** panel `softMint` berradius bawah 24 berisi `FocusTimerDial(depleting: true, track: card, caption: tersisa)` tanpa titik ujung; judul dan kalimat pengantar rata kiri; tiga `BreakReminderCard` (penanda opsional, tanpa pilihan awal, boleh lebih dari satu); `LifestyleNote` dipertahankan (RULE-P046). Bagian atas dapat digulir; \"Lanjut fokus\" (`focus_continue_button`), tautan \"Perpanjang 5 menit\" (`focus_extend_button`), dan \"Kamu bebas melanjutkan kapan saja.\" menempel di bawah.
 - **Terverifikasi:** belum (sandbox tanpa Flutter).
 
-### 6.50 Selaras mockup: Fokus, ringkasan sesi (TASK-P083, kelompok S, mockup 20) `[Unverified]`
+### 6.50 Selaras mockup: Fokus, ringkasan sesi (TASK-P083, kelompok S, mockup 20) `[Verified]`
 
 `FocusSummaryView` (sesi fokus) menampilkan `FocusSummaryStats` (lama sesi, jumlah sesi hari ini, siklus) dan `FocusSummaryTaskCard` (progres subtugas). `focusSessionsTodayProvider` membaca `FocusSessionRepository.watchFocusStartedAt()` dan memakai `DayClock`. "Kembali ke Beranda" membuka Beranda. Ringkasan istirahat tidak berubah. Selisih: OQ-P65.
 
@@ -1057,3 +1057,4 @@ Alat pengembangan di luar aplikasi: Node.js untuk `tool/mock_api.mjs` dan `tool/
 | 0.88 | 2026-12-14 | TASK-P083 kelompok G dikonfirmasi (6.48 `[Verified]`); kelompok H (mockup 19): bagian 6.49 (Fokus istirahat: bar atas mint, panel dengan cincin menyusut, tata letak kartu dan tombol; OQ-P64). Belum dijalankan. |
 | 0.89 | 2026-12-14 | TASK-P083 kelompok H dikonfirmasi founder (6.49 `[Verified]`). Hanya label. |
 | 0.90 | 2026-12-14 | TASK-P083 kelompok S: bagian 6.50 (ringkasan sesi Fokus, mockup 20). Belum dijalankan. |
+| 0.91 | 2026-12-14 | 6.50 dikonfirmasi founder. Hanya label. |
