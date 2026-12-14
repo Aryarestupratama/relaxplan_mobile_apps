@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Architecture
-Version: 0.93 | Status: Draft | Last updated: 2026-12-14
+Version: 0.94 | Status: Draft | Last updated: 2026-12-14
 Depends on: PRD Relaxplan Mobile, Architecture RelaxMate Mobile, Architecture RelaxBoss (web), Schema Relaxplan Mobile, Rules Relaxplan Mobile | Owner: Founder (solo developer)
 
 Label: `[Verified]` ada sumber (untuk bagian yang disalin dari RelaxMate: Architecture RelaxMate Mobile), `[Inference]` kesimpulan, `[Assumption]` bisa diubah. **Belum ada kode Relaxplan**; semua yang tidak berlabel `[Verified]` adalah rencana dan harus diperbarui mengikuti kode begitu ada (bila berbeda dari kode, kode yang benar). Kedalaman: **Lite**. Dokumen ini hanya mengatur sisi mobile dan tambahan di backend. Subsistem AI (rotasi key, `ChatCompletionClient`, `CrisisDetector`), enkripsi, dan admin tetap di Architecture web dan tidak diulang.
@@ -1060,3 +1060,4 @@ Alat pengembangan di luar aplikasi: Node.js untuk `tool/mock_api.mjs` dan `tool/
 | 0.91 | 2026-12-14 | 6.50 dikonfirmasi founder. Hanya label. |
 | 0.92 | 2026-12-14 | TASK-P091: Drift skema 6 (`notes`), entitas sinkron `note`, kursor direset saat naik skema. Belum dijalankan. |
 | 0.93 | 2026-12-14 | TASK-P092: `features/notes` (repository, pengelompokan murni, daftar); "25 menit fokus" dari sesi tugas tertaut pada tanggal catatan. Belum dijalankan. |
+| 0.94 | 2026-12-14 | TASK-P092 dikonfirmasi founder. Hanya label. |
