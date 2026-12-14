@@ -57,6 +57,10 @@ class SplitController extends Notifier<SplitState> {
 
   final SplitPrefill prefill;
 
+  /// Nomor permintaan terakhir. Hasil permintaan yang nomornya sudah
+  /// tertinggal (dibatalkan pengguna) dibuang, tanpa mengubah tampilan.
+  int _submitAttempt = 0;
+
   @override
   SplitState build() {
     // `read`, bukan `watch`: isian tidak boleh terulang dari awal.
@@ -88,6 +92,17 @@ class SplitController extends Notifier<SplitState> {
     if (!state.submitting && !state.applying && state.applied == null) {
       state = SplitState(draft: state.draft);
     }
+  }
+
+  /// "Batal" saat menunggu usulan (SCR-P14): kembali ke formulir dengan
+  /// isian utuh. Permintaan yang sudah terkirim tidak dihentikan di
+  /// jaringan; jawabannya, sukses maupun galat, dibuang saat tiba.
+  void cancel() {
+    if (!state.submitting) {
+      return;
+    }
+    _submitAttempt++;
+    state = SplitState(draft: state.draft);
   }
 
   /// Suntingan pratinjau (FR-P014). Hanya mengubah salinan di memori; tidak
@@ -249,6 +264,7 @@ class SplitController extends Notifier<SplitState> {
       return;
     }
     state = SplitState(draft: draft, submitting: true);
+    final int attempt = ++_submitAttempt;
 
     SplitState next;
     try {
@@ -261,17 +277,20 @@ class SplitController extends Notifier<SplitState> {
         preview: SplitPreview.fromResult(result),
       );
     } on ApiException catch (error) {
-      if (!ref.mounted) {
+      // Dibatalkan atau layar sudah ditutup: tanpa efek samping apa pun.
+      if (!_isCurrent(attempt)) {
         return;
       }
       next = _fromError(draft, error);
     } on Exception {
       next = SplitState(draft: draft, failure: _unavailable);
     }
-    if (ref.mounted) {
+    if (_isCurrent(attempt)) {
       state = next;
     }
   }
+
+  bool _isCurrent(int attempt) => ref.mounted && attempt == _submitAttempt;
 
   static const SplitFailure _unavailable = SplitFailure(
     kind: SplitFailureKind.unavailable,

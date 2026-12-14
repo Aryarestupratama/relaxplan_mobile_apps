@@ -51,7 +51,7 @@ class SplitScreen extends ConsumerWidget {
 
     final Widget body;
     if (state.submitting) {
-      body = const SplitLoadingView();
+      body = SplitLoadingView(onCancel: controller.cancel);
     } else if (applied != null && result != null) {
       body = SplitAppliedView(
         applied: applied,

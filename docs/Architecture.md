@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Architecture
-Version: 0.76 | Status: Draft | Last updated: 2026-12-14
+Version: 0.77 | Status: Draft | Last updated: 2026-12-14
 Depends on: PRD Relaxplan Mobile, Architecture RelaxMate Mobile, Architecture RelaxBoss (web), Schema Relaxplan Mobile, Rules Relaxplan Mobile | Owner: Founder (solo developer)
 
 Label: `[Verified]` ada sumber (untuk bagian yang disalin dari RelaxMate: Architecture RelaxMate Mobile), `[Inference]` kesimpulan, `[Assumption]` bisa diubah. **Belum ada kode Relaxplan**; semua yang tidak berlabel `[Verified]` adalah rencana dan harus diperbarui mengikuti kode begitu ada (bila berbeda dari kode, kode yang benar). Kedalaman: **Lite**. Dokumen ini hanya mengatur sisi mobile dan tambahan di backend. Subsistem AI (rotasi key, `ChatCompletionClient`, `CrisisDetector`), enkripsi, dan admin tetap di Architecture web dan tidak diulang.
@@ -641,6 +641,17 @@ Manifest debug dan profile hanya menambah `INTERNET`; cleartext hanya di debug. 
 - **Tanpa perubahan:** skema Drift, sinkron, backend (repo web tidak berubah), izin, paket, `SplitController`, `SplitRequest`, pratinjau, hasil, dan layar gagal (selain kepala baru).
 - **Belum diuji:** tidak dirinci oleh founder; TalkBack dan lebar di bawah 344dp (sel hari menyempit) tidak dilaporkan terpisah.
 
+### 6.40 Selaras mockup: Bagi dengan AI, memuat (implementasi TASK-P083, kelompok A, mockup 10) `[Assumption: belum diuji founder]`
+
+- **Berkas:** diubah `planner/ui/split_loading_view.dart` (`SplitLoadingView` kini menerima `onCancel`), `planner/ui/split_screen.dart` (meneruskan `controller.cancel`), `planner/state/split_controller.dart` (`cancel()`, `_submitAttempt`), `core/theme/rb_size.dart` (`splitLoadingPanelHeight` 144, `splitLoadingIconCircle` 56, `skeletonRowHeight` 64, `skeletonBarHeight` 10, `skeletonPillWidth` 40, `skeletonPillHeight` 20). Teks tidak berubah (`splitLoadingTitle`, `splitLoadingMessage`, `AppTexts.cancel`).
+- **Tampilan:** kolom gulir berisi panel pastel (`softLavender`, `RbRadius.panel`) dengan lingkaran `card` dan ikon `RbIcons.ai`; judul `h3` dan keterangan `small` di tengah dalam satu `Semantics(liveRegion)`; tiga `_SkeletonRow` (kartu `surfaceAlt`, dua batang `border` selebar 40% dan 75%, satu pil) dengan kunci `split_skeleton_1..3`. Panel dan kerangka dibungkus `ExcludeSemantics` (dekoratif). `TextButton` "Batal" (`split_loading_cancel`, minimal 48dp) ada di bawah area gulir, jadi selalu terlihat. Kepala langkah (`SplitHeader`, langkah 1) tidak berubah.
+- **Dihapus:** `CircularProgressIndicator` di layar memuat.
+- **Batal (`SplitController.cancel`):** hanya berlaku saat `submitting`; menaikkan `_submitAttempt` dan mengembalikan `SplitState(draft: ...)` (formulir, isian utuh, tanpa galat). `submit()` mencatat nomor permintaannya; saat jawaban tiba, hasil dan galat dibuang bila nomornya sudah tertinggal atau provider sudah dilepas (`_isCurrent`), termasuk efek samping `_fromError` (mis. `invalidate(aiConsentProvider)`). Permintaan di jaringan **tidak** dihentikan (`ApiClient` belum mendukung pembatalan); server dapat tetap menghitungnya untuk batas per menit atau jatah harian (RULE-P083: hanya catatan penggunaan), jadi mengirim lagi segera setelah Batal dapat memicu 429 yang ditampilkan ramah (RULE-P044). Tombol kembali sistem dan tombol kembali di kepala saat memuat tetap menutup layar (perilaku lama, `PopScope`).
+- **Tidak dibangun:** keterangan placeholder "[Animasi: AI menyusun jadwal]"; gerak pada ikon atau kerangka (RULE-P051 mewajibkan `flutter_animate`, yang belum ada di `pubspec.yaml`, Architecture 12; menambahkannya memerlukan `pub get`, dicatat di OQ-P54).
+- **Tanpa perubahan:** skema Drift, sinkron, backend (repo web tidak berubah), izin, paket, `PlannerRepository`, `ApiClient`, pratinjau, hasil, dan layar gagal.
+- **Tes:** `split_screen_test.dart` grup "selaras mockup 10 (memuat)" (isi layar, Batal mengembalikan isian utuh dan membuang jawaban terlambat, galat terlambat tidak memunculkan SCR-P17, aksesibilitas 200%); fake `_Planner` mendapat `gate` (`Completer`).
+- **Belum diuji:** semua (`analyze`, `test`, perangkat); tampilan skala 200% dan TalkBack pada layar ini.
+
 ## 7. Autentikasi (Sanctum Personal Access Token)
 
 | Hal | Keputusan |
@@ -919,3 +930,4 @@ Alat pengembangan di luar aplikasi: Node.js untuk `tool/mock_api.mjs` dan `tool/
 | 0.74 | 2026-12-14 | TASK-P083 kelompok T dikonfirmasi founder (6.38 menjadi `[Verified]`). Tanpa perubahan perilaku. |
 | 0.75 | 2026-12-14 | TASK-P083 kelompok A: bagian 6.39 (Bagi dengan AI, input, selaras mockup 9: kepala dengan penanda langkah, pil tanggal sebaris, stepper waktu per hari, lingkaran hari, tombol menempel di bawah). Belum diuji. |
 | 0.76 | 2026-12-14 | TASK-P083 kelompok A dikonfirmasi founder (6.39 menjadi `[Verified]`). Tanpa perubahan perilaku. |
+| 0.77 | 2026-12-14 | TASK-P083 kelompok A (mockup 10): bagian 6.40 (Bagi dengan AI, memuat: panel ilustrasi, kerangka tiga baris, tombol Batal dengan `SplitController.cancel`). Belum diuji. |

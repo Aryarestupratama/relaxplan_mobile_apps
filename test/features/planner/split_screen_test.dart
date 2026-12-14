@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -65,6 +67,10 @@ class _Planner implements PlannerRepository {
 
   /// Bila diisi, dipakai sebagai jawaban sukses.
   SplitResult? result;
+
+  /// Bila diisi, jawaban baru datang setelah [Completer] selesai (untuk
+  /// menahan layar memuat).
+  Completer<SplitResult>? gate;
   final List<SplitRequest> requests = <SplitRequest>[];
 
   @override
@@ -73,6 +79,10 @@ class _Planner implements PlannerRepository {
   @override
   Future<SplitResult> split(SplitRequest request) async {
     requests.add(request);
+    final Completer<SplitResult>? pending = gate;
+    if (pending != null) {
+      return pending.future;
+    }
     final Exception? failure = error;
     if (failure != null) {
       throw failure;
@@ -700,6 +710,113 @@ void main() {
       expect(find.text(AppTexts.splitSkipHint), findsOneWidget);
       expect(find.text('Catatan (opsional)'), findsOneWidget);
       expect(find.text(AppTexts.splitSubmit), findsOneWidget);
+    });
+  });
+
+  group('selaras mockup 10 (memuat)', () {
+    Future<void> submitAndWait(WidgetTester tester) async {
+      await tester.tap(find.byKey(const Key('split_submit')));
+      await tester.pump();
+    }
+
+    testWidgets('panel, judul, keterangan, tiga kerangka, dan Batal', (
+      tester,
+    ) async {
+      final _Planner planner = _Planner()..gate = Completer<SplitResult>();
+      await _pump(tester, planner, _Consent());
+      await submitAndWait(tester);
+
+      expect(find.text(AppTexts.splitLoadingTitle), findsOneWidget);
+      expect(find.text(AppTexts.splitLoadingMessage), findsOneWidget);
+      for (int i = 1; i <= 3; i++) {
+        expect(find.byKey(Key('split_skeleton_$i')), findsOneWidget);
+      }
+      expect(find.byKey(const Key('split_skeleton_4')), findsNothing);
+      expect(find.byKey(const Key('split_loading_cancel')), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('split_loading_cancel')),
+          matching: find.text('Batal'),
+        ),
+        findsOneWidget,
+      );
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+      expect(find.text('Langkah 1 dari 3'), findsOneWidget);
+      expect(find.byKey(const Key('split_submit')), findsNothing);
+    });
+
+    testWidgets('Batal kembali ke formulir; jawaban yang terlambat dibuang', (
+      tester,
+    ) async {
+      final Completer<SplitResult> gate = Completer<SplitResult>();
+      final _Planner planner = _Planner()..gate = gate;
+      await _pump(tester, planner, _Consent());
+
+      await tester.tap(find.byKey(const Key('split_skip_7')));
+      await tester.pumpAndSettle();
+      await submitAndWait(tester);
+      await tester.tap(find.byKey(const Key('split_loading_cancel')));
+      await tester.pumpAndSettle();
+
+      expect(find.text(AppTexts.splitLoadingTitle), findsNothing);
+      expect(find.byKey(const Key('split_submit')), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('split_title_field')),
+          matching: find.text('Laporan'),
+        ),
+        findsOneWidget,
+      );
+
+      // Jawaban permintaan pertama tiba setelah Batal: tidak tampil.
+      gate.complete(_threeDays);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('split_submit')), findsOneWidget);
+      expect(find.text('Bagian pertama'), findsNothing);
+      expect(find.text(AppTexts.splitAiLabel), findsNothing);
+
+      // Kirim lagi: isian utuh (hari dilewati ikut terkirim) dan hanya
+      // jawaban permintaan kedua yang tampil.
+      planner.gate = null;
+      await _fillAndSubmit(tester);
+      expect(planner.requests, hasLength(2));
+      expect(planner.requests.last.title, 'Laporan');
+      expect(planner.requests.last.skipWeekdays, <int>[7]);
+      expect(find.text('Laporan: susun kerangka'), findsOneWidget);
+      expect(find.text('Bagian pertama'), findsNothing);
+    });
+
+    testWidgets('galat yang tiba setelah Batal tidak memunculkan SCR-P17', (
+      tester,
+    ) async {
+      final Completer<SplitResult> gate = Completer<SplitResult>();
+      final _Planner planner = _Planner()..gate = gate;
+      await _pump(tester, planner, _Consent());
+
+      await submitAndWait(tester);
+      await tester.tap(find.byKey(const Key('split_loading_cancel')));
+      await tester.pumpAndSettle();
+
+      gate.completeError(
+        const ApiException(kind: ApiErrorKind.server, message: 'abaikan'),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text(AppTexts.splitFailedTitle), findsNothing);
+      expect(find.text('abaikan'), findsNothing);
+      expect(find.byKey(const Key('split_submit')), findsOneWidget);
+    });
+
+    testWidgets('aksesibilitas memuat: teks 200%, tanpa overflow, 48dp', (
+      tester,
+    ) async {
+      useNarrowScreenWithLargeText(tester);
+      final _Planner planner = _Planner()..gate = Completer<SplitResult>();
+      await _pump(tester, planner, _Consent(), tall: false);
+      await submitAndWait(tester);
+
+      expect(find.byKey(const Key('split_loading_cancel')), findsOneWidget);
+      await expectAccessibleTargets(tester);
     });
   });
 
