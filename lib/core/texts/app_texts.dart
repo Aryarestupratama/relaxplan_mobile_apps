@@ -885,8 +885,25 @@ abstract final class AppTexts {
   // Catatan: tempat sementara sampai Fase 3.
   static const String notesTitle = 'Catatan';
   static const String notesSoonTitle = 'Segera hadir';
-  static const String notesSoonMessage =
-      'Tempat untuk catatan belajarmu sedang kami siapkan.';
+  static const String noteTracker = 'Tracker';
+  static const String noteTrackerSoon = 'Tracker belajar sedang kami siapkan.';
+  static const String noteSearchHint = 'Cari topik atau tugas';
+  static const String noteSearchOpen = 'Cari';
+  static const String noteNotificationsOpen = 'Notifikasi';
+  static const String noteAll = 'Semua';
+  static const String notePinned = 'Disematkan';
+  static const String notePin = 'Sematkan';
+  static const String noteUnpin = 'Lepas sematan';
+  static const String noteDeleteTitle = 'Hapus catatan ini?';
+  static const String noteDeleteBody =
+      'Catatan yang dihapus tidak bisa dikembalikan.';
+  static const String noteEmptyTitle = 'Belum ada catatan';
+  static const String noteEmptyBody = 'Catatan belajarmu akan tampil di sini.';
+  static const String noteErrorTitle = 'Catatan belum bisa dibuka';
+  static const String noteErrorBody = 'Coba tutup lalu buka lagi aplikasinya.';
+  static String noteToday(String date) => 'Hari ini · $date';
+  static String noteCount(int count) => '$count catatan';
+  static String noteFocusMinutes(int minutes) => '$minutes menit fokus';
 
   // Jadwal: minggu dan pilih tampilan (TASK-P073; SCR-P24, SCR-P26).
   static const String scheduleTitle = 'Jadwal';

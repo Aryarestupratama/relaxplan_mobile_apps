@@ -22,6 +22,8 @@ abstract final class RbIcons {
   static const IconData stretch = LucideIcons.activity;
   static const IconData eyeRest = LucideIcons.eye;
   static const IconData delete = LucideIcons.trash2;
+  static const IconData notePin = LucideIcons.pin;
+  static const IconData noteLink = LucideIcons.link;
   static const IconData expand = LucideIcons.chevronDown;
   static const IconData collapse = LucideIcons.chevronUp;
   static const IconData tasksEmpty = LucideIcons.clipboardList;
