@@ -18,6 +18,7 @@ import 'package:relaxplan/features/planner/state/split_state.dart';
 import 'package:relaxplan/features/planner/ui/split_applied_view.dart';
 import 'package:relaxplan/features/planner/ui/split_failure_view.dart';
 import 'package:relaxplan/features/planner/ui/split_form.dart';
+import 'package:relaxplan/features/planner/ui/split_header.dart';
 import 'package:relaxplan/features/planner/ui/split_loading_view.dart';
 import 'package:relaxplan/features/planner/ui/split_preview_view.dart';
 import 'package:relaxplan/features/tasks/data/task_draft.dart';
@@ -99,12 +100,30 @@ class SplitScreen extends ConsumerWidget {
         }
       },
       child: Scaffold(
-        appBar: AppBar(title: const Text(AppTexts.splitTitle)),
         body: SafeArea(
-          child: AiConsentGate(onDeclined: () => context.pop(), child: body),
+          child: Column(
+            children: <Widget>[
+              SplitHeader(step: _step(applied, result, preview)),
+              Expanded(
+                child: AiConsentGate(
+                  onDeclined: () => context.pop(),
+                  child: body,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
+  }
+
+  /// Langkah untuk penanda di kepala layar: 1 isian (juga saat memuat atau
+  /// gagal), 2 pratinjau, 3 sukses.
+  int _step(AppliedPlan? applied, SplitResult? result, SplitPreview? preview) {
+    if (applied != null && result != null) {
+      return 3;
+    }
+    return result != null && preview != null ? 2 : 1;
   }
 
   /// "Batalkan" (10 detik setelah Terapkan): menghapus semua tugas dari

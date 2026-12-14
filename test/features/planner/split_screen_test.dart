@@ -203,13 +203,6 @@ Future<void> _pump(
 }
 
 Future<void> _fillAndSubmit(WidgetTester tester) async {
-  await tester.enterText(
-    find.descendant(
-      of: find.byKey(const Key('split_minutes_field')),
-      matching: find.byType(TextField),
-    ),
-    '60',
-  );
   await tester.tap(find.byKey(const Key('split_submit')));
   await tester.pumpAndSettle();
 }
@@ -225,10 +218,17 @@ void main() {
     final _Planner planner = _Planner();
     await _pump(tester, planner, _Consent());
 
+    await tester.enterText(
+      find.descendant(
+        of: find.byKey(const Key('split_title_field')),
+        matching: find.byType(TextField),
+      ),
+      '',
+    );
     await tester.tap(find.byKey(const Key('split_submit')));
     await tester.pumpAndSettle();
 
-    expect(find.text(AppTexts.splitErrorMinutes), findsOneWidget);
+    expect(find.text(AppTexts.errorTitleRequired), findsOneWidget);
     expect(find.text(AppTexts.splitCheckFields), findsOneWidget);
     expect(planner.requests, isEmpty);
   });
@@ -267,7 +267,8 @@ void main() {
     await tester.tap(find.byKey(const Key('split_edit')));
     await tester.pumpAndSettle();
     expect(find.text('Laporan'), findsOneWidget);
-    expect(find.text('60'), findsOneWidget);
+    expect(find.byKey(const Key('split_minutes_value')), findsOneWidget);
+    expect(find.text('1 jam'), findsOneWidget);
   });
 
   testWidgets('jatah harian habis: tanpa "Coba lagi"', (tester) async {
@@ -319,7 +320,8 @@ void main() {
     await tester.tap(find.byKey(const Key('consent_accept')));
     await tester.pumpAndSettle();
     expect(find.text('Laporan'), findsOneWidget);
-    expect(find.text('60'), findsOneWidget);
+    expect(find.byKey(const Key('split_minutes_value')), findsOneWidget);
+    expect(find.text('1 jam'), findsOneWidget);
   });
 
   testWidgets('belum setuju: formulir tertahan gerbang', (tester) async {
@@ -527,13 +529,6 @@ void main() {
         plans: plans,
         clock: () => start,
       );
-      await tester.enterText(
-        find.descendant(
-          of: find.byKey(const Key('split_minutes_field')),
-          matching: find.byType(TextField),
-        ),
-        '60',
-      );
       await tester.ensureVisible(find.byKey(const Key('split_submit')));
       await tester.tap(find.byKey(const Key('split_submit')));
       await tester.pumpAndSettle();
@@ -595,6 +590,116 @@ void main() {
 
       expect(find.text(AppTexts.splitDailyBack('5 jam')), findsOneWidget);
       expect(find.byKey(const Key('split_retry')), findsNothing);
+    });
+  });
+
+  group('selaras mockup 9', () {
+    testWidgets('kepala: judul, "Langkah 1 dari 3", tiga segmen', (
+      tester,
+    ) async {
+      await _pump(tester, _Planner(), _Consent());
+
+      expect(find.text(AppTexts.splitTitle), findsOneWidget);
+      expect(find.text('Langkah 1 dari 3'), findsOneWidget);
+      for (int i = 1; i <= 3; i++) {
+        expect(find.byKey(Key('step_segment_$i')), findsOneWidget);
+      }
+      expect(find.byKey(const Key('split_back')), findsOneWidget);
+    });
+
+    testWidgets('langkah naik ke 2 di pratinjau dan 3 setelah Terapkan', (
+      tester,
+    ) async {
+      final DateTime start = DateTime(2026, 12, 6, 10);
+      final _Plans plans = _Plans(() => start);
+      final _Planner planner = _Planner()..result = _threeDays;
+      await _pump(
+        tester,
+        planner,
+        _Consent(),
+        plans: plans,
+        clock: () => start,
+      );
+      await _fillAndSubmit(tester);
+      expect(find.text('Langkah 2 dari 3'), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('split_apply')));
+      await tester.pumpAndSettle();
+      expect(find.text('Langkah 3 dari 3'), findsOneWidget);
+    });
+
+    testWidgets(
+      'pil tanggal singkat dan sebaris: "Min, 6 Des" dan "Sel, 8 Des"',
+      (tester) async {
+        await _pump(tester, _Planner(), _Consent());
+
+        expect(
+          find.descendant(
+            of: find.byKey(const Key('split_start_pill')),
+            matching: find.text('Min, 6 Des'),
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(
+            of: find.byKey(const Key('split_deadline_pill')),
+            matching: find.text('Sel, 8 Des'),
+          ),
+          findsOneWidget,
+        );
+        expect(find.text(AppTexts.splitStartLabel), findsOneWidget);
+        expect(find.text(AppTexts.splitDeadlineLabel), findsOneWidget);
+        expect(
+          tester.getTopLeft(find.byKey(const Key('split_start_pill'))).dy,
+          tester.getTopLeft(find.byKey(const Key('split_deadline_pill'))).dy,
+        );
+      },
+    );
+
+    testWidgets(
+      'stepper: bawaan 1 jam, tambah dua kali (30 mnt) lalu terkirim',
+      (tester) async {
+        final _Planner planner = _Planner();
+        await _pump(tester, planner, _Consent());
+        expect(find.text('1 jam'), findsOneWidget);
+
+        await tester.tap(find.byKey(const Key('split_minutes_increase')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('split_minutes_increase')));
+        await tester.pumpAndSettle();
+        expect(find.text('1 jam 30 mnt'), findsOneWidget);
+
+        await _fillAndSubmit(tester);
+        expect(planner.requests.single.minutesPerDay, 90);
+      },
+    );
+
+    testWidgets('lingkaran hari: ketuk memilih dan membatalkan', (
+      tester,
+    ) async {
+      final _Planner planner = _Planner();
+      await _pump(tester, planner, _Consent());
+
+      await tester.tap(find.byKey(const Key('split_skip_6')));
+      await tester.tap(find.byKey(const Key('split_skip_7')));
+      await tester.tap(find.byKey(const Key('split_skip_6')));
+      await tester.pumpAndSettle();
+      await _fillAndSubmit(tester);
+
+      expect(planner.requests.single.skipWeekdays, <int>[7]);
+    });
+
+    testWidgets('teks sesuai mockup: label, keterangan, tombol', (
+      tester,
+    ) async {
+      await _pump(tester, _Planner(), _Consent());
+
+      expect(find.text(AppTexts.splitIntro), findsOneWidget);
+      expect(find.text('Waktu per hari'), findsOneWidget);
+      expect(find.text(AppTexts.splitMinutesHint), findsOneWidget);
+      expect(find.text(AppTexts.splitSkipHint), findsOneWidget);
+      expect(find.text('Catatan (opsional)'), findsOneWidget);
+      expect(find.text(AppTexts.splitSubmit), findsOneWidget);
     });
   });
 

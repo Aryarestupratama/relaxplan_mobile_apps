@@ -100,6 +100,19 @@ abstract final class TaskLabels {
     return DateFormat(pattern, _locale).format(date);
   }
 
+  /// Tanggal di pil formulir Bagi dengan AI (mockup 9): "Kam, 3 Des", dengan
+  /// tahun bila bukan tahun [now].
+  static String shortFormDate(String date, {required DateTime now}) {
+    final DateTime? parsed = FloatingTime.parseDate(date);
+    if (parsed == null) {
+      return date;
+    }
+    final String pattern = parsed.year == now.year
+        ? 'EEE, d MMM'
+        : 'EEE, d MMM y';
+    return DateFormat(pattern, _locale).format(parsed);
+  }
+
   /// Teks keterlambatan, atau null bila tenggat belum lewat. Nadanya
   /// netral dan tidak memakai kata seru (Design bagian 8).
   static String? overdue({

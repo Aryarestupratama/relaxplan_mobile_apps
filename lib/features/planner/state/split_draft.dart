@@ -1,3 +1,5 @@
+import 'package:relaxplan/core/config/app_constants.dart';
+
 /// Isi formulir Bagi dengan AI selama layar terbuka. Hanya di memori
 /// (RULE-P031).
 class SplitDraft {
@@ -6,7 +8,7 @@ class SplitDraft {
     this.title = '',
     this.categoryId,
     this.deadline,
-    this.minutesText = '',
+    this.minutes = AppConstants.splitMinutesDefault,
     this.skipWeekdays = const <int>{},
     this.note = '',
   });
@@ -17,7 +19,9 @@ class SplitDraft {
   /// `YYYY-MM-DD`.
   final String startDate;
   final String? deadline;
-  final String minutesText;
+
+  /// Waktu per hari dalam menit (stepper, mockup 9).
+  final int minutes;
 
   /// Nomor hari ISO: 1 (Senin) sampai 7 (Minggu).
   final Set<int> skipWeekdays;
@@ -27,7 +31,7 @@ class SplitDraft {
     String? title,
     String? startDate,
     String? deadline,
-    String? minutesText,
+    int? minutes,
     Set<int>? skipWeekdays,
     String? note,
   }) {
@@ -36,7 +40,7 @@ class SplitDraft {
       categoryId: categoryId,
       startDate: startDate ?? this.startDate,
       deadline: deadline ?? this.deadline,
-      minutesText: minutesText ?? this.minutesText,
+      minutes: minutes ?? this.minutes,
       skipWeekdays: skipWeekdays ?? this.skipWeekdays,
       note: note ?? this.note,
     );
@@ -49,7 +53,7 @@ class SplitDraft {
       categoryId: id,
       startDate: startDate,
       deadline: deadline,
-      minutesText: minutesText,
+      minutes: minutes,
       skipWeekdays: skipWeekdays,
       note: note,
     );

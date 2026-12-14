@@ -41,6 +41,16 @@ void main() {
     expect(TaskLabels.formDate('bukan-tanggal', now: now), 'bukan-tanggal');
   });
 
+  test('shortFormDate: hari singkat, tahun bila beda tahun', () {
+    expect(TaskLabels.shortFormDate('2026-12-03', now: now), 'Kam, 3 Des');
+    expect(TaskLabels.shortFormDate('2026-12-09', now: now), 'Rab, 9 Des');
+    expect(TaskLabels.shortFormDate('2027-01-02', now: now), 'Sab, 2 Jan 2027');
+    expect(
+      TaskLabels.shortFormDate('bukan-tanggal', now: now),
+      'bukan-tanggal',
+    );
+  });
+
   test('overdue: null, hitungan hari, dan hari yang sama', () {
     String? overdue(String date, [String? time]) => TaskLabels.overdue(
       dueDate: date,

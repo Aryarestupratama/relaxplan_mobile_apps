@@ -5,6 +5,9 @@ abstract final class RbSize {
 
   static const double icon = 24;
   static const double iconSmall = 20;
+
+  /// Ikon centang kecil di atas nama hari pada pemilih hari (mockup 9).
+  static const double iconTiny = 14;
   static const double chipHeight = 32;
   static const double progressBarHeight = 8;
   static const double navAddButton = 52;
@@ -33,6 +36,9 @@ abstract final class RbSize {
   /// Titik `PageIndicator` (CMP-P17): lingkaran tidak aktif dan pil aktif.
   static const double pageDot = 8;
   static const double pageDotActiveWidth = 24;
+
+  /// Tinggi satu segmen penanda langkah (CMP-P17 varian segmen, mockup 9).
+  static const double stepSegmentHeight = 4;
 
   /// Lebar garis: biasa dan terpilih (Design bagian 2).
   static const double borderWidth = 1;

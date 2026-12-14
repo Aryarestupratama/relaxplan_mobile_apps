@@ -98,9 +98,8 @@ abstract final class SplitFormValidator {
       }
     }
 
-    final int? minutes = parseMinutes(draft.minutesText);
+    final int minutes = draft.minutes;
     final bool minutesValid =
-        minutes != null &&
         minutes >= AppConstants.estimateMinMinutes &&
         minutes <= AppConstants.estimateMaxMinutes;
 
@@ -115,14 +114,11 @@ abstract final class SplitFormValidator {
     );
   }
 
-  static int? parseMinutes(String text) => int.tryParse(text.trim());
-
   /// Permintaan dari isian yang sudah lolos [validate]; `null` bila belum
   /// lengkap.
   static SplitRequest? toRequest(SplitDraft draft) {
     final String? deadline = draft.deadline;
-    final int? minutes = parseMinutes(draft.minutesText);
-    if (deadline == null || minutes == null) {
+    if (deadline == null) {
       return null;
     }
     final String note = draft.note.trim();
@@ -131,7 +127,7 @@ abstract final class SplitFormValidator {
       categoryId: draft.categoryId,
       startDate: draft.startDate,
       deadline: deadline,
-      minutesPerDay: minutes,
+      minutesPerDay: draft.minutes,
       skipWeekdays: draft.skipWeekdays.toList()..sort(),
       note: note.isEmpty ? null : note,
     );

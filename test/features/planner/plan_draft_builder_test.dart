@@ -40,7 +40,7 @@ SplitDraft _draft({
     title: title,
     startDate: '2026-12-06',
     deadline: deadline,
-    minutesText: '60',
+    minutes: 60,
     skipWeekdays: skip,
   ).withCategory('cat-1');
 }

@@ -12,7 +12,7 @@ const SplitDraft _valid = SplitDraft(
   title: 'Laporan praktikum',
   startDate: _today,
   deadline: '2026-12-10',
-  minutesText: '60',
+  minutes: 60,
 );
 
 SplitFormErrors _validate(SplitDraft draft) => SplitFormValidator.validate(
@@ -32,17 +32,18 @@ void main() {
     );
     expect(errors.title, AppTexts.errorTitleRequired);
     expect(errors.deadline, AppTexts.splitErrorDeadlineRequired);
-    expect(errors.minutes, AppTexts.splitErrorMinutes);
+    // Menit punya bawaan (stepper), jadi isian kosong tidak galat di sini.
+    expect(errors.minutes, isNull);
 
-    for (final String bad in <String>['0', '1441', 'abc']) {
+    for (final int bad in <int>[0, 1441, -15]) {
       expect(
-        _validate(_valid.copyWith(minutesText: bad)).minutes,
+        _validate(_valid.copyWith(minutes: bad)).minutes,
         AppTexts.splitErrorMinutes,
-        reason: bad,
+        reason: '$bad',
       );
     }
-    for (final String good in <String>['1', '1440']) {
-      expect(_validate(_valid.copyWith(minutesText: good)).minutes, isNull);
+    for (final int good in <int>[1, 15, 720, 1440]) {
+      expect(_validate(_valid.copyWith(minutes: good)).minutes, isNull);
     }
   });
 

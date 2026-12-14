@@ -193,6 +193,15 @@ abstract final class AppConstants {
   static const int splitPortionMin = 1;
   static const int splitPortionStep = 5;
 
+  /// Stepper "Waktu per hari" di formulir Bagi dengan AI (mockup 9):
+  /// bawaan, langkah, dan batas dalam menit. Batasnya sama dengan baris
+  /// rencana yang disinkron (15..720), jadi tidak ada nilai yang dipotong
+  /// (OQ-P34); server sendiri menerima 1..1440.
+  static const int splitMinutesDefault = 60;
+  static const int splitMinutesStep = 15;
+  static const int splitMinutesMin = 15;
+  static const int splitMinutesMax = 720;
+
   /// Batas `minutes_per_day` pada baris rencana yang disinkron (Schema
   /// ENT-P02: 15..720). Lebih sempit dari batas `POST /relaxplan/split`
   /// (1..1440), jadi nilai di baris rencana dipotong ke rentang ini

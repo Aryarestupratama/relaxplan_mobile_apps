@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:relaxplan/core/db/app_database.dart';
 import 'package:relaxplan/core/db/db_providers.dart';
@@ -11,12 +10,12 @@ import 'package:relaxplan/core/theme/rb_icons.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/core/time/floating_time.dart';
 import 'package:relaxplan/features/categories/state/category_providers.dart';
-import 'package:relaxplan/features/planner/data/split_limits.dart';
 import 'package:relaxplan/features/planner/state/split_controller.dart';
 import 'package:relaxplan/features/planner/state/split_draft.dart';
 import 'package:relaxplan/features/planner/state/split_prefill.dart';
 import 'package:relaxplan/features/planner/state/split_state.dart';
-import 'package:relaxplan/features/planner/ui/split_labels.dart';
+import 'package:relaxplan/features/planner/ui/split_minutes_stepper.dart';
+import 'package:relaxplan/features/planner/ui/split_weekday_row.dart';
 import 'package:relaxplan/features/settings/state/settings_providers.dart';
 import 'package:relaxplan/features/tasks/ui/task_labels.dart';
 import 'package:relaxplan/shared/widgets/app_chip.dart';
@@ -25,7 +24,9 @@ import 'package:relaxplan/shared/widgets/error_alert.dart';
 import 'package:relaxplan/shared/widgets/input_field.dart';
 
 /// Formulir Bagi dengan AI (SCR-P13, FR-P012). Hanya isian di sini yang
-/// dikirim (FR-P018).
+/// dikirim (FR-P018). Tata letak mengikuti mockup 9 (TASK-P083): dua pil
+/// tanggal sebaris, stepper waktu per hari, lingkaran hari, dan tombol
+/// "Buat pembagian" yang menempel di bawah layar.
 class SplitForm extends ConsumerStatefulWidget {
   const SplitForm({required this.prefill, super.key});
 
@@ -37,7 +38,6 @@ class SplitForm extends ConsumerStatefulWidget {
 
 class _SplitFormState extends ConsumerState<SplitForm> {
   late final TextEditingController _title;
-  late final TextEditingController _minutes;
   late final TextEditingController _note;
 
   @override
@@ -47,14 +47,12 @@ class _SplitFormState extends ConsumerState<SplitForm> {
         .read(splitControllerProvider(widget.prefill))
         .draft;
     _title = TextEditingController(text: draft.title);
-    _minutes = TextEditingController(text: draft.minutesText);
     _note = TextEditingController(text: draft.note);
   }
 
   @override
   void dispose() {
     _title.dispose();
-    _minutes.dispose();
     _note.dispose();
     super.dispose();
   }
@@ -116,149 +114,221 @@ class _SplitFormState extends ConsumerState<SplitForm> {
     final SplitDraft draft = state.draft;
     final List<Category> categories =
         ref.watch(categoriesProvider).value ?? const <Category>[];
-    final SplitLimits limits =
-        ref.watch(splitLimitsProvider).value ?? SplitLimits.fallback;
     final colors = context.rbColors;
     final text = context.rbText;
     final space = context.rbSpace;
+    final DateTime now = ref.read(clockProvider)();
     final String? deadline = draft.deadline;
     final String? notice = state.notice;
+    final EdgeInsets inset = EdgeInsets.symmetric(
+      horizontal: space.screenPadding,
+    );
 
-    return SingleChildScrollView(
-      padding: EdgeInsets.all(space.screenPadding),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          Text(AppTexts.splitIntro, style: text.body),
-          SizedBox(height: space.lg),
-          if (notice != null) ...<Widget>[
-            ErrorAlert(icon: RbIcons.errorField, message: notice),
-            SizedBox(height: space.lg),
-          ],
-          InputField(
-            key: const Key('split_title_field'),
-            label: AppTexts.taskNameLabel,
-            hint: AppTexts.taskNameHint,
-            controller: _title,
-            errorText: state.errors.title,
-            textInputAction: TextInputAction.next,
-            onChanged: (String v) =>
-                _controller.edit(_draft.copyWith(title: v)),
-          ),
-          SizedBox(height: space.lg),
-          const _Label(AppTexts.categoryLabel),
-          Wrap(
-            spacing: space.sm,
-            runSpacing: space.xs,
-            children: <Widget>[
-              AppChip(
-                label: AppTexts.noCategory,
-                icon: RbIcons.uncategorized,
-                selected: draft.categoryId == null,
-                onTap: () => _controller.edit(_draft.withCategory(null)),
-              ),
-              for (final Category c in categories)
-                AppChip(
-                  label: c.name,
-                  icon: RbIcons.category(c.iconKey),
-                  background: colors.categoryBackground(c.colorKey),
-                  selected: draft.categoryId == c.id,
-                  onTap: () => _controller.edit(_draft.withCategory(c.id)),
-                ),
-            ],
-          ),
-          _FieldError(state.errors.category),
-          SizedBox(height: space.lg),
-          const _Label(AppTexts.splitStartLabel),
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: DateTimePill(
-              key: const Key('split_start_pill'),
-              icon: RbIcons.calendar,
-              hint: AppTexts.pickDate,
-              semanticsLabel: AppTexts.splitStartLabel,
-              value: TaskLabels.fullDate(draft.startDate),
-              onTap: () => unawaited(_pickStart()),
-            ),
-          ),
-          _FieldError(state.errors.startDate),
-          SizedBox(height: space.lg),
-          const _Label(AppTexts.splitDeadlineLabel),
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: DateTimePill(
-              key: const Key('split_deadline_pill'),
-              icon: RbIcons.calendar,
-              hint: AppTexts.pickDate,
-              semanticsLabel: AppTexts.splitDeadlineLabel,
-              value: deadline == null ? null : TaskLabels.fullDate(deadline),
-              onTap: () => unawaited(_pickDeadline()),
-            ),
-          ),
-          _FieldError(state.errors.deadline),
-          SizedBox(height: space.lg),
-          InputField(
-            key: const Key('split_minutes_field'),
-            label: AppTexts.splitMinutesLabel,
-            hint: AppTexts.splitMinutesHint,
-            controller: _minutes,
-            errorText: state.errors.minutes,
-            keyboardType: TextInputType.number,
-            textInputAction: TextInputAction.next,
-            inputFormatters: <TextInputFormatter>[
-              FilteringTextInputFormatter.digitsOnly,
-            ],
-            onChanged: (String v) =>
-                _controller.edit(_draft.copyWith(minutesText: v)),
-          ),
-          SizedBox(height: space.lg),
-          const _Label(AppTexts.splitSkipLabel),
-          Wrap(
-            spacing: space.sm,
-            runSpacing: space.xs,
-            children: <Widget>[
-              for (int day = 1; day <= SplitLabels.shortDays.length; day++)
-                AppChip(
-                  key: Key('split_skip_$day'),
-                  label: SplitLabels.shortDays[day - 1],
-                  semanticsLabel: AppTexts.splitSkipDay(
-                    SplitLabels.fullDays[day - 1],
+    return Column(
+      children: <Widget>[
+        Expanded(
+          child: SingleChildScrollView(
+            padding: EdgeInsets.symmetric(vertical: space.screenPadding),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                Padding(
+                  padding: inset,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: <Widget>[
+                      Text(AppTexts.splitIntro, style: text.body),
+                      SizedBox(height: space.lg),
+                      if (notice != null) ...<Widget>[
+                        ErrorAlert(icon: RbIcons.errorField, message: notice),
+                        SizedBox(height: space.lg),
+                      ],
+                      InputField(
+                        key: const Key('split_title_field'),
+                        label: AppTexts.taskNameLabel,
+                        hint: AppTexts.taskNameHint,
+                        controller: _title,
+                        errorText: state.errors.title,
+                        textInputAction: TextInputAction.next,
+                        onChanged: (String v) =>
+                            _controller.edit(_draft.copyWith(title: v)),
+                      ),
+                      SizedBox(height: space.lg),
+                      const _Label(AppTexts.categoryLabel),
+                      Wrap(
+                        spacing: space.sm,
+                        runSpacing: space.xs,
+                        children: <Widget>[
+                          for (final Category c in categories)
+                            AppChip(
+                              label: c.name,
+                              icon: RbIcons.category(c.iconKey),
+                              background: colors.categoryBackground(c.colorKey),
+                              selected: draft.categoryId == c.id,
+                              onTap: () =>
+                                  _controller.edit(_draft.withCategory(c.id)),
+                            ),
+                          AppChip(
+                            label: AppTexts.noCategory,
+                            icon: RbIcons.uncategorized,
+                            selected: draft.categoryId == null,
+                            onTap: () =>
+                                _controller.edit(_draft.withCategory(null)),
+                          ),
+                        ],
+                      ),
+                      _FieldError(state.errors.category),
+                      SizedBox(height: space.lg),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Expanded(
+                            child: _DateField(
+                              label: AppTexts.splitStartLabel,
+                              pillKey: const Key('split_start_pill'),
+                              value: TaskLabels.shortFormDate(
+                                draft.startDate,
+                                now: now,
+                              ),
+                              error: state.errors.startDate,
+                              onTap: () => unawaited(_pickStart()),
+                            ),
+                          ),
+                          SizedBox(width: space.md),
+                          Expanded(
+                            child: _DateField(
+                              label: AppTexts.splitDeadlineLabel,
+                              pillKey: const Key('split_deadline_pill'),
+                              value: deadline == null
+                                  ? null
+                                  : TaskLabels.shortFormDate(
+                                      deadline,
+                                      now: now,
+                                    ),
+                              error: state.errors.deadline,
+                              onTap: () => unawaited(_pickDeadline()),
+                            ),
+                          ),
+                        ],
+                      ),
+                      SizedBox(height: space.lg),
+                      SplitMinutesStepper(
+                        minutes: draft.minutes,
+                        onChanged: (int v) =>
+                            _controller.edit(_draft.copyWith(minutes: v)),
+                      ),
+                      _FieldError(state.errors.minutes),
+                      SizedBox(height: space.lg),
+                      const _Label(AppTexts.splitSkipLabel),
+                    ],
                   ),
-                  selected: draft.skipWeekdays.contains(day),
-                  onTap: () => _toggleDay(day),
                 ),
+                // Hampir selebar layar: tujuh sel perlu >= 48dp (RULE-P055).
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: space.sm),
+                  child: SplitWeekdayRow(
+                    skipped: draft.skipWeekdays,
+                    onToggle: _toggleDay,
+                  ),
+                ),
+                Padding(
+                  padding: inset,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: <Widget>[
+                      SizedBox(height: space.xs),
+                      Text(
+                        AppTexts.splitSkipHint,
+                        style: text.small.copyWith(color: colors.textSecondary),
+                      ),
+                      _FieldError(state.errors.skipWeekdays),
+                      SizedBox(height: space.lg),
+                      InputField(
+                        key: const Key('split_note_field'),
+                        label: AppTexts.splitNoteLabel,
+                        hint: AppTexts.splitNoteHint,
+                        controller: _note,
+                        errorText: state.errors.note,
+                        maxLines: 4,
+                        keyboardType: TextInputType.multiline,
+                        onChanged: (String v) =>
+                            _controller.edit(_draft.copyWith(note: v)),
+                      ),
+                      SizedBox(height: space.lg),
+                      Text(AppTexts.splitPrivacyNote, style: text.small),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        Padding(
+          padding: EdgeInsets.fromLTRB(
+            space.screenPadding,
+            space.sm,
+            space.screenPadding,
+            space.screenPadding,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              if (state.errors.hasAny) ...<Widget>[
+                const ErrorAlert(
+                  icon: RbIcons.errorField,
+                  message: AppTexts.splitCheckFields,
+                ),
+                SizedBox(height: space.md),
+              ],
+              FilledButton.icon(
+                key: const Key('split_submit'),
+                onPressed: () => unawaited(_controller.submit()),
+                icon: const Icon(RbIcons.ai),
+                label: const Text(AppTexts.splitSubmit),
+              ),
             ],
           ),
-          _FieldError(state.errors.skipWeekdays),
-          SizedBox(height: space.lg),
-          InputField(
-            key: const Key('split_note_field'),
-            label: AppTexts.splitNoteLabel(limits.noteMaxChars),
-            hint: AppTexts.splitNoteHint,
-            controller: _note,
-            errorText: state.errors.note,
-            maxLines: 4,
-            keyboardType: TextInputType.multiline,
-            onChanged: (String v) => _controller.edit(_draft.copyWith(note: v)),
-          ),
-          SizedBox(height: space.lg),
-          Text(AppTexts.splitPrivacyNote, style: text.small),
-          SizedBox(height: space.lg),
-          if (state.errors.hasAny) ...<Widget>[
-            const ErrorAlert(
-              icon: RbIcons.errorField,
-              message: AppTexts.splitCheckFields,
-            ),
-            SizedBox(height: space.md),
-          ],
-          FilledButton(
-            key: const Key('split_submit'),
-            onPressed: () => unawaited(_controller.submit()),
-            child: const Text(AppTexts.splitSubmit),
-          ),
-          const SizedBox(height: RbSize.touchTarget),
-        ],
-      ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Label di atas pil tanggal, pil selebar kolom (mockup 9), dan galat di
+/// bawahnya.
+class _DateField extends StatelessWidget {
+  const _DateField({
+    required this.label,
+    required this.pillKey,
+    required this.value,
+    required this.error,
+    required this.onTap,
+  });
+
+  final String label;
+  final Key pillKey;
+  final String? value;
+  final String? error;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        _Label(label),
+        DateTimePill(
+          key: pillKey,
+          icon: RbIcons.calendar,
+          hint: AppTexts.pickDate,
+          semanticsLabel: label,
+          value: value,
+          stretch: true,
+          showChevron: false,
+          onTap: onTap,
+        ),
+        _FieldError(error),
+      ],
     );
   }
 }
