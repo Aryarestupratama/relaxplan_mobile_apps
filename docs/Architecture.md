@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Architecture
-Version: 0.88 | Status: Draft | Last updated: 2026-12-14
+Version: 0.89 | Status: Draft | Last updated: 2026-12-14
 Depends on: PRD Relaxplan Mobile, Architecture RelaxMate Mobile, Architecture RelaxBoss (web), Schema Relaxplan Mobile, Rules Relaxplan Mobile | Owner: Founder (solo developer)
 
 Label: `[Verified]` ada sumber (untuk bagian yang disalin dari RelaxMate: Architecture RelaxMate Mobile), `[Inference]` kesimpulan, `[Assumption]` bisa diubah. **Belum ada kode Relaxplan**; semua yang tidak berlabel `[Verified]` adalah rencana dan harus diperbarui mengikuti kode begitu ada (bila berbeda dari kode, kode yang benar). Kedalaman: **Lite**. Dokumen ini hanya mengatur sisi mobile dan tambahan di backend. Subsistem AI (rotasi key, `ChatCompletionClient`, `CrisisDetector`), enkripsi, dan admin tetap di Architecture web dan tidak diulang.
@@ -752,7 +752,7 @@ Sheet "Pilih tampilan" (SCR-P26) disamakan dengan mockup 16; token tetap dari ko
 - **Tombol:** hanya Hentikan (`focus_stop_button`, `IconButton.outlined` 56dp, ikon kotak). Jeda, lompat, dan \"Setelah sesi ini\" tidak dibangun (OQ-P63).
 - **Terverifikasi:** belum (sandbox tanpa Flutter).
 
-### 6.49 Selaras mockup: Fokus istirahat (implementasi TASK-P083, kelompok H, mockup 19) `[Assumption: belum diuji founder]`
+### 6.49 Selaras mockup: Fokus istirahat (implementasi TASK-P083, kelompok H, mockup 19) `[Verified]`
 
 `FocusBreakView` (SCR-P29) disamakan dengan mockup 19; token tetap dari kode (RULE-P056):
 
@@ -1051,3 +1051,4 @@ Alat pengembangan di luar aplikasi: Node.js untuk `tool/mock_api.mjs` dan `tool/
 | 0.86 | 2026-12-14 | 6.47: perbaikan (juga `FocusTaskCard`: tombol di bawah teks pada teks sistem besar) setelah `flutter test` founder (cincin `FocusTimerDial`: chip di luar `FittedBox`; tes mengetuk dengan `_tapVisible`; peringatan Drift dimatikan di tes). Belum dijalankan. |
 | 0.87 | 2026-12-14 | TASK-P083 kelompok F dikonfirmasi (6.47 `[Verified]`); kelompok G (mockup 18): bagian 6.48 (Fokus berjalan: pil sesi, cincin dengan titik, kartu tugas saat ini; OQ-P63). Belum dijalankan. |
 | 0.88 | 2026-12-14 | TASK-P083 kelompok G dikonfirmasi (6.48 `[Verified]`); kelompok H (mockup 19): bagian 6.49 (Fokus istirahat: bar atas mint, panel dengan cincin menyusut, tata letak kartu dan tombol; OQ-P64). Belum dijalankan. |
+| 0.89 | 2026-12-14 | TASK-P083 kelompok H dikonfirmasi founder (6.49 `[Verified]`). Hanya label. |
