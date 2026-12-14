@@ -59,8 +59,8 @@ class SplitScreen extends ConsumerWidget {
         undoClosed: state.undoClosed,
         now: now,
         onUndo: () => unawaited(_undo(context, controller)),
-        onSeeTasks: () => context.pushReplacement(
-          AppRoutes.tasksPath(view: AppRoutes.viewList),
+        onSeeSchedule: () => context.pushReplacement(
+          AppRoutes.tasksPath(view: AppRoutes.viewWeek),
         ),
         onHome: () => context.go(AppRoutes.home),
       );

@@ -130,6 +130,16 @@ void main() {
       expect(tasks, hasLength(3));
       expect(applied.taskIds, tasks.map((Task t) => t.id).toList());
       expect(applied.taskCount, 3);
+      expect(applied.parts.map((AppliedPart p) => p.date).toList(), <String>[
+        '2026-12-06',
+        '2026-12-07',
+        '2026-12-08',
+      ]);
+      expect(applied.parts.map((AppliedPart p) => p.title).toList(), <String>[
+        'Kerangka',
+        'Isi',
+        'Rapikan',
+      ]);
       expect(applied.appliedAt, env.now);
 
       final Task first = tasks.first;

@@ -791,12 +791,17 @@ abstract final class AppTexts {
   static String splitQuotaLeft(int remaining) => remaining > 0
       ? 'Sisa jatah Bagi dengan AI hari ini: $remaining kali.'
       : 'Jatah Bagi dengan AI hari ini sudah habis. Besok tersedia lagi.';
-  static const String splitAppliedTitle = 'Jadwalmu sudah dibuat';
+  static const String splitAppliedTitle = 'Jadwal berhasil ditambahkan';
   static String splitAppliedMessage(int count) =>
-      '$count tugas sudah masuk ke daftarmu.';
-  static const String splitSeeTasks = 'Lihat tugas';
+      '$count bagian tugas sudah masuk ke daftar dan jadwalmu.';
+  static String splitAppliedItem(String date, String title) => '$date · $title';
+  static String splitAppliedMore(int count) => '+$count lainnya';
+  static const String splitSeeSchedule = 'Lihat jadwal';
   static const String splitBackHome = 'Kembali ke Beranda';
-  static String splitUndoLabel(int seconds) => 'Batalkan ($seconds detik)';
+  static const String splitUndo = 'Batalkan';
+  static const String splitUndoHintLead = 'Kamu bisa membatalkan ';
+  static String splitUndoHintCountdown(int seconds) => 'dalam $seconds detik';
+  static const String splitUndoHintTail = '.';
   static const String splitUndone =
       'Pembagian dibatalkan. Tugasnya sudah dihapus lagi.';
   static const String splitUndoBlocked =

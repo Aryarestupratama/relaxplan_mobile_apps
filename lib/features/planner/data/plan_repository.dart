@@ -101,6 +101,10 @@ class PlanRepository {
         planId: planId,
         taskIds: List<String>.unmodifiable(taskIds),
         appliedAt: appliedAt,
+        parts: List<AppliedPart>.unmodifiable(<AppliedPart>[
+          for (final PlanPartDraft part in draft.parts)
+            AppliedPart(date: part.date, title: part.title),
+        ]),
       );
     });
   }

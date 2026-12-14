@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Architecture
-Version: 0.78 | Status: Draft | Last updated: 2026-12-14
+Version: 0.79 | Status: Draft | Last updated: 2026-12-14
 Depends on: PRD Relaxplan Mobile, Architecture RelaxMate Mobile, Architecture RelaxBoss (web), Schema Relaxplan Mobile, Rules Relaxplan Mobile | Owner: Founder (solo developer)
 
 Label: `[Verified]` ada sumber (untuk bagian yang disalin dari RelaxMate: Architecture RelaxMate Mobile), `[Inference]` kesimpulan, `[Assumption]` bisa diubah. **Belum ada kode Relaxplan**; semua yang tidak berlabel `[Verified]` adalah rencana dan harus diperbarui mengikuti kode begitu ada (bila berbeda dari kode, kode yang benar). Kedalaman: **Lite**. Dokumen ini hanya mengatur sisi mobile dan tambahan di backend. Subsistem AI (rotasi key, `ChatCompletionClient`, `CrisisDetector`), enkripsi, dan admin tetap di Architecture web dan tidak diulang.
@@ -652,7 +652,7 @@ Manifest debug dan profile hanya menambah `INTERNET`; cleartext hanya di debug. 
 - **Tes:** `split_screen_test.dart` grup "selaras mockup 10 (memuat)" (isi layar, Batal mengembalikan isian utuh dan membuang jawaban terlambat, galat terlambat tidak memunculkan SCR-P17, aksesibilitas 200%); fake `_Planner` mendapat `gate` (`Completer`).
 - **Belum diuji:** semua (`analyze`, `test`, perangkat); tampilan skala 200% dan TalkBack pada layar ini.
 
-### 6.41 Selaras mockup: Bagi dengan AI, pratinjau (implementasi TASK-P083, kelompok A, mockup 11) `[Assumption: belum diuji founder]`
+### 6.41 Selaras mockup: Bagi dengan AI, pratinjau (implementasi TASK-P083, kelompok A, mockup 11) `[Verified: dikonfirmasi founder 2026-12-14; hasil per butir tidak dirinci]`
 
 - **Berkas:** baru `planner/ui/{split_summary_panel,split_timeline_row,split_rest_day_card}.dart` (`SplitSummaryPanel`, `SplitTimelineRow`, `SplitRestDayCard`) dan `shared/widgets/round_step_button.dart` (`RoundStepButton`, diekstrak dari `split_minutes_stepper.dart`). Diubah: `planner/ui/{split_preview_view,day_plan_card,split_header,split_labels,split_screen,split_minutes_stepper}.dart`, `planner/state/split_preview.dart`, `planner/data/split_result.dart` (`SplitItem.copyWith(minutes:)`), `shared/widgets/surface_card.dart` (`borderColor`, `borderWidth`), token `RbSize.splitRailWidth` 24, `splitRailDot` 10, `splitRestIconCircle` 32, dan `AppTexts`.
 - **Kepala:** `SplitHeader` menerima `title`; langkah 2 memakai "Pratinjau jadwal" (judul `h2` di badan layar dihapus agar tidak ganda).
@@ -667,6 +667,19 @@ Manifest debug dan profile hanya menambah `INTERNET`; cleartext hanya di debug. 
 - **Tanpa perubahan:** skema Drift, sinkron, backend (repo web tidak berubah), izin, paket, `SplitController`, `PlanDraftBuilder`, `PlanRepository`, layar hasil dan gagal.
 - **Tes:** `split_screen_test.dart` grup "selaras mockup 11 (pratinjau)" (11 tes) dan penyesuaian tes lama (membuka kartu lebih dulu); `split_preview_test.dart` grup menit mengikuti porsi; `split_labels_test.dart` (`approx`).
 - **Belum diuji:** `analyze`, `test` widget, perangkat; tampilan skala 200% dan TalkBack pada layar ini; `IntrinsicHeight` pada baris garis waktu belum dijalankan.
+
+### 6.42 Selaras mockup: Bagi dengan AI, sukses (implementasi TASK-P083, kelompok A, mockup 12) `[Assumption: belum diuji founder]`
+
+- **Berkas:** baru `planner/ui/split_success_mark.dart` (`SplitSuccessMark`). Diubah: `planner/ui/{split_applied_view,split_screen}.dart`, `planner/data/{applied_plan,plan_repository}.dart` (`AppliedPart`, `AppliedPlan.parts`), token `RbSize.splitSuccessArea` 120, `splitSuccessTile` 72, `splitSuccessDot` 12, `splitAppliedBullet` 6, dan `AppTexts`.
+- **Kepala:** tidak berubah; langkah 3 sudah memakai judul "Bagi dengan AI", "Langkah 3 dari 3", dan tiga segmen terisi (6.39).
+- **Penanda sukses (`SplitSuccessMark`):** kotak `softMint` radius 24 berisi centang (menggantikan lingkaran 96dp) dengan dua titik hias (`softLavender`, `softSky`; semua saat ini alias lavender, OQ-DP1). Seluruhnya disembunyikan dari pembaca layar (arti sukses ada di judul).
+- **Isi:** judul "Jadwal berhasil ditambahkan" dan keterangan "n bagian tugas sudah masuk ke daftar dan jadwalmu." (live region). Kartu ringkasan (`SurfaceCard`, kunci `split_applied_list`) berisi baris titik penanda, "Kam, 3 Des · judul" (`TaskLabels.shortFormDate`), berurutan tanggal. Tiga bagian atau kurang tampil semua; lebih dari tiga tampil dua pertama dan "+n lainnya" (OQ-P56b). Isi kartu berasal dari `AppliedPlan.parts` (tanggal dan judul, diisi `PlanRepository.apply` dari `PlanDraft.parts`; hanya di memori, tidak ditulis ke disk). Bila `parts` kosong, kartu tidak tampil.
+- **Tombol (menempel di bawah, di luar area gulir):** "Lihat jadwal" (`split_see_schedule`, tombol utama; membuka `/tasks?view=week` lewat `pushReplacement`, menggantikan "Lihat tugas" yang membuka daftar, OQ-P56a), "Kembali ke Beranda" (`split_home`, kini tombol teks, bukan garis), "Batalkan" (`split_undo`, tautan bergaris bawah, 48dp) dan keterangan "Kamu bisa membatalkan dalam n detik." (`split_undo_hint`; "dalam n detik" tebal berwarna `primary`, karena tidak ada token biru). Hitung mundur memakai `CountdownBuilder` seperti sebelumnya (jam sistem, RULE-P075); "Batalkan" dan keterangan hilang bersama setelah 10 detik atau bila pembatalan sudah tidak berlaku. Label tombol lama "Batalkan (n detik)" dihapus; sisa waktu dibaca pembaca layar lewat keterangan.
+- **Dipertahankan walau tidak di mockup:** teks sisa jatah (`split_applied_quota`), di bawah kartu.
+- **Teks:** `splitAppliedTitle` dan `splitAppliedMessage` diganti teks mockup; baru `splitAppliedItem`, `splitAppliedMore`, `splitSeeSchedule`, `splitUndo`, `splitUndoHintLead`, `splitUndoHintCountdown`, `splitUndoHintTail`. Dihapus: `splitSeeTasks`, `splitUndoLabel`.
+- **Tanpa perubahan:** skema Drift, sinkron, backend (repo web tidak berubah), izin, paket, `SplitController` (termasuk `undo`), `PlanUndoResult`, layar isian, memuat, pratinjau, dan gagal.
+- **Tes:** `split_screen_test.dart` grup baru "selaras mockup 12 (sukses)" (7 tes) dan penyesuaian tes "Terapkan dan Batalkan" (teks, kunci, keterangan sisa waktu); `plan_repository_test.dart` (`AppliedPlan.parts`).
+- **Belum diuji:** `analyze`, `test`, perangkat; tampilan teks 200% dan TalkBack pada layar ini (bilah bawah berisi tiga tombol dan keterangan, perlu dilihat pada layar kecil).
 
 ## 7. Autentikasi (Sanctum Personal Access Token)
 
@@ -948,3 +961,4 @@ Alat pengembangan di luar aplikasi: Node.js untuk `tool/mock_api.mjs` dan `tool/
 | 0.76 | 2026-12-14 | TASK-P083 kelompok A dikonfirmasi founder (6.39 menjadi `[Verified]`). Tanpa perubahan perilaku. |
 | 0.77 | 2026-12-14 | TASK-P083 kelompok A (mockup 10): bagian 6.40 (Bagi dengan AI, memuat: panel ilustrasi, kerangka tiga baris, tombol Batal dengan `SplitController.cancel`). Belum diuji. |
 | 0.78 | 2026-12-14 | TASK-P083 kelompok A (mockup 11): bagian 6.41 (Bagi dengan AI, pratinjau: panel ringkasan, garis waktu dengan hari istirahat, kartu hari yang dapat dibuka, menit mengikuti porsi, bilah bawah). Belum diuji. |
+| 0.79 | 2026-12-14 | TASK-P083 kelompok A3 dikonfirmasi founder (6.41 menjadi `[Verified]`); kelompok A4 (mockup 12): bagian 6.42 (Bagi dengan AI, sukses: penanda sukses, kartu ringkasan, "Lihat jadwal", "Batalkan" dengan keterangan hitung mundur; `AppliedPlan.parts`; OQ-P56). Belum dijalankan di perangkat. |

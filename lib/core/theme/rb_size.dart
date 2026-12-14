@@ -112,4 +112,11 @@ abstract final class RbSize {
 
   /// Lingkaran ikon pada kartu hari istirahat dan tombol ubah hari.
   static const double splitRestIconCircle = 32;
+
+  /// Layar sukses Bagi dengan AI (mockup 12): area ilustrasi, kotak centang,
+  /// titik hias, dan titik penanda baris ringkasan.
+  static const double splitSuccessArea = 120;
+  static const double splitSuccessTile = 72;
+  static const double splitSuccessDot = 12;
+  static const double splitAppliedBullet = 6;
 }

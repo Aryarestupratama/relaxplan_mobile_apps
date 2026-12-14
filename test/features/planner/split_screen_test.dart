@@ -109,6 +109,13 @@ class _Planner implements PlannerRepository {
   }
 }
 
+/// Teks keterangan sisa waktu batal di layar sukses.
+String _undoHint() {
+  final Text hint =
+      find.byKey(const Key('split_undo_hint')).evaluate().single.widget as Text;
+  return hint.textSpan?.toPlainText() ?? '';
+}
+
 class _Plans implements PlanRepository {
   _Plans(this.clock);
 
@@ -129,6 +136,10 @@ class _Plans implements PlanRepository {
       planId: 'plan-1',
       taskIds: <String>[for (int i = 0; i < draft.parts.length; i++) 't$i'],
       appliedAt: clock(),
+      parts: <AppliedPart>[
+        for (final PlanPartDraft part in draft.parts)
+          AppliedPart(date: part.date, title: part.title),
+      ],
     );
   }
 
@@ -482,7 +493,8 @@ void main() {
       expect(find.text(AppTexts.splitAppliedTitle), findsOneWidget);
       expect(find.text(AppTexts.splitAppliedMessage(3)), findsOneWidget);
       expect(find.text(AppTexts.splitQuotaLeft(8)), findsOneWidget);
-      expect(find.text(AppTexts.splitUndoLabel(10)), findsOneWidget);
+      expect(find.byKey(const Key('split_undo')), findsOneWidget);
+      expect(_undoHint(), contains(AppTexts.splitUndoHintCountdown(10)));
       expect(find.byKey(const Key('split_apply')), findsNothing);
     });
 
@@ -531,12 +543,13 @@ void main() {
 
       now = start.add(const Duration(seconds: 4));
       await tester.pump(const Duration(seconds: 1));
-      expect(find.text(AppTexts.splitUndoLabel(6)), findsOneWidget);
+      expect(_undoHint(), contains(AppTexts.splitUndoHintCountdown(6)));
 
       now = start.add(const Duration(seconds: 11));
       await tester.pump(const Duration(seconds: 1));
       expect(find.byKey(const Key('split_undo')), findsNothing);
-      expect(find.byKey(const Key('split_see_tasks')), findsOneWidget);
+      expect(find.byKey(const Key('split_undo_hint')), findsNothing);
+      expect(find.byKey(const Key('split_see_schedule')), findsOneWidget);
     });
 
     testWidgets('Batalkan ditolak: pesan tampil dan tombol hilang', (
@@ -611,6 +624,115 @@ void main() {
       expect(find.text(AppTexts.splitAppliedTitle), findsOneWidget);
 
       await expectAccessibleTargets(tester);
+    });
+  });
+
+  group('selaras mockup 12 (sukses)', () {
+    final DateTime start = DateTime(2026, 12, 6, 10);
+
+    Future<void> applied(
+      WidgetTester tester, {
+      SplitResult? result,
+      DateTime Function()? clock,
+    }) async {
+      final _Planner planner = _Planner()..result = result ?? _mockupFiveDays;
+      await _pump(
+        tester,
+        planner,
+        _Consent(),
+        plans: _Plans(() => start),
+        clock: clock ?? () => start,
+      );
+      await _fillAndSubmit(tester);
+      await tester.tap(find.byKey(const Key('split_apply')));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('kepala: judul Bagi dengan AI dan langkah 3 dari 3', (
+      tester,
+    ) async {
+      await applied(tester);
+
+      expect(find.text(AppTexts.splitTitle), findsOneWidget);
+      expect(find.text('Langkah 3 dari 3'), findsOneWidget);
+      expect(find.byKey(const Key('split_success_mark')), findsOneWidget);
+    });
+
+    testWidgets('judul dan keterangan memakai teks mockup', (tester) async {
+      await applied(tester);
+
+      expect(find.text('Jadwal berhasil ditambahkan'), findsOneWidget);
+      expect(
+        find.text('5 bagian tugas sudah masuk ke daftar dan jadwalmu.'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('kartu ringkasan: dua baris pertama dan "+3 lainnya"', (
+      tester,
+    ) async {
+      await applied(tester);
+
+      expect(
+        find.text('Kam, 3 Des · Kerangka & kumpulkan data'),
+        findsOneWidget,
+      );
+      expect(find.text('Jum, 4 Des · Olah data praktikum'), findsOneWidget);
+      expect(find.byKey(const Key('split_applied_item_2')), findsNothing);
+      expect(find.text('+3 lainnya'), findsOneWidget);
+    });
+
+    testWidgets('tiga bagian atau kurang ditampilkan semua tanpa "lainnya"', (
+      tester,
+    ) async {
+      await applied(tester, result: _threeDays);
+
+      expect(find.byKey(const Key('split_applied_item_0')), findsOneWidget);
+      expect(find.byKey(const Key('split_applied_item_1')), findsOneWidget);
+      expect(find.byKey(const Key('split_applied_item_2')), findsOneWidget);
+      expect(find.byKey(const Key('split_applied_more')), findsNothing);
+    });
+
+    testWidgets('tombol Lihat jadwal, Kembali ke Beranda, Batalkan, dan hint', (
+      tester,
+    ) async {
+      await applied(tester);
+
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('split_see_schedule')),
+          matching: find.text('Lihat jadwal'),
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Kembali ke Beranda'), findsOneWidget);
+      expect(find.text('Batalkan'), findsOneWidget);
+      expect(_undoHint(), 'Kamu bisa membatalkan dalam 10 detik.');
+      expect(find.text('Lihat tugas'), findsNothing);
+    });
+
+    testWidgets('sisa jatah tetap tampil walau tidak di mockup', (
+      tester,
+    ) async {
+      await applied(tester);
+
+      expect(find.byKey(const Key('split_applied_quota')), findsOneWidget);
+      expect(find.text(AppTexts.splitQuotaLeft(7)), findsOneWidget);
+    });
+
+    testWidgets('setelah 10 detik Batalkan dan hint hilang, tombol tetap', (
+      tester,
+    ) async {
+      DateTime now = start;
+      await applied(tester, clock: () => now);
+
+      now = start.add(const Duration(seconds: 11));
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(find.byKey(const Key('split_undo')), findsNothing);
+      expect(find.byKey(const Key('split_undo_hint')), findsNothing);
+      expect(find.byKey(const Key('split_see_schedule')), findsOneWidget);
+      expect(find.byKey(const Key('split_home')), findsOneWidget);
     });
   });
 
