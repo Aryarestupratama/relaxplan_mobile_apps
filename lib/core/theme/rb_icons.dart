@@ -27,6 +27,7 @@ abstract final class RbIcons {
   static const IconData uncategorized = LucideIcons.tag;
   static const IconData subtasks = LucideIcons.listChecks;
   static const IconData edit = LucideIcons.pencil;
+  static const IconData more = LucideIcons.ellipsisVertical;
   static const IconData mail = LucideIcons.mail;
   static const IconData mailCheck = LucideIcons.mailCheck;
   static const IconData signOut = LucideIcons.logOut;

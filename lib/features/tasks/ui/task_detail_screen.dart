@@ -12,6 +12,7 @@ import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
 import 'package:relaxplan/core/time/day_clock.dart';
 import 'package:relaxplan/features/categories/state/category_providers.dart';
+import 'package:relaxplan/features/planner/state/plan_title_provider.dart';
 import 'package:relaxplan/features/settings/state/settings_providers.dart';
 import 'package:relaxplan/features/tasks/data/subtask_progress.dart';
 import 'package:relaxplan/features/tasks/data/task_values.dart';
@@ -20,17 +21,22 @@ import 'package:relaxplan/features/tasks/state/task_providers.dart';
 import 'package:relaxplan/features/tasks/ui/subtask_add_field.dart';
 import 'package:relaxplan/features/tasks/ui/subtask_row.dart';
 import 'package:relaxplan/features/tasks/ui/task_form_sheet.dart';
+import 'package:relaxplan/features/tasks/ui/task_detail_bottom_bar.dart';
+import 'package:relaxplan/features/tasks/ui/task_detail_hero.dart';
+import 'package:relaxplan/features/tasks/ui/task_detail_when.dart';
+import 'package:relaxplan/features/tasks/ui/task_labels.dart';
 import 'package:relaxplan/features/tasks/ui/task_meta_chips.dart';
 import 'package:relaxplan/features/tasks/ui/task_overdue_row.dart';
-import 'package:relaxplan/shared/widgets/app_segmented_control.dart';
+import 'package:relaxplan/shared/widgets/app_chip.dart';
 import 'package:relaxplan/shared/widgets/empty_state.dart';
 import 'package:relaxplan/shared/widgets/error_alert.dart';
-import 'package:relaxplan/shared/widgets/progress_bar.dart';
 import 'package:relaxplan/shared/widgets/snack.dart';
 import 'package:relaxplan/shared/widgets/surface_card.dart';
 
-/// Detail tugas (SCR-P11): judul, meta, deskripsi, status, dan checklist
-/// subtugas (FR-P005). Semua data dibaca dari basis data lokal, jadi layar
+/// Detail tugas (SCR-P11; mockup 15): panel kepala (kategori, judul, cincin
+/// progres), deskripsi, tanggal dan waktu, chip, checklist subtugas
+/// (FR-P005), dan bilah bawah "Mulai fokus" dengan tombol selesai. Status
+/// diubah lewat menu titik tiga di bar atas. Semua data dibaca dari basis data lokal, jadi layar
 /// bekerja penuh tanpa internet. "Ubah tugas" membuka formulir SCR-P10.
 class TaskDetailScreen extends ConsumerWidget {
   const TaskDetailScreen({super.key, required this.taskId});
@@ -49,20 +55,37 @@ class TaskDetailScreen extends ConsumerWidget {
           onPressed: () => Navigator.of(context).maybePop(),
           icon: Icon(RbIcons.back, color: context.rbColors.primary),
         ),
-        title: Semantics(
-          header: true,
-          child: const Text(AppTexts.taskDetailTitle),
-        ),
         actions: <Widget>[
-          if (task != null)
+          if (task != null) ...<Widget>[
             IconButton(
               key: const Key('task_detail_edit_button'),
               tooltip: AppTexts.editTask,
               onPressed: () => _openForm(context, task),
               icon: Icon(RbIcons.edit, color: context.rbColors.primary),
             ),
+            _StatusMenu(task: task),
+          ],
         ],
       ),
+      bottomNavigationBar: task == null
+          ? null
+          : TaskDetailBottomBar(
+              title: task.title,
+              isDone: task.status == TaskStatus.done,
+              onFocus: () => unawaited(
+                context.push(AppRoutes.focusPath(taskId: task.id)),
+              ),
+              onToggleDone: () => unawaited(
+                _changeStatus(
+                  context,
+                  ref,
+                  task,
+                  task.status == TaskStatus.done
+                      ? TaskStatus.todo
+                      : TaskStatus.done,
+                ),
+              ),
+            ),
       body: async.when(
         // Data lokal tampil seketika; tanpa spinner penuh layar (Design 4).
         loading: () => const SizedBox.shrink(),
@@ -100,44 +123,73 @@ class _DetailBody extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final colors = context.rbColors;
     final text = context.rbText;
     final space = context.rbSpace;
     final Map<String, Category> categories = ref.watch(categoryMapProvider);
     final DayClock clock = ref.watch(dayClockProvider);
     final DateTime now = ref.watch(clockProvider)();
     final String? categoryId = task.categoryId;
+    final String? planId = task.planId;
     final String? description = task.description?.trim();
-    final bool isDone = task.status == TaskStatus.done;
+    final int? estimate = task.estimateMinutes;
+    final List<Subtask> subtasks =
+        ref.watch(subtasksOfTaskProvider(task.id)).value ?? const <Subtask>[];
 
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(
         space.screenPadding,
         space.sm,
         space.screenPadding,
-        space.xxxl,
+        space.xl,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          Semantics(
-            header: true,
-            child: Text(
-              task.title,
-              style: isDone
-                  ? text.h2.copyWith(
-                      decoration: TextDecoration.lineThrough,
-                      color: colors.textSecondary,
-                    )
-                  : text.h2,
-            ),
-          ),
-          SizedBox(height: space.md),
-          TaskMetaChips(
+          TaskDetailHero(
             task: task,
             category: categoryId == null ? null : categories[categoryId],
-            clock: clock,
-            now: now,
+            progress: SubtaskProgress.byTask(subtasks)[task.id],
+            planTitle: planId == null
+                ? null
+                : ref.watch(planTitleProvider(planId)).value,
+          ),
+          if (description != null && description.isNotEmpty) ...<Widget>[
+            SizedBox(height: space.md),
+            Text(description, style: text.body),
+          ],
+          SizedBox(height: space.md),
+          TaskDetailWhen(task: task, now: now),
+          SizedBox(height: space.sm),
+          Wrap(
+            spacing: space.sm,
+            runSpacing: space.sm,
+            children: <Widget>[
+              AppChip(
+                label: TaskLabels.priority(task.priority),
+                icon: RbIcons.flag,
+                background: TaskMetaChips.priorityBackground(
+                  context.rbColors,
+                  task.priority,
+                ),
+              ),
+              if (task.source == TaskSource.ai)
+                AppChip(
+                  label: AppTexts.fromAi,
+                  icon: RbIcons.ai,
+                  background: context.rbColors.softLavender,
+                ),
+              if (task.status == TaskStatus.doing)
+                AppChip(
+                  label: TaskLabels.status(task.status),
+                  icon: RbIcons.doing,
+                  background: context.rbColors.softLavender,
+                ),
+              if (estimate != null)
+                AppChip(
+                  label: TaskLabels.estimate(estimate),
+                  icon: RbIcons.estimate,
+                ),
+            ],
           ),
           TaskOverdueRow(
             task: task,
@@ -145,57 +197,41 @@ class _DetailBody extends ConsumerWidget {
             now: now,
             onReschedule: () => _openForm(context, task),
           ),
-          if (!isDone) ...<Widget>[
-            SizedBox(height: space.md),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: OutlinedButton.icon(
-                key: const Key('task_detail_focus_button'),
-                onPressed: () => unawaited(
-                  context.push(AppRoutes.focusPath(taskId: task.id)),
-                ),
-                icon: const Icon(RbIcons.focus),
-                label: const Text(AppTexts.focusOpen),
-              ),
-            ),
-          ],
-          if (description != null && description.isNotEmpty) ...<Widget>[
-            SizedBox(height: space.sectionGap),
-            Semantics(
-              header: true,
-              child: Text(AppTexts.descriptionTitle, style: text.h3),
-            ),
-            SizedBox(height: space.sm),
-            Text(description, style: text.body),
-          ],
-          SizedBox(height: space.sectionGap),
-          Semantics(
-            header: true,
-            child: Text(AppTexts.statusLabel, style: text.h3),
-          ),
-          SizedBox(height: space.sm),
-          AppSegmentedControl<int>(
-            segments: const <AppSegment<int>>[
-              AppSegment<int>(
-                value: TaskStatus.todo,
-                label: AppTexts.statusTodo,
-              ),
-              AppSegment<int>(
-                value: TaskStatus.doing,
-                label: AppTexts.statusDoing,
-              ),
-              AppSegment<int>(
-                value: TaskStatus.done,
-                label: AppTexts.statusDone,
-              ),
-            ],
-            selected: task.status,
-            onChanged: (int value) => _changeStatus(context, ref, task, value),
-          ),
           SizedBox(height: space.sectionGap),
           _SubtasksSection(taskId: task.id),
         ],
       ),
+    );
+  }
+}
+
+/// Menu titik tiga di bar atas: mengubah status (Belum, Dikerjakan, Selesai).
+class _StatusMenu extends ConsumerWidget {
+  const _StatusMenu({required this.task});
+
+  final Task task;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return PopupMenuButton<int>(
+      key: const Key('task_detail_more_button'),
+      tooltip: AppTexts.detailStatusMenu,
+      icon: Icon(RbIcons.more, color: context.rbColors.primary),
+      onSelected: (int next) =>
+          unawaited(_changeStatus(context, ref, task, next)),
+      itemBuilder: (BuildContext context) => <PopupMenuEntry<int>>[
+        for (final (int, String) option in const <(int, String)>[
+          (TaskStatus.todo, AppTexts.statusTodo),
+          (TaskStatus.doing, AppTexts.statusDoing),
+          (TaskStatus.done, AppTexts.statusDone),
+        ])
+          CheckedPopupMenuItem<int>(
+            key: Key('task_detail_status_${option.$1}'),
+            value: option.$1,
+            checked: task.status == option.$1,
+            child: Text(option.$2),
+          ),
+      ],
     );
   }
 }
@@ -244,33 +280,22 @@ class _SubtasksSection extends ConsumerWidget {
                   Text('${progress.done}/${progress.total}', style: text.small),
               ],
             ),
-            if (!progress.isEmpty) ...<Widget>[
-              SizedBox(height: space.sm),
-              ProgressBar(
-                value: progress.fraction,
-                semanticsLabel: AppTexts.subtaskProgressLabel(
-                  progress.done,
-                  progress.total,
-                ),
-              ),
-            ],
             SizedBox(height: space.md),
             if (subtasks.isEmpty)
               Text(AppTexts.subtasksEmpty, style: text.small)
             else
-              SurfaceCard(
-                child: Column(
-                  children: <Widget>[
-                    for (final Subtask subtask in subtasks)
-                      SubtaskRow(
-                        key: ValueKey<String>(subtask.id),
-                        subtask: subtask,
-                        onToggle: () => _toggleSubtask(context, ref, subtask),
-                        onDelete: () => _deleteSubtask(context, ref, subtask),
-                      ),
-                  ],
+              for (final Subtask subtask in subtasks)
+                Padding(
+                  padding: EdgeInsets.only(bottom: space.cardGap),
+                  child: SurfaceCard(
+                    child: SubtaskRow(
+                      key: ValueKey<String>(subtask.id),
+                      subtask: subtask,
+                      onToggle: () => _toggleSubtask(context, ref, subtask),
+                      onDelete: () => _deleteSubtask(context, ref, subtask),
+                    ),
+                  ),
                 ),
-              ),
             SizedBox(height: space.lg),
             if (atLimit)
               Text(

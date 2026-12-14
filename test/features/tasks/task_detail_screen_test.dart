@@ -9,12 +9,14 @@ import 'package:relaxplan/core/db/db_providers.dart';
 import 'package:relaxplan/core/theme/rb_theme.dart';
 import 'package:relaxplan/core/time/day_clock.dart';
 import 'package:relaxplan/features/categories/state/category_providers.dart';
+import 'package:relaxplan/features/planner/state/plan_title_provider.dart';
 import 'package:relaxplan/features/settings/state/settings_providers.dart';
 import 'package:relaxplan/features/tasks/data/task_draft.dart';
 import 'package:relaxplan/features/tasks/data/task_values.dart';
 import 'package:relaxplan/features/tasks/state/subtask_actions.dart';
 import 'package:relaxplan/features/tasks/state/task_actions.dart';
 import 'package:relaxplan/features/tasks/state/task_providers.dart';
+import 'package:relaxplan/shared/widgets/progress_ring.dart';
 import 'package:relaxplan/features/tasks/ui/task_checkbox.dart';
 import 'package:relaxplan/features/tasks/ui/task_detail_screen.dart';
 
@@ -79,6 +81,7 @@ Widget _app({
   List<Subtask> subtasks = const <Subtask>[],
   required _FakeTaskActions taskActions,
   required _FakeSubtaskActions subtaskActions,
+  String? planTitle,
 }) {
   final GoRouter router = GoRouter(
     initialLocation: '/tasks/t1',
@@ -95,6 +98,7 @@ Widget _app({
       taskByIdProvider('t1').overrideWith((ref) => Stream.value(task)),
       subtasksOfTaskProvider('t1')
           .overrideWith((ref) => Stream.value(subtasks)),
+      planTitleProvider('p1').overrideWith((ref) => Stream.value(planTitle)),
       categoriesProvider.overrideWith(
         (ref) => Stream.value(<Category>[makeCategory()]),
       ),
@@ -140,6 +144,7 @@ void main() {
     WidgetTester tester, {
     Task? task,
     List<Subtask> subtasks = const <Subtask>[],
+    String? planTitle,
   }) async {
     await tester.binding.setSurfaceSize(const Size(800, 1600));
     addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -149,6 +154,7 @@ void main() {
         subtasks: subtasks,
         taskActions: taskActions,
         subtaskActions: subtaskActions,
+        planTitle: planTitle,
       ),
     );
     await tester.pumpAndSettle();
@@ -174,7 +180,6 @@ void main() {
       ),
     );
 
-    expect(find.text('Detail tugas'), findsOneWidget);
     expect(find.text('Laporan praktikum'), findsOneWidget);
     expect(find.text('Bab 1 sampai 3'), findsOneWidget);
     expect(find.text('Kuliah'), findsOneWidget);
@@ -297,7 +302,7 @@ void main() {
       task: makeTask(id: 't1', status: TaskStatus.doing),
     );
 
-    await _tapVisible(tester, find.text('Selesai'));
+    await _tapVisible(tester, find.byKey(const Key('task_detail_done_button')));
 
     expect(taskActions.calls, <String>['setStatus:t1:${TaskStatus.done}']);
     expect(find.text('Kerja bagus! Satu tugas selesai.'), findsOneWidget);
@@ -305,6 +310,96 @@ void main() {
     await tester.tap(find.text('Batalkan'));
     await tester.pumpAndSettle();
     expect(taskActions.calls.last, 'setStatus:t1:${TaskStatus.doing}');
+  });
+
+  group('selaras mockup 15 (Detail tugas)', () {
+    testWidgets('panel kepala: kategori, judul, dan cincin progres subtugas', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        task: makeTask(id: 't1', title: 'Olah data', categoryId: 'c1'),
+        subtasks: <Subtask>[
+          makeSubtask(id: 's1', title: 'A', done: true),
+          makeSubtask(id: 's2', title: 'B', sortOrder: 1),
+        ],
+      );
+
+      final Finder hero = find.byKey(const Key('task_detail_hero'));
+      expect(
+        find.descendant(of: hero, matching: find.text('Olah data')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: hero, matching: find.text('Kuliah')),
+        findsOneWidget,
+      );
+      expect(find.descendant(of: hero, matching: find.text('50%')), findsOneWidget);
+    });
+
+    testWidgets('tanpa subtugas tidak ada cincin', (tester) async {
+      await pump(tester, task: makeTask(id: 't1'));
+      expect(find.byType(ProgressRing), findsNothing);
+    });
+
+    testWidgets('Bagian dari tampil untuk tugas hasil rencana', (tester) async {
+      await pump(
+        tester,
+        task: makeTask(id: 't1', planId: 'p1', source: 'ai'),
+        planTitle: 'Laporan Praktikum',
+      );
+      expect(find.text('Bagian dari: Laporan Praktikum'), findsOneWidget);
+      expect(find.text('Dari AI'), findsOneWidget);
+    });
+
+    testWidgets('kartu Tanggal dan Waktu dari blok jam', (tester) async {
+      await pump(
+        tester,
+        task: makeTask(
+          id: 't1',
+          dueDate: '2026-12-04',
+          startTime: '10:30',
+          endTime: '12:30',
+        ),
+      );
+      expect(find.byKey(const Key('task_detail_date')), findsOneWidget);
+      expect(find.text('10.30–12.30'), findsOneWidget);
+    });
+
+    testWidgets('tanpa tenggat dan jam tidak ada kartu Tanggal dan Waktu', (
+      tester,
+    ) async {
+      await pump(tester, task: makeTask(id: 't1'));
+      expect(find.byKey(const Key('task_detail_date')), findsNothing);
+      expect(find.byKey(const Key('task_detail_time')), findsNothing);
+    });
+
+    testWidgets('menu titik tiga mengubah status', (tester) async {
+      await pump(tester, task: makeTask(id: 't1'));
+
+      await tester.tap(find.byKey(const Key('task_detail_more_button')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(Key('task_detail_status_${TaskStatus.doing}')));
+      await tester.pumpAndSettle();
+
+      expect(taskActions.calls, <String>['setStatus:t1:${TaskStatus.doing}']);
+    });
+
+    testWidgets('tugas selesai: tombol bulat membatalkan selesai', (
+      tester,
+    ) async {
+      await pump(tester, task: makeTask(id: 't1', status: TaskStatus.done));
+
+      expect(find.byKey(const Key('task_detail_focus_button')), findsNothing);
+      await tester.tap(find.byKey(const Key('task_detail_done_button')));
+      await tester.pumpAndSettle();
+      expect(taskActions.calls, <String>['setStatus:t1:${TaskStatus.todo}']);
+    });
+
+    testWidgets('Mulai fokus tampil untuk tugas belum selesai', (tester) async {
+      await pump(tester, task: makeTask(id: 't1'));
+      expect(find.text('Mulai fokus'), findsOneWidget);
+    });
   });
 
   testWidgets('Ubah tugas: isian terisi dan perubahan tersimpan', (

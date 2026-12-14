@@ -52,6 +52,9 @@ abstract final class RbSize {
 
   /// Cincin progres harian di Beranda (CMP-P05) dan tebal garisnya.
   static const double progressRing = 72;
+
+  /// Lebar minimum kartu Tanggal dan Waktu di Detail tugas (mockup 15).
+  static const double detailWhenCardMin = 140;
   static const double progressRingStroke = 8;
 
   /// Lebar kartu "Sedang dikerjakan" dan ubin kategori di Beranda.

@@ -289,10 +289,8 @@ abstract final class AppTexts {
   static const String reminderHintAction = 'Atur pengingat';
 
   // Detail tugas dan subtugas (TASK-P033).
-  static const String taskDetailTitle = 'Detail tugas';
   static const String taskNotFoundTitle = 'Tugas tidak ditemukan';
   static const String taskNotFoundMessage = 'Mungkin tugas ini sudah dihapus.';
-  static const String descriptionTitle = 'Deskripsi';
   static const String subtasksTitle = 'Subtugas';
   static const String subtasksEmpty =
       'Belum ada subtugas. Pecah tugas jadi langkah kecil, ya.';
@@ -916,4 +914,10 @@ abstract final class AppTexts {
   // Jadwal bulan selaras mockup 14 (TASK-P083, kelompok J).
   static String monthAddTask({required bool isToday}) =>
       'Tambah tugas di ${isToday ? 'hari ini' : 'tanggal ini'}';
+
+  // Detail tugas selaras mockup 15 (TASK-P083, kelompok D).
+  static const String detailDateLabel = 'Tanggal';
+  static const String detailTimeLabel = 'Waktu';
+  static String detailPartOf(String title) => 'Bagian dari: $title';
+  static const String detailStatusMenu = 'Ubah status';
 }

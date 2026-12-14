@@ -15,6 +15,7 @@ Task makeTask({
   String? endTime,
   int? estimateMinutes,
   int? portionPercent,
+  String? planId,
   String? completedAt,
   String createdAt = '2026-12-06T01:00:00.000Z',
 }) {
@@ -32,6 +33,7 @@ Task makeTask({
     endTime: endTime,
     estimateMinutes: estimateMinutes,
     portionPercent: portionPercent,
+    planId: planId,
     completedAt: completedAt,
     createdAt: createdAt,
     updatedAt: createdAt,

@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Architecture
-Version: 0.82 | Status: Draft | Last updated: 2026-12-14
+Version: 0.83 | Status: Draft | Last updated: 2026-12-14
 Depends on: PRD Relaxplan Mobile, Architecture RelaxMate Mobile, Architecture RelaxBoss (web), Schema Relaxplan Mobile, Rules Relaxplan Mobile | Owner: Founder (solo developer)
 
 Label: `[Verified]` ada sumber (untuk bagian yang disalin dari RelaxMate: Architecture RelaxMate Mobile), `[Inference]` kesimpulan, `[Assumption]` bisa diubah. **Belum ada kode Relaxplan**; semua yang tidak berlabel `[Verified]` adalah rencana dan harus diperbarui mengikuti kode begitu ada (bila berbeda dari kode, kode yang benar). Kedalaman: **Lite**. Dokumen ini hanya mengatur sisi mobile dan tambahan di backend. Subsistem AI (rotasi key, `ChatCompletionClient`, `CrisisDetector`), enkripsi, dan admin tetap di Architecture web dan tidak diulang.
@@ -702,6 +702,17 @@ Layar `MonthScreen` (SCR-P25) disamakan dengan mockup 14; token tetap dari kode 
 - **Daftar hari terpilih:** `MonthDayList` (baru) menggantikan `DayAgendaView` di bulan: satu `SurfaceCard` per tugas (jam di kiri, judul, chip "Dari AI" bila hasil AI, chip kategori, chip "Bentrok" dan "Lewat jam tidur", kotak centang di kanan), lalu tombol garis "Tambah tugas di hari ini" (`AppTexts.monthAddTask`). Ringkasan bentrok (`ConflictBanner`) dan tautan "Atur ulang" untuk blok lewat jam tidur dipertahankan (FR-P022). Hari kosong memakai `EmptyState` seperti sebelumnya. Tidak ada timeline, baris "Waktu tidur", atau blok berdampingan di bulan (itu milik Jadwal minggu).
 - Tanpa paket, izin, skema Drift, atau backend. Bagian yang butuh keputusan: OQ-P59.
 
+### 6.45 Selaras mockup: Detail tugas (implementasi TASK-P083, kelompok D, mockup 15) `[Assumption: belum diuji founder]`
+
+`TaskDetailScreen` (SCR-P11) disamakan dengan mockup 15; token tetap dari kode (RULE-P056):
+
+- **Bar atas:** kembali, pensil (Ubah tugas, tanpa judul "Detail tugas"), dan menu titik tiga (`_StatusMenu`, `PopupMenuButton` dengan tiga `CheckedPopupMenuItem`: Belum, Dikerjakan, Selesai). Segmented "Status" di badan layar dihapus; menu inilah satu-satunya jalan ke status "Dikerjakan" dari Detail (OQ-P60).
+- **Panel kepala** (`TaskDetailHero`): latar pastel kategori (`RbRadius.panel`), chip kategori, judul, cincin progres (`ProgressRing`, dari subtugas; disembunyikan bila tanpa subtugas), dan "Bagian dari: <judul rencana>" untuk tugas yang punya `plan_id` (`planTitleProvider`, `PlanRepository.watchTitle`; teks biasa, belum tautan).
+- **Isi:** deskripsi tanpa judul "Deskripsi" (pada mockup tampil sebagai satu kalimat di bawah panel); kartu Tanggal dan Waktu (`TaskDetailWhen`; waktu dari blok jam, bila tidak ada dari jam tenggat; kartu tanpa data tidak tampil); chip Prioritas, "Dari AI", Dikerjakan, dan estimasi; `TaskOverdueRow` tetap.
+- **Subtugas:** judul dengan hitungan "1/3", tiap subtugas satu kartu; bilah progres dihapus (diganti cincin); isian tambah subtugas dan tombol hapus dipertahankan.
+- **Bilah bawah** (`TaskDetailBottomBar`): "Mulai fokus" (disembunyikan bila selesai) dan tombol bulat centang yang menyelesaikan (dengan Batalkan) atau membatalkan selesai.
+- **Tidak dibangun:** "Lampiran" dan "Catatan belajar" (Fase 3). Tanpa paket, izin, skema Drift, atau backend. Ikon `LucideIcons.ellipsisVertical` belum dikompilasi.
+
 ## 7. Autentikasi (Sanctum Personal Access Token)
 
 | Hal | Keputusan |
@@ -986,3 +997,4 @@ Alat pengembangan di luar aplikasi: Node.js untuk `tool/mock_api.mjs` dan `tool/
 | 0.80 | 2026-12-14 | TASK-P083 kelompok A4 dikonfirmasi founder (6.42 menjadi `[Verified]`); kelompok J (mockup 13): bagian 6.43 (Jadwal minggu: kepala, strip, ringkasan bentrok, kartu timeline, blok berdampingan, Waktu tidur; OQ-P57, P58). Belum dijalankan di perangkat. |
 | 0.81 | 2026-12-14 | TASK-P083 kelompok J dikonfirmasi founder (6.43 menjadi `[Verified]`); kelompok J2 (mockup 14): bagian 6.44 (Jadwal bulan: kepala, kartu kalender, sel bulan lain, jumlah tugas, daftar kartu, tombol tambah; OQ-P59). Belum dijalankan di perangkat. |
 | 0.82 | 2026-12-14 | TASK-P083 kelompok J2 dan A2 dikonfirmasi founder (6.44 dan 6.40 menjadi `[Verified]`). |
+| 0.83 | 2026-12-14 | TASK-P083 kelompok D (mockup 15): bagian 6.45 (Detail tugas: panel kepala, kartu Tanggal dan Waktu, menu status, bilah bawah; OQ-P60). Belum dijalankan di perangkat. |

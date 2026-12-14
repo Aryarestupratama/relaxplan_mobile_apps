@@ -26,6 +26,14 @@ class PlanRepository {
 
   String _now() => _clock().toUtc().toIso8601String();
 
+  /// Judul rencana ("Bagian dari: ..." di Detail tugas); null bila tidak ada
+  /// atau sudah dihapus.
+  Stream<String?> watchTitle(String id) =>
+      (_db.select(_db.plans)
+            ..where((p) => p.id.equals(id) & p.isDeleted.equals(false)))
+          .watchSingleOrNull()
+          .map((Plan? plan) => plan?.title);
+
   /// Membuat satu rencana dan seluruh tugasnya (`source = ai`, `plan_id`,
   /// `plan_part`, `portion_percent`, tenggat tanggal saja) dalam satu
   /// transaksi. Mutasi rencana masuk antrean lebih dulu dari tugasnya

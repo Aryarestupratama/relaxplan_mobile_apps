@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Design System dan Spesifikasi Layar
-Version: 0.46 | Status: Draft | Last updated: 2026-12-14
+Version: 0.47 | Status: Draft | Last updated: 2026-12-14
 Depends on: PRD Relaxplan Mobile, Architecture Relaxplan Mobile, Design RelaxMate Mobile, Design RelaxBoss (web) | Owner: Founder (solo developer)
 
 Label: `[Verified]` ada sumber, `[Assumption]` bisa diubah. Kedalaman: **Lite**. Platform: Android (phone) dulu, mode terang, portrait saja. Tata letak layar yang tidak tertulis dibangun sederhana (fungsi dulu) memakai token dan komponen di dokumen ini (RULE-P007). **Layar yang sudah dibangun: SCR-P18 (Pengaturan, Fase 1), SCR-P09 (Beranda), SCR-P10 (Tambah dan ubah tugas), SCR-P11 (Detail tugas), dan SCR-P12 (Tugas, tampilan Daftar), dan SCR-P03 s.d. SCR-P06 (Daftar, Masuk, Lupa kata sandi, Cek email), SCR-P20 (Hapus akun), SCR-P47 (teks Ketentuan dan Privasi), SCR-P22 (Perbarui aplikasi), SCR-P07 (Penyiapan, notifikasi dan jam tidur), SCR-P31 (Pengaturan tidur dan istirahat), SCR-P21 (Kontak bantuan), dan SCR-P02 (Onboarding); lihat bagian 4.**
@@ -435,3 +435,4 @@ Jangan memakai: "gagal", "malas", "buruk", "terlambat!", hitungan streak, atau k
 | 0.44 | 2026-12-14 | TASK-P083 kelompok A4 dikonfirmasi founder; kelompok J (mockup 13): SCR-P24 diselaraskan; CMP-P19 (latar kolom, geser), CMP-P20 (kartu beraksen kiri, berdampingan bila dua blok bentrok, baris "Waktu tidur"), CMP-P02 varian rapat. Belum dijalankan di perangkat. |
 | 0.45 | 2026-12-14 | TASK-P083 kelompok J dikonfirmasi founder; kelompok J2 (mockup 14): SCR-P25 selaras mockup (kartu kalender, daftar kartu, tombol tambah). Belum dijalankan di perangkat. |
 | 0.46 | 2026-12-14 | TASK-P083 kelompok J2 dan A2 dikonfirmasi founder; SCR-P25 dan SCR-P14 terverifikasi. |
+| 0.47 | 2026-12-14 | TASK-P083 kelompok D (mockup 15): SCR-P11 selaras mockup (panel kepala, kartu Tanggal dan Waktu, menu status, bilah bawah); Lampiran dan Catatan belajar menunggu Fase 3. Belum dijalankan di perangkat. |

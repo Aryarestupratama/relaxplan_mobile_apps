@@ -148,6 +148,9 @@ class _Plans implements PlanRepository {
     undos++;
     return undoResult;
   }
+
+  @override
+  Stream<String?> watchTitle(String id) => Stream<String?>.value(null);
 }
 
 const SplitResult _threeDays = SplitResult(
