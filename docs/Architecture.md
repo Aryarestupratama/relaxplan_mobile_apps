@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Architecture
-Version: 0.73 | Status: Draft | Last updated: 2026-12-14
+Version: 0.74 | Status: Draft | Last updated: 2026-12-14
 Depends on: PRD Relaxplan Mobile, Architecture RelaxMate Mobile, Architecture RelaxBoss (web), Schema Relaxplan Mobile, Rules Relaxplan Mobile | Owner: Founder (solo developer)
 
 Label: `[Verified]` ada sumber (untuk bagian yang disalin dari RelaxMate: Architecture RelaxMate Mobile), `[Inference]` kesimpulan, `[Assumption]` bisa diubah. **Belum ada kode Relaxplan**; semua yang tidak berlabel `[Verified]` adalah rencana dan harus diperbarui mengikuti kode begitu ada (bila berbeda dari kode, kode yang benar). Kedalaman: **Lite**. Dokumen ini hanya mengatur sisi mobile dan tambahan di backend. Subsistem AI (rotasi key, `ChatCompletionClient`, `CrisisDetector`), enkripsi, dan admin tetap di Architecture web dan tidak diulang.
@@ -620,7 +620,7 @@ Manifest debug dan profile hanya menambah `INTERNET`; cleartext hanya di debug. 
 - **Tanpa perubahan:** skema Drift, sinkron, backend, izin manifest, paket (Architecture 12 tidak berubah).
 - **Belum diuji:** `analyze`, `test`, tampilan di perangkat (skala teks 200%, TalkBack, lebar 360dp), nama ikon `LucideIcons.play`.
 
-### 6.38 Selaras mockup: Beranda kosong dan Tambah tugas (implementasi TASK-P083, kelompok T) `[Inference: kode ditulis dan diparse di sandbox; analyze, test, dan uji perangkat menunggu founder]`
+### 6.38 Selaras mockup: Beranda kosong dan Tambah tugas (implementasi TASK-P083, kelompok T) `[Verified: dikonfirmasi founder 2026-12-14; hasil uji manual per butir tidak dirinci]`
 
 - **Berkas:** baru `features/home/ui/home_empty_view.dart` (`HomeEmptyView`). Diubah: `home_screen.dart`, `home_labels.dart`, `tasks/ui/{task_form_sheet,task_labels,task_meta_chips}.dart`, `tasks/data/{task_draft,task_repository}.dart`, `shared/widgets/date_time_pill.dart`, token `RbSize` (`homeEmptyPanelHeight` 144, `homeEmptyIconCircle` 56), `RbIcons.bookOpen`, `AppTexts`.
 - **Beranda kosong:** `blank = model.listIsEmpty`. Saat kosong: `ProgressCard` tampil walau tidak ada tenggat hari ini (0/0, cincin 0%, kalimat `homeAffirmationCalm` dari `HomeLabels.affirmation(total: 0)`); `AiHintCard`, judul "Tugas hari ini", dan tab status disembunyikan; `HomeEmptyView` menampilkan panel `softMint` radius 24 (dekoratif, `ExcludeSemantics`) dengan ikon buku di lingkaran putih, judul, kalimat, `FilledButton` "Tambah tugas" (`home_empty_add_button`, membuka formulir) dan `OutlinedButton` "Bagi dengan AI" (`home_empty_ai_button`, membuka `AppRoutes.split`). Ubin kategori tetap tampil bila ada tugas di kategori mana pun (`categoryTaskCountsProvider`), sehingga tugas tanpa tenggat tetap punya pintu; hanya hilang bila belum ada tugas sama sekali. Chip sinkron, tombol cari, banner offline, kartu pengingat, dan "Sedang dikerjakan" tidak berubah (OQ-P48, OQ-P49).
@@ -905,3 +905,4 @@ Alat pengembangan di luar aplikasi: Node.js untuk `tool/mock_api.mjs` dan `tool/
 | 0.71 | 2026-12-14 | TASK-P083 kelompok O: bagian 6.36 (Onboarding dan Penyiapan selaras mockup O1 s.d. O5: `OnboardingPanel` dan empat ilustrasi, `BrandMark`, saklar notifikasi, baris jam tidur, `BedtimePicker`). Belum diuji. |
 | 0.72 | 2026-12-14 | TASK-P083 kelompok O dikonfirmasi founder (6.36 menjadi `[Verified]` untuk tampilan); kelompok B: bagian 6.37 (Beranda selaras mockup B: bar atas dengan avatar dan ikon kilau, kartu progres, kartu AI satu baris, "Sedang dikerjakan" dengan tombol putar, ubin kategori, tab berjumlah, baris lipat Selesai, mode `todayContext` pada kartu tugas). Belum diuji. |
 | 0.73 | 2026-12-14 | TASK-P083 kelompok B dikonfirmasi founder (6.37 menjadi `[Verified]`); kelompok T: bagian 6.38 (Beranda kosong selaras mockup 7; formulir Tambah tugas selaras mockup 8 dengan "Detail lainnya" terlipat dan subtugas sementara dalam satu transaksi). Belum diuji. |
+| 0.74 | 2026-12-14 | TASK-P083 kelompok T dikonfirmasi founder (6.38 menjadi `[Verified]`). Tanpa perubahan perilaku. |

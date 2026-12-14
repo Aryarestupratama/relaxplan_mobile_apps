@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Design System dan Spesifikasi Layar
-Version: 0.37 | Status: Draft | Last updated: 2026-12-14
+Version: 0.38 | Status: Draft | Last updated: 2026-12-14
 Depends on: PRD Relaxplan Mobile, Architecture Relaxplan Mobile, Design RelaxMate Mobile, Design RelaxBoss (web) | Owner: Founder (solo developer)
 
 Label: `[Verified]` ada sumber, `[Assumption]` bisa diubah. Kedalaman: **Lite**. Platform: Android (phone) dulu, mode terang, portrait saja. Tata letak layar yang tidak tertulis dibangun sederhana (fungsi dulu) memakai token dan komponen di dokumen ini (RULE-P007). **Layar yang sudah dibangun: SCR-P18 (Pengaturan, Fase 1), SCR-P09 (Beranda), SCR-P10 (Tambah dan ubah tugas), SCR-P11 (Detail tugas), dan SCR-P12 (Tugas, tampilan Daftar), dan SCR-P03 s.d. SCR-P06 (Daftar, Masuk, Lupa kata sandi, Cek email), SCR-P20 (Hapus akun), SCR-P47 (teks Ketentuan dan Privasi), SCR-P22 (Perbarui aplikasi), SCR-P07 (Penyiapan, notifikasi dan jam tidur), SCR-P31 (Pengaturan tidur dan istirahat), SCR-P21 (Kontak bantuan), dan SCR-P02 (Onboarding); lihat bagian 4.**
@@ -414,3 +414,4 @@ Jangan memakai: "gagal", "malas", "buruk", "terlambat!", hitungan streak, atau k
 | 0.34 | 2026-12-14 | TASK-P083 ditambahkan: menyelaraskan semua layar dengan mockup (RULE-P056). Mockup SCR-P32 (kelompok P4) dan SCR-P16 (A4) diterima; selisih dicatat di progress.md. Hanya docs. |
 | 0.36 | 2026-12-14 | TASK-P083 kelompok O dikonfirmasi founder; kelompok B: SCR-P09 (Beranda) diselaraskan dengan mockup B (bar atas dengan avatar dan ikon kilau, kartu progres, `AiHintCard` satu baris, tombol putar, `CategoryTile`, tab berjumlah, baris lipat Selesai); warna chip prioritas di CMP-P03. Belum dijalankan di perangkat. |
 | 0.37 | 2026-12-14 | TASK-P083 kelompok B dikonfirmasi founder; kelompok T: SCR-P09 keadaan kosong (mockup 7) dan SCR-P10 (mockup 8) diselaraskan; `HomeEmptyView`, "Detail lainnya", subtugas sementara. Belum dijalankan di perangkat. |
+| 0.38 | 2026-12-14 | TASK-P083 kelompok T dikonfirmasi founder; SCR-P09 (keadaan kosong) dan SCR-P10 terverifikasi. Tanpa perubahan perilaku. |
