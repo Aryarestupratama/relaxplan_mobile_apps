@@ -1,0 +1,125 @@
+import 'package:flutter/material.dart';
+import 'package:relaxplan/core/texts/app_texts.dart';
+import 'package:relaxplan/core/theme/rb_context.dart';
+import 'package:relaxplan/core/theme/rb_icons.dart';
+import 'package:relaxplan/core/theme/rb_radius.dart';
+import 'package:relaxplan/core/theme/rb_size.dart';
+import 'package:relaxplan/shared/widgets/app_chip.dart';
+
+/// Satu kartu pilihan di sheet "Pilih tampilan" (mockup 16): kotak ikon
+/// pastel, judul, keterangan, dan lingkaran pilihan di kanan.
+///
+/// Bila [onTap] kosong, pilihan belum tersedia: kartu tidak dapat disentuh,
+/// lingkaran pilihan diganti chip "Segera hadir" (makna tidak hanya lewat
+/// warna, RULE-P052).
+class ViewOptionCard extends StatelessWidget {
+  const ViewOptionCard({
+    super.key,
+    required this.icon,
+    required this.iconBackground,
+    required this.title,
+    required this.hint,
+    required this.selected,
+    this.onTap,
+  });
+
+  final IconData icon;
+
+  /// Pastel kotak ikon (token kategori; teks dan ikon tetap navy).
+  final Color iconBackground;
+  final String title;
+  final String hint;
+  final bool selected;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.rbColors;
+    final text = context.rbText;
+    final space = context.rbSpace;
+    final VoidCallback? tap = onTap;
+    final bool enabled = tap != null;
+
+    return Semantics(
+      button: true,
+      enabled: enabled,
+      selected: selected,
+      label: enabled ? '$title. $hint' : '$title. $hint ${AppTexts.viewSoon}.',
+      excludeSemantics: true,
+      onTap: tap,
+      child: InkWell(
+        onTap: tap,
+        borderRadius: RbRadius.card,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: RbSize.touchTarget),
+          padding: EdgeInsets.all(space.md),
+          decoration: BoxDecoration(
+            color: selected ? colors.softLavender : colors.card,
+            borderRadius: RbRadius.card,
+            border: Border.all(
+              color: selected ? colors.primary : colors.border,
+              width: selected ? RbSize.borderWidthSelected : RbSize.borderWidth,
+            ),
+          ),
+          child: Row(
+            children: <Widget>[
+              Container(
+                width: RbSize.settingsIconBox,
+                height: RbSize.settingsIconBox,
+                decoration: BoxDecoration(
+                  color: iconBackground,
+                  borderRadius: RbRadius.card,
+                ),
+                child: Icon(icon, size: RbSize.icon, color: colors.primary),
+              ),
+              SizedBox(width: space.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(title, style: text.h3),
+                    Text(hint, style: text.small),
+                    if (!enabled) ...<Widget>[
+                      SizedBox(height: space.xs),
+                      const AppChip(label: AppTexts.viewSoon, dense: true),
+                    ],
+                  ],
+                ),
+              ),
+              if (enabled) ...<Widget>[
+                SizedBox(width: space.sm),
+                _RadioMark(selected: selected),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _RadioMark extends StatelessWidget {
+  const _RadioMark({required this.selected});
+
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.rbColors;
+    return Container(
+      width: RbSize.checkbox,
+      height: RbSize.checkbox,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: selected ? colors.primary : colors.card,
+        border: Border.all(
+          color: selected ? colors.primary : colors.inputBorder,
+          width: RbSize.borderWidth,
+        ),
+      ),
+      child: selected
+          ? Icon(RbIcons.check, size: RbSize.iconSmall, color: colors.onPrimary)
+          : null,
+    );
+  }
+}

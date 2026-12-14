@@ -120,8 +120,10 @@ class _MonthScreenState extends ConsumerState<MonthScreen> {
               // Geser mendatar mengganti bulan; TalkBack lewat aksi khusus.
               child: Semantics(
                 customSemanticsActions: <CustomSemanticsAction, VoidCallback>{
-                  const CustomSemanticsAction(label: AppTexts.monthPrevious):
-                      () => _shiftMonth(month.selected, today, -1),
+                  const CustomSemanticsAction(
+                    label: AppTexts.monthPrevious,
+                  ): () =>
+                      _shiftMonth(month.selected, today, -1),
                   const CustomSemanticsAction(label: AppTexts.monthNext): () =>
                       _shiftMonth(month.selected, today, 1),
                 },

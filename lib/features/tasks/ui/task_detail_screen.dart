@@ -72,9 +72,8 @@ class TaskDetailScreen extends ConsumerWidget {
           : TaskDetailBottomBar(
               title: task.title,
               isDone: task.status == TaskStatus.done,
-              onFocus: () => unawaited(
-                context.push(AppRoutes.focusPath(taskId: task.id)),
-              ),
+              onFocus: () =>
+                  unawaited(context.push(AppRoutes.focusPath(taskId: task.id))),
               onToggleDone: () => unawaited(
                 _changeStatus(
                   context,

@@ -60,10 +60,10 @@ class WeekStrip extends StatelessWidget {
     final VoidCallback? previous = onPrevious;
     final VoidCallback? next = onNext;
     final Map<CustomSemanticsAction, VoidCallback> actions =
-      <CustomSemanticsAction, VoidCallback>{
-        const CustomSemanticsAction(label: AppTexts.weekPrevious): ?previous,
-        const CustomSemanticsAction(label: AppTexts.weekNext): ?next,
-      };
+        <CustomSemanticsAction, VoidCallback>{
+          const CustomSemanticsAction(label: AppTexts.weekPrevious): ?previous,
+          const CustomSemanticsAction(label: AppTexts.weekNext): ?next,
+        };
 
     return GestureDetector(
       behavior: HitTestBehavior.opaque,

@@ -96,9 +96,8 @@ class MonthDayList extends ConsumerWidget {
               count: agenda.conflictGroups.length,
               isToday: isToday,
               // Blok yang datang belakangan pada kelompok pertama.
-              targetTitle: blockById[agenda.conflictGroups.first[1]]!
-                  .task
-                  .title,
+              targetTitle:
+                  blockById[agenda.conflictGroups.first[1]]!.task.title,
               onReschedule: () =>
                   reschedule(blockById[agenda.conflictGroups.first[1]]!.task),
             ),

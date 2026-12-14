@@ -334,7 +334,10 @@ void main() {
         find.descendant(of: hero, matching: find.text('Kuliah')),
         findsOneWidget,
       );
-      expect(find.descendant(of: hero, matching: find.text('50%')), findsOneWidget);
+      expect(
+        find.descendant(of: hero, matching: find.text('50%')),
+        findsOneWidget,
+      );
     });
 
     testWidgets('tanpa subtugas tidak ada cincin', (tester) async {
@@ -379,7 +382,9 @@ void main() {
 
       await tester.tap(find.byKey(const Key('task_detail_more_button')));
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(Key('task_detail_status_${TaskStatus.doing}')));
+      await tester.tap(
+        find.byKey(Key('task_detail_status_${TaskStatus.doing}')),
+      );
       await tester.pumpAndSettle();
 
       expect(taskActions.calls, <String>['setStatus:t1:${TaskStatus.doing}']);
@@ -388,7 +393,10 @@ void main() {
     testWidgets('tugas selesai: tombol bulat membatalkan selesai', (
       tester,
     ) async {
-      await pump(tester, task: makeTask(id: 't1', status: TaskStatus.done));
+      await pump(
+        tester,
+        task: makeTask(id: 't1', status: TaskStatus.done),
+      );
 
       expect(find.byKey(const Key('task_detail_focus_button')), findsNothing);
       await tester.tap(find.byKey(const Key('task_detail_done_button')));

@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Architecture
-Version: 0.83 | Status: Draft | Last updated: 2026-12-14
+Version: 0.84 | Status: Draft | Last updated: 2026-12-14
 Depends on: PRD Relaxplan Mobile, Architecture RelaxMate Mobile, Architecture RelaxBoss (web), Schema Relaxplan Mobile, Rules Relaxplan Mobile | Owner: Founder (solo developer)
 
 Label: `[Verified]` ada sumber (untuk bagian yang disalin dari RelaxMate: Architecture RelaxMate Mobile), `[Inference]` kesimpulan, `[Assumption]` bisa diubah. **Belum ada kode Relaxplan**; semua yang tidak berlabel `[Verified]` adalah rencana dan harus diperbarui mengikuti kode begitu ada (bila berbeda dari kode, kode yang benar). Kedalaman: **Lite**. Dokumen ini hanya mengatur sisi mobile dan tambahan di backend. Subsistem AI (rotasi key, `ChatCompletionClient`, `CrisisDetector`), enkripsi, dan admin tetap di Architecture web dan tidak diulang.
@@ -702,7 +702,7 @@ Layar `MonthScreen` (SCR-P25) disamakan dengan mockup 14; token tetap dari kode 
 - **Daftar hari terpilih:** `MonthDayList` (baru) menggantikan `DayAgendaView` di bulan: satu `SurfaceCard` per tugas (jam di kiri, judul, chip "Dari AI" bila hasil AI, chip kategori, chip "Bentrok" dan "Lewat jam tidur", kotak centang di kanan), lalu tombol garis "Tambah tugas di hari ini" (`AppTexts.monthAddTask`). Ringkasan bentrok (`ConflictBanner`) dan tautan "Atur ulang" untuk blok lewat jam tidur dipertahankan (FR-P022). Hari kosong memakai `EmptyState` seperti sebelumnya. Tidak ada timeline, baris "Waktu tidur", atau blok berdampingan di bulan (itu milik Jadwal minggu).
 - Tanpa paket, izin, skema Drift, atau backend. Bagian yang butuh keputusan: OQ-P59.
 
-### 6.45 Selaras mockup: Detail tugas (implementasi TASK-P083, kelompok D, mockup 15) `[Assumption: belum diuji founder]`
+### 6.45 Selaras mockup: Detail tugas (implementasi TASK-P083, kelompok D, mockup 15) `[Verified: dikonfirmasi founder 2026-12-14; hasil per butir tidak dirinci]`
 
 `TaskDetailScreen` (SCR-P11) disamakan dengan mockup 15; token tetap dari kode (RULE-P056):
 
@@ -712,6 +712,19 @@ Layar `MonthScreen` (SCR-P25) disamakan dengan mockup 14; token tetap dari kode 
 - **Subtugas:** judul dengan hitungan "1/3", tiap subtugas satu kartu; bilah progres dihapus (diganti cincin); isian tambah subtugas dan tombol hapus dipertahankan.
 - **Bilah bawah** (`TaskDetailBottomBar`): "Mulai fokus" (disembunyikan bila selesai) dan tombol bulat centang yang menyelesaikan (dengan Batalkan) atau membatalkan selesai.
 - **Tidak dibangun:** "Lampiran" dan "Catatan belajar" (Fase 3). Tanpa paket, izin, skema Drift, atau backend. Ikon `LucideIcons.ellipsisVertical` belum dikompilasi.
+
+### 6.46 Selaras mockup: Pilih tampilan (implementasi TASK-P083, kelompok V, mockup 16) `[Assumption: belum diuji founder]`
+
+Sheet "Pilih tampilan" (SCR-P26) disamakan dengan mockup 16; token tetap dari kode (RULE-P056):
+
+- **Berkas:** baru `features/schedule/state/view_option.dart` (`ViewOption`), `features/schedule/ui/view_option_card.dart` (`ViewOptionCard`). Diubah: `features/schedule/ui/view_picker_sheet.dart`, `core/texts/app_texts.dart`, `core/theme/rb_icons.dart`. Tanpa paket, izin, skema Drift, atau perubahan backend (repo web tidak disentuh).
+- **`ViewOption` (murni):** empat pilihan berurutan Daftar, Jadwal, Eisenhower, Kanban. `ViewOption.of(ScheduleView)` memberi pilihan aktif (Minggu dan Bulan = Jadwal). `resolve(current)` memberi tampilan hasil: Daftar = daftar; Jadwal dari Daftar = Minggu, dari Minggu atau Bulan tetap; Eisenhower dan Kanban = null. `available` salah untuk Eisenhower dan Kanban (Fase 4, FR-P040, FR-P041).
+- **`ViewOptionCard`:** kartu radius 12 dengan kotak ikon pastel (`softSky`, `softLavender`, `softPeach`, `softMint`), judul, keterangan, dan lingkaran pilihan 24dp (terpilih: terisi `primary` dengan centang `onPrimary`); terpilih berlatar `softLavender` dan bertepi `primary` 2dp, selain itu `card` dan `border` 1dp. Bila `onTap` kosong, kartu belum tersedia: tanpa lingkaran pilihan, dengan chip "Segera hadir" (`AppChip` rapat) dan label semantik yang menyebutnya; tidak dapat diketuk.
+- **Sheet (`showViewPicker`):** tetap `AppBottomSheet` (judul dan X); isi `_ViewOptions` (stateful) menyimpan pilihan sementara (`_selected`, awal `ViewOption.of(current)`), daftar kartu dapat digulir (teks 200%), dan tombol `FilledButton` "Terapkan tampilan" (`view_apply`) tetap di bawah. "Terapkan" menutup sheet dengan `ViewOption.resolve(current)`; `showViewPicker` memanggil `context.replace(AppRoutes.tasksPath(view: ...))` hanya bila hasilnya berbeda dari tampilan sekarang. X, ketuk luar, atau tombol kembali menutup tanpa hasil. Kunci: `view_option_list`, `view_option_schedule`, `view_option_eisenhower`, `view_option_kanban`, `view_apply` (kunci `view_option_week` dan `view_option_month` dihapus).
+- **"Minggu | Bulan"** (`ScheduleViewSwitch`) tidak berubah dan tetap menjadi satu-satunya cara berganti antara Minggu dan Bulan.
+- **Dihapus:** `RbIcons.viewMonth`, `AppTexts.viewWeekHint`, `viewMonthHint` (tidak terpakai). Ikon: Daftar `viewList` (`listTodo`, sama dengan Beranda), Jadwal `viewWeek`, Eisenhower `viewEisenhower` (`layoutGrid`), Kanban `viewKanban` (`squareKanban`; belum dikompilasi).
+- **Asumsi (OQ-P61):** Eisenhower dan Kanban tampil tidak dapat dipilih; "Jadwal" mencakup Minggu dan Bulan; memilih baru berlaku setelah "Terapkan tampilan".
+- **Verifikasi:** belum ada yang dijalankan di sandbox (tanpa Flutter dan Dart). Founder perlu menjalankan `analyze`, `test` (`view_option_test`, `view_option_card_test`, `week_screen_test`, `month_screen_test`), dan uji perangkat.
 
 ## 7. Autentikasi (Sanctum Personal Access Token)
 
@@ -998,3 +1011,4 @@ Alat pengembangan di luar aplikasi: Node.js untuk `tool/mock_api.mjs` dan `tool/
 | 0.81 | 2026-12-14 | TASK-P083 kelompok J dikonfirmasi founder (6.43 menjadi `[Verified]`); kelompok J2 (mockup 14): bagian 6.44 (Jadwal bulan: kepala, kartu kalender, sel bulan lain, jumlah tugas, daftar kartu, tombol tambah; OQ-P59). Belum dijalankan di perangkat. |
 | 0.82 | 2026-12-14 | TASK-P083 kelompok J2 dan A2 dikonfirmasi founder (6.44 dan 6.40 menjadi `[Verified]`). |
 | 0.83 | 2026-12-14 | TASK-P083 kelompok D (mockup 15): bagian 6.45 (Detail tugas: panel kepala, kartu Tanggal dan Waktu, menu status, bilah bawah; OQ-P60). Belum dijalankan di perangkat. |
+| 0.84 | 2026-12-14 | TASK-P083 kelompok D dikonfirmasi founder (6.45 menjadi `[Verified]`); kelompok V (mockup 16): bagian 6.46 (Pilih tampilan: `ViewOption`, `ViewOptionCard`, pilih lalu "Terapkan tampilan"; OQ-P61). Belum dijalankan di perangkat. |

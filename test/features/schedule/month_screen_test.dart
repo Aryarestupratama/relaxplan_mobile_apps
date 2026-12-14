@@ -270,9 +270,7 @@ void main() {
       expect(find.byKey(const Key('task_title_field')), findsOneWidget);
     });
 
-    testWidgets('kotak centang pada kartu menyelesaikan tugas', (
-      tester,
-    ) async {
+    testWidgets('kotak centang pada kartu menyelesaikan tugas', (tester) async {
       _tallScreen(tester);
       final _FakeActions actions = _FakeActions();
       await tester.pumpWidget(
@@ -376,22 +374,21 @@ void main() {
     expect(find.text('Rapat'), findsWidgets);
   });
 
-  testWidgets('pemilih tampilan memuat Bulan dan berpindah ke sana', (
+  testWidgets('pemilih tampilan menyorot Jadwal di Bulan dan tetap di Bulan', (
     tester,
   ) async {
     _tallScreen(tester);
-    await tester.pumpWidget(_app(_FakeActions(), initial: '/tasks'));
+    await tester.pumpWidget(_app(_FakeActions(), initial: '/tasks?view=month'));
     await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(const Key('view_picker_button')));
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key('view_option_month')), findsOneWidget);
+    expect(find.byKey(const Key('view_option_schedule')), findsOneWidget);
 
-    await tester.tap(find.byKey(const Key('view_option_month')));
+    await tester.tap(find.byKey(const Key('view_apply')));
     await tester.pumpAndSettle();
     expect(find.text('Desember 2026'), findsOneWidget);
     expect(find.byKey(const Key('month_day_1_0')), findsOneWidget);
-    expect(find.byKey(const Key('week_day_0')), findsNothing);
   });
 
   testWidgets('layar utuh pada teks 200% dan layar sempit', (tester) async {

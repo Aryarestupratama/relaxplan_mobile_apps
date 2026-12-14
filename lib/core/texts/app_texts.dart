@@ -873,12 +873,19 @@ abstract final class AppTexts {
   static const String viewPickerOpen = 'Pilih tampilan';
   static const String viewPickerTitle = 'Pilih tampilan';
   static const String viewWeekLabel = 'Minggu';
-  static const String viewWeekHint =
-      'Tanggal dan jam tugasmu dalam satu minggu.';
   static const String viewMonthLabel = 'Bulan';
-  static const String viewMonthHint = 'Semua tanggal dalam satu bulan.';
-  static const String viewListLabel = 'Daftar tugas';
-  static const String viewListHint = 'Semua tugas, yang belum selesai di atas.';
+  static const String viewListLabel = 'Daftar';
+  static const String viewListHint = 'Semua tugas dalam satu daftar.';
+  static const String viewScheduleLabel = 'Jadwal';
+  static const String viewScheduleHint =
+      'Lihat tugas berdasarkan jam dan hari.';
+  static const String viewEisenhowerLabel = 'Eisenhower';
+  static const String viewEisenhowerHint =
+      'Kelompokkan berdasarkan penting dan mendesak.';
+  static const String viewKanbanLabel = 'Kanban';
+  static const String viewKanbanHint = 'Pindahkan tugas antar status.';
+  static const String viewSoon = 'Segera hadir';
+  static const String viewApply = 'Terapkan tampilan';
   static const String weekPrevious = 'Minggu sebelumnya';
   static const String weekNext = 'Minggu berikutnya';
   static const String monthPrevious = 'Bulan sebelumnya';

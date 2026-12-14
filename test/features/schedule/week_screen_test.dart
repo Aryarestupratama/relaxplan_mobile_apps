@@ -490,7 +490,7 @@ void main() {
     expect(actions.calls, contains('setStatus:x:2'));
   });
 
-  testWidgets('pemilih tampilan berpindah ke Daftar dan kembali ke Minggu', (
+  testWidgets('pemilih tampilan berpindah ke Daftar dan kembali ke Jadwal', (
     tester,
   ) async {
     _tallScreen(tester);
@@ -500,10 +500,14 @@ void main() {
     await tester.tap(find.byKey(const Key('view_picker_button')));
     await tester.pumpAndSettle();
     expect(find.text('Pilih tampilan'), findsWidgets);
-    expect(find.byKey(const Key('view_option_week')), findsOneWidget);
+    expect(find.byKey(const Key('view_option_schedule')), findsOneWidget);
     expect(find.byKey(const Key('view_option_list')), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('view_option_list')));
+    await tester.pumpAndSettle();
+    // Memilih hanya menyorot; tampilan belum berganti sebelum diterapkan.
+    expect(find.byKey(const Key('week_day_0')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('view_apply')));
     await tester.pumpAndSettle();
     // Tampilan Daftar: judul Tugas, pemilih tetap ada.
     expect(find.text('Tugas'), findsOneWidget);
@@ -513,13 +517,15 @@ void main() {
 
     await tester.tap(find.byKey(const Key('view_picker_button')));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('view_option_week')));
+    await tester.tap(find.byKey(const Key('view_option_schedule')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('view_apply')));
     await tester.pumpAndSettle();
     expect(find.text('Jadwal'), findsOneWidget);
     expect(find.byKey(const Key('week_day_0')), findsOneWidget);
   });
 
-  testWidgets('memilih tampilan yang sama menutup sheet tanpa berpindah', (
+  testWidgets('menerapkan tampilan yang sama menutup sheet tanpa berpindah', (
     tester,
   ) async {
     _tallScreen(tester);
@@ -528,10 +534,26 @@ void main() {
 
     await tester.tap(find.byKey(const Key('view_picker_button')));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('view_option_week')));
+    await tester.tap(find.byKey(const Key('view_apply')));
     await tester.pumpAndSettle();
 
-    expect(find.byKey(const Key('view_option_week')), findsNothing);
+    expect(find.byKey(const Key('view_option_schedule')), findsNothing);
+    expect(find.byKey(const Key('week_day_0')), findsOneWidget);
+  });
+
+  testWidgets('menutup sheet dengan X tidak mengubah tampilan', (tester) async {
+    _tallScreen(tester);
+    await tester.pumpWidget(_app(_FakeActions()));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('view_picker_button')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('view_option_list')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Tutup'));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('view_option_list')), findsNothing);
     expect(find.byKey(const Key('week_day_0')), findsOneWidget);
   });
 
@@ -652,15 +674,27 @@ void main() {
     await expectAccessibleTargets(tester);
   });
 
-  testWidgets('pemilih tampilan memuat tiga pilihan', (tester) async {
+  testWidgets('pemilih tampilan memuat empat pilihan; dua belum tersedia', (
+    tester,
+  ) async {
     _tallScreen(tester);
     await tester.pumpWidget(_app(_FakeActions()));
     await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(const Key('view_picker_button')));
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key('view_option_week')), findsOneWidget);
-    expect(find.byKey(const Key('view_option_month')), findsOneWidget);
     expect(find.byKey(const Key('view_option_list')), findsOneWidget);
+    expect(find.byKey(const Key('view_option_schedule')), findsOneWidget);
+    expect(find.byKey(const Key('view_option_eisenhower')), findsOneWidget);
+    expect(find.byKey(const Key('view_option_kanban')), findsOneWidget);
+    expect(find.text('Terapkan tampilan'), findsOneWidget);
+    expect(find.text('Segera hadir'), findsNWidgets(2));
+
+    // Eisenhower dan Kanban tidak dapat dipilih (Fase 4).
+    await tester.tap(find.byKey(const Key('view_option_kanban')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('view_apply')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('week_day_0')), findsOneWidget);
   });
 }
