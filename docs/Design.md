@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Design System dan Spesifikasi Layar
-Version: 0.48 | Status: Draft | Last updated: 2026-12-14
+Version: 0.49 | Status: Draft | Last updated: 2026-12-14
 Depends on: PRD Relaxplan Mobile, Architecture Relaxplan Mobile, Design RelaxMate Mobile, Design RelaxBoss (web) | Owner: Founder (solo developer)
 
 Label: `[Verified]` ada sumber, `[Assumption]` bisa diubah. Kedalaman: **Lite**. Platform: Android (phone) dulu, mode terang, portrait saja. Tata letak layar yang tidak tertulis dibangun sederhana (fungsi dulu) memakai token dan komponen di dokumen ini (RULE-P007). **Layar yang sudah dibangun: SCR-P18 (Pengaturan, Fase 1), SCR-P09 (Beranda), SCR-P10 (Tambah dan ubah tugas), SCR-P11 (Detail tugas), dan SCR-P12 (Tugas, tampilan Daftar), dan SCR-P03 s.d. SCR-P06 (Daftar, Masuk, Lupa kata sandi, Cek email), SCR-P20 (Hapus akun), SCR-P47 (teks Ketentuan dan Privasi), SCR-P22 (Perbarui aplikasi), SCR-P07 (Penyiapan, notifikasi dan jam tidur), SCR-P31 (Pengaturan tidur dan istirahat), SCR-P21 (Kontak bantuan), dan SCR-P02 (Onboarding); lihat bagian 4.**
@@ -319,6 +319,8 @@ Layar timer dan istirahat berada di tab Fokus (navigasi bawah tetap tampil sejak
 
 **Diselaraskan dengan mockup 16 (TASK-P083, kelompok V), menggantikan isi SCR-P26 di atas** `[Assumption: belum diuji founder]`: sheet "Pilih tampilan" (judul dan X dari CMP-P08) berisi empat kartu pilihan: Daftar ("Semua tugas dalam satu daftar."), Jadwal ("Lihat tugas berdasarkan jam dan hari."), Eisenhower ("Kelompokkan berdasarkan penting dan mendesak."), dan Kanban ("Pindahkan tugas antar status."); tiap kartu berkotak ikon pastel dan lingkaran pilihan di kanan; kartu terpilih berlatar lavender dan bertepi navy 2dp; tombol "Terapkan tampilan" di bawah. Memilih hanya menyorot; tampilan berganti setelah "Terapkan tampilan". Jadwal mencakup Minggu dan Bulan (berganti lewat "Minggu | Bulan"). Eisenhower dan Kanban (Fase 4) tampil tidak dapat dipilih dengan chip "Segera hadir" (OQ-P61).
 
+**Diselaraskan dengan mockup 17 (TASK-P083, kelompok F), menggantikan SCR-P27 di atas** `[Assumption: belum diuji founder]`: bar atas dengan panah kembali, judul "Fokus", dan gerigi di lingkaran (membuka "Fokus dan jeda"); kontrol tiga segmen Fokus, Istirahat singkat, Istirahat panjang; cincin penuh berisi lama sesi dengan chip "+5 menit" (menambah lama sesi ini saja); kartu "Tugas yang dikerjakan" (kotak ikon kategori, judul, judul rencana, chip prioritas, "Ganti"); "Sesi 1 dari n." dengan n titik dan "n sesi · 1 siklus"; tombol mulai bulat navy; tautan "Mulai tanpa memilih tugas"; dan panel lavender "Jeda akan mengingatkanmu minum air dan meregangkan badan." Segmen istirahat memulai istirahat langsung dan menyembunyikan kartu tugas, sesi, titik, dan panel jeda (OQ-P62).
+
 ### SCR-P39 s.d. P42 Statistik (Fase 3)
 `ChartCard` dengan hari mendatang kosong, padanan teks, perbandingan hanya dengan minggu lalu pengguna sendiri, nada apresiasi. Batang di bawah target tidur tidak berganti warna.
 
@@ -439,3 +441,4 @@ Jangan memakai: "gagal", "malas", "buruk", "terlambat!", hitungan streak, atau k
 | 0.46 | 2026-12-14 | TASK-P083 kelompok J2 dan A2 dikonfirmasi founder; SCR-P25 dan SCR-P14 terverifikasi. |
 | 0.47 | 2026-12-14 | TASK-P083 kelompok D (mockup 15): SCR-P11 selaras mockup (panel kepala, kartu Tanggal dan Waktu, menu status, bilah bawah); Lampiran dan Catatan belajar menunggu Fase 3. Belum dijalankan di perangkat. |
 | 0.48 | 2026-12-14 | TASK-P083 kelompok D dikonfirmasi founder (SCR-P11 terverifikasi); kelompok V (mockup 16): SCR-P26 selaras mockup (empat kartu, lingkaran pilihan, "Terapkan tampilan"; Eisenhower dan Kanban "Segera hadir"). Belum dijalankan di perangkat. |
+| 0.49 | 2026-12-14 | TASK-P083 kelompok V dikonfirmasi founder (SCR-P26 terverifikasi); kelompok F (mockup 17): SCR-P27 selaras mockup (segmen, cincin dengan "+5 menit", kartu tugas baru, titik siklus, tombol bulat, panel jeda). Belum dijalankan di perangkat. |

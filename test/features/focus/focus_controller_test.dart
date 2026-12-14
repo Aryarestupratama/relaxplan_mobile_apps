@@ -147,6 +147,50 @@ void main() {
     expect((s.state as FocusRunning).session.plannedSeconds, 2400);
   });
 
+  test('mulai dengan tambahan menit hanya memperpanjang sesi ini', () async {
+    final _Setup s = _Setup();
+    expect(await s.controller.start(extraMinutes: 10), isTrue);
+    expect((s.state as FocusRunning).session.plannedSeconds, 2100);
+    expect(s.alarm.scheduled.single.endsAt, DateTime.utc(2026, 12, 12, 10, 35));
+  });
+
+  test('tambahan menit dibatasi dan tidak boleh negatif', () async {
+    final _Setup s = _Setup();
+    expect(await s.controller.start(extraMinutes: 500), isTrue);
+    // 25 menit + batas tambahan 60 menit.
+    expect((s.state as FocusRunning).session.plannedSeconds, 5100);
+
+    final _Setup t = _Setup();
+    expect(await t.controller.start(extraMinutes: -5), isTrue);
+    expect((t.state as FocusRunning).session.plannedSeconds, 1500);
+  });
+
+  test('istirahat singkat dari siap mulai: lama dan siklus', () async {
+    final _Setup s = _Setup();
+    final String taskId = await s.container
+        .read(taskRepositoryProvider)
+        .create(const TaskDraft(title: 'Belajar'));
+    expect(
+      await s.controller.start(kind: FocusKind.shortBreak, taskId: taskId),
+      isTrue,
+    );
+    final ActiveFocus session = (s.state as FocusRunning).session;
+    expect(session.kind, FocusKind.shortBreak);
+    expect(session.plannedSeconds, 300);
+    expect(session.cycle, 1);
+    // Istirahat tidak terikat ke tugas.
+    expect(session.taskId, isNull);
+  });
+
+  test('istirahat panjang dari siap mulai dianggap akhir siklus', () async {
+    final _Setup s = _Setup();
+    expect(await s.controller.start(kind: FocusKind.longBreak), isTrue);
+    final ActiveFocus session = (s.state as FocusRunning).session;
+    expect(session.kind, FocusKind.longBreak);
+    expect(session.plannedSeconds, 900);
+    expect(session.cycle, session.cycles);
+  });
+
   test('mulai saat sudah ada sesi berjalan ditolak', () async {
     final _Setup s = _Setup();
     await s.controller.start();

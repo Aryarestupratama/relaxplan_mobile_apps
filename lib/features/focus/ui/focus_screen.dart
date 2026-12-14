@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -5,10 +7,12 @@ import 'package:relaxplan/core/router/app_routes.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
+import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/features/focus/state/focus_controller.dart';
 import 'package:relaxplan/features/focus/state/focus_state.dart';
 import 'package:relaxplan/features/focus/data/focus_values.dart';
 import 'package:relaxplan/features/focus/ui/focus_break_view.dart';
+import 'package:relaxplan/features/focus/ui/focus_pomodoro_editor.dart';
 import 'package:relaxplan/features/focus/ui/focus_ready_view.dart';
 import 'package:relaxplan/features/focus/ui/focus_running_view.dart';
 import 'package:relaxplan/features/focus/ui/focus_summary_view.dart';
@@ -45,6 +49,7 @@ class FocusScreen extends ConsumerWidget {
     final bool onBreak = state is FocusRunning && state.session.isBreak;
     // Istirahat memakai latar pastel mint (Design 7, SCR-P29).
     final Color? background = onBreak ? context.rbColors.softMint : null;
+    final bool ready = state is FocusIdle;
 
     return Scaffold(
       backgroundColor: background,
@@ -54,9 +59,37 @@ class FocusScreen extends ConsumerWidget {
           key: const Key('focus_close_button'),
           tooltip: AppTexts.close,
           onPressed: () => _close(context),
-          icon: Icon(RbIcons.close, color: context.rbColors.primary),
+          // Siap mulai memakai panah kembali (mockup 17); keadaan lain tetap
+          // X karena menutup tidak menghentikan sesi.
+          icon: Icon(
+            ready ? RbIcons.back : RbIcons.close,
+            color: context.rbColors.primary,
+          ),
         ),
         title: Semantics(header: true, child: Text(_title(state))),
+        actions: <Widget>[
+          if (ready)
+            IconButton(
+              key: const Key('focus_settings_button'),
+              tooltip: AppTexts.focusSettingsOpen,
+              constraints: const BoxConstraints(
+                minWidth: RbSize.touchTarget,
+                minHeight: RbSize.touchTarget,
+              ),
+              onPressed: () =>
+                  unawaited(FocusPomodoroEditor.open(context, ref)),
+              // Lingkaran abu muda seperti tombol di bar atas lain.
+              icon: Container(
+                width: RbSize.circleButton,
+                height: RbSize.circleButton,
+                decoration: BoxDecoration(
+                  color: context.rbColors.surfaceAlt,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(RbIcons.settings, color: context.rbColors.primary),
+              ),
+            ),
+        ],
       ),
       body: switch (state) {
         FocusIdle() => FocusReadyView(initialTaskId: taskId),

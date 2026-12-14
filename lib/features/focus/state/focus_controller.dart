@@ -9,6 +9,7 @@ import 'package:relaxplan/features/focus/data/active_focus.dart';
 import 'package:relaxplan/features/focus/data/focus_active_store.dart';
 import 'package:relaxplan/features/focus/data/focus_session_draft.dart';
 import 'package:relaxplan/features/focus/data/focus_values.dart';
+import 'package:relaxplan/features/focus/state/focus_durations.dart';
 import 'package:relaxplan/features/focus/state/focus_providers.dart';
 import 'package:relaxplan/features/focus/state/focus_state.dart';
 import 'package:relaxplan/features/reminders/state/reminder_providers.dart';
@@ -39,11 +40,24 @@ class FocusController extends Notifier<FocusState> {
     return active == null ? const FocusIdle() : FocusRunning(active);
   }
 
-  /// Memulai sesi fokus pertama siklus dengan lama dari pengaturan Pomodoro;
-  /// [taskId] mengikat sesi ke tugas (opsional). `false` bila sudah ada sesi
-  /// berjalan atau penyimpanan gagal.
-  Future<bool> start({String? taskId}) =>
-      _begin(kind: FocusKind.focus, taskId: taskId, cycle: 1);
+  /// Memulai sesi dengan lama dari pengaturan Pomodoro: fokus pertama
+  /// siklus (bawaan) atau, dari layar siap mulai, istirahat singkat atau
+  /// panjang ([kind], mockup 17). [extraMinutes] menambah lama sesi ini saja
+  /// (bukan pengaturan), dibatasi [AppConstants.focusExtraMaxMinutes];
+  /// [taskId] mengikat sesi fokus ke tugas (opsional, diabaikan untuk
+  /// istirahat). `false` bila sudah ada sesi berjalan atau penyimpanan
+  /// gagal.
+  Future<bool> start({
+    String? taskId,
+    String kind = FocusKind.focus,
+    int extraMinutes = 0,
+  }) => _begin(
+    kind: kind,
+    taskId: kind == FocusKind.focus ? taskId : null,
+    extraSeconds:
+        extraMinutes.clamp(0, AppConstants.focusExtraMaxMinutes).toInt() *
+        Duration.secondsPerMinute,
+  );
 
   /// Dari ringkasan sesi fokus ke istirahat (singkat, atau panjang setelah
   /// sesi terakhir siklus).
@@ -132,7 +146,8 @@ class FocusController extends Notifier<FocusState> {
   Future<bool> _begin({
     required String kind,
     required String? taskId,
-    required int cycle,
+    int? cycle,
+    int extraSeconds = 0,
   }) async {
     if (_busy || state is FocusRunning) {
       return false;
@@ -142,15 +157,18 @@ class FocusController extends Notifier<FocusState> {
       final SettingsRow settings = await ref
           .read(settingsRepositoryProvider)
           .read();
+      final int cycles = FocusDurations.cycles(settings);
       final ActiveFocus session = ActiveFocus(
         startedAt: ref.read(clockProvider)(),
-        plannedSeconds: _minutesFor(kind, settings) * Duration.secondsPerMinute,
+        plannedSeconds:
+            FocusDurations.minutes(kind, settings) * Duration.secondsPerMinute +
+            extraSeconds,
         taskId: taskId,
         kind: kind,
-        cycle: cycle,
-        cycles: settings.pomodoroCycles < 1
-            ? AppConstants.defaultPomodoroCycles
-            : settings.pomodoroCycles,
+        // Istirahat yang dimulai dari layar siap mulai dianggap menyusul
+        // sesi fokus: panjang = akhir siklus, singkat = sesi pertama.
+        cycle: cycle ?? (kind == FocusKind.longBreak ? cycles : 1),
+        cycles: cycles,
       );
       await ref.read(focusActiveStoreProvider).write(session);
       if (!ref.mounted) {
@@ -164,26 +182,6 @@ class FocusController extends Notifier<FocusState> {
     } finally {
       _busy = false;
     }
-  }
-
-  /// Lama sesi dalam menit menurut pengaturan; nilai tak masuk akal diganti
-  /// bawaan.
-  int _minutesFor(String kind, SettingsRow settings) {
-    final (int value, int fallback) = switch (kind) {
-      FocusKind.shortBreak => (
-        settings.pomodoroShortBreakMinutes,
-        AppConstants.defaultPomodoroShortBreakMinutes,
-      ),
-      FocusKind.longBreak => (
-        settings.pomodoroLongBreakMinutes,
-        AppConstants.defaultPomodoroLongBreakMinutes,
-      ),
-      _ => (
-        settings.pomodoroFocusMinutes,
-        AppConstants.defaultPomodoroFocusMinutes,
-      ),
-    };
-    return value < 1 ? fallback : value;
   }
 
   Future<bool> _finish({required bool requireDue}) async {
@@ -291,10 +289,3 @@ final focusControllerProvider =
     NotifierProvider.autoDispose<FocusController, FocusState>(
       FocusController.new,
     );
-
-/// Lama satu sesi fokus dalam menit menurut pengaturan; cadangan bawaan
-/// sampai pengaturan terbaca. Dipakai layar siap mulai.
-final Provider<int> focusPlannedMinutesProvider = Provider<int>((ref) {
-  return ref.watch(settingsProvider).value?.pomodoroFocusMinutes ??
-      AppConstants.defaultPomodoroFocusMinutes;
-});

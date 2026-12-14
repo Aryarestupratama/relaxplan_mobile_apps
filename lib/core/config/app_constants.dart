@@ -121,6 +121,11 @@ abstract final class AppConstants {
   /// (SCR-P29, TASK-P076).
   static const int breakExtendSeconds = 5 * 60;
 
+  /// "+5 menit" di layar siap mulai Fokus (mockup 17): tambahan per ketukan
+  /// dan batas total tambahan untuk satu sesi.
+  static const int focusExtraStepMinutes = 5;
+  static const int focusExtraMaxMinutes = 60;
+
   /// Salinan kontak bantuan di `shared_preferences` (tidak sensitif) dan
   /// daftar bawaan di aset, dipakai sebelum ada salinan (FR-P050).
   static const String prefCrisisContacts = 'crisis_contacts';

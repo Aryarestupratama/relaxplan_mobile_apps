@@ -97,6 +97,12 @@ abstract final class RbSize {
   static const double focusDial = 260;
   static const double focusDialStroke = 12;
 
+  /// Tombol mulai bulat di layar siap mulai Fokus (mockup 17), titik siklus
+  /// sesi, dan kotak ikon kategori pada kartu tugas.
+  static const double focusPlayButton = 72;
+  static const double focusCycleDot = 12;
+  static const double focusTaskIconBox = 40;
+
   /// Lingkaran ikon pada ringkasan sesi (SCR-P30).
   static const double summaryIconCircle = 88;
 

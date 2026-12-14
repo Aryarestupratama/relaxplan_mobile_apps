@@ -128,13 +128,14 @@ abstract final class AppTexts {
 
   static const String focusTitle = 'Fokus';
   static const String focusOpen = 'Mulai fokus';
-  static const String focusReadyHint =
-      'Pilih satu hal kecil, lalu mulai pelan-pelan.';
-  static const String focusTaskLabel = 'Tugas';
+  static const String focusTaskLabel = 'Tugas yang dikerjakan';
   static const String focusNoTask = 'Tanpa tugas';
   static const String focusPickTask = 'Pilih tugas';
-  static const String focusChangeTask = 'Ganti tugas';
-  static const String focusRemoveTask = 'Lepas tugas';
+  static const String focusSwapTask = 'Ganti';
+  static const String focusStartNoTask = 'Mulai tanpa memilih tugas';
+  static const String focusJedaHint =
+      'Jeda akan mengingatkanmu minum air dan meregangkan badan.';
+  static const String focusSettingsOpen = 'Pengaturan fokus dan jeda';
   static const String focusPickTaskEmpty = 'Belum ada tugas yang bisa dipilih.';
   static const String focusStart = 'Mulai fokus';
   static const String focusStop = 'Hentikan sesi';
@@ -198,7 +199,15 @@ abstract final class AppTexts {
 
   static String focusMinutes(int minutes) => '$minutes menit';
 
-  static String focusPlanned(int minutes) => 'Satu sesi, $minutes menit';
+  static String focusExtendChip(int minutes) => '+$minutes menit';
+
+  static String focusSessionOf(int number, int total) =>
+      'Sesi $number dari $total.';
+
+  static String focusCycleCaption(int sessions) => '$sessions sesi · 1 siklus';
+
+  static String focusDotsSemantics(int sessions) =>
+      '$sessions sesi dalam satu siklus';
 
   static String focusRemainingSemantics(int minutes) =>
       minutes <= 0 ? 'Sisa kurang dari 1 menit' : 'Sisa $minutes menit';

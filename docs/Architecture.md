@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Architecture
-Version: 0.84 | Status: Draft | Last updated: 2026-12-14
+Version: 0.85 | Status: Draft | Last updated: 2026-12-14
 Depends on: PRD Relaxplan Mobile, Architecture RelaxMate Mobile, Architecture RelaxBoss (web), Schema Relaxplan Mobile, Rules Relaxplan Mobile | Owner: Founder (solo developer)
 
 Label: `[Verified]` ada sumber (untuk bagian yang disalin dari RelaxMate: Architecture RelaxMate Mobile), `[Inference]` kesimpulan, `[Assumption]` bisa diubah. **Belum ada kode Relaxplan**; semua yang tidak berlabel `[Verified]` adalah rencana dan harus diperbarui mengikuti kode begitu ada (bila berbeda dari kode, kode yang benar). Kedalaman: **Lite**. Dokumen ini hanya mengatur sisi mobile dan tambahan di backend. Subsistem AI (rotasi key, `ChatCompletionClient`, `CrisisDetector`), enkripsi, dan admin tetap di Architecture web dan tidak diulang.
@@ -713,7 +713,7 @@ Layar `MonthScreen` (SCR-P25) disamakan dengan mockup 14; token tetap dari kode 
 - **Bilah bawah** (`TaskDetailBottomBar`): "Mulai fokus" (disembunyikan bila selesai) dan tombol bulat centang yang menyelesaikan (dengan Batalkan) atau membatalkan selesai.
 - **Tidak dibangun:** "Lampiran" dan "Catatan belajar" (Fase 3). Tanpa paket, izin, skema Drift, atau backend. Ikon `LucideIcons.ellipsisVertical` belum dikompilasi.
 
-### 6.46 Selaras mockup: Pilih tampilan (implementasi TASK-P083, kelompok V, mockup 16) `[Assumption: belum diuji founder]`
+### 6.46 Selaras mockup: Pilih tampilan (implementasi TASK-P083, kelompok V, mockup 16) `[Verified: dikonfirmasi founder 2026-12-14; hasil per butir tidak dirinci]`
 
 Sheet "Pilih tampilan" (SCR-P26) disamakan dengan mockup 16; token tetap dari kode (RULE-P056):
 
@@ -725,6 +725,21 @@ Sheet "Pilih tampilan" (SCR-P26) disamakan dengan mockup 16; token tetap dari ko
 - **Dihapus:** `RbIcons.viewMonth`, `AppTexts.viewWeekHint`, `viewMonthHint` (tidak terpakai). Ikon: Daftar `viewList` (`listTodo`, sama dengan Beranda), Jadwal `viewWeek`, Eisenhower `viewEisenhower` (`layoutGrid`), Kanban `viewKanban` (`squareKanban`; belum dikompilasi).
 - **Asumsi (OQ-P61):** Eisenhower dan Kanban tampil tidak dapat dipilih; "Jadwal" mencakup Minggu dan Bulan; memilih baru berlaku setelah "Terapkan tampilan".
 - **Verifikasi:** belum ada yang dijalankan di sandbox (tanpa Flutter dan Dart). Founder perlu menjalankan `analyze`, `test` (`view_option_test`, `view_option_card_test`, `week_screen_test`, `month_screen_test`), dan uji perangkat.
+
+### 6.47 Selaras mockup: Fokus, siap mulai (implementasi TASK-P083, kelompok F, mockup 17) `[Assumption: belum diuji founder]`
+
+`FocusReadyView` (SCR-P27) disamakan dengan mockup 17; token tetap dari kode (RULE-P056):
+
+- **Berkas:** baru `features/focus/state/focus_durations.dart` (`FocusDurations`), `features/focus/ui/{focus_cycle_dots,focus_jeda_hint,focus_pomodoro_editor}.dart`. Diubah: `focus/state/{focus_controller,focus_providers}`, `focus/ui/{focus_ready_view,focus_task_card,focus_timer_dial,focus_screen}`, `core/config/app_constants`, `core/theme/rb_size`, `core/texts/app_texts`. Tanpa paket, izin, skema Drift, atau perubahan backend (repo web tidak disentuh).
+- **`FocusDurations`:** `minutes(kind, settings)` dan `cycles(settings)` (nilai tak masuk akal diganti bawaan); dipindah dari `FocusController._minutesFor` supaya controller dan layar memakai satu sumber. `focusMinutesProvider` (fungsi jenis ke menit) dan `focusCyclesProvider` menggantikan `focusPlannedMinutesProvider`; cadangan bawaan sampai pengaturan terbaca.
+- **Controller:** `start({taskId, kind = focus, extraMinutes = 0})`. `kind` istirahat memulai istirahat singkat atau panjang langsung dari keadaan siap mulai (tanpa tugas); `extraMinutes` dibatasi 0..`AppConstants.focusExtraMaxMinutes` (60) dan hanya menambah `planned_seconds` sesi itu (tidak mengubah pengaturan; tetap di bawah batas server 86400). Siklus istirahat dari sini: singkat = 1, panjang = `cycles` (OQ-P62g). Notifikasi akhir memakai lama total.
+- **Tata letak:** bar atas dengan panah kembali (`RbIcons.back`, kunci `focus_close_button`) dan gerigi di lingkaran (`focus_settings_button`) hanya saat siap mulai; keadaan lain tetap X. Isi satu `SingleChildScrollView`: `AppSegmentedControl` (Fokus, Istirahat singkat, Istirahat panjang), `FocusTimerDial(fullRing: true, footer: chip "+5 menit")` (`focus_extend_chip`; nonaktif di batas), lalu untuk segmen Fokus saja `FocusTaskCard` (kotak ikon kategori, "Tugas yang dikerjakan", judul, judul rencana AI, chip prioritas, "Ganti" atau "Pilih tugas"), "Sesi 1 dari n.", `FocusCycleDots` (titik pertama cincin, "n sesi · 1 siklus"), tombol mulai bulat 72dp (`IconButton.filled`, kunci `focus_start_button`, tooltip "Mulai fokus" atau "Mulai istirahat"), tautan "Mulai tanpa memilih tugas" (`focus_start_no_task_button`, hanya bila ada tugas terpilih; memulai tanpa tugas), dan `FocusJedaHint` (panel lavender). Mengganti segmen mengembalikan tambahan menit ke nol.
+- **Gerigi:** `FocusPomodoroEditor.open` membuka `PomodoroSheet` dengan nilai dari `settingsProvider` dan menyimpan lewat `SettingsActions.setPomodoro` (logika sama dengan baris di Pengaturan, belum digabung).
+- **`FocusTimerDial`:** parameter baru `footer` (di bawah angka, dalam `FittedBox` yang sama) dan `fullRing`; dengan `footer` cincin tidak dibungkus satu label semantik agar chip tetap terjangkau.
+- **`FocusTaskCard`:** tidak lagi punya `onClear`; ikon kategori dan judul rencana hanya dibaca saat ada tugas. Dipakai juga di layar berjalan dan ringkasan (tanpa "Ganti").
+- **Dihapus:** `focusPlannedMinutesProvider`, `AppTexts.focusPlanned`, `focusReadyHint`, `focusChangeTask`, `focusRemoveTask`, kunci `focus_clear_task_button`.
+- **Asumsi (OQ-P62):** istirahat langsung dari siap mulai; "+5 menit" hanya sesi ini; gerigi = pengaturan Fokus dan jeda; tanpa "hari ini".
+- **Verifikasi:** belum ada yang dijalankan di sandbox (tanpa Flutter dan Dart). Founder perlu menjalankan `analyze`, `test` (`focus_durations_test`, `focus_screen_test`, `focus_controller_test`), dan uji perangkat (timer dan notifikasi akhir untuk sesi dengan tambahan menit dan untuk istirahat dari layar siap mulai).
 
 ## 7. Autentikasi (Sanctum Personal Access Token)
 
@@ -1012,3 +1027,4 @@ Alat pengembangan di luar aplikasi: Node.js untuk `tool/mock_api.mjs` dan `tool/
 | 0.82 | 2026-12-14 | TASK-P083 kelompok J2 dan A2 dikonfirmasi founder (6.44 dan 6.40 menjadi `[Verified]`). |
 | 0.83 | 2026-12-14 | TASK-P083 kelompok D (mockup 15): bagian 6.45 (Detail tugas: panel kepala, kartu Tanggal dan Waktu, menu status, bilah bawah; OQ-P60). Belum dijalankan di perangkat. |
 | 0.84 | 2026-12-14 | TASK-P083 kelompok D dikonfirmasi founder (6.45 menjadi `[Verified]`); kelompok V (mockup 16): bagian 6.46 (Pilih tampilan: `ViewOption`, `ViewOptionCard`, pilih lalu "Terapkan tampilan"; OQ-P61). Belum dijalankan di perangkat. |
+| 0.85 | 2026-12-14 | TASK-P083 kelompok V dikonfirmasi founder (6.46 menjadi `[Verified]`); kelompok F (mockup 17): bagian 6.47 (Fokus siap mulai: segmen, "+5 menit", istirahat langsung, gerigi, `FocusDurations`; OQ-P62). Belum dijalankan di perangkat. |
