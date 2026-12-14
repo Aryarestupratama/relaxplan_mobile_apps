@@ -15,6 +15,7 @@ import 'package:relaxplan/core/time/day_clock.dart';
 import 'package:relaxplan/features/auth/state/session_controller.dart';
 import 'package:relaxplan/features/categories/state/category_providers.dart';
 import 'package:relaxplan/features/home/ui/home_screen.dart';
+import 'package:relaxplan/features/home/ui/in_progress_carousel.dart';
 import 'package:relaxplan/features/inbox/state/inbox_providers.dart';
 import 'package:relaxplan/features/reminders/state/setup_providers.dart';
 import 'package:relaxplan/features/settings/state/settings_providers.dart';
@@ -163,7 +164,7 @@ void main() {
     await initializeDateFormatting('id');
   });
 
-  testWidgets('kosong: sapaan, tanggal, dan tanpa kartu progres', (
+  testWidgets('kosong: sapaan, kartu progres 0/0, panel, dan dua tombol', (
     tester,
   ) async {
     _useTallScreen(tester);
@@ -172,9 +173,65 @@ void main() {
 
     expect(find.text('Halo!'), findsOneWidget);
     expect(find.text('Minggu, 6 Desember'), findsOneWidget);
+    expect(find.text('0/0 tugas hari ini'), findsOneWidget);
+    expect(
+      find.text('Hari yang tenang. Mulai dari satu langkah kecil.'),
+      findsOneWidget,
+    );
+    expect(find.byType(ProgressRing), findsOneWidget);
     expect(find.text('Belum ada tugas hari ini'), findsOneWidget);
-    expect(find.byType(ProgressRing), findsNothing);
+    expect(find.byKey(const Key('home_empty_add_button')), findsOneWidget);
+    expect(find.byKey(const Key('home_empty_ai_button')), findsOneWidget);
+    // Mockup 7: tanpa kartu ajakan AI, judul daftar, dan "Sedang dikerjakan".
+    expect(find.text('Tugas menumpuk?'), findsNothing);
+    expect(find.text('Tugas hari ini'), findsNothing);
     expect(find.text('Sedang dikerjakan'), findsNothing);
+  });
+
+  testWidgets('kosong tanpa tugas sama sekali: ubin kategori disembunyikan', (
+    tester,
+  ) async {
+    _useTallScreen(tester);
+    await tester.pumpWidget(
+      _app(
+        _FakeActions(),
+        categories: <Category>[makeCategory(id: 'c1', name: 'Kuliah')],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Kuliah'), findsNothing);
+    expect(find.text('Belum ada tugas hari ini'), findsOneWidget);
+  });
+
+  testWidgets('kosong hari ini tetapi ada tugas tanpa tenggat: ubin tampil', (
+    tester,
+  ) async {
+    _useTallScreen(tester);
+    await tester.pumpWidget(
+      _app(
+        _FakeActions(),
+        categories: <Category>[makeCategory(id: 'c1', name: 'Kuliah')],
+        tasks: <Task>[makeTask(id: 'a', categoryId: 'c1')],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Belum ada tugas hari ini'), findsOneWidget);
+    expect(find.text('Kuliah'), findsOneWidget);
+  });
+
+  testWidgets('kosong: tombol Bagi dengan AI membuka Bagi dengan AI', (
+    tester,
+  ) async {
+    _useTallScreen(tester);
+    await tester.pumpWidget(_app(_FakeActions()));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('home_empty_ai_button')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('bagi-ai'), findsOneWidget);
   });
 
   testWidgets('kartu progres dan tab status memakai tugas hari ini', (
@@ -346,7 +403,14 @@ void main() {
     tester,
   ) async {
     _useTallScreen(tester);
-    await tester.pumpWidget(_app(_FakeActions()));
+    await tester.pumpWidget(
+      _app(
+        _FakeActions(),
+        tasks: <Task>[
+          makeTask(id: 'a', title: 'Tugas belum', dueDate: '2026-12-06'),
+        ],
+      ),
+    );
     await tester.pumpAndSettle();
 
     expect(find.byTooltip('Lihat semua'), findsOneWidget);
@@ -383,7 +447,14 @@ void main() {
 
   testWidgets('kartu ajakan AI: tombol membuka Bagi dengan AI', (tester) async {
     _useTallScreen(tester);
-    await tester.pumpWidget(_app(_FakeActions()));
+    await tester.pumpWidget(
+      _app(
+        _FakeActions(),
+        tasks: <Task>[
+          makeTask(id: 'a', title: 'Tugas belum', dueDate: '2026-12-06'),
+        ],
+      ),
+    );
     await tester.pumpAndSettle();
 
     expect(find.text('Tugas menumpuk?'), findsOneWidget);
@@ -431,7 +502,15 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('%'), findsNothing);
+    // Kartu progres (0%) ikut tampil karena daftar hari ini kosong; yang
+    // diperiksa hanya carousel.
+    expect(
+      find.descendant(
+        of: find.byType(InProgressCarousel),
+        matching: find.textContaining('%'),
+      ),
+      findsNothing,
+    );
     expect(find.byKey(const Key('in_progress_play')), findsOneWidget);
   });
 

@@ -56,6 +56,11 @@ abstract final class RbSize {
   /// di bar atas Beranda, serta tombol putar di kartu "Sedang dikerjakan".
   static const double circleButton = 40;
 
+  /// Panel ilustrasi keadaan kosong Beranda (mockup 7) dan lingkaran
+  /// ikonnya.
+  static const double homeEmptyPanelHeight = 144;
+  static const double homeEmptyIconCircle = 56;
+
   /// Lingkaran putih di belakang ikon pada ubin kategori (CMP-P04).
   static const double categoryIconCircle = 40;
 

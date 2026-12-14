@@ -18,6 +18,7 @@ import 'package:relaxplan/features/tasks/data/task_values.dart';
 import 'package:relaxplan/features/tasks/state/task_actions.dart';
 import 'package:relaxplan/features/tasks/state/task_providers.dart';
 import 'package:relaxplan/features/tasks/ui/task_checkbox.dart';
+import 'package:relaxplan/features/tasks/ui/task_form_sheet.dart';
 import 'package:relaxplan/features/tasks/ui/task_screen_actions.dart';
 import 'package:relaxplan/features/tasks/ui/tasks_screen.dart';
 
@@ -200,6 +201,8 @@ void main() {
 
     // Isi nama dan estimasi, lalu simpan.
     await tester.enterText(_field('task_title_field'), 'Laporan');
+    // Estimasi ada di "Detail lainnya" yang terlipat pada formulir tambah.
+    await _tapVisible(tester, find.byKey(const Key('task_more_toggle')));
     await tester.enterText(_field('task_estimate_field'), '45');
     await _tapVisible(tester, find.byKey(const Key('task_save_button')));
 
@@ -429,6 +432,209 @@ void main() {
       expect(actions.lastDraft?.dueDate, isNull);
       expect(actions.lastDraft?.startTime, isNull);
       expect(actions.lastDraft?.endTime, isNull);
+    });
+  });
+
+  group('selaras mockup 8 (TASK-P083)', () {
+    testWidgets('pil tenggat memakai tanggal singkat tanpa tahun dan jam', (
+      tester,
+    ) async {
+      final Task task = makeTask(
+        id: 'a',
+        title: 'Tugas aktif',
+        dueDate: '2026-12-09',
+        dueTime: '16:00',
+      );
+      await tester.pumpWidget(_app(_FakeActions(), tasks: <Task>[task]));
+      await tester.pumpAndSettle();
+
+      await _openForm(tester, task: task);
+
+      expect(find.text('Rabu, 9 Des'), findsOneWidget);
+      expect(find.text('16.00'), findsOneWidget);
+    });
+
+    testWidgets('Tanpa kategori berada setelah kategori', (tester) async {
+      await tester.pumpWidget(
+        _app(
+          _FakeActions(),
+          tasks: <Task>[makeTask(id: 'a', title: 'Tugas aktif')],
+          categories: <Category>[makeCategory()],
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await _openForm(tester);
+
+      final Finder inSheet = find.byType(TaskFormSheet);
+      final Finder category = find.descendant(
+        of: inSheet,
+        matching: find.text('Kuliah'),
+      );
+      final Finder none = find.descendant(
+        of: inSheet,
+        matching: find.text('Tanpa kategori'),
+      );
+      expect(
+        tester.getTopLeft(category).dx,
+        lessThan(tester.getTopLeft(none).dx),
+      );
+    });
+
+    testWidgets('Detail lainnya terlipat di formulir tambah', (tester) async {
+      await tester.pumpWidget(
+        _app(
+          _FakeActions(),
+          tasks: <Task>[makeTask(id: 'a', title: 'Tugas aktif')],
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await _openForm(tester);
+      expect(find.byKey(const Key('task_estimate_field')), findsNothing);
+      expect(find.byKey(const Key('task_description_field')), findsNothing);
+
+      await _tapVisible(tester, find.byKey(const Key('task_more_toggle')));
+      expect(find.byKey(const Key('task_estimate_field')), findsOneWidget);
+      expect(find.byKey(const Key('task_description_field')), findsOneWidget);
+    });
+
+    testWidgets('tugas dengan estimasi membuka Detail lainnya', (tester) async {
+      final Task task = makeTask(
+        id: 'a',
+        title: 'Tugas aktif',
+        estimateMinutes: 90,
+      );
+      await tester.pumpWidget(_app(_FakeActions(), tasks: <Task>[task]));
+      await tester.pumpAndSettle();
+
+      await _openForm(tester, task: task);
+
+      expect(find.byKey(const Key('task_estimate_field')), findsOneWidget);
+    });
+
+    testWidgets('Bagi dengan AI di atas Simpan, lengkap dengan keterangan', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _app(
+          _FakeActions(),
+          tasks: <Task>[makeTask(id: 'a', title: 'Tugas aktif')],
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await _openForm(tester);
+
+      expect(
+        find.text('Pilih rentang waktu dan AI membagi tugasnya.'),
+        findsOneWidget,
+      );
+      expect(
+        tester.getTopLeft(find.byKey(const Key('task_split_button'))).dy,
+        lessThan(
+          tester.getTopLeft(find.byKey(const Key('task_save_button'))).dy,
+        ),
+      );
+    });
+
+    testWidgets('formulir ubah tidak menawarkan tambah subtugas', (
+      tester,
+    ) async {
+      final Task task = makeTask(id: 'a', title: 'Tugas aktif');
+      await tester.pumpWidget(_app(_FakeActions(), tasks: <Task>[task]));
+      await tester.pumpAndSettle();
+
+      await _openForm(tester, task: task);
+
+      expect(find.byKey(const Key('task_add_subtask_link')), findsNothing);
+    });
+
+    testWidgets(
+      'subtugas: yang ditambahkan dan yang masih diketik ikut draft',
+      (tester) async {
+        final _FakeActions actions = _FakeActions();
+        await tester.pumpWidget(
+          _app(
+            actions,
+            tasks: <Task>[makeTask(id: 'a', title: 'Tugas aktif')],
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await _openForm(tester);
+        await tester.enterText(_field('task_title_field'), 'Laporan');
+        await _tapVisible(
+          tester,
+          find.byKey(const Key('task_add_subtask_link')),
+        );
+        await tester.enterText(
+          _field('task_subtask_field'),
+          'Kumpulkan referensi',
+        );
+        await _tapVisible(
+          tester,
+          find.byKey(const Key('task_subtask_add_button')),
+        );
+        expect(find.text('Kumpulkan referensi'), findsOneWidget);
+
+        // Belum ditekan "Tambah": ikut tersimpan saat Simpan.
+        await tester.enterText(_field('task_subtask_field'), 'Susun kerangka');
+        await _tapVisible(tester, find.byKey(const Key('task_save_button')));
+
+        expect(actions.calls, <String>['create']);
+        expect(actions.lastDraft?.subtasks, <String>[
+          'Kumpulkan referensi',
+          'Susun kerangka',
+        ]);
+      },
+    );
+
+    testWidgets('subtugas kosong: galat ramah dan tidak ditambahkan', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _app(
+          _FakeActions(),
+          tasks: <Task>[makeTask(id: 'a', title: 'Tugas aktif')],
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await _openForm(tester);
+      await _tapVisible(tester, find.byKey(const Key('task_add_subtask_link')));
+      await _tapVisible(
+        tester,
+        find.byKey(const Key('task_subtask_add_button')),
+      );
+
+      expect(find.text('Tulis nama subtugasnya dulu, ya.'), findsOneWidget);
+      expect(find.byKey(const Key('task_staged_subtask_0')), findsNothing);
+    });
+
+    testWidgets('subtugas sementara bisa dihapus sebelum disimpan', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _app(
+          _FakeActions(),
+          tasks: <Task>[makeTask(id: 'a', title: 'Tugas aktif')],
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await _openForm(tester);
+      await _tapVisible(tester, find.byKey(const Key('task_add_subtask_link')));
+      await tester.enterText(_field('task_subtask_field'), 'Satu');
+      await _tapVisible(
+        tester,
+        find.byKey(const Key('task_subtask_add_button')),
+      );
+      expect(find.byKey(const Key('task_staged_subtask_0')), findsOneWidget);
+
+      await _tapVisible(tester, find.byTooltip('Hapus subtugas: Satu'));
+
+      expect(find.byKey(const Key('task_staged_subtask_0')), findsNothing);
     });
   });
 }

@@ -144,7 +144,7 @@ void main() {
     expect(
       find.descendant(
         of: find.byKey(const Key('task_due_date_pill')),
-        matching: find.textContaining('7 Des 2026'),
+        matching: find.textContaining('7 Des'),
       ),
       findsOneWidget,
     );

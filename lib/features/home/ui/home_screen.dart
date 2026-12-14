@@ -18,6 +18,7 @@ import 'package:relaxplan/features/home/ui/ai_hint_card.dart';
 import 'package:relaxplan/features/home/ui/category_tile.dart';
 import 'package:relaxplan/features/home/ui/done_section.dart';
 import 'package:relaxplan/features/home/ui/home_avatar.dart';
+import 'package:relaxplan/features/home/ui/home_empty_view.dart';
 import 'package:relaxplan/features/home/ui/home_header_button.dart';
 import 'package:relaxplan/features/home/ui/home_labels.dart';
 import 'package:relaxplan/features/home/ui/in_progress_carousel.dart';
@@ -37,7 +38,6 @@ import 'package:relaxplan/features/tasks/state/task_providers.dart';
 import 'package:relaxplan/features/tasks/ui/task_card.dart';
 import 'package:relaxplan/features/tasks/ui/task_screen_actions.dart';
 import 'package:relaxplan/shared/widgets/app_segmented_control.dart';
-import 'package:relaxplan/shared/widgets/empty_state.dart';
 import 'package:relaxplan/shared/widgets/error_alert.dart';
 import 'package:relaxplan/shared/widgets/snack.dart';
 
@@ -128,6 +128,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     }
 
     final List<Task> shown = model.forStatus(_status);
+    // Keadaan kosong mengikuti mockup 7: kartu progres 0/0, lalu panel dan
+    // dua tombol; kartu ajakan AI dan judul daftar disembunyikan, kategori
+    // hanya bila belum ada tugas sama sekali (OQ-P49).
+    final bool blank = model.listIsEmpty;
+    // Pintasan kategori tetap tampil bila ada tugas di kategori mana pun
+    // (mis. tugas tanpa tenggat); hanya disembunyikan saat benar-benar kosong.
+    final bool hasCategoryTasks = counts.values.any((int c) => c > 0);
 
     return RefreshIndicator(
       onRefresh: _refresh,
@@ -174,12 +181,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             ),
             SizedBox(height: space.sectionGap),
           ],
-          if (model.hasDueToday) ...<Widget>[
+          if (model.hasDueToday || blank) ...<Widget>[
             ProgressCard(model: model),
             SizedBox(height: space.sectionGap),
           ],
-          AiHintCard(onAction: () => context.push(AppRoutes.split)),
-          SizedBox(height: space.sectionGap),
+          if (!blank) ...<Widget>[
+            AiHintCard(onAction: () => context.push(AppRoutes.split)),
+            SizedBox(height: space.sectionGap),
+          ],
           if (model.inProgress.isNotEmpty) ...<Widget>[
             const _SectionTitle(AppTexts.homeInProgressTitle),
             SizedBox(height: space.sm),
@@ -194,7 +203,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             ),
             SizedBox(height: space.sectionGap),
           ],
-          if (categories.isNotEmpty) ...<Widget>[
+          if (categories.isNotEmpty &&
+              (!blank || hasCategoryTasks)) ...<Widget>[
             // Mockup B tanpa judul; label tetap untuk pembaca layar.
             Semantics(
               container: true,
@@ -203,30 +213,30 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             ),
             SizedBox(height: space.sectionGap),
           ],
-          Row(
-            children: <Widget>[
-              const Expanded(child: _SectionTitle(AppTexts.homeTodayTitle)),
-              IconButton(
-                key: const Key('home_see_all'),
-                tooltip: AppTexts.homeSeeAll,
-                constraints: const BoxConstraints(
-                  minWidth: RbSize.touchTarget,
-                  minHeight: RbSize.touchTarget,
+          if (!blank) ...<Widget>[
+            Row(
+              children: <Widget>[
+                const Expanded(child: _SectionTitle(AppTexts.homeTodayTitle)),
+                IconButton(
+                  key: const Key('home_see_all'),
+                  tooltip: AppTexts.homeSeeAll,
+                  constraints: const BoxConstraints(
+                    minWidth: RbSize.touchTarget,
+                    minHeight: RbSize.touchTarget,
+                  ),
+                  onPressed: () => context.push(
+                    AppRoutes.tasksPath(view: AppRoutes.viewList),
+                  ),
+                  icon: const Icon(RbIcons.viewList),
                 ),
-                onPressed: () =>
-                    context.push(AppRoutes.tasksPath(view: AppRoutes.viewList)),
-                icon: const Icon(RbIcons.viewList),
-              ),
-            ],
-          ),
-          SizedBox(height: space.sm),
-          if (model.listIsEmpty)
-            EmptyState(
-              icon: RbIcons.tasksEmpty,
-              title: AppTexts.homeEmptyTitle,
-              message: AppTexts.homeEmptyMessage,
-              actionLabel: AppTexts.addTask,
-              onAction: () => openTaskForm(context),
+              ],
+            ),
+            SizedBox(height: space.sm),
+          ],
+          if (blank)
+            HomeEmptyView(
+              onAddTask: () => openTaskForm(context),
+              onSplit: () => context.push(AppRoutes.split),
             )
           else ...<Widget>[
             AppSegmentedControl<int>(

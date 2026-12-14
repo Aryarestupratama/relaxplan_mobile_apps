@@ -25,8 +25,10 @@ import 'package:relaxplan/features/tasks/data/task_draft.dart';
 import 'package:relaxplan/features/tasks/data/task_values.dart';
 import 'package:relaxplan/features/tasks/state/task_actions.dart';
 import 'package:relaxplan/features/tasks/state/task_form_validation.dart';
+import 'package:relaxplan/features/tasks/state/subtask_validation.dart';
 import 'package:relaxplan/features/tasks/state/task_providers.dart';
 import 'package:relaxplan/features/tasks/ui/task_labels.dart';
+import 'package:relaxplan/features/tasks/ui/task_meta_chips.dart';
 import 'package:relaxplan/shared/widgets/app_bottom_sheet.dart';
 import 'package:relaxplan/shared/widgets/app_chip.dart';
 import 'package:relaxplan/shared/widgets/app_confirm_dialog.dart';
@@ -54,9 +56,11 @@ Future<TaskFormOutcome?> showTaskFormSheet(
   );
 }
 
-/// Isi formulir tugas: nama, deskripsi, kategori, prioritas, tenggat
-/// (tanggal dan jam), blok waktu (jam mulai dan selesai, TASK-P072), estimasi, dan (saat ubah) status. Subtugas dikelola di
-/// Detail tugas. Formulir tambah juga membuka "Bagi dengan AI".
+/// Isi formulir tugas (mockup 8): nama, kategori, prioritas, tenggat
+/// (tanggal dan jam), subtugas (hanya tambah), lalu "Bagi dengan AI" dan
+/// "Simpan tugas". Blok waktu (TASK-P072), estimasi, dan deskripsi ada di
+/// bagian "Detail lainnya" yang terlipat; saat ubah ada juga status. Subtugas
+/// tugas yang ada dikelola di Detail tugas.
 class TaskFormSheet extends ConsumerStatefulWidget {
   const TaskFormSheet({super.key, this.task, this.prefill});
 
@@ -80,6 +84,11 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
   late String? _startTime;
   late String? _endTime;
   late int _status;
+  late bool _moreOpen;
+  final TextEditingController _subtaskField = TextEditingController();
+  final List<String> _subtasks = <String>[];
+  bool _addingSubtask = false;
+  String? _subtaskError;
   TaskFormErrors _errors = const TaskFormErrors();
   bool _saving = false;
   bool _failed = false;
@@ -105,6 +114,12 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
     _startTime = task?.startTime ?? prefill?.startTime;
     _endTime = task?.endTime ?? prefill?.endTime;
     _status = task?.status ?? TaskStatus.todo;
+    // Detail lainnya terbuka bila sudah ada isinya (mis. saat ubah tugas).
+    _moreOpen =
+        (task?.description?.trim().isNotEmpty ?? false) ||
+        task?.estimateMinutes != null ||
+        _startTime != null ||
+        _endTime != null;
     // Menjaga pengaturan tetap termuat untuk dialog jam tidur (FR-P026).
     ref.listenManual<AsyncValue<SettingsRow>>(
       settingsProvider,
@@ -117,6 +132,7 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
     _title.dispose();
     _description.dispose();
     _estimate.dispose();
+    _subtaskField.dispose();
     super.dispose();
   }
 
@@ -187,6 +203,30 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
         estimate: _errors.estimate,
       );
     });
+  }
+
+  /// Menambah isian subtugas ke daftar sementara. Mengembalikan false bila
+  /// isiannya tidak sah atau batas tercapai (galat tampil di bawah isian).
+  bool _stageSubtask() {
+    final String? invalid = SubtaskValidator.validate(_subtaskField.text);
+    if (invalid != null) {
+      setState(() => _subtaskError = invalid);
+      return false;
+    }
+    if (_subtasks.length >= AppConstants.fallbackSubtasksMax) {
+      setState(() {
+        _subtaskError = AppTexts.subtaskLimitReached(
+          AppConstants.fallbackSubtasksMax,
+        );
+      });
+      return false;
+    }
+    setState(() {
+      _subtasks.add(_subtaskField.text.trim());
+      _subtaskField.clear();
+      _subtaskError = null;
+    });
+    return true;
   }
 
   void _clearBlock() {
@@ -321,6 +361,14 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
       });
       return;
     }
+    // Isian subtugas yang belum ditekan "Tambah" ikut disimpan; bila tidak
+    // sah, formulir tetap terbuka dengan galatnya.
+    if (widget.task == null &&
+        _addingSubtask &&
+        _subtaskField.text.trim().isNotEmpty &&
+        !_stageSubtask()) {
+      return;
+    }
     if (!await _resolveSleepConflict()) {
       return;
     }
@@ -343,6 +391,9 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
       startTime: _dueDate == null ? null : _startTime,
       endTime: _dueDate == null || _startTime == null ? null : _endTime,
       estimateMinutes: TaskFormValidator.parseEstimate(_estimate.text),
+      subtasks: widget.task == null
+          ? List<String>.unmodifiable(_subtasks)
+          : const <String>[],
     );
     final Task? task = widget.task;
     final TaskActions actions = ref.read(taskActionsProvider);
@@ -430,6 +481,8 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
     final String? startTime = _startTime;
     final String? endTime = _endTime;
     final String? blockError = _errors.timeBlock;
+    final DateTime now = ref.watch(clockProvider)();
+    final bool showSplit = !isEdit && widget.prefill == null;
 
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(
@@ -463,12 +516,6 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
             spacing: space.sm,
             runSpacing: space.xs,
             children: <Widget>[
-              AppChip(
-                label: AppTexts.noCategory,
-                icon: RbIcons.uncategorized,
-                selected: _categoryId == null,
-                onTap: () => setState(() => _categoryId = null),
-              ),
               for (final Category c in categories)
                 AppChip(
                   label: c.name,
@@ -477,6 +524,14 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
                   selected: _categoryId == c.id,
                   onTap: () => setState(() => _categoryId = c.id),
                 ),
+              // Tidak ada di mockup 8 tetapi dipertahankan: kategori opsional
+              // (OQ-P49).
+              AppChip(
+                label: AppTexts.noCategory,
+                icon: RbIcons.uncategorized,
+                selected: _categoryId == null,
+                onTap: () => setState(() => _categoryId = null),
+              ),
             ],
           ),
           SizedBox(height: space.lg),
@@ -493,33 +548,42 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
                 AppChip(
                   label: TaskLabels.priority(p),
                   icon: RbIcons.flag,
+                  background: TaskMetaChips.priorityBackground(colors, p),
                   selected: _priority == p,
                   onTap: () => setState(() => _priority = p),
                 ),
             ],
           ),
           SizedBox(height: space.lg),
-          const _FieldLabel(AppTexts.dueLabel),
-          Wrap(
-            spacing: space.sm,
-            runSpacing: space.sm,
+          Row(
             children: <Widget>[
-              DateTimePill(
-                key: const Key('task_due_date_pill'),
-                icon: RbIcons.calendar,
-                hint: AppTexts.pickDate,
-                semanticsLabel: AppTexts.pickDate,
-                value: dueDate == null ? null : TaskLabels.fullDate(dueDate),
-                onTap: _pickDate,
+              Expanded(
+                child: DateTimePill(
+                  key: const Key('task_due_date_pill'),
+                  icon: RbIcons.calendar,
+                  hint: AppTexts.pickDate,
+                  semanticsLabel: AppTexts.pickDate,
+                  value: dueDate == null
+                      ? null
+                      : TaskLabels.formDate(dueDate, now: now),
+                  onTap: _pickDate,
+                  stretch: true,
+                  showChevron: false,
+                ),
               ),
-              DateTimePill(
-                key: const Key('task_due_time_pill'),
-                icon: RbIcons.clock,
-                hint: AppTexts.pickTime,
-                semanticsLabel: AppTexts.pickTime,
-                value: dueTime == null ? null : TaskLabels.time(dueTime),
-                // Jam hanya berarti bila tanggal ada (Schema ENT-P03).
-                onTap: dueDate == null ? null : _pickTime,
+              SizedBox(width: space.sm),
+              Expanded(
+                child: DateTimePill(
+                  key: const Key('task_due_time_pill'),
+                  icon: RbIcons.clock,
+                  hint: AppTexts.pickTime,
+                  semanticsLabel: AppTexts.pickTime,
+                  value: dueTime == null ? null : TaskLabels.time(dueTime),
+                  // Jam hanya berarti bila tanggal ada (Schema ENT-P03).
+                  onTap: dueDate == null ? null : _pickTime,
+                  stretch: true,
+                  showChevron: false,
+                ),
               ),
             ],
           ),
@@ -531,93 +595,155 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
                 child: const Text(AppTexts.clearDue),
               ),
             ),
-          if (dueDate != null) ...<Widget>[
-            SizedBox(height: space.lg),
-            const _FieldLabel(AppTexts.timeBlockLabel),
-            Text(AppTexts.timeBlockHint, style: context.rbText.small),
+          // Subtugas hanya ditambah di formulir tambah; tugas yang ada
+          // dikelola di Detail tugas. "Lampirkan file" di mockup tidak
+          // dibangun (lampiran Fase 3).
+          if (!isEdit) ...<Widget>[
             SizedBox(height: space.sm),
-            Wrap(
-              spacing: space.sm,
-              runSpacing: space.sm,
-              children: <Widget>[
-                DateTimePill(
-                  key: const Key('task_start_time_pill'),
-                  icon: RbIcons.clock,
-                  hint: AppTexts.pickStartTime,
-                  semanticsLabel: AppTexts.startTimeSemantics,
-                  value: startTime == null ? null : TaskLabels.time(startTime),
-                  onTap: () => _pickBlockTime(isStart: true),
-                ),
-                DateTimePill(
-                  key: const Key('task_end_time_pill'),
-                  icon: RbIcons.clock,
-                  hint: AppTexts.pickEndTime,
-                  semanticsLabel: AppTexts.endTimeSemantics,
-                  value: endTime == null ? null : TaskLabels.time(endTime),
-                  onTap: () => _pickBlockTime(isStart: false),
-                ),
-              ],
-            ),
-            if (blockError != null)
-              Semantics(
-                liveRegion: true,
-                container: true,
-                child: Padding(
-                  key: const Key('task_time_block_error'),
-                  padding: EdgeInsets.only(top: space.xs),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Icon(
-                        RbIcons.errorField,
-                        size: RbSize.iconSmall,
-                        color: colors.danger,
-                      ),
-                      SizedBox(width: space.xs),
-                      Expanded(
-                        child: Text(
-                          blockError,
-                          style: context.rbText.small.copyWith(
-                            color: colors.danger,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton.icon(
+                key: const Key('task_add_subtask_link'),
+                onPressed: () => setState(() => _addingSubtask = true),
+                icon: const Icon(RbIcons.add, size: RbSize.iconSmall),
+                label: const Text(AppTexts.addSubtask),
               ),
-            if (startTime != null || endTime != null)
+            ),
+            for (int i = 0; i < _subtasks.length; i++)
+              Row(
+                key: Key('task_staged_subtask_$i'),
+                children: <Widget>[
+                  Expanded(
+                    child: Text(_subtasks[i], style: context.rbText.body),
+                  ),
+                  IconButton(
+                    tooltip: AppTexts.deleteSubtask(_subtasks[i]),
+                    constraints: const BoxConstraints(
+                      minWidth: RbSize.touchTarget,
+                      minHeight: RbSize.touchTarget,
+                    ),
+                    onPressed: () => setState(() => _subtasks.removeAt(i)),
+                    icon: Icon(RbIcons.close, color: colors.primary),
+                  ),
+                ],
+              ),
+            if (_addingSubtask) ...<Widget>[
+              InputField(
+                key: const Key('task_subtask_field'),
+                label: AppTexts.addSubtask,
+                hint: AppTexts.addSubtaskHint,
+                controller: _subtaskField,
+                errorText: _subtaskError,
+                textInputAction: TextInputAction.done,
+                onSubmitted: (_) => _stageSubtask(),
+              ),
+              SizedBox(height: space.sm),
               Align(
                 alignment: AlignmentDirectional.centerStart,
-                child: TextButton(
-                  key: const Key('task_clear_block_button'),
-                  onPressed: _clearBlock,
-                  child: const Text(AppTexts.clearTimeBlock),
+                child: FilledButton(
+                  key: const Key('task_subtask_add_button'),
+                  onPressed: _stageSubtask,
+                  child: const Text(AppTexts.addSubtaskButton),
                 ),
               ),
-          ],
-          SizedBox(height: space.lg),
-          InputField(
-            key: const Key('task_estimate_field'),
-            label: AppTexts.estimateLabel,
-            hint: AppTexts.estimateHint,
-            controller: _estimate,
-            errorText: _errors.estimate,
-            keyboardType: TextInputType.number,
-            textInputAction: TextInputAction.next,
-            inputFormatters: <TextInputFormatter>[
-              FilteringTextInputFormatter.digitsOnly,
             ],
+          ],
+          SizedBox(height: space.sm),
+          _MoreToggle(
+            open: _moreOpen,
+            onTap: () => setState(() => _moreOpen = !_moreOpen),
           ),
-          SizedBox(height: space.lg),
-          InputField(
-            key: const Key('task_description_field'),
-            label: AppTexts.descriptionLabel,
-            controller: _description,
-            errorText: _errors.description,
-            maxLines: 4,
-            keyboardType: TextInputType.multiline,
-          ),
+          if (_moreOpen) ...<Widget>[
+            if (dueDate != null) ...<Widget>[
+              SizedBox(height: space.lg),
+              const _FieldLabel(AppTexts.timeBlockLabel),
+              Text(AppTexts.timeBlockHint, style: context.rbText.small),
+              SizedBox(height: space.sm),
+              Wrap(
+                spacing: space.sm,
+                runSpacing: space.sm,
+                children: <Widget>[
+                  DateTimePill(
+                    key: const Key('task_start_time_pill'),
+                    icon: RbIcons.clock,
+                    hint: AppTexts.pickStartTime,
+                    semanticsLabel: AppTexts.startTimeSemantics,
+                    value: startTime == null
+                        ? null
+                        : TaskLabels.time(startTime),
+                    onTap: () => _pickBlockTime(isStart: true),
+                  ),
+                  DateTimePill(
+                    key: const Key('task_end_time_pill'),
+                    icon: RbIcons.clock,
+                    hint: AppTexts.pickEndTime,
+                    semanticsLabel: AppTexts.endTimeSemantics,
+                    value: endTime == null ? null : TaskLabels.time(endTime),
+                    onTap: () => _pickBlockTime(isStart: false),
+                  ),
+                ],
+              ),
+              if (blockError != null)
+                Semantics(
+                  liveRegion: true,
+                  container: true,
+                  child: Padding(
+                    key: const Key('task_time_block_error'),
+                    padding: EdgeInsets.only(top: space.xs),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Icon(
+                          RbIcons.errorField,
+                          size: RbSize.iconSmall,
+                          color: colors.danger,
+                        ),
+                        SizedBox(width: space.xs),
+                        Expanded(
+                          child: Text(
+                            blockError,
+                            style: context.rbText.small.copyWith(
+                              color: colors.danger,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              if (startTime != null || endTime != null)
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: TextButton(
+                    key: const Key('task_clear_block_button'),
+                    onPressed: _clearBlock,
+                    child: const Text(AppTexts.clearTimeBlock),
+                  ),
+                ),
+            ],
+            SizedBox(height: space.lg),
+            InputField(
+              key: const Key('task_estimate_field'),
+              label: AppTexts.estimateLabel,
+              hint: AppTexts.estimateHint,
+              controller: _estimate,
+              errorText: _errors.estimate,
+              keyboardType: TextInputType.number,
+              textInputAction: TextInputAction.next,
+              inputFormatters: <TextInputFormatter>[
+                FilteringTextInputFormatter.digitsOnly,
+              ],
+            ),
+            SizedBox(height: space.lg),
+            InputField(
+              key: const Key('task_description_field'),
+              label: AppTexts.descriptionLabel,
+              controller: _description,
+              errorText: _errors.description,
+              maxLines: 4,
+              keyboardType: TextInputType.multiline,
+            ),
+          ],
           if (isEdit) ...<Widget>[
             SizedBox(height: space.lg),
             const _FieldLabel(AppTexts.statusLabel),
@@ -641,21 +767,27 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
             ),
           ],
           SizedBox(height: space.xl),
-          FilledButton(
-            key: const Key('task_save_button'),
-            onPressed: _saving ? null : _save,
-            child: Text(_saving ? AppTexts.processing : AppTexts.saveTask),
-          ),
           // Tidak ditawarkan bila formulir ini dibuka dari Bagi dengan AI.
-          if (!isEdit && widget.prefill == null) ...<Widget>[
-            SizedBox(height: space.sm),
+          if (showSplit) ...<Widget>[
             OutlinedButton.icon(
               key: const Key('task_split_button'),
               onPressed: _saving ? null : _openSplit,
               icon: const Icon(RbIcons.ai),
               label: const Text(AppTexts.splitTitle),
             ),
+            SizedBox(height: space.xs),
+            Text(
+              AppTexts.formSplitHint,
+              style: context.rbText.small,
+              textAlign: TextAlign.center,
+            ),
+            SizedBox(height: space.md),
           ],
+          FilledButton(
+            key: const Key('task_save_button'),
+            onPressed: _saving ? null : _save,
+            child: Text(_saving ? AppTexts.processing : AppTexts.saveTask),
+          ),
           if (isEdit) ...<Widget>[
             SizedBox(height: space.sm),
             TextButton(
@@ -666,6 +798,51 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
             ),
           ],
         ],
+      ),
+    );
+  }
+}
+
+/// Baris pembuka "Detail lainnya" (blok waktu, estimasi, deskripsi).
+class _MoreToggle extends StatelessWidget {
+  const _MoreToggle({required this.open, required this.onTap});
+
+  final bool open;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.rbColors;
+    final text = context.rbText;
+
+    return Semantics(
+      button: true,
+      expanded: open,
+      label: AppTexts.formMoreDetails,
+      hint: AppTexts.formMoreDetailsHint,
+      excludeSemantics: true,
+      onTap: onTap,
+      child: InkWell(
+        key: const Key('task_more_toggle'),
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: RbSize.touchTarget),
+          child: Row(
+            children: <Widget>[
+              Expanded(
+                child: Text(
+                  AppTexts.formMoreDetails,
+                  style: text.small.copyWith(color: colors.primary),
+                ),
+              ),
+              Icon(
+                open ? RbIcons.collapse : RbIcons.expand,
+                size: RbSize.iconSmall,
+                color: colors.primary,
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

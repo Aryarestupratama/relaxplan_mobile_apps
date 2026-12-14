@@ -35,6 +35,12 @@ void main() {
     expect(due('2026-12-06', '16:00'), 'Hari ini, 16.00');
   });
 
+  test('formDate: hari lengkap tanpa tahun, tahun bila beda tahun', () {
+    expect(TaskLabels.formDate('2026-12-09', now: now), 'Rabu, 9 Des');
+    expect(TaskLabels.formDate('2027-01-02', now: now), 'Sabtu, 2 Jan 2027');
+    expect(TaskLabels.formDate('bukan-tanggal', now: now), 'bukan-tanggal');
+  });
+
   test('overdue: null, hitungan hari, dan hari yang sama', () {
     String? overdue(String date, [String? time]) => TaskLabels.overdue(
       dueDate: date,

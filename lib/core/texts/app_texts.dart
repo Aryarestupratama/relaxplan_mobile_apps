@@ -342,6 +342,8 @@ abstract final class AppTexts {
       'Belum ada yang sedang dikerjakan hari ini.';
   static const String homeTabEmptyDone = 'Belum ada yang selesai hari ini.';
   static const String homeAffirmationStart = 'Mulai dari satu langkah kecil.';
+  static const String homeAffirmationCalm =
+      'Hari yang tenang. Mulai dari satu langkah kecil.';
   static const String homeAffirmationProgress =
       'Kamu sudah melangkah jauh hari ini.';
   static const String homeAffirmationAllDone =
@@ -390,6 +392,11 @@ abstract final class AppTexts {
   static const String statusDoing = 'Dikerjakan';
   static const String statusDone = 'Selesai';
   static const String saveTask = 'Simpan tugas';
+  static const String formSplitHint =
+      'Pilih rentang waktu dan AI membagi tugasnya.';
+  static const String formMoreDetails = 'Detail lainnya';
+  static const String formMoreDetailsHint =
+      'Blok waktu, estimasi, dan deskripsi';
   static const String processing = 'Memproses...';
   static const String deleteTask = 'Hapus tugas';
 

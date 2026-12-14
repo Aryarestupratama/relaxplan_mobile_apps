@@ -68,7 +68,7 @@ class TaskMetaChips extends StatelessWidget {
         AppChip(
           label: TaskLabels.priority(task.priority),
           icon: RbIcons.flag,
-          background: _priorityBackground(colors, task.priority),
+          background: priorityBackground(colors, task.priority),
         ),
         if (task.source == TaskSource.ai)
           const AppChip(label: AppTexts.fromAi, icon: RbIcons.ai),
@@ -94,7 +94,7 @@ class TaskMetaChips extends StatelessWidget {
   /// Latar chip prioritas: Tinggi `softPeach`, Rendah `surfaceAlt`, selain
   /// itu (Sedang) `softLavender` (mockup B). Maknanya tetap ada di teks dan ikon
   /// (RULE-P052).
-  Color _priorityBackground(RbColors colors, int priority) {
+  static Color priorityBackground(RbColors colors, int priority) {
     switch (priority) {
       case TaskPriority.high:
         return colors.softPeach;

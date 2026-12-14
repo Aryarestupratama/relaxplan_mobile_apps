@@ -23,6 +23,9 @@ abstract final class HomeLabels {
   /// Satu kalimat di kartu progres. Tidak menghakimi dan tanpa streak
   /// (RULE-P046).
   static String affirmation({required int done, required int total}) {
+    if (total == 0) {
+      return AppTexts.homeAffirmationCalm;
+    }
     if (total > 0 && done >= total) {
       return AppTexts.homeAffirmationAllDone;
     }

@@ -13,6 +13,7 @@ class TaskDraft {
     this.startTime,
     this.endTime,
     this.estimateMinutes,
+    this.subtasks = const <String>[],
   });
 
   final String title;
@@ -32,4 +33,9 @@ class TaskDraft {
   final String? startTime;
   final String? endTime;
   final int? estimateMinutes;
+
+  /// Nama subtugas yang dibuat bersama tugas baru (mockup 8). Hanya dipakai
+  /// oleh `TaskRepository.create`; `update` mengabaikannya (subtugas tugas
+  /// yang ada dikelola di Detail tugas).
+  final List<String> subtasks;
 }

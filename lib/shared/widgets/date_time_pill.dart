@@ -14,6 +14,8 @@ class DateTimePill extends StatelessWidget {
     required this.semanticsLabel,
     this.value,
     this.onTap,
+    this.stretch = false,
+    this.showChevron = true,
   });
 
   final IconData icon;
@@ -27,6 +29,12 @@ class DateTimePill extends StatelessWidget {
   /// Nama kontrol untuk pembaca layar (mis. "Tanggal tenggat").
   final String semanticsLabel;
   final VoidCallback? onTap;
+
+  /// Mengisi lebar yang tersedia dengan isi di tengah (mockup 8).
+  final bool stretch;
+
+  /// Panah kecil di ujung pil; mockup 8 tidak memakainya.
+  final bool showChevron;
 
   @override
   Widget build(BuildContext context) {
@@ -57,7 +65,10 @@ class DateTimePill extends StatelessWidget {
             ),
           ),
           child: Row(
-            mainAxisSize: MainAxisSize.min,
+            mainAxisSize: stretch ? MainAxisSize.max : MainAxisSize.min,
+            mainAxisAlignment: stretch
+                ? MainAxisAlignment.center
+                : MainAxisAlignment.start,
             children: <Widget>[
               Icon(icon, size: RbSize.iconSmall, color: ink),
               SizedBox(width: space.sm),
@@ -69,8 +80,10 @@ class DateTimePill extends StatelessWidget {
                   ),
                 ),
               ),
-              SizedBox(width: space.sm),
-              Icon(RbIcons.expand, size: RbSize.iconSmall, color: ink),
+              if (showChevron) ...<Widget>[
+                SizedBox(width: space.sm),
+                Icon(RbIcons.expand, size: RbSize.iconSmall, color: ink),
+              ],
             ],
           ),
         ),

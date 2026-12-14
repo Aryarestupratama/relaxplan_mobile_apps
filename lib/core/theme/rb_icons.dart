@@ -69,6 +69,7 @@ abstract final class RbIcons {
 
   /// Bagi dengan AI (CMP-P11).
   static const IconData ai = LucideIcons.sparkles;
+  static const IconData bookOpen = LucideIcons.bookOpen;
 
   static const IconData aiConsent = LucideIcons.sparkles;
 

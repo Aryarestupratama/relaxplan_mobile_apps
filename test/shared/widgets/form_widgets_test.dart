@@ -79,6 +79,42 @@ void main() {
     expect(tester.widget<InkWell>(find.byType(InkWell)).onTap, isNull);
   });
 
+  testWidgets('DateTimePill stretch tanpa panah mengisi lebar (mockup 8)', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _wrap(
+        const SizedBox(
+          width: 300,
+          child: DateTimePill(
+            icon: Icons.schedule,
+            hint: 'Pilih jam',
+            semanticsLabel: 'Pilih jam',
+            stretch: true,
+            showChevron: false,
+          ),
+        ),
+      ),
+    );
+
+    expect(tester.getSize(find.byType(DateTimePill)).width, 300);
+    expect(find.byIcon(RbIcons.expand), findsNothing);
+  });
+
+  testWidgets('DateTimePill bawaan tetap memakai panah kecil', (tester) async {
+    await tester.pumpWidget(
+      _wrap(
+        const DateTimePill(
+          icon: Icons.schedule,
+          hint: 'Pilih jam',
+          semanticsLabel: 'Pilih jam',
+        ),
+      ),
+    );
+
+    expect(find.byIcon(RbIcons.expand), findsOneWidget);
+  });
+
   testWidgets('InputField menampilkan galat dengan ikon dan teks', (
     tester,
   ) async {

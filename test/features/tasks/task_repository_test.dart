@@ -99,6 +99,55 @@ void main() {
       expect(payload['estimate_minutes'], 120);
     });
 
+    test('create dengan subtugas: induk lebih dulu, satu transaksi', () async {
+      final String id = await env.tasks.create(
+        const TaskDraft(
+          title: 'Laporan',
+          subtasks: <String>['  Kumpulkan referensi ', '   ', 'Susun kerangka'],
+        ),
+      );
+
+      final List<Subtask> rows = await env.db.select(env.db.subtasks).get();
+      expect(rows.map((Subtask s) => s.title), <String>[
+        'Kumpulkan referensi',
+        'Susun kerangka',
+      ]);
+      expect(rows.map((Subtask s) => s.taskId).toSet(), <String>{id});
+      expect(rows.map((Subtask s) => s.sortOrder), <int>[0, 1]);
+
+      final List<OutboxEntry> queue = await env.outbox.pending();
+      expect(queue.map((OutboxEntry e) => e.entity), <String>[
+        'task',
+        'subtask',
+        'subtask',
+      ]);
+      expect(queue.first.entityId, id);
+    });
+
+    test('gagal menulis antrean subtugas membatalkan tugas juga', () async {
+      final TaskRepository failing = TaskRepository(
+        env.db,
+        _FailingOutbox(env.db, newId: () => 'x', clock: () => env.now),
+        newId: () => 'task-x',
+        clock: () => env.now,
+      );
+      await expectLater(
+        failing.create(const TaskDraft(title: 'A', subtasks: <String>['Satu'])),
+        throwsA(isA<StateError>()),
+      );
+      expect(await env.allTasks(), isEmpty);
+      expect(await env.db.select(env.db.subtasks).get(), isEmpty);
+    });
+
+    test('update mengabaikan subtugas di draft', () async {
+      final String id = await env.tasks.create(const TaskDraft(title: 'A'));
+      await env.tasks.update(
+        id,
+        const TaskDraft(title: 'A', subtasks: <String>['Tidak dibuat']),
+      );
+      expect(await env.db.select(env.db.subtasks).get(), isEmpty);
+    });
+
     test('jam tanpa tanggal dibuang', () async {
       await env.tasks.create(const TaskDraft(title: 'A', dueTime: '10:00'));
       expect((await env.allTasks()).single.dueTime, isNull);

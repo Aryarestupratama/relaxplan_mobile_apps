@@ -87,6 +87,19 @@ abstract final class TaskLabels {
     return DateFormat('EEE, d MMM y', _locale).format(date);
   }
 
+  /// Tanggal di pil formulir (mockup 8): "Jumat, 4 Des", dengan tahun bila
+  /// bukan tahun [now].
+  static String formDate(String dueDate, {required DateTime now}) {
+    final DateTime? date = FloatingTime.parseDate(dueDate);
+    if (date == null) {
+      return dueDate;
+    }
+    final String pattern = date.year == now.year
+        ? 'EEEE, d MMM'
+        : 'EEEE, d MMM y';
+    return DateFormat(pattern, _locale).format(date);
+  }
+
   /// Teks keterlambatan, atau null bila tenggat belum lewat. Nadanya
   /// netral dan tidak memakai kata seru (Design bagian 8).
   static String? overdue({

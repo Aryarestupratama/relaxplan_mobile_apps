@@ -83,6 +83,37 @@ class TaskRepository {
             ),
           );
       await _enqueueUpsert(id);
+      // Induk lebih dulu, lalu anak (RULE-P035); semuanya satu transaksi.
+      int order = 0;
+      for (final String title in draft.subtasks) {
+        final String trimmed = title.trim();
+        if (trimmed.isEmpty) {
+          continue;
+        }
+        final String subtaskId = _newId();
+        await _db
+            .into(_db.subtasks)
+            .insert(
+              SubtasksCompanion.insert(
+                id: subtaskId,
+                taskId: id,
+                title: trimmed,
+                sortOrder: Value(order),
+                createdAt: now,
+                updatedAt: now,
+              ),
+            );
+        order += 1;
+        final Subtask subtask = await (_db.select(
+          _db.subtasks,
+        )..where((s) => s.id.equals(subtaskId))).getSingle();
+        await _outbox.enqueue(
+          entity: SyncEntity.subtask,
+          op: SyncOp.upsert,
+          entityId: subtaskId,
+          data: subtaskSyncData(subtask),
+        );
+      }
       return id;
     });
   }

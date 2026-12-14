@@ -17,6 +17,13 @@ void main() {
     expect(HomeLabels.dateCaption('bukan-tanggal'), 'bukan-tanggal');
   });
 
+  test('hari tanpa tugas: kalimat tenang (mockup 7)', () {
+    expect(
+      HomeLabels.affirmation(done: 0, total: 0),
+      'Hari yang tenang. Mulai dari satu langkah kecil.',
+    );
+  });
+
   test('kalimat progres hangat dan tanpa penghakiman', () {
     expect(
       HomeLabels.affirmation(done: 0, total: 3),
