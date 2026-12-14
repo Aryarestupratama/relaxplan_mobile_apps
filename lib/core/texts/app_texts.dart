@@ -886,7 +886,6 @@ abstract final class AppTexts {
   static const String notesTitle = 'Catatan';
   static const String notesSoonTitle = 'Segera hadir';
   static const String noteTracker = 'Tracker';
-  static const String noteTrackerSoon = 'Tracker belajar sedang kami siapkan.';
   static const String noteSearchHint = 'Cari topik atau tugas';
   static const String noteSearchOpen = 'Cari';
   static const String noteNotificationsOpen = 'Notifikasi';
@@ -932,6 +931,30 @@ abstract final class AppTexts {
   static const String noteSaved = 'Catatan tersimpan.';
   static const String noteNotFoundTitle = 'Catatan tidak ditemukan';
   static const String noteNotFoundBody = 'Catatan ini mungkin sudah dihapus.';
+
+  // Tracker belajar (TASK-P095; mockup 24; FR-P031).
+  static const String trackerWeekTitle = 'Minggu ini';
+  static String trackerDaysSummary(int days) =>
+      '$days dari 7 hari kamu belajar';
+  static const String trackerDaysNone =
+      'Belum ada hari belajar minggu ini. Mulai kapan saja kamu siap.';
+  static const String trackerNotesLabel = 'Minggu ini';
+  static String trackerNotesValue(int count) => '$count catatan';
+  static const String trackerFocusLabel = 'Waktu fokus';
+  static String trackerTopicsValue(int count) => '$count topik';
+  static const String trackerTopicsLabel = 'Dipelajari';
+  static const String trackerPerTask = 'Per tugas';
+  static const String trackerPerTaskEmpty =
+      'Catatan yang kamu tautkan ke tugas akan tampil di sini.';
+  static String trackerTaskNotes(int count) => '$count catatan';
+  static const String trackerRecentTopics = 'Topik terakhir dipelajari';
+  static String trackerDaySemantics(String date, {required bool studied}) =>
+      studied ? '$date, ada kegiatan belajar' : date;
+  static String trackerPercent(int percent) => '$percent%';
+  static String trackerTaskSemantics(String title, int notes, int? percent) =>
+      percent == null
+      ? '$title, ${trackerTaskNotes(notes)}'
+      : '$title, ${trackerTaskNotes(notes)}, selesai $percent persen';
 
   // Jadwal: minggu dan pilih tampilan (TASK-P073; SCR-P24, SCR-P26).
   static const String scheduleTitle = 'Jadwal';

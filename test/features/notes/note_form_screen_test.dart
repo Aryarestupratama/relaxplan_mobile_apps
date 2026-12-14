@@ -29,7 +29,7 @@ void main() {
   setUp(() => db = AppDatabase(NativeDatabase.memory()));
   tearDown(() => db.close());
 
-  Widget app({String? noteId}) {
+  Widget app({String? noteId, bool missing = false}) {
     final GoRouter router = GoRouter(
       initialLocation: '/start',
       routes: <RouteBase>[
@@ -49,6 +49,8 @@ void main() {
         appDatabaseProvider.overrideWithValue(db),
         noteTodayProvider.overrideWithValue('2026-12-14'),
         clockProvider.overrideWithValue(() => DateTime(2026, 12, 14, 9)),
+        if (missing)
+          noteByIdProvider.overrideWith((ref, id) => Stream<Note?>.value(null)),
         categoriesProvider.overrideWith(
           (ref) => Stream<List<Category>>.value(const <Category>[]),
         ),
@@ -62,8 +64,12 @@ void main() {
     );
   }
 
-  Future<void> open(WidgetTester tester, {String? noteId}) async {
-    await tester.pumpWidget(app(noteId: noteId));
+  Future<void> open(
+    WidgetTester tester, {
+    String? noteId,
+    bool missing = false,
+  }) async {
+    await tester.pumpWidget(app(noteId: noteId, missing: missing));
     await tester.pumpAndSettle();
     unawaited(GoRouter.of(tester.element(find.text('daftar'))).push('/form'));
     await tester.pumpAndSettle();
@@ -135,10 +141,7 @@ void main() {
   });
 
   testWidgets('catatan tidak ada menampilkan keadaan kosong', (tester) async {
-    await open(tester, noteId: 'tidak-ada');
+    await open(tester, noteId: 'tidak-ada', missing: true);
     expect(find.text(AppTexts.noteNotFoundTitle), findsOneWidget);
-    // Aliran Drift membuat timer saat dibuang; kosongkan sebelum tes selesai.
-    await tester.pumpWidget(const SizedBox.shrink());
-    await tester.pump();
   });
 }

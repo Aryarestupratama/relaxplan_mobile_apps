@@ -144,4 +144,7 @@ abstract final class RbSize {
   static const double splitSuccessTile = 72;
   static const double splitSuccessDot = 12;
   static const double splitAppliedBullet = 6;
+  static const double trackerDayCircle = 36;
+  static const double trackerTaskIcon = 40;
+  static const double trackerStatIcon = 20;
 }

@@ -11,6 +11,7 @@ import 'package:relaxplan/features/home/ui/home_header_button.dart';
 import 'package:relaxplan/features/notes/state/note_groups.dart';
 import 'package:relaxplan/features/notes/state/note_providers.dart';
 import 'package:relaxplan/features/notes/ui/note_card.dart';
+import 'package:relaxplan/features/notes/ui/study_tracker_view.dart';
 import 'package:relaxplan/features/tasks/state/task_providers.dart';
 import 'package:relaxplan/features/tasks/ui/task_labels.dart';
 import 'package:relaxplan/shared/widgets/app_chip.dart';
@@ -48,7 +49,8 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
       appBar: AppBar(
         title: Semantics(header: true, child: const Text(AppTexts.notesTitle)),
         actions: <Widget>[
-          _headerButton(AppTexts.noteAdd, RbIcons.add, AppRoutes.noteNew),
+          if (!_tracker)
+            _headerButton(AppTexts.noteAdd, RbIcons.add, AppRoutes.noteNew),
           _headerButton(
             AppTexts.noteSearchOpen,
             RbIcons.search,
@@ -74,14 +76,7 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
             onChanged: (value) => setState(() => _tracker = value),
           ),
           SizedBox(height: space.md),
-          if (_tracker)
-            const EmptyState(
-              icon: RbIcons.navNotes,
-              title: AppTexts.notesSoonTitle,
-              message: AppTexts.noteTrackerSoon,
-            )
-          else
-            ..._notes(context),
+          if (_tracker) const StudyTrackerView() else ..._notes(context),
         ],
       ),
     );
