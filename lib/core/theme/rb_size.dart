@@ -47,7 +47,14 @@ abstract final class RbSize {
 
   /// Lebar kartu "Sedang dikerjakan" dan ubin kategori di Beranda.
   static const double inProgressCardWidth = 260;
-  static const double categoryTileWidth = 148;
+  static const double categoryTileWidth = 120;
+
+  /// Lingkaran ikon kecil di ubin kategori (mockup B, TASK-P083).
+  static const double categoryTileIconCircle = 32;
+
+  /// Tombol bulat 40dp (area sentuh tetap [touchTarget]): ikon AI dan avatar
+  /// di bar atas Beranda, serta tombol putar di kartu "Sedang dikerjakan".
+  static const double circleButton = 40;
 
   /// Lingkaran putih di belakang ikon pada ubin kategori (CMP-P04).
   static const double categoryIconCircle = 40;

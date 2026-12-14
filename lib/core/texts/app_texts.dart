@@ -324,6 +324,16 @@ abstract final class AppTexts {
   static const String homeInProgressTitle = 'Sedang dikerjakan';
   static const String homeCategoriesTitle = 'Kategori';
   static const String homeSeeAll = 'Lihat semua';
+
+  /// Label tab status dengan jumlahnya, mis. "Belum 3".
+  static String homeStatusTab(String label, int count) => '$label $count';
+
+  /// Baris lipat tugas selesai di bawah daftar, mis. "Selesai (1)".
+  static String homeDoneSection(int count) => 'Selesai ($count)';
+
+  static String percentLabel(int percent) => '$percent%';
+
+  static String focusStartFor(String title) => 'Mulai fokus: $title';
   static const String homeEmptyTitle = 'Belum ada tugas hari ini';
   static const String homeEmptyMessage =
       'Santai dulu, atau tambahkan yang pertama.';

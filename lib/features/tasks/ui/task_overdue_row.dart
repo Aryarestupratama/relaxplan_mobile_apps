@@ -17,12 +17,17 @@ class TaskOverdueRow extends StatelessWidget {
     required this.clock,
     required this.now,
     required this.onReschedule,
+    this.todayContext = false,
   });
 
   final Task task;
   final DayClock clock;
   final DateTime now;
   final VoidCallback onReschedule;
+
+  /// Di daftar "Tugas hari ini" (Beranda) hanya "Terlambat n hari" yang
+  /// tampil, tanpa tanggal tenggat (mockup B).
+  final bool todayContext;
 
   @override
   Widget build(BuildContext context) {
@@ -55,10 +60,18 @@ class TaskOverdueRow extends StatelessWidget {
         spacing: context.rbSpace.sm,
         children: <Widget>[
           Icon(RbIcons.clock, size: RbSize.iconSmall, color: colors.warning),
-          Text('$overdueText · $dueLabel', style: style),
+          Text(
+            todayContext ? overdueText : '$overdueText · $dueLabel',
+            style: style,
+          ),
           TextButton(
             onPressed: onReschedule,
-            child: const Text(AppTexts.rescheduleLink),
+            child: Text(
+              AppTexts.rescheduleLink,
+              style: todayContext
+                  ? const TextStyle(decoration: TextDecoration.underline)
+                  : null,
+            ),
           ),
         ],
       ),

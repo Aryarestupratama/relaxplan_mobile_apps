@@ -18,6 +18,7 @@ Widget _wrap(
   VoidCallback? onOpen,
   VoidCallback? onReschedule,
   SubtaskProgress? progress,
+  bool todayContext = false,
 }) {
   return MaterialApp(
     theme: RbTheme.light(),
@@ -32,6 +33,7 @@ Widget _wrap(
           onOpen: onOpen ?? () {},
           onReschedule: onReschedule ?? () {},
           subtaskProgress: progress,
+          todayContext: todayContext,
         ),
       ),
     ),
@@ -82,6 +84,56 @@ void main() {
     expect(find.textContaining('Terlambat 1 hari'), findsOneWidget);
     await tester.tap(find.text('Geser jadwal?'));
     expect(reschedules, 1);
+  });
+
+  testWidgets('konteks hari ini: tenggat hari ini tanpa awalan, jam saja', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _wrap(
+        makeTask(dueDate: '2026-12-06', dueTime: '16:00'),
+        todayContext: true,
+      ),
+    );
+    expect(find.text('16.00'), findsOneWidget);
+    expect(find.text('Hari ini, 16.00'), findsNothing);
+
+    await tester.pumpWidget(
+      _wrap(makeTask(dueDate: '2026-12-06'), todayContext: true),
+    );
+    expect(find.text('Hari ini'), findsOneWidget);
+  });
+
+  testWidgets('tanpa konteks hari ini tenggat tetap lengkap dengan hari', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _wrap(makeTask(dueDate: '2026-12-06', dueTime: '16:00')),
+    );
+    expect(find.text('Hari ini, 16.00'), findsOneWidget);
+  });
+
+  testWidgets('konteks hari ini: terlambat tanpa tanggal, tautan tetap', (
+    tester,
+  ) async {
+    int reschedules = 0;
+    await tester.pumpWidget(
+      _wrap(
+        makeTask(dueDate: '2026-12-05'),
+        todayContext: true,
+        onReschedule: () => reschedules++,
+      ),
+    );
+    expect(find.text('Terlambat 1 hari'), findsOneWidget);
+    await tester.tap(find.text('Geser jadwal?'));
+    expect(reschedules, 1);
+  });
+
+  testWidgets('terlambat tanpa konteks hari ini memuat tanggal tenggat', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_wrap(makeTask(dueDate: '2026-12-05')));
+    expect(find.textContaining('Terlambat 1 hari ·'), findsOneWidget);
   });
 
   testWidgets('tugas selesai tidak ditandai terlambat dan judulnya dicoret', (

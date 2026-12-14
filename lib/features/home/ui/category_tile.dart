@@ -6,9 +6,9 @@ import 'package:relaxplan/core/theme/rb_icons.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/shared/widgets/surface_card.dart';
 
-/// Ubin kategori (CMP-P04): kartu pastel dengan ikon di lingkaran putih,
-/// nama, dan jumlah tugas belum selesai. Teks tetap navy di atas pastel
-/// (RULE-P052).
+/// Ubin kategori (CMP-P04): kartu pastel dengan ikon di lingkaran putih dan
+/// jumlah tugas belum selesai di baris atas, nama di bawahnya (mockup B).
+/// Teks tetap navy di atas pastel (RULE-P052).
 class CategoryTile extends StatelessWidget {
   const CategoryTile({
     super.key,
@@ -42,18 +42,30 @@ class CategoryTile extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              Container(
-                width: RbSize.categoryIconCircle,
-                height: RbSize.categoryIconCircle,
-                decoration: BoxDecoration(
-                  color: colors.card,
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(
-                  RbIcons.category(category.iconKey),
-                  size: RbSize.iconSmall,
-                  color: colors.primary,
-                ),
+              // Wrap: pada teks besar jumlah turun ke bawah ikon.
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                runSpacing: space.xs,
+                children: <Widget>[
+                  Container(
+                    width: RbSize.categoryTileIconCircle,
+                    height: RbSize.categoryTileIconCircle,
+                    decoration: BoxDecoration(
+                      color: colors.card,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      RbIcons.category(category.iconKey),
+                      size: RbSize.iconSmall,
+                      color: colors.primary,
+                    ),
+                  ),
+                  Text(
+                    AppTexts.categoryTaskCount(count),
+                    style: text.caption.copyWith(color: colors.primary),
+                  ),
+                ],
               ),
               SizedBox(height: space.sm),
               Text(
@@ -64,10 +76,6 @@ class CategoryTile extends StatelessWidget {
                   color: colors.primary,
                   fontWeight: FontWeight.w700,
                 ),
-              ),
-              Text(
-                AppTexts.categoryTaskCount(count),
-                style: text.caption.copyWith(color: colors.primary),
               ),
             ],
           ),

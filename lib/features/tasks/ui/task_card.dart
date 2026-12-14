@@ -28,6 +28,7 @@ class TaskCard extends StatelessWidget {
     required this.onOpen,
     required this.onReschedule,
     this.subtaskProgress,
+    this.todayContext = false,
   });
 
   final Task task;
@@ -42,6 +43,11 @@ class TaskCard extends StatelessWidget {
 
   /// Kemajuan subtugas; null atau kosong berarti tidak ada subtugas.
   final SubtaskProgress? subtaskProgress;
+
+  /// Tampilan ringkas untuk daftar "Tugas hari ini" di Beranda: tenggat
+  /// hari ini tanpa kata "Hari ini," di depan jam, dan penanda terlambat
+  /// tanpa tanggal (mockup B).
+  final bool todayContext;
 
   @override
   Widget build(BuildContext context) {
@@ -94,12 +100,14 @@ class TaskCard extends StatelessWidget {
                   clock: clock,
                   now: now,
                   subtaskProgress: progress,
+                  todayContext: todayContext,
                 ),
                 TaskOverdueRow(
                   task: task,
                   clock: clock,
                   now: now,
                   onReschedule: onReschedule,
+                  todayContext: todayContext,
                 ),
                 if (progress != null && !progress.isEmpty)
                   Padding(

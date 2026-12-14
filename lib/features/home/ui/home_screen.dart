@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -18,6 +16,9 @@ import 'package:relaxplan/features/home/state/home_providers.dart';
 import 'package:relaxplan/features/home/state/today_model.dart';
 import 'package:relaxplan/features/home/ui/ai_hint_card.dart';
 import 'package:relaxplan/features/home/ui/category_tile.dart';
+import 'package:relaxplan/features/home/ui/done_section.dart';
+import 'package:relaxplan/features/home/ui/home_avatar.dart';
+import 'package:relaxplan/features/home/ui/home_header_button.dart';
 import 'package:relaxplan/features/home/ui/home_labels.dart';
 import 'package:relaxplan/features/home/ui/in_progress_carousel.dart';
 import 'package:relaxplan/features/home/ui/progress_card.dart';
@@ -57,6 +58,7 @@ class HomeScreen extends ConsumerStatefulWidget {
 
 class _HomeScreenState extends ConsumerState<HomeScreen> {
   int _status = TaskStatus.todo;
+  bool _doneExpanded = false;
 
   @override
   Widget build(BuildContext context) {
@@ -120,6 +122,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           subtaskProgress: progress[task.id],
           onOpen: () => context.push(AppRoutes.taskDetailPath(task.id)),
           onReschedule: () => openTaskForm(context, task: task),
+          todayContext: true,
         ),
       );
     }
@@ -141,6 +144,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           _Header(
             displayDate: clock.displayDate(now),
             name: ref.watch(userDisplayNameProvider),
+            onOpenAi: () => context.push(AppRoutes.split),
+            onOpenSettings: () => context.push(AppRoutes.settings),
           ),
           SizedBox(height: space.sm),
           // Tombol cari di baris ini, bukan di bar atas yang sudah berisi tiga
@@ -184,26 +189,33 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               progress: progress,
               onOpen: (Task task) =>
                   context.push(AppRoutes.taskDetailPath(task.id)),
+              onStartFocus: (Task task) =>
+                  context.push(AppRoutes.focusPath(taskId: task.id)),
             ),
             SizedBox(height: space.sectionGap),
           ],
           if (categories.isNotEmpty) ...<Widget>[
-            const _SectionTitle(AppTexts.homeCategoriesTitle),
-            SizedBox(height: space.sm),
-            _CategoryRow(categories: categories, counts: counts),
+            // Mockup B tanpa judul; label tetap untuk pembaca layar.
+            Semantics(
+              container: true,
+              label: AppTexts.homeCategoriesTitle,
+              child: _CategoryRow(categories: categories, counts: counts),
+            ),
             SizedBox(height: space.sectionGap),
           ],
-          // Wrap: pada teks 200% tombol turun ke baris berikutnya, bukan
-          // memeras judul sampai nol lebar.
-          Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
+          Row(
             children: <Widget>[
-              const _SectionTitle(AppTexts.homeTodayTitle),
-              TextButton(
+              const Expanded(child: _SectionTitle(AppTexts.homeTodayTitle)),
+              IconButton(
+                key: const Key('home_see_all'),
+                tooltip: AppTexts.homeSeeAll,
+                constraints: const BoxConstraints(
+                  minWidth: RbSize.touchTarget,
+                  minHeight: RbSize.touchTarget,
+                ),
                 onPressed: () =>
                     context.push(AppRoutes.tasksPath(view: AppRoutes.viewList)),
-                child: const Text(AppTexts.homeSeeAll),
+                icon: const Icon(RbIcons.viewList),
               ),
             ],
           ),
@@ -218,18 +230,27 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             )
           else ...<Widget>[
             AppSegmentedControl<int>(
-              segments: const <AppSegment<int>>[
+              segments: <AppSegment<int>>[
                 AppSegment<int>(
                   value: TaskStatus.todo,
-                  label: AppTexts.statusTodo,
+                  label: AppTexts.homeStatusTab(
+                    AppTexts.statusTodo,
+                    model.todo.length,
+                  ),
                 ),
                 AppSegment<int>(
                   value: TaskStatus.doing,
-                  label: AppTexts.statusDoing,
+                  label: AppTexts.homeStatusTab(
+                    AppTexts.statusDoing,
+                    model.doing.length,
+                  ),
                 ),
                 AppSegment<int>(
                   value: TaskStatus.done,
-                  label: AppTexts.statusDone,
+                  label: AppTexts.homeStatusTab(
+                    AppTexts.statusDone,
+                    model.done.length,
+                  ),
                 ),
               ],
               selected: _status,
@@ -247,6 +268,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               )
             else
               for (final Task task in shown) card(task),
+            // Baris lipat tugas selesai di bawah tab lain (mockup B, OQ-P47).
+            if (_status != TaskStatus.done && model.done.isNotEmpty)
+              DoneSection(
+                count: model.done.length,
+                expanded: _doneExpanded,
+                onToggle: () => setState(() => _doneExpanded = !_doneExpanded),
+                children: <Widget>[
+                  for (final Task task in model.done) card(task),
+                ],
+              ),
           ],
         ],
       ),
@@ -275,14 +306,22 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 }
 
 class _Header extends StatelessWidget {
-  const _Header({required this.displayDate, required this.name});
+  const _Header({
+    required this.displayDate,
+    required this.name,
+    required this.onOpenAi,
+    required this.onOpenSettings,
+  });
 
   final String displayDate;
   final String? name;
+  final VoidCallback onOpenAi;
+  final VoidCallback onOpenSettings;
 
   @override
   Widget build(BuildContext context) {
     final text = context.rbText;
+    final colors = context.rbColors;
     final String? userName = name;
     final String greeting = (userName == null || userName.trim().isEmpty)
         ? AppTexts.homeGreeting
@@ -299,16 +338,21 @@ class _Header extends StatelessWidget {
             ],
           ),
         ),
-        const InboxBellButton(),
-        IconButton(
-          key: const Key('settings_button'),
-          tooltip: AppTexts.settingsOpen,
-          constraints: const BoxConstraints(
-            minWidth: RbSize.touchTarget,
-            minHeight: RbSize.touchTarget,
+        HomeHeaderButton(
+          key: const Key('home_ai_button'),
+          tooltip: AppTexts.splitTitle,
+          onTap: onOpenAi,
+          child: Icon(
+            RbIcons.ai,
+            size: RbSize.iconSmall,
+            color: colors.primary,
           ),
-          onPressed: () => unawaited(context.push(AppRoutes.settings)),
-          icon: const Icon(RbIcons.settings),
+        ),
+        const InboxBellButton(),
+        HomeAvatar(
+          key: const Key('settings_button'),
+          name: userName,
+          onTap: onOpenSettings,
         ),
       ],
     );

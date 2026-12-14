@@ -79,6 +79,7 @@ Widget _app(
   SyncStatus syncStatus = SyncStatus.synced,
   int pendingMutations = 0,
   int inboxUnread = 0,
+  String? userName,
 }) {
   final GoRouter router = GoRouter(
     routes: <RouteBase>[
@@ -102,6 +103,15 @@ Widget _app(
         builder: (context, state) => const Scaffold(body: Text('pengaturan')),
       ),
       GoRoute(
+        path: '/split',
+        builder: (context, state) => const Scaffold(body: Text('bagi-ai')),
+      ),
+      GoRoute(
+        path: '/focus',
+        builder: (context, state) =>
+            Scaffold(body: Text('fokus:${state.uri.queryParameters['task']}')),
+      ),
+      GoRoute(
         path: '/tasks/:id',
         builder: (context, state) =>
             Scaffold(body: Text('detail:${state.pathParameters['id']}')),
@@ -119,7 +129,7 @@ Widget _app(
       clockProvider.overrideWithValue(() => DateTime(2026, 12, 6, 10)),
       taskActionsProvider.overrideWithValue(actions),
       inboxUnreadCountProvider.overrideWithValue(inboxUnread),
-      userDisplayNameProvider.overrideWithValue(null),
+      userDisplayNameProvider.overrideWithValue(userName),
       reminderPermissionsProvider.overrideWithValue(
         FakeReminderPermissions(notifications: notificationsOn),
       ),
@@ -195,12 +205,18 @@ void main() {
     expect(find.text('Tugas beres'), findsNothing);
     expect(find.text('Tugas besok'), findsNothing);
 
-    await tester.tap(find.text('Selesai'));
+    // Label tab memuat jumlahnya (mockup B).
+    expect(find.text('Belum 1'), findsOneWidget);
+    expect(find.text('Dikerjakan 0'), findsOneWidget);
+
+    await tester.tap(find.text('Selesai 1'));
     await tester.pumpAndSettle();
     expect(find.text('Tugas beres'), findsOneWidget);
     expect(find.text('Tugas belum'), findsNothing);
+    // Di tab Selesai tidak ada baris lipat ganda.
+    expect(find.text('Selesai (1)'), findsNothing);
 
-    await tester.tap(find.text('Dikerjakan'));
+    await tester.tap(find.text('Dikerjakan 0'));
     await tester.pumpAndSettle();
     expect(
       find.text('Belum ada yang sedang dikerjakan hari ini.'),
@@ -223,7 +239,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Tugas lalu'), findsOneWidget);
-    expect(find.textContaining('Terlambat 1 hari'), findsOneWidget);
+    // Di Beranda hanya "Terlambat n hari", tanpa tanggal tenggat.
+    expect(find.text('Terlambat 1 hari'), findsOneWidget);
     expect(find.text('Geser jadwal?'), findsOneWidget);
     // Tidak ada tugas bertenggat hari ini, jadi tidak ada kartu progres.
     expect(find.byType(ProgressRing), findsNothing);
@@ -270,7 +287,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Kategori'), findsOneWidget);
+    // Mockup B: tanpa judul "Kategori" yang terlihat.
+    expect(find.text('Kategori'), findsNothing);
     expect(find.text('Kuliah'), findsOneWidget);
     expect(find.text('1 Tugas'), findsOneWidget);
 
@@ -324,14 +342,171 @@ void main() {
     expect(find.text('0'), findsNothing);
   });
 
-  testWidgets('Lihat semua membuka layar Tugas', (tester) async {
+  testWidgets('ikon daftar di Tugas hari ini membuka layar Tugas', (
+    tester,
+  ) async {
     _useTallScreen(tester);
     await tester.pumpWidget(_app(_FakeActions()));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Lihat semua'));
+    expect(find.byTooltip('Lihat semua'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('home_see_all')));
     await tester.pumpAndSettle();
     expect(find.text('tasks:null'), findsOneWidget);
+  });
+
+  testWidgets('avatar menampilkan huruf awal nama dan membuka Pengaturan', (
+    tester,
+  ) async {
+    _useTallScreen(tester);
+    await tester.pumpWidget(_app(_FakeActions(), userName: 'dinda'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Halo, dinda'), findsOneWidget);
+    expect(find.text('D'), findsOneWidget);
+    expect(find.byTooltip('Buka Pengaturan'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('settings_button')));
+    await tester.pumpAndSettle();
+    expect(find.text('pengaturan'), findsOneWidget);
+  });
+
+  testWidgets('ikon kilau di bar atas membuka Bagi dengan AI', (tester) async {
+    _useTallScreen(tester);
+    await tester.pumpWidget(_app(_FakeActions()));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('home_ai_button')));
+    await tester.pumpAndSettle();
+    expect(find.text('bagi-ai'), findsOneWidget);
+  });
+
+  testWidgets('kartu ajakan AI: tombol membuka Bagi dengan AI', (tester) async {
+    _useTallScreen(tester);
+    await tester.pumpWidget(_app(_FakeActions()));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Tugas menumpuk?'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('ai_hint_button')));
+    await tester.pumpAndSettle();
+    expect(find.text('bagi-ai'), findsOneWidget);
+  });
+
+  testWidgets('kartu Sedang dikerjakan: persentase dan tombol putar ke Fokus', (
+    tester,
+  ) async {
+    _useTallScreen(tester);
+    await tester.pumpWidget(
+      _app(
+        _FakeActions(),
+        tasks: <Task>[
+          makeTask(id: 'a', title: 'Tugas jalan', status: TaskStatus.doing),
+        ],
+        progress: const <String, SubtaskProgress>{
+          'a': SubtaskProgress(done: 2, total: 5),
+        },
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('40%'), findsOneWidget);
+    expect(find.byTooltip('Mulai fokus: Tugas jalan'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('in_progress_play')));
+    await tester.pumpAndSettle();
+    expect(find.text('fokus:a'), findsOneWidget);
+  });
+
+  testWidgets('kartu Sedang dikerjakan tanpa subtugas tidak punya persentase', (
+    tester,
+  ) async {
+    _useTallScreen(tester);
+    await tester.pumpWidget(
+      _app(
+        _FakeActions(),
+        tasks: <Task>[
+          makeTask(id: 'a', title: 'Tugas jalan', status: TaskStatus.doing),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('%'), findsNothing);
+    expect(find.byKey(const Key('in_progress_play')), findsOneWidget);
+  });
+
+  testWidgets('daftar hari ini: tenggat ringkas "Hari ini" dan jam saja', (
+    tester,
+  ) async {
+    _useTallScreen(tester);
+    await tester.pumpWidget(
+      _app(
+        _FakeActions(),
+        tasks: <Task>[
+          makeTask(id: 'a', title: 'Tanpa jam', dueDate: '2026-12-06'),
+          makeTask(
+            id: 'b',
+            title: 'Dengan jam',
+            dueDate: '2026-12-06',
+            dueTime: '16:00',
+          ),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Hari ini'), findsOneWidget);
+    expect(find.text('16.00'), findsOneWidget);
+    expect(find.text('Hari ini, 16.00'), findsNothing);
+  });
+
+  testWidgets('baris lipat Selesai (n) membuka dan menutup tugas selesai', (
+    tester,
+  ) async {
+    _useTallScreen(tester);
+    await tester.pumpWidget(
+      _app(
+        _FakeActions(),
+        tasks: <Task>[
+          makeTask(id: 'a', title: 'Tugas belum', dueDate: '2026-12-06'),
+          makeTask(
+            id: 'b',
+            title: 'Tugas beres',
+            dueDate: '2026-12-06',
+            status: TaskStatus.done,
+          ),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Selesai (1)'), findsOneWidget);
+    expect(find.text('Tugas beres'), findsNothing);
+
+    await tester.tap(find.byKey(const Key('done_section_toggle')));
+    await tester.pumpAndSettle();
+    expect(find.text('Tugas beres'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('done_section_toggle')));
+    await tester.pumpAndSettle();
+    expect(find.text('Tugas beres'), findsNothing);
+  });
+
+  testWidgets('tanpa tugas selesai tidak ada baris lipat Selesai', (
+    tester,
+  ) async {
+    _useTallScreen(tester);
+    await tester.pumpWidget(
+      _app(
+        _FakeActions(),
+        tasks: <Task>[
+          makeTask(id: 'a', title: 'Tugas belum', dueDate: '2026-12-06'),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('done_section_toggle')), findsNothing);
   });
 
   testWidgets('menyelesaikan tugas dari Beranda memberi konfirmasi', (

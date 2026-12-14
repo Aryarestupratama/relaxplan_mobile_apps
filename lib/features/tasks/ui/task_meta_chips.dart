@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:relaxplan/core/db/app_database.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
+import 'package:relaxplan/core/theme/rb_colors.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
 import 'package:relaxplan/core/time/day_clock.dart';
+import 'package:relaxplan/core/time/floating_time.dart';
 import 'package:relaxplan/features/tasks/data/subtask_progress.dart';
 import 'package:relaxplan/features/tasks/data/task_values.dart';
 import 'package:relaxplan/features/tasks/ui/task_labels.dart';
@@ -21,6 +23,7 @@ class TaskMetaChips extends StatelessWidget {
     required this.clock,
     required this.now,
     this.subtaskProgress,
+    this.todayContext = false,
   });
 
   final Task task;
@@ -30,6 +33,10 @@ class TaskMetaChips extends StatelessWidget {
   final DayClock clock;
   final DateTime now;
   final SubtaskProgress? subtaskProgress;
+
+  /// Dipakai di daftar "Tugas hari ini" (Beranda): tenggat hari ini tanpa
+  /// jam tampil "Hari ini", dan dengan jam hanya jamnya (mockup B).
+  final bool todayContext;
 
   @override
   Widget build(BuildContext context) {
@@ -61,9 +68,7 @@ class TaskMetaChips extends StatelessWidget {
         AppChip(
           label: TaskLabels.priority(task.priority),
           icon: RbIcons.flag,
-          background: task.priority == TaskPriority.high
-              ? colors.softLavender
-              : colors.surfaceAlt,
+          background: _priorityBackground(colors, task.priority),
         ),
         if (task.source == TaskSource.ai)
           const AppChip(label: AppTexts.fromAi, icon: RbIcons.ai),
@@ -74,15 +79,7 @@ class TaskMetaChips extends StatelessWidget {
             background: colors.softLavender,
           ),
         if (dueDate != null && !overdue)
-          AppChip(
-            label: TaskLabels.due(
-              dueDate: dueDate,
-              dueTime: dueTime,
-              clock: clock,
-              now: now,
-            ),
-            icon: RbIcons.clock,
-          ),
+          AppChip(label: _dueLabel(dueDate, dueTime), icon: RbIcons.clock),
         if (estimate != null)
           AppChip(label: TaskLabels.estimate(estimate), icon: RbIcons.estimate),
         if (progress != null && !progress.isEmpty)
@@ -91,6 +88,34 @@ class TaskMetaChips extends StatelessWidget {
             icon: RbIcons.subtasks,
           ),
       ],
+    );
+  }
+
+  /// Latar chip prioritas: Tinggi `softPeach`, Rendah `surfaceAlt`, selain
+  /// itu (Sedang) `softLavender` (mockup B). Maknanya tetap ada di teks dan ikon
+  /// (RULE-P052).
+  Color _priorityBackground(RbColors colors, int priority) {
+    switch (priority) {
+      case TaskPriority.high:
+        return colors.softPeach;
+      case TaskPriority.low:
+        return colors.surfaceAlt;
+      default:
+        return colors.softLavender;
+    }
+  }
+
+  String _dueLabel(String dueDate, String? dueTime) {
+    final bool isToday =
+        FloatingTime.daysBetween(clock.displayDate(now), dueDate) == 0;
+    if (todayContext && isToday) {
+      return dueTime == null ? AppTexts.today : TaskLabels.time(dueTime);
+    }
+    return TaskLabels.due(
+      dueDate: dueDate,
+      dueTime: dueTime,
+      clock: clock,
+      now: now,
     );
   }
 }
