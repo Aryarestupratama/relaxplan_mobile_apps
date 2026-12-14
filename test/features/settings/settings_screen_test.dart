@@ -186,6 +186,8 @@ void main() {
     expect(find.text(AppTexts.settingsDefaultViewList), findsOneWidget);
     expect(find.text(AppTexts.deleteAccountAction), findsOneWidget);
     expect(find.text(AppTexts.crisisTitle), findsOneWidget);
+    expect(find.text('D'), findsOneWidget);
+    expect(find.text(AppTexts.settingsFooter('0.1.0')), findsOneWidget);
     // Bantuan dan umpan balik belum punya tujuan (OQ-P26).
     expect(find.textContaining('umpan balik'), findsNothing);
   });
@@ -198,7 +200,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text(AppTexts.settingsSleepRow), findsOneWidget);
-    expect(find.text('Tidur pukul 21.00, target 8 jam'), findsOneWidget);
+    expect(find.text('21.00 · 8 jam'), findsOneWidget);
 
     await tester.tap(find.text(AppTexts.settingsSleepRow));
     await tester.pumpAndSettle();

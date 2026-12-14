@@ -5,12 +5,27 @@ import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/features/auth/data/session_profile.dart';
 import 'package:relaxplan/shared/widgets/surface_card.dart';
 
-/// Kartu profil di Pengaturan: nama dan email akun (hanya baca; belum ada
-/// rute server untuk mengubah profil, OQ-P25).
+/// Kartu profil di Pengaturan: huruf awal, nama, dan email akun (hanya baca;
+/// belum ada rute server untuk mengubah profil, OQ-P25).
 class ProfileCard extends StatelessWidget {
   const ProfileCard({super.key, required this.profile});
 
   final SessionProfile profile;
+
+  /// Huruf awal dua kata pertama nama, huruf besar (mis. "Dinda Pratiwi" →
+  /// "DP"); kosong bila nama kosong.
+  static String initialsOf(String name) {
+    final List<String> words = name
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((w) => w.isNotEmpty)
+        .take(2)
+        .toList();
+    return words
+        .map((w) => String.fromCharCode(w.runes.first))
+        .join()
+        .toUpperCase();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -18,6 +33,7 @@ class ProfileCard extends StatelessWidget {
     final text = context.rbText;
     final space = context.rbSpace;
     final String name = profile.name.trim();
+    final String initials = initialsOf(name);
 
     return SurfaceCard(
       child: Row(
@@ -29,11 +45,19 @@ class ProfileCard extends StatelessWidget {
               color: colors.softLavender,
               shape: BoxShape.circle,
             ),
-            child: Icon(
-              RbIcons.account,
-              size: RbSize.icon,
-              color: colors.primary,
-            ),
+            alignment: Alignment.center,
+            child: initials.isEmpty
+                ? Icon(
+                    RbIcons.account,
+                    size: RbSize.icon,
+                    color: colors.primary,
+                  )
+                : ExcludeSemantics(
+                    child: Text(
+                      initials,
+                      style: text.h3.copyWith(color: colors.primary),
+                    ),
+                  ),
           ),
           SizedBox(width: space.md),
           Expanded(

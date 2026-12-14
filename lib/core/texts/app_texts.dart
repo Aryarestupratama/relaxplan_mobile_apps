@@ -60,7 +60,7 @@ abstract final class AppTexts {
       'Kamu sudah melakukan yang terbaik hari ini. Kamu berharga.';
 
   // Pengaturan tidur dan istirahat (TASK-P077; SCR-P31, SCR-P07).
-  static const String settingsSleepRow = 'Tidur dan istirahat';
+  static const String settingsSleepRow = 'Tidur & istirahat';
   static const String settingsSleepOff = 'Pengingat mati';
   static const String sleepTitle = 'Tidur & istirahat';
   static const String sleepHeadline = 'Tidur cukup itu bagian dari rencana';
@@ -111,7 +111,7 @@ abstract final class AppTexts {
   }
 
   static String settingsSleepValue(String bedtime, int targetMinutes) =>
-      'Tidur pukul ${clockText(bedtime)}, target ${sleepTargetValue(targetMinutes)}';
+      '${clockText(bedtime)} · ${sleepTargetValue(targetMinutes)}';
 
   static String sleepAffirmationHint(String midsleep) =>
       'Notifikasi tanpa suara sekitar pukul ${clockText(midsleep)}.';
@@ -186,7 +186,7 @@ abstract final class AppTexts {
   static String focusBreakMark(String title) => 'Tandai: $title';
 
   // Pengaturan Fokus dan jeda (TASK-P076; FR-P023: dapat diatur).
-  static const String settingsFocusRow = 'Fokus dan jeda';
+  static const String settingsFocusRow = 'Fokus & jeda';
   static const String settingsFocusSheetTitle = 'Fokus dan jeda';
   static const String settingsFocusHint =
       'Atur lama fokus dan istirahatmu. Bisa diubah kapan saja.';
@@ -197,7 +197,7 @@ abstract final class AppTexts {
   static const String settingsFocusSave = 'Simpan';
 
   static String settingsFocusValue(int focusMinutes, int shortBreakMinutes) =>
-      '$focusMinutes menit fokus, istirahat $shortBreakMinutes menit';
+      '$focusMinutes/$shortBreakMinutes menit';
 
   static String settingsFocusSessions(int count) => '$count sesi';
 
@@ -543,15 +543,17 @@ abstract final class AppTexts {
 
   // Pengaturan (TASK-P053, SCR-P18). Nada saran, hangat, tanpa klaim.
   static const String settingsTitle = 'Pengaturan';
+  static String settingsFooter(String version) =>
+      '$appName v$version · bagian dari ekosistem Relaxboss';
   static const String settingsOpen = 'Buka Pengaturan';
   static const String settingsLoadFailed =
       'Pengaturan belum bisa dibuka. Coba lagi, ya.';
   static const String settingsSaveFailed =
       'Belum bisa menyimpan. Coba lagi, ya.';
   static const String settingsGroupReminders = 'Pengingat';
-  static const String settingsGroupDisplay = 'Tampilan dan tugas';
+  static const String settingsGroupDisplay = 'Tampilan & tugas';
   static const String settingsGroupAccount = 'Akun';
-  static const String settingsNotificationsRow = 'Izin notifikasi dan baterai';
+  static const String settingsNotificationsRow = 'Notifikasi';
   static const String settingsNotificationsValue =
       'Atur izin dan panduan penghemat baterai';
   static const String settingsOffsetsRow = 'Waktu pengingat tenggat';

@@ -24,7 +24,6 @@ import 'package:relaxplan/shared/widgets/error_alert.dart';
 import 'package:relaxplan/shared/widgets/settings_group.dart';
 import 'package:relaxplan/shared/widgets/settings_tile.dart';
 import 'package:relaxplan/shared/widgets/snack.dart';
-import 'package:relaxplan/shared/widgets/surface_card.dart';
 
 /// Pengaturan (SCR-P18, FR-P051), bagian Fase 1: profil (hanya baca),
 /// pengingat, tampilan dan tugas, akun (termasuk Kontak bantuan, FR-P050),
@@ -127,6 +126,9 @@ class SettingsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final space = context.rbSpace;
+    final colors = context.rbColors;
+    final text = context.rbText;
+    final String? version = ref.watch(appVersionProvider).value;
     final AsyncValue<SettingsRow> settings = ref.watch(settingsProvider);
     final SessionState session = ref.watch(sessionControllerProvider);
 
@@ -167,6 +169,7 @@ class SettingsScreen extends ConsumerWidget {
                   ),
                   SettingsTile(
                     icon: RbIcons.sleep,
+                    tone: colors.softSky,
                     title: AppTexts.settingsSleepRow,
                     value:
                         row.sleepReminderEnabled ||
@@ -182,6 +185,7 @@ class SettingsScreen extends ConsumerWidget {
 
                   SettingsTile(
                     icon: RbIcons.focus,
+                    tone: colors.softMint,
                     title: AppTexts.settingsFocusRow,
                     value: AppTexts.settingsFocusValue(
                       row.pomodoroFocusMinutes,
@@ -218,12 +222,14 @@ class SettingsScreen extends ConsumerWidget {
                 rows: <Widget>[
                   SettingsTile(
                     icon: RbIcons.sunrise,
+                    tone: colors.softPeach,
                     title: AppTexts.settingsDayStartRow,
                     value: AppTexts.settingsDayStartValue(row.dayStartHour),
                     onTap: () => unawaited(_editDayStart(context, ref, row)),
                   ),
-                  const SettingsTile(
+                  SettingsTile(
                     icon: RbIcons.layoutList,
+                    tone: colors.softSky,
                     title: AppTexts.settingsDefaultViewRow,
                     value: AppTexts.settingsDefaultViewList,
                   ),
@@ -235,6 +241,7 @@ class SettingsScreen extends ConsumerWidget {
                 rows: <Widget>[
                   SettingsTile(
                     icon: RbIcons.crisis,
+                    tone: colors.softPeach,
                     title: AppTexts.crisisTitle,
                     onTap: () =>
                         unawaited(context.push(AppRoutes.crisisContacts)),
@@ -246,30 +253,40 @@ class SettingsScreen extends ConsumerWidget {
                   ),
                   SettingsTile(
                     icon: RbIcons.privacy,
+                    tone: colors.softSky,
                     title: AppTexts.privacyLink,
                     onTap: () => unawaited(context.push(AppRoutes.privacy)),
                   ),
                   SettingsTile(
                     icon: RbIcons.info,
+                    tone: colors.softPeach,
                     title: AppTexts.settingsAboutRow,
                     onTap: () => unawaited(_openAbout(context, ref)),
                   ),
                   SettingsTile(
                     icon: RbIcons.signOut,
+                    tone: colors.surfaceAlt,
                     title: AppTexts.signOutAction,
                     onTap: () => unawaited(confirmAndSignOut(context, ref)),
                   ),
                 ],
               ),
               SizedBox(height: space.sectionGap),
-              SurfaceCard(
-                padding: EdgeInsets.zero,
-                child: SettingsTile(
+              if (version != null) ...<Widget>[
+                Text(
+                  AppTexts.settingsFooter(version),
+                  textAlign: TextAlign.center,
+                  style: text.caption.copyWith(color: colors.textSecondary),
+                ),
+                SizedBox(height: space.sm),
+              ],
+              Center(
+                child: TextButton(
                   key: const Key('settings_delete_account'),
-                  icon: RbIcons.delete,
-                  title: AppTexts.deleteAccountAction,
-                  danger: true,
-                  onTap: () => unawaited(context.push(AppRoutes.deleteAccount)),
+                  style: TextButton.styleFrom(foregroundColor: colors.danger),
+                  onPressed: () =>
+                      unawaited(context.push(AppRoutes.deleteAccount)),
+                  child: const Text(AppTexts.deleteAccountAction),
                 ),
               ),
             ],

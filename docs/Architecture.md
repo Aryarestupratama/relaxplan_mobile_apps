@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Architecture
-Version: 0.98 | Status: Draft | Last updated: 2026-12-14
+Version: 0.99 | Status: Draft | Last updated: 2026-12-14
 Depends on: PRD Relaxplan Mobile, Architecture RelaxMate Mobile, Architecture RelaxBoss (web), Schema Relaxplan Mobile, Rules Relaxplan Mobile | Owner: Founder (solo developer)
 
 Label: `[Verified]` ada sumber (untuk bagian yang disalin dari RelaxMate: Architecture RelaxMate Mobile), `[Inference]` kesimpulan, `[Assumption]` bisa diubah. **Belum ada kode Relaxplan**; semua yang tidak berlabel `[Verified]` adalah rencana dan harus diperbarui mengikuti kode begitu ada (bila berbeda dari kode, kode yang benar). Kedalaman: **Lite**. Dokumen ini hanya mengatur sisi mobile dan tambahan di backend. Subsistem AI (rotasi key, `ChatCompletionClient`, `CrisisDetector`), enkripsi, dan admin tetap di Architecture web dan tidak diulang.
@@ -773,6 +773,10 @@ Rute di luar bilah bawah: `/note/new` dan `/note/:id` (`AppRoutes.noteNew`, `not
 
 Segmen Tracker di `NotesScreen` kini memakai `StudyTrackerView`. `StudyTracker.build` (murni, `features/notes/data/study_tracker.dart`) menghitung dari catatan, sesi fokus, tugas, dan subtugas lokal: tujuh hari Senin sampai Minggu dari `noteTodayProvider`, hari belajar (ada catatan atau sesi fokus, jeda tidak dihitung), jumlah catatan, detik fokus, topik unik, Per tugas, dan topik terakhir (maks. 6). `studyTrackerProvider` menggabungkan `notesProvider`, `studyFocusSessionsProvider`, `tasksProvider`, `allSubtasksProvider`. Tanpa streak, tanpa tanda untuk hari terlewat, tanpa perbandingan (RULE-P046). Hanya data lokal, jadi bekerja tanpa internet. Tanpa paket, izin, skema, atau backend. **Tidak dibangun:** kartu "Tanya Relaxmate" (Fase 4, OQ-P35). Lihat OQ-P69.
 
+### 6.53 Pengaturan selaras mockup 25 (TASK-P083 kelompok P; FR-P051) `[Assumption]` sampai diuji
+
+Hanya tampilan dan teks; tanpa rute, data, paket, izin, atau backend baru. `SettingsTile.tone` mewarnai kotak ikon pastel (makna tetap dari ikon dan teks). `ProfileCard` menampilkan huruf awal dua kata pertama nama (`initialsOf`); subjudul tetap email. `SettingsScreen`: judul baris dan nilai disamakan ("Notifikasi", "Tidur & istirahat" nilai "21.00 · 8 jam", "Fokus & jeda" nilai "25/5 menit", "Tampilan & tugas"); kaki halaman memuat `AppTexts.settingsFooter(versi)` dari `appVersionProvider` (disembunyikan sampai versi terbaca) dan tombol teks merah "Hapus akun" (kunci `settings_delete_account` tetap). **Tidak dibangun:** Ubah profil, Kebiasaan (minum air), Cara menilai prioritas, Kategori saya, Hubungkan Relaxmate, Bantuan & umpan balik. Lihat OQ-P70.
+
 ## 7. Autentikasi (Sanctum Personal Access Token)
 
 | Hal | Keputusan |
@@ -1073,3 +1077,4 @@ Alat pengembangan di luar aplikasi: Node.js untuk `tool/mock_api.mjs` dan `tool/
 | 0.96 | 2026-12-14 | TASK-P093 dikonfirmasi founder. Hanya label. |
 | 0.97 | 2026-12-14 | TASK-P095: 6.52 (tracker belajar). Belum dijalankan. |
 | 0.98 | 2026-12-14 | TASK-P095 dikonfirmasi founder. Hanya label. |
+| 0.99 | 2026-12-14 | TASK-P083 kelompok P: 6.53 (Pengaturan, mockup 25). Belum dijalankan. |

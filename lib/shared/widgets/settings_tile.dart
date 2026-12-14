@@ -17,6 +17,7 @@ class SettingsTile extends StatelessWidget {
     this.onTap,
     this.trailing,
     this.danger = false,
+    this.tone,
   });
 
   final IconData icon;
@@ -29,6 +30,10 @@ class SettingsTile extends StatelessWidget {
 
   /// Judul dan ikon memakai warna `danger` (hanya untuk Hapus akun).
   final bool danger;
+
+  /// Warna kotak ikon (pastel); bawaan lavender. Makna tetap dari ikon dan
+  /// teks, bukan warna (RULE-P046).
+  final Color? tone;
 
   @override
   Widget build(BuildContext context) {
@@ -61,7 +66,9 @@ class SettingsTile extends StatelessWidget {
               width: RbSize.settingsIconBox,
               height: RbSize.settingsIconBox,
               decoration: BoxDecoration(
-                color: danger ? colors.surfaceAlt : colors.softLavender,
+                color: danger
+                    ? colors.surfaceAlt
+                    : (tone ?? colors.softLavender),
                 borderRadius: RbRadius.card,
               ),
               child: Icon(icon, size: RbSize.iconSmall, color: accent),
