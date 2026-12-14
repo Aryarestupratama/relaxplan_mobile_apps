@@ -15,6 +15,7 @@ import 'package:relaxplan/features/focus/state/focus_providers.dart';
 import 'package:relaxplan/features/focus/state/focus_state.dart';
 import 'package:relaxplan/features/focus/ui/focus_screen.dart';
 import 'package:relaxplan/features/tasks/state/task_providers.dart';
+import 'package:relaxplan/shared/widgets/app_segmented_control.dart';
 
 import '../../a11y/a11y_helpers.dart';
 
@@ -156,6 +157,15 @@ Future<void> _dispose(WidgetTester tester) async {
   await tester.pumpWidget(const SizedBox.shrink());
 }
 
+/// Mengetuk widget yang bisa berada di luar layar uji (800 x 600): geser
+/// dulu, tunggu, baru ketuk. `ensureVisible` saja tidak memanggil `pump`,
+/// jadi `tap` langsung sesudahnya memakai posisi lama dan meleset.
+Future<void> _tapVisible(WidgetTester tester, Finder finder) async {
+  await tester.ensureVisible(finder);
+  await tester.pumpAndSettle();
+  await tester.tap(finder);
+}
+
 void main() {
   testWidgets('siap mulai (mockup 17): segmen, cincin, kartu, siklus, jeda', (
     tester,
@@ -197,7 +207,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('35:00'), findsOneWidget);
 
-    await tester.tap(find.byKey(const Key('focus_start_button')));
+    await _tapVisible(tester, find.byKey(const Key('focus_start_button')));
     await tester.pumpAndSettle();
     expect(controller.startedKind, FocusKind.focus);
     expect(controller.startedExtra, 10);
@@ -238,7 +248,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('15:00'), findsOneWidget);
 
-    await tester.tap(find.byKey(const Key('focus_start_button')));
+    await _tapVisible(tester, find.byKey(const Key('focus_start_button')));
     await tester.pumpAndSettle();
     expect(controller.startedKind, FocusKind.longBreak);
     expect(controller.startedTaskId, isNull);
@@ -256,7 +266,13 @@ void main() {
     expect(find.text('30:00'), findsOneWidget);
     await tester.tap(find.text(AppTexts.focusBreakShortTitle));
     await tester.pumpAndSettle();
-    await tester.tap(find.text(AppTexts.focusTitle).last);
+    // Judul AppBar juga bertulisan "Fokus"; ketuk yang ada di kontrol segmen.
+    await tester.tap(
+      find.descendant(
+        of: find.byType(AppSegmentedControl<String>),
+        matching: find.text(AppTexts.focusTitle),
+      ),
+    );
     await tester.pumpAndSettle();
     expect(find.text('25:00'), findsOneWidget);
     await _dispose(tester);
@@ -272,7 +288,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text(AppTexts.focusStartNoTask), findsOneWidget);
-    await tester.tap(find.byKey(const Key('focus_start_no_task_button')));
+    await _tapVisible(
+      tester,
+      find.byKey(const Key('focus_start_no_task_button')),
+    );
     await tester.pumpAndSettle();
 
     expect(controller.starts, 1);
@@ -289,7 +308,7 @@ void main() {
     await tester.pumpWidget(_app(controller, taskId: 'task-1'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byKey(const Key('focus_start_button')));
+    await _tapVisible(tester, find.byKey(const Key('focus_start_button')));
     await tester.pumpAndSettle();
 
     expect(controller.starts, 1);

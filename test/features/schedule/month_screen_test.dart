@@ -299,7 +299,14 @@ void main() {
       await tester.pumpAndSettle();
 
       // 30 November pada baris pertama, kolom pertama.
-      expect(find.text('30'), findsOneWidget);
+      // Tanggal 30 juga ada di bulan ini, jadi cari di dalam sel itu saja.
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('month_day_0_0')),
+          matching: find.text('30'),
+        ),
+        findsOneWidget,
+      );
       await tester.tap(
         find.byKey(const Key('month_day_0_0')),
         warnIfMissed: false,

@@ -51,15 +51,18 @@ class FocusTimerDial extends StatelessWidget {
           ),
           Padding(
             padding: EdgeInsets.all(context.rbSpace.xl),
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  Text(FocusLabels.clock(remaining), style: text.timer),
-                  ?extra,
-                ],
-              ),
+            // Hanya angka yang diperkecil bila tidak muat (teks sistem besar);
+            // kontrol di bawahnya tetap berukuran asli supaya area
+            // sentuhnya tidak menyusut di bawah 48dp (RULE-P055).
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(FocusLabels.clock(remaining), style: text.timer),
+                ),
+                ?extra,
+              ],
             ),
           ),
         ],

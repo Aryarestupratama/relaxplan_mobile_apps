@@ -39,6 +39,9 @@ class FocusTaskCard extends ConsumerWidget {
     if (task == null && pick == null) {
       return const SizedBox.shrink();
     }
+    // Teks sistem besar: tombol pindah ke bawah teks supaya kolom teks tidak
+    // terhimpit di sebelahnya (RULE-P055, teks utuh pada 200%).
+    final bool stacked = MediaQuery.textScalerOf(context).scale(10) > 13;
 
     return SurfaceCard(
       child: Row(
@@ -60,21 +63,25 @@ class FocusTaskCard extends ConsumerWidget {
                   overflow: TextOverflow.ellipsis,
                 ),
                 if (task != null) _TaskDetails(task: task),
+                if (pick != null && stacked) _pickButton(task, pick),
               ],
             ),
           ),
-          if (pick != null)
-            TextButton(
-              key: const Key('focus_pick_task_button'),
-              onPressed: pick,
-              child: Text(
-                task == null ? AppTexts.focusPickTask : AppTexts.focusSwapTask,
-              ),
-            ),
+          if (pick != null && !stacked) _pickButton(task, pick),
         ],
       ),
     );
   }
+}
+
+Widget _pickButton(Task? task, VoidCallback pick) {
+  return TextButton(
+    key: const Key('focus_pick_task_button'),
+    onPressed: pick,
+    child: Text(
+      task == null ? AppTexts.focusPickTask : AppTexts.focusSwapTask,
+    ),
+  );
 }
 
 /// Kotak pastel berikon kategori tugas (ikon umum bila tanpa tugas atau
