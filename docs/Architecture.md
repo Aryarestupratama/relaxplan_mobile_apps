@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Architecture
-Version: 0.81 | Status: Draft | Last updated: 2026-12-14
+Version: 0.82 | Status: Draft | Last updated: 2026-12-14
 Depends on: PRD Relaxplan Mobile, Architecture RelaxMate Mobile, Architecture RelaxBoss (web), Schema Relaxplan Mobile, Rules Relaxplan Mobile | Owner: Founder (solo developer)
 
 Label: `[Verified]` ada sumber (untuk bagian yang disalin dari RelaxMate: Architecture RelaxMate Mobile), `[Inference]` kesimpulan, `[Assumption]` bisa diubah. **Belum ada kode Relaxplan**; semua yang tidak berlabel `[Verified]` adalah rencana dan harus diperbarui mengikuti kode begitu ada (bila berbeda dari kode, kode yang benar). Kedalaman: **Lite**. Dokumen ini hanya mengatur sisi mobile dan tambahan di backend. Subsistem AI (rotasi key, `ChatCompletionClient`, `CrisisDetector`), enkripsi, dan admin tetap di Architecture web dan tidak diulang.
@@ -641,7 +641,7 @@ Manifest debug dan profile hanya menambah `INTERNET`; cleartext hanya di debug. 
 - **Tanpa perubahan:** skema Drift, sinkron, backend (repo web tidak berubah), izin, paket, `SplitController`, `SplitRequest`, pratinjau, hasil, dan layar gagal (selain kepala baru).
 - **Belum diuji:** tidak dirinci oleh founder; TalkBack dan lebar di bawah 344dp (sel hari menyempit) tidak dilaporkan terpisah.
 
-### 6.40 Selaras mockup: Bagi dengan AI, memuat (implementasi TASK-P083, kelompok A, mockup 10) `[Assumption: belum diuji founder]`
+### 6.40 Selaras mockup: Bagi dengan AI, memuat (implementasi TASK-P083, kelompok A, mockup 10) `[Verified]`
 
 - **Berkas:** diubah `planner/ui/split_loading_view.dart` (`SplitLoadingView` kini menerima `onCancel`), `planner/ui/split_screen.dart` (meneruskan `controller.cancel`), `planner/state/split_controller.dart` (`cancel()`, `_submitAttempt`), `core/theme/rb_size.dart` (`splitLoadingPanelHeight` 144, `splitLoadingIconCircle` 56, `skeletonRowHeight` 64, `skeletonBarHeight` 10, `skeletonPillWidth` 40, `skeletonPillHeight` 20). Teks tidak berubah (`splitLoadingTitle`, `splitLoadingMessage`, `AppTexts.cancel`).
 - **Tampilan:** kolom gulir berisi panel pastel (`softLavender`, `RbRadius.panel`) dengan lingkaran `card` dan ikon `RbIcons.ai`; judul `h3` dan keterangan `small` di tengah dalam satu `Semantics(liveRegion)`; tiga `_SkeletonRow` (kartu `surfaceAlt`, dua batang `border` selebar 40% dan 75%, satu pil) dengan kunci `split_skeleton_1..3`. Panel dan kerangka dibungkus `ExcludeSemantics` (dekoratif). `TextButton` "Batal" (`split_loading_cancel`, minimal 48dp) ada di bawah area gulir, jadi selalu terlihat. Kepala langkah (`SplitHeader`, langkah 1) tidak berubah.
@@ -692,7 +692,7 @@ Manifest debug dan profile hanya menambah `INTERNET`; cleartext hanya di debug. 
 - **Tes:** `week_screen_test` disesuaikan dan ditambah (geser minggu, pemilih tanggal, pemilih Minggu/Bulan, baris Waktu tidur, porsi AI, berdampingan dan ditumpuk); `month_screen_test`, `block_conflicts_test`, `schedule_labels_test`, `task_fixtures` (`portionPercent`).
 - **Belum diuji:** `analyze`, `test`, perangkat; TalkBack (aksi geser minggu), teks 200% pada kepala dan kartu.
 
-### 6.44 Selaras mockup: Jadwal bulan (implementasi TASK-P083, kelompok J2, mockup 14) `[Assumption: belum diuji founder]`
+### 6.44 Selaras mockup: Jadwal bulan (implementasi TASK-P083, kelompok J2, mockup 14) `[Verified]`
 
 Layar `MonthScreen` (SCR-P25) disamakan dengan mockup 14; token tetap dari kode (RULE-P056). Perubahan:
 
@@ -985,3 +985,4 @@ Alat pengembangan di luar aplikasi: Node.js untuk `tool/mock_api.mjs` dan `tool/
 | 0.79 | 2026-12-14 | TASK-P083 kelompok A3 dikonfirmasi founder (6.41 menjadi `[Verified]`); kelompok A4 (mockup 12): bagian 6.42 (Bagi dengan AI, sukses: penanda sukses, kartu ringkasan, "Lihat jadwal", "Batalkan" dengan keterangan hitung mundur; `AppliedPlan.parts`; OQ-P56). Belum dijalankan di perangkat. |
 | 0.80 | 2026-12-14 | TASK-P083 kelompok A4 dikonfirmasi founder (6.42 menjadi `[Verified]`); kelompok J (mockup 13): bagian 6.43 (Jadwal minggu: kepala, strip, ringkasan bentrok, kartu timeline, blok berdampingan, Waktu tidur; OQ-P57, P58). Belum dijalankan di perangkat. |
 | 0.81 | 2026-12-14 | TASK-P083 kelompok J dikonfirmasi founder (6.43 menjadi `[Verified]`); kelompok J2 (mockup 14): bagian 6.44 (Jadwal bulan: kepala, kartu kalender, sel bulan lain, jumlah tugas, daftar kartu, tombol tambah; OQ-P59). Belum dijalankan di perangkat. |
+| 0.82 | 2026-12-14 | TASK-P083 kelompok J2 dan A2 dikonfirmasi founder (6.44 dan 6.40 menjadi `[Verified]`). |

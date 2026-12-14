@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Design System dan Spesifikasi Layar
-Version: 0.45 | Status: Draft | Last updated: 2026-12-14
+Version: 0.46 | Status: Draft | Last updated: 2026-12-14
 Depends on: PRD Relaxplan Mobile, Architecture Relaxplan Mobile, Design RelaxMate Mobile, Design RelaxBoss (web) | Owner: Founder (solo developer)
 
 Label: `[Verified]` ada sumber, `[Assumption]` bisa diubah. Kedalaman: **Lite**. Platform: Android (phone) dulu, mode terang, portrait saja. Tata letak layar yang tidak tertulis dibangun sederhana (fungsi dulu) memakai token dan komponen di dokumen ini (RULE-P007). **Layar yang sudah dibangun: SCR-P18 (Pengaturan, Fase 1), SCR-P09 (Beranda), SCR-P10 (Tambah dan ubah tugas), SCR-P11 (Detail tugas), dan SCR-P12 (Tugas, tampilan Daftar), dan SCR-P03 s.d. SCR-P06 (Daftar, Masuk, Lupa kata sandi, Cek email), SCR-P20 (Hapus akun), SCR-P47 (teks Ketentuan dan Privasi), SCR-P22 (Perbarui aplikasi), SCR-P07 (Penyiapan, notifikasi dan jam tidur), SCR-P31 (Pengaturan tidur dan istirahat), SCR-P21 (Kontak bantuan), dan SCR-P02 (Onboarding); lihat bagian 4.**
@@ -128,7 +128,7 @@ Komponen yang sudah ada di RelaxMate (`AuthScaffold`, `PasswordField`, `EmptySta
 | CMP-P27 | `KanbanColumnPage` dan `MoveTaskSheet` | Penyeleksi kolom berupa chip dengan hitungan, satu kolom per halaman, kartu dengan aksen kiri dan pegangan seret; sheet "Pindahkan tugas" sebagai alternatif seret | 4 |
 | CMP-P28 | `MonthGrid` | Kisi bulan: baris nama hari, lalu satu baris per minggu (7 sel >= 48dp). Sel = pil angka 40dp (hari ini = `softLavender` + tebal, terpilih = `primary` + putih), titik penanda `brandSoft` maks. 3, dan ikon jam `warning` bila ada blok bertumpuk (label pembaca layar menyebut "ada bentrok"). Sel bulan lain kosong. **Dibangun (TASK-P074)** | 2 |
 
-**SCR-P25 selaras mockup 14 (TASK-P083, kelompok J2)** `[Assumption: belum diuji founder]`: baris "Desember 2026" (pemilih tanggal) dan "Minggu | Bulan" di satu baris; kisi tanggal di dalam kartu (geser mendatar ganti bulan, tanpa panah); sel bulan lain angka abu-abu; judul hari "Jumat, 4 Desember" dengan "n tugas" di kanan; tiap tugas satu kartu (jam, judul, chip "Dari AI" dan kategori, kotak centang bulat); tombol garis "Tambah tugas di hari ini" di bawah. Tanpa timeline dan baris "Waktu tidur" (milik SCR-P24). Ikon bulan dan bendera di sel kisi pada mockup belum dibangun (OQ-P59).
+**SCR-P25 selaras mockup 14 (TASK-P083, kelompok J2)** `[Verified]`: baris "Desember 2026" (pemilih tanggal) dan "Minggu | Bulan" di satu baris; kisi tanggal di dalam kartu (geser mendatar ganti bulan, tanpa panah); sel bulan lain angka abu-abu; judul hari "Jumat, 4 Desember" dengan "n tugas" di kanan; tiap tugas satu kartu (jam, judul, chip "Dari AI" dan kategori, kotak centang bulat); tombol garis "Tambah tugas di hari ini" di bawah. Tanpa timeline dan baris "Waktu tidur" (milik SCR-P24). Ikon bulan dan bendera di sel kisi pada mockup belum dibangun (OQ-P59).
 
 ---
 
@@ -434,3 +434,4 @@ Jangan memakai: "gagal", "malas", "buruk", "terlambat!", hitungan streak, atau k
 | 0.43 | 2026-12-14 | TASK-P083 kelompok A3 dikonfirmasi founder (SCR-P15 terverifikasi); kelompok A4 (mockup 12): SCR-P16 (sukses) diselaraskan: penanda sukses, kartu ringkasan tugas, "Lihat jadwal", "Batalkan" dengan keterangan hitung mundur (OQ-P56). Belum dijalankan di perangkat. |
 | 0.44 | 2026-12-14 | TASK-P083 kelompok A4 dikonfirmasi founder; kelompok J (mockup 13): SCR-P24 diselaraskan; CMP-P19 (latar kolom, geser), CMP-P20 (kartu beraksen kiri, berdampingan bila dua blok bentrok, baris "Waktu tidur"), CMP-P02 varian rapat. Belum dijalankan di perangkat. |
 | 0.45 | 2026-12-14 | TASK-P083 kelompok J dikonfirmasi founder; kelompok J2 (mockup 14): SCR-P25 selaras mockup (kartu kalender, daftar kartu, tombol tambah). Belum dijalankan di perangkat. |
+| 0.46 | 2026-12-14 | TASK-P083 kelompok J2 dan A2 dikonfirmasi founder; SCR-P25 dan SCR-P14 terverifikasi. |
