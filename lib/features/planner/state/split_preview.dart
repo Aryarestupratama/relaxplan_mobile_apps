@@ -6,15 +6,27 @@ import 'package:relaxplan/features/planner/data/split_result.dart';
 /// memori sampai diterapkan (RULE-P031, RULE-P081). Tidak dapat diubah;
 /// setiap suntingan menghasilkan salinan baru.
 class SplitPreview {
-  SplitPreview._(this.items);
+  SplitPreview._(this.items, this.totalMinutes);
 
-  /// Salinan awal dari jawaban server, diurutkan menurut tanggal.
+  /// Salinan awal dari jawaban server, diurutkan menurut tanggal. Total
+  /// menit rencana diambil dari jumlah menit jawaban server dan tetap
+  /// selama pratinjau disunting (OQ-P55d).
   factory SplitPreview.fromResult(SplitResult result) {
-    return SplitPreview._(_sorted(result.items));
+    int total = 0;
+    for (final SplitItem item in result.items) {
+      total += item.minutes;
+    }
+    return SplitPreview._(_sorted(result.items), total);
   }
 
   /// Selalu terurut menurut tanggal, paling awal lebih dulu.
   final List<SplitItem> items;
+
+  /// Jumlah menit seluruh rencana menurut jawaban server (waktu per hari
+  /// dikali jumlah hari). Menit tiap hari mengikuti porsinya terhadap
+  /// total ini, supaya perkiraan di kartu dan estimasi tugas yang dibuat
+  /// sejalan dengan porsi yang disunting.
+  final int totalMinutes;
 
   int get totalPercent {
     int total = 0;
@@ -47,10 +59,11 @@ class SplitPreview {
       return this;
     }
     final List<SplitItem> next = List<SplitItem>.of(items);
-    next[index] = next[index].copyWith(
-      portionPercent: _clamp(next[index].portionPercent + delta),
+    next[index] = _withPortion(
+      next[index],
+      _clamp(next[index].portionPercent + delta),
     );
-    return SplitPreview._(next);
+    return SplitPreview._(next, totalMinutes);
   }
 
   /// Memindahkan satu hari ke tanggal lain. Tanggal yang sudah dipakai hari
@@ -66,7 +79,7 @@ class SplitPreview {
     }
     final List<SplitItem> next = List<SplitItem>.of(items);
     next[index] = next[index].copyWith(date: date);
-    return SplitPreview._(_sorted(next));
+    return SplitPreview._(_sorted(next), totalMinutes);
   }
 
   /// Menghapus satu hari. Porsi hari lain tidak berubah sendiri; pengguna
@@ -76,7 +89,7 @@ class SplitPreview {
       return this;
     }
     final List<SplitItem> next = List<SplitItem>.of(items)..removeAt(index);
-    return SplitPreview._(next);
+    return SplitPreview._(next, totalMinutes);
   }
 
   /// Membagi 100 sama rata; sisa satu poin per hari mulai dari hari paling
@@ -87,9 +100,9 @@ class SplitPreview {
     final int extra = AppConstants.splitTotalPercent % count;
     final List<SplitItem> next = <SplitItem>[
       for (int i = 0; i < count; i++)
-        items[i].copyWith(portionPercent: base + (i < extra ? 1 : 0)),
+        _withPortion(items[i], base + (i < extra ? 1 : 0)),
     ];
-    return SplitPreview._(next);
+    return SplitPreview._(next, totalMinutes);
   }
 
   /// Tanggal yang boleh dipilih untuk memindahkan hari [index]: dari [from]
@@ -124,6 +137,17 @@ class SplitPreview {
       day = DateTime(day.year, day.month, day.day + 1);
     }
     return open;
+  }
+
+  /// Salinan dengan porsi baru dan menit yang mengikutinya (dibulatkan,
+  /// paling sedikit 1 menit).
+  SplitItem _withPortion(SplitItem item, int percent) {
+    final int minutes =
+        (totalMinutes * percent / AppConstants.splitTotalPercent).round();
+    return item.copyWith(
+      portionPercent: percent,
+      minutes: minutes < 1 ? 1 : minutes,
+    );
   }
 
   static int _clamp(int value) {

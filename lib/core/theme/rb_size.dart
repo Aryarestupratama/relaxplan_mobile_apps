@@ -104,4 +104,12 @@ abstract final class RbSize {
 
   /// Ikon penanda bentrok pada sel `MonthGrid` (SCR-P25).
   static const double monthMarker = 14;
+
+  /// Garis waktu pratinjau Bagi dengan AI (mockup 11): lebar rel di kiri
+  /// kartu dan titik penanda hari.
+  static const double splitRailWidth = 24;
+  static const double splitRailDot = 10;
+
+  /// Lingkaran ikon pada kartu hari istirahat dan tombol ubah hari.
+  static const double splitRestIconCircle = 32;
 }

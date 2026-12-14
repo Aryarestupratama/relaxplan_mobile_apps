@@ -163,4 +163,103 @@ void main() {
       expect(open.contains('2026-12-08'), isTrue);
     });
   });
+
+  group('SplitPreview: menit mengikuti porsi (OQ-P55d)', () {
+    SplitItem item(String date, int percent, int minutes) => SplitItem(
+      date: date,
+      portionPercent: percent,
+      minutes: minutes,
+      title: 'Bagian $date',
+      description: '',
+    );
+
+    SplitPreview five() => SplitPreview.fromResult(
+      SplitResult(
+        method: 'even_spread',
+        aiText: true,
+        items: <SplitItem>[
+          item('2026-12-03', 20, 120),
+          item('2026-12-04', 20, 120),
+          item('2026-12-05', 25, 150),
+          item('2026-12-07', 20, 120),
+          item('2026-12-08', 15, 90),
+        ],
+        skippedDates: const <String>['2026-12-06'],
+        remainingToday: 9,
+      ),
+    );
+
+    test('fromResult: total menit dari jumlah menit server', () {
+      final SplitPreview preview = five();
+
+      expect(preview.totalMinutes, 600);
+      expect(preview.items.map((SplitItem i) => i.minutes), <int>[
+        120,
+        120,
+        150,
+        120,
+        90,
+      ]);
+    });
+
+    test('stepPortion: menit hari itu ikut, hari lain tetap', () {
+      final SplitPreview preview = five().stepPortion(2, 5);
+
+      expect(preview.items[2].portionPercent, 30);
+      expect(preview.items[2].minutes, 180);
+      expect(preview.items[0].minutes, 120);
+      expect(preview.totalMinutes, 600);
+    });
+
+    test('stepPortion: paling sedikit 1 menit', () {
+      final SplitPreview tiny = SplitPreview.fromResult(
+        SplitResult(
+          method: 'even_spread',
+          aiText: true,
+          items: <SplitItem>[
+            item('2026-12-06', 99, 29),
+            item('2026-12-07', 1, 1),
+          ],
+          skippedDates: const <String>[],
+          remainingToday: 1,
+        ),
+      );
+
+      expect(tiny.totalMinutes, 30);
+      // 1% dari 30 menit dibulatkan ke 0, ditahan di 1.
+      expect(tiny.stepPortion(1, -5).items[1].minutes, 1);
+    });
+
+    test('evenOut: menit ikut porsi baru', () {
+      final SplitPreview even = five().evenOut();
+
+      expect(even.items.map((SplitItem i) => i.portionPercent), <int>[
+        20,
+        20,
+        20,
+        20,
+        20,
+      ]);
+      expect(even.items.map((SplitItem i) => i.minutes), <int>[
+        120,
+        120,
+        120,
+        120,
+        120,
+      ]);
+    });
+
+    test(
+      'removeDay dan moveDay: total menit tetap, menit hari tidak berubah',
+      () {
+        final SplitPreview removed = five().removeDay(0);
+        expect(removed.totalMinutes, 600);
+        expect(removed.items.first.minutes, 120);
+
+        final SplitPreview moved = five().moveDay(0, '2026-12-09');
+        expect(moved.items.last.date, '2026-12-09');
+        expect(moved.items.last.minutes, 120);
+      },
+    );
+  });
 }

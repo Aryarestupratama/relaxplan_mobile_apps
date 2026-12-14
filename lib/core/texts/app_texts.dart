@@ -754,14 +754,22 @@ abstract final class AppTexts {
   static const String splitNeedsInternet = 'Bagi dengan AI butuh internet.';
   static const String splitManual = 'Atur jadwal sendiri';
   static const String splitEditInput = 'Ubah isian';
+  static const String splitRearrange = 'Susun ulang';
   static const String splitPreviewTitle = 'Pratinjau jadwal';
+  static const String splitPreviewIntro =
+      'Kamu bisa mengubah porsi atau memindahkan hari sebelum menerapkan.';
   static const String splitMethodNote =
-      'Dibagi rata ke hari-hari yang tersedia.';
+      'Metode: dicicil bertahap, supaya tugas tidak menumpuk di hari terakhir.';
+  static String splitPreviewMeta(int days, int parts, String perDay) =>
+      '$days hari · $parts bagian · sekitar $perDay per hari';
+  static const String splitRestTitle = 'Hari istirahat';
+  static const String splitRestNote = 'Dilewati sesuai pilihanmu.';
+  static String splitEditDay(String date) => 'Ubah porsi atau hari $date';
+  static String splitCloseDay(String date) => 'Tutup pengaturan $date';
   static const String splitAiLabel = 'Saran AI';
   static const String splitFallbackNote =
       'AI belum bisa menulis judulnya, jadi tiap bagian diberi nama sederhana.';
-  static String splitDayMeta(String date, int minutes) =>
-      '$date · $minutes menit';
+  static String splitDayMeta(String date, int percent) => '$date · $percent%';
   static String splitPortionValue(int percent) => '$percent%';
   static String splitStepUp(String date) => 'Tambah porsi $date';
   static String splitStepDown(String date) => 'Kurangi porsi $date';
@@ -775,13 +783,9 @@ abstract final class AppTexts {
       : 'Total $total%, lebih $difference%.';
   static const String splitTotalHint =
       'Totalnya harus 100% sebelum jadwal bisa diterapkan.';
-  static String splitSkippedCount(int count) =>
-      '$count hari dilewati sesuai pilihanmu.';
   static const String splitApply = 'Terapkan';
   static const String splitApplyFailed =
       'Jadwalnya belum bisa diterapkan. Pilihanmu masih di sini, coba lagi ya.';
-  static const String splitApplyHint =
-      'Tugas baru dibuat setelah kamu menekan Terapkan.';
   static String splitFallbackPart(int number, int total) =>
       'Bagian $number dari $total';
   static String splitQuotaLeft(int remaining) => remaining > 0

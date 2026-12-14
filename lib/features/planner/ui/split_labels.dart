@@ -35,4 +35,19 @@ abstract final class SplitLabels {
     final int hours = (minutes / 60).round();
     return '$hours jam';
   }
+
+  /// Lama dalam jam desimal berkoma untuk perkiraan kasar: "2 jam",
+  /// "2,5 jam", atau "45 mnt" bila kurang dari satu jam.
+  static String approx(int minutes) {
+    if (minutes < 60) {
+      return '$minutes mnt';
+    }
+    final int tenths = (minutes * 10 / 60).round();
+    final int whole = tenths ~/ 10;
+    final int rest = tenths % 10;
+    return rest == 0 ? '$whole jam' : '$whole,$rest jam';
+  }
+
+  /// Perkiraan di kartu hari, mis. "± 2,5 jam".
+  static String approxPrefixed(int minutes) => '± ${approx(minutes)}';
 }

@@ -15,6 +15,8 @@ class SurfaceCard extends StatelessWidget {
     this.color,
     this.onTap,
     this.padding,
+    this.borderColor,
+    this.borderWidth,
   });
 
   final Widget child;
@@ -23,6 +25,11 @@ class SurfaceCard extends StatelessWidget {
 
   /// Mengganti jarak dalam kartu (bawaan `cardPadding`).
   final EdgeInsetsGeometry? padding;
+
+  /// Mengganti warna dan tebal garis tepi (mis. kartu yang sedang dibuka);
+  /// bawaan `border` dan [RbSize.borderWidth].
+  final Color? borderColor;
+  final double? borderWidth;
 
   @override
   Widget build(BuildContext context) {
@@ -36,7 +43,10 @@ class SurfaceCard extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         borderRadius: RbRadius.card,
-        border: Border.all(color: colors.border, width: RbSize.borderWidth),
+        border: Border.all(
+          color: borderColor ?? colors.border,
+          width: borderWidth ?? RbSize.borderWidth,
+        ),
         boxShadow: RbShadow.card(colors),
       ),
       child: Material(

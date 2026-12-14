@@ -9,10 +9,14 @@ import 'package:relaxplan/shared/widgets/step_progress_bar.dart';
 /// "Langkah n dari 3" di kanan, dan tiga segmen di bawahnya. Judul dan
 /// teks langkah boleh turun baris pada teks besar, jadi tidak terpotong.
 class SplitHeader extends StatelessWidget {
-  const SplitHeader({super.key, required this.step});
+  const SplitHeader({super.key, required this.step, this.title});
 
   /// Langkah aktif: 1 isian, 2 pratinjau, 3 sukses.
   final int step;
+
+  /// Judul kepala; bawaan "Bagi dengan AI". Pratinjau memakai "Pratinjau
+  /// jadwal" (mockup 11).
+  final String? title;
 
   static const int stepCount = 3;
 
@@ -48,7 +52,7 @@ class SplitHeader extends StatelessWidget {
                 flex: 3,
                 child: Semantics(
                   header: true,
-                  child: Text(AppTexts.splitTitle, style: text.h2),
+                  child: Text(title ?? AppTexts.splitTitle, style: text.h2),
                 ),
               ),
               SizedBox(width: space.sm),

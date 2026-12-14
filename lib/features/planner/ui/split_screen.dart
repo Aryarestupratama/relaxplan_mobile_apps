@@ -66,8 +66,10 @@ class SplitScreen extends ConsumerWidget {
       );
     } else if (result != null && preview != null) {
       body = SplitPreviewView(
+        taskTitle: state.draft.title.trim(),
         result: result,
         preview: preview,
+        now: now(),
         onStep: controller.stepPortion,
         onMove: (int index) =>
             unawaited(_move(context, controller, preview, index)),
@@ -103,7 +105,12 @@ class SplitScreen extends ConsumerWidget {
         body: SafeArea(
           child: Column(
             children: <Widget>[
-              SplitHeader(step: _step(applied, result, preview)),
+              SplitHeader(
+                step: _step(applied, result, preview),
+                title: _step(applied, result, preview) == 2
+                    ? AppTexts.splitPreviewTitle
+                    : null,
+              ),
               Expanded(
                 child: AiConsentGate(
                   onDeclined: () => context.pop(),

@@ -13,4 +13,17 @@ void main() {
     expect(SplitLabels.wait(const Duration(hours: 5, minutes: 20)), '5 jam');
     expect(SplitLabels.wait(const Duration(hours: 5, minutes: 40)), '6 jam');
   });
+
+  test('perkiraan: menit, jam bulat, jam berkoma', () {
+    expect(SplitLabels.approx(45), '45 mnt');
+    expect(SplitLabels.approx(60), '1 jam');
+    expect(SplitLabels.approx(90), '1,5 jam');
+    expect(SplitLabels.approx(120), '2 jam');
+    expect(SplitLabels.approx(150), '2,5 jam');
+    expect(SplitLabels.approx(100), '1,7 jam');
+    // 61 menit dibulatkan ke 1,0 jam: tanpa \",0\".
+    expect(SplitLabels.approx(61), '1 jam');
+    expect(SplitLabels.approxPrefixed(120), '± 2 jam');
+    expect(SplitLabels.approxPrefixed(90), '± 1,5 jam');
+  });
 }

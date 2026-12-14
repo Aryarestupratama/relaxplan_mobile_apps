@@ -5,6 +5,7 @@ import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/features/tasks/ui/task_labels.dart';
+import 'package:relaxplan/shared/widgets/round_step_button.dart';
 
 /// "Waktu per hari" sebagai stepper (mockup 9): label di kiri, tombol
 /// kurang, nilai ("2 jam"), dan tombol tambah di kanan, dengan keterangan di
@@ -57,7 +58,7 @@ class SplitMinutesStepper extends StatelessWidget {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: <Widget>[
-                      _RoundButton(
+                      RoundStepButton(
                         buttonKey: const Key('split_minutes_decrease'),
                         tooltip: AppTexts.splitMinutesDecrease,
                         icon: RbIcons.minus,
@@ -85,7 +86,7 @@ class SplitMinutesStepper extends StatelessWidget {
                           ),
                         ),
                       ),
-                      _RoundButton(
+                      RoundStepButton(
                         buttonKey: const Key('split_minutes_increase'),
                         tooltip: AppTexts.splitMinutesIncrease,
                         icon: RbIcons.add,
@@ -108,52 +109,6 @@ class SplitMinutesStepper extends StatelessWidget {
           style: text.small.copyWith(color: colors.textSecondary),
         ),
       ],
-    );
-  }
-}
-
-/// Tombol bulat bergaris 40dp dengan area sentuh 48dp.
-class _RoundButton extends StatelessWidget {
-  const _RoundButton({
-    required this.buttonKey,
-    required this.tooltip,
-    required this.icon,
-    required this.onPressed,
-  });
-
-  final Key buttonKey;
-  final String tooltip;
-  final IconData icon;
-  final VoidCallback? onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.rbColors;
-    final bool enabled = onPressed != null;
-    final Color ink = enabled ? colors.primary : colors.textMuted;
-
-    return IconButton(
-      key: buttonKey,
-      tooltip: tooltip,
-      padding: EdgeInsets.zero,
-      constraints: const BoxConstraints(
-        minWidth: RbSize.touchTarget,
-        minHeight: RbSize.touchTarget,
-      ),
-      onPressed: onPressed,
-      icon: Container(
-        width: RbSize.circleButton,
-        height: RbSize.circleButton,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          border: Border.all(
-            color: enabled ? colors.inputBorder : colors.border,
-            width: RbSize.borderWidth,
-          ),
-        ),
-        child: Icon(icon, size: RbSize.iconSmall, color: ink),
-      ),
     );
   }
 }
