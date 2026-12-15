@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Rules (Aturan Proyek)
-Version: 0.3 | Status: Draft | Last updated: 2026-12-14
+Version: 0.4 | Status: Draft | Last updated: 2026-12-15
 Depends on: PRD Relaxplan Mobile, Architecture Relaxplan Mobile, Schema Relaxplan Mobile, Design Relaxplan Mobile, Rules RelaxMate Mobile, Rules RelaxBoss (web) | Owner: Founder (solo developer)
 
 Dokumen ini adalah panduan kerja founder sebagai pengembang tunggal untuk **repo mobile Relaxplan (Flutter)**; bantuan AI boleh dipakai dengan tetap mengikuti seluruh aturan, melakukan verifikasi manual, dan tidak menganggap keluaran otomatis sebagai bukti kebenaran. Untuk pekerjaan di **repo web** (task backend `TASK-P01x` dan sejenisnya), `Rules.md` web tetap berlaku penuh; aturan di sini hanya menambah. Kata MUST, MUST NOT, SHOULD dipakai secara tegas. Kedalaman: **Lite**. Prinsip: sederhana, fungsi dulu, aman dulu.
@@ -12,10 +12,10 @@ Dokumen ini sengaja pendek: **catatan pemeriksaan per task dan log sesi ditulis 
 
 | ID | Aturan |
 |---|---|
-| RULE-P001 | Sebelum mulai bekerja, baca `docs/progress.md`. Mulai dari task berstatus `Next`. |
+| RULE-P001 | Sebelum mulai bekerja, baca `docs/progress.md` (bagian Status Proyek) dan ikuti `docs/Workflow.md`. Mulai dari task berstatus `Next`, kecuali founder meminta task lain secara eksplisit. |
 | RULE-P002 | Kerjakan satu task pada satu waktu. Kutip dengan ID (misalnya `TASK-P031`). |
 | RULE-P003 | Dilarang menambah fitur di luar PRD. Ide baru ditulis di `docs/TODO-LATER.md`. |
-| RULE-P005 | **Doc Sync:** setiap perubahan perilaku, endpoint, data, atau keputusan memperbarui dokumen terkait dan `progress.md` pada akhir task yang sama, sebelum task ditandai `Done`. |
+| RULE-P005 | **Doc Sync:** setiap perubahan perilaku, endpoint, data, atau keputusan memperbarui dokumen terkait dan `progress.md` pada akhir task yang sama, sebelum task ditandai `Done`. Cakupan minimum per jenis task (termasuk task UI murni) diatur di `docs/Workflow.md` bagian 7. |
 | RULE-P006 | Bila dokumen ambigu atau bertentangan, catat sebagai Open Question di `progress.md` dan putuskan sebelum melanjutkan; jangan menebak lalu menulisnya seolah fakta. |
 | RULE-P007 | **Desain:** token dan komponen di `Design.md` adalah acuan; **nilai kode (bukan mockup Stitch) menang** bila berbeda (Design bagian 2). Tata letak layar yang belum ditulis dibangun sederhana (fungsi dulu); jangan berhenti menunggu desain final. |
 | RULE-P008 | **Data:** sebelum rilis, data uji memakai akun dummy bertanda jelas (`example.test`). Kontak bantuan memakai kontak publik asli Healing119.id (keputusan OQ-P27, 2026-12-12), karena nomor palsu di layar bantuan berisiko; nomor tetap dicoba ditelepon sebelum rilis. Build `prod` tidak boleh memuat data dummy lain (RULE-P048). |
@@ -163,3 +163,4 @@ Jangan: menambah fitur di luar PRD, memanggil Groq atau layanan AI langsung dari
 |---|---|---|
 | 0.1 | 2026-12-06 | Draf awal: adaptasi Rules RelaxMate untuk Relaxplan (offline-first, sinkron, pengingat lokal, AI pembagi tugas); dokumen di `docs/` ikut di-commit; catatan pemeriksaan dipindah ke `progress.md`. |
 | 0.3 | 2026-12-14 | RULE-P056: aturan menyelaraskan UI dengan mockup dan melaporkan selisih fitur ke founder (TASK-P083). |
+| 0.4 | 2026-12-15 | RULE-P001 dan RULE-P005 merujuk `docs/Workflow.md` (prosedur sesi, Doc Sync ringan, strategi tes). Tidak ada perubahan aturan lain. |
