@@ -49,6 +49,24 @@ class HomeTaskCard extends StatelessWidget {
         ? null
         : TaskLabels.taskOverdue(task, clock: clock, now: now);
     final SubtaskProgress? progress = subtaskProgress;
+    // Pada teks besar, tombol "Geser" dipindah ke bawah meta agar kolom judul
+    // tidak menyempit sampai isinya meluap (aksesibilitas teks 200%).
+    final bool stackReschedule =
+        overdueText != null && MediaQuery.textScalerOf(context).scale(16) >= 24;
+    final Widget rescheduleButton = Semantics(
+      label: AppTexts.homeRescheduleSemantics(task.title),
+      button: true,
+      excludeSemantics: true,
+      onTap: onReschedule,
+      child: TextButton(
+        key: const Key('home_reschedule_button'),
+        onPressed: onReschedule,
+        child: Text(
+          AppTexts.homeReschedule,
+          style: text.button.copyWith(color: colors.primary),
+        ),
+      ),
+    );
 
     final TextStyle titleStyle = isDone
         ? text.h3.copyWith(
@@ -111,6 +129,11 @@ class HomeTaskCard extends StatelessWidget {
                       category: category,
                       overdueText: overdueText,
                     ),
+                    if (stackReschedule)
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: rescheduleButton,
+                      ),
                     if (progress != null && !progress.isEmpty)
                       Padding(
                         padding: EdgeInsets.only(top: space.sm),
@@ -126,25 +149,10 @@ class HomeTaskCard extends StatelessWidget {
                 ),
               ),
             ),
-            if (overdueText != null)
+            if (overdueText != null && !stackReschedule)
               Padding(
                 padding: EdgeInsets.only(right: space.xs),
-                child: Center(
-                  child: Semantics(
-                    label: AppTexts.homeRescheduleSemantics(task.title),
-                    button: true,
-                    excludeSemantics: true,
-                    onTap: onReschedule,
-                    child: TextButton(
-                      key: const Key('home_reschedule_button'),
-                      onPressed: onReschedule,
-                      child: Text(
-                        AppTexts.homeReschedule,
-                        style: text.button.copyWith(color: colors.primary),
-                      ),
-                    ),
-                  ),
-                ),
+                child: Center(child: rescheduleButton),
               )
             else
               SizedBox(width: space.md),
@@ -198,11 +206,13 @@ class _MetaLine extends StatelessWidget {
             children: <Widget>[
               Icon(RbIcons.clock, size: RbSize.iconSmall, color: colors.warning),
               SizedBox(width: space.xs),
-              Text(
-                overdue,
-                style: text.small.copyWith(
-                  color: colors.warning,
-                  fontWeight: FontWeight.w700,
+              Flexible(
+                child: Text(
+                  overdue,
+                  style: text.small.copyWith(
+                    color: colors.warning,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
             ],
@@ -222,7 +232,7 @@ class _MetaLine extends StatelessWidget {
                 ),
               ),
               SizedBox(width: space.xs),
-              Text(cat.name, style: text.small),
+              Flexible(child: Text(cat.name, style: text.small)),
             ],
           )
         else
@@ -233,7 +243,7 @@ class _MetaLine extends StatelessWidget {
             children: <Widget>[
               Icon(RbIcons.ai, size: RbSize.iconSmall, color: colors.primary),
               SizedBox(width: space.xs),
-              Text(AppTexts.fromAi, style: text.small),
+              Flexible(child: Text(AppTexts.fromAi, style: text.small)),
             ],
           ),
       ],

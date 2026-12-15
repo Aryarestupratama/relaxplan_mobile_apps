@@ -361,7 +361,6 @@ void main() {
     tester,
   ) async {
     final SemanticsHandle semantics = tester.ensureSemantics();
-    addTearDown(semantics.dispose);
     _useTallScreen(tester);
     await tester.pumpWidget(
       _app(
@@ -388,6 +387,8 @@ void main() {
     expect(find.text('16.00 - 17.30'), findsOneWidget);
     expect(find.text('Kuliah'), findsWidgets);
     expect(find.text('Dari AI'), findsOneWidget);
+    // Harus dilepas di badan test: tearDown berjalan setelah verifikasi akhir.
+    semantics.dispose();
   });
 
   testWidgets('tugas terlambat: "Terlambat n hari" dan tombol Geser', (
