@@ -147,4 +147,8 @@ abstract final class RbSize {
   static const double trackerDayCircle = 36;
   static const double trackerTaskIcon = 40;
   static const double trackerStatIcon = 20;
+
+  /// Lebar satu tombol aksi (Tunda, Hapus) yang terbuka saat baris
+  /// Notifikasi digeser (CMP-P23, mockup 27); ikut membesar bersama teks.
+  static const double inboxActionWidth = 72;
 }

@@ -8,13 +8,20 @@ import 'package:relaxplan/core/router/app_routes.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
+import 'package:relaxplan/core/theme/rb_size.dart';
+import 'package:relaxplan/core/time/day_clock.dart';
+import 'package:relaxplan/features/inbox/data/inbox_filter.dart';
+import 'package:relaxplan/features/inbox/data/inbox_group.dart';
 import 'package:relaxplan/features/inbox/data/inbox_item.dart';
 import 'package:relaxplan/features/inbox/data/snooze_option.dart';
 import 'package:relaxplan/features/inbox/state/inbox_actions.dart';
 import 'package:relaxplan/features/inbox/state/inbox_providers.dart';
 import 'package:relaxplan/features/inbox/ui/inbox_labels.dart';
 import 'package:relaxplan/features/inbox/ui/notification_row.dart';
+import 'package:relaxplan/features/inbox/ui/notification_swipe.dart';
 import 'package:relaxplan/features/inbox/ui/snooze_sheet.dart';
+import 'package:relaxplan/features/settings/state/settings_providers.dart';
+import 'package:relaxplan/shared/widgets/app_segmented_control.dart';
 import 'package:relaxplan/shared/widgets/empty_state.dart';
 import 'package:relaxplan/shared/widgets/error_alert.dart';
 import 'package:relaxplan/shared/widgets/lifestyle_note.dart';
@@ -24,6 +31,13 @@ import 'package:relaxplan/shared/widgets/snack.dart';
 /// dengan aksi Tunda dan Hapus. Sepenuhnya lokal (dibaca dari basis data
 /// perangkat, tidak disinkron), jadi tanpa status offline. Pengingat tidur
 /// ikut tampil, maka layar memuat catatan gaya hidup bila ada (RULE-P046).
+/// Notifikasi (SCR-P33, FR-P027, mockup 27): riwayat pengingat lokal 30 hari
+/// terakhir, dikelompokkan per hari ("Hari ini", "Kemarin") dan disaring
+/// lewat tab Semua, Tugas, Istirahat. Tunda dan Hapus muncul saat baris
+/// digeser (atau lewat aksi TalkBack). Sepenuhnya lokal (dibaca dari basis
+/// data perangkat, tidak disinkron), jadi tanpa status offline. Pengingat
+/// tidur ikut tampil, maka layar memuat catatan gaya hidup bila ada
+/// (RULE-P046).
 class InboxScreen extends ConsumerStatefulWidget {
   const InboxScreen({super.key});
 
@@ -32,6 +46,11 @@ class InboxScreen extends ConsumerStatefulWidget {
 }
 
 class _InboxScreenState extends ConsumerState<InboxScreen> {
+  InboxFilter _filter = InboxFilter.all;
+
+  /// ID baris yang sedang digeser terbuka; paling banyak satu.
+  String? _openId;
+
   @override
   void initState() {
     super.initState();
@@ -40,11 +59,26 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
   }
 
   Future<void> _open(InboxItem item) async {
+    // Ketukan pertama pada daftar yang punya baris terbuka hanya menutupnya.
+    if (_openId != null) {
+      setState(() => _openId = null);
+      return;
+    }
     unawaited(ref.read(inboxActionsProvider).markRead(item));
     final String? taskId = item.taskId;
     if (taskId != null) {
       await context.push(AppRoutes.taskDetailPath(taskId));
     }
+  }
+
+  void _setRevealed(InboxItem item, bool revealed) {
+    setState(() {
+      if (revealed) {
+        _openId = item.id;
+      } else if (_openId == item.id) {
+        _openId = null;
+      }
+    });
   }
 
   Future<void> _snooze(InboxItem item) async {
@@ -93,93 +127,261 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final space = context.rbSpace;
     final AsyncValue<List<InboxItem>> items = ref.watch(inboxItemsProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text(AppTexts.inboxTitle)),
       body: SafeArea(
         child: items.when(
           // Data lokal tampil seketika; tanpa spinner penuh layar.
           loading: () => const SizedBox.shrink(),
-          error: (Object error, StackTrace stackTrace) => Padding(
-            padding: EdgeInsets.all(space.screenPadding),
-            child: ErrorAlert(
-              icon: RbIcons.errorField,
-              message: AppTexts.inboxLoadFailed,
-              onRetry: () => ref.invalidate(inboxRowsProvider),
-            ),
+          error: (Object error, StackTrace stackTrace) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              _Header(unread: false, onMarkAllRead: () {}),
+              Padding(
+                padding: EdgeInsets.all(context.rbSpace.screenPadding),
+                child: ErrorAlert(
+                  icon: RbIcons.errorField,
+                  message: AppTexts.inboxLoadFailed,
+                  onRetry: () => ref.invalidate(inboxRowsProvider),
+                ),
+              ),
+            ],
           ),
-          data: _buildList,
+          data: _buildBody,
         ),
       ),
     );
   }
 
-  Widget _buildList(List<InboxItem> items) {
+  Widget _buildBody(List<InboxItem> items) {
+    final space = context.rbSpace;
+    final DateTime now = ref.watch(clockProvider)();
+    final DayClock dayClock = ref.watch(dayClockProvider);
+    final bool hasUnread = InboxItem.unreadCount(items, now) > 0;
+
+    final Widget header = _Header(
+      unread: hasUnread,
+      onMarkAllRead: () =>
+          unawaited(ref.read(inboxActionsProvider).markAllRead()),
+    );
+
     if (items.isEmpty) {
-      return const Center(
-        child: SingleChildScrollView(
-          child: EmptyState(
-            icon: RbIcons.bell,
-            title: AppTexts.inboxEmptyTitle,
-            message: AppTexts.inboxEmptyMessage,
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          header,
+          const Expanded(
+            child: Center(
+              child: SingleChildScrollView(
+                child: EmptyState(
+                  icon: RbIcons.bell,
+                  title: AppTexts.inboxEmptyTitle,
+                  message: AppTexts.inboxEmptyMessage,
+                ),
+              ),
+            ),
+          ),
+        ],
+      );
+    }
+
+    final List<InboxItem> shown = _filter.apply(items);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        header,
+        Padding(
+          padding: EdgeInsets.fromLTRB(
+            space.screenPadding,
+            space.sm,
+            space.screenPadding,
+            space.sm,
+          ),
+          child: AppSegmentedControl<InboxFilter>(
+            segments: const <AppSegment<InboxFilter>>[
+              AppSegment<InboxFilter>(
+                value: InboxFilter.all,
+                label: AppTexts.inboxTabAll,
+              ),
+              AppSegment<InboxFilter>(
+                value: InboxFilter.tasks,
+                label: AppTexts.inboxTabTasks,
+              ),
+              AppSegment<InboxFilter>(
+                value: InboxFilter.rest,
+                label: AppTexts.inboxTabRest,
+              ),
+            ],
+            selected: _filter,
+            onChanged: (InboxFilter value) => setState(() {
+              _filter = value;
+              _openId = null;
+            }),
+          ),
+        ),
+        Expanded(
+          child: shown.isEmpty
+              ? const Center(
+                  child: SingleChildScrollView(
+                    child: EmptyState(
+                      icon: RbIcons.bell,
+                      title: AppTexts.inboxEmptyTitle,
+                      message: AppTexts.inboxTabEmptyMessage,
+                    ),
+                  ),
+                )
+              : _buildList(shown, now, dayClock),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildList(List<InboxItem> shown, DateTime now, DayClock dayClock) {
+    final space = context.rbSpace;
+    final text = context.rbText;
+    final bool hasSleep = shown.any((InboxItem item) => item.isSleep);
+    final List<InboxGroup> groups = InboxGroup.build(shown, now, dayClock);
+
+    final List<Widget> children = <Widget>[];
+    for (final InboxGroup group in groups) {
+      children.add(
+        Padding(
+          padding: EdgeInsets.only(top: space.sm, bottom: space.sm),
+          child: Semantics(
+            header: true,
+            child: Text(InboxLabels.groupTitle(group), style: text.h3),
           ),
         ),
       );
-    }
-    final space = context.rbSpace;
-    final DateTime now = ref.watch(clockProvider)();
-    final bool hasUnread = InboxItem.unreadCount(items, now) > 0;
-    final bool hasSleep = items.any((InboxItem item) => item.isSleep);
-    final int head = hasUnread ? 1 : 0;
-    final int tail = hasSleep ? 2 : 1;
-
-    return ListView.builder(
-      padding: EdgeInsets.all(space.screenPadding),
-      itemCount: head + items.length + tail,
-      itemBuilder: (BuildContext context, int index) {
-        if (index < head) {
-          return Align(
-            alignment: AlignmentDirectional.centerEnd,
-            child: TextButton(
-              key: const Key('inbox_mark_all_read'),
-              onPressed: () =>
-                  unawaited(ref.read(inboxActionsProvider).markAllRead()),
-              child: const Text(AppTexts.inboxMarkAllRead),
-            ),
-          );
-        }
-        final int position = index - head;
-        if (position < items.length) {
-          final InboxItem item = items[position];
-          return Padding(
+      for (final InboxItem item in group.items) {
+        children.add(
+          Padding(
             padding: EdgeInsets.only(bottom: space.cardGap),
-            child: NotificationRow(
-              item: item,
-              now: now,
-              onOpen: () => unawaited(_open(item)),
+            child: NotificationSwipe(
+              key: ValueKey<String>('inbox_row_${item.id}'),
+              revealed: _openId == item.id,
+              onRevealedChanged: (bool value) => _setRevealed(item, value),
               onSnooze: () => unawaited(_snooze(item)),
               onDelete: () => unawaited(_delete(item)),
+              snoozeSemantics: AppTexts.inboxSnoozeItem(item.title),
+              deleteSemantics: AppTexts.inboxDeleteItem(item.title),
+              child: NotificationRow(
+                item: item,
+                now: now,
+                dayClock: dayClock,
+                onOpen: () => unawaited(_open(item)),
+              ),
             ),
-          );
-        }
-        final int footer = position - items.length;
-        if (hasSleep && footer == 0) {
-          return Padding(
-            padding: EdgeInsets.only(bottom: space.cardGap),
-            child: const LifestyleNote(),
-          );
-        }
-        return Padding(
-          padding: EdgeInsets.symmetric(vertical: space.sm),
-          child: Text(
-            AppTexts.inboxRetentionNote,
-            textAlign: TextAlign.center,
-            style: context.rbText.caption,
           ),
         );
-      },
+      }
+    }
+    if (hasSleep) {
+      children.add(
+        Padding(
+          padding: EdgeInsets.only(bottom: space.cardGap),
+          child: const LifestyleNote(),
+        ),
+      );
+    }
+    children.add(
+      Padding(
+        padding: EdgeInsets.only(top: space.sm),
+        child: Text(
+          AppTexts.inboxFooter,
+          textAlign: TextAlign.center,
+          style: text.small,
+        ),
+      ),
+    );
+    children.add(
+      Padding(
+        padding: EdgeInsets.symmetric(vertical: space.sm),
+        child: Text(
+          AppTexts.inboxRetentionNote,
+          textAlign: TextAlign.center,
+          style: text.caption,
+        ),
+      ),
+    );
+
+    return ListView(
+      padding: EdgeInsets.fromLTRB(
+        space.screenPadding,
+        0,
+        space.screenPadding,
+        space.screenPadding,
+      ),
+      children: children,
+    );
+  }
+}
+
+/// Kepala layar (mockup 27): tombol kembali berlingkaran, judul, dan
+/// "Tandai semua dibaca" di kanan (hanya bila ada yang belum dibaca).
+/// Memakai `Wrap` supaya tautan turun ke baris berikutnya pada teks besar.
+class _Header extends StatelessWidget {
+  const _Header({required this.unread, required this.onMarkAllRead});
+
+  final bool unread;
+  final VoidCallback onMarkAllRead;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.rbColors;
+    final space = context.rbSpace;
+
+    return Padding(
+      padding: EdgeInsets.fromLTRB(space.sm, space.sm, space.screenPadding, 0),
+      child: Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: <Widget>[
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              IconButton(
+                key: const Key('inbox_back_button'),
+                tooltip: AppTexts.back,
+                constraints: const BoxConstraints(
+                  minWidth: RbSize.touchTarget,
+                  minHeight: RbSize.touchTarget,
+                ),
+                onPressed: () => Navigator.of(context).maybePop(),
+                icon: Container(
+                  width: RbSize.circleButton,
+                  height: RbSize.circleButton,
+                  decoration: BoxDecoration(
+                    color: colors.surfaceAlt,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(RbIcons.back, color: colors.primary),
+                ),
+              ),
+              SizedBox(width: space.sm),
+              // Pada teks sangat besar judul mengecil agar muat di samping
+              // tombol kembali, bukan meluap.
+              Flexible(
+                child: Semantics(
+                  header: true,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Text(AppTexts.inboxTitle, style: context.rbText.h2),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          if (unread)
+            TextButton(
+              key: const Key('inbox_mark_all_read'),
+              onPressed: onMarkAllRead,
+              child: const Text(AppTexts.inboxMarkAllRead),
+            ),
+        ],
+      ),
     );
   }
 }

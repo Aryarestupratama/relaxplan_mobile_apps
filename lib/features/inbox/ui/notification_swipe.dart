@@ -1,0 +1,221 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
+import 'package:relaxplan/core/texts/app_texts.dart';
+import 'package:relaxplan/core/theme/rb_context.dart';
+import 'package:relaxplan/core/theme/rb_icons.dart';
+import 'package:relaxplan/core/theme/rb_motion.dart';
+import 'package:relaxplan/core/theme/rb_radius.dart';
+import 'package:relaxplan/core/theme/rb_size.dart';
+
+/// Membungkus satu baris Kotak Notifikasi agar bisa digeser ke kiri dan
+/// membuka dua tombol, Tunda dan Hapus (CMP-P23, mockup 27).
+///
+/// Buka atau tutup dipegang pemanggil ([revealed], [onRevealedChanged]) supaya
+/// hanya satu baris terbuka sekaligus. Geser bukan satu-satunya jalan: Tunda
+/// dan Hapus juga tersedia sebagai aksi TalkBack pada baris
+/// ([snoozeSemantics], [deleteSemantics]), jadi tidak butuh gestur
+/// (RULE-P055). Tombol hanya dibangun saat terbuka atau sedang digeser,
+/// sehingga tidak ikut terbaca saat tertutup.
+class NotificationSwipe extends StatefulWidget {
+  const NotificationSwipe({
+    super.key,
+    required this.child,
+    required this.revealed,
+    required this.onRevealedChanged,
+    required this.onSnooze,
+    required this.onDelete,
+    required this.snoozeSemantics,
+    required this.deleteSemantics,
+  });
+
+  final Widget child;
+  final bool revealed;
+  final ValueChanged<bool> onRevealedChanged;
+  final VoidCallback onSnooze;
+  final VoidCallback onDelete;
+
+  /// Label aksi TalkBack dan tombol, mis. "Tunda: Deadline besok".
+  final String snoozeSemantics;
+  final String deleteSemantics;
+
+  @override
+  State<NotificationSwipe> createState() => _NotificationSwipeState();
+}
+
+class _NotificationSwipeState extends State<NotificationSwipe> {
+  /// Posisi geser selama jari menyentuh (0 sampai -lebar aksi).
+  double _drag = 0;
+  bool _dragging = false;
+
+  /// Kecepatan geser (piksel per detik) yang dianggap sengaja membuka atau
+  /// menutup, tanpa melihat jarak.
+  static const double _flingVelocity = 300;
+
+  double _actionWidth(BuildContext context) {
+    final double scale = MediaQuery.textScalerOf(context)
+        .scale(1)
+        .clamp(1.0, 1.6)
+        .toDouble();
+    return RbSize.inboxActionWidth * scale;
+  }
+
+  void _close() => widget.onRevealedChanged(false);
+
+  void _snooze() {
+    _close();
+    widget.onSnooze();
+  }
+
+  void _delete() {
+    _close();
+    widget.onDelete();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final double extent = _actionWidth(context) * 2;
+    final double offset = _dragging ? _drag : (widget.revealed ? -extent : 0.0);
+    final bool showActions = widget.revealed || _dragging;
+    final bool instant = _dragging || MediaQuery.disableAnimationsOf(context);
+
+    return GestureDetector(
+      behavior: HitTestBehavior.translucent,
+      onHorizontalDragStart: (DragStartDetails details) {
+        setState(() {
+          _dragging = true;
+          _drag = widget.revealed ? -extent : 0;
+        });
+      },
+      onHorizontalDragUpdate: (DragUpdateDetails details) {
+        setState(() {
+          _drag = (_drag + details.delta.dx).clamp(-extent, 0.0).toDouble();
+        });
+      },
+      onHorizontalDragEnd: (DragEndDetails details) {
+        final double velocity = details.primaryVelocity ?? 0;
+        final bool open = velocity.abs() > _flingVelocity
+            ? velocity < 0
+            : _drag < -extent / 2;
+        setState(() => _dragging = false);
+        if (open != widget.revealed) {
+          widget.onRevealedChanged(open);
+        }
+      },
+      onHorizontalDragCancel: () => setState(() => _dragging = false),
+      child: Stack(
+        children: <Widget>[
+          if (showActions)
+            Positioned.fill(
+              child: Align(
+                alignment: Alignment.centerRight,
+                child: SizedBox(
+                  width: extent,
+                  child: ClipRRect(
+                    borderRadius: RbRadius.card,
+                    child: Row(
+                      children: <Widget>[
+                        Expanded(
+                          child: _SwipeAction(
+                            key: const Key('inbox_swipe_snooze'),
+                            icon: RbIcons.alarm,
+                            label: AppTexts.inboxSnooze,
+                            semanticsLabel: widget.snoozeSemantics,
+                            background: context.rbColors.softLavender,
+                            color: context.rbColors.primary,
+                            onTap: _snooze,
+                          ),
+                        ),
+                        Expanded(
+                          child: _SwipeAction(
+                            key: const Key('inbox_swipe_delete'),
+                            icon: RbIcons.delete,
+                            label: AppTexts.delete,
+                            semanticsLabel: widget.deleteSemantics,
+                            background: context.rbColors.card,
+                            color: context.rbColors.danger,
+                            onTap: _delete,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          AnimatedContainer(
+            duration: instant ? Duration.zero : RbMotion.feedback,
+            transform: Matrix4.translationValues(offset, 0, 0),
+            child: MergeSemantics(
+              child: Semantics(
+                hint: AppTexts.inboxSwipeHint,
+                customSemanticsActions: <CustomSemanticsAction, VoidCallback>{
+                  CustomSemanticsAction(label: widget.snoozeSemantics):
+                      widget.onSnooze,
+                  CustomSemanticsAction(label: widget.deleteSemantics):
+                      widget.onDelete,
+                },
+                child: widget.child,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SwipeAction extends StatelessWidget {
+  const _SwipeAction({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.semanticsLabel,
+    required this.background,
+    required this.color,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final String semanticsLabel;
+  final Color background;
+  final Color color;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = context.rbText;
+    return Semantics(
+      button: true,
+      label: semanticsLabel,
+      excludeSemantics: true,
+      child: Material(
+        color: background,
+        child: InkWell(
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              minWidth: RbSize.touchTarget,
+              minHeight: RbSize.touchTarget,
+            ),
+            child: Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  Icon(icon, size: RbSize.iconSmall, color: color),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      label,
+                      style: text.caption.copyWith(color: color),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

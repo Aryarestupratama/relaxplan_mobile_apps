@@ -1,5 +1,5 @@
 # Relaxplan Mobile - TODO Later
-Version: 0.23 | Last updated: 2026-12-14
+Version: 0.24 | Last updated: 2026-12-14
 Depends on: PRD Relaxplan Mobile, Rules Relaxplan Mobile | Owner: Founder (solo developer)
 
 Tempat menaruh ide di luar PRD (RULE-P003). Item di sini **bukan komitmen**: tidak boleh dikerjakan sebelum masuk PRD dengan ID FR dan prioritas. Format: ide, alasan, dan catatan yang perlu diputuskan lebih dulu.
@@ -49,5 +49,6 @@ Tempat menaruh ide di luar PRD (RULE-P003). Item di sini **bukan komitmen**: tid
 | TL-P41 | Dialog jam tidur: mencari slot kosong terdekat otomatis ("pindah ke slot lain"), menyinkronkan penanda "sudah ditanya" antarperangkat, dan menawarkan geser ke hari berikutnya bila tenggat memungkinkan | TASK-P078 mengembalikan pengguna ke formulir untuk memilih jam sendiri, menyimpan penanda lokal per perangkat, dan menggeser hanya ke jam bangun di tanggal yang sama | Penanda lintas perangkat butuh perubahan di server |
 | TL-P42 | Seret kartu hari di pratinjau Bagi dengan AI (pegangan di mockup 11) untuk memindahkan atau menukar hari | TASK-P083 hanya menyediakan "Pindahkan ke hari lain" (pemilih tanggal); arti seret belum ditulis (OQ-P55b) | Perlu keputusan: tukar tanggal, pindah ke tanggal kosong, atau urutan bagian |
 | TL-P43 | Lokasi pada tugas (mis. "Gedung B, R.204" di kartu Jadwal, mockup 13) | TASK-P083 tidak membangunnya: tidak ada kolom lokasi di PRD, Schema, atau server | Butuh keputusan PRD, migration server, skema Drift, dan isian di formulir |
+| TL-P44 | Isi tambahan di Kotak Notifikasi (mockup 27): "Sesi fokus selesai" (tab Tugas), "Jadwal dari AI siap" (hasil Bagi dengan AI), dan pengingat "Minum air dulu" (tab Istirahat) | TASK-P083 kelompok N tidak membangunnya (RULE-P056): Kotak Notifikasi hanya mencatat pengingat terjadwal `deadline`, `sleep`, `sleep_affirmation` (Architecture 6.30, OQ-P38c); notifikasi akhir sesi Fokus tidak punya kait pencatatan; hasil Bagi dengan AI bukan pengingat; pengingat minum air tidak ada di PRD (FR-P024 hanya saran saat istirahat) | Butuh keputusan PRD (terutama minum air dan jadwal berulang), saluran notifikasi baru (tingkat penting saluran tidak bisa diubah), cara mencatat ke inbox tanpa proses latar belakang (RULE-P032), dan penempatan tab |
 
 - Indeks `focus_sessions` tidak dibuat pada migrasi 3 ke 4 (hanya pada pemasangan baru). Perbaiki pada kenaikan skema berikutnya (ditemukan saat TASK-P091).

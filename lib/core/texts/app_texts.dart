@@ -883,6 +883,19 @@ abstract final class AppTexts {
       'Notifikasi belum bisa dikembalikan.';
   static const String inboxYesterday = 'Kemarin';
 
+  // Selaras mockup 27 (TASK-P083 kelompok N): tab, grup hari, waktu relatif.
+  static const String inboxTabAll = 'Semua';
+  static const String inboxTabTasks = 'Tugas';
+  static const String inboxTabRest = 'Istirahat';
+  static const String inboxGroupToday = 'Hari ini';
+  static const String inboxJustNow = 'Baru saja';
+  static String inboxMinutesAgo(int minutes) => '$minutes menit lalu';
+  static String inboxHoursAgo(int hours) => '$hours jam lalu';
+  static String inboxYesterdayAt(String time) => 'Kemarin $time';
+  static const String inboxFooter = 'Itu semua untuk saat ini. Kamu hebat.';
+  static const String inboxTabEmptyMessage = 'Belum ada notifikasi di tab ini.';
+  static const String inboxSwipeHint = 'Geser ke kiri untuk Tunda atau Hapus';
+
   static String inboxSnoozeItem(String title) => 'Tunda: $title';
   static String inboxDeleteItem(String title) => 'Hapus: $title';
 

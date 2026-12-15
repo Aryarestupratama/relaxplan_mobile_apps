@@ -6,11 +6,13 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:relaxplan/core/db/db_providers.dart';
 import 'package:relaxplan/core/theme/rb_theme.dart';
+import 'package:relaxplan/core/time/day_clock.dart';
 import 'package:relaxplan/features/inbox/data/inbox_item.dart';
 import 'package:relaxplan/features/inbox/data/snooze_option.dart';
 import 'package:relaxplan/features/inbox/state/inbox_actions.dart';
 import 'package:relaxplan/features/inbox/state/inbox_providers.dart';
 import 'package:relaxplan/features/inbox/ui/inbox_screen.dart';
+import 'package:relaxplan/features/settings/state/settings_providers.dart';
 
 import '../../a11y/a11y_helpers.dart';
 
@@ -107,6 +109,7 @@ Widget _app(
   return ProviderScope(
     overrides: [
       clockProvider.overrideWithValue(() => _now),
+      dayClockProvider.overrideWithValue(const DayClock(dayStartHour: 4)),
       inboxActionsProvider.overrideWithValue(actions),
       inboxItemsProvider.overrideWithValue(items),
     ],
@@ -126,6 +129,12 @@ void _tall(WidgetTester tester) {
   addTearDown(tester.view.reset);
 }
 
+/// Menggeser baris berjudul [title] ke kiri sampai tombol aksinya terbuka.
+Future<void> _reveal(WidgetTester tester, String title) async {
+  await tester.drag(find.text(title), const Offset(-300, 0));
+  await tester.pumpAndSettle();
+}
+
 void main() {
   setUpAll(() async {
     await initializeDateFormatting('id');
@@ -139,6 +148,10 @@ void main() {
 
     expect(find.text('Belum ada notifikasi'), findsOneWidget);
     expect(find.text('Tandai semua dibaca'), findsNothing);
+    // Tanpa data, tab tidak ada; kepala dengan judul dan Kembali tetap ada.
+    expect(find.text('Semua'), findsNothing);
+    expect(find.text('Notifikasi'), findsOneWidget);
+    expect(find.byKey(const Key('inbox_back_button')), findsOneWidget);
     expect(actions.calls, contains('purge'));
   });
 
@@ -158,7 +171,7 @@ void main() {
     expect(find.text('Coba lagi'), findsOneWidget);
   });
 
-  testWidgets('daftar menampilkan judul, waktu, dan catatan retensi', (
+  testWidgets('daftar dikelompokkan per hari dengan waktu relatif', (
     tester,
   ) async {
     _tall(tester);
@@ -167,7 +180,7 @@ void main() {
         _FakeActions(),
         items: AsyncData<List<InboxItem>>(<InboxItem>[
           _item('a', DateTime(2026, 12, 13, 9)),
-          _item('b', DateTime(2026, 12, 12, 9), title: 'Baca bab 3'),
+          _item('b', DateTime(2026, 12, 12, 21), title: 'Baca bab 3'),
           _item('c', DateTime(2026, 12, 6, 9), title: 'Tugas lama'),
         ]),
       ),
@@ -175,16 +188,104 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Laporan praktikum'), findsOneWidget);
-    expect(find.text('09.00'), findsOneWidget);
+    // Judul bagian.
+    expect(find.text('Hari ini'), findsOneWidget);
     expect(find.text('Kemarin'), findsOneWidget);
-    expect(find.text('6 Des'), findsOneWidget);
+    expect(find.text('6 Desember'), findsOneWidget);
+    // Waktu: relatif hari ini, jam untuk kemarin, tanggal untuk yang lama.
+    expect(find.text('3 jam lalu'), findsOneWidget);
+    expect(find.text('Kemarin 21.00'), findsOneWidget);
+    expect(find.text('6 Des, 09.00'), findsOneWidget);
     expect(find.text('Tandai semua dibaca'), findsOneWidget);
+    expect(find.text('Itu semua untuk saat ini. Kamu hebat.'), findsOneWidget);
     expect(
       find.text('Riwayat pengingat disimpan di HP-mu selama 30 hari.'),
       findsOneWidget,
     );
     // Tanpa pengingat tidur, catatan gaya hidup tidak perlu.
     expect(find.textContaining('bukan layanan medis'), findsNothing);
+  });
+
+  testWidgets('pukul 01.00 masih bagian hari sebelumnya (jam awal hari)', (
+    tester,
+  ) async {
+    _tall(tester);
+    await tester.pumpWidget(
+      _app(
+        _FakeActions(),
+        items: AsyncData<List<InboxItem>>(<InboxItem>[
+          _item(
+            's',
+            DateTime(2026, 12, 13, 1),
+            title: 'Kamu sudah melakukan yang terbaik',
+            kind: 'sleep_affirmation',
+            payload: 'sleep',
+          ),
+        ]),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Hari ini'), findsNothing);
+    expect(find.text('Kemarin'), findsOneWidget);
+    expect(find.text('Kemarin 01.00'), findsOneWidget);
+  });
+
+  testWidgets('tab menyaring: Tugas, Istirahat, lalu Semua', (tester) async {
+    _tall(tester);
+    await tester.pumpWidget(
+      _app(
+        _FakeActions(),
+        items: AsyncData<List<InboxItem>>(<InboxItem>[
+          _item('a', DateTime(2026, 12, 13, 9)),
+          _item(
+            's',
+            DateTime(2026, 12, 13, 8),
+            title: 'Waktunya istirahat',
+            kind: 'sleep',
+            payload: 'sleep',
+          ),
+        ]),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Laporan praktikum'), findsOneWidget);
+    expect(find.text('Waktunya istirahat'), findsOneWidget);
+
+    await tester.tap(find.text('Tugas'));
+    await tester.pumpAndSettle();
+    expect(find.text('Laporan praktikum'), findsOneWidget);
+    expect(find.text('Waktunya istirahat'), findsNothing);
+    expect(find.textContaining('bukan layanan medis'), findsNothing);
+
+    await tester.tap(find.text('Istirahat'));
+    await tester.pumpAndSettle();
+    expect(find.text('Laporan praktikum'), findsNothing);
+    expect(find.text('Waktunya istirahat'), findsOneWidget);
+    expect(find.textContaining('bukan layanan medis'), findsOneWidget);
+
+    await tester.tap(find.text('Semua'));
+    await tester.pumpAndSettle();
+    expect(find.text('Laporan praktikum'), findsOneWidget);
+    expect(find.text('Waktunya istirahat'), findsOneWidget);
+  });
+
+  testWidgets('tab tanpa isi menampilkan pesan hangat', (tester) async {
+    _tall(tester);
+    await tester.pumpWidget(
+      _app(
+        _FakeActions(),
+        items: AsyncData<List<InboxItem>>(<InboxItem>[
+          _item('a', DateTime(2026, 12, 13, 9)),
+        ]),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Istirahat'));
+    await tester.pumpAndSettle();
+    expect(find.text('Belum ada notifikasi di tab ini.'), findsOneWidget);
+    // Tab tetap ada supaya bisa kembali.
+    expect(find.text('Semua'), findsOneWidget);
   });
 
   testWidgets('pengingat tidur membawa catatan gaya hidup (RULE-P046)', (
@@ -288,7 +389,10 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Tunda'));
+    // Tombol Tunda belum ada sebelum baris digeser.
+    expect(find.byKey(const Key('inbox_swipe_snooze')), findsNothing);
+    await _reveal(tester, 'Laporan praktikum');
+    await tester.tap(find.byKey(const Key('inbox_swipe_snooze')));
     await tester.pumpAndSettle();
     expect(find.text('10 menit lagi'), findsOneWidget);
     expect(find.text('1 jam lagi'), findsOneWidget);
@@ -312,7 +416,8 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Tunda'));
+    await _reveal(tester, 'Laporan praktikum');
+    await tester.tap(find.byKey(const Key('inbox_swipe_snooze')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('1 jam lagi'));
     await tester.pumpAndSettle();
@@ -355,7 +460,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Hapus'));
+    await _reveal(tester, 'Laporan praktikum');
+    await tester.tap(find.byKey(const Key('inbox_swipe_delete')));
     await tester.pumpAndSettle();
     expect(actions.calls, contains('delete:a'));
     expect(find.text('Notifikasi dihapus.'), findsOneWidget);
@@ -376,12 +482,54 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Hapus'));
+    await _reveal(tester, 'Laporan praktikum');
+    await tester.tap(find.byKey(const Key('inbox_swipe_delete')));
     await tester.pumpAndSettle();
     expect(
       find.text('Notifikasi belum bisa dihapus. Coba lagi ya.'),
       findsOneWidget,
     );
+  });
+
+  testWidgets('hanya satu baris terbuka sekaligus', (tester) async {
+    _tall(tester);
+    await tester.pumpWidget(
+      _app(
+        _FakeActions(),
+        items: AsyncData<List<InboxItem>>(<InboxItem>[
+          _item('a', DateTime(2026, 12, 13, 9)),
+          _item('b', DateTime(2026, 12, 13, 8), title: 'Baca bab 3'),
+        ]),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await _reveal(tester, 'Laporan praktikum');
+    expect(find.byKey(const Key('inbox_swipe_snooze')), findsOneWidget);
+    await _reveal(tester, 'Baca bab 3');
+    expect(find.byKey(const Key('inbox_swipe_snooze')), findsOneWidget);
+  });
+
+  testWidgets('ketuk saat ada baris terbuka hanya menutupnya', (tester) async {
+    _tall(tester);
+    final _FakeActions actions = _FakeActions();
+    await tester.pumpWidget(
+      _app(
+        actions,
+        items: AsyncData<List<InboxItem>>(<InboxItem>[
+          _item('a', DateTime(2026, 12, 13, 9)),
+        ]),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await _reveal(tester, 'Laporan praktikum');
+    await tester.tap(find.text('Laporan praktikum'));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('inbox_swipe_snooze')), findsNothing);
+    expect(actions.calls, isNot(contains('read:a')));
+    expect(find.text('detail:t1'), findsNothing);
   });
 
   testWidgets('teks 200%: target sentuh dan label terpenuhi', (tester) async {
@@ -406,6 +554,22 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    await expectAccessibleTargets(tester);
+  });
+
+  testWidgets('teks 200%: tombol geser memenuhi target sentuh', (tester) async {
+    useNarrowScreenWithLargeText(tester);
+    await tester.pumpWidget(
+      _app(
+        _FakeActions(),
+        items: AsyncData<List<InboxItem>>(<InboxItem>[
+          _item('a', DateTime(2026, 12, 13, 9)),
+        ]),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await _reveal(tester, 'Laporan praktikum');
+    expect(find.byKey(const Key('inbox_swipe_snooze')), findsOneWidget);
     await expectAccessibleTargets(tester);
   });
 }
