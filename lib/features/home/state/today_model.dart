@@ -100,6 +100,16 @@ class TodayModel {
   /// Persentase bulat 0..100.
   int get percent => (fraction * 100).round();
 
+  /// Daftar hari ini untuk beberapa status sekaligus (filter Beranda):
+  /// belum selesai (Belum dan Dikerjakan) diurutkan bersama, lalu selesai.
+  List<Task> forStatuses(Set<int> statuses) {
+    final List<Task> open = TaskListModel.from(<Task>[
+      if (statuses.contains(TaskStatus.todo)) ...todo,
+      if (statuses.contains(TaskStatus.doing)) ...doing,
+    ]).active;
+    return <Task>[...open, if (statuses.contains(TaskStatus.done)) ...done];
+  }
+
   /// Daftar hari ini untuk satu [status]; status tak dikenal menghasilkan
   /// daftar kosong.
   List<Task> forStatus(int status) {

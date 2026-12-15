@@ -11,7 +11,7 @@ Dibaca pertama setiap sesi (RULE-P001); prosedur kerja ada di `docs/Workflow.md`
 | Hal | Status terbaru |
 |---|---|
 | Tahap | Fase 1 dibangun (TASK-P062 persiapan rilis tersisa, paling akhir). Fase 2 dibangun. Fase 3 (Catatan) dibangun kecuali lampiran (P094 Blocked). **Rilis satu kali setelah semua fitur** (OQ-P28). |
-| Redesign UI | TASK-P083 (selaras mockup) dikerjakan per kelompok. Semua kelompok yang diserahkan sampai 2026-12-15 sudah selaras dan dikonfirmasi founder: Onboarding (diulang 2x), Penyiapan, Masuk, Daftar, Beranda (isi dan kosong), Tambah tugas, Bagi dengan AI (input, memuat, pratinjau, sukses), Jadwal (minggu, bulan), Detail tugas, Pilih tampilan, Fokus (siap mulai, berjalan, istirahat, ringkasan), Pengaturan, Tidur dan istirahat, Notifikasi, Dialog bentrok jam tidur, Catatan (baru dan ubah, Tracker). Rincian per layar di `archive/selisih-mockup-2026-12-15.md`. |
+| Redesign UI | TASK-P083 (selaras mockup) dikerjakan per kelompok. Semua kelompok yang diserahkan sampai 2026-12-15 sudah selaras dan dikonfirmasi founder: Onboarding (diulang 2x), Penyiapan, Masuk, Daftar, Beranda (isi dan kosong), Tambah tugas, Bagi dengan AI (input, memuat, pratinjau, sukses), Jadwal (minggu, bulan), Detail tugas, Pilih tampilan, Fokus (siap mulai, berjalan, istirahat, ringkasan), Pengaturan, Tidur dan istirahat, Notifikasi, Dialog bentrok jam tidur, Catatan (baru dan ubah, Tracker). **Doing, menunggu uji founder:** Beranda ulang (mockup 8 dan 8b, filter status). Rincian per layar di `archive/selisih-mockup-2026-12-15.md`. |
 | Berikutnya | **TASK-P082** (uji Fase 2). Alasan: tersisa selain P062 (paling akhir), P083 (dijeda, menunggu mockup berikutnya), dan task Blocked. |
 | Pemblokir | Tidak ada yang menahan P082. Keputusan founder yang masih menunggu: lihat bagian 4. |
 | Keputusan terbaru | 2026-12-13: navigasi bawah mengikuti desain Stitch (Beranda, Jadwal, "+", Fokus, Catatan; OQ-DP2). 2026-12-12: rilis menunggu semua fitur, tanpa rilis bertahap (OQ-P28; Fase 3 dan 4 dikerjakan sebelum rilis); teks tugas tidak melewati `CrisisDetector` (OQ-P5; RULE-P047 tidak berlaku); kontak asli Healing119.id dipakai (OQ-P27; nomor dicoba ditelepon sebelum rilis); halaman web `/privasi` dan `/ketentuan` tidak diubah (OQ-P21); teks Privasi dan toko tidak boleh mengklaim enkripsi data tugas (OQ-P14 ditunda). |
@@ -75,6 +75,7 @@ Hanya selisih yang masih butuh keputusan. Tampilan yang selaras tidak dirinci di
 | Layar | Mockup | Selisih | Status |
 |---|---|---|---|
 | SCR-P35 Tugas, Eisenhower | 29 (2026-12-15) | Fitur Fase 4 belum dibangun dan belum punya task (kuadran, penilaian Penting dan Mendesak, "Hari berat?", kontrol empat tab yang bertentangan dengan navigasi sekarang). Tidak dikerjakan (RULE-P056) | Open: OQ-P74 |
+| SCR-P09 Beranda (ulang) | 8, 8b (2026-12-15) | Mockup tidak memuat tab status, \"Sedang dikerjakan\", kartu ajakan AI, ubin kategori, ikon AI di bar atas, judul \"Tugas hari ini\", dan chip \"Tersimpan\"; semuanya dilepas dari Beranda (pintu AI tetap lewat \"+\"). Chip kategori memfilter di tempat (baru). Strip prioritas hanya warna (RULE-P052: ada label pembaca layar, belum ada teks kasatmata). Angka contoh mockup tidak konsisten (3/2/2 vs \"2 dari 5\") | Open: OQ-P75 |
 | Catatan, daftar | 21 | Baris lama di arsip masih bertuliskan "belum dibangun" padahal P092 Done; status selaras belum tercatat | Perlu dicek founder |
 | Layar lain | Belum diserahkan | Dibandingkan saat mockupnya diserahkan | Menunggu |
 
@@ -86,6 +87,7 @@ Hanya yang masih butuh keputusan. Teks lengkap tiap OQ ada di `archive/oq-2026-1
 
 | ID | Pokok | Memblokir | Status |
 |---|---|---|---|
+| OQ-P75 | Beranda mockup 8: (a) strip prioritas hanya warna tanpa teks kasatmata (RULE-P052 meminta ikon atau teks): terima, atau tambah penanda; (b) chip kategori memfilter di tempat, bukan membuka Tugas | Penutupan P083 Beranda | Open |
 | OQ-P74 | Eisenhower (mockup 29), fitur Fase 4: bangun sekarang sebagai task baru atau tunda sampai Fase 4 disusun | Task Eisenhower | Open |
 | OQ-P45 | Alur slide terakhir Onboarding: tetap "Buat akun" (usulan), atau "Lanjut" ke Daftar, atau Penyiapan sebelum akun | Alur slide terakhir | Open |
 | OQ-P44 | Dialog tidur: "geser ke besok pagi" (tanggal berikutnya) dan pencarian slot kosong otomatis belum dibangun | Perilaku SCR-P32 | Open |
@@ -134,11 +136,11 @@ Simpan 5 entri terakhir, satu baris pendek tiap entri. Entri lama dipindah ke `a
 
 | Tanggal | Ringkasan |
 |---|---|
+| 2026-12-15 | TASK-P083 kelompok B (ulang): Beranda selaras mockup 8 dan 8b (strip prioritas, filter status, chip kategori). Doing; belum diuji. |
 | 2026-12-15 | Fitur tautan ke RelaxMate dibatalkan: TASK-P081, OQ-P35, FR-P042, SCR-P46, dan TL-P01 dihapus; teks aplikasi tidak lagi menyebut Relaxmate. Belum diuji. |
 | 2026-12-15 | Dokumen disederhanakan: `progress.md` 5.0, `Workflow.md` 1.0, Rules 0.4; progress lama dipecah ke `archive/` tanpa mengubah isi. Tanpa perubahan kode. |
 | 2026-12-15 | TASK-P083 kelompok O (ulang 2): Penyiapan SCR-P07 selaras mockup 7. Done (`analyze`, `test`, uji manual lolos; founder). |
 | 2026-12-15 | TASK-P083 kelompok X: Masuk dan Daftar (mockup 5 dan 6; SCR-P04, SCR-P03). Done (founder). |
-| 2026-12-15 | TASK-P083 kelompok O (ulang): Onboarding SCR-P02 didesain ulang. Done (founder). |
 
 ---
 

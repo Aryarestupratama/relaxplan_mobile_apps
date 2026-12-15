@@ -384,6 +384,23 @@ abstract final class AppTexts {
   static String homeProgress(int done, int total) =>
       '$done/$total tugas hari ini';
 
+  // Mockup 8: judul kartu progres memuat sisa tugas.
+  static String homeProgressRemaining(int remaining) =>
+      '$remaining tugas hari ini';
+  static String homeProgressDoneOf(int done, int total) =>
+      '$done dari $total selesai';
+  static const String homeFilterOpen = 'Filter status tugas';
+  static const String homeFilterTitle = 'Tampilkan tugas';
+  static const String homeFilterAll = 'Semua';
+  static const String homeFilterApply = 'Terapkan';
+  static const String homeFilterEmpty = 'Tidak ada tugas yang cocok.';
+  static const String homeCategoryAll = 'Semua';
+  static const String homeReschedule = 'Geser';
+  static String homeRescheduleSemantics(String title) =>
+      'Geser jadwal: $title';
+  static String homePriorityLabel(String priority) => 'Prioritas $priority';
+  static String homeTimeRange(String start, String end) => '$start - $end';
+
   static String homeProgressSemantics(int done, int total, int percent) =>
       '$done dari $total tugas hari ini selesai, $percent persen';
 

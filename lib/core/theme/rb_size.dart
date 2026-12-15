@@ -155,4 +155,11 @@ abstract final class RbSize {
   /// Lebar satu tombol aksi (Tunda, Hapus) yang terbuka saat baris
   /// Notifikasi digeser (CMP-P23, mockup 27); ikut membesar bersama teks.
   static const double inboxActionWidth = 72;
+
+  /// Strip prioritas di sisi kiri kartu tugas Beranda dan titik kategori.
+  static const double priorityStripWidth = 4;
+  static const double categoryDot = 8;
+
+  /// Lebar menu filter status Beranda.
+  static const double filterMenuWidth = 240;
 }

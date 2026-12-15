@@ -28,7 +28,21 @@ class ProgressCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                Text(AppTexts.homeProgress(done, total), style: text.h3),
+                // Mockup 8: judul memuat sisa tugas, lalu "n dari m selesai".
+                // Keadaan kosong (0/0) tetap memakai bentuk mockup 7.
+                Text(
+                  total == 0
+                      ? AppTexts.homeProgress(done, total)
+                      : AppTexts.homeProgressRemaining(total - done),
+                  style: text.h3,
+                ),
+                if (total > 0) ...<Widget>[
+                  SizedBox(height: space.xs),
+                  Text(
+                    AppTexts.homeProgressDoneOf(done, total),
+                    style: text.small,
+                  ),
+                ],
                 SizedBox(height: space.xs),
                 Text(
                   HomeLabels.affirmation(done: done, total: total),

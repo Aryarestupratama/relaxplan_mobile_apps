@@ -2,6 +2,13 @@ import 'package:flutter/material.dart';
 
 const Color _softLavender = Color(0xFFDED4FF);
 
+// Titik warna kategori pada kartu tugas dan chip filter Beranda (mockup 8).
+// Nilai dari palet founder; makna kategori tetap ada di teks nama (RULE-P052).
+const Color _dotSky = Color(0xFF6C8EBF);
+const Color _dotLavender = Color(0xFF9A86C9);
+const Color _dotMint = Color(0xFF6FAF95);
+const Color _dotPeach = Color(0xFFD99A7B);
+
 /// Token warna (Design bagian 2). Nilai mengikuti kode website
 /// (`app.css`). Hanya berkas token yang boleh memuat nilai heksadesimal
 /// (RULE-P050).
@@ -89,6 +96,35 @@ class RbColors extends ThemeExtension<RbColors> {
         return softPeach;
       default:
         return softLavender;
+    }
+  }
+
+  /// Memetakan `color_key` kategori ke warna titik kecil (bukan latar).
+  /// Kunci tak dikenal jatuh ke ungu (sama seperti lavender di atas).
+  Color categoryDot(String colorKey) {
+    switch (colorKey) {
+      case 'sky':
+        return _dotSky;
+      case 'mint':
+        return _dotMint;
+      case 'peach':
+        return _dotPeach;
+      default:
+        return _dotLavender;
+    }
+  }
+
+  /// Warna strip prioritas di kartu tugas Beranda: Tinggi `danger`, Sedang
+  /// `warning`, Rendah `success`. Maknanya juga dibaca lewat label
+  /// aksesibilitas (RULE-P052); strip bukan penanda terlambat.
+  Color priorityStrip(int priority) {
+    switch (priority) {
+      case 1:
+        return danger;
+      case 3:
+        return success;
+      default:
+        return warning;
     }
   }
 
