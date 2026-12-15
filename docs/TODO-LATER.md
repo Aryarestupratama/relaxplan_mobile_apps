@@ -1,12 +1,11 @@
 # Relaxplan Mobile - TODO Later
-Version: 0.24 | Last updated: 2026-12-14
+Version: 0.25 | Last updated: 2026-12-15
 Depends on: PRD Relaxplan Mobile, Rules Relaxplan Mobile | Owner: Founder (solo developer)
 
 Tempat menaruh ide di luar PRD (RULE-P003). Item di sini **bukan komitmen**: tidak boleh dikerjakan sebelum masuk PRD dengan ID FR dan prioritas. Format: ide, alasan, dan catatan yang perlu diputuskan lebih dulu.
 
 | ID | Ide | Alasan | Catatan |
 |---|---|---|---|
-| TL-P01 | Chat Relaxmate di dalam Relaxplan (layar R1 di mockup) | Bertanya cepat dari dalam aplikasi ("minggu ini aku harus ngapain dulu?") | Harus membawa Crisis Response yang sama dengan RelaxMate (RULE-M047) dan aturan consent; aksi seperti "Tambahkan ke jadwal" tetap lewat tombol, tidak otomatis |
 | TL-P02 | Tugas berulang (kuliah mingguan, rapat rutin) | Mahasiswa punya jadwal berulang; belum ada di PRD | Butuh model data pengulangan dan aturan pengingat; menyentuh Schema dan sinkron |
 | TL-P03 | Mode "hari berat": AI menyarankan mana yang didahulukan dan mana yang digeser | Ada di mockup Eisenhower dan rangkuman awal | Butuh FR dan keputusan apakah dihitung di server (AI) atau klien (aturan); terkait OQ-P1 |
 | TL-P04 | Kebiasaan sehat di luar sesi Pomodoro (minum air tiap 2 jam) | Baris "Kebiasaan sehat" ada di mockup Pengaturan | Menambah beban jendela pengingat (200) dan izin; tidak ada FR |

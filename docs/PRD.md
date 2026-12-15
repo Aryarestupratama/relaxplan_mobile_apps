@@ -1,5 +1,5 @@
 # Relaxplan Mobile - PRD
-Version: 0.8 | Status: Draft | Last updated: 2026-12-12
+Version: 0.9 | Status: Draft | Last updated: 2026-12-15
 Depends on: PRD RelaxBoss (web), PRD RelaxMate Mobile, Architecture RelaxBoss (web), Rules RelaxBoss (web) | Owner: Founder (solo developer)
 
 Label klaim: `[Verified]` = ada sumber yang dicek, `[Inference]` = kesimpulan dari konteks, `[Assumption]` = asumsi yang bisa diubah. Kedalaman: **Lite**.
@@ -37,7 +37,7 @@ Dokumen ini adalah PRD aplikasi To-Do + Pomodoro yang disebut di PRD RelaxMate M
 - Tidak ada sinkron Google Calendar, widget layar HP, atau mode gelap.
 - Tidak ada push notification dari server (Firebase/FCM); pengingat memakai notifikasi lokal.
 - Tidak ada login Google, pembayaran, atau tab komunitas.
-- Tidak ada chat AI di dalam Relaxplan pada rilis awal. RelaxMate tetap aplikasi sendiri; Relaxplan hanya menautkannya (FR-P042). Menanam chat berarti Crisis Response harus berlaku juga di sini (RULE-M047 RelaxMate), jadi ditunda ke `TODO-LATER.md`.
+- Tidak ada chat AI di dalam Relaxplan. Menanam chat berarti Crisis Response harus berlaku juga di sini, jadi tidak dibangun.
 - Tidak ada diagnosis atau klaim medis. Pengingat tidur adalah saran gaya hidup, bukan layanan kesehatan.
 - Tidak ada streaming, WebSocket, atau antrean di server (RULE-034 web).
 
@@ -81,7 +81,7 @@ Dokumen ini adalah PRD aplikasi To-Do + Pomodoro yang disebut di PRD RelaxMate M
 | Fase | Isi | Prioritas |
 |---|---|---|
 | **1 - MVP** | Akun dan consent AI; onboarding dan penyiapan; to-do (tambah, ubah, hapus, prioritas, kategori bawaan, subtugas, tenggat, estimasi); Beranda dengan progres harian; pengingat deadline lokal; **sinkron offline-first**; **Bagi dengan AI + Terapkan**; Pengaturan dasar; hapus akun | Must |
-| **2 - Waktu dan istirahat** | Jadwal (minggu, bulan, timeline, deteksi bentrok); Pomodoro dengan jeda pengingat; pengingat tidur dan dialog bentrok jam tidur; kotak Notifikasi; pencarian; tautan ke RelaxMate | Must (rilis berikutnya) |
+| **2 - Waktu dan istirahat** | Jadwal (minggu, bulan, timeline, deteksi bentrok); Pomodoro dengan jeda pengingat; pengingat tidur dan dialog bentrok jam tidur; kotak Notifikasi; pencarian | Must (rilis berikutnya) |
 | **3 - Belajar dan ringkasan** | Catatan belajar per tanggal dan tracker; lampiran file; statistik mingguan dan rekap; kategori kustom | Should |
 | **4 - Tampilan lain** | Tampilan Eisenhower (termasuk penilaian Penting dan Mendesak) dan Kanban | Could |
 | **Won't** | Lihat Non-goals | - |
@@ -183,14 +183,13 @@ Dokumen ini adalah PRD aplikasi To-Do + Pomodoro yang disebut di PRD RelaxMate M
 |---|---|---|
 | FR-P040 | Tampilan Eisenhower MUST menampilkan satu kuadran per halaman dengan mini-map; penilaian lewat dua pertanyaan Penting dan Mendesak. Pengguna memilih **satu** cara menilai prioritas (level biasa atau Eisenhower) di Pengaturan. | Could |
 | FR-P041 | Tampilan Kanban MUST menampilkan satu kolom per halaman dan menyediakan sheet "Pindahkan tugas" sebagai alternatif seret. Batas jumlah kolom Dikerjakan hanya saran. | Could |
-| FR-P042 | Pengaturan MUST menyediakan "Hubungkan Relaxmate" berupa tautan keluar yang membuka aplikasi RelaxMate bila terpasang, atau halaman toko bila belum, tanpa mengirim data tugas. | Could |
 
 **Lintas fitur**
 
 | ID | Requirement | Prioritas |
 |---|---|---|
 | FR-P050 | Layar yang menyentuh tidur dan istirahat MUST memuat catatan "saran gaya hidup, bukan layanan medis", dan aplikasi MUST menyediakan akses ke Kontak bantuan (API-M011, tersimpan di perangkat) dari Pengaturan. | Must |
-| FR-P051 | Pengaturan MUST mencakup profil, notifikasi, jam tidur dan istirahat, Pomodoro, tampilan awal, cara menilai prioritas, kategori, hubungkan Relaxmate, bantuan, tentang, keluar, dan hapus akun. | Must |
+| FR-P051 | Pengaturan MUST mencakup profil, notifikasi, jam tidur dan istirahat, Pomodoro, tampilan awal, cara menilai prioritas, kategori, bantuan, tentang, keluar, dan hapus akun. | Must |
 | FR-P052 | Aplikasi MUST memeriksa versi minimum dari `GET /config` (API-M007) dengan pola gagal-terbuka dan menampilkan layar "Perbarui aplikasi" bila perlu. | Must |
 
 ---
@@ -263,7 +262,7 @@ Rincian dan alasan per paket di Architecture bagian 12.
 - A-P5: Pada Fase 1, pembagian AI menghasilkan tugas per hari, tanpa jam.
 - A-P6: Jam awal hari bawaan 04.00 (sama dengan RelaxMate).
 - A-P7: Pengguna memilih satu cara menilai prioritas (level biasa atau Eisenhower) di Pengaturan.
-- A-P8: Tombol "Lanjutkan dengan Google" dan layar chat RelaxMate dalam mockup Stitch tidak dibangun pada rilis awal.
+- A-P8: Tombol "Lanjutkan dengan Google" dan layar chat dalam mockup Stitch tidak dibangun.
 
 ## Open Questions
 
@@ -294,3 +293,4 @@ Rincian dan alasan per paket di Architecture bagian 12.
 | 0.5 | 2026-12-10 | OQ-P1 (bagi rata tanpa klaim), OQ-P2 (consent terpisah), dan OQ-P9 (nama dipakai) diputuskan; FR-P002, FR-P017, dan prasyarat disesuaikan. Hanya docs. |
 | 0.6 | 2026-12-11 | FR-P002: tanpa pilihan pelatihan (OQ-P13). Hanya docs. |
 | 0.8 | 2026-12-14 | FR-P030: sematkan catatan (OQ-P66). OQ-P4 diputuskan. |
+| 0.9 | 2026-12-15 | FR-P042 (Hubungkan Relaxmate) dihapus; tautan ke RelaxMate dihapus dari Fase 2 dan FR-P051; chat AI bukan lagi ide tertunda. Hanya docs. |

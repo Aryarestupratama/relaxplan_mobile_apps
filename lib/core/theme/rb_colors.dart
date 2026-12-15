@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 const Color _softLavender = Color(0xFFDED4FF);
 
-/// Token warna (Design bagian 2). Nilai mengikuti kode website lewat
-/// Design RelaxMate. Hanya berkas token yang boleh memuat nilai heksadesimal
+/// Token warna (Design bagian 2). Nilai mengikuti kode website
+/// (`app.css`). Hanya berkas token yang boleh memuat nilai heksadesimal
 /// (RULE-P050).
 class RbColors extends ThemeExtension<RbColors> {
   const RbColors({

@@ -557,7 +557,7 @@ abstract final class AppTexts {
   static const String deleteAccountAction = 'Hapus akun';
   static const String deleteAccountTitle = 'Hapus akunmu?';
   static const String deleteAccountBody =
-      'Akun ini dipakai di Relaxboss, Relaxmate, dan Relaxplan. '
+      'Akun ini dipakai di semua produk Relaxboss, termasuk Relaxplan. '
       'Semua data ikut terhapus dan tidak bisa dikembalikan.';
   static const String deleteAccountOnline =
       'Kamu perlu terhubung ke internet untuk menghapus akun. '
@@ -607,8 +607,7 @@ abstract final class AppTexts {
   static const String settingsDefaultViewRow = 'Tampilan awal';
   static const String settingsDefaultViewList = 'Daftar';
   static const String settingsAboutRow = 'Tentang $appName';
-  static const String settingsAboutBody =
-      'Satu akun dengan Relaxboss dan Relaxmate.';
+  static const String settingsAboutBody = 'Satu akun dengan Relaxboss.';
   static String settingsAboutVersion(String version) => 'Versi $version';
 
   // Kontak bantuan (TASK-P054, SCR-P21). Catatan gaya hidup dari bank teks

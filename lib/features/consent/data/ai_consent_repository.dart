@@ -5,7 +5,7 @@ import 'package:relaxplan/core/error/api_exception.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/features/consent/data/ai_consent_snapshot.dart';
 
-/// Consent AI Relaxplan (API-P010). Terpisah dari consent RelaxMate
+/// Consent AI Relaxplan (API-P010), dengan teks, versi, dan catatan sendiri
 /// (ADR-P16) dan tanpa pilihan pelatihan (OQ-P13). Hanya butuh internet di
 /// layar persetujuan; tidak menyimpan apa pun di perangkat.
 class AiConsentRepository {

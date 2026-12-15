@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Progress
-Version: 5.0 | Status: Living document | Last updated: 2026-12-15
+Version: 5.1 | Status: Living document | Last updated: 2026-12-15
 Owner: Founder (solo developer)
 
 Dibaca pertama setiap sesi (RULE-P001); prosedur kerja ada di `docs/Workflow.md`. Dokumen ini sengaja ringkas (target <= 12 KB): satu baris per task, hanya Pertanyaan Terbuka yang belum selesai, dan 5 entri log terakhir. Riwayat lengkap ada di `docs/archive/` (lihat bagian 7); baca hanya bila perlu menelusuri keputusan lama.
@@ -16,7 +16,7 @@ Dibaca pertama setiap sesi (RULE-P001); prosedur kerja ada di `docs/Workflow.md`
 | Pemblokir | Tidak ada yang menahan P082. Keputusan founder yang masih menunggu: lihat bagian 4. |
 | Keputusan terbaru | 2026-12-13: navigasi bawah mengikuti desain Stitch (Beranda, Jadwal, "+", Fokus, Catatan; OQ-DP2). 2026-12-12: rilis menunggu semua fitur, tanpa rilis bertahap (OQ-P28; Fase 3 dan 4 dikerjakan sebelum rilis); teks tugas tidak melewati `CrisisDetector` (OQ-P5; RULE-P047 tidak berlaku); kontak asli Healing119.id dipakai (OQ-P27; nomor dicoba ditelepon sebelum rilis); halaman web `/privasi` dan `/ketentuan` tidak diubah (OQ-P21); teks Privasi dan toko tidak boleh mengklaim enkripsi data tugas (OQ-P14 ditunda). |
 | Identitas | Paket Dart `relaxplan`; ID aplikasi `id.my.relaxboss.relaxplan`; nama "Relaxplan" dipakai (OQ-P9); Android dulu. |
-| Versi dokumen | PRD 0.8, Architecture 1.12, Schema 0.20, Design 0.64, Rules 0.4, Workflow 1.0, progress 5.0, TODO-LATER 0.24. Web: Architecture 1.93, Schema 1.26, progress 2.08. |
+| Versi dokumen | PRD 0.9, Architecture 1.13, Schema 0.20, Design 0.65, Rules 0.4, Workflow 1.0, progress 5.1, TODO-LATER 0.25. Web: Architecture 1.93, Schema 1.26, progress 2.08. |
 
 > Task yang butuh uji manual atau konfirmasi founder tidak dianggap terverifikasi hanya karena catatannya sudah ditulis.
 
@@ -31,7 +31,7 @@ Tanggal belum ditetapkan. Rilis hanya sekali, setelah semua fitur selesai.
 | P0 s.d. P1f | Fase 1: persiapan, backend, akun, tugas, pengingat, Bagi dengan AI, Pengaturan, audit | P001 s.d. P061, P063 (Done) |
 | P2 | Fase 2: Jadwal, Pomodoro, tidur, Notifikasi, pencarian, selaras mockup, uji | P070 s.d. P083 |
 | P3 | Fase 3: Catatan, tracker belajar (lampiran menyusul) | P090 s.d. P095 |
-| Fase 4 | Eisenhower, Kanban, hubungkan RelaxMate | Disusun saat Fase 2 dan 3 mendekati selesai |
+| Fase 4 | Eisenhower, Kanban | Disusun saat Fase 2 dan 3 mendekati selesai |
 | Rilis | Persiapan rilis (satu kali, semua fitur) | P062 |
 
 ---
@@ -57,7 +57,6 @@ Fase 1: TASK-P001 s.d. P061 dan P063 **Done** (kecuali P062 di bawah).
 | TASK-P078 | Dialog bentrok jam tidur (SCR-P32) | Done |
 | TASK-P079 | Kotak Notifikasi lokal (SCR-P33) | Done |
 | TASK-P080 | Pencarian tugas (SCR-P34) | Done |
-| TASK-P081 | Tautan ke RelaxMate | Blocked (OQ-P35) |
 | TASK-P083 | Selaraskan semua UI dengan mockup (RULE-P056), per kelompok saat mockup diserahkan; Done bila semua kelompok yang diserahkan selaras dan diuji | Todo (dijeda; kelompok terakhir dikonfirmasi 2026-12-15) |
 | TASK-P090 | Backend: `relaxplan_notes` dan sinkron `note` | Done |
 | TASK-P091 | Drift dan `SyncEngine` untuk catatan | Done |
@@ -67,7 +66,7 @@ Fase 1: TASK-P001 s.d. P061 dan P063 **Done** (kecuali P062 di bawah).
 | TASK-P095 | Tracker belajar | Done |
 | TASK-P082 | Uji Fase 2: pengingat tidur dan Pomodoro di perangkat nyata, `privacy_audit`, aksesibilitas layar baru | **Next** |
 
-Urutan: P082 paling akhir di Fase 2 dan butuh P083. P081 menunggu OQ-P35. P062 butuh P017 (Done); di hosting isi `RELAXPLAN_MIN_APP_VERSION` dan jalankan `config:cache` ulang setelah deploy.
+Urutan: P082 paling akhir di Fase 2 dan butuh P083. P062 butuh P017 (Done); di hosting isi `RELAXPLAN_MIN_APP_VERSION` dan jalankan `config:cache` ulang setelah deploy.
 
 ### Daftar Selisih Mockup (RULE-P056)
 
@@ -95,7 +94,6 @@ Hanya yang masih butuh keputusan. Teks lengkap tiap OQ ada di `archive/oq-2026-1
 | OQ-P59c | Arti ikon bulan sabit dan bendera di kisi Jadwal bulan | Tidak memblokir | Open |
 | OQ-P75 | Gambar akhir tiap slide Onboarding (ikon sementara dipakai) | Tidak memblokir | Diputuskan sementara; gambar akhir Open |
 | OQ-P36 | Aturan server Fase 2 yang ditulis asisten (blok tidak lewat tengah malam, sesi fokus disinkron setelah berakhir, batas detik) | Tidak memblokir | Open (usulan: diterima) |
-| OQ-P35 | Tautan RelaxMate di Fase 2 atau ikut Fase 4 | TASK-P081 | Open |
 | OQ-P14 | Enkripsi disk atau cadangan hosting | TASK-P062 | Ditunda |
 | OQ-P21 | Teks Ketentuan dan Privasi adalah draf asisten; ditinjau di P062 | TASK-P062 | Diputuskan sementara |
 | OQ-P33 | Batas waktu AI (server sampai sekitar 40 detik, klien 50 detik) | Tidak memblokir | Open |
@@ -110,7 +108,7 @@ Hanya yang masih butuh keputusan. Teks lengkap tiap OQ ada di `archive/oq-2026-1
 | OQ-P26 | "Bantuan dan umpan balik" belum punya tujuan | Tidak memblokir | Open |
 | OQ-P11 | Bawaan saklar "sembunyikan judul" di notifikasi | Tidak memblokir | Open |
 
-Selain yang tercantum di atas, semua OQ-P37 s.d. OQ-P76 berstatus **Diputuskan** atau **Diputuskan sementara** (asumsi yang dibangun; ubah bila tidak cocok). Daftar dan alasannya ada di arsip OQ. Ditutup: OQ-DP2, OQ-P5, OQ-P27, OQ-P28, dan yang lebih lama (OQ-P1, P2, P3, P6, P9, P12, P13, P15, P17, P23, P29, P30, P31, OQ-S1, OQ-AP2 s.d. AP5).
+Selain yang tercantum di atas, semua OQ-P37 s.d. OQ-P76 berstatus **Diputuskan** atau **Diputuskan sementara** (asumsi yang dibangun; ubah bila tidak cocok). Daftar dan alasannya ada di arsip OQ. Ditutup: OQ-P35 (tautan RelaxMate dibatalkan 2026-12-15), OQ-DP2, OQ-P5, OQ-P27, OQ-P28, dan yang lebih lama (OQ-P1, P2, P3, P6, P9, P12, P13, P15, P17, P23, P29, P30, P31, OQ-S1, OQ-AP2 s.d. AP5).
 
 ---
 
@@ -136,11 +134,11 @@ Simpan 5 entri terakhir, satu baris pendek tiap entri. Entri lama dipindah ke `a
 
 | Tanggal | Ringkasan |
 |---|---|
+| 2026-12-15 | Fitur tautan ke RelaxMate dibatalkan: TASK-P081, OQ-P35, FR-P042, SCR-P46, dan TL-P01 dihapus; teks aplikasi tidak lagi menyebut Relaxmate. Belum diuji. |
 | 2026-12-15 | Dokumen disederhanakan: `progress.md` 5.0, `Workflow.md` 1.0, Rules 0.4; progress lama dipecah ke `archive/` tanpa mengubah isi. Tanpa perubahan kode. |
 | 2026-12-15 | TASK-P083 kelompok O (ulang 2): Penyiapan SCR-P07 selaras mockup 7. Done (`analyze`, `test`, uji manual lolos; founder). |
 | 2026-12-15 | TASK-P083 kelompok X: Masuk dan Daftar (mockup 5 dan 6; SCR-P04, SCR-P03). Done (founder). |
 | 2026-12-15 | TASK-P083 kelompok O (ulang): Onboarding SCR-P02 didesain ulang. Done (founder). |
-| 2026-12-15 | TASK-P083 kelompok K: Dialog bentrok jam tidur (mockup 28; SCR-P32) dan kelompok N: Notifikasi (mockup 27; SCR-P33). Done (founder). |
 
 ---
 
