@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Design System dan Spesifikasi Layar
-Version: 0.55 | Status: Draft | Last updated: 2026-12-14
+Version: 0.56 | Status: Draft | Last updated: 2026-12-14
 Depends on: PRD Relaxplan Mobile, Architecture Relaxplan Mobile, Design RelaxMate Mobile, Design RelaxBoss (web) | Owner: Founder (solo developer)
 
 Label: `[Verified]` ada sumber, `[Assumption]` bisa diubah. Kedalaman: **Lite**. Platform: Android (phone) dulu, mode terang, portrait saja. Tata letak layar yang tidak tertulis dibangun sederhana (fungsi dulu) memakai token dan komponen di dokumen ini (RULE-P007). **Layar yang sudah dibangun: SCR-P18 (Pengaturan, Fase 1), SCR-P09 (Beranda), SCR-P10 (Tambah dan ubah tugas), SCR-P11 (Detail tugas), dan SCR-P12 (Tugas, tampilan Daftar), dan SCR-P03 s.d. SCR-P06 (Daftar, Masuk, Lupa kata sandi, Cek email), SCR-P20 (Hapus akun), SCR-P47 (teks Ketentuan dan Privasi), SCR-P22 (Perbarui aplikasi), SCR-P07 (Penyiapan, notifikasi dan jam tidur), SCR-P31 (Pengaturan tidur dan istirahat), SCR-P21 (Kontak bantuan), dan SCR-P02 (Onboarding); lihat bagian 4.**
@@ -208,7 +208,7 @@ Kolom "Mockup" merujuk ke kelompok prompt Stitch (O: Onboarding, B: Beranda, A: 
 | SCR-P30 | Fokus: ringkasan sesi | Login | FR-P023 | 2 | F4 |
 | SCR-P31 | Pengaturan: tidur dan istirahat | Login | FR-P025 | 2 | P2 |
 | SCR-P32 | Dialog bentrok jam tidur; dibangun sederhana di TASK-P078 `[Assumption: tanpa mockup P4]`: dialog radius 24 berjudul "Ini sudah lewat jam tidurmu", teks "Mau digeser supaya kamu tetap cukup istirahat?" dan "Kamu yang menentukan. Pengingat ini hanya saran.", tiga tombol bertumpuk ("Geser ke pagi (05.00)" terisi, "Pindah ke slot lain" bergaris, "Tetap di jam ini" teks; tombol geser tidak tampil bila blok tidak muat), lalu `LifestyleNote`. Fokus awal pada "Pindah ke slot lain"; ditutup tanpa memilih sama dengan "Pindah". Tanpa merah | Login | FR-P026 | 2 | P4 |
-| SCR-P33 | Notifikasi (kotak masuk), selaras mockup 27 `[Assumption]` sampai diuji: kepala dengan tombol kembali berlingkaran, judul, dan "Tandai semua dibaca" (hanya bila ada yang belum dibaca); tab "Semua \| Tugas \| Istirahat"; bagian per hari "Hari ini", "Kemarin", atau tanggal (mengikuti jam awal hari); baris `NotificationRow` yang digeser untuk Tunda dan Hapus; kalimat penutup "Itu semua untuk saat ini. Kamu hebat.", catatan retensi 30 hari, dan `LifestyleNote` bila ada pengingat tidur; sheet Tunda (10 menit, 1 jam, besok pagi); dibuka dari lonceng di bar atas Beranda | Login | FR-P027 | 2 | P3 |
+| SCR-P33 | Notifikasi (kotak masuk), selaras mockup 27 (dikonfirmasi founder 2026-12-15): kepala dengan tombol kembali berlingkaran, judul, dan "Tandai semua dibaca" (hanya bila ada yang belum dibaca); tab "Semua \| Tugas \| Istirahat"; bagian per hari "Hari ini", "Kemarin", atau tanggal (mengikuti jam awal hari); baris `NotificationRow` yang digeser untuk Tunda dan Hapus; kalimat penutup "Itu semua untuk saat ini. Kamu hebat.", catatan retensi 30 hari, dan `LifestyleNote` bila ada pengingat tidur; sheet Tunda (10 menit, 1 jam, besok pagi); dibuka dari lonceng di bar atas Beranda | Login | FR-P027 | 2 | P3 |
 | SCR-P34 | Pencarian (hasil dan kosong); dibangun sederhana di TASK-P080 `[Assumption: tanpa mockup R2-3]`: isian di atas, hasil `TaskCard` langsung saat mengetik, dengan jumlah hasil dan grup Selesai terbuka; dibuka dari kaca pembesar di Beranda (sebaris status sinkron) dan di bar atas Tugas | Login | FR-P027 | 2 | R2-3 |
 | SCR-P35 | Catatan: daftar | Login | FR-P030 | 3 | C1 |
 | SCR-P36 | Catatan baru | Login | FR-P030 | 3 | C2 |
@@ -450,3 +450,4 @@ Jangan memakai: "gagal", "malas", "buruk", "terlambat!", hitungan streak, atau k
 | 0.53 | 2026-12-14 | TASK-P083 kelompok P: Pengaturan (mockup 25) selaras, tujuh elemen belum ada fitur dilaporkan. Belum dijalankan. |
 | 0.54 | 2026-12-14 | TASK-P083 kelompok T: SCR-P31 selaras mockup 26, tanpa jam tidur akhir pekan. Belum dijalankan. |
 | 0.55 | 2026-12-14 | TASK-P083 kelompok N: SCR-P33 dan CMP-P23 selaras mockup 27 (tab, grup hari, geser Tunda dan Hapus). Belum dijalankan. |
+| 0.56 | 2026-12-15 | SCR-P33 dan CMP-P23 (mockup 27) dikonfirmasi founder. Hanya label. |

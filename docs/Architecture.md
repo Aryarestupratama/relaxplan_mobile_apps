@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Architecture
-Version: 1.03 | Status: Draft | Last updated: 2026-12-14
+Version: 1.04 | Status: Draft | Last updated: 2026-12-14
 Depends on: PRD Relaxplan Mobile, Architecture RelaxMate Mobile, Architecture RelaxBoss (web), Schema Relaxplan Mobile, Rules Relaxplan Mobile | Owner: Founder (solo developer)
 
 Label: `[Verified]` ada sumber (untuk bagian yang disalin dari RelaxMate: Architecture RelaxMate Mobile), `[Inference]` kesimpulan, `[Assumption]` bisa diubah. **Belum ada kode Relaxplan**; semua yang tidak berlabel `[Verified]` adalah rencana dan harus diperbarui mengikuti kode begitu ada (bila berbeda dari kode, kode yang benar). Kedalaman: **Lite**. Dokumen ini hanya mengatur sisi mobile dan tambahan di backend. Subsistem AI (rotasi key, `ChatCompletionClient`, `CrisisDetector`), enkripsi, dan admin tetap di Architecture web dan tidak diulang.
@@ -781,7 +781,7 @@ Hanya tampilan dan teks; tanpa rute, data, paket, izin, atau backend baru. `Sett
 
 Hanya tampilan dan teks; tanpa rute, data, paket, izin, atau backend baru. Baru: `SleepReminderCard` (judul dengan saklar, pratinjau pesan, keterangan waktu, catatan; mengetuk judul mengubah saklar). `SleepTimingCard` memuat judul "Jadwal tidurmu", baris jam tidur dengan pil di kanan, stepper target, dan baris "Bangun sekitar" dari `SleepClock.wakeTime`. `SleepSettingsScreen`: banner, saklar utama (turunan: menyala bila `sleepReminderEnabled` atau `midsleepAffirmationEnabled`; mengubahnya memanggil kedua aksi), tiga kartu pengingat (kunci saklar lama dipertahankan), catatan gaya hidup, dan tombol "Simpan pengaturan" yang hanya memberi tahu dan menutup karena setiap perubahan sudah disimpan langsung (RULE-P034). **Tidak dibangun:** jam tidur akhir pekan. Lihat OQ-P71.
 
-### 6.55 Notifikasi selaras mockup 27 (TASK-P083 kelompok N; SCR-P33, FR-P027) `[Assumption]` sampai diuji
+### 6.55 Notifikasi selaras mockup 27 (TASK-P083 kelompok N; SCR-P33, FR-P027) `[Verified]`
 
 Hanya tampilan dan perilaku layar; tanpa rute, data, skema, paket, izin, atau backend baru. Data dan aksi (`InboxItem`, `InboxActions`, penjadwalan, Tunda dengan alarm sistem) tidak berubah.
 
@@ -791,7 +791,7 @@ Hanya tampilan dan perilaku layar; tanpa rute, data, skema, paket, izin, atau ba
 - **Hari dan waktu:** bagian dan label memakai hari tampilan (`dayClockProvider`, bukan tanggal kalender), jadi pesan pukul 01.00 masuk "Kemarin" bila jam awal hari 04.00. Hari ini: "Baru saja", "n menit lalu", "n jam lalu"; kemarin: "Kemarin 21.00"; lebih lama: "6 Des, 09.00" dengan judul bagian "6 Desember".
 - **Geser:** `NotificationSwipe` memakai `GestureDetector` horizontal tanpa paket; terbuka bila ditarik lebih dari separuh atau dilempar cepat. Pemanggil memegang baris yang terbuka (satu sekaligus); ketukan pada baris saat ada yang terbuka hanya menutupnya, dan ganti tab menutupnya. Tombol hanya dibangun saat terbuka atau sedang digeser. Aksi TalkBack (`CustomSemanticsAction`, label "Tunda: judul" dan "Hapus: judul") tersedia di baris sehingga tidak butuh gestur (RULE-P055); animasi mati bila `disableAnimations`.
 - **Tidak dibangun (RULE-P056, TL-P44):** "Sesi fokus selesai", "Jadwal dari AI siap", dan "Minum air dulu" (lihat Daftar Selisih Mockup di progress). Judul dan isi memakai teks pengingat yang sebenarnya, bukan contoh di mockup.
-- **Verifikasi:** sandbox tidak punya Flutter atau Dart, jadi `analyze` dan `test` belum dijalankan. Tes baru: `inbox_filter_test`, `inbox_group_test`, `inbox_labels_test`; `inbox_screen_test` diperbarui (kepala, tab, grup, geser).
+- **Verifikasi:** `analyze`, `test`, dan uji manual lolos (dikonfirmasi founder 2026-12-15, setelah perbaikan impor `semantics.dart` dan judul kepala pada teks 200%). Tes baru: `inbox_filter_test`, `inbox_group_test`, `inbox_labels_test`; `inbox_screen_test` diperbarui (kepala, tab, grup, geser).
 
 ## 7. Autentikasi (Sanctum Personal Access Token)
 
@@ -1098,3 +1098,4 @@ Alat pengembangan di luar aplikasi: Node.js untuk `tool/mock_api.mjs` dan `tool/
 | 1.01 | 2026-12-14 | TASK-P083 kelompok T: 6.54 (Tidur dan istirahat, mockup 26). Belum dijalankan. |
 | 1.02 | 2026-12-14 | 6.54 dikonfirmasi founder (`test` dan uji manual lolos). Hanya label. |
 | 1.03 | 2026-12-14 | TASK-P083 kelompok N: 6.55 (Notifikasi, mockup 27). Belum dijalankan. |
+| 1.04 | 2026-12-15 | 6.55 dikonfirmasi founder (`analyze`, `test`, uji manual lolos). Hanya label. |
