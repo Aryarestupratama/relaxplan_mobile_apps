@@ -485,7 +485,7 @@ abstract final class AppTexts {
 
   static const String signInTitle = 'Masuk ke Relaxplan';
   static const String signInSubtitle =
-      'Satu akun untuk Relaxboss, Relaxmate, dan Relaxplan.';
+      'Satu akun untuk Relaxboss dan Relaxplan.';
   static const String signInButton = 'Masuk';
   static const String forgotPasswordLink = 'Lupa kata sandi?';
   static const String noAccountPrompt = 'Belum punya akun?';
@@ -496,10 +496,23 @@ abstract final class AppTexts {
   static const String signUpTitle = 'Buat akunmu';
   static const String signUpSubtitle =
       'Cukup sekali, bisa dipakai di semua produk Relaxboss.';
-  static const String nameLabel = 'Nama';
+  static const String nameLabel = 'Nama panggilan';
   static const String nameHint = 'Nama panggilanmu';
   static const String termsLabel =
       'Saya setuju dengan Ketentuan dan Kebijakan Privasi Relaxboss.';
+  // Persetujuan di Daftar (mockup 5): kalimat dipecah agar tiap tautan
+  // menjadi kontrol 48dp sendiri.
+  static const String termsPrefix = 'Aku setuju dengan';
+  static const String termsAnd = 'serta';
+  static const String termsLinkShort = 'Syarat & Ketentuan';
+  static const String privacyLinkShort = 'Kebijakan Privasi';
+  static const String termsConsentSemantics =
+      'Aku setuju dengan Syarat & Ketentuan serta Kebijakan Privasi';
+  // Syarat kata sandi di Daftar; hanya aturan yang benar-benar dipakai
+  // server (OQ-P76).
+  static String passwordRuleLength(int min) => 'Minimal $min karakter';
+  static String passwordRuleSemantics(String rule, {required bool met}) =>
+      met ? '$rule, terpenuhi' : '$rule, belum terpenuhi';
   static const String signUpButton = 'Buat akun';
   static const String haveAccountPrompt = 'Sudah punya akun?';
 

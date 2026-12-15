@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:relaxplan/core/error/api_error_kind.dart';
 import 'package:relaxplan/core/error/api_exception.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
+import 'package:relaxplan/core/theme/rb_icons.dart';
 import 'package:relaxplan/core/theme/rb_theme.dart';
 import 'package:relaxplan/features/auth/data/session_profile.dart';
 import 'package:relaxplan/features/auth/state/session_controller.dart';
@@ -132,6 +133,21 @@ void main() {
       expect(find.text(AppTexts.errorUnauthenticated), findsOneWidget);
     });
 
+    testWidgets('tampilan mockup 6: tanpa nama aplikasi, tautan Daftar', (
+      tester,
+    ) async {
+      final _FakeSession fake = _FakeSession(const SignedOut());
+      await _pump(tester, fake, const SignInScreen());
+
+      expect(find.text(AppTexts.signInTitle), findsOneWidget);
+      expect(find.text(AppTexts.signInSubtitle), findsOneWidget);
+      expect(find.text(AppTexts.appName), findsNothing);
+      expect(find.byKey(const Key('forgot_password_link')), findsOneWidget);
+      expect(find.byKey(const Key('sign_up_link')), findsOneWidget);
+      // Lanjutkan dengan Google belum dibangun (abaikan, permintaan founder).
+      expect(find.textContaining('Google'), findsNothing);
+    });
+
     testWidgets('kata sandi tersamar dan dapat ditampilkan', (tester) async {
       final _FakeSession fake = _FakeSession(const SignedOut());
       await _pump(tester, fake, const SignInScreen());
@@ -147,6 +163,56 @@ void main() {
   });
 
   group('Daftar', () {
+    testWidgets('tampilan mockup 5: tanpa nama aplikasi, label, tautan', (
+      tester,
+    ) async {
+      final _FakeSession fake = _FakeSession(const SignedOut());
+      await _pump(tester, fake, const SignUpScreen());
+
+      expect(find.text(AppTexts.signUpTitle), findsOneWidget);
+      expect(find.text(AppTexts.appName), findsNothing);
+      expect(find.text(AppTexts.nameLabel), findsOneWidget);
+      expect(find.text(AppTexts.termsPrefix), findsOneWidget);
+      expect(find.byKey(const Key('terms_link')), findsOneWidget);
+      expect(find.byKey(const Key('privacy_link')), findsOneWidget);
+      expect(find.text(AppTexts.termsLinkShort), findsOneWidget);
+      expect(find.text(AppTexts.privacyLinkShort), findsOneWidget);
+      expect(find.byKey(const Key('back_to_sign_in_link')), findsOneWidget);
+      expect(find.textContaining('Google'), findsNothing);
+    });
+
+    testWidgets('syarat kata sandi berubah saat diketik', (tester) async {
+      final _FakeSession fake = _FakeSession(const SignedOut());
+      await _pump(tester, fake, const SignUpScreen());
+
+      expect(find.text('Minimal 8 karakter'), findsOneWidget);
+      // Aturan huruf dan angka tidak dipakai server, jadi tidak ditampilkan.
+      expect(find.text('Ada huruf dan angka'), findsNothing);
+      expect(find.byIcon(RbIcons.ruleUnmet), findsOneWidget);
+      expect(find.byIcon(RbIcons.ruleMet), findsNothing);
+
+      await tester.enterText(find.byType(TextField).at(2), 'pendek');
+      await tester.pump();
+      expect(find.byIcon(RbIcons.ruleUnmet), findsOneWidget);
+
+      await tester.enterText(find.byType(TextField).at(2), 'rahasia123');
+      await tester.pump();
+      expect(find.byIcon(RbIcons.ruleMet), findsOneWidget);
+      expect(find.byIcon(RbIcons.ruleUnmet), findsNothing);
+    });
+
+    testWidgets('mengetuk kotak centang mengubah persetujuan', (tester) async {
+      final _FakeSession fake = _FakeSession(const SignedOut());
+      await _pump(tester, fake, const SignUpScreen());
+
+      Checkbox box() =>
+          tester.widget<Checkbox>(find.byKey(const Key('terms_checkbox')));
+      expect(box().value, isFalse);
+      await tester.tap(find.byKey(const Key('terms_checkbox')));
+      await tester.pump();
+      expect(box().value, isTrue);
+    });
+
     testWidgets('persetujuan wajib dicentang', (tester) async {
       final _FakeSession fake = _FakeSession(const SignedOut());
       await _pump(tester, fake, const SignUpScreen());

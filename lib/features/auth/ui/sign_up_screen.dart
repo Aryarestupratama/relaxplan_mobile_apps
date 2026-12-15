@@ -11,6 +11,7 @@ import 'package:relaxplan/features/auth/state/auth_validation.dart';
 import 'package:relaxplan/features/auth/state/session_controller.dart';
 import 'package:relaxplan/features/auth/ui/auth_errors.dart';
 import 'package:relaxplan/features/auth/ui/auth_page.dart';
+import 'package:relaxplan/features/auth/ui/password_rules.dart';
 import 'package:relaxplan/shared/widgets/error_alert.dart';
 import 'package:relaxplan/shared/widgets/input_field.dart';
 import 'package:relaxplan/shared/widgets/password_field.dart';
@@ -110,6 +111,8 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
     return AuthPage(
       title: AppTexts.signUpTitle,
       subtitle: AppTexts.signUpSubtitle,
+      showBrand: false,
+      footer: const _SignInPrompt(),
       children: <Widget>[
         if (message != null) ...<Widget>[
           ErrorAlert(icon: RbIcons.errorField, message: message),
@@ -145,35 +148,15 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                 errorText: _passwordError,
                 textInputAction: TextInputAction.done,
                 autofillHints: const <String>[AutofillHints.newPassword],
+                onChanged: (_) => setState(() {}),
               ),
             ],
           ),
         ),
         SizedBox(height: space.md),
-        CheckboxListTile(
-          key: const Key('terms_checkbox'),
-          value: _accepted,
-          onChanged: (bool? value) =>
-              setState(() => _accepted = value ?? false),
-          controlAffinity: ListTileControlAffinity.leading,
-          contentPadding: EdgeInsets.zero,
-          title: Text(AppTexts.termsLabel, style: text.small),
-        ),
-        Wrap(
-          spacing: space.sm,
-          children: <Widget>[
-            TextButton(
-              key: const Key('terms_link'),
-              onPressed: () => context.push(AppRoutes.terms),
-              child: const Text(AppTexts.termsLink),
-            ),
-            TextButton(
-              key: const Key('privacy_link'),
-              onPressed: () => context.push(AppRoutes.privacy),
-              child: const Text(AppTexts.privacyLink),
-            ),
-          ],
-        ),
+        PasswordRules(password: _password.text),
+        SizedBox(height: space.md),
+        _termsConsent(context),
         if (termsError != null)
           Semantics(
             liveRegion: true,
@@ -204,19 +187,83 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
             _submitting ? AppTexts.processing : AppTexts.signUpButton,
           ),
         ),
-        SizedBox(height: space.lg),
-        // Wrap: pada teks 200% kalimat dan tautan turun ke baris berikutnya.
-        Wrap(
-          alignment: WrapAlignment.center,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: <Widget>[
-            Text(AppTexts.haveAccountPrompt, style: text.small),
-            TextButton(
-              key: const Key('back_to_sign_in_link'),
-              onPressed: () => Navigator.of(context).maybePop(),
-              child: const Text(AppTexts.signInButton),
-            ),
-          ],
+      ],
+    );
+  }
+
+  /// Kotak centang dan kalimat persetujuan (mockup 5). Tiap tautan adalah
+  /// tombol sendiri agar target sentuhnya 48dp (RULE-P055); tampilannya
+  /// tetap terbaca sebagai satu kalimat.
+  Widget _termsConsent(BuildContext context) {
+    final text = context.rbText;
+    final space = context.rbSpace;
+    final TextStyle linkStyle = text.small.copyWith(
+      fontWeight: FontWeight.w700,
+      decoration: TextDecoration.underline,
+    );
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: <Widget>[
+        Semantics(
+          container: true,
+          checked: _accepted,
+          label: AppTexts.termsConsentSemantics,
+          excludeSemantics: true,
+          onTap: () => setState(() => _accepted = !_accepted),
+          child: Checkbox(
+            key: const Key('terms_checkbox'),
+            value: _accepted,
+            onChanged: (bool? value) =>
+                setState(() => _accepted = value ?? false),
+          ),
+        ),
+        Expanded(
+          child: Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: <Widget>[
+              Text(AppTexts.termsPrefix, style: text.small),
+              TextButton(
+                key: const Key('terms_link'),
+                style: TextButton.styleFrom(
+                  padding: EdgeInsets.symmetric(horizontal: space.xs),
+                ),
+                onPressed: () => context.push(AppRoutes.terms),
+                child: Text(AppTexts.termsLinkShort, style: linkStyle),
+              ),
+              Text(AppTexts.termsAnd, style: text.small),
+              TextButton(
+                key: const Key('privacy_link'),
+                style: TextButton.styleFrom(
+                  padding: EdgeInsets.symmetric(horizontal: space.xs),
+                ),
+                onPressed: () => context.push(AppRoutes.privacy),
+                child: Text(AppTexts.privacyLinkShort, style: linkStyle),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Kalimat dan tautan Masuk di dasar layar Daftar (mockup 5).
+class _SignInPrompt extends StatelessWidget {
+  const _SignInPrompt();
+
+  @override
+  Widget build(BuildContext context) {
+    // Wrap: pada teks 200% kalimat dan tautan turun ke baris berikutnya.
+    return Wrap(
+      alignment: WrapAlignment.center,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: <Widget>[
+        Text(AppTexts.haveAccountPrompt, style: context.rbText.small),
+        TextButton(
+          key: const Key('back_to_sign_in_link'),
+          onPressed: () => Navigator.of(context).maybePop(),
+          child: const Text(AppTexts.signInButton),
         ),
       ],
     );

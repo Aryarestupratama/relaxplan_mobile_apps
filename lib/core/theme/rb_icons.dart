@@ -85,6 +85,11 @@ abstract final class RbIcons {
   /// ilustrasi): tugas, pembagian per hari, dan istirahat. Slide fokus
   /// memakai [focus].
   static const IconData onboardingTasks = LucideIcons.listChecks;
+
+  /// Syarat kata sandi di Daftar: terpenuhi (lingkaran bercentang) dan belum
+  /// (lingkaran kosong); bentuknya berbeda agar tidak hanya warna.
+  static const IconData ruleMet = LucideIcons.circleCheck;
+  static const IconData ruleUnmet = LucideIcons.circle;
   static const IconData onboardingSplit = LucideIcons.calendarClock;
   static const IconData onboardingRest = LucideIcons.moonStar;
 

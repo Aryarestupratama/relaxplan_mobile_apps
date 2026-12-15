@@ -90,6 +90,8 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
     return AuthPage(
       title: AppTexts.signInTitle,
       subtitle: AppTexts.signInSubtitle,
+      showBrand: false,
+      footer: const _SignUpPrompt(),
       children: <Widget>[
         if (banner != null) ...<Widget>[
           ErrorAlert(icon: RbIcons.errorField, message: banner),
@@ -136,19 +138,27 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
             _submitting ? AppTexts.processing : AppTexts.signInButton,
           ),
         ),
-        SizedBox(height: space.lg),
-        // Wrap: pada teks 200% kalimat dan tautan turun ke baris berikutnya.
-        Wrap(
-          alignment: WrapAlignment.center,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: <Widget>[
-            Text(AppTexts.noAccountPrompt, style: context.rbText.small),
-            TextButton(
-              key: const Key('sign_up_link'),
-              onPressed: () => context.push(AppRoutes.signUp),
-              child: const Text(AppTexts.signUpLink),
-            ),
-          ],
+      ],
+    );
+  }
+}
+
+/// Kalimat dan tautan Daftar di dasar layar Masuk (mockup 6).
+class _SignUpPrompt extends StatelessWidget {
+  const _SignUpPrompt();
+
+  @override
+  Widget build(BuildContext context) {
+    // Wrap: pada teks 200% kalimat dan tautan turun ke baris berikutnya.
+    return Wrap(
+      alignment: WrapAlignment.center,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: <Widget>[
+        Text(AppTexts.noAccountPrompt, style: context.rbText.small),
+        TextButton(
+          key: const Key('sign_up_link'),
+          onPressed: () => context.push(AppRoutes.signUp),
+          child: const Text(AppTexts.signUpLink),
         ),
       ],
     );

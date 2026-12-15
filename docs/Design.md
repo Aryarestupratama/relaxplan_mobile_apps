@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Design System dan Spesifikasi Layar
-Version: 0.60 | Status: Draft | Last updated: 2026-12-15
+Version: 0.61 | Status: Draft | Last updated: 2026-12-15
 Depends on: PRD Relaxplan Mobile, Architecture Relaxplan Mobile, Design RelaxMate Mobile, Design RelaxBoss (web) | Owner: Founder (solo developer)
 
 Label: `[Verified]` ada sumber, `[Assumption]` bisa diubah. Kedalaman: **Lite**. Platform: Android (phone) dulu, mode terang, portrait saja. Tata letak layar yang tidak tertulis dibangun sederhana (fungsi dulu) memakai token dan komponen di dokumen ini (RULE-P007). **Layar yang sudah dibangun: SCR-P18 (Pengaturan, Fase 1), SCR-P09 (Beranda), SCR-P10 (Tambah dan ubah tugas), SCR-P11 (Detail tugas), dan SCR-P12 (Tugas, tampilan Daftar), dan SCR-P03 s.d. SCR-P06 (Daftar, Masuk, Lupa kata sandi, Cek email), SCR-P20 (Hapus akun), SCR-P47 (teks Ketentuan dan Privasi), SCR-P22 (Perbarui aplikasi), SCR-P07 (Penyiapan, notifikasi dan jam tidur), SCR-P31 (Pengaturan tidur dan istirahat), SCR-P21 (Kontak bantuan), dan SCR-P02 (Onboarding); lihat bagian 4.**
@@ -177,8 +177,8 @@ Kolom "Mockup" merujuk ke kelompok prompt Stitch (O: Onboarding, B: Beranda, A: 
 |---|---|---|---|---|---|
 | SCR-P01 | Pembuka dan cek versi | Semua | FR-P052 | 1 | (RelaxMate) |
 | SCR-P02 | Onboarding (4 slide) | Tamu | PRD 4 | 1 | O1-4 |
-| SCR-P03 | Daftar | Tamu | FR-P001 | 1 | X3 |
-| SCR-P04 | Masuk (dan keadaan galat) | Tamu | FR-P001 | 1 | X1-2 |
+| SCR-P03 | Daftar, selaras mockup 5 (TASK-P083 kelompok X): judul "Buat akunmu" tanpa nama aplikasi di atasnya, keterangan, kolom "Nama panggilan", Email, Kata sandi, kotak syarat kata sandi ("Minimal 8 karakter" dengan lingkaran bercentang bila terpenuhi; tanpa baris huruf dan angka, OQ-P76), persetujuan "Aku setuju dengan Syarat & Ketentuan serta Kebijakan Privasi" (tautan tebal bergaris bawah, tiap tautan tombol 48dp), tombol "Buat akun", dan "Sudah punya akun? Masuk" di dasar layar; tanpa "atau" dan Google | Tamu | FR-P001 | 1 | 5 |
+| SCR-P04 | Masuk (dan keadaan galat), selaras mockup 6 (TASK-P083 kelompok X): judul "Masuk ke Relaxplan" tanpa nama aplikasi di atasnya, keterangan "Satu akun untuk Relaxboss dan Relaxplan.", Email, Kata sandi, "Lupa kata sandi?" di kanan, tombol "Masuk", dan "Belum punya akun? Daftar" di dasar layar; tanpa "atau" dan Google | Tamu | FR-P001 | 1 | 6 |
 | SCR-P05 | Lupa kata sandi | Tamu | FR-P001 | 1 | X4 |
 | SCR-P06 | Cek email | Login | FR-P001 | 1 | X5 |
 | SCR-P07 | Penyiapan (notifikasi dan jam tidur) | Login, sekali | FR-P011, FR-P025 | 1 (jam tidur: F2) | O5 |
@@ -455,3 +455,4 @@ Jangan memakai: "gagal", "malas", "buruk", "terlambat!", hitungan streak, atau k
 | 0.58 | 2026-12-15 | SCR-P32 (mockup 28) dikonfirmasi founder. Hanya label. |
 | 0.59 | 2026-12-15 | SCR-P02 didesain ulang (mockup Onboarding ulang): nama tanpa logo, panel lavender berikon sementara. Belum dijalankan. |
 | 0.60 | 2026-12-15 | SCR-P02 (desain ulang) dikonfirmasi founder. Hanya label. |
+| 0.61 | 2026-12-15 | TASK-P083 kelompok X: SCR-P03 dan SCR-P04 selaras mockup 5 dan 6 (tanpa nama aplikasi, syarat kata sandi, persetujuan bertautan, tautan di dasar layar); Google diabaikan. Belum dijalankan. |

@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Architecture
-Version: 1.08 | Status: Draft | Last updated: 2026-12-15
+Version: 1.09 | Status: Draft | Last updated: 2026-12-15
 Depends on: PRD Relaxplan Mobile, Architecture RelaxMate Mobile, Architecture RelaxBoss (web), Schema Relaxplan Mobile, Rules Relaxplan Mobile | Owner: Founder (solo developer)
 
 Label: `[Verified]` ada sumber (untuk bagian yang disalin dari RelaxMate: Architecture RelaxMate Mobile), `[Inference]` kesimpulan, `[Assumption]` bisa diubah. **Belum ada kode Relaxplan**; semua yang tidak berlabel `[Verified]` adalah rencana dan harus diperbarui mengikuti kode begitu ada (bila berbeda dari kode, kode yang benar). Kedalaman: **Lite**. Dokumen ini hanya mengatur sisi mobile dan tambahan di backend. Subsistem AI (rotasi key, `ChatCompletionClient`, `CrisisDetector`), enkripsi, dan admin tetap di Architecture web dan tidak diulang.
@@ -816,6 +816,18 @@ Menggantikan tampilan 6.36 bagian Onboarding atas permintaan founder (mockup Onb
 - **Tes:** `onboarding_screen_test` diubah (nama tanpa logo, ikon penanda per slide, tanpa keterangan placeholder, panel dekoratif); tes alur, geser, 200%, dan aksesibilitas tetap.
 - **Diuji:** `analyze`, `test`, dan uji manual lolos (dikonfirmasi founder 2026-12-15), termasuk nama ikon `LucideIcons.calendarClock` dan `LucideIcons.moonStar`.
 
+### 6.58 Masuk dan Daftar selaras mockup 5 dan 6 (TASK-P083 kelompok X; SCR-P03, SCR-P04, FR-P001) `[Assumption: belum dijalankan; OQ-P76 Open]`
+
+Hanya tampilan; validasi, `SessionController`, pemetaan galat server (`AuthErrors`), rute, dan alur setelah berhasil (6.9, 6.10) tidak berubah. Tanpa data, skema, paket, izin, atau backend baru. **Lanjutkan dengan Google dan pemisah "atau" tidak dibangun** (permintaan founder: abaikan).
+
+- **Baru:** `features/auth/ui/password_rules.dart` (`PasswordRules`), `RbIcons.ruleMet` (lingkaran bercentang) dan `ruleUnmet` (lingkaran kosong), dan teks di `AppTexts` (`termsPrefix`, `termsAnd`, `termsLinkShort`, `privacyLinkShort`, `termsConsentSemantics`, `passwordRuleLength`, `passwordRuleSemantics`).
+- **`AuthPage`:** parameter baru `showBrand` (bawaan true; Masuk dan Daftar mematikannya karena mockup tidak memuat nama aplikasi di atas judul; Lupa kata sandi, Cek email, dan Hapus akun tidak berubah) dan `footer` (menempel di dasar layar bila isi pendek, ikut tergulir bila penuh). Isi kini `CustomScrollView` + `SliverFillRemaining(hasScrollBody: false)`.
+- **Masuk:** tanpa nama aplikasi; keterangan "Satu akun untuk Relaxboss dan Relaxplan." (sebelumnya menyebut Relaxmate); "Belum punya akun? Daftar" di dasar layar. Isian, "Lupa kata sandi?", dan tombol tidak berubah.
+- **Daftar:** tanpa nama aplikasi; label "Nama panggilan"; `PasswordRules` di bawah kolom kata sandi, diperbarui tiap ketukan (`onChanged`); persetujuan "Aku setuju dengan Syarat & Ketentuan serta Kebijakan Privasi": `Checkbox` (`terms_checkbox`, `Semantics` berlabel kalimat penuh dan `checked`) di samping `Wrap` berisi teks dan dua `TextButton` tautan tebal bergaris bawah (`terms_link`, `privacy_link`; tombol sendiri agar target 48dp, RULE-P055; teks tautan mockup bukan span dalam satu `Text` karena span berpenerima ketuk gagal pedoman target sentuh); "Sudah punya akun? Masuk" di dasar layar.
+- **Syarat kata sandi:** hanya "Minimal 8 karakter" (`AppConstants.fallbackPasswordMinChars`), sama dengan validasi klien dan server (`RegisterRequest`: `min`). "Ada huruf dan angka" di mockup **tidak dibangun**: server dan klien tidak memiliki aturan itu, dan menambahkannya di klien saja akan menolak kata sandi yang diterima server (RULE-P023).
+- **Tes:** `auth_screens_test` bertambah (tampilan Masuk dan Daftar, syarat kata sandi berubah saat diketik, kotak centang); tes lama dan tes aksesibilitas tidak diubah.
+- **Belum diuji:** `analyze`, `test`, tampilan di perangkat (teks 200%, TalkBack, layar pendek, papan ketik terbuka), nama ikon `LucideIcons.circleCheck` dan `LucideIcons.circle`.
+
 ## 7. Autentikasi (Sanctum Personal Access Token)
 
 | Hal | Keputusan |
@@ -1126,3 +1138,4 @@ Alat pengembangan di luar aplikasi: Node.js untuk `tool/mock_api.mjs` dan `tool/
 | 1.06 | 2026-12-15 | 6.56 dikonfirmasi founder (`analyze`, `test`, uji manual lolos). Hanya label. |
 | 1.07 | 2026-12-15 | Bagian 6.57: Onboarding didesain ulang (nama tanpa logo, panel lavender berikon sementara). Belum dijalankan. |
 | 1.08 | 2026-12-15 | 6.57 dikonfirmasi founder (`analyze`, `test`, uji manual lolos). Hanya label. |
+| 1.09 | 2026-12-15 | Bagian 6.58: Masuk dan Daftar selaras mockup 5 dan 6 (`AuthPage` `showBrand` dan `footer`, `PasswordRules`). Belum dijalankan. |
