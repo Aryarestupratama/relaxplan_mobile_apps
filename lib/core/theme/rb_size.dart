@@ -69,10 +69,9 @@ abstract final class RbSize {
   /// di bar atas Beranda, serta tombol putar di kartu "Sedang dikerjakan".
   static const double circleButton = 40;
 
-  /// Panel ilustrasi keadaan kosong Beranda (mockup 7) dan lingkaran
-  /// ikonnya.
-  static const double homeEmptyPanelHeight = 144;
-  static const double homeEmptyIconCircle = 56;
+  /// Lingkaran ilustrasi keadaan kosong Beranda (mockup 9) dan ikonnya.
+  static const double homeEmptyIconCircle = 96;
+  static const double homeEmptyIcon = 36;
 
   /// Layar memuat Bagi dengan AI (mockup 10): panel ilustrasi dan lingkaran
   /// ikonnya, serta baris kerangka (kartu, dua batang teks, dan pil).

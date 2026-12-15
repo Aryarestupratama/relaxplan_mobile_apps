@@ -381,9 +381,6 @@ abstract final class AppTexts {
   static const String homeAffirmationAllDone =
       'Semua selesai. Kamu sudah melakukan yang terbaik hari ini.';
 
-  static String homeProgress(int done, int total) =>
-      '$done/$total tugas hari ini';
-
   // Mockup 8: judul kartu progres memuat sisa tugas.
   static String homeProgressRemaining(int remaining) =>
       '$remaining tugas hari ini';

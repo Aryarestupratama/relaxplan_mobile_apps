@@ -163,7 +163,7 @@ void main() {
     await initializeDateFormatting('id');
   });
 
-  testWidgets('kosong: sapaan, kartu progres 0/0, panel, dan dua tombol', (
+  testWidgets('kosong: sapaan, kartu progres 0 tugas, ilustrasi, dan dua tombol', (
     tester,
   ) async {
     _useTallScreen(tester);
@@ -172,7 +172,8 @@ void main() {
 
     expect(find.text('Halo!'), findsOneWidget);
     expect(find.text('Minggu, 6 Desember'), findsOneWidget);
-    expect(find.text('0/0 tugas hari ini'), findsOneWidget);
+    expect(find.text('0 tugas hari ini'), findsOneWidget);
+    expect(find.text('0 dari 0 selesai'), findsOneWidget);
     expect(
       find.text('Hari yang tenang. Mulai dari satu langkah kecil.'),
       findsOneWidget,

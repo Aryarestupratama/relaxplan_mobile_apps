@@ -122,8 +122,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       );
     }
 
-    // Keadaan kosong mengikuti mockup 7: kartu progres 0/0, lalu panel dan
-    // dua tombol; kategori hanya bila belum ada tugas sama sekali (OQ-P49).
+    // Keadaan kosong mengikuti mockup 9: kartu progres "0 tugas hari ini",
+    // lingkaran ilustrasi, dan dua tombol; kategori hanya bila belum ada
+    // tugas sama sekali (OQ-P49).
     final bool blank = model.listIsEmpty;
     // Chip kategori tetap tampil bila ada tugas di kategori mana pun
     // (mis. tugas tanpa tenggat); hanya disembunyikan saat benar-benar kosong.

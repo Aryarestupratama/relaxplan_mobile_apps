@@ -7,8 +7,7 @@ import 'package:relaxplan/shared/widgets/progress_ring.dart';
 import 'package:relaxplan/shared/widgets/surface_card.dart';
 
 /// Kartu progres harian: "n/m tugas hari ini", satu kalimat hangat, dan
-/// cincin di sisi kanan (FR-P007, mockup B). Hanya ditampilkan bila ada
-/// tugas bertenggat hari ini.
+/// cincin di sisi kanan (FR-P007, mockup 8 dan 9).
 class ProgressCard extends StatelessWidget {
   const ProgressCard({super.key, required this.model});
 
@@ -28,21 +27,17 @@ class ProgressCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                // Mockup 8: judul memuat sisa tugas, lalu "n dari m selesai".
-                // Keadaan kosong (0/0) tetap memakai bentuk mockup 7.
+                // Mockup 8 dan 9: judul memuat sisa tugas, lalu "n dari m
+                // selesai", termasuk saat kosong ("0 tugas hari ini").
                 Text(
-                  total == 0
-                      ? AppTexts.homeProgress(done, total)
-                      : AppTexts.homeProgressRemaining(total - done),
+                  AppTexts.homeProgressRemaining(total - done),
                   style: text.h3,
                 ),
-                if (total > 0) ...<Widget>[
-                  SizedBox(height: space.xs),
-                  Text(
-                    AppTexts.homeProgressDoneOf(done, total),
-                    style: text.small,
-                  ),
-                ],
+                SizedBox(height: space.xs),
+                Text(
+                  AppTexts.homeProgressDoneOf(done, total),
+                  style: text.small,
+                ),
                 SizedBox(height: space.xs),
                 Text(
                   HomeLabels.affirmation(done: done, total: total),

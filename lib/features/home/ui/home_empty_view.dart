@@ -5,10 +5,10 @@ import 'package:relaxplan/core/theme/rb_icons.dart';
 import 'package:relaxplan/core/theme/rb_radius.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 
-/// Keadaan kosong Beranda (SCR-P09, mockup 7): panel ilustrasi pastel,
-/// pesan hangat, tombol utama "Tambah tugas", dan tombol "Bagi dengan AI".
-/// Panel ilustrasi bersifat dekoratif; keterangan placeholder di mockup
-/// tidak ditampilkan.
+/// Keadaan kosong Beranda (SCR-P09, mockup 9): lingkaran ilustrasi lavender,
+/// pesan hangat, tombol utama "Tambah tugas", dan tombol teks "Bagi dengan
+/// AI". Ilustrasi bersifat dekoratif; keterangan placeholder di mockup tidak
+/// ditampilkan.
 class HomeEmptyView extends StatelessWidget {
   const HomeEmptyView({
     required this.onAddTask,
@@ -28,24 +28,19 @@ class HomeEmptyView extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
+        SizedBox(height: space.lg),
         ExcludeSemantics(
-          child: Container(
-            height: RbSize.homeEmptyPanelHeight,
-            decoration: BoxDecoration(
-              color: colors.softMint,
-              borderRadius: RbRadius.panel,
-            ),
-            alignment: Alignment.center,
+          child: Center(
             child: Container(
               width: RbSize.homeEmptyIconCircle,
               height: RbSize.homeEmptyIconCircle,
               decoration: BoxDecoration(
-                color: colors.card,
+                color: colors.softLavender,
                 shape: BoxShape.circle,
               ),
               child: Icon(
                 RbIcons.bookOpen,
-                size: RbSize.icon,
+                size: RbSize.homeEmptyIcon,
                 color: colors.primary,
               ),
             ),
@@ -56,7 +51,7 @@ class HomeEmptyView extends StatelessWidget {
           header: true,
           child: Text(
             AppTexts.homeEmptyTitle,
-            style: text.h3,
+            style: text.h2,
             textAlign: TextAlign.center,
           ),
         ),
@@ -73,11 +68,10 @@ class HomeEmptyView extends StatelessWidget {
           child: const Text(AppTexts.addTask),
         ),
         SizedBox(height: space.sm),
-        OutlinedButton.icon(
+        TextButton(
           key: const Key('home_empty_ai_button'),
           onPressed: onSplit,
-          icon: const Icon(RbIcons.ai),
-          label: const Text(AppTexts.splitTitle),
+          child: const Text(AppTexts.splitTitle),
         ),
       ],
     );
