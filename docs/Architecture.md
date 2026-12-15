@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Architecture
-Version: 1.05 | Status: Draft | Last updated: 2026-12-15
+Version: 1.06 | Status: Draft | Last updated: 2026-12-15
 Depends on: PRD Relaxplan Mobile, Architecture RelaxMate Mobile, Architecture RelaxBoss (web), Schema Relaxplan Mobile, Rules Relaxplan Mobile | Owner: Founder (solo developer)
 
 Label: `[Verified]` ada sumber (untuk bagian yang disalin dari RelaxMate: Architecture RelaxMate Mobile), `[Inference]` kesimpulan, `[Assumption]` bisa diubah. **Belum ada kode Relaxplan**; semua yang tidak berlabel `[Verified]` adalah rencana dan harus diperbarui mengikuti kode begitu ada (bila berbeda dari kode, kode yang benar). Kedalaman: **Lite**. Dokumen ini hanya mengatur sisi mobile dan tambahan di backend. Subsistem AI (rotasi key, `ChatCompletionClient`, `CrisisDetector`), enkripsi, dan admin tetap di Architecture web dan tidak diulang.
@@ -793,7 +793,7 @@ Hanya tampilan dan perilaku layar; tanpa rute, data, skema, paket, izin, atau ba
 - **Tidak dibangun (RULE-P056, TL-P44):** "Sesi fokus selesai", "Jadwal dari AI siap", dan "Minum air dulu" (lihat Daftar Selisih Mockup di progress). Judul dan isi memakai teks pengingat yang sebenarnya, bukan contoh di mockup.
 - **Verifikasi:** `analyze`, `test`, dan uji manual lolos (dikonfirmasi founder 2026-12-15, setelah perbaikan impor `semantics.dart` dan judul kepala pada teks 200%). Tes baru: `inbox_filter_test`, `inbox_group_test`, `inbox_labels_test`; `inbox_screen_test` diperbarui (kepala, tab, grup, geser).
 
-### 6.56 Dialog bentrok jam tidur selaras mockup 28 (TASK-P083 kelompok K; SCR-P32, FR-P026) `[Assumption: belum dijalankan; perilaku OQ-P44 dan OQ-P73 Open]`
+### 6.56 Dialog bentrok jam tidur selaras mockup 28 (TASK-P083 kelompok K; SCR-P32, FR-P026) `[Verified: tampilan dikonfirmasi founder 2026-12-15 (`analyze`, `test`, uji manual lolos; hasil per butir tidak dirinci); perilaku OQ-P44 Open, OQ-P73 [Assumption]]`
 
 Hanya tampilan dan cara memilih di dialog; aturan kapan dialog muncul, `SleepConflictCheck`, `SleepWindow`, `SleepPromptStore`, dan penanganan hasil di formulir (6.35) tidak berubah. Tanpa rute, data, skema, paket, izin, atau backend baru.
 
@@ -803,7 +803,7 @@ Hanya tampilan dan cara memilih di dialog; aturan kapan dialog muncul, `SleepCon
 - **Teks:** "Geser ke pagi, 05.00" (atau "Geser ke 18.00" bila jam bangun siang, tanpa kata "pagi"); "Pindah ke slot lain" dengan keterangan "Pilih jam lain di formulir."; "Tetap pukul 22.30" dengan keterangan "Aku akan tetap menjaga istirahatku.". Kata "besok" dan "sore ini 18.30, masih ada slot kosong" dari mockup **tidak dipakai** karena perilakunya belum ada (OQ-P44, TL-P41).
 - **Tidak dibangun:** geser ke besok pagi (tanggal berikutnya) dan pencarian slot kosong otomatis; kode tetap menggeser ke jam bangun di tanggal yang sama (OQ-P43c) dan "Pindah" tetap kembali ke formulir.
 - **Teks 200%:** dialog `scrollable`; judul, kartu, dan tombol membungkus teks; tiap kartu dan tombol >= 48dp.
-- **Verifikasi:** belum dijalankan (sandbox tanpa Flutter). Tes diubah: `sleep_conflict_dialog_test` (ditulis ulang: kalimat pembuka, chip, pilihan awal, memilih lalu menerapkan, Kembali, teks 200%, tanpa merah) dan `task_form_sleep_test` (memilih kartu lalu menerapkan; helper `_chooseSleep`).
+- **Verifikasi:** `analyze`, `test`, dan uji manual lolos (dikonfirmasi founder 2026-12-15). Tes diubah: `sleep_conflict_dialog_test` (ditulis ulang: kalimat pembuka, chip, pilihan awal, memilih lalu menerapkan, Kembali, teks 200%, tanpa merah) dan `task_form_sleep_test` (memilih kartu lalu menerapkan; helper `_chooseSleep`).
 
 ## 7. Autentikasi (Sanctum Personal Access Token)
 
@@ -1112,3 +1112,4 @@ Alat pengembangan di luar aplikasi: Node.js untuk `tool/mock_api.mjs` dan `tool/
 | 1.03 | 2026-12-14 | TASK-P083 kelompok N: 6.55 (Notifikasi, mockup 27). Belum dijalankan. |
 | 1.04 | 2026-12-15 | 6.55 dikonfirmasi founder (`analyze`, `test`, uji manual lolos). Hanya label. |
 | 1.05 | 2026-12-15 | TASK-P083 kelompok K: 6.56 (dialog bentrok jam tidur, mockup 28). Belum dijalankan. |
+| 1.06 | 2026-12-15 | 6.56 dikonfirmasi founder (`analyze`, `test`, uji manual lolos). Hanya label. |

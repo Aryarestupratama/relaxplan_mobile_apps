@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Design System dan Spesifikasi Layar
-Version: 0.57 | Status: Draft | Last updated: 2026-12-15
+Version: 0.58 | Status: Draft | Last updated: 2026-12-15
 Depends on: PRD Relaxplan Mobile, Architecture Relaxplan Mobile, Design RelaxMate Mobile, Design RelaxBoss (web) | Owner: Founder (solo developer)
 
 Label: `[Verified]` ada sumber, `[Assumption]` bisa diubah. Kedalaman: **Lite**. Platform: Android (phone) dulu, mode terang, portrait saja. Tata letak layar yang tidak tertulis dibangun sederhana (fungsi dulu) memakai token dan komponen di dokumen ini (RULE-P007). **Layar yang sudah dibangun: SCR-P18 (Pengaturan, Fase 1), SCR-P09 (Beranda), SCR-P10 (Tambah dan ubah tugas), SCR-P11 (Detail tugas), dan SCR-P12 (Tugas, tampilan Daftar), dan SCR-P03 s.d. SCR-P06 (Daftar, Masuk, Lupa kata sandi, Cek email), SCR-P20 (Hapus akun), SCR-P47 (teks Ketentuan dan Privasi), SCR-P22 (Perbarui aplikasi), SCR-P07 (Penyiapan, notifikasi dan jam tidur), SCR-P31 (Pengaturan tidur dan istirahat), SCR-P21 (Kontak bantuan), dan SCR-P02 (Onboarding); lihat bagian 4.**
@@ -452,3 +452,4 @@ Jangan memakai: "gagal", "malas", "buruk", "terlambat!", hitungan streak, atau k
 | 0.55 | 2026-12-14 | TASK-P083 kelompok N: SCR-P33 dan CMP-P23 selaras mockup 27 (tab, grup hari, geser Tunda dan Hapus). Belum dijalankan. |
 | 0.56 | 2026-12-15 | SCR-P33 dan CMP-P23 (mockup 27) dikonfirmasi founder. Hanya label. |
 | 0.57 | 2026-12-15 | TASK-P083 kelompok K: SCR-P32 selaras mockup 28 (kartu pilihan, Terapkan pilihan, Kembali); perilaku besok pagi dan slot kosong belum dibangun. Belum dijalankan. |
+| 0.58 | 2026-12-15 | SCR-P32 (mockup 28) dikonfirmasi founder. Hanya label. |
