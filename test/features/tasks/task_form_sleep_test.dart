@@ -163,6 +163,15 @@ Future<void> _tapVisible(WidgetTester tester, Finder finder) async {
   await tester.pumpAndSettle();
 }
 
+/// Di dialog jam tidur: memilih kartu [optionKey] (bila diberikan), lalu
+/// menekan "Terapkan pilihan". Pilihan awal adalah geser bila ada.
+Future<void> _chooseSleep(WidgetTester tester, String? optionKey) async {
+  if (optionKey != null) {
+    await _tapVisible(tester, find.byKey(Key(optionKey)));
+  }
+  await _tapVisible(tester, find.byKey(const Key('sleep_apply_button')));
+}
+
 /// Formulir tambah terisi nama dan blok waktu [start]..[end] pada 9 Des.
 TaskDraft _night({String start = '22:00', String? end = '23:00'}) => TaskDraft(
   title: 'Laporan',
@@ -192,8 +201,7 @@ void main() {
       expect(find.text(AppTexts.sleepConflictTitle), findsOneWidget);
       expect(actions.calls, isEmpty);
 
-      await tester.tap(find.byKey(const Key('sleep_keep_button')));
-      await tester.pumpAndSettle();
+      await _chooseSleep(tester, 'sleep_keep_option');
 
       expect(actions.calls, <String>['createReturningId']);
       expect(actions.lastDraft?.startTime, '22:00');
@@ -214,10 +222,10 @@ void main() {
         prefill: _night(start: '22:00', end: '23:30'),
       );
       await _tapVisible(tester, find.byKey(const Key('task_save_button')));
-      expect(find.text('Geser ke pagi (05.00)'), findsOneWidget);
+      expect(find.text('Geser ke pagi, 05.00'), findsOneWidget);
 
-      await tester.tap(find.byKey(const Key('sleep_shift_button')));
-      await tester.pumpAndSettle();
+      // Geser adalah pilihan awal (disarankan); cukup menerapkannya.
+      await _chooseSleep(tester, null);
 
       expect(actions.lastDraft?.startTime, '05:00');
       expect(actions.lastDraft?.endTime, '06:30');
@@ -235,8 +243,7 @@ void main() {
 
         await _openForm(tester, prefill: _night());
         await _tapVisible(tester, find.byKey(const Key('task_save_button')));
-        await tester.tap(find.byKey(const Key('sleep_pick_button')));
-        await tester.pumpAndSettle();
+        await _chooseSleep(tester, 'sleep_pick_option');
 
         expect(actions.calls, isEmpty);
         expect(store.ids, isEmpty);
@@ -255,8 +262,7 @@ void main() {
 
       await _openForm(tester, prefill: _night());
       await _tapVisible(tester, find.byKey(const Key('task_save_button')));
-      await tester.tap(find.byKey(const Key('sleep_pick_button')));
-      await tester.pumpAndSettle();
+      await _chooseSleep(tester, 'sleep_pick_option');
 
       await _tapVisible(tester, find.byKey(const Key('task_save_button')));
 
@@ -346,9 +352,9 @@ void main() {
       await _tapVisible(tester, find.byKey(const Key('task_save_button')));
 
       expect(find.byKey(const Key('sleep_conflict_dialog')), findsOneWidget);
-      expect(find.byKey(const Key('sleep_shift_button')), findsNothing);
-      expect(find.byKey(const Key('sleep_pick_button')), findsOneWidget);
-      expect(find.byKey(const Key('sleep_keep_button')), findsOneWidget);
+      expect(find.byKey(const Key('sleep_shift_option')), findsNothing);
+      expect(find.byKey(const Key('sleep_pick_option')), findsOneWidget);
+      expect(find.byKey(const Key('sleep_keep_option')), findsOneWidget);
     });
   });
 

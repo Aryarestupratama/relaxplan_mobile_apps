@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Architecture
-Version: 1.04 | Status: Draft | Last updated: 2026-12-14
+Version: 1.05 | Status: Draft | Last updated: 2026-12-15
 Depends on: PRD Relaxplan Mobile, Architecture RelaxMate Mobile, Architecture RelaxBoss (web), Schema Relaxplan Mobile, Rules Relaxplan Mobile | Owner: Founder (solo developer)
 
 Label: `[Verified]` ada sumber (untuk bagian yang disalin dari RelaxMate: Architecture RelaxMate Mobile), `[Inference]` kesimpulan, `[Assumption]` bisa diubah. **Belum ada kode Relaxplan**; semua yang tidak berlabel `[Verified]` adalah rencana dan harus diperbarui mengikuti kode begitu ada (bila berbeda dari kode, kode yang benar). Kedalaman: **Lite**. Dokumen ini hanya mengatur sisi mobile dan tambahan di backend. Subsistem AI (rotasi key, `ChatCompletionClient`, `CrisisDetector`), enkripsi, dan admin tetap di Architecture web dan tidak diulang.
@@ -793,6 +793,18 @@ Hanya tampilan dan perilaku layar; tanpa rute, data, skema, paket, izin, atau ba
 - **Tidak dibangun (RULE-P056, TL-P44):** "Sesi fokus selesai", "Jadwal dari AI siap", dan "Minum air dulu" (lihat Daftar Selisih Mockup di progress). Judul dan isi memakai teks pengingat yang sebenarnya, bukan contoh di mockup.
 - **Verifikasi:** `analyze`, `test`, dan uji manual lolos (dikonfirmasi founder 2026-12-15, setelah perbaikan impor `semantics.dart` dan judul kepala pada teks 200%). Tes baru: `inbox_filter_test`, `inbox_group_test`, `inbox_labels_test`; `inbox_screen_test` diperbarui (kepala, tab, grup, geser).
 
+### 6.56 Dialog bentrok jam tidur selaras mockup 28 (TASK-P083 kelompok K; SCR-P32, FR-P026) `[Assumption: belum dijalankan; perilaku OQ-P44 dan OQ-P73 Open]`
+
+Hanya tampilan dan cara memilih di dialog; aturan kapan dialog muncul, `SleepConflictCheck`, `SleepWindow`, `SleepPromptStore`, dan penanganan hasil di formulir (6.35) tidak berubah. Tanpa rute, data, skema, paket, izin, atau backend baru.
+
+- **Baru:** `features/sleep/ui/sleep_choice_card.dart` (`SleepChoiceCard`: judul dan keterangan di tengah, chip opsional berikon AI berlatar `softMint`, lingkaran centang di kanan saat terpilih; terpilih = tepi 2dp + latar `softLavender` + centang, jadi tidak hanya warna, RULE-P052; `Semantics(button, selected)`), token `RbSize.sleepDialogIconTile` (48dp), dan teks di `AppTexts` (`sleepConflictBody(time)`, `sleepConflictRecommended`, `sleepConflictPickHint`, `sleepConflictKeep(time)`, `sleepConflictKeepHint`, `sleepConflictApply`).
+- **Diubah:** `SleepConflictDialog` kini `StatefulWidget` (`_selected`). Susunan dari atas: kotak ikon bulan (lavender, radius 20, dekoratif), judul tengah (`header`), kalimat pembuka dengan jam mulai blok, tiga kartu (geser, pindah, tetap), tombol "Terapkan pilihan" (`sleep_apply_button`), tautan "Kembali" (`sleep_back_button`), kalimat "Kamu yang menentukan. Pengingat ini hanya saran.", lalu `LifestyleNote` (RULE-P046). `showSleepConflictDialog` mendapat parameter wajib `startTime`; `TaskFormSheet._resolveSleepConflict` meneruskannya. `AlertDialog.title` dihapus (judul di dalam isi).
+- **Memilih:** mengetuk kartu hanya menyorot; hasil baru dikembalikan saat "Terapkan pilihan" (`SleepChoice.shift`, `pickAnother`, atau `keep`). "Kembali", ketukan di luar, dan tombol kembali sistem mengembalikan null, yang di formulir sama dengan "Pindah": tidak ada yang tersimpan. Pilihan awal: geser bila ditawarkan (disarankan, chip "Disarankan"), selain itu "Pindah ke slot lain". Kunci lama `sleep_shift_button`, `sleep_pick_button`, `sleep_keep_button` diganti `sleep_shift_option`, `sleep_pick_option`, `sleep_keep_option`.
+- **Teks:** "Geser ke pagi, 05.00" (atau "Geser ke 18.00" bila jam bangun siang, tanpa kata "pagi"); "Pindah ke slot lain" dengan keterangan "Pilih jam lain di formulir."; "Tetap pukul 22.30" dengan keterangan "Aku akan tetap menjaga istirahatku.". Kata "besok" dan "sore ini 18.30, masih ada slot kosong" dari mockup **tidak dipakai** karena perilakunya belum ada (OQ-P44, TL-P41).
+- **Tidak dibangun:** geser ke besok pagi (tanggal berikutnya) dan pencarian slot kosong otomatis; kode tetap menggeser ke jam bangun di tanggal yang sama (OQ-P43c) dan "Pindah" tetap kembali ke formulir.
+- **Teks 200%:** dialog `scrollable`; judul, kartu, dan tombol membungkus teks; tiap kartu dan tombol >= 48dp.
+- **Verifikasi:** belum dijalankan (sandbox tanpa Flutter). Tes diubah: `sleep_conflict_dialog_test` (ditulis ulang: kalimat pembuka, chip, pilihan awal, memilih lalu menerapkan, Kembali, teks 200%, tanpa merah) dan `task_form_sleep_test` (memilih kartu lalu menerapkan; helper `_chooseSleep`).
+
 ## 7. Autentikasi (Sanctum Personal Access Token)
 
 | Hal | Keputusan |
@@ -1099,3 +1111,4 @@ Alat pengembangan di luar aplikasi: Node.js untuk `tool/mock_api.mjs` dan `tool/
 | 1.02 | 2026-12-14 | 6.54 dikonfirmasi founder (`test` dan uji manual lolos). Hanya label. |
 | 1.03 | 2026-12-14 | TASK-P083 kelompok N: 6.55 (Notifikasi, mockup 27). Belum dijalankan. |
 | 1.04 | 2026-12-15 | 6.55 dikonfirmasi founder (`analyze`, `test`, uji manual lolos). Hanya label. |
+| 1.05 | 2026-12-15 | TASK-P083 kelompok K: 6.56 (dialog bentrok jam tidur, mockup 28). Belum dijalankan. |

@@ -310,6 +310,7 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
     _sleepAsked = true;
     final SleepChoice? choice = await showSleepConflictDialog(
       context,
+      startTime: startTime,
       shiftedStart: shiftedStart,
       shiftedIsMorning:
           shiftedStart == null || window.wakeMinutes < AppConstants.noonMinutes,

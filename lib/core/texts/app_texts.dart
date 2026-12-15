@@ -89,16 +89,21 @@ abstract final class AppTexts {
 
   // Dialog bentrok jam tidur (SCR-P32, FR-P026): saran, bukan larangan.
   static const String sleepConflictTitle = 'Ini sudah lewat jam tidurmu';
-  static const String sleepConflictBody =
-      'Mau digeser supaya kamu tetap cukup istirahat?';
+  static String sleepConflictBody(String time) =>
+      'Tugas ini dijadwalkan pukul $time. Mau digeser supaya kamu tetap cukup istirahat?';
   static const String sleepConflictDecision =
       'Kamu yang menentukan. Pengingat ini hanya saran.';
   static String sleepConflictShift(String time, {required bool morning}) =>
-      morning ? 'Geser ke pagi ($time)' : 'Geser ke $time';
+      morning ? 'Geser ke pagi, $time' : 'Geser ke $time';
   static String sleepConflictShiftSemantics(String time) =>
       'Geser blok waktu ke pukul $time';
+  static const String sleepConflictRecommended = 'Disarankan';
   static const String sleepConflictPick = 'Pindah ke slot lain';
-  static const String sleepConflictKeep = 'Tetap di jam ini';
+  static const String sleepConflictPickHint = 'Pilih jam lain di formulir.';
+  static String sleepConflictKeep(String time) => 'Tetap pukul $time';
+  static const String sleepConflictKeepHint =
+      'Aku akan tetap menjaga istirahatku.';
+  static const String sleepConflictApply = 'Terapkan pilihan';
 
   // Penanda blok yang melewati jam tidur di Jadwal (FR-P022): tanpa merah.
   static const String pastBedtime = 'Lewat jam tidur';

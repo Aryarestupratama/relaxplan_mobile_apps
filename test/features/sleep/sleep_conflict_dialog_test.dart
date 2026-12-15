@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
+import 'package:relaxplan/core/theme/rb_icons.dart';
 import 'package:relaxplan/core/theme/rb_theme.dart';
 import 'package:relaxplan/features/sleep/ui/sleep_conflict_dialog.dart';
 
@@ -12,11 +13,18 @@ Future<void> _open(
   WidgetTester tester, {
   String? shiftedStart = '05:00',
   bool morning = true,
+  String startTime = '22:30',
+  double textScale = 1,
 }) async {
   late BuildContext context;
   await tester.pumpWidget(
     MaterialApp(
       theme: RbTheme.light(),
+      builder: (BuildContext c, Widget? child) => MediaQuery(
+        data: MediaQuery.of(c)
+            .copyWith(textScaler: TextScaler.linear(textScale)),
+        child: child ?? const SizedBox.shrink(),
+      ),
       home: Builder(
         builder: (BuildContext c) {
           context = c;
@@ -27,36 +35,72 @@ Future<void> _open(
   );
   _result = showSleepConflictDialog(
     context,
+    startTime: startTime,
     shiftedStart: shiftedStart,
     shiftedIsMorning: morning,
   );
   await tester.pumpAndSettle();
 }
 
-Future<SleepChoice?> _choose(WidgetTester tester, String key) async {
-  await tester.tap(find.byKey(Key(key)));
+/// Memilih kartu [optionKey] (bila diberikan), lalu menekan "Terapkan".
+Future<SleepChoice?> _apply(WidgetTester tester, {String? optionKey}) async {
+  if (optionKey != null) {
+    await tester.tap(find.byKey(Key(optionKey)));
+    await tester.pumpAndSettle();
+  }
+  await tester.tap(find.byKey(const Key('sleep_apply_button')));
   await tester.pumpAndSettle();
   return _result;
 }
 
+/// Kartu terpilih menampilkan lingkaran centang di dalamnya.
+bool _selected(String key) => find
+    .descendant(of: find.byKey(Key(key)), matching: find.byIcon(RbIcons.check))
+    .evaluate()
+    .isNotEmpty;
+
 void main() {
-  testWidgets('memuat judul, saran, dan catatan gaya hidup', (tester) async {
+  testWidgets('memuat judul, kalimat pembuka dengan jam, dan catatan', (
+    tester,
+  ) async {
     await _open(tester);
     expect(find.text(AppTexts.sleepConflictTitle), findsOneWidget);
-    expect(find.text(AppTexts.sleepConflictBody), findsOneWidget);
+    expect(
+      find.text(
+        'Tugas ini dijadwalkan pukul 22.30. '
+        'Mau digeser supaya kamu tetap cukup istirahat?',
+      ),
+      findsOneWidget,
+    );
     expect(find.text(AppTexts.sleepConflictDecision), findsOneWidget);
     // RULE-P046: layar yang menyentuh tidur memuat catatan gaya hidup.
     expect(find.text(AppTexts.lifestyleNote), findsOneWidget);
   });
 
-  testWidgets('tiga pilihan tampil; geser menyebut jam bangun', (tester) async {
+  testWidgets('tiga kartu pilihan, tombol Terapkan, dan Kembali tampil', (
+    tester,
+  ) async {
     await _open(tester);
-    expect(find.byKey(const Key('sleep_shift_button')), findsOneWidget);
-    expect(find.byKey(const Key('sleep_pick_button')), findsOneWidget);
-    expect(find.byKey(const Key('sleep_keep_button')), findsOneWidget);
-    expect(find.text('Geser ke pagi (05.00)'), findsOneWidget);
+    expect(find.byKey(const Key('sleep_shift_option')), findsOneWidget);
+    expect(find.byKey(const Key('sleep_pick_option')), findsOneWidget);
+    expect(find.byKey(const Key('sleep_keep_option')), findsOneWidget);
+    expect(find.text('Geser ke pagi, 05.00'), findsOneWidget);
     expect(find.text(AppTexts.sleepConflictPick), findsOneWidget);
-    expect(find.text(AppTexts.sleepConflictKeep), findsOneWidget);
+    expect(find.text(AppTexts.sleepConflictPickHint), findsOneWidget);
+    expect(find.text('Tetap pukul 22.30'), findsOneWidget);
+    expect(find.text(AppTexts.sleepConflictKeepHint), findsOneWidget);
+    expect(find.text(AppTexts.sleepConflictApply), findsOneWidget);
+    expect(find.text(AppTexts.back), findsOneWidget);
+  });
+
+  testWidgets('geser diberi chip Disarankan dan terpilih lebih dulu', (
+    tester,
+  ) async {
+    await _open(tester);
+    expect(find.text(AppTexts.sleepConflictRecommended), findsOneWidget);
+    expect(_selected('sleep_shift_option'), isTrue);
+    expect(_selected('sleep_pick_option'), isFalse);
+    expect(_selected('sleep_keep_option'), isFalse);
   });
 
   testWidgets('jam bangun siang: label tidak menyebut "pagi"', (tester) async {
@@ -65,29 +109,59 @@ void main() {
     expect(find.textContaining('pagi'), findsNothing);
   });
 
-  testWidgets('tanpa usulan geser, pilihan geser tidak tampil', (tester) async {
+  testWidgets('tanpa usulan geser: tanpa kartu geser dan chip', (tester) async {
     await _open(tester, shiftedStart: null);
-    expect(find.byKey(const Key('sleep_shift_button')), findsNothing);
-    expect(find.byKey(const Key('sleep_pick_button')), findsOneWidget);
-    expect(find.byKey(const Key('sleep_keep_button')), findsOneWidget);
+    expect(find.byKey(const Key('sleep_shift_option')), findsNothing);
+    expect(find.text(AppTexts.sleepConflictRecommended), findsNothing);
+    expect(find.byKey(const Key('sleep_pick_option')), findsOneWidget);
+    expect(find.byKey(const Key('sleep_keep_option')), findsOneWidget);
+    // Pilihan awal yang paling aman: tidak mengubah apa pun.
+    expect(_selected('sleep_pick_option'), isTrue);
   });
 
-  testWidgets('tombol geser mengembalikan SleepChoice.shift', (tester) async {
-    await _open(tester);
-    expect(await _choose(tester, 'sleep_shift_button'), SleepChoice.shift);
-    expect(find.byKey(const Key('sleep_conflict_dialog')), findsNothing);
-  });
-
-  testWidgets('tombol pindah mengembalikan SleepChoice.pickAnother', (
+  testWidgets('mengetuk kartu memindahkan pilihan tanpa menutup dialog', (
     tester,
   ) async {
     await _open(tester);
-    expect(await _choose(tester, 'sleep_pick_button'), SleepChoice.pickAnother);
+    await tester.tap(find.byKey(const Key('sleep_keep_option')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('sleep_conflict_dialog')), findsOneWidget);
+    expect(_selected('sleep_keep_option'), isTrue);
+    expect(_selected('sleep_shift_option'), isFalse);
   });
 
-  testWidgets('tombol tetap mengembalikan SleepChoice.keep', (tester) async {
+  testWidgets('Terapkan tanpa mengubah pilihan mengembalikan geser', (
+    tester,
+  ) async {
     await _open(tester);
-    expect(await _choose(tester, 'sleep_keep_button'), SleepChoice.keep);
+    expect(await _apply(tester), SleepChoice.shift);
+    expect(find.byKey(const Key('sleep_conflict_dialog')), findsNothing);
+  });
+
+  testWidgets('memilih pindah lalu Terapkan mengembalikan pickAnother', (
+    tester,
+  ) async {
+    await _open(tester);
+    expect(
+      await _apply(tester, optionKey: 'sleep_pick_option'),
+      SleepChoice.pickAnother,
+    );
+  });
+
+  testWidgets('memilih tetap lalu Terapkan mengembalikan keep', (tester) async {
+    await _open(tester);
+    expect(
+      await _apply(tester, optionKey: 'sleep_keep_option'),
+      SleepChoice.keep,
+    );
+  });
+
+  testWidgets('Kembali menutup dialog dengan null', (tester) async {
+    await _open(tester);
+    await tester.tap(find.byKey(const Key('sleep_back_button')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('sleep_conflict_dialog')), findsNothing);
+    expect(await _result, isNull);
   });
 
   testWidgets('ditutup tanpa memilih mengembalikan null', (tester) async {
@@ -96,6 +170,27 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('sleep_conflict_dialog')), findsNothing);
     expect(await _result, isNull);
+  });
+
+  testWidgets('teks 200%: isi tetap utuh dan tombol memenuhi target sentuh', (
+    tester,
+  ) async {
+    await _open(tester, textScale: 2);
+    expect(tester.takeException(), isNull);
+    final Finder apply = find.byKey(const Key('sleep_apply_button'));
+    await tester.ensureVisible(apply);
+    await tester.pumpAndSettle();
+    expect(tester.getSize(apply).height, greaterThanOrEqualTo(48));
+    for (final String key in <String>[
+      'sleep_shift_option',
+      'sleep_pick_option',
+      'sleep_keep_option',
+    ]) {
+      expect(
+        tester.getSize(find.byKey(Key(key))).height,
+        greaterThanOrEqualTo(48),
+      );
+    }
   });
 
   testWidgets('tidak memakai warna danger/merah (RULE-P052)', (tester) async {
@@ -114,11 +209,11 @@ void main() {
     for (final Text t in texts) {
       expect(t.style?.color, isNot(danger));
     }
-    final FilledButton shift = tester.widget<FilledButton>(
-      find.byKey(const Key('sleep_shift_button')),
+    final FilledButton apply = tester.widget<FilledButton>(
+      find.byKey(const Key('sleep_apply_button')),
     );
     expect(
-      shift.style?.backgroundColor?.resolve(<WidgetState>{}),
+      apply.style?.backgroundColor?.resolve(<WidgetState>{}),
       isNot(danger),
     );
   });

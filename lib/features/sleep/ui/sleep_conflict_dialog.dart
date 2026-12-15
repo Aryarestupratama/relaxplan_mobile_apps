@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
+import 'package:relaxplan/core/theme/rb_icons.dart';
 import 'package:relaxplan/core/theme/rb_radius.dart';
+import 'package:relaxplan/core/theme/rb_size.dart';
+import 'package:relaxplan/features/sleep/ui/sleep_choice_card.dart';
 import 'package:relaxplan/features/tasks/ui/task_labels.dart';
 import 'package:relaxplan/shared/widgets/lifestyle_note.dart';
 
@@ -17,15 +20,21 @@ enum SleepChoice {
   keep,
 }
 
-/// Dialog bentrok jam tidur (SCR-P32, FR-P026): menawarkan geser ke pagi
-/// (hanya bila [shiftedStart] diberikan), pindah ke slot lain, atau tetap.
+/// Dialog bentrok jam tidur (SCR-P32, FR-P026, mockup 28): tiga kartu
+/// pilihan (geser ke pagi bila [shiftedStart] diberikan, pindah ke slot
+/// lain, tetap), satu tombol "Terapkan pilihan", dan tautan "Kembali".
+/// [startTime] adalah jam mulai blok (`HH:mm`) yang disebut di kalimat
+/// pembuka dan di pilihan "Tetap".
+///
 /// Hanya saran: nadanya tidak menghakimi, tanpa merah (RULE-P052), dan
-/// memuat catatan gaya hidup (RULE-P046). Mengembalikan null bila ditutup
-/// tanpa memilih (ketukan di luar atau tombol kembali); pemanggil
-/// memperlakukannya seperti [SleepChoice.pickAnother], jadi tidak ada yang
-/// tersimpan atau berubah.
+/// memuat catatan gaya hidup (RULE-P046). Pilihan awal adalah geser bila
+/// ada (disarankan), selain itu pindah ke slot lain. Mengembalikan null
+/// bila ditutup tanpa menerapkan ("Kembali", ketukan di luar, tombol
+/// kembali sistem); pemanggil memperlakukannya seperti
+/// [SleepChoice.pickAnother], jadi tidak ada yang tersimpan atau berubah.
 Future<SleepChoice?> showSleepConflictDialog(
   BuildContext context, {
+  required String startTime,
   String? shiftedStart,
   bool shiftedIsMorning = true,
 }) {
@@ -36,27 +45,47 @@ Future<SleepChoice?> showSleepConflictDialog(
         ? AnimationStyle.noAnimation
         : null,
     builder: (BuildContext dialogContext) => _SleepConflictDialog(
+      startTime: startTime,
       shiftedStart: shiftedStart,
       shiftedIsMorning: shiftedIsMorning,
     ),
   );
 }
 
-class _SleepConflictDialog extends StatelessWidget {
+class _SleepConflictDialog extends StatefulWidget {
   const _SleepConflictDialog({
+    required this.startTime,
     required this.shiftedStart,
     required this.shiftedIsMorning,
   });
 
+  final String startTime;
   final String? shiftedStart;
   final bool shiftedIsMorning;
+
+  @override
+  State<_SleepConflictDialog> createState() => _SleepConflictDialogState();
+}
+
+class _SleepConflictDialogState extends State<_SleepConflictDialog> {
+  late SleepChoice _selected = widget.shiftedStart == null
+      ? SleepChoice.pickAnother
+      : SleepChoice.shift;
+
+  static String _withHint(String title, String hint) => '$title. $hint';
+
+  static String _shiftSemantics(String shifted) =>
+      '${AppTexts.sleepConflictShiftSemantics(TaskLabels.time(shifted))}. '
+      '${AppTexts.sleepConflictRecommended}';
 
   @override
   Widget build(BuildContext context) {
     final colors = context.rbColors;
     final text = context.rbText;
     final space = context.rbSpace;
-    final String? shifted = shiftedStart;
+    final String? shifted = widget.shiftedStart;
+    final String start = TaskLabels.time(widget.startTime);
+    final String keepTitle = AppTexts.sleepConflictKeep(start);
 
     return AlertDialog(
       key: const Key('sleep_conflict_dialog'),
@@ -65,52 +94,99 @@ class _SleepConflictDialog extends StatelessWidget {
       elevation: 0,
       scrollable: true,
       shape: const RoundedRectangleBorder(borderRadius: RbRadius.panel),
-      title: Text(AppTexts.sleepConflictTitle, style: text.h2),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          Text(AppTexts.sleepConflictBody, style: text.body),
+          Align(
+            child: ExcludeSemantics(
+              child: Container(
+                width: RbSize.sleepDialogIconTile,
+                height: RbSize.sleepDialogIconTile,
+                decoration: BoxDecoration(
+                  color: colors.softLavender,
+                  borderRadius: RbRadius.bubble,
+                ),
+                child: Icon(
+                  RbIcons.sleep,
+                  size: RbSize.icon,
+                  color: colors.primary,
+                ),
+              ),
+            ),
+          ),
+          SizedBox(height: space.md),
+          Semantics(
+            header: true,
+            child: Text(
+              AppTexts.sleepConflictTitle,
+              style: text.h2,
+              textAlign: TextAlign.center,
+            ),
+          ),
+          SizedBox(height: space.sm),
+          Text(
+            AppTexts.sleepConflictBody(start),
+            style: text.small.copyWith(color: colors.textSecondary),
+            textAlign: TextAlign.center,
+          ),
+          SizedBox(height: space.lg),
+          if (shifted != null) ...<Widget>[
+            SleepChoiceCard(
+              key: const Key('sleep_shift_option'),
+              title: AppTexts.sleepConflictShift(
+                TaskLabels.time(shifted),
+                morning: widget.shiftedIsMorning,
+              ),
+              badge: AppTexts.sleepConflictRecommended,
+              selected: _selected == SleepChoice.shift,
+              semanticsLabel: _shiftSemantics(shifted),
+              onTap: () => setState(() => _selected = SleepChoice.shift),
+            ),
+            SizedBox(height: space.sm),
+          ],
+          SleepChoiceCard(
+            key: const Key('sleep_pick_option'),
+            title: AppTexts.sleepConflictPick,
+            hint: AppTexts.sleepConflictPickHint,
+            selected: _selected == SleepChoice.pickAnother,
+            semanticsLabel: _withHint(
+              AppTexts.sleepConflictPick,
+              AppTexts.sleepConflictPickHint,
+            ),
+            onTap: () => setState(() => _selected = SleepChoice.pickAnother),
+          ),
+          SizedBox(height: space.sm),
+          SleepChoiceCard(
+            key: const Key('sleep_keep_option'),
+            title: keepTitle,
+            hint: AppTexts.sleepConflictKeepHint,
+            selected: _selected == SleepChoice.keep,
+            semanticsLabel: _withHint(
+              keepTitle,
+              AppTexts.sleepConflictKeepHint,
+            ),
+            onTap: () => setState(() => _selected = SleepChoice.keep),
+          ),
+          SizedBox(height: space.lg),
+          FilledButton(
+            key: const Key('sleep_apply_button'),
+            onPressed: () => Navigator.of(context).pop(_selected),
+            child: const Text(AppTexts.sleepConflictApply),
+          ),
+          SizedBox(height: space.xs),
+          TextButton(
+            key: const Key('sleep_back_button'),
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text(AppTexts.back),
+          ),
           SizedBox(height: space.sm),
           Text(
             AppTexts.sleepConflictDecision,
             style: text.small.copyWith(color: colors.textSecondary),
+            textAlign: TextAlign.center,
           ),
-          SizedBox(height: space.lg),
-          if (shifted != null) ...<Widget>[
-            Semantics(
-              button: true,
-              label: AppTexts.sleepConflictShiftSemantics(
-                TaskLabels.time(shifted),
-              ),
-              excludeSemantics: true,
-              child: FilledButton(
-                key: const Key('sleep_shift_button'),
-                onPressed: () => Navigator.of(context).pop(SleepChoice.shift),
-                child: Text(
-                  AppTexts.sleepConflictShift(
-                    TaskLabels.time(shifted),
-                    morning: shiftedIsMorning,
-                  ),
-                ),
-              ),
-            ),
-            SizedBox(height: space.sm),
-          ],
-          OutlinedButton(
-            key: const Key('sleep_pick_button'),
-            // Pilihan paling aman (tidak mengubah apa pun) mendapat fokus awal.
-            autofocus: true,
-            onPressed: () => Navigator.of(context).pop(SleepChoice.pickAnother),
-            child: const Text(AppTexts.sleepConflictPick),
-          ),
-          SizedBox(height: space.sm),
-          TextButton(
-            key: const Key('sleep_keep_button'),
-            onPressed: () => Navigator.of(context).pop(SleepChoice.keep),
-            child: const Text(AppTexts.sleepConflictKeep),
-          ),
-          SizedBox(height: space.lg),
+          SizedBox(height: space.md),
           const LifestyleNote(),
         ],
       ),

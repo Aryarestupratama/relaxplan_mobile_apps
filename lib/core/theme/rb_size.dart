@@ -138,6 +138,9 @@ abstract final class RbSize {
   /// Lingkaran ikon pada kartu hari istirahat dan tombol ubah hari.
   static const double splitRestIconCircle = 32;
 
+  /// Dialog bentrok jam tidur (mockup 28): kotak ikon bulan di atas judul.
+  static const double sleepDialogIconTile = 48;
+
   /// Layar sukses Bagi dengan AI (mockup 12): area ilustrasi, kotak centang,
   /// titik hias, dan titik penanda baris ringkasan.
   static const double splitSuccessArea = 120;
