@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Design System dan Spesifikasi Layar
-Version: 0.63 | Status: Draft | Last updated: 2026-12-15
+Version: 0.64 | Status: Draft | Last updated: 2026-12-15
 Depends on: PRD Relaxplan Mobile, Architecture Relaxplan Mobile, Design RelaxMate Mobile, Design RelaxBoss (web) | Owner: Founder (solo developer)
 
 Label: `[Verified]` ada sumber, `[Assumption]` bisa diubah. Kedalaman: **Lite**. Platform: Android (phone) dulu, mode terang, portrait saja. Tata letak layar yang tidak tertulis dibangun sederhana (fungsi dulu) memakai token dan komponen di dokumen ini (RULE-P007). **Layar yang sudah dibangun: SCR-P18 (Pengaturan, Fase 1), SCR-P09 (Beranda), SCR-P10 (Tambah dan ubah tugas), SCR-P11 (Detail tugas), dan SCR-P12 (Tugas, tampilan Daftar), dan SCR-P03 s.d. SCR-P06 (Daftar, Masuk, Lupa kata sandi, Cek email), SCR-P20 (Hapus akun), SCR-P47 (teks Ketentuan dan Privasi), SCR-P22 (Perbarui aplikasi), SCR-P07 (Penyiapan, notifikasi dan jam tidur), SCR-P31 (Pengaturan tidur dan istirahat), SCR-P21 (Kontak bantuan), dan SCR-P02 (Onboarding); lihat bagian 4.**
@@ -458,3 +458,4 @@ Jangan memakai: "gagal", "malas", "buruk", "terlambat!", hitungan streak, atau k
 | 0.61 | 2026-12-15 | TASK-P083 kelompok X: SCR-P03 dan SCR-P04 selaras mockup 5 dan 6 (tanpa nama aplikasi, syarat kata sandi, persetujuan bertautan, tautan di dasar layar); Google diabaikan. Belum dijalankan. |
 | 0.62 | 2026-12-15 | SCR-P03 dan SCR-P04 (mockup 5 dan 6) dikonfirmasi founder. Hanya label. |
 | 0.63 | 2026-12-15 | SCR-P07 selaras mockup 7 (dua kartu terpisah, kalimat Pengaturan di bawah kartu). Belum dijalankan. |
+| 0.64 | 2026-12-15 | SCR-P07 (mockup 7) dikonfirmasi founder. Hanya label. |
