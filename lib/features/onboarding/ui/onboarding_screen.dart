@@ -9,13 +9,13 @@ import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/features/onboarding/state/onboarding_providers.dart';
 import 'package:relaxplan/features/onboarding/state/onboarding_slides.dart';
 import 'package:relaxplan/features/onboarding/ui/onboarding_panel.dart';
-import 'package:relaxplan/shared/widgets/brand_mark.dart';
 import 'package:relaxplan/shared/widgets/page_indicator.dart';
 
 /// Onboarding (SCR-P02): slide pengenalan untuk tamu, sekali per perangkat.
-/// Tata letak mengikuti mockup O1 s.d. O4 (TASK-P083): nama dengan logo dan
-/// "Lewati" di atas, panel ilustrasi pastel, judul dan keterangan rata
-/// kiri, penanda langkah, lalu tombol "Lanjut".
+/// Tata letak mengikuti mockup Onboarding ulang (TASK-P083): nama (teks,
+/// tanpa logo) dan "Lewati" di atas, panel lavender berikon penanda,
+/// judul dan keterangan rata kiri di tengah sisa ruang, penanda langkah,
+/// lalu tombol "Lanjut".
 ///
 /// "Lewati" menuju Masuk; slide terakhir menawarkan Daftar atau Masuk
 /// (Design bagian 6, OQ-P45). Penyiapan pengingat (SCR-P07) baru muncul
@@ -91,11 +91,11 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   children: <Widget>[
                     // Mengecil bila sempit (teks 200%) agar nama tetap utuh
                     // dan "Lewati" tidak terdorong keluar.
-                    const Expanded(
+                    Expanded(
                       child: FittedBox(
                         fit: BoxFit.scaleDown,
                         alignment: Alignment.centerLeft,
-                        child: BrandMark(),
+                        child: Text(AppTexts.appName, style: context.rbText.h3),
                       ),
                     ),
                     if (!_isLast)
@@ -173,22 +173,45 @@ class _SlideView extends StatelessWidget {
     final text = context.rbText;
     final space = context.rbSpace;
 
-    // Dapat digulir agar teks tetap utuh pada skala 200% (RULE-P055).
-    return SingleChildScrollView(
-      padding: EdgeInsets.symmetric(
-        horizontal: space.guestPadding,
-        vertical: space.lg,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          OnboardingPanel(kind: slide.kind),
-          SizedBox(height: space.xl),
-          Semantics(header: true, child: Text(slide.title, style: text.h1)),
-          SizedBox(height: space.sm),
-          Text(slide.body, style: text.body),
-        ],
-      ),
+    // Panel di atas, teks di tengah sisa ruang. Dapat digulir bila ruang
+    // kurang (teks 200%, layar pendek) agar teks tetap utuh (RULE-P055).
+    return CustomScrollView(
+      slivers: <Widget>[
+        SliverFillRemaining(
+          hasScrollBody: false,
+          child: Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: space.guestPadding,
+              vertical: space.lg,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                OnboardingPanel(kind: slide.kind),
+                Expanded(
+                  child: Center(
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(vertical: space.lg),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Semantics(
+                            header: true,
+                            child: Text(slide.title, style: text.h1),
+                          ),
+                          SizedBox(height: space.sm),
+                          Text(slide.body, style: text.body),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

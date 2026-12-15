@@ -81,8 +81,12 @@ abstract final class RbIcons {
 
   static const IconData aiConsent = LucideIcons.sparkles;
 
-  /// Logo aplikasi di `BrandMark` (kalender bercentang).
-  static const IconData brand = LucideIcons.calendarCheck;
+  /// Ikon penanda di panel slide Onboarding (pengganti sementara
+  /// ilustrasi): tugas, pembagian per hari, dan istirahat. Slide fokus
+  /// memakai [focus].
+  static const IconData onboardingTasks = LucideIcons.listChecks;
+  static const IconData onboardingSplit = LucideIcons.calendarClock;
+  static const IconData onboardingRest = LucideIcons.moonStar;
 
   // Status sinkron dan offline (CMP-P15, CMP-P16).
   static const IconData syncSaved = LucideIcons.check;
