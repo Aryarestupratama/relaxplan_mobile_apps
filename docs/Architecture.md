@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Architecture
-Version: 1.07 | Status: Draft | Last updated: 2026-12-15
+Version: 1.08 | Status: Draft | Last updated: 2026-12-15
 Depends on: PRD Relaxplan Mobile, Architecture RelaxMate Mobile, Architecture RelaxBoss (web), Schema Relaxplan Mobile, Rules Relaxplan Mobile | Owner: Founder (solo developer)
 
 Label: `[Verified]` ada sumber (untuk bagian yang disalin dari RelaxMate: Architecture RelaxMate Mobile), `[Inference]` kesimpulan, `[Assumption]` bisa diubah. **Belum ada kode Relaxplan**; semua yang tidak berlabel `[Verified]` adalah rencana dan harus diperbarui mengikuti kode begitu ada (bila berbeda dari kode, kode yang benar). Kedalaman: **Lite**. Dokumen ini hanya mengatur sisi mobile dan tambahan di backend. Subsistem AI (rotasi key, `ChatCompletionClient`, `CrisisDetector`), enkripsi, dan admin tetap di Architecture web dan tidak diulang.
@@ -805,7 +805,7 @@ Hanya tampilan dan cara memilih di dialog; aturan kapan dialog muncul, `SleepCon
 - **Teks 200%:** dialog `scrollable`; judul, kartu, dan tombol membungkus teks; tiap kartu dan tombol >= 48dp.
 - **Verifikasi:** `analyze`, `test`, dan uji manual lolos (dikonfirmasi founder 2026-12-15). Tes diubah: `sleep_conflict_dialog_test` (ditulis ulang: kalimat pembuka, chip, pilihan awal, memilih lalu menerapkan, Kembali, teks 200%, tanpa merah) dan `task_form_sleep_test` (memilih kartu lalu menerapkan; helper `_chooseSleep`).
 
-### 6.57 Onboarding didesain ulang (TASK-P083 kelompok O, ulang; SCR-P02) `[Assumption: belum dijalankan; ikon dan warna panel sementara, OQ-P75]`
+### 6.57 Onboarding didesain ulang (TASK-P083 kelompok O, ulang; SCR-P02) `[Verified: tampilan dikonfirmasi founder 2026-12-15 (`analyze`, `test`, uji manual lolos; hasil per butir tidak dirinci); ikon panel sementara, OQ-P75 [Assumption]]`
 
 Menggantikan tampilan 6.36 bagian Onboarding atas permintaan founder (mockup Onboarding ulang, 2026-12-15). Hanya tampilan; `OnboardingSlide`, `onboardingSlides`, alur "Lewati", "Lanjut", "Buat akun", "Saya sudah punya akun", dan penyimpanan selesai tidak berubah. Tanpa rute, data, skema, paket, izin, atau backend baru.
 
@@ -814,7 +814,7 @@ Menggantikan tampilan 6.36 bagian Onboarding atas permintaan founder (mockup Onb
 - **Susunan slide:** `CustomScrollView` + `SliverFillRemaining(hasScrollBody: false)`: panel di atas, judul dan keterangan (rata kiri) di tengah sisa ruang; menggulir bila ruang kurang (teks 200%, layar pendek).
 - **Tidak dipakai lagi tetapi dibiarkan:** `onboarding_{tasks,split,focus,rest}_illustration.dart` dan teks `onboardingDemo*` di `AppTexts` (untuk dipakai lagi bila founder memilih ilustrasi), `RbSize.onboardingPanelInset`, `onboardingDial`, `onboardingDialStroke`. Tidak ada tesnya.
 - **Tes:** `onboarding_screen_test` diubah (nama tanpa logo, ikon penanda per slide, tanpa keterangan placeholder, panel dekoratif); tes alur, geser, 200%, dan aksesibilitas tetap.
-- **Belum diuji:** `analyze`, `test`, tampilan di perangkat (skala teks 200%, TalkBack, layar pendek), dan nama ikon `LucideIcons.calendarClock` dan `LucideIcons.moonStar` (belum terpakai di kode lain; `listChecks` sudah).
+- **Diuji:** `analyze`, `test`, dan uji manual lolos (dikonfirmasi founder 2026-12-15), termasuk nama ikon `LucideIcons.calendarClock` dan `LucideIcons.moonStar`.
 
 ## 7. Autentikasi (Sanctum Personal Access Token)
 
@@ -1125,3 +1125,4 @@ Alat pengembangan di luar aplikasi: Node.js untuk `tool/mock_api.mjs` dan `tool/
 | 1.05 | 2026-12-15 | TASK-P083 kelompok K: 6.56 (dialog bentrok jam tidur, mockup 28). Belum dijalankan. |
 | 1.06 | 2026-12-15 | 6.56 dikonfirmasi founder (`analyze`, `test`, uji manual lolos). Hanya label. |
 | 1.07 | 2026-12-15 | Bagian 6.57: Onboarding didesain ulang (nama tanpa logo, panel lavender berikon sementara). Belum dijalankan. |
+| 1.08 | 2026-12-15 | 6.57 dikonfirmasi founder (`analyze`, `test`, uji manual lolos). Hanya label. |
