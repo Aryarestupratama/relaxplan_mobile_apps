@@ -23,9 +23,10 @@ import 'package:relaxplan/features/settings/ui/sleep_saver.dart';
 import 'package:relaxplan/shared/widgets/lifestyle_note.dart';
 import 'package:relaxplan/shared/widgets/surface_card.dart';
 
-/// Penyiapan pengingat (SCR-P07, FR-P011, mockup O5): satu kartu berisi
-/// saklar izin notifikasi dan jam tidur, lalu penjelasan izin alarm tepat
-/// waktu dan panduan penghemat baterai. Penjelasan selalu terlihat sebelum
+/// Penyiapan pengingat (SCR-P07, FR-P011, mockup O5 dan 7): dua kartu
+/// terpisah (saklar izin notifikasi; jam tidur), kalimat "bisa diubah di
+/// Pengaturan", lalu penjelasan izin alarm tepat waktu dan panduan
+/// penghemat baterai. Penjelasan selalu terlihat sebelum
 /// izin diminta, dan penolakan bukan galat (RULE-P074).
 ///
 /// [firstRun] `true`: dibuka satu kali setelah masuk (diarahkan router),
@@ -220,26 +221,36 @@ class _ReminderSetupScreenState extends ConsumerState<ReminderSetupScreen>
                               ],
                             ),
                           ),
-                        if (sleep != null) ...<Widget>[
-                          Divider(height: 0, color: colors.border),
-                          SetupRow(
-                            icon: RbIcons.sleep,
-                            iconBackground: colors.softSky,
-                            title: AppTexts.sleepBedtimeLabel,
-                            hint: AppTexts.setupSleepTarget(
-                              sleep.sleepTargetMinutes,
-                            ),
-                            trailing: SetupBedtimePill(
-                              key: const Key('setup_bedtime_pill'),
-                              bedtime: sleep.bedtime,
-                              onTap: () =>
-                                  unawaited(_pickBedtime(sleep.bedtime)),
-                            ),
-                          ),
-                        ],
                       ],
                     ),
                   ),
+                  if (sleep != null) ...<Widget>[
+                    SizedBox(height: space.cardGap),
+                    // Kartu terpisah, bukan satu kartu berpembatas (mockup 7).
+                    SurfaceCard(
+                      padding: EdgeInsets.zero,
+                      child: SetupRow(
+                        icon: RbIcons.sleep,
+                        iconBackground: colors.softSky,
+                        title: AppTexts.sleepBedtimeLabel,
+                        hint: AppTexts.setupSleepTarget(
+                          sleep.sleepTargetMinutes,
+                        ),
+                        trailing: SetupBedtimePill(
+                          key: const Key('setup_bedtime_pill'),
+                          bedtime: sleep.bedtime,
+                          onTap: () => unawaited(_pickBedtime(sleep.bedtime)),
+                        ),
+                      ),
+                    ),
+                  ],
+                  if (widget.firstRun) ...<Widget>[
+                    SizedBox(height: space.md),
+                    Text(
+                      AppTexts.setupFooter,
+                      style: text.small.copyWith(color: colors.textSecondary),
+                    ),
+                  ],
                   if (sleep != null) ...<Widget>[
                     SizedBox(height: space.sm),
                     Text(
@@ -297,14 +308,6 @@ class _ReminderSetupScreenState extends ConsumerState<ReminderSetupScreen>
                           mainAxisSize: MainAxisSize.min,
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: <Widget>[
-                            Text(
-                              AppTexts.setupFooter,
-                              style: text.small.copyWith(
-                                color: colors.textSecondary,
-                              ),
-                              textAlign: TextAlign.center,
-                            ),
-                            SizedBox(height: space.md),
                             FilledButton(
                               key: const Key('setup_start'),
                               onPressed: () => unawaited(_finish()),

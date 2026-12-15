@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Architecture
-Version: 1.10 | Status: Draft | Last updated: 2026-12-15
+Version: 1.11 | Status: Draft | Last updated: 2026-12-15
 Depends on: PRD Relaxplan Mobile, Architecture RelaxMate Mobile, Architecture RelaxBoss (web), Schema Relaxplan Mobile, Rules Relaxplan Mobile | Owner: Founder (solo developer)
 
 Label: `[Verified]` ada sumber (untuk bagian yang disalin dari RelaxMate: Architecture RelaxMate Mobile), `[Inference]` kesimpulan, `[Assumption]` bisa diubah. **Belum ada kode Relaxplan**; semua yang tidak berlabel `[Verified]` adalah rencana dan harus diperbarui mengikuti kode begitu ada (bila berbeda dari kode, kode yang benar). Kedalaman: **Lite**. Dokumen ini hanya mengatur sisi mobile dan tambahan di backend. Subsistem AI (rotasi key, `ChatCompletionClient`, `CrisisDetector`), enkripsi, dan admin tetap di Architecture web dan tidak diulang.
@@ -828,6 +828,16 @@ Hanya tampilan; validasi, `SessionController`, pemetaan galat server (`AuthError
 - **Tes:** `auth_screens_test` bertambah (tampilan Masuk dan Daftar, syarat kata sandi berubah saat diketik, kotak centang); tes lama dan tes aksesibilitas tidak diubah.
 - **Diuji:** `analyze`, `test`, dan uji manual lolos (dikonfirmasi founder 2026-12-15), termasuk nama ikon `LucideIcons.circleCheck` dan `LucideIcons.circle`.
 
+### 6.59 Penyiapan selaras mockup 7 (TASK-P083 kelompok O, ulang; SCR-P07) `[Assumption: belum dijalankan]`
+
+Hanya tata letak di `ReminderSetupScreen`; izin, saklar, pemilih jam tidur, `SetupRow`, dan alur "Mulai pakai" atau "Nanti saja" tidak berubah. Tanpa data, skema, paket, izin, atau backend.
+
+- **Dua kartu terpisah:** baris "Izinkan notifikasi" (beserta kartu penolakan bila ada) dan baris "Jam tidur" masing-masing di `SurfaceCard` sendiri dengan jarak `cardGap`, bukan satu kartu berpembatas (`Divider` dihapus).
+- **Kalimat "Kamu bisa mengubah ini di Pengaturan.":** pindah dari atas tombol di dasar layar ke tepat di bawah kartu, rata kiri, hanya pada kunjungan pertama (`firstRun`). Di dasar layar kini hanya "Mulai pakai Relaxplan" dan "Nanti saja".
+- **Dipertahankan (OQ-P46):** kalimat "Boleh diisi nanti...", `LifestyleNote`, kartu izin alarm, dan panduan baterai, kini di bawah kalimat tadi.
+- **Tes:** `reminder_setup_screen_test` bertambah dua (dua kartu terpisah, letak kalimat); tes lain tidak diubah.
+- **Belum diuji:** `analyze`, `test`, tampilan di perangkat (teks 200%, layar pendek).
+
 ## 7. Autentikasi (Sanctum Personal Access Token)
 
 | Hal | Keputusan |
@@ -1140,3 +1150,4 @@ Alat pengembangan di luar aplikasi: Node.js untuk `tool/mock_api.mjs` dan `tool/
 | 1.08 | 2026-12-15 | 6.57 dikonfirmasi founder (`analyze`, `test`, uji manual lolos). Hanya label. |
 | 1.09 | 2026-12-15 | Bagian 6.58: Masuk dan Daftar selaras mockup 5 dan 6 (`AuthPage` `showBrand` dan `footer`, `PasswordRules`). Belum dijalankan. |
 | 1.10 | 2026-12-15 | 6.58 dikonfirmasi founder (`analyze`, `test`, uji manual lolos). Hanya label. |
+| 1.11 | 2026-12-15 | Bagian 6.59: Penyiapan selaras mockup 7 (dua kartu, kalimat di bawah kartu). Belum dijalankan. |

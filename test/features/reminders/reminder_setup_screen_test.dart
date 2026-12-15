@@ -11,6 +11,7 @@ import 'package:relaxplan/features/reminders/state/setup_providers.dart';
 import 'package:relaxplan/features/reminders/ui/reminder_setup_screen.dart';
 import 'package:relaxplan/features/settings/state/settings_actions.dart';
 import 'package:relaxplan/features/settings/state/settings_providers.dart';
+import 'package:relaxplan/shared/widgets/surface_card.dart';
 
 import 'reminder_test_fakes.dart';
 
@@ -162,6 +163,69 @@ void main() {
     await tester.tap(find.text('Batal'));
     await tester.pumpAndSettle();
     expect(actions.calls, isEmpty);
+  });
+
+  testWidgets('mockup 7: saklar dan jam tidur di dua kartu terpisah', (
+    tester,
+  ) async {
+    _tall(tester);
+    await tester.pumpWidget(
+      _app(
+        permissions: FakeReminderPermissions(),
+        launcher: FakeSettingsLauncher(),
+        prefs: FakeSetupPreferences(),
+        firstRun: true,
+        sleepActions: _SleepActions(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final Finder notifCard = find.ancestor(
+      of: find.byKey(const Key('notif_switch')),
+      matching: find.byType(SurfaceCard),
+    );
+    final Finder sleepCard = find.ancestor(
+      of: find.byKey(const Key('setup_bedtime_pill')),
+      matching: find.byType(SurfaceCard),
+    );
+    expect(notifCard, findsOneWidget);
+    expect(sleepCard, findsOneWidget);
+    expect(
+      tester.getTopLeft(sleepCard).dy,
+      greaterThan(tester.getBottomLeft(notifCard).dy),
+    );
+  });
+
+  testWidgets('kalimat "diubah di Pengaturan" tepat di bawah kartu', (
+    tester,
+  ) async {
+    _tall(tester);
+    await tester.pumpWidget(
+      _app(
+        permissions: FakeReminderPermissions(),
+        launcher: FakeSettingsLauncher(),
+        prefs: FakeSetupPreferences(),
+        firstRun: true,
+        sleepActions: _SleepActions(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final double footer = tester.getTopLeft(find.text(AppTexts.setupFooter)).dy;
+    expect(
+      footer,
+      greaterThan(
+        tester.getBottomLeft(find.byKey(const Key('setup_bedtime_pill'))).dy,
+      ),
+    );
+    expect(
+      footer,
+      lessThan(tester.getTopLeft(find.text(AppTexts.setupSleepHint)).dy),
+    );
+    expect(
+      footer,
+      lessThan(tester.getTopLeft(find.byKey(const Key('setup_start'))).dy),
+    );
   });
 
   testWidgets('pengaturan gagal dibaca: baris jam tidur tidak tampil', (
