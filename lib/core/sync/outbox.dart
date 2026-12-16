@@ -14,7 +14,14 @@ enum SyncEntity {
   subtask('subtask'),
   settings('settings'),
   focusSession('focus_session'),
-  note('note');
+  note('note'),
+
+  /// Tautan lampiran: entitas sinkron penuh (TASK-P100).
+  link('link'),
+
+  /// Metadata lampiran berkas: hanya dibaca lewat pull. Berkasnya naik dan
+  /// turun lewat API-P004 sampai P006, jadi tidak pernah masuk antrean.
+  attachment('attachment');
 
   const SyncEntity(this.wireName);
 

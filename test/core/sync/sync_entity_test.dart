@@ -14,7 +14,14 @@ void main() {
       'settings',
       'focus_session',
       'note',
+      'link',
+      'attachment',
     ]);
+  });
+
+  test('link dan attachment dikenal (Fase 3, TASK-P100)', () {
+    expect(SyncEntity.fromWire('link'), SyncEntity.link);
+    expect(SyncEntity.fromWire('attachment'), SyncEntity.attachment);
   });
 
   test('fromWire mengenali nama kontrak, bukan nama Dart', () {
@@ -24,7 +31,7 @@ void main() {
   });
 
   test('fromWire mengembalikan null untuk entitas yang belum dikenal', () {
-    expect(SyncEntity.fromWire('attachment'), isNull);
+    expect(SyncEntity.fromWire('tag'), isNull);
     expect(SyncEntity.fromWire(''), isNull);
     expect(SyncEntity.fromWire(null), isNull);
   });

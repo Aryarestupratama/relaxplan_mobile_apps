@@ -7,6 +7,7 @@ import 'package:relaxplan/core/config/app_constants.dart';
 import 'package:relaxplan/core/db/app_database.dart';
 import 'package:relaxplan/core/error/api_error_kind.dart';
 import 'package:relaxplan/core/error/api_exception.dart';
+import 'package:relaxplan/core/sync/attachment_uploader.dart';
 import 'package:relaxplan/core/sync/outbox.dart';
 import 'package:relaxplan/core/sync/pull_applier.dart';
 import 'package:relaxplan/core/sync/sync_batcher.dart';
@@ -32,6 +33,7 @@ class SyncEngine {
     required this._applier,
     required this._clock,
     this.onRemoteChanges,
+    this.uploader,
   });
 
   static const String _pullPath = '/relaxplan/sync/pull';
@@ -47,6 +49,11 @@ class SyncEngine {
   /// Dipanggil setelah pull mengubah data lokal; dipakai untuk
   /// `ReminderScheduler.replan()` (Architecture 6.1 langkah 3).
   final Future<void> Function()? onRemoteChanges;
+
+  /// Mengunggah dan menghapus lampiran berkas setelah mutasi terkirim (tugas
+  /// atau catatan pemiliknya harus sudah ada di server) dan sebelum tarik
+  /// (TASK-P100). `null` pada pengujian yang tidak memakai lampiran.
+  final AttachmentUploader? uploader;
 
   Future<SyncReport>? _running;
   bool _again = false;
@@ -78,6 +85,7 @@ class SyncEngine {
   Future<SyncReport> _runOnce() async {
     try {
       final int pushed = await _push();
+      await uploader?.run();
       final _PullResult pulled = await _pull();
       await _state.setLastSyncedAt(_clock().toUtc().toIso8601String());
       if (pulled.written > 0) {
@@ -304,6 +312,12 @@ class SyncEngine {
       case SyncEntity.focusSession:
         await (_db.update(_db.focusSessions)..where((f) => f.id.equals(id)))
             .write(FocusSessionsCompanion(updatedAt: Value(updatedAt)));
+      case SyncEntity.link:
+        await (_db.update(_db.attachmentLinks)..where((l) => l.id.equals(id)))
+            .write(AttachmentLinksCompanion(updatedAt: Value(updatedAt)));
+      case SyncEntity.attachment:
+        // Hanya baca: tidak pernah ada mutasi `attachment` di antrean.
+        break;
     }
   }
 

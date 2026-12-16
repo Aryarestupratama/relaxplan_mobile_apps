@@ -109,6 +109,67 @@ class ApiClient {
     );
   }
 
+  /// Mengunggah satu berkas sebagai `multipart/form-data` (API-P004).
+  /// [fields] ikut sebagai kolom teks. Isi dan nama berkas tidak dicatat di
+  /// log (RULE-P040).
+  Future<JsonMap> upload(
+    String path, {
+    required Map<String, String> fields,
+    required String fileField,
+    required String filePath,
+    required String fileName,
+    Duration? timeout,
+  }) async {
+    final Response<Object?> response;
+    try {
+      final FormData form = FormData.fromMap(<String, Object>{
+        ...fields,
+        fileField: await MultipartFile.fromFile(filePath, filename: fileName),
+      });
+      response = await _dio.request<Object?>(
+        path,
+        data: form,
+        options: Options(
+          method: 'POST',
+          contentType: Headers.multipartFormDataContentType,
+          sendTimeout: timeout,
+          receiveTimeout: timeout,
+          extra: <String, Object?>{AuthInterceptor.skipAuthKey: false},
+        ),
+      );
+    } on DioException catch (error) {
+      throw mapDioException(error);
+    }
+    return _unwrap(response);
+  }
+
+  /// Mengunduh isi berkas mentah (API-P005). Kegagalan dipetakan dari status
+  /// HTTP karena badan galat tidak dibaca pada unduhan biner.
+  Future<List<int>> getBytes(String path, {Duration? timeout}) async {
+    final Response<List<int>> response;
+    try {
+      response = await _dio.request<List<int>>(
+        path,
+        options: Options(
+          method: 'GET',
+          responseType: ResponseType.bytes,
+          receiveTimeout: timeout,
+          extra: <String, Object?>{AuthInterceptor.skipAuthKey: false},
+        ),
+      );
+    } on DioException catch (error) {
+      throw mapDioException(error);
+    }
+    final List<int>? bytes = response.data;
+    if (bytes == null) {
+      throw const ApiException(
+        kind: ApiErrorKind.invalidResponse,
+        message: AppTexts.errorGeneric,
+      );
+    }
+    return bytes;
+  }
+
   Future<JsonMap> _send(
     String method,
     String path, {

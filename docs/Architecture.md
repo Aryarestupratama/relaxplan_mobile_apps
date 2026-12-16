@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Architecture
-Version: 1.17 | Status: Draft | Last updated: 2026-12-16
+Version: 1.18 | Status: Draft | Last updated: 2026-12-17
 Depends on: PRD Relaxplan Mobile, Architecture RelaxMate Mobile, Architecture RelaxBoss (web), Schema Relaxplan Mobile, Rules Relaxplan Mobile | Owner: Founder (solo developer)
 
 Label: `[Verified]` ada sumber (untuk bagian yang disalin dari RelaxMate: Architecture RelaxMate Mobile), `[Inference]` kesimpulan, `[Assumption]` bisa diubah. **Belum ada kode Relaxplan**; semua yang tidak berlabel `[Verified]` adalah rencana dan harus diperbarui mengikuti kode begitu ada (bila berbeda dari kode, kode yang benar). Kedalaman: **Lite**. Dokumen ini hanya mengatur sisi mobile dan tambahan di backend. Subsistem AI (rotasi key, `ChatCompletionClient`, `CrisisDetector`), enkripsi, dan admin tetap di Architecture web dan tidak diulang.
@@ -843,6 +843,16 @@ Hanya tata letak di `ReminderSetupScreen`; izin, saklar, pemilih jam tidur, `Set
 - **Tes:** `reminder_setup_screen_test` bertambah dua (dua kartu terpisah, letak kalimat); tes lain tidak diubah.
 - **Diuji:** `analyze`, `test`, dan uji manual lolos (dikonfirmasi founder 2026-12-15).
 
+### 6.60 Lampiran, sisi data (TASK-P100; FR-P032, OQ-P81) `[Unverified: kode dan tes ditulis 2026-12-17; `build_runner`, `analyze`, `test` belum dijalankan founder]`
+
+Tanpa tampilan (UI di TASK-P101). Drift skema 8: tabel `attachments` (metadata; `transfer_state` `synced`, `queued`, `failed`, `deleting`; `last_error_code`) dan `attachment_links`; kursor pull dibuang saat naik skema. `SyncEntity` bertambah `link` (dua arah lewat `outbox`, `LinkRepository`) dan `attachment` (hanya baca lewat pull; tidak pernah masuk antrean). Berkas tidak ada di basis data: `AttachmentFileStore` menyimpannya di folder dukungan aplikasi (`path_provider`, dependency baru) dengan nama sama dengan ID lampiran, sebagai salinan antrean lalu cache unduhan.
+
+- **Unggah dan hapus:** `AttachmentUploader` dijalankan `SyncEngine` setelah push dan sebelum pull. Unggahan menunggu bila tugas atau catatan pemilik masih punya mutasi di antrean (server menolak pemilik yang belum ada); pemilik yang sudah dihapus lokal membuang antrean. Penolakan pasti (`file_too_large`, `unsupported_type`, `attachments_limit`, `quota_exceeded`, `conflict`) menandai baris `failed` dengan kodenya; `owner_not_found` tetap antre; galat jaringan, batas laju, dan sesi dilempar ke `SyncEngine`; galat server lain menghentikan putaran itu saja. Hapus lampiran di server menyembunyikan baris (`deleting`) lalu DELETE saat sinkron; yang belum pernah terkirim dibuang saat itu juga. Tanpa pengulangan otomatis (RULE-P044).
+- **Repository:** `AttachmentRepository` (`addFile` memeriksa ekstensi, 5 MB, 3 per pemilik, lalu menyalin berkas; `remove`, `retry`, `openFile` memakai cache atau mengunduh, `fetchQuota`), `LinkRepository` (`http`/`https`, deskripsi wajib maks. 200, maks. 10 per pemilik), `dropOwnerAttachments` (dipanggil `TaskRepository.delete` dan `NoteRepository.delete`). `ApiClient` bertambah `upload` (multipart) dan `getBytes`. Provider di `features/attachments/state`.
+- **Pembersihan:** berkas tanpa baris dibuang setelah tiap putaran (kecuali yang lebih muda dari 5 menit); keluar akun menghapus semua berkas (`localDataWiperProvider`).
+- **Catatan audit:** `tool/privacy_audit.mjs` memberi WARN pada akses `File(...)` dan `writeAsBytes` (RULE-P031 ditinjau: hanya folder privat aplikasi). Pemilih berkas belum ada: OQ-P83.
+- **`[Assumption]`:** tipe diperiksa dari ekstensi sebelum unggah (server memeriksa isi); `mime` lokal diganti jawaban server.
+
 ## 7. Autentikasi (Sanctum Personal Access Token)
 
 | Hal | Keputusan |
@@ -1162,3 +1172,4 @@ Alat pengembangan di luar aplikasi: Node.js untuk `tool/mock_api.mjs` dan `tool/
 | 1.15 | 2026-12-16 | TASK-P097: jam per bagian di Bagi dengan AI (`preferred_period`, `start_time`, `end_time`), pengingat hasil, `SplitConflicts` (6.25). Belum diuji. |
 | 1.16 | 2026-12-16 | TASK-P098 (SCR-P13): jam belajar favorit dan Ingatkan saya di formulir Bagi dengan AI (6.23). Belum diuji. |
 | 1.17 | 2026-12-17 | TASK-P099 (server): API-P004 sampai P006 dan P011, entitas sinkron `link` dan `attachment`, batas lampiran di `GET /config`. Klien menyusul di TASK-P100. Belum diuji. |
+| 1.18 | 2026-12-17 | TASK-P100: Drift skema 8 (`attachments`, `attachment_links`), entitas sinkron `link` dan `attachment`, `AttachmentUploader`, repository lampiran dan tautan, dependency `path_provider` (6.60). Belum dijalankan. |

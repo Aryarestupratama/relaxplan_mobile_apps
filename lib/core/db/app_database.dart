@@ -1,6 +1,8 @@
 import 'package:drift/drift.dart';
 import 'package:relaxplan/core/sync/sync_state_store.dart';
 import 'package:relaxplan/core/config/app_constants.dart';
+import 'package:relaxplan/core/db/tables/attachment_links.dart';
+import 'package:relaxplan/core/db/tables/attachments.dart';
 import 'package:relaxplan/core/db/tables/categories.dart';
 import 'package:relaxplan/core/db/tables/focus_sessions.dart';
 import 'package:relaxplan/core/db/tables/inbox_notifications.dart';
@@ -30,6 +32,8 @@ part 'app_database.g.dart';
     FocusSessions,
     InboxNotifications,
     Notes,
+    Attachments,
+    AttachmentLinks,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -38,7 +42,7 @@ class AppDatabase extends _$AppDatabase {
   /// Naikkan setiap perubahan skema dan tambah langkah di [migration]
   /// (RULE-P037). Berkas `app_database.g.dart` di-commit (TASK-P005).
   @override
-  int get schemaVersion => 7;
+  int get schemaVersion => 8;
 
   /// Menghapus seluruh data lokal akun lalu membuat ulang baris pengaturan
   /// bawaan, dalam satu transaksi. Hanya untuk keluar akun dan sesi yang
@@ -140,6 +144,19 @@ class AppDatabase extends _$AppDatabase {
         // kolom ini untuk tugas yang sudah ada; data lain tidak disentuh
         // (RULE-P037).
         await migrator.addColumn(tasks, tasks.reminderOffsets);
+        await (delete(
+          syncStateEntries,
+        )..where((s) => s.key.equals(SyncStateStore.cursorKey))).go();
+      }
+      if (from < 8) {
+        // TASK-P100 (Fase 3): lampiran berkas dan tautan. Kursor dibuang
+        // karena versi lama melewati entitas `attachment` dan `link`; pull
+        // berikutnya menarik semuanya lagi. Antrean dan baris lokal tidak
+        // disentuh (RULE-P037).
+        await migrator.createTable(attachments);
+        await migrator.createIndex(idxAttachmentsOwner);
+        await migrator.createTable(attachmentLinks);
+        await migrator.createIndex(idxAttachmentLinksOwner);
         await (delete(
           syncStateEntries,
         )..where((s) => s.key.equals(SyncStateStore.cursorKey))).go();

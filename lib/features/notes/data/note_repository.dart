@@ -1,6 +1,8 @@
 import 'package:drift/drift.dart';
 import 'package:relaxplan/core/db/app_database.dart';
 import 'package:relaxplan/core/sync/outbox.dart';
+import 'package:relaxplan/features/attachments/data/attachment_repository.dart';
+import 'package:relaxplan/features/attachments/data/attachment_values.dart';
 import 'package:relaxplan/features/notes/data/note_draft.dart';
 
 /// Baca dan tulis catatan (RULE-P022, RULE-P034).
@@ -84,8 +86,16 @@ class NoteRepository {
   Future<void> setPinned(String id, {required bool pinned}) =>
       _write(id, NotesCompanion(isPinned: Value(pinned)), SyncOp.upsert);
 
-  Future<void> delete(String id) =>
-      _write(id, const NotesCompanion(isDeleted: Value(true)), SyncOp.delete);
+  Future<void> delete(String id) {
+    return _db.transaction(() async {
+      await _write(
+        id,
+        const NotesCompanion(isDeleted: Value(true)),
+        SyncOp.delete,
+      );
+      await dropOwnerAttachments(_db, AttachmentOwner.note, id);
+    });
+  }
 
   Future<void> _write(String id, NotesCompanion change, SyncOp op) {
     return _db.transaction(() async {

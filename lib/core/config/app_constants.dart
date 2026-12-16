@@ -174,6 +174,25 @@ abstract final class AppConstants {
   /// Lama maksimum menunggu sinkron sebelum keluar akun (Architecture 6.5).
   static const Duration signOutSyncWait = Duration(seconds: 8);
 
+  /// Lampiran (FR-P032, OQ-P81). Batas server hanya nilai cadangan: kuota dan
+  /// batas per pemilik yang sebenarnya dibaca dari `GET
+  /// /relaxplan/attachments/quota`; klien memeriksa lebih dulu agar pengguna
+  /// tidak menunggu unggahan yang pasti ditolak.
+  static const int attachmentFileMaxBytes = 5 * 1024 * 1024;
+  static const int attachmentsPerItem = 3;
+  static const int attachmentQuotaBytes = 50 * 1024 * 1024;
+  static const int linksPerItem = 10;
+  static const int linkUrlMaxChars = 2000;
+  static const int linkDescriptionMaxChars = 200;
+  static const int attachmentNameMaxChars = 200;
+
+  /// Batas waktu kirim satu berkas (jaringan lambat) dan unduh satu berkas.
+  static const Duration attachmentTransferTimeout = Duration(minutes: 2);
+
+  /// Berkas lampiran di penyimpanan lokal yang tidak punya baris dan lebih
+  /// muda dari ini tidak dibersihkan (salinan baru sedang ditulis).
+  static const Duration attachmentOrphanGrace = Duration(minutes: 5);
+
   /// Kata yang harus diketik pengguna sebelum akun dihapus (SCR-P20).
   static const String deleteAccountConfirmWord = 'hapus';
 

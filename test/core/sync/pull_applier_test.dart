@@ -376,7 +376,7 @@ void main() {
           'data': <String, Object?>{'priority': 1},
         },
         <String, Object?>{
-          'entity': 'attachment',
+          'entity': 'tag',
           'id': 'f',
           'deleted': false,
           'updated_at': '2026-12-06T09:00:00.000000Z',

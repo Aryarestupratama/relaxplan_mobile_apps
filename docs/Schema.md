@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Schema
-Version: 0.21 | Status: Draft | Last updated: 2026-12-13
+Version: 0.22 | Status: Draft | Last updated: 2026-12-17
 Depends on: PRD Relaxplan Mobile, Architecture Relaxplan Mobile, Schema RelaxBoss (web) | Owner: Founder (solo developer)
 
 Label: `[Assumption]` bisa diubah. Migration server Fase 1 ditulis di TASK-P010 (repo web, `2026_12_06_000018` sampai `000024`); tabel lokal (bagian 3) sudah ada di kode sejak TASK-P030. Dokumen ini harus diperbarui mengikuti kode (RULE-P005). Kedalaman: **Lite**. Skema ini menambah tabel di database RelaxBoss yang sama (MySQL, Laravel); tabel pengguna, token, consent, dan lainnya tidak diubah kecuali dicatat di bawah. Dokumen ini juga memuat tabel **lokal** di perangkat (Drift).
@@ -279,6 +279,12 @@ Pasangan kunci dan nilai: `device_id` (UUID instalasi, dibuat saat sinkron perta
 
 Ditulis `ReminderScheduler` saat pengingat dijadwalkan (bukan saat berbunyi; tanpa proses latar belakang). Pengingat yang dibatalkan sebelum berbunyi dibuang; riwayat dibuang otomatis setelah 30 hari (kecuali masih ditunda ke masa depan) dan saat keluar akun (`clearAllData`). Tidak disinkron. Migrasi 4 ke 5 hanya membuat tabel.
 
+### ENT-L05 `attachments` dan ENT-L06 `attachment_links` (Fase 3, TASK-P100, skema Drift 8)
+
+`attachments`: `id` PK, `owner_type` (`task`, `note`), `owner_id`, `original_name`, `mime`, `size_bytes`, `transfer_state` (`synced`, `queued`, `failed`, `deleting`; bawaan `synced`), `last_error_code` nullable, `created_at`, `updated_at`. Indeks `idx_attachments_owner`. Hanya metadata; isi berkas di folder privat aplikasi bernama sama dengan `id`. Tanpa `is_deleted`: hapus lewat `deleting` lalu baris dibuang. Disinkron hanya-baca lewat pull (entitas `attachment`).
+
+`attachment_links`: `id` PK, `owner_type`, `owner_id`, `url`, `description`, `created_at`, `updated_at`, `is_deleted`. Indeks `idx_attachment_links_owner`. Entitas sinkron penuh `link`. Tanpa kunci asing, sama dengan server.
+
 ---
 
 ### Preferensi: tugas yang sudah ditanya dialog jam tidur (`shared_preferences`, TASK-P078)
@@ -351,3 +357,4 @@ Objek di balasan `pull` menambah `updated_at` (ISO UTC 6 digit) di tingkat perub
 | 0.19 | 2026-12-14 | TASK-P078: preferensi lokal `sleep_prompted_ids` (tugas yang sudah ditanya dialog jam tidur). Tanpa perubahan skema Drift atau server. |
 | 0.20 | 2026-12-14 | TASK-P091: ENT-P08 `is_pinned`; skema lokal versi 6 (`notes`, kursor pull direset). |
 | 0.21 | 2026-12-17 | TASK-P099: ENT-P09 (xlsx dan docx, kuota 50 MB, tombstone, ikut pull) dan ENT-P11 `relaxplan_links` (server). Skema Drift menyusul di TASK-P100. |
+| 0.22 | 2026-12-17 | TASK-P100: ENT-L05 `attachments` dan ENT-L06 `attachment_links` (skema lokal 8, kursor pull direset). |

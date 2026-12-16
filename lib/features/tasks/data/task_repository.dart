@@ -1,6 +1,8 @@
 import 'package:drift/drift.dart';
 import 'package:relaxplan/core/db/app_database.dart';
 import 'package:relaxplan/core/sync/outbox.dart';
+import 'package:relaxplan/features/attachments/data/attachment_repository.dart';
+import 'package:relaxplan/features/attachments/data/attachment_values.dart';
 import 'package:relaxplan/features/tasks/data/task_draft.dart';
 import 'package:relaxplan/features/tasks/data/task_sync_mapper.dart';
 import 'package:relaxplan/features/tasks/data/task_values.dart';
@@ -183,6 +185,7 @@ class TaskRepository {
         op: SyncOp.delete,
         entityId: id,
       );
+      await dropOwnerAttachments(_db, AttachmentOwner.task, id);
 
       final String? planId = task.planId;
       if (planId != null) {

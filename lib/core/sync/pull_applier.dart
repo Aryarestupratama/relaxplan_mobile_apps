@@ -13,7 +13,7 @@ class PullApplyResult {
   final int applied;
 
   /// Dilewati: ada perubahan lokal yang menunggu, lebih lama dari baris
-  /// lokal, atau entitas yang belum dikenal klien (mis. `note`, Fase 3).
+  /// lokal, atau entitas yang belum dikenal klien.
   final int skipped;
 
   /// Bentuk data tidak sesuai kontrak; dilewati tanpa menghentikan sinkron.
@@ -118,6 +118,16 @@ class PullApplier {
         await (_db.delete(
           _db.focusSessions,
         )..where((f) => f.id.equals(id))).go();
+      case SyncEntity.link:
+        await (_db.delete(
+          _db.attachmentLinks,
+        )..where((l) => l.id.equals(id))).go();
+      case SyncEntity.attachment:
+        // Berkas lokalnya (cache atau salinan) dibersihkan oleh
+        // `AttachmentUploader` setelah putaran sinkron.
+        await (_db.delete(
+          _db.attachments,
+        )..where((a) => a.id.equals(id))).go();
       case SyncEntity.settings:
         return false;
     }
@@ -149,6 +159,10 @@ class PullApplier {
         return _upsertFocusSession(id, updatedAt, rawData, force);
       case SyncEntity.note:
         return _upsertNote(id, updatedAt, rawData, force);
+      case SyncEntity.link:
+        return _upsertLink(id, updatedAt, rawData, force);
+      case SyncEntity.attachment:
+        return _upsertAttachment(id, updatedAt, rawData, force);
     }
   }
 
@@ -531,6 +545,93 @@ class PullApplier {
           .insert(row.copyWith(createdAt: Value(updatedAt)));
     } else {
       await (_db.update(_db.notes)..where((n) => n.id.equals(id))).write(row);
+    }
+    return true;
+  }
+
+  Future<bool> _upsertLink(
+    String id,
+    String updatedAt,
+    JsonMap d,
+    bool force,
+  ) async {
+    final AttachmentLink? existing = await (_db.select(
+      _db.attachmentLinks,
+    )..where((l) => l.id.equals(id))).getSingleOrNull();
+    if (existing != null && _stale(existing.updatedAt, updatedAt, force)) {
+      return false;
+    }
+    final AttachmentLinksCompanion row = AttachmentLinksCompanion(
+      id: Value(id),
+      ownerType: Value(_requireString(d, 'owner_type')),
+      ownerId: Value(_requireString(d, 'owner_id')),
+      url: Value(_requireString(d, 'url')),
+      description: Value(_requireString(d, 'description')),
+      updatedAt: Value(updatedAt),
+      isDeleted: const Value(false),
+    );
+    if (existing == null) {
+      await _db
+          .into(_db.attachmentLinks)
+          .insert(row.copyWith(createdAt: Value(updatedAt)));
+    } else {
+      await (_db.update(
+        _db.attachmentLinks,
+      )..where((l) => l.id.equals(id))).write(row);
+    }
+    return true;
+  }
+
+  /// Metadata lampiran (hanya baca). Lampiran yang pengguna hapus di
+  /// perangkat ini (`deleting`) tidak dihidupkan lagi oleh pull: DELETE ke
+  /// server masih menunggu.
+  Future<bool> _upsertAttachment(
+    String id,
+    String updatedAt,
+    JsonMap d,
+    bool force,
+  ) async {
+    final Attachment? existing = await (_db.select(
+      _db.attachments,
+    )..where((a) => a.id.equals(id))).getSingleOrNull();
+    if (existing != null &&
+        (existing.transferState == 'deleting' ||
+            _stale(existing.updatedAt, updatedAt, force))) {
+      return false;
+    }
+    final String ownerType = _requireString(d, 'owner_type');
+    final String ownerId = _requireString(d, 'owner_id');
+    final String name = _requireString(d, 'original_name');
+    final String mime = _requireString(d, 'mime');
+    final int size = _requireInt(d, 'size_bytes');
+    if (existing == null) {
+      await _db
+          .into(_db.attachments)
+          .insert(
+            AttachmentsCompanion.insert(
+              id: id,
+              ownerType: ownerType,
+              ownerId: ownerId,
+              originalName: name,
+              mime: mime,
+              sizeBytes: size,
+              createdAt: updatedAt,
+              updatedAt: updatedAt,
+            ),
+          );
+    } else {
+      await (_db.update(_db.attachments)..where((a) => a.id.equals(id))).write(
+        AttachmentsCompanion(
+          ownerType: Value(ownerType),
+          ownerId: Value(ownerId),
+          originalName: Value(name),
+          mime: Value(mime),
+          sizeBytes: Value(size),
+          transferState: const Value('synced'),
+          lastErrorCode: const Value(null),
+          updatedAt: Value(updatedAt),
+        ),
+      );
     }
     return true;
   }
