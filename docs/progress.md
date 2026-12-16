@@ -11,8 +11,8 @@ Dibaca pertama setiap sesi (RULE-P001); prosedur kerja ada di `docs/Workflow.md`
 | Hal | Status terbaru |
 |---|---|
 | Tahap | Fase 1 dibangun (TASK-P062 persiapan rilis tersisa, paling akhir). Fase 2 dibangun. Fase 3 (Catatan) dibangun kecuali lampiran (P094 Blocked). **Rilis satu kali setelah semua fitur** (OQ-P28). |
-| Redesign UI | TASK-P083 (selaras mockup) dikerjakan per kelompok. Semua kelompok yang diserahkan sampai 2026-12-15 sudah selaras dan dikonfirmasi founder: Onboarding (diulang 2x), Penyiapan, Masuk, Daftar, Beranda (isi dan kosong), Tambah tugas, Bagi dengan AI (input, memuat, pratinjau, sukses), Jadwal (minggu, bulan), Detail tugas, Pilih tampilan, Fokus (siap mulai, berjalan, istirahat, ringkasan), Pengaturan, Tidur dan istirahat, Notifikasi, Dialog bentrok jam tidur, Catatan (baru dan ubah, Tracker). Beranda (isi dan kosong, mockup 8, 8b, 9) dikonfirmasi lolos uji oleh founder 2026-12-16. **Doing, menunggu uji founder:** Tambah tugas (mockup 10) dan Tenggat dan pengingat (mockup 11), termasuk pengingat per tugas (kolom `reminder_offsets` pada tugas, Drift skema 7, migration web `000031`). Rincian per layar di `archive/selisih-mockup-2026-12-15.md`. |
-| Berikutnya | **TASK-P082** (uji Fase 2). Alasan: tersisa selain P062 (paling akhir), P083 (dijeda, menunggu mockup berikutnya), dan task Blocked. |
+| Redesign UI | TASK-P083 (selaras mockup) dikerjakan per kelompok. Semua kelompok yang diserahkan sampai 2026-12-15 sudah selaras dan dikonfirmasi founder: Onboarding (diulang 2x), Penyiapan, Masuk, Daftar, Beranda (isi dan kosong), Tambah tugas, Bagi dengan AI (input, memuat, pratinjau, sukses), Jadwal (minggu, bulan), Detail tugas, Pilih tampilan, Fokus (siap mulai, berjalan, istirahat, ringkasan), Pengaturan, Tidur dan istirahat, Notifikasi, Dialog bentrok jam tidur, Catatan (baru dan ubah, Tracker). Beranda (mockup 8, 8b, 9) dan Tambah tugas serta Tenggat dan pengingat (mockup 10 dan 11, termasuk pengingat per tugas: kolom `reminder_offsets`, Drift skema 7, migration web `000031`) dikonfirmasi lolos uji oleh founder 2026-12-16. Tidak ada kelompok Doing. Rincian per layar di `archive/selisih-mockup-2026-12-15.md`. |
+| Berikutnya | **TASK-P082** (uji Fase 2; jalankan `flutter test` penuh lebih dulu, Workflow 5). Alasan: tersisa selain P062 (paling akhir), P083 (dijeda, menunggu mockup berikutnya), dan task Blocked. |
 | Pemblokir | Tidak ada yang menahan P082. Keputusan founder yang masih menunggu: lihat bagian 4. |
 | Keputusan terbaru | 2026-12-13: navigasi bawah mengikuti desain Stitch (Beranda, Jadwal, "+", Fokus, Catatan; OQ-DP2). 2026-12-12: rilis menunggu semua fitur, tanpa rilis bertahap (OQ-P28; Fase 3 dan 4 dikerjakan sebelum rilis); teks tugas tidak melewati `CrisisDetector` (OQ-P5; RULE-P047 tidak berlaku); kontak asli Healing119.id dipakai (OQ-P27; nomor dicoba ditelepon sebelum rilis); halaman web `/privasi` dan `/ketentuan` tidak diubah (OQ-P21); teks Privasi dan toko tidak boleh mengklaim enkripsi data tugas (OQ-P14 ditunda). |
 | Identitas | Paket Dart `relaxplan`; ID aplikasi `id.my.relaxboss.relaxplan`; nama "Relaxplan" dipakai (OQ-P9); Android dulu. |
@@ -138,12 +138,11 @@ Simpan 5 entri terakhir, satu baris pendek tiap entri. Entri lama dipindah ke `a
 
 | Tanggal | Ringkasan |
 |---|---|
-| 2026-12-16 | TASK-P083 kelompok Tambah tugas (mockup 10) dan Tenggat dan pengingat (mockup 11) beserta pengingat per tugas (mobile dan web). Beranda dikonfirmasi Done. Doing; belum diuji. |
+| 2026-12-16 | TASK-P083 kelompok Tambah tugas (mockup 10) dan Tenggat dan pengingat (mockup 11), pengingat per tugas (mobile dan web). Done (`analyze`, `test`, uji manual lolos; founder). OQ-P77, OQ-P78 Open. |
 | 2026-12-15 | TASK-P083 kelompok B (ulang): Beranda selaras mockup 8 dan 8b (strip prioritas, filter status, chip kategori). Doing; belum diuji. |
 | 2026-12-15 | Fitur tautan ke RelaxMate dibatalkan: TASK-P081, OQ-P35, FR-P042, SCR-P46, dan TL-P01 dihapus; teks aplikasi tidak lagi menyebut Relaxmate. Belum diuji. |
 | 2026-12-15 | Dokumen disederhanakan: `progress.md` 5.0, `Workflow.md` 1.0, Rules 0.4; progress lama dipecah ke `archive/` tanpa mengubah isi. Tanpa perubahan kode. |
 | 2026-12-15 | TASK-P083 kelompok O (ulang 2): Penyiapan SCR-P07 selaras mockup 7. Done (`analyze`, `test`, uji manual lolos; founder). |
-| 2026-12-15 | TASK-P083 kelompok X: Masuk dan Daftar (mockup 5 dan 6; SCR-P04, SCR-P03). Done (founder). |
 
 ---
 
