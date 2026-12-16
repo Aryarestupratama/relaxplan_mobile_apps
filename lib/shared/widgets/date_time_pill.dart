@@ -16,6 +16,7 @@ class DateTimePill extends StatelessWidget {
     this.onTap,
     this.stretch = false,
     this.showChevron = true,
+    this.fieldStyle = false,
   });
 
   final IconData icon;
@@ -36,6 +37,10 @@ class DateTimePill extends StatelessWidget {
   /// Panah kecil di ujung pil; mockup 8 tidak memakainya.
   final bool showChevron;
 
+  /// Bentuk kolom isian (mockup 13): sudut [RbRadius.input], nilai rata kiri,
+  /// dan ikon di ujung kanan.
+  final bool fieldStyle;
+
   @override
   Widget build(BuildContext context) {
     final colors = context.rbColors;
@@ -44,6 +49,11 @@ class DateTimePill extends StatelessWidget {
     final String? shown = value;
     final bool enabled = onTap != null;
     final Color ink = enabled ? colors.primary : colors.textMuted;
+    final BorderRadius radius = fieldStyle ? RbRadius.input : RbRadius.pill;
+    final Widget valueText = Text(
+      shown ?? hint,
+      style: text.body.copyWith(color: shown == null ? colors.textMuted : ink),
+    );
 
     return Semantics(
       button: true,
@@ -53,39 +63,40 @@ class DateTimePill extends StatelessWidget {
       onTap: onTap,
       child: InkWell(
         onTap: onTap,
-        borderRadius: RbRadius.pill,
+        borderRadius: radius,
         child: Container(
           constraints: const BoxConstraints(minHeight: RbSize.touchTarget),
           padding: EdgeInsets.symmetric(horizontal: space.lg),
           decoration: BoxDecoration(
-            borderRadius: RbRadius.pill,
+            borderRadius: radius,
             border: Border.all(
               color: enabled ? colors.inputBorder : colors.border,
               width: RbSize.borderWidth,
             ),
           ),
-          child: Row(
-            mainAxisSize: stretch ? MainAxisSize.max : MainAxisSize.min,
-            mainAxisAlignment: stretch
-                ? MainAxisAlignment.center
-                : MainAxisAlignment.start,
-            children: <Widget>[
-              Icon(icon, size: RbSize.iconSmall, color: ink),
-              SizedBox(width: space.sm),
-              Flexible(
-                child: Text(
-                  shown ?? hint,
-                  style: text.body.copyWith(
-                    color: shown == null ? colors.textMuted : ink,
-                  ),
+          child: fieldStyle
+              ? Row(
+                  children: <Widget>[
+                    Expanded(child: valueText),
+                    SizedBox(width: space.sm),
+                    Icon(icon, size: RbSize.iconSmall, color: ink),
+                  ],
+                )
+              : Row(
+                  mainAxisSize: stretch ? MainAxisSize.max : MainAxisSize.min,
+                  mainAxisAlignment: stretch
+                      ? MainAxisAlignment.center
+                      : MainAxisAlignment.start,
+                  children: <Widget>[
+                    Icon(icon, size: RbSize.iconSmall, color: ink),
+                    SizedBox(width: space.sm),
+                    Flexible(child: valueText),
+                    if (showChevron) ...<Widget>[
+                      SizedBox(width: space.sm),
+                      Icon(RbIcons.expand, size: RbSize.iconSmall, color: ink),
+                    ],
+                  ],
                 ),
-              ),
-              if (showChevron) ...<Widget>[
-                SizedBox(width: space.sm),
-                Icon(RbIcons.expand, size: RbSize.iconSmall, color: ink),
-              ],
-            ],
-          ),
         ),
       ),
     );

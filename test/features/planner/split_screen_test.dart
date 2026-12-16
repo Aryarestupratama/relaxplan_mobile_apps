@@ -882,17 +882,31 @@ void main() {
       expect(planner.requests.single.skipWeekdays, <int>[7]);
     });
 
-    testWidgets('teks sesuai mockup: label, keterangan, tombol', (
+    testWidgets('teks sesuai mockup 13: judul, keterangan, label, tombol', (
       tester,
     ) async {
       await _pump(tester, _Planner(), _Consent());
 
       expect(find.text(AppTexts.splitIntro), findsOneWidget);
+      expect(find.byKey(const Key('split_subtitle')), findsOneWidget);
       expect(find.text('Waktu per hari'), findsOneWidget);
-      expect(find.text(AppTexts.splitMinutesHint), findsOneWidget);
-      expect(find.text(AppTexts.splitSkipHint), findsOneWidget);
       expect(find.text('Catatan (opsional)'), findsOneWidget);
+      expect(find.text(AppTexts.splitNoteHint), findsOneWidget);
       expect(find.text(AppTexts.splitSubmit), findsOneWidget);
+    });
+
+    testWidgets('judul di bawah bar langkah, bukan di baris atas', (
+      tester,
+    ) async {
+      await _pump(tester, _Planner(), _Consent());
+
+      final double barY = tester
+          .getTopLeft(find.byKey(const Key('split_step_label')))
+          .dy;
+      final double titleY = tester
+          .getTopLeft(find.text(AppTexts.splitTitle))
+          .dy;
+      expect(titleY, greaterThan(barY));
     });
   });
 

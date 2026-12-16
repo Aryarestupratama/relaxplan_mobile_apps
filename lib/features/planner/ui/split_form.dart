@@ -24,7 +24,7 @@ import 'package:relaxplan/shared/widgets/error_alert.dart';
 import 'package:relaxplan/shared/widgets/input_field.dart';
 
 /// Formulir Bagi dengan AI (SCR-P13, FR-P012). Hanya isian di sini yang
-/// dikirim (FR-P018). Tata letak mengikuti mockup 9 (TASK-P083): dua pil
+/// dikirim (FR-P018). Tata letak mengikuti mockup 13 (TASK-P083): dua kolom
 /// tanggal sebaris, stepper waktu per hari, lingkaran hari, dan tombol
 /// "Buat pembagian" yang menempel di bawah layar.
 class SplitForm extends ConsumerStatefulWidget {
@@ -137,8 +137,6 @@ class _SplitFormState extends ConsumerState<SplitForm> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: <Widget>[
-                      Text(AppTexts.splitIntro, style: text.body),
-                      SizedBox(height: space.lg),
                       if (notice != null) ...<Widget>[
                         ErrorAlert(icon: RbIcons.errorField, message: notice),
                         SizedBox(height: space.lg),
@@ -236,11 +234,6 @@ class _SplitFormState extends ConsumerState<SplitForm> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: <Widget>[
-                      SizedBox(height: space.xs),
-                      Text(
-                        AppTexts.splitSkipHint,
-                        style: text.small.copyWith(color: colors.textSecondary),
-                      ),
                       _FieldError(state.errors.skipWeekdays),
                       SizedBox(height: space.lg),
                       InputField(
@@ -325,6 +318,7 @@ class _DateField extends StatelessWidget {
           value: value,
           stretch: true,
           showChevron: false,
+          fieldStyle: true,
           onTap: onTap,
         ),
         _FieldError(error),

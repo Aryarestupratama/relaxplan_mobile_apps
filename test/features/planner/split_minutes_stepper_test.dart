@@ -18,12 +18,11 @@ Widget _wrap(int minutes, ValueChanged<int> onChanged) => MaterialApp(
 );
 
 void main() {
-  testWidgets('menampilkan nilai dan keterangan', (tester) async {
+  testWidgets('menampilkan label dan nilai', (tester) async {
     await tester.pumpWidget(_wrap(120, (_) {}));
 
     expect(find.text('2 jam'), findsOneWidget);
     expect(find.text(AppTexts.splitMinutesLabel), findsOneWidget);
-    expect(find.text(AppTexts.splitMinutesHint), findsOneWidget);
   });
 
   testWidgets('tombol tambah dan kurang melangkah sesuai konstanta', (

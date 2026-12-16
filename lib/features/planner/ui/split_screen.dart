@@ -110,6 +110,7 @@ class SplitScreen extends ConsumerWidget {
                 title: _step(applied, result, preview) == 2
                     ? AppTexts.splitPreviewTitle
                     : null,
+                subtitle: body is SplitForm ? AppTexts.splitIntro : null,
               ),
               Expanded(
                 child: AiConsentGate(

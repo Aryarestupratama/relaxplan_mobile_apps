@@ -7,9 +7,9 @@ import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/features/tasks/ui/task_labels.dart';
 import 'package:relaxplan/shared/widgets/round_step_button.dart';
 
-/// "Waktu per hari" sebagai stepper (mockup 9): label di kiri, tombol
-/// kurang, nilai ("2 jam"), dan tombol tambah di kanan, dengan keterangan di
-/// bawahnya. Langkah dan batas dari [AppConstants].
+/// "Waktu per hari" sebagai stepper (mockup 13): label di kiri, tombol
+/// kurang, nilai ("2 jam"), dan tombol tambah di kanan. Langkah dan batas
+/// dari [AppConstants].
 ///
 /// Kunci: `split_minutes_value`, `split_minutes_decrease`,
 /// `split_minutes_increase`.
@@ -30,7 +30,6 @@ class SplitMinutesStepper extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.rbColors;
     final text = context.rbText;
-    final space = context.rbSpace;
     final String value = TaskLabels.estimate(minutes);
     final bool canDecrease = minutes > AppConstants.splitMinutesMin;
     final bool canIncrease = minutes < AppConstants.splitMinutesMax;
@@ -102,11 +101,6 @@ class SplitMinutesStepper extends StatelessWidget {
               ],
             );
           },
-        ),
-        SizedBox(height: space.xs),
-        Text(
-          AppTexts.splitMinutesHint,
-          style: text.small.copyWith(color: colors.textSecondary),
         ),
       ],
     );

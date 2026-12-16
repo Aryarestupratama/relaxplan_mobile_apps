@@ -805,17 +805,12 @@ abstract final class AppTexts {
   static const String splitStartLabel = 'Mulai';
   static const String splitDeadlineLabel = 'Deadline';
   static const String splitMinutesLabel = 'Waktu per hari';
-  static const String splitMinutesHint =
-      'Perkiraan waktu yang bisa kamu sisihkan.';
   static const String splitMinutesDecrease = 'Kurangi waktu per hari';
   static const String splitMinutesIncrease = 'Tambah waktu per hari';
   static const String splitSkipLabel = 'Hari yang dilewati';
-  static const String splitSkipHint =
-      'Misalnya hari kegiatan organisasi atau hari libur.';
   static String splitSkipDay(String day) => 'Lewati hari $day';
   static const String splitNoteLabel = 'Catatan (opsional)';
-  static const String splitNoteHint =
-      'Misalnya: butuh data praktikum dan 3 grafik';
+  static const String splitNoteHint = 'Misal: fokus ke analisis grafik dulu';
   static const String splitPrivacyNote =
       'Hanya isian di formulir ini yang dikirim untuk disusun AI.';
   static const String splitSubmit = 'Buat pembagian';
