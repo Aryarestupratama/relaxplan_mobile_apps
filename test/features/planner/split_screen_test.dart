@@ -22,6 +22,7 @@ import 'package:relaxplan/features/planner/data/plan_repository.dart';
 import 'package:relaxplan/features/planner/data/planner_repository.dart';
 import 'package:relaxplan/features/planner/data/split_limits.dart';
 import 'package:relaxplan/features/planner/data/split_request.dart';
+import 'package:relaxplan/features/planner/data/study_period.dart';
 import 'package:relaxplan/features/planner/data/split_result.dart';
 import 'package:relaxplan/features/planner/state/split_controller.dart';
 import 'package:relaxplan/features/planner/state/split_prefill.dart';
@@ -325,6 +326,34 @@ void main() {
     expect(sent.skipWeekdays, <int>[7]);
     expect(find.text(AppTexts.splitAiLabel), findsOneWidget);
     expect(find.text('Laporan: susun kerangka'), findsOneWidget);
+  });
+
+  testWidgets('jam belajar: bawaan Pagi, ganti ke Malam, atau dilepas', (
+    tester,
+  ) async {
+    final _Planner planner = _Planner();
+    await _pump(tester, planner, _Consent());
+
+    await _fillAndSubmit(tester);
+    expect(planner.requests.last.preferredPeriod, StudyPeriod.morning);
+
+    await tester.tap(find.byKey(const Key('split_edit')));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const Key('split_period_evening')));
+    await tester.tap(find.byKey(const Key('split_period_evening')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('split_submit')));
+    await tester.pumpAndSettle();
+    expect(planner.requests.last.preferredPeriod, StudyPeriod.evening);
+
+    await tester.tap(find.byKey(const Key('split_edit')));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const Key('split_period_evening')));
+    await tester.tap(find.byKey(const Key('split_period_evening')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('split_submit')));
+    await tester.pumpAndSettle();
+    expect(planner.requests.last.preferredPeriod, isNull);
   });
 
   testWidgets('galat server: SCR-P17, isian tetap ada', (tester) async {

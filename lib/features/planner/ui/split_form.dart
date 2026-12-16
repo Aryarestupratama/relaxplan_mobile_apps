@@ -10,11 +10,13 @@ import 'package:relaxplan/core/theme/rb_icons.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/core/time/floating_time.dart';
 import 'package:relaxplan/features/categories/state/category_providers.dart';
+import 'package:relaxplan/features/planner/data/study_period.dart';
 import 'package:relaxplan/features/planner/state/split_controller.dart';
 import 'package:relaxplan/features/planner/state/split_draft.dart';
 import 'package:relaxplan/features/planner/state/split_prefill.dart';
 import 'package:relaxplan/features/planner/state/split_state.dart';
 import 'package:relaxplan/features/planner/ui/split_minutes_stepper.dart';
+import 'package:relaxplan/features/planner/ui/split_options.dart';
 import 'package:relaxplan/features/planner/ui/split_weekday_row.dart';
 import 'package:relaxplan/features/settings/state/settings_providers.dart';
 import 'package:relaxplan/features/tasks/ui/task_labels.dart';
@@ -24,9 +26,10 @@ import 'package:relaxplan/shared/widgets/error_alert.dart';
 import 'package:relaxplan/shared/widgets/input_field.dart';
 
 /// Formulir Bagi dengan AI (SCR-P13, FR-P012). Hanya isian di sini yang
-/// dikirim (FR-P018). Tata letak mengikuti mockup 13 (TASK-P083): dua kolom
-/// tanggal sebaris, stepper waktu per hari, lingkaran hari, dan tombol
-/// "Buat pembagian" yang menempel di bawah layar.
+/// dikirim (FR-P018). Tata letak mengikuti mockup 13 (TASK-P083, P098): dua
+/// kolom tanggal sebaris, stepper waktu per hari, lingkaran hari, jam belajar
+/// favorit, "Ingatkan saya", catatan, dan tombol "Buat pembagian" yang
+/// menempel di bawah layar.
 class SplitForm extends ConsumerStatefulWidget {
   const SplitForm({required this.prefill, super.key});
 
@@ -235,6 +238,21 @@ class _SplitFormState extends ConsumerState<SplitForm> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: <Widget>[
                       _FieldError(state.errors.skipWeekdays),
+                      SizedBox(height: space.lg),
+                      const _Label(AppTexts.splitPeriodLabel),
+                      SplitPeriodGrid(
+                        selected: draft.preferredPeriod,
+                        onChanged: (StudyPeriod? period) =>
+                            _controller.edit(_draft.withPeriod(period)),
+                      ),
+                      SizedBox(height: space.lg),
+                      const _Label(AppTexts.splitRemindLabel),
+                      SplitReminderList(
+                        selected: draft.reminderOffsets,
+                        onChanged: (Set<int> offsets) => _controller.edit(
+                          _draft.copyWith(reminderOffsets: offsets),
+                        ),
+                      ),
                       SizedBox(height: space.lg),
                       InputField(
                         key: const Key('split_note_field'),

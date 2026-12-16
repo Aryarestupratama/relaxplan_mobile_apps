@@ -809,6 +809,12 @@ abstract final class AppTexts {
   static const String splitMinutesIncrease = 'Tambah waktu per hari';
   static const String splitSkipLabel = 'Hari yang dilewati';
   static String splitSkipDay(String day) => 'Lewati hari $day';
+  static const String splitPeriodLabel = 'Jam belajar favorit';
+  static const String splitPeriodMorning = 'Pagi';
+  static const String splitPeriodNoon = 'Siang';
+  static const String splitPeriodAfternoon = 'Sore';
+  static const String splitPeriodEvening = 'Malam';
+  static const String splitRemindLabel = 'Ingatkan saya';
   static const String splitNoteLabel = 'Catatan (opsional)';
   static const String splitNoteHint = 'Misal: fokus ke analisis grafik dulu';
   static const String splitPrivacyNote =

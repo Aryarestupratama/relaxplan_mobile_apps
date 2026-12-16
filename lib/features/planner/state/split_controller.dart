@@ -12,6 +12,7 @@ import 'package:relaxplan/features/planner/data/planner_repository.dart';
 import 'package:relaxplan/features/planner/data/split_limits.dart';
 import 'package:relaxplan/features/planner/data/split_request.dart';
 import 'package:relaxplan/features/planner/data/split_result.dart';
+import 'package:relaxplan/features/planner/data/study_period.dart';
 import 'package:relaxplan/features/planner/state/plan_draft_builder.dart';
 import 'package:relaxplan/features/planner/state/split_draft.dart';
 import 'package:relaxplan/features/planner/state/split_form_validation.dart';
@@ -71,6 +72,8 @@ class SplitController extends Notifier<SplitState> {
         title: prefill.title,
         categoryId: prefill.categoryId,
         startDate: today,
+        // Bawaan Pagi seperti mockup 13; pengguna boleh melepasnya (OQ-P80).
+        preferredPeriod: StudyPeriod.morning,
         deadline: deadline != null && deadline.compareTo(today) >= 0
             ? deadline
             : null,
