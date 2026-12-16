@@ -30,11 +30,11 @@ void main() {
       final SemanticsHandle handle = tester.ensureSemantics();
       expect(
         tester.getSemantics(find.byKey(const Key('split_period_morning'))),
-        containsSemantics(isSelected: true, hasSelectedState: true),
+        isSemantics(isSelected: true, hasSelectedState: true),
       );
       expect(
         tester.getSemantics(find.byKey(const Key('split_period_noon'))),
-        containsSemantics(isSelected: false, hasSelectedState: true),
+        isSemantics(isSelected: false, hasSelectedState: true),
       );
       handle.dispose();
     });
