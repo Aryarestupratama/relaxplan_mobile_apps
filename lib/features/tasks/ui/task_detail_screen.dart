@@ -10,6 +10,7 @@ import 'package:relaxplan/core/router/app_routes.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
+import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/core/time/day_clock.dart';
 import 'package:relaxplan/features/categories/state/category_providers.dart';
 import 'package:relaxplan/features/planner/state/plan_title_provider.dart';
@@ -23,21 +24,19 @@ import 'package:relaxplan/features/tasks/ui/subtask_row.dart';
 import 'package:relaxplan/features/tasks/ui/task_form_sheet.dart';
 import 'package:relaxplan/features/tasks/ui/task_detail_bottom_bar.dart';
 import 'package:relaxplan/features/tasks/ui/task_detail_hero.dart';
+import 'package:relaxplan/features/tasks/ui/task_detail_notes.dart';
 import 'package:relaxplan/features/tasks/ui/task_detail_when.dart';
-import 'package:relaxplan/features/tasks/ui/task_labels.dart';
-import 'package:relaxplan/features/tasks/ui/task_meta_chips.dart';
 import 'package:relaxplan/features/tasks/ui/task_overdue_row.dart';
-import 'package:relaxplan/shared/widgets/app_chip.dart';
 import 'package:relaxplan/shared/widgets/empty_state.dart';
 import 'package:relaxplan/shared/widgets/error_alert.dart';
 import 'package:relaxplan/shared/widgets/snack.dart';
-import 'package:relaxplan/shared/widgets/surface_card.dart';
 
-/// Detail tugas (SCR-P11; mockup 15): panel kepala (kategori, judul, cincin
-/// progres), deskripsi, tanggal dan waktu, chip, checklist subtugas
-/// (FR-P005), dan bilah bawah "Mulai fokus" dengan tombol selesai. Status
-/// diubah lewat menu titik tiga di bar atas. Semua data dibaca dari basis data lokal, jadi layar
-/// bekerja penuh tanpa internet. "Ubah tugas" membuka formulir SCR-P10.
+/// Detail tugas (SCR-P11; mockup 12): kepala (kategori, judul, "Bagian dari"),
+/// baris info (tanggal, waktu, prioritas, ingatkan), checklist subtugas
+/// (FR-P005), catatan belajar yang terhubung ke tugas, dan bilah bawah
+/// "Mulai fokus" dengan tombol selesai. Status diubah lewat menu titik tiga di
+/// bar atas. Semua data dibaca dari basis data lokal, jadi layar bekerja penuh
+/// tanpa internet. "Ubah tugas" membuka formulir SCR-P10.
 class TaskDetailScreen extends ConsumerWidget {
   const TaskDetailScreen({super.key, required this.taskId});
 
@@ -130,9 +129,6 @@ class _DetailBody extends ConsumerWidget {
     final String? categoryId = task.categoryId;
     final String? planId = task.planId;
     final String? description = task.description?.trim();
-    final int? estimate = task.estimateMinutes;
-    final List<Subtask> subtasks =
-        ref.watch(subtasksOfTaskProvider(task.id)).value ?? const <Subtask>[];
 
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(
@@ -147,7 +143,6 @@ class _DetailBody extends ConsumerWidget {
           TaskDetailHero(
             task: task,
             category: categoryId == null ? null : categories[categoryId],
-            progress: SubtaskProgress.byTask(subtasks)[task.id],
             planTitle: planId == null
                 ? null
                 : ref.watch(planTitleProvider(planId)).value,
@@ -156,40 +151,8 @@ class _DetailBody extends ConsumerWidget {
             SizedBox(height: space.md),
             Text(description, style: text.body),
           ],
-          SizedBox(height: space.md),
-          TaskDetailWhen(task: task, now: now),
-          SizedBox(height: space.sm),
-          Wrap(
-            spacing: space.sm,
-            runSpacing: space.sm,
-            children: <Widget>[
-              AppChip(
-                label: TaskLabels.priority(task.priority),
-                icon: RbIcons.flag,
-                background: TaskMetaChips.priorityBackground(
-                  context.rbColors,
-                  task.priority,
-                ),
-              ),
-              if (task.source == TaskSource.ai)
-                AppChip(
-                  label: AppTexts.fromAi,
-                  icon: RbIcons.ai,
-                  background: context.rbColors.softLavender,
-                ),
-              if (task.status == TaskStatus.doing)
-                AppChip(
-                  label: TaskLabels.status(task.status),
-                  icon: RbIcons.doing,
-                  background: context.rbColors.softLavender,
-                ),
-              if (estimate != null)
-                AppChip(
-                  label: TaskLabels.estimate(estimate),
-                  icon: RbIcons.estimate,
-                ),
-            ],
-          ),
+          SizedBox(height: space.lg),
+          TaskDetailInfo(task: task, now: now),
           TaskOverdueRow(
             task: task,
             clock: clock,
@@ -198,6 +161,14 @@ class _DetailBody extends ConsumerWidget {
           ),
           SizedBox(height: space.sectionGap),
           _SubtasksSection(taskId: task.id),
+          SizedBox(height: space.sectionGap),
+          TaskDetailNotes(taskId: task.id),
+          SizedBox(height: space.lg),
+          Text(
+            AppTexts.detailEncouragement,
+            key: const Key('task_detail_encouragement'),
+            style: text.small,
+          ),
         ],
       ),
     );
@@ -235,8 +206,8 @@ class _StatusMenu extends ConsumerWidget {
   }
 }
 
-/// Bagian checklist: judul dengan hitungan, bilah progres, daftar subtugas,
-/// dan isian tambah (disembunyikan bila sudah mencapai batas).
+/// Bagian checklist: judul dengan hitungan, daftar subtugas berbaris (dipisah
+/// garis tipis), dan isian tambah (disembunyikan bila sudah mencapai batas).
 class _SubtasksSection extends ConsumerWidget {
   const _SubtasksSection({required this.taskId});
 
@@ -279,22 +250,23 @@ class _SubtasksSection extends ConsumerWidget {
                   Text('${progress.done}/${progress.total}', style: text.small),
               ],
             ),
-            SizedBox(height: space.md),
+            SizedBox(height: space.sm),
             if (subtasks.isEmpty)
               Text(AppTexts.subtasksEmpty, style: text.small)
             else
-              for (final Subtask subtask in subtasks)
-                Padding(
-                  padding: EdgeInsets.only(bottom: space.cardGap),
-                  child: SurfaceCard(
-                    child: SubtaskRow(
-                      key: ValueKey<String>(subtask.id),
-                      subtask: subtask,
-                      onToggle: () => _toggleSubtask(context, ref, subtask),
-                      onDelete: () => _deleteSubtask(context, ref, subtask),
-                    ),
-                  ),
+              for (final Subtask subtask in subtasks) ...<Widget>[
+                Divider(
+                  height: RbSize.borderWidth,
+                  thickness: RbSize.borderWidth,
+                  color: context.rbColors.border,
                 ),
+                SubtaskRow(
+                  key: ValueKey<String>(subtask.id),
+                  subtask: subtask,
+                  onToggle: () => _toggleSubtask(context, ref, subtask),
+                  onDelete: () => _deleteSubtask(context, ref, subtask),
+                ),
+              ],
             SizedBox(height: space.lg),
             if (atLimit)
               Text(

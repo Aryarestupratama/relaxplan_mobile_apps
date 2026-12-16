@@ -166,7 +166,8 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: AppRoutes.noteNew,
-        builder: (context, state) => const NoteFormScreen(),
+        builder: (context, state) =>
+            NoteFormScreen(initialTaskId: state.uri.queryParameters['task']),
       ),
       GoRoute(
         path: AppRoutes.noteEdit,

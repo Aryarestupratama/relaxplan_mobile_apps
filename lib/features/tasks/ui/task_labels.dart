@@ -100,6 +100,13 @@ abstract final class TaskLabels {
     return DateFormat(pattern, _locale).format(date);
   }
 
+  /// Tanggal ringkas tanpa hari dan tahun, mis. "3 Des" (baris catatan di
+  /// Detail tugas).
+  static String dayMonth(String date) {
+    final DateTime? parsed = FloatingTime.parseDate(date);
+    return parsed == null ? date : DateFormat('d MMM', _locale).format(parsed);
+  }
+
   /// Tanggal di pil formulir Bagi dengan AI (mockup 9): "Kam, 3 Des", dengan
   /// tahun bila bukan tahun [now].
   static String shortFormDate(String date, {required DateTime now}) {

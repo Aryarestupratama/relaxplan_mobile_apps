@@ -9,6 +9,7 @@ import 'package:relaxplan/core/db/db_providers.dart';
 import 'package:relaxplan/core/theme/rb_theme.dart';
 import 'package:relaxplan/core/time/day_clock.dart';
 import 'package:relaxplan/features/categories/state/category_providers.dart';
+import 'package:relaxplan/features/notes/state/note_providers.dart';
 import 'package:relaxplan/features/planner/state/plan_title_provider.dart';
 import 'package:relaxplan/features/settings/state/settings_providers.dart';
 import 'package:relaxplan/features/tasks/data/task_draft.dart';
@@ -22,6 +23,18 @@ import 'package:relaxplan/features/tasks/ui/task_detail_screen.dart';
 
 import '../../a11y/a11y_helpers.dart';
 import 'task_fixtures.dart';
+
+Note _note(String id, String topic, {String? taskId, String date = '2026-12-03'}) =>
+    Note(
+      id: id,
+      taskId: taskId,
+      noteDate: date,
+      topic: topic,
+      isPinned: false,
+      createdAt: '2026-12-03T01:00:00.000Z',
+      updatedAt: '2026-12-03T01:00:00.000Z',
+      isDeleted: false,
+    );
 
 class _FakeTaskActions implements TaskActions {
   @override
@@ -82,6 +95,7 @@ Widget _app({
   required _FakeTaskActions taskActions,
   required _FakeSubtaskActions subtaskActions,
   String? planTitle,
+  List<Note> notes = const <Note>[],
 }) {
   final GoRouter router = GoRouter(
     initialLocation: '/tasks/t1',
@@ -99,6 +113,7 @@ Widget _app({
       subtasksOfTaskProvider('t1')
           .overrideWith((ref) => Stream.value(subtasks)),
       planTitleProvider('p1').overrideWith((ref) => Stream.value(planTitle)),
+      notesProvider.overrideWith((ref) => Stream.value(notes)),
       categoriesProvider.overrideWith(
         (ref) => Stream.value(<Category>[makeCategory()]),
       ),
@@ -145,6 +160,7 @@ void main() {
     Task? task,
     List<Subtask> subtasks = const <Subtask>[],
     String? planTitle,
+    List<Note> notes = const <Note>[],
   }) async {
     await tester.binding.setSurfaceSize(const Size(800, 1600));
     addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -155,6 +171,7 @@ void main() {
         taskActions: taskActions,
         subtaskActions: subtaskActions,
         planTitle: planTitle,
+        notes: notes,
       ),
     );
     await tester.pumpAndSettle();
@@ -312,8 +329,8 @@ void main() {
     expect(taskActions.calls.last, 'setStatus:t1:${TaskStatus.doing}');
   });
 
-  group('selaras mockup 15 (Detail tugas)', () {
-    testWidgets('panel kepala: kategori, judul, dan cincin progres subtugas', (
+  group('selaras mockup 12 (Detail tugas)', () {
+    testWidgets('kepala: titik kategori dan judul, tanpa cincin progres', (
       tester,
     ) async {
       await pump(
@@ -334,15 +351,9 @@ void main() {
         find.descendant(of: hero, matching: find.text('Kuliah')),
         findsOneWidget,
       );
-      expect(
-        find.descendant(of: hero, matching: find.text('50%')),
-        findsOneWidget,
-      );
-    });
-
-    testWidgets('tanpa subtugas tidak ada cincin', (tester) async {
-      await pump(tester, task: makeTask(id: 't1'));
       expect(find.byType(ProgressRing), findsNothing);
+      expect(find.text('50%'), findsNothing);
+      expect(find.text('1/2'), findsOneWidget);
     });
 
     testWidgets('Bagian dari tampil untuk tugas hasil rencana', (tester) async {
@@ -352,10 +363,11 @@ void main() {
         planTitle: 'Laporan Praktikum',
       );
       expect(find.text('Bagian dari: Laporan Praktikum'), findsOneWidget);
+      // Tanpa baris Ingatkan, tanda "Dari AI" tetap terlihat.
       expect(find.text('Dari AI'), findsOneWidget);
     });
 
-    testWidgets('kartu Tanggal dan Waktu dari blok jam', (tester) async {
+    testWidgets('baris Tanggal, Waktu, dan Prioritas', (tester) async {
       await pump(
         tester,
         task: makeTask(
@@ -366,15 +378,65 @@ void main() {
         ),
       );
       expect(find.byKey(const Key('task_detail_date')), findsOneWidget);
-      expect(find.text('10.30–12.30'), findsOneWidget);
+      expect(find.text('10.30 - 12.30'), findsOneWidget);
+      expect(find.byKey(const Key('task_detail_priority')), findsOneWidget);
+      expect(find.text('Sedang'), findsOneWidget);
     });
 
-    testWidgets('tanpa tenggat dan jam tidak ada kartu Tanggal dan Waktu', (
+    testWidgets('baris Ingatkan dengan tanda Dari AI', (tester) async {
+      await pump(
+        tester,
+        task: makeTask(
+          id: 't1',
+          dueDate: '2026-12-04',
+          reminderOffsets: '30',
+          source: 'ai',
+        ),
+      );
+      expect(find.byKey(const Key('task_detail_remind')), findsOneWidget);
+      expect(find.text('30 menit sebelum'), findsOneWidget);
+      expect(find.text('Dari AI'), findsOneWidget);
+    });
+
+    testWidgets('tanpa pengingat tugas tidak ada baris Ingatkan', (
+      tester,
+    ) async {
+      await pump(tester, task: makeTask(id: 't1', dueDate: '2026-12-04'));
+      expect(find.byKey(const Key('task_detail_remind')), findsNothing);
+    });
+
+    testWidgets('tanpa tenggat dan jam tidak ada baris Tanggal dan Waktu', (
       tester,
     ) async {
       await pump(tester, task: makeTask(id: 't1'));
       expect(find.byKey(const Key('task_detail_date')), findsNothing);
       expect(find.byKey(const Key('task_detail_time')), findsNothing);
+    });
+
+    testWidgets('Catatan belajar: hanya catatan tugas ini, plus tautan tambah', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        task: makeTask(id: 't1'),
+        notes: <Note>[
+          _note('n1', 'Konsep termodinamika bab 3', taskId: 't1'),
+          _note('n2', 'Catatan tugas lain', taskId: 't2'),
+        ],
+      );
+      expect(find.text('Catatan belajar'), findsOneWidget);
+      expect(find.text('Konsep termodinamika bab 3'), findsOneWidget);
+      expect(find.text('3 Des'), findsOneWidget);
+      expect(find.text('Catatan tugas lain'), findsNothing);
+      expect(find.byKey(const Key('task_detail_add_note')), findsOneWidget);
+    });
+
+    testWidgets('kalimat penutup tampil', (tester) async {
+      await pump(tester, task: makeTask(id: 't1'));
+      expect(
+        find.text('Sedikit demi sedikit, kamu pasti sampai.'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('menu titik tiga mengubah status', (tester) async {

@@ -1097,5 +1097,11 @@ abstract final class AppTexts {
   static const String detailDateLabel = 'Tanggal';
   static const String detailTimeLabel = 'Waktu';
   static String detailPartOf(String title) => 'Bagian dari: $title';
+
+  // Detail tugas selaras mockup 12 (TASK-P083, ulang).
+  static const String detailStatusLabel = 'Status';
+  static const String detailNotesTitle = 'Catatan belajar';
+  static const String detailEncouragement =
+      'Sedikit demi sedikit, kamu pasti sampai.';
   static const String detailStatusMenu = 'Ubah status';
 }

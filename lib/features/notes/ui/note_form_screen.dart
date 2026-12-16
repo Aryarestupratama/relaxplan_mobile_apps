@@ -26,16 +26,19 @@ import 'package:relaxplan/shared/widgets/snack.dart';
 /// Catatan baru atau ubah catatan (FR-P030, mockup 22). Membaca dan menulis
 /// data lokal saja, jadi bekerja tanpa internet (RULE-P034).
 class NoteFormScreen extends ConsumerWidget {
-  const NoteFormScreen({super.key, this.noteId});
+  const NoteFormScreen({super.key, this.noteId, this.initialTaskId});
 
   /// Null berarti catatan baru.
   final String? noteId;
+
+  /// Tugas yang sudah terpilih untuk catatan baru (dari Detail tugas).
+  final String? initialTaskId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final String? id = noteId;
     if (id == null) {
-      return const _NoteFormBody();
+      return _NoteFormBody(initialTaskId: initialTaskId);
     }
     final AsyncValue<Note?> note = ref.watch(noteByIdProvider(id));
     final Note? loaded = note.value;
@@ -56,9 +59,10 @@ class NoteFormScreen extends ConsumerWidget {
 }
 
 class _NoteFormBody extends ConsumerStatefulWidget {
-  const _NoteFormBody({super.key, this.note});
+  const _NoteFormBody({super.key, this.note, this.initialTaskId});
 
   final Note? note;
+  final String? initialTaskId;
 
   @override
   ConsumerState<_NoteFormBody> createState() => _NoteFormBodyState();
@@ -83,7 +87,7 @@ class _NoteFormBodyState extends ConsumerState<_NoteFormBody> {
     _body = TextEditingController(text: note?.body ?? '');
     _date = note?.noteDate ?? ref.read(noteTodayProvider);
     _categoryId = note?.categoryId;
-    _taskId = note?.taskId;
+    _taskId = note?.taskId ?? widget.initialTaskId;
     _understanding = note?.understanding;
   }
 

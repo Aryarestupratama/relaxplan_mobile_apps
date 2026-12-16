@@ -49,6 +49,10 @@ abstract final class AppRoutes {
 
   /// Catatan baru dan ubah catatan (TASK-P093, FR-P030); di luar bilah bawah.
   static const String noteNew = '/note/new';
+
+  /// Catatan baru yang sudah terhubung ke tugas [taskId].
+  static String noteNewForTask(String taskId) =>
+      '$noteNew?task=${Uri.encodeQueryComponent(taskId)}';
   static const String noteEdit = '/note/:id';
   static String notePath(String id) => '/note/$id';
 
