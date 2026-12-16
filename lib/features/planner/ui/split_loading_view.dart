@@ -5,9 +5,9 @@ import 'package:relaxplan/core/theme/rb_icons.dart';
 import 'package:relaxplan/core/theme/rb_radius.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 
-/// Menunggu usulan pembagian (SCR-P14, mockup 10): panel ilustrasi pastel
-/// dengan ikon AI, judul dan keterangan, tiga baris kerangka sebentuk
-/// pratinjau, dan tombol "Batal" yang menempel di bawah layar.
+/// Menunggu usulan pembagian (SCR-P14, mockup 10 dan 14): panel ilustrasi pastel
+/// dengan ikon AI, judul dan keterangan, tiga baris kerangka
+/// (lingkaran dan dua batang), dan tombol "Batal" yang menempel di bawah layar.
 ///
 /// Panel dan kerangka bersifat dekoratif dan statis; keterangan
 /// placeholder "[Animasi: ...]" di mockup tidak ditampilkan (OQ-P54).
@@ -66,18 +66,11 @@ class SplitLoadingView extends StatelessWidget {
                   liveRegion: true,
                   container: true,
                   child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: <Widget>[
-                      Text(
-                        AppTexts.splitLoadingTitle,
-                        style: text.h3,
-                        textAlign: TextAlign.center,
-                      ),
+                      Text(AppTexts.splitLoadingTitle, style: text.h3),
                       SizedBox(height: space.xs),
-                      Text(
-                        AppTexts.splitLoadingMessage,
-                        style: text.small,
-                        textAlign: TextAlign.center,
-                      ),
+                      Text(AppTexts.splitLoadingMessage, style: text.small),
                     ],
                   ),
                 ),
@@ -107,7 +100,8 @@ class SplitLoadingView extends StatelessWidget {
             key: const Key('split_loading_cancel'),
             style: TextButton.styleFrom(
               minimumSize: const Size(RbSize.touchTarget, RbSize.touchTarget),
-              foregroundColor: colors.textSecondary,
+              foregroundColor: colors.primary,
+              textStyle: text.button,
             ),
             onPressed: onCancel,
             child: const Text(AppTexts.cancel),
@@ -118,8 +112,8 @@ class SplitLoadingView extends StatelessWidget {
   }
 }
 
-/// Satu baris kerangka: kartu pastel dengan dua batang teks di kiri dan
-/// satu pil di kanan, seukuran baris hari di pratinjau.
+/// Satu baris kerangka: kartu pastel dengan lingkaran di kiri dan dua
+/// batang teks di sebelahnya (mockup 14).
 class _SkeletonRow extends StatelessWidget {
   const _SkeletonRow({super.key});
 
@@ -149,6 +143,15 @@ class _SkeletonRow extends StatelessWidget {
       ),
       child: Row(
         children: <Widget>[
+          Container(
+            width: RbSize.skeletonAvatar,
+            height: RbSize.skeletonAvatar,
+            decoration: BoxDecoration(
+              color: colors.border,
+              shape: BoxShape.circle,
+            ),
+          ),
+          SizedBox(width: space.md),
           Expanded(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -159,15 +162,6 @@ class _SkeletonRow extends StatelessWidget {
                 SizedBox(height: space.xs),
                 bar(0.75),
               ],
-            ),
-          ),
-          SizedBox(width: space.md),
-          Container(
-            width: RbSize.skeletonPillWidth,
-            height: RbSize.skeletonPillHeight,
-            decoration: BoxDecoration(
-              color: colors.border,
-              borderRadius: RbRadius.pill,
             ),
           ),
         ],

@@ -79,8 +79,7 @@ abstract final class RbSize {
   static const double splitLoadingIconCircle = 56;
   static const double skeletonRowHeight = 64;
   static const double skeletonBarHeight = 10;
-  static const double skeletonPillWidth = 40;
-  static const double skeletonPillHeight = 20;
+  static const double skeletonAvatar = 32;
 
   /// Lingkaran putih di belakang ikon pada ubin kategori (CMP-P04).
   static const double categoryIconCircle = 40;
