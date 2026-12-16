@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Schema
-Version: 0.20 | Status: Draft | Last updated: 2026-12-13
+Version: 0.21 | Status: Draft | Last updated: 2026-12-13
 Depends on: PRD Relaxplan Mobile, Architecture Relaxplan Mobile, Schema RelaxBoss (web) | Owner: Founder (solo developer)
 
 Label: `[Assumption]` bisa diubah. Migration server Fase 1 ditulis di TASK-P010 (repo web, `2026_12_06_000018` sampai `000024`); tabel lokal (bagian 3) sudah ada di kode sejak TASK-P030. Dokumen ini harus diperbarui mengikuti kode (RULE-P005). Kedalaman: **Lite**. Skema ini menambah tabel di database RelaxBoss yang sama (MySQL, Laravel); tabel pengguna, token, consent, dan lainnya tidak diubah kecuali dicatat di bawah. Dokumen ini juga memuat tabel **lokal** di perangkat (Drift).
@@ -171,12 +171,28 @@ Isi catatan tidak boleh muncul di log, analitik, atau tampilan admin (RULE-P040)
 | owner_type | varchar(8) | `task` atau `note` |
 | owner_id | uuid | Harus milik pengguna yang sama |
 | original_name | varchar(200) | |
-| mime | varchar(100) | Daftar putih: `image/jpeg`, `image/png`, `application/pdf` `[Assumption]` |
-| size_bytes | int | Maks. 5.242.880; maks. 3 per pemilik |
-| storage_path | varchar(255) | Disk privat; tidak pernah tautan publik |
-| created_at, updated_at, deleted_at | | |
+| mime | varchar(100) | Daftar putih (OQ-P81): `image/jpeg`, `image/png`, `application/pdf`, xlsx (`application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`), docx (`...wordprocessingml.document`); dideteksi server dari isi berkas |
+| size_bytes | int | Maks. 5.242.880; maks. 3 berkas per pemilik; kuota total 50 MB (52.428.800) per pengguna, berkas terhapus tidak dihitung `[Assumption: OQ-P81d]` |
+| storage_path | varchar(255) | Disk privat server (`relaxplan/attachments/{user_id}/{id}`); tidak pernah tautan publik; tidak dikirim ke klien |
+| created_at, updated_at, deleted_at | | Hapus = tombstone (berkas dibuang); ikut pull sebagai entitas `attachment` (hanya baca) |
 
-Penyimpanan di hosting bersama: OQ-P8.
+Penyimpanan di hosting bersama: OQ-P8 (dijawab sebagian OQ-P81). Backend: TASK-P099 (web, migration `2026_12_17_000032`).
+
+### ENT-P11 `relaxplan_links` (Fase 3)
+
+Tautan lampiran, dipakai saat kuota berkas penuh atau tautan lebih praktis (OQ-P81).
+
+| Kolom | Tipe | Keterangan |
+|---|---|---|
+| id | uuid PK | Dibuat klien |
+| user_id | FK | |
+| owner_type | varchar(8) | `task` atau `note` |
+| owner_id | uuid | Tugas atau catatan hidup milik pengguna yang sama |
+| url | varchar(2000) | Hanya `http` atau `https` |
+| description | varchar(200) | Wajib |
+| created_at, updated_at, deleted_at | | Entitas sinkron penuh (`link`): upsert dan hapus lewat `push`, ikut `pull`; maks. 10 aktif per pemilik, terpisah dari batas berkas `[Assumption: OQ-P81c, P81e]` |
+
+Hapus tugas atau catatan menaruh tombstone pada tautan dan lampiran pemiliknya. Url dan deskripsi adalah isi pengguna: tidak boleh masuk log atau analitik (RULE-P040).
 
 ### ENT-P10 `relaxplan_split_requests` (Fase 1; hanya untuk kuota dan pemantauan teknis)
 
@@ -334,3 +350,4 @@ Objek di balasan `pull` menambah `updated_at` (ISO UTC 6 digit) di tingkat perub
 | 0.18 | 2026-12-13 | TASK-P072: catatan ENT-P03 bahwa formulir tugas klien mengisi `start_time` dan `end_time` (berpasangan, dibuang bila tanggal atau jam mulai kosong). Tanpa perubahan skema. |
 | 0.19 | 2026-12-14 | TASK-P078: preferensi lokal `sleep_prompted_ids` (tugas yang sudah ditanya dialog jam tidur). Tanpa perubahan skema Drift atau server. |
 | 0.20 | 2026-12-14 | TASK-P091: ENT-P08 `is_pinned`; skema lokal versi 6 (`notes`, kursor pull direset). |
+| 0.21 | 2026-12-17 | TASK-P099: ENT-P09 (xlsx dan docx, kuota 50 MB, tombstone, ikut pull) dan ENT-P11 `relaxplan_links` (server). Skema Drift menyusul di TASK-P100. |

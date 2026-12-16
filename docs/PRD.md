@@ -1,5 +1,5 @@
 # Relaxplan Mobile - PRD
-Version: 0.91 | Status: Draft | Last updated: 2026-12-16
+Version: 0.92 | Status: Draft | Last updated: 2026-12-16
 Depends on: PRD RelaxBoss (web), PRD RelaxMate Mobile, Architecture RelaxBoss (web), Rules RelaxBoss (web) | Owner: Founder (solo developer)
 
 Label klaim: `[Verified]` = ada sumber yang dicek, `[Inference]` = kesimpulan dari konteks, `[Assumption]` = asumsi yang bisa diubah. Kedalaman: **Lite**.
@@ -173,7 +173,7 @@ Dokumen ini adalah PRD aplikasi To-Do + Pomodoro yang disebut di PRD RelaxMate M
 |---|---|---|
 | FR-P030 | Catatan belajar MUST dapat dibuat per tanggal dengan topik, isi, kategori, tautan tugas, dan lampiran opsional; daftar dikelompokkan per tanggal. Isian "Seberapa paham kamu hari ini?" bersifat opsional, hanya untuk refleksi diri, dan tidak dinilai. Catatan dapat disematkan. | Should |
 | FR-P031 | Tracker belajar MUST menampilkan hari belajar dalam minggu berjalan, jumlah catatan, waktu fokus, dan progres per tugas, tanpa streak dan tanpa tanda untuk hari terlewat. | Should |
-| FR-P032 | Lampiran MUST dibatasi (foto atau PDF, maks. 5 MB, maks. 3 per tugas atau catatan; OQ-P8), disimpan privat di server, dan hanya dapat diakses pemiliknya. | Should |
+| FR-P032 | Lampiran MUST dibatasi (foto, PDF, Excel xlsx, atau Word docx; maks. 5 MB; maks. 3 berkas per tugas atau catatan; kuota total 50 MB per pengguna; bila penuh, pengguna menyimpan tautan http atau https dengan deskripsi; OQ-P8, OQ-P81), disimpan privat di server, dan hanya dapat diakses pemiliknya. | Should |
 | FR-P033 | Statistik mingguan (tugas selesai, waktu fokus, rata-rata tidur) dan rekap akhir minggu MUST dihitung di klien dari data lokal, dengan nada apresiasi; perbandingan hanya dengan minggu lalu milik pengguna sendiri; hari yang belum lewat tampil kosong, bukan nol. | Should |
 | FR-P034 | Pengguna MUST dapat menambah, mengubah, mengurutkan, dan menghapus kategori kustom (warna dari token, ikon dari set tetap). Kategori bawaan tidak dapat dihapus. | Could |
 
@@ -294,3 +294,4 @@ Rincian dan alasan per paket di Architecture bagian 12.
 | 0.6 | 2026-12-11 | FR-P002: tanpa pilihan pelatihan (OQ-P13). Hanya docs. |
 | 0.8 | 2026-12-14 | FR-P030: sematkan catatan (OQ-P66). OQ-P4 diputuskan. |
 | 0.9 | 2026-12-15 | FR-P042 (Hubungkan Relaxmate) dihapus; tautan ke RelaxMate dihapus dari Fase 2 dan FR-P051; chat AI bukan lagi ide tertunda. Hanya docs. |
+| 0.92 | 2026-12-17 | FR-P032: tipe xlsx dan docx, kuota 50 MB per pengguna, tautan bila penuh (OQ-P81). |
