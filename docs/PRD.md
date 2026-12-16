@@ -1,5 +1,5 @@
 # Relaxplan Mobile - PRD
-Version: 0.9 | Status: Draft | Last updated: 2026-12-15
+Version: 0.91 | Status: Draft | Last updated: 2026-12-16
 Depends on: PRD RelaxBoss (web), PRD RelaxMate Mobile, Architecture RelaxBoss (web), Rules RelaxBoss (web) | Owner: Founder (solo developer)
 
 Label klaim: `[Verified]` = ada sumber yang dicek, `[Inference]` = kesimpulan dari konteks, `[Assumption]` = asumsi yang bisa diubah. Kedalaman: **Lite**.
@@ -140,8 +140,8 @@ Dokumen ini adalah PRD aplikasi To-Do + Pomodoro yang disebut di PRD RelaxMate M
 
 | ID | Requirement | Prioritas |
 |---|---|---|
-| FR-P012 | Pengguna MUST dapat mengisi: nama tugas, kategori, tanggal mulai, deadline, waktu per hari (menit), hari yang dilewati, dan catatan opsional. Validasi di server: rentang maks. 31 hari (`[Assumption]`), deadline tidak di masa lalu, catatan maks. 500 karakter. | Must |
-| FR-P013 | Server MUST menghitung **porsi per hari secara deterministik** (persentase dan menit, memperhatikan hari yang dilewati) dan memakai AI hanya untuk menyusun judul dan deskripsi tiap bagian. Bila AI gagal atau melewati 20 detik, server tetap mengembalikan pembagian dengan judul "Bagian n dari N" dan menandai `ai_text=false` (US-P06). | Must |
+| FR-P012 | Pengguna MUST dapat mengisi: nama tugas, kategori, tanggal mulai, deadline, waktu per hari (menit), hari yang dilewati, jam belajar favorit opsional (Pagi, Siang, Sore, Malam), dan catatan opsional. Validasi di server: rentang maks. 31 hari (`[Assumption]`), deadline tidak di masa lalu, catatan maks. 500 karakter. | Must |
+| FR-P013 | Server MUST menghitung **porsi per hari secara deterministik** (persentase dan menit, memperhatikan hari yang dilewati) dan, bila jam belajar favorit dipilih, jam mulai dan selesai tiap bagian (jam yang sama setiap hari; jendela tiap periode di Architecture web; blok yang tidak muat digeser lebih awal), dan memakai AI hanya untuk menyusun judul dan deskripsi tiap bagian (AI tidak menghitung jam). Bila AI gagal atau melewati 20 detik, server tetap mengembalikan pembagian dengan judul "Bagian n dari N" dan menandai `ai_text=false` (US-P06). | Must |
 | FR-P014 | Pratinjau MUST dapat diedit sebelum diterapkan: ubah porsi, pindah hari, hapus hari; total tetap 100% dan divalidasi di klien. AI selalu berlabel "Saran AI". | Must |
 | FR-P015 | **Terapkan** MUST membuat seluruh tugas hasil pembagian dalam satu operasi lokal (semua atau tidak sama sekali) dengan `plan_id`, lalu menyinkronkannya; "Batalkan" dalam 10 detik MUST menghapus semua tugas dari rencana itu. | Must |
 | FR-P016 | Batas beban AI MUST diatur server: permintaan per hari per pengguna (10, OQ-P3; satuannya permintaan pembagian, bukan pesan chat), 3 per menit, timeout 20 detik; kelebihan ditolak dengan pesan ramah dan sisa kuota tampil. Server tidak menyimpan isi permintaan. | Must |
