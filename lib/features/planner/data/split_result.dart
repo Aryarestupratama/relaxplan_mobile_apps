@@ -74,13 +74,14 @@ class SplitItem {
   final String? startTime;
   final String? endTime;
 
-  /// Salinan untuk pratinjau yang dapat diedit (FR-P014). Pengguna hanya
-  /// mengubah tanggal dan porsi; menit ikut porsi lewat `SplitPreview`.
-  /// [endTime] hanya diganti oleh `SplitPreview` saat menit berubah.
+  /// Salinan untuk pratinjau yang dapat diedit (FR-P014). Pengguna mengubah
+  /// tanggal, porsi, dan jam; menit ikut porsi lewat `SplitPreview`.
+  /// [startTime] dan [endTime] hanya diganti oleh `SplitPreview`.
   SplitItem copyWith({
     String? date,
     int? portionPercent,
     int? minutes,
+    String? startTime,
     String? endTime,
   }) {
     return SplitItem(
@@ -89,7 +90,7 @@ class SplitItem {
       minutes: minutes ?? this.minutes,
       title: title,
       description: description,
-      startTime: startTime,
+      startTime: startTime ?? this.startTime,
       endTime: endTime ?? this.endTime,
     );
   }

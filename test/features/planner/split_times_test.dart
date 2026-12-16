@@ -312,6 +312,24 @@ void main() {
       expect(dates, isEmpty);
     });
 
+    test('byDate: memuat judul dan jam mulai tugas yang bentrok', () {
+      final Map<String, SplitConflict> found = SplitConflicts.byDate(
+        items: items,
+        existing: <Task>[
+          makeTask(
+            id: 'a',
+            title: 'Rapat Himpunan',
+            dueDate: '2026-12-06',
+            startTime: '20:30',
+            endTime: '22:00',
+          ),
+        ],
+      );
+      expect(found.keys, <String>['2026-12-06']);
+      expect(found['2026-12-06']?.title, 'Rapat Himpunan');
+      expect(found['2026-12-06']?.startTime, '20:30');
+    });
+
     test('blok lama tanpa jam selesai dianggap 60 menit', () {
       final Set<String> dates = SplitConflicts.dates(
         items: items,

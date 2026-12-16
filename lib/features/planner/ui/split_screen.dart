@@ -10,6 +10,7 @@ import 'package:relaxplan/core/time/floating_time.dart';
 import 'package:relaxplan/features/consent/ui/ai_consent_gate.dart';
 import 'package:relaxplan/features/planner/data/applied_plan.dart';
 import 'package:relaxplan/features/planner/data/split_result.dart';
+import 'package:relaxplan/features/planner/state/split_conflicts.dart';
 import 'package:relaxplan/features/planner/state/split_controller.dart';
 import 'package:relaxplan/features/planner/state/split_draft.dart';
 import 'package:relaxplan/features/planner/state/split_prefill.dart';
@@ -66,11 +67,15 @@ class SplitScreen extends ConsumerWidget {
       );
     } else if (result != null && preview != null) {
       body = SplitPreviewView(
-        taskTitle: state.draft.title.trim(),
         result: result,
         preview: preview,
         now: now(),
         onStep: controller.stepPortion,
+        onStart: controller.setStart,
+        onEnd: controller.setEnd,
+        reminderOffsets: state.draft.reminderOffsets,
+        deadline: state.draft.deadline,
+        conflicts: ref.watch(splitConflictsProvider(prefill)),
         onMove: (int index) =>
             unawaited(_move(context, controller, preview, index)),
         onRemove: controller.removeDay,

@@ -846,11 +846,19 @@ abstract final class AppTexts {
   static const String splitRearrange = 'Susun ulang';
   static const String splitPreviewTitle = 'Pratinjau jadwal';
   static const String splitPreviewIntro =
-      'Kamu bisa mengubah porsi atau memindahkan hari sebelum menerapkan.';
+      'Kamu bisa mengubah porsi, jam, atau hari sebelum menerapkan.';
   static const String splitMethodNote =
       'Metode: dicicil bertahap, supaya tugas tidak menumpuk di hari terakhir.';
-  static String splitPreviewMeta(int days, int parts, String perDay) =>
-      '$days hari · $parts bagian · sekitar $perDay per hari';
+  static String splitPreviewMeta(int days, String perDay) =>
+      'Tersisa $days hari · rata-rata $perDay per hari';
+  static const String splitDense = 'Padat';
+  static String splitDayWhen(String date, String detail) => '$date · $detail';
+  static String splitConflictWith(String title, String? time) =>
+      time == null ? 'Bentrok dengan $title' : 'Bentrok dengan $title $time';
+  static const String splitAdjust = 'Atur ulang';
+  static const String splitEndLabel = 'Selesai';
+  static const String splitPortionLabel = 'Porsi';
+  static String splitDeadlineChip(String date) => 'Deadline · $date';
   static const String splitRestTitle = 'Hari istirahat';
   static const String splitRestNote = 'Dilewati sesuai pilihanmu.';
   static String splitEditDay(String date) => 'Ubah porsi atau hari $date';
@@ -862,7 +870,7 @@ abstract final class AppTexts {
   static String splitPortionValue(int percent) => '$percent%';
   static String splitStepUp(String date) => 'Tambah porsi $date';
   static String splitStepDown(String date) => 'Kurangi porsi $date';
-  static const String splitMoveDay = 'Pindahkan ke hari lain';
+  static const String splitMoveDay = 'Pindah hari';
   static const String splitMoveHelp = 'Pilih hari baru';
   static const String splitRemoveDay = 'Hapus hari';
   static const String splitEvenOut = 'Ratakan porsi';

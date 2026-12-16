@@ -114,6 +114,12 @@ class SplitController extends Notifier<SplitState> {
   void stepPortion(int index, int delta) =>
       _editPreview((SplitPreview p) => p.stepPortion(index, delta));
 
+  void setStart(int index, String start) =>
+      _editPreview((SplitPreview p) => p.setStart(index, start));
+
+  void setEnd(int index, String end) =>
+      _editPreview((SplitPreview p) => p.setEnd(index, end));
+
   void moveDay(int index, String date) =>
       _editPreview((SplitPreview p) => p.moveDay(index, date));
 

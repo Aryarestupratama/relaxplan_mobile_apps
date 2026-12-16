@@ -5,24 +5,24 @@ import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
 import 'package:relaxplan/core/theme/rb_shadow.dart';
 import 'package:relaxplan/features/planner/data/split_result.dart';
+import 'package:relaxplan/features/planner/state/split_conflicts.dart';
 import 'package:relaxplan/features/planner/state/split_preview.dart';
 import 'package:relaxplan/features/planner/ui/day_plan_card.dart';
-import 'package:relaxplan/features/planner/ui/split_labels.dart';
 import 'package:relaxplan/features/planner/ui/split_rest_day_card.dart';
 import 'package:relaxplan/features/planner/ui/split_summary_panel.dart';
 import 'package:relaxplan/features/planner/ui/split_timeline_row.dart';
 import 'package:relaxplan/shared/widgets/error_alert.dart';
 
 /// Pratinjau usulan pembagian yang dapat diedit (SCR-P15, FR-P014, mockup
-/// 11): panel ringkasan, garis waktu hari (kartu hari dan hari istirahat),
-/// catatan metode, lalu bilah bawah dengan "Terapkan" dan "Susun ulang".
+/// 11 dan 15): banner ringkasan, garis waktu hari (baris hari dengan jam,
+/// pengingat, tenggat, dan penanda bentrok; hari istirahat), catatan
+/// metode, lalu bilah bawah dengan "Terapkan" dan "Susun ulang".
 ///
 /// Tugas baru dibuat hanya saat pengguna menekan Terapkan, dan hanya bila
 /// total porsi 100% (FR-P015, RULE-P081). Satu kartu terbuka pada satu
 /// waktu; porsi, pindah hari, dan hapus hari ada di kartu yang terbuka.
 class SplitPreviewView extends StatefulWidget {
   const SplitPreviewView({
-    required this.taskTitle,
     required this.result,
     required this.preview,
     required this.now,
@@ -32,13 +32,15 @@ class SplitPreviewView extends StatefulWidget {
     required this.onEvenOut,
     required this.onEdit,
     required this.onApply,
+    required this.onStart,
+    required this.onEnd,
+    this.reminderOffsets = const <int>{},
+    this.deadline,
+    this.conflicts = const <String, SplitConflict>{},
     this.applying = false,
     this.applyError,
     super.key,
   });
-
-  /// Nama tugas dari formulir, ditampilkan di panel ringkasan.
-  final String taskTitle;
 
   /// Jawaban server (untuk label "Saran AI" dan hari yang dilewati).
   final SplitResult result;
@@ -47,6 +49,21 @@ class SplitPreviewView extends StatefulWidget {
   /// Jam sekarang, untuk menentukan perlu tidaknya tahun pada tanggal.
   final DateTime now;
   final void Function(int index, int delta) onStep;
+
+  /// Ubah jam mulai atau selesai hari ke-`index` (`HH:mm`).
+  final void Function(int index, String time) onStart;
+  final void Function(int index, String time) onEnd;
+
+  /// "Ingatkan saya" dari formulir (menit sebelum), ditampilkan di bagian
+  /// berjam.
+  final Set<int> reminderOffsets;
+
+  /// Tenggat dari formulir (`YYYY-MM-DD`); hari bertanggal sama diberi
+  /// chip "Deadline".
+  final String? deadline;
+
+  /// Tugas yang bentrok, menurut tanggal bagian (TASK-P074b).
+  final Map<String, SplitConflict> conflicts;
   final ValueChanged<int> onMove;
   final ValueChanged<int> onRemove;
   final VoidCallback onEvenOut;
@@ -70,6 +87,25 @@ class _SplitPreviewViewState extends State<SplitPreviewView> {
   /// tanggal (bukan urutan) supaya tetap benar saat hari dihapus.
   String? _expandedDate;
 
+  /// Hari bentrok pertama dibuka sekali saja (mockup 15), supaya penyebab
+  /// bentrok dan kontrol "Atur ulang" langsung terlihat.
+  bool _conflictOpened = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _openFirstConflict();
+  }
+
+  void _openFirstConflict() {
+    if (_conflictOpened || widget.conflicts.isEmpty) {
+      return;
+    }
+    _conflictOpened = true;
+    final List<String> dates = widget.conflicts.keys.toList()..sort();
+    _expandedDate = dates.first;
+  }
+
   @override
   void didUpdateWidget(SplitPreviewView oldWidget) {
     super.didUpdateWidget(oldWidget);
@@ -79,6 +115,7 @@ class _SplitPreviewViewState extends State<SplitPreviewView> {
       // Hari yang terbuka dihapus atau dipindah: tutup.
       _expandedDate = null;
     }
+    _openFirstConflict();
   }
 
   void _toggle(String date) {
@@ -120,13 +157,9 @@ class _SplitPreviewViewState extends State<SplitPreviewView> {
             padding: EdgeInsets.all(space.screenPadding),
             children: <Widget>[
               SplitSummaryPanel(
-                title: widget.taskTitle,
+                days: items.length,
+                perDayMinutes: perDay,
                 aiText: widget.result.aiText,
-                meta: AppTexts.splitPreviewMeta(
-                  items.length,
-                  items.length,
-                  SplitLabels.approx(perDay),
-                ),
               ),
               SizedBox(height: space.md),
               Text(AppTexts.splitPreviewIntro, style: text.body),
@@ -136,45 +169,46 @@ class _SplitPreviewViewState extends State<SplitPreviewView> {
                   isFirst: e == 0,
                   isLast: e == entries.length - 1,
                   muted: entries[e].index == null,
+                  icon: entries[e].index == null ? RbIcons.sleep : null,
+                  alert: _alert(entries[e]),
                   child: _card(entries[e]),
                 ),
               SizedBox(height: space.sm),
-              // Status total memakai ikon dan teks, bukan warna saja
-              // (RULE-P052).
-              Semantics(
-                liveRegion: true,
-                child: Row(
-                  key: const Key('split_total'),
-                  children: <Widget>[
-                    Icon(preview.isBalanced ? RbIcons.check : RbIcons.info),
-                    SizedBox(width: space.sm),
-                    Expanded(
-                      child: Text(
-                        preview.isBalanced
-                            ? AppTexts.splitTotalOk
-                            : AppTexts.splitTotalOff(
-                                preview.totalPercent,
-                                preview.difference,
-                              ),
-                        style: text.body,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+              // Status total hanya tampil bila belum 100%, dengan ikon dan
+              // teks, bukan warna saja (RULE-P052); mockup 15 tidak memuat
+              // baris "Total 100%" (`[Assumption]`, OQ-P98c).
               if (!preview.isBalanced) ...<Widget>[
-                SizedBox(height: space.xs),
-                Text(AppTexts.splitTotalHint, style: text.small),
-              ],
-              if (items.length > 1)
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: TextButton(
-                    key: const Key('split_even'),
-                    onPressed: widget.onEvenOut,
-                    child: const Text(AppTexts.splitEvenOut),
+                Semantics(
+                  liveRegion: true,
+                  child: Row(
+                    key: const Key('split_total'),
+                    children: <Widget>[
+                      const Icon(RbIcons.info),
+                      SizedBox(width: space.sm),
+                      Expanded(
+                        child: Text(
+                          AppTexts.splitTotalOff(
+                            preview.totalPercent,
+                            preview.difference,
+                          ),
+                          style: text.body,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
+                SizedBox(height: space.xs),
+                Text(AppTexts.splitTotalHint, style: text.small),
+                if (items.length > 1)
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: TextButton(
+                      key: const Key('split_even'),
+                      onPressed: widget.onEvenOut,
+                      child: const Text(AppTexts.splitEvenOut),
+                    ),
+                  ),
+              ],
               SizedBox(height: space.sm),
               Text(
                 AppTexts.splitMethodNote,
@@ -218,6 +252,10 @@ class _SplitPreviewViewState extends State<SplitPreviewView> {
               ),
               TextButton(
                 key: const Key('split_edit'),
+                style: TextButton.styleFrom(
+                  foregroundColor: colors.primary,
+                  textStyle: text.button,
+                ),
                 onPressed: widget.applying ? null : widget.onEdit,
                 child: const Text(AppTexts.splitRearrange),
               ),
@@ -246,7 +284,22 @@ class _SplitPreviewViewState extends State<SplitPreviewView> {
       onStep: (int delta) => widget.onStep(i, delta),
       onMove: () => widget.onMove(i),
       onRemove: () => widget.onRemove(i),
+      onStart: (String time) => widget.onStart(i, time),
+      onEnd: (String time) => widget.onEnd(i, time),
+      isDeadline: preview.items[i].date == widget.deadline,
+      reminderOffsets: widget.reminderOffsets.toList()..sort(),
+      conflict: widget.conflicts[entry.date],
     );
+  }
+
+  /// Titik rel merah untuk hari bentrok atau hari tenggat.
+  bool _alert(_Entry entry) {
+    final int? i = entry.index;
+    if (i == null) {
+      return false;
+    }
+    return widget.conflicts.containsKey(entry.date) ||
+        widget.preview.items[i].date == widget.deadline;
   }
 }
 

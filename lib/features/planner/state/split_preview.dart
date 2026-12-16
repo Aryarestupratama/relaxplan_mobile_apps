@@ -82,6 +82,60 @@ class SplitPreview {
     return SplitPreview._(_sorted(next), totalMinutes);
   }
 
+  /// Mengubah jam mulai satu hari (mockup 15). Lama blok tetap: jam selesai
+  /// ikut bergeser, paling akhir 23.59. Tanpa jam atau jam tidak sah:
+  /// tidak berubah. Menit (porsi) tidak berubah.
+  SplitPreview setStart(int index, String start) {
+    if (index < 0 || index >= items.length) {
+      return this;
+    }
+    final SplitItem item = items[index];
+    final int? from = _minuteOf(item.startTime);
+    final int? to = _minuteOf(item.endTime);
+    final int? next = _minuteOf(start);
+    if (from == null || to == null || next == null) {
+      return this;
+    }
+    final int end = next + (to - from);
+    final int capped = end > _lastMinute ? _lastMinute : end;
+    if (capped <= next) {
+      return this;
+    }
+    return _replace(
+      index,
+      item.copyWith(
+        startTime: start,
+        endTime: FloatingTime.formatTime(capped ~/ 60, capped % 60),
+      ),
+    );
+  }
+
+  /// Mengubah jam selesai satu hari. Harus sesudah jam mulai; bila tidak,
+  /// tidak berubah. Menit (porsi) tidak berubah (`[Assumption]`, OQ-P98b).
+  SplitPreview setEnd(int index, String end) {
+    if (index < 0 || index >= items.length) {
+      return this;
+    }
+    final SplitItem item = items[index];
+    final int? from = _minuteOf(item.startTime);
+    final int? to = _minuteOf(end);
+    if (from == null || to == null || to <= from) {
+      return this;
+    }
+    return _replace(index, item.copyWith(endTime: end));
+  }
+
+  SplitPreview _replace(int index, SplitItem item) {
+    final List<SplitItem> next = List<SplitItem>.of(items);
+    next[index] = item;
+    return SplitPreview._(next, totalMinutes);
+  }
+
+  static int? _minuteOf(String? time) {
+    final ({int hour, int minute})? parsed = FloatingTime.parseTime(time);
+    return parsed == null ? null : parsed.hour * 60 + parsed.minute;
+  }
+
   /// Menghapus satu hari. Porsi hari lain tidak berubah sendiri; pengguna
   /// menyeimbangkannya (atau memakai [evenOut]).
   SplitPreview removeDay(int index) {

@@ -261,5 +261,61 @@ void main() {
         expect(moved.items.last.minutes, 120);
       },
     );
+
+    group('jam per bagian', () {
+      SplitItem timed(String date) => SplitItem(
+        date: date,
+        portionPercent: 50,
+        minutes: 120,
+        title: 'Bagian $date',
+        description: '',
+        startTime: '08:00',
+        endTime: '10:00',
+      );
+
+      test('setStart: lama blok tetap, jam selesai ikut bergeser', () {
+        final SplitPreview preview = _preview(<SplitItem>[
+          timed('2026-12-06'),
+          timed('2026-12-07'),
+        ]).setStart(0, '09:30');
+
+        expect(preview.items[0].startTime, '09:30');
+        expect(preview.items[0].endTime, '11:30');
+        expect(preview.items[0].minutes, 120);
+        expect(preview.items[1].startTime, '08:00');
+      });
+
+      test('setStart: dibatasi 23.59; bila tak tersisa, tidak berubah', () {
+        final SplitPreview preview = _preview(<SplitItem>[
+          timed('2026-12-06'),
+          timed('2026-12-07'),
+        ]);
+
+        expect(preview.setStart(0, '22:30').items[0].endTime, '23:59');
+        expect(preview.setStart(0, '23:59'), same(preview));
+      });
+
+      test('setEnd: harus setelah jam mulai', () {
+        final SplitPreview preview = _preview(<SplitItem>[
+          timed('2026-12-06'),
+          timed('2026-12-07'),
+        ]);
+
+        expect(preview.setEnd(0, '11:15').items[0].endTime, '11:15');
+        expect(preview.setEnd(0, '08:00'), same(preview));
+        expect(preview.setEnd(0, '07:00'), same(preview));
+        expect(preview.setEnd(5, '11:00'), same(preview));
+      });
+
+      test('tanpa jam: setStart dan setEnd tidak mengubah apa pun', () {
+        final SplitPreview preview = _preview(<SplitItem>[
+          _item('2026-12-06', 50),
+          _item('2026-12-07', 50),
+        ]);
+
+        expect(preview.setStart(0, '09:00'), same(preview));
+        expect(preview.setEnd(0, '10:00'), same(preview));
+      });
+    });
   });
 }
