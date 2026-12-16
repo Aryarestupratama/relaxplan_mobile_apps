@@ -86,6 +86,9 @@ abstract final class RbIcons {
 
   static const IconData aiConsent = LucideIcons.sparkles;
 
+  /// "AI belum bisa" (SCR-P17, mockup 17): awan di lingkaran pastel.
+  static const IconData cloud = LucideIcons.cloud;
+
   /// Ikon penanda di panel slide Onboarding (pengganti sementara
   /// ilustrasi): tugas, pembagian per hari, dan istirahat. Slide fokus
   /// memakai [focus].

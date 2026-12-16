@@ -91,6 +91,7 @@ class SplitScreen extends ConsumerWidget {
         onRetry: () => unawaited(controller.submit()),
         onEdit: controller.backToForm,
         onManual: () => unawaited(_manual(context, state.draft)),
+        draft: state.draft,
         now: now,
       );
     } else {
@@ -111,11 +112,18 @@ class SplitScreen extends ConsumerWidget {
           child: Column(
             children: <Widget>[
               SplitHeader(
-                step: _step(applied, result, preview),
-                title: _step(applied, result, preview) == 2
+                // Gagal (mockup 17) berada di langkah 2; sukses dan gagal
+                // tanpa judul kepala, sukses juga tanpa tombol kembali.
+                step: body is SplitFailureView
+                    ? 2
+                    : _step(applied, result, preview),
+                title: body is SplitPreviewView
                     ? AppTexts.splitPreviewTitle
                     : null,
                 subtitle: body is SplitForm ? AppTexts.splitIntro : null,
+                showBack: body is! SplitAppliedView,
+                showTitle:
+                    body is! SplitAppliedView && body is! SplitFailureView,
               ),
               Expanded(
                 child: AiConsentGate(

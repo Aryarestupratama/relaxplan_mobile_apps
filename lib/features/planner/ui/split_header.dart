@@ -15,6 +15,8 @@ class SplitHeader extends StatelessWidget {
     required this.step,
     this.title,
     this.subtitle,
+    this.showBack = true,
+    this.showTitle = true,
   });
 
   /// Langkah aktif: 1 isian, 2 pratinjau, 3 sukses.
@@ -26,6 +28,14 @@ class SplitHeader extends StatelessWidget {
 
   /// Keterangan di bawah judul (hanya pada formulir isian).
   final String? subtitle;
+
+  /// Tombol kembali; sukses (mockup 16) tanpa tombol, ruangnya tetap ada
+  /// supaya "Langkah n dari 3" tidak berpindah.
+  final bool showBack;
+
+  /// Judul kepala; sukses dan gagal (mockup 16 dan 17) langsung ke bar
+  /// langkah lalu isi layar.
+  final bool showTitle;
 
   static const int stepCount = 3;
 
@@ -48,16 +58,19 @@ class SplitHeader extends StatelessWidget {
         children: <Widget>[
           Row(
             children: <Widget>[
-              IconButton(
-                key: const Key('split_back'),
-                tooltip: AppTexts.back,
-                constraints: const BoxConstraints(
-                  minWidth: RbSize.touchTarget,
-                  minHeight: RbSize.touchTarget,
-                ),
-                onPressed: () => Navigator.of(context).maybePop(),
-                icon: Icon(RbIcons.back, color: colors.primary),
-              ),
+              if (showBack)
+                IconButton(
+                  key: const Key('split_back'),
+                  tooltip: AppTexts.back,
+                  constraints: const BoxConstraints(
+                    minWidth: RbSize.touchTarget,
+                    minHeight: RbSize.touchTarget,
+                  ),
+                  onPressed: () => Navigator.of(context).maybePop(),
+                  icon: Icon(RbIcons.back, color: colors.primary),
+                )
+              else
+                const SizedBox(height: RbSize.touchTarget),
               const Spacer(),
               Flexible(
                 flex: 2,
@@ -75,27 +88,29 @@ class SplitHeader extends StatelessWidget {
             padding: EdgeInsetsDirectional.only(start: space.md),
             child: StepProgressBar(step: step, count: stepCount),
           ),
-          SizedBox(height: space.md),
-          Padding(
-            padding: EdgeInsetsDirectional.only(start: space.md),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Semantics(
-                  header: true,
-                  child: Text(title ?? AppTexts.splitTitle, style: text.h2),
-                ),
-                if (sub != null) ...<Widget>[
-                  SizedBox(height: space.xs),
-                  Text(
-                    sub,
-                    key: const Key('split_subtitle'),
-                    style: text.small.copyWith(color: colors.textSecondary),
+          if (showTitle) ...<Widget>[
+            SizedBox(height: space.md),
+            Padding(
+              padding: EdgeInsetsDirectional.only(start: space.md),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Semantics(
+                    header: true,
+                    child: Text(title ?? AppTexts.splitTitle, style: text.h2),
                   ),
+                  if (sub != null) ...<Widget>[
+                    SizedBox(height: space.xs),
+                    Text(
+                      sub,
+                      key: const Key('split_subtitle'),
+                      style: text.small.copyWith(color: colors.textSecondary),
+                    ),
+                  ],
                 ],
-              ],
+              ),
             ),
-          ),
+          ],
         ],
       ),
     );

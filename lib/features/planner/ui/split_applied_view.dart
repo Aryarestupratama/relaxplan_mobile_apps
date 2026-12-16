@@ -2,18 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:relaxplan/core/config/app_constants.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
-import 'package:relaxplan/core/theme/rb_radius.dart';
+import 'package:relaxplan/core/theme/rb_icons.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/features/planner/data/applied_plan.dart';
-import 'package:relaxplan/features/planner/ui/split_success_mark.dart';
+import 'package:relaxplan/features/planner/ui/split_status_icon.dart';
 import 'package:relaxplan/features/tasks/ui/task_labels.dart';
 import 'package:relaxplan/shared/widgets/countdown_builder.dart';
-import 'package:relaxplan/shared/widgets/surface_card.dart';
 
-/// Sukses Terapkan (SCR-P16, mockup 12): tugas sudah dibuat. Penanda
-/// sukses, judul, keterangan, kartu ringkasan tanggal dan judul, lalu
-/// "Lihat jadwal", "Kembali ke Beranda", dan "Batalkan" yang menempel di
-/// bawah layar. "Batalkan" tersedia selama `AppConstants.undoWindow` sejak
+/// Sukses Terapkan (SCR-P16, mockup 16): tugas sudah dibuat. Ikon centang,
+/// judul, keterangan (rata kiri), daftar ringkasan judul dengan tanggal dan
+/// jam, lalu "Lihat jadwal", "Kembali ke Beranda", dan "Batalkan" yang
+/// menempel di bawah layar. "Batalkan" tersedia selama `AppConstants.undoWindow` sejak
 /// diterapkan (FR-P015, RULE-P085).
 class SplitAppliedView extends StatelessWidget {
   const SplitAppliedView({
@@ -48,64 +47,61 @@ class SplitAppliedView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.rbColors;
     final text = context.rbText;
     final space = context.rbSpace;
 
     return Column(
       children: <Widget>[
         Expanded(
-          child: LayoutBuilder(
-            builder: (BuildContext context, BoxConstraints constraints) {
-              return SingleChildScrollView(
-                padding: EdgeInsets.symmetric(horizontal: space.screenPadding),
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(minHeight: constraints.maxHeight),
-                  child: Center(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: <Widget>[
-                        const Center(child: SplitSuccessMark()),
-                        SizedBox(height: space.md),
-                        Semantics(
-                          liveRegion: true,
-                          container: true,
-                          child: Column(
-                            children: <Widget>[
-                              Semantics(
-                                header: true,
-                                child: Text(
-                                  AppTexts.splitAppliedTitle,
-                                  style: text.h2,
-                                  textAlign: TextAlign.center,
-                                ),
-                              ),
-                              SizedBox(height: space.sm),
-                              Text(
-                                AppTexts.splitAppliedMessage(applied.taskCount),
-                                style: text.body,
-                                textAlign: TextAlign.center,
-                              ),
-                            ],
-                          ),
-                        ),
-                        if (applied.parts.isNotEmpty) ...<Widget>[
-                          SizedBox(height: space.lg),
-                          _AppliedList(parts: applied.parts, now: now()),
-                        ],
-                        SizedBox(height: space.md),
-                        Text(
-                          AppTexts.splitQuotaLeft(remainingToday),
-                          key: const Key('split_applied_quota'),
-                          style: text.small,
-                          textAlign: TextAlign.center,
-                        ),
-                      ],
-                    ),
+          child: SingleChildScrollView(
+            padding: EdgeInsetsDirectional.only(
+              start: space.xs + space.md,
+              end: space.screenPadding,
+              top: space.lg,
+              bottom: space.md,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                const Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: SplitStatusIcon(
+                    key: Key('split_success_mark'),
+                    icon: RbIcons.check,
                   ),
                 ),
-              );
-            },
+                SizedBox(height: space.md),
+                Semantics(
+                  liveRegion: true,
+                  container: true,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Semantics(
+                        header: true,
+                        child: Text(AppTexts.splitAppliedTitle, style: text.h2),
+                      ),
+                      SizedBox(height: space.xs),
+                      Text(
+                        AppTexts.splitAppliedMessage(applied.taskCount),
+                        style: text.small.copyWith(color: colors.textSecondary),
+                      ),
+                    ],
+                  ),
+                ),
+                if (applied.parts.isNotEmpty) ...<Widget>[
+                  SizedBox(height: space.lg),
+                  _AppliedList(parts: applied.parts, now: now()),
+                ],
+                SizedBox(height: space.md),
+                Text(
+                  AppTexts.splitQuotaLeft(remainingToday),
+                  key: const Key('split_applied_quota'),
+                  style: text.caption.copyWith(color: colors.textSecondary),
+                ),
+              ],
+            ),
           ),
         ),
         Padding(
@@ -207,9 +203,9 @@ class _UndoBlock extends StatelessWidget {
   }
 }
 
-/// Kartu ringkasan: tanggal dan judul tiap tugas yang baru dibuat. Lebih
-/// dari [SplitAppliedView.maxAllRows] bagian diringkas menjadi dua baris
-/// pertama dan "+n lainnya".
+/// Daftar ringkasan: judul tiap tugas yang baru dibuat dengan tanggal dan
+/// jam di bawahnya, dipisah garis. Lebih dari [SplitAppliedView.maxAllRows]
+/// bagian diringkas menjadi dua baris pertama dan "+n lainnya".
 class _AppliedList extends StatelessWidget {
   const _AppliedList({required this.parts, required this.now});
 
@@ -228,60 +224,62 @@ class _AppliedList extends StatelessWidget {
         : parts;
     final int more = parts.length - shown.length;
 
-    return SurfaceCard(
+    return Column(
       key: const Key('split_applied_list'),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          for (int i = 0; i < shown.length; i++) ...<Widget>[
-            if (i > 0) SizedBox(height: space.sm),
-            Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        for (int i = 0; i < shown.length; i++) ...<Widget>[
+          if (i > 0) Divider(height: 1, color: colors.border),
+          MergeSemantics(
+            child: Padding(
               key: Key('split_applied_item_$i'),
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                ExcludeSemantics(
-                  child: Padding(
-                    padding: EdgeInsetsDirectional.only(
-                      top: space.xs,
-                      end: space.sm,
-                    ),
-                    child: Container(
-                      width: RbSize.splitAppliedBullet,
-                      height: RbSize.splitAppliedBullet,
-                      decoration: BoxDecoration(
-                        color: colors.primary,
-                        borderRadius: RbRadius.pill,
-                      ),
-                    ),
+              padding: EdgeInsets.symmetric(vertical: space.sm),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(
+                    shown[i].title,
+                    style: text.small.copyWith(fontWeight: FontWeight.w600),
                   ),
-                ),
-                Expanded(
-                  child: Text(
-                    AppTexts.splitAppliedItem(
-                      TaskLabels.shortFormDate(shown[i].date, now: now),
-                      shown[i].title,
-                    ),
-                    style: text.small,
+                  SizedBox(height: space.xs / 2),
+                  Text(
+                    _when(shown[i]),
+                    style: text.caption.copyWith(color: colors.textSecondary),
                   ),
-                ),
-              ],
-            ),
-          ],
-          if (more > 0) ...<Widget>[
-            SizedBox(height: space.sm),
-            Padding(
-              padding: EdgeInsetsDirectional.only(
-                start: RbSize.splitAppliedBullet + space.sm,
-              ),
-              child: Text(
-                AppTexts.splitAppliedMore(more),
-                key: const Key('split_applied_more'),
-                style: text.caption.copyWith(color: colors.textSecondary),
+                ],
               ),
             ),
-          ],
+          ),
         ],
-      ),
+        if (more > 0) ...<Widget>[
+          Divider(height: 1, color: colors.border),
+          Padding(
+            padding: EdgeInsets.only(top: space.sm),
+            child: Text(
+              AppTexts.splitAppliedMore(more),
+              key: const Key('split_applied_more'),
+              style: text.caption.copyWith(
+                color: colors.primary,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
+  /// "Sel, 15 Des · 08.00 - 10.00"; hanya tanggal bila bagian tanpa jam.
+  String _when(AppliedPart part) {
+    final String date = TaskLabels.shortFormDate(part.date, now: now);
+    final String? start = part.startTime;
+    final String? end = part.endTime;
+    if (start == null || end == null) {
+      return date;
+    }
+    return AppTexts.splitAppliedWhen(
+      date,
+      '${TaskLabels.time(start)} - ${TaskLabels.time(end)}',
     );
   }
 }

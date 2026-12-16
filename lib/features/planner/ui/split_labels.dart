@@ -1,3 +1,6 @@
+import 'package:relaxplan/core/time/floating_time.dart';
+import 'package:relaxplan/features/tasks/ui/task_labels.dart';
+
 /// Nama hari untuk pemilih "Hari yang dilewati"; indeks 0 adalah Senin
 /// (nomor hari ISO 1).
 abstract final class SplitLabels {
@@ -46,6 +49,20 @@ abstract final class SplitLabels {
     final int whole = tenths ~/ 10;
     final int rest = tenths % 10;
     return rest == 0 ? '$whole jam' : '$whole,$rest jam';
+  }
+
+  /// Rentang tanggal ringkas: "15–19 Des" (bulan sama), "28 Des – 3 Jan",
+  /// atau satu tanggal bila [end] kosong atau sama dengan [start].
+  static String dateRange(String start, String? end) {
+    final DateTime? s = FloatingTime.parseDate(start);
+    final DateTime? e = end == null ? null : FloatingTime.parseDate(end);
+    if (end == null || end == start || s == null || e == null) {
+      return TaskLabels.dayMonth(start);
+    }
+    if (s.year == e.year && s.month == e.month) {
+      return '${s.day}–${TaskLabels.dayMonth(end)}';
+    }
+    return '${TaskLabels.dayMonth(start)} – ${TaskLabels.dayMonth(end)}';
   }
 
   /// Perkiraan di kartu hari, mis. "± 2,5 jam".

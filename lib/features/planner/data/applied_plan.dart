@@ -1,10 +1,19 @@
 /// Satu tugas yang baru dibuat, untuk ringkasan di layar sukses (mockup 12).
 class AppliedPart {
-  const AppliedPart({required this.date, required this.title});
+  const AppliedPart({
+    required this.date,
+    required this.title,
+    this.startTime,
+    this.endTime,
+  });
 
   /// `YYYY-MM-DD` mengambang (ADR-P05).
   final String date;
   final String title;
+
+  /// `HH:mm`; kosong bila bagian tanpa jam.
+  final String? startTime;
+  final String? endTime;
 }
 
 /// Hasil Terapkan: rencana dan tugas yang baru dibuat. Dasar tombol

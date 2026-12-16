@@ -141,12 +141,9 @@ abstract final class RbSize {
   /// Dialog bentrok jam tidur (mockup 28): kotak ikon bulan di atas judul.
   static const double sleepDialogIconTile = 48;
 
-  /// Layar sukses Bagi dengan AI (mockup 12): area ilustrasi, kotak centang,
-  /// titik hias, dan titik penanda baris ringkasan.
-  static const double splitSuccessArea = 120;
-  static const double splitSuccessTile = 72;
-  static const double splitSuccessDot = 12;
-  static const double splitAppliedBullet = 6;
+  /// Lingkaran ikon di layar sukses dan gagal Bagi dengan AI (mockup 16
+  /// dan 17).
+  static const double splitStatusIcon = 64;
   static const double trackerDayCircle = 36;
   static const double trackerTaskIcon = 40;
   static const double trackerStatIcon = 20;

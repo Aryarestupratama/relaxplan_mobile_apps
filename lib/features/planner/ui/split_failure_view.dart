@@ -3,14 +3,21 @@ import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
+import 'package:relaxplan/features/planner/state/split_draft.dart';
 import 'package:relaxplan/features/planner/state/split_state.dart';
 import 'package:relaxplan/features/planner/ui/split_labels.dart';
+import 'package:relaxplan/features/planner/ui/split_status_icon.dart';
 import 'package:relaxplan/shared/widgets/countdown_builder.dart';
+import 'package:relaxplan/shared/widgets/surface_card.dart';
 
-/// "AI belum bisa" (SCR-P17): isian tetap tersimpan; warna netral.
+/// "AI belum bisa" (SCR-P17, mockup 17): isian tetap tersimpan; warna
+/// netral. Ikon awan, judul dan pesan rata kiri, kartu "Tugas yang kamu
+/// isi" dengan "Ubah", lalu "Coba lagi" dan "Atur jadwal sendiri" yang
+/// menempel di bawah layar.
 class SplitFailureView extends StatelessWidget {
   const SplitFailureView({
     required this.failure,
+    required this.draft,
     required this.onRetry,
     required this.onEdit,
     required this.onManual,
@@ -19,7 +26,12 @@ class SplitFailureView extends StatelessWidget {
   });
 
   final SplitFailure failure;
+
+  /// Isian yang gagal diproses; ringkasannya tampil di kartu.
+  final SplitDraft draft;
   final VoidCallback onRetry;
+
+  /// "Ubah": kembali ke formulir dengan isian utuh.
   final VoidCallback onEdit;
 
   /// "Atur jadwal sendiri".
@@ -38,102 +50,155 @@ class SplitFailureView extends StatelessWidget {
         ? failure.retryAfter
         : null;
 
-    return Center(
-      child: SingleChildScrollView(
-        padding: EdgeInsets.all(space.screenPadding),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            Center(
-              child: Container(
-                width: RbSize.illustration,
-                height: RbSize.illustration,
-                decoration: BoxDecoration(
-                  color: colors.softLavender,
-                  shape: BoxShape.circle,
+    return Column(
+      children: <Widget>[
+        Expanded(
+          child: SingleChildScrollView(
+            padding: EdgeInsetsDirectional.only(
+              start: space.xs + space.md,
+              end: space.screenPadding,
+              top: space.lg,
+              bottom: space.md,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: SplitStatusIcon(
+                    icon: failure.kind == SplitFailureKind.offline
+                        ? RbIcons.offline
+                        : RbIcons.cloud,
+                  ),
                 ),
-                child: Icon(
-                  failure.kind == SplitFailureKind.offline
-                      ? RbIcons.offline
-                      : RbIcons.ai,
-                  size: RbSize.icon,
-                  color: colors.primary,
+                SizedBox(height: space.md),
+                Semantics(
+                  header: true,
+                  child: Text(AppTexts.splitFailedTitle, style: text.h2),
                 ),
-              ),
-            ),
-            SizedBox(height: space.lg),
-            Semantics(
-              header: true,
-              child: Text(
-                AppTexts.splitFailedTitle,
-                style: text.h2,
-                textAlign: TextAlign.center,
-              ),
-            ),
-            SizedBox(height: space.sm),
-            Semantics(
-              liveRegion: true,
-              child: Text(
-                failure.message,
-                style: text.body,
-                textAlign: TextAlign.center,
-              ),
-            ),
-            if (dailyWait != null) ...<Widget>[
-              SizedBox(height: space.xs),
-              Text(
-                AppTexts.splitDailyBack(SplitLabels.wait(dailyWait)),
-                key: const Key('split_daily_back'),
-                style: text.small,
-                textAlign: TextAlign.center,
-              ),
-            ],
-            SizedBox(height: space.xl),
-            if (failure.canRetry) ...<Widget>[
-              if (retryAt == null)
-                FilledButton(
-                  key: const Key('split_retry'),
-                  onPressed: onRetry,
-                  child: const Text(AppTexts.retry),
-                )
-              else
-                // Batas per menit: tombol menunggu `Retry-After`; tidak ada
-                // percobaan ulang otomatis (RULE-P044).
-                CountdownBuilder(
-                  until: retryAt,
-                  now: now,
-                  builder: (BuildContext context, Duration remaining) {
-                    final bool waiting = remaining > Duration.zero;
-                    final int seconds = (remaining.inMilliseconds / 1000)
-                        .ceil();
-                    return FilledButton(
-                      key: const Key('split_retry'),
-                      onPressed: waiting ? null : onRetry,
-                      child: Text(
-                        waiting
-                            ? AppTexts.splitRetryIn(seconds)
-                            : AppTexts.retry,
+                SizedBox(height: space.xs),
+                Semantics(
+                  liveRegion: true,
+                  child: Text(
+                    failure.message,
+                    style: text.small.copyWith(color: colors.textSecondary),
+                  ),
+                ),
+                if (dailyWait != null) ...<Widget>[
+                  SizedBox(height: space.xs),
+                  Text(
+                    AppTexts.splitDailyBack(SplitLabels.wait(dailyWait)),
+                    key: const Key('split_daily_back'),
+                    style: text.caption.copyWith(color: colors.textSecondary),
+                  ),
+                ],
+                SizedBox(height: space.lg),
+                SurfaceCard(
+                  key: const Key('split_input_card'),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(
+                        AppTexts.splitInputTitle,
+                        style: text.caption.copyWith(
+                          color: colors.textSecondary,
+                        ),
                       ),
-                    );
-                  },
+                      SizedBox(height: space.xs),
+                      Text(
+                        AppTexts.splitInputSummary(
+                          draft.title,
+                          SplitLabels.dateRange(
+                            draft.startDate,
+                            draft.deadline,
+                          ),
+                          SplitLabels.approx(draft.minutes),
+                        ),
+                        key: const Key('split_input_summary'),
+                        style: text.small.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      SizedBox(height: space.xs),
+                      TextButton(
+                        key: const Key('split_edit'),
+                        style: TextButton.styleFrom(
+                          minimumSize: const Size(
+                            RbSize.touchTarget,
+                            RbSize.touchTarget,
+                          ),
+                          padding: EdgeInsets.zero,
+                          alignment: AlignmentDirectional.centerStart,
+                        ),
+                        onPressed: onEdit,
+                        child: Semantics(
+                          label: AppTexts.splitEditInput,
+                          excludeSemantics: true,
+                          child: Text(
+                            AppTexts.splitInputEdit,
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              SizedBox(height: space.sm),
-            ],
-            OutlinedButton(
-              key: const Key('split_manual'),
-              onPressed: onManual,
-              child: const Text(AppTexts.splitManual),
+              ],
             ),
-            SizedBox(height: space.sm),
-            TextButton(
-              key: const Key('split_edit'),
-              onPressed: onEdit,
-              child: const Text(AppTexts.splitEditInput),
-            ),
-          ],
+          ),
         ),
-      ),
+        Padding(
+          padding: EdgeInsets.fromLTRB(
+            space.screenPadding,
+            space.xs,
+            space.screenPadding,
+            space.md,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              if (failure.canRetry) ...<Widget>[
+                if (retryAt == null)
+                  FilledButton(
+                    key: const Key('split_retry'),
+                    onPressed: onRetry,
+                    child: const Text(AppTexts.retry),
+                  )
+                else
+                  // Batas per menit: tombol menunggu `Retry-After`; tidak ada
+                  // percobaan ulang otomatis (RULE-P044).
+                  CountdownBuilder(
+                    until: retryAt,
+                    now: now,
+                    builder: (BuildContext context, Duration remaining) {
+                      final bool waiting = remaining > Duration.zero;
+                      final int seconds = (remaining.inMilliseconds / 1000)
+                          .ceil();
+                      return FilledButton(
+                        key: const Key('split_retry'),
+                        onPressed: waiting ? null : onRetry,
+                        child: Text(
+                          waiting
+                              ? AppTexts.splitRetryIn(seconds)
+                              : AppTexts.retry,
+                        ),
+                      );
+                    },
+                  ),
+                SizedBox(height: space.sm),
+              ],
+              OutlinedButton(
+                key: const Key('split_manual'),
+                onPressed: onManual,
+                child: const Text(AppTexts.splitManual),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

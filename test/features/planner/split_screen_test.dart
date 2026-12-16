@@ -141,7 +141,12 @@ class _Plans implements PlanRepository {
       appliedAt: clock(),
       parts: <AppliedPart>[
         for (final PlanPartDraft part in draft.parts)
-          AppliedPart(date: part.date, title: part.title),
+          AppliedPart(
+            date: part.date,
+            title: part.title,
+            startTime: part.startTime,
+            endTime: part.endTime,
+          ),
       ],
     );
   }
@@ -691,12 +696,13 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    testWidgets('kepala: judul Bagi dengan AI dan langkah 3 dari 3', (
+    testWidgets('kepala: langkah 3 dari 3, tanpa judul dan tombol kembali', (
       tester,
     ) async {
       await applied(tester);
 
-      expect(find.text(AppTexts.splitTitle), findsOneWidget);
+      expect(find.text(AppTexts.splitTitle), findsNothing);
+      expect(find.byKey(const Key('split_back')), findsNothing);
       expect(find.text('Langkah 3 dari 3'), findsOneWidget);
       expect(find.byKey(const Key('split_success_mark')), findsOneWidget);
     });
@@ -711,16 +717,15 @@ void main() {
       );
     });
 
-    testWidgets('kartu ringkasan: dua baris pertama dan "+3 lainnya"', (
+    testWidgets('daftar ringkasan: dua baris pertama dan "+3 lainnya"', (
       tester,
     ) async {
       await applied(tester);
 
-      expect(
-        find.text('Kam, 3 Des · Kerangka & kumpulkan data'),
-        findsOneWidget,
-      );
-      expect(find.text('Jum, 4 Des · Olah data praktikum'), findsOneWidget);
+      expect(find.text('Kerangka & kumpulkan data'), findsOneWidget);
+      expect(find.text('Olah data praktikum'), findsOneWidget);
+      expect(find.text('Kam, 3 Des'), findsOneWidget);
+      expect(find.text('Jum, 4 Des'), findsOneWidget);
       expect(find.byKey(const Key('split_applied_item_2')), findsNothing);
       expect(find.text('+3 lainnya'), findsOneWidget);
     });
@@ -1402,6 +1407,113 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byKey(const Key('split_apply')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await expectAccessibleTargets(tester);
+    });
+  });
+  group('selaras mockup 16 dan 17', () {
+    final DateTime start = DateTime(2026, 12, 6, 10);
+
+    testWidgets('sukses: baris berjam "Min, 6 Des · 08.00 - 10.00"', (
+      tester,
+    ) async {
+      final _Planner planner = _Planner()
+        ..result = const SplitResult(
+          method: 'even_spread',
+          aiText: true,
+          items: <SplitItem>[
+            SplitItem(
+              date: '2026-12-06',
+              portionPercent: 100,
+              minutes: 120,
+              title: 'Bagian pertama',
+              description: '',
+              startTime: '08:00',
+              endTime: '10:00',
+            ),
+          ],
+          skippedDates: <String>[],
+          remainingToday: 5,
+        );
+      await _pump(
+        tester,
+        planner,
+        _Consent(),
+        plans: _Plans(() => start),
+        clock: () => start,
+      );
+      await _fillAndSubmit(tester);
+      await tester.tap(find.byKey(const Key('split_apply')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Bagian pertama'), findsOneWidget);
+      expect(find.text('Min, 6 Des · 08.00 - 10.00'), findsOneWidget);
+    });
+
+    testWidgets('gagal: langkah 2 dari 3, tombol kembali, tanpa judul kepala', (
+      tester,
+    ) async {
+      final _Planner planner = _Planner()
+        ..error = const ApiException(
+          kind: ApiErrorKind.server,
+          message: 'abaikan',
+        );
+      await _pump(tester, planner, _Consent(), clock: () => start);
+      await _fillAndSubmit(tester);
+
+      expect(find.text('Langkah 2 dari 3'), findsOneWidget);
+      expect(find.byKey(const Key('split_back')), findsOneWidget);
+      expect(find.text(AppTexts.splitTitle), findsNothing);
+    });
+
+    testWidgets('gagal: kartu "Tugas yang kamu isi" dan "Ubah"', (
+      tester,
+    ) async {
+      final _Planner planner = _Planner()
+        ..error = const ApiException(
+          kind: ApiErrorKind.server,
+          message: 'abaikan',
+        );
+      await _pump(tester, planner, _Consent(), clock: () => start);
+      await _fillAndSubmit(tester);
+
+      expect(find.text(AppTexts.splitInputTitle), findsOneWidget);
+      expect(
+        find.text('Laporan · 6–8 Des · 1 jam per hari'),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('split_edit')),
+          matching: find.text('Ubah'),
+        ),
+        findsOneWidget,
+      );
+      expect(find.text(AppTexts.splitEditInput), findsNothing);
+      expect(find.byKey(const Key('split_retry')), findsOneWidget);
+      expect(find.byKey(const Key('split_manual')), findsOneWidget);
+    });
+
+    testWidgets('gagal: teks 200%, tanpa overflow, target 48dp', (
+      tester,
+    ) async {
+      useNarrowScreenWithLargeText(tester);
+      final _Planner planner = _Planner()
+        ..error = const ApiException(
+          kind: ApiErrorKind.server,
+          message: 'abaikan',
+        );
+      await _pump(
+        tester,
+        planner,
+        _Consent(),
+        clock: () => start,
+        tall: false,
+      );
+      await tester.ensureVisible(find.byKey(const Key('split_submit')));
+      await _fillAndSubmit(tester);
+
+      expect(find.byKey(const Key('split_retry')), findsOneWidget);
       expect(tester.takeException(), isNull);
       await expectAccessibleTargets(tester);
     });

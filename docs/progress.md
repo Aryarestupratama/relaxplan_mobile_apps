@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Progress
-Version: 5.4 | Status: Living document | Last updated: 2026-12-16
+Version: 5.5 | Status: Living document | Last updated: 2026-12-16
 Owner: Founder (solo developer)
 
 Dibaca pertama setiap sesi (RULE-P001); prosedur kerja ada di `docs/Workflow.md`. Dokumen ini sengaja ringkas (target <= 12 KB): satu baris per task, hanya Pertanyaan Terbuka yang belum selesai, dan 5 entri log terakhir. Riwayat lengkap ada di `docs/archive/` (lihat bagian 7); baca hanya bila perlu menelusuri keputusan lama.
@@ -12,11 +12,11 @@ Dibaca pertama setiap sesi (RULE-P001); prosedur kerja ada di `docs/Workflow.md`
 |---|---|
 | Tahap | Fase 1 dibangun (TASK-P062 persiapan rilis tersisa, paling akhir). Fase 2 dibangun. Fase 3 (Catatan) dibangun kecuali lampiran (P094 Blocked). **Rilis satu kali setelah semua fitur** (OQ-P28). |
 | Redesign UI | TASK-P083 (selaras mockup) dikerjakan per kelompok. Semua kelompok yang diserahkan sampai 2026-12-15 sudah selaras dan dikonfirmasi founder: Onboarding (diulang 2x), Penyiapan, Masuk, Daftar, Beranda (isi dan kosong), Tambah tugas, Bagi dengan AI (input, memuat, pratinjau, sukses), Jadwal (minggu, bulan), Detail tugas, Pilih tampilan, Fokus (siap mulai, berjalan, istirahat, ringkasan), Pengaturan, Tidur dan istirahat, Notifikasi, Dialog bentrok jam tidur, Catatan (baru dan ubah, Tracker). Beranda (mockup 8, 8b, 9) dan Tambah tugas serta Tenggat dan pengingat (mockup 10 dan 11, termasuk pengingat per tugas: kolom `reminder_offsets`, Drift skema 7, migration web `000031`) dikonfirmasi lolos uji oleh founder 2026-12-16. Detail tugas (ulang, mockup 12) dikonfirmasi lolos uji founder 2026-12-16. Bagi dengan AI, input (ulang, mockup 13; sisi tampilan) dikonfirmasi lolos uji founder 2026-12-16. Tidak ada kelompok Doing. **TASK-P083 di-hold** sampai TASK-P096 s.d. P098 selesai (jam dari AI dan mockup 13 dan 15 penuh). Rincian per layar di `archive/selisih-mockup-2026-12-15.md`. |
-| Berikutnya | **TASK-P099** (backend, repo web: lampiran). Alasan: antrean setelah jam AI; P098 **Doing** (SCR-P13 dibangun, belum diuji; SCR-P14 selaras mockup 14 (lolos uji founder); SCR-P15 dibangun selaras mockup 15 (belum diuji; OQ-P98a sampai d)). P083 tetap di-hold sampai P098 selesai. P082 menunggu P083. OQ-P82 masih Open (dipakai `[Assumption]`). |
+| Berikutnya | **TASK-P099** (backend, repo web: lampiran). Alasan: antrean setelah jam AI; P098 **Doing** (SCR-P13 dan SCR-P15 lolos uji founder; SCR-P14 selaras mockup 14; SCR-P16 dan SCR-P17 selaras mockup 16 dan 17, belum diuji). P083 tetap di-hold sampai P098 selesai. P082 menunggu P083. OQ-P82 masih Open (dipakai `[Assumption]`). |
 | Pemblokir | Tidak ada yang menahan P082. Keputusan founder yang masih menunggu: lihat bagian 4. |
 | Keputusan terbaru | 2026-12-13: navigasi bawah mengikuti desain Stitch (Beranda, Jadwal, "+", Fokus, Catatan; OQ-DP2). 2026-12-12: rilis menunggu semua fitur, tanpa rilis bertahap (OQ-P28; Fase 3 dan 4 dikerjakan sebelum rilis); teks tugas tidak melewati `CrisisDetector` (OQ-P5; RULE-P047 tidak berlaku); kontak asli Healing119.id dipakai (OQ-P27; nomor dicoba ditelepon sebelum rilis); halaman web `/privasi` dan `/ketentuan` tidak diubah (OQ-P21); teks Privasi dan toko tidak boleh mengklaim enkripsi data tugas (OQ-P14 ditunda). |
 | Identitas | Paket Dart `relaxplan`; ID aplikasi `id.my.relaxboss.relaxplan`; nama "Relaxplan" dipakai (OQ-P9); Android dulu. |
-| Versi dokumen | PRD 0.91, Architecture 1.16, Schema 0.20, Design 0.65, Rules 0.4, Workflow 1.0, progress 5.4, TODO-LATER 0.25. Web: Architecture 1.94, Schema 1.26, progress 2.08. |
+| Versi dokumen | PRD 0.91, Architecture 1.16, Schema 0.20, Design 0.65, Rules 0.4, Workflow 1.0, progress 5.5, TODO-LATER 0.25. Web: Architecture 1.94, Schema 1.26, progress 2.08. |
 
 > Task yang butuh uji manual atau konfirmasi founder tidak dianggap terverifikasi hanya karena catatannya sudah ditulis.
 
@@ -65,8 +65,8 @@ Fase 1: TASK-P001 s.d. P061 dan P063 **Done** (kecuali P062 di bawah).
 | TASK-P094 | Lampiran (FR-P032): dipecah menjadi P099 s.d. P101 | Dipecah (OQ-P8 dijawab sebagian; sisanya OQ-P81) |
 | TASK-P096 | Backend (repo web): Bagi dengan AI menyusun jam per bagian (masukan periode belajar favorit; hasil `start_time` dan `end_time` per hari, deterministik; AI tetap hanya judul dan deskripsi); ubah FR-P012 dan FR-P013, docs web, Postman | **Done** (Postman lolos, founder 2026-12-16) |
 | TASK-P097 | Mobile data: `SplitRequest` dan `SplitResult` dengan jam, tugas hasil memakai jam dan `reminder_offsets`, bentrok di pratinjau (membuka P074b) | **Done** (`analyze`, `test` lolos; founder 2026-12-16) |
-| TASK-P098 | Mobile UI: SCR-P13 (Jam belajar favorit, Ingatkan saya, mockup 13) dan SCR-P15 (pratinjau berjam dan penanda bentrok dari `splitConflictDatesProvider`, mockup 15); lanjutan P083 | **Next** |
-| TASK-P099 | Backend (repo web): lampiran berkas dan tautan (tabel baru untuk tautan), kuota total 50 MB per pengguna, API unggah, unduh, hapus, tautan, sisa kuota; Schema, Architecture, Postman | **Next** |
+| TASK-P098 | Mobile UI: SCR-P13 (Jam belajar favorit, Ingatkan saya, mockup 13), SCR-P15 (pratinjau berjam dan penanda bentrok, mockup 15), SCR-P16 (sukses, mockup 16), SCR-P17 (AI belum bisa, mockup 17); lanjutan P083 | **Doing** (SCR-P13 dan P15 lolos uji founder; SCR-P16 dan P17 belum diuji) |
+| TASK-P099 | Backend (repo web): lampiran berkas dan tautan (tabel baru untuk tautan), kuota total 50 MB per pengguna, API unggah, unduh, hapus, tautan, sisa kuota; Schema, Architecture, Postman | Next (antre; setelah P098 Done) |
 | TASK-P100 | Mobile data: tabel Drift lampiran dan tautan, `SyncEngine`, antrean unggah saat offline, cache berkas | Todo (setelah P099) |
 | TASK-P101 | Mobile UI: Lampiran di Detail tugas dan formulir Tambah tugas (juga Catatan, FR-P030), tautan saat kuota penuh | Todo (setelah P100) |
 | TASK-P095 | Tracker belajar | Done |
@@ -98,6 +98,7 @@ Hanya yang masih butuh keputusan. Teks lengkap tiap OQ ada di `archive/oq-2026-1
 | OQ-P98a | Pratinjau mockup 15: (a) "Padat" dipakai bila rata-rata >= 120 menit per hari, tanpa label lain bila di bawahnya; (b) "Tersisa n hari" = jumlah hari yang berisi bagian | Tidak | Open (dipakai `[Assumption]`) |
 | OQ-P98b | Ubah Mulai: lama blok tetap (selesai ikut bergeser). Ubah Selesai: menit dan porsi tidak ikut berubah | Tidak | Open (dipakai `[Assumption]`) |
 | OQ-P98c | Mockup 15 tidak memuat "Total 100%", "Ratakan porsi", "Saran AI", nama tugas, dan "Hapus hari": total dan Ratakan hanya tampil bila belum 100%; Saran AI (RULE-P081), sisa jatah, dan Hapus hari dipertahankan | Tidak | Open (dipakai `[Assumption]`) |
+| OQ-P98e | Mockup 16 tidak memuat "Sisa jatah Bagi dengan AI hari ini: n kali.": teks dipertahankan kecil di bawah daftar. Mockup 17 tidak memuat "Ubah isian" terpisah: diganti "Ubah" di kartu "Tugas yang kamu isi" | Tidak | Open (dipakai `[Assumption]`) |
 | OQ-P98d | Hari bentrok pertama terbuka sendiri saat pratinjau tampil (mockup 15 menampilkannya terbuka); yang lain tertutup | Tidak | Open (dipakai `[Assumption]`) |
 | OQ-P77 | Pengingat per tugas (mockup 11): (a) kosong = ikut Pengaturan > Pengingat tenggat (dibangun sementara, agar tugas lama tidak berubah), atau kosong = tanpa pengingat; (b) satu pilihan per tugas (dibangun) atau boleh beberapa; (c) nasib baris global di Pengaturan | Perilaku pengingat | Diputuskan sementara |
 | OQ-P78 | Saklar "Pengingat alarm" (mockup 11, layar penuh meski HP terkunci) butuh izin layar penuh yang tidak ada di daftar izin RULE-P041 dan Architecture 10; tidak dibangun, barisnya tidak ditampilkan | Baris alarm di sheet | Open |
@@ -154,11 +155,11 @@ Simpan 5 entri terakhir, satu baris pendek tiap entri. Entri lama dipindah ke `a
 
 | Tanggal | Ringkasan |
 |---|---|
+| 2026-12-16 | TASK-P098: SCR-P13 dan SCR-P15 lolos uji (founder). SCR-P16 (mockup 16: ikon lingkaran, daftar berjam rata kiri, tanpa tombol kembali) dan SCR-P17 (mockup 17: langkah 2, awan, kartu "Tugas yang kamu isi", tombol di bawah). Doing; belum diuji. |
 | 2026-12-16 | TASK-P097 Done (founder). TASK-P098 sebagian: SCR-P13 (mockup 13) dapat "Jam belajar favorit" (bawaan Pagi) dan "Ingatkan saya". Doing; belum diuji. SCR-P15 menunggu mockup 15. |
 | 2026-12-16 | TASK-P096 Done (Postman lolos; founder). TASK-P097 (mobile data): `preferred_period`, jam di `SplitItem`/`PlanPartDraft`, Terapkan menulis jam dan `reminder_offsets`, `SplitConflicts`. Done (`analyze`, `test` lolos; founder). OQ-P82 Open. |
 | 2026-12-16 | TASK-P096 (repo web): `preferred_period` di API-P003, jam blok `start_time`/`end_time` per item (`TaskSplitPlanner::block`), Postman P096. OQ-P80a dipakai sebagai `[Assumption]`. |
 | 2026-12-16 | TASK-P083 kelompok Bagi dengan AI, input (ulang, mockup 13): judul di bawah bar langkah, kolom tanggal, tanpa keterangan stepper dan hari. Done (`analyze`, `test`, uji manual lolos; founder). P083 di-hold; jam AI dipecah P096 s.d. P098, lampiran P094 dipecah P099 s.d. P101; OQ-P80 dan OQ-P81 sebagian diputuskan. |
-| 2026-12-16 | TASK-P083 kelompok Detail tugas (ulang, mockup 12): baris info, subtugas berbaris, Catatan belajar tertaut tugas, `/note/new?task=`. Done (`analyze`, `test`, uji manual lolos; founder). OQ-P79 Open. |
 
 ---
 

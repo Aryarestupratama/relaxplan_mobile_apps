@@ -843,6 +843,10 @@ abstract final class AppTexts {
   static const String splitNeedsInternet = 'Bagi dengan AI butuh internet.';
   static const String splitManual = 'Atur jadwal sendiri';
   static const String splitEditInput = 'Ubah isian';
+  static const String splitInputTitle = 'Tugas yang kamu isi';
+  static const String splitInputEdit = 'Ubah';
+  static String splitInputSummary(String title, String range, String perDay) =>
+      '$title · $range · $perDay per hari';
   static const String splitRearrange = 'Susun ulang';
   static const String splitPreviewTitle = 'Pratinjau jadwal';
   static const String splitPreviewIntro =
@@ -891,7 +895,7 @@ abstract final class AppTexts {
   static const String splitAppliedTitle = 'Jadwal berhasil ditambahkan';
   static String splitAppliedMessage(int count) =>
       '$count bagian tugas sudah masuk ke daftar dan jadwalmu.';
-  static String splitAppliedItem(String date, String title) => '$date · $title';
+  static String splitAppliedWhen(String date, String range) => '$date · $range';
   static String splitAppliedMore(int count) => '+$count lainnya';
   static const String splitSeeSchedule = 'Lihat jadwal';
   static const String splitBackHome = 'Kembali ke Beranda';
