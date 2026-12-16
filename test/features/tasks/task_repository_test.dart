@@ -99,6 +99,30 @@ void main() {
       expect(payload['estimate_minutes'], 120);
     });
 
+    test('pengingat per tugas tersimpan dan ikut ke mutasi', () async {
+      await env.tasks.create(
+        const TaskDraft(
+          title: 'Laporan',
+          dueDate: '2026-12-09',
+          reminderOffsets: '30',
+        ),
+      );
+
+      expect((await env.allTasks()).single.reminderOffsets, '30');
+      final Map<String, Object?> payload =
+          jsonDecode((await env.outbox.pending()).single.payloadJson)
+              as Map<String, Object?>;
+      expect(payload['reminder_offsets'], '30');
+    });
+
+    test('tanpa tenggat, pengingat tugas dikosongkan', () async {
+      await env.tasks.create(
+        const TaskDraft(title: 'Laporan', reminderOffsets: '30'),
+      );
+
+      expect((await env.allTasks()).single.reminderOffsets, isNull);
+    });
+
     test('create dengan subtugas: induk lebih dulu, satu transaksi', () async {
       final String id = await env.tasks.create(
         const TaskDraft(

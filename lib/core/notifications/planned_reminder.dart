@@ -7,6 +7,7 @@ class ReminderTask {
     required this.title,
     required this.dueDate,
     this.dueTime,
+    this.reminderOffsets,
   });
 
   final String id;
@@ -17,6 +18,9 @@ class ReminderTask {
 
   /// `HH:mm` mengambang; null bila tenggat hanya tanggal.
   final String? dueTime;
+
+  /// `reminder_offsets` milik tugas ini; null mengikuti pengaturan global.
+  final String? reminderOffsets;
 }
 
 /// Satu pengingat yang harus ada di jadwal.

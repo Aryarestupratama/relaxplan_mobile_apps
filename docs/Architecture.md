@@ -1153,3 +1153,4 @@ Alat pengembangan di luar aplikasi: Node.js untuk `tool/mock_api.mjs` dan `tool/
 | 1.11 | 2026-12-15 | Bagian 6.59: Penyiapan selaras mockup 7 (dua kartu, kalimat di bawah kartu). Belum dijalankan. |
 | 1.12 | 2026-12-15 | 6.59 dikonfirmasi founder (`analyze`, `test`, uji manual lolos). Hanya label. |
 | 1.13 | 2026-12-15 | Penyebutan Relaxmate dihapus dari teks Pengaturan, Hapus akun, dan privasi; rencana "Hubungkan Relaxmate" dihapus. Belum dijalankan. |
+| 1.14 | 2026-12-16 | TASK-P083 (pengingat per tugas): Drift skema 7 (`tasks.reminder_offsets`, kursor direset), `ReminderTask.reminderOffsets` dipakai `ReminderPlanner` sebelum selisih global, sheet Tenggat dan pengingat (`task_due_sheet.dart`). Belum dijalankan. |

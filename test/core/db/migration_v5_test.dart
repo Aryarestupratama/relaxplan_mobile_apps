@@ -25,6 +25,9 @@ void main() {
             'CREATE TABLE sync_state (key TEXT NOT NULL, value TEXT NOT NULL, '
             'PRIMARY KEY (key))',
           );
+          // Migrasi 6 ke 7 menambah kolom pada tabel ini; sebelumnya sudah ada
+          // di perangkat nyata.
+          rawDb.execute('CREATE TABLE tasks (id TEXT NOT NULL, PRIMARY KEY (id))');
           rawDb.execute('PRAGMA user_version = 4');
         },
       ),

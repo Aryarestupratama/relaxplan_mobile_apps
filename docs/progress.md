@@ -11,7 +11,7 @@ Dibaca pertama setiap sesi (RULE-P001); prosedur kerja ada di `docs/Workflow.md`
 | Hal | Status terbaru |
 |---|---|
 | Tahap | Fase 1 dibangun (TASK-P062 persiapan rilis tersisa, paling akhir). Fase 2 dibangun. Fase 3 (Catatan) dibangun kecuali lampiran (P094 Blocked). **Rilis satu kali setelah semua fitur** (OQ-P28). |
-| Redesign UI | TASK-P083 (selaras mockup) dikerjakan per kelompok. Semua kelompok yang diserahkan sampai 2026-12-15 sudah selaras dan dikonfirmasi founder: Onboarding (diulang 2x), Penyiapan, Masuk, Daftar, Beranda (isi dan kosong), Tambah tugas, Bagi dengan AI (input, memuat, pratinjau, sukses), Jadwal (minggu, bulan), Detail tugas, Pilih tampilan, Fokus (siap mulai, berjalan, istirahat, ringkasan), Pengaturan, Tidur dan istirahat, Notifikasi, Dialog bentrok jam tidur, Catatan (baru dan ubah, Tracker). **Doing, menunggu uji founder:** Beranda ulang (mockup 8 dan 8b, filter status); Beranda kosong disejajarkan ke mockup 9 (2026-12-15), menunggu `flutter test` dan uji founder. Rincian per layar di `archive/selisih-mockup-2026-12-15.md`. |
+| Redesign UI | TASK-P083 (selaras mockup) dikerjakan per kelompok. Semua kelompok yang diserahkan sampai 2026-12-15 sudah selaras dan dikonfirmasi founder: Onboarding (diulang 2x), Penyiapan, Masuk, Daftar, Beranda (isi dan kosong), Tambah tugas, Bagi dengan AI (input, memuat, pratinjau, sukses), Jadwal (minggu, bulan), Detail tugas, Pilih tampilan, Fokus (siap mulai, berjalan, istirahat, ringkasan), Pengaturan, Tidur dan istirahat, Notifikasi, Dialog bentrok jam tidur, Catatan (baru dan ubah, Tracker). Beranda (isi dan kosong, mockup 8, 8b, 9) dikonfirmasi lolos uji oleh founder 2026-12-16. **Doing, menunggu uji founder:** Tambah tugas (mockup 10) dan Tenggat dan pengingat (mockup 11), termasuk pengingat per tugas (kolom `reminder_offsets` pada tugas, Drift skema 7, migration web `000031`). Rincian per layar di `archive/selisih-mockup-2026-12-15.md`. |
 | Berikutnya | **TASK-P082** (uji Fase 2). Alasan: tersisa selain P062 (paling akhir), P083 (dijeda, menunggu mockup berikutnya), dan task Blocked. |
 | Pemblokir | Tidak ada yang menahan P082. Keputusan founder yang masih menunggu: lihat bagian 4. |
 | Keputusan terbaru | 2026-12-13: navigasi bawah mengikuti desain Stitch (Beranda, Jadwal, "+", Fokus, Catatan; OQ-DP2). 2026-12-12: rilis menunggu semua fitur, tanpa rilis bertahap (OQ-P28; Fase 3 dan 4 dikerjakan sebelum rilis); teks tugas tidak melewati `CrisisDetector` (OQ-P5; RULE-P047 tidak berlaku); kontak asli Healing119.id dipakai (OQ-P27; nomor dicoba ditelepon sebelum rilis); halaman web `/privasi` dan `/ketentuan` tidak diubah (OQ-P21); teks Privasi dan toko tidak boleh mengklaim enkripsi data tugas (OQ-P14 ditunda). |
@@ -87,6 +87,8 @@ Hanya yang masih butuh keputusan. Teks lengkap tiap OQ ada di `archive/oq-2026-1
 
 | ID | Pokok | Memblokir | Status |
 |---|---|---|---|
+| OQ-P77 | Pengingat per tugas (mockup 11): (a) kosong = ikut Pengaturan > Pengingat tenggat (dibangun sementara, agar tugas lama tidak berubah), atau kosong = tanpa pengingat; (b) satu pilihan per tugas (dibangun) atau boleh beberapa; (c) nasib baris global di Pengaturan | Perilaku pengingat | Diputuskan sementara |
+| OQ-P78 | Saklar "Pengingat alarm" (mockup 11, layar penuh meski HP terkunci) butuh izin layar penuh yang tidak ada di daftar izin RULE-P041 dan Architecture 10; tidak dibangun, barisnya tidak ditampilkan | Baris alarm di sheet | Open |
 | OQ-P75 | Beranda mockup 8: (a) strip prioritas hanya warna tanpa teks kasatmata (RULE-P052 meminta ikon atau teks): terima, atau tambah penanda; (b) chip kategori memfilter di tempat, bukan membuka Tugas | Penutupan P083 Beranda | Open |
 | OQ-P74 | Eisenhower (mockup 29), fitur Fase 4: bangun sekarang sebagai task baru atau tunda sampai Fase 4 disusun | Task Eisenhower | Open |
 | OQ-P45 | Alur slide terakhir Onboarding: tetap "Buat akun" (usulan), atau "Lanjut" ke Daftar, atau Penyiapan sebelum akun | Alur slide terakhir | Open |
@@ -136,6 +138,7 @@ Simpan 5 entri terakhir, satu baris pendek tiap entri. Entri lama dipindah ke `a
 
 | Tanggal | Ringkasan |
 |---|---|
+| 2026-12-16 | TASK-P083 kelompok Tambah tugas (mockup 10) dan Tenggat dan pengingat (mockup 11) beserta pengingat per tugas (mobile dan web). Beranda dikonfirmasi Done. Doing; belum diuji. |
 | 2026-12-15 | TASK-P083 kelompok B (ulang): Beranda selaras mockup 8 dan 8b (strip prioritas, filter status, chip kategori). Doing; belum diuji. |
 | 2026-12-15 | Fitur tautan ke RelaxMate dibatalkan: TASK-P081, OQ-P35, FR-P042, SCR-P46, dan TL-P01 dihapus; teks aplikasi tidak lagi menyebut Relaxmate. Belum diuji. |
 | 2026-12-15 | Dokumen disederhanakan: `progress.md` 5.0, `Workflow.md` 1.0, Rules 0.4; progress lama dipecah ke `archive/` tanpa mengubah isi. Tanpa perubahan kode. |

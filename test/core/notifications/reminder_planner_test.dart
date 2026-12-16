@@ -331,4 +331,51 @@ void main() {
       expect(list.every((r) => r.key.startsWith('sleep:')), isTrue);
     });
   });
+
+  test('pengingat per tugas menggantikan pengaturan global', () {
+    final List<PlannedReminder> r = _build(const <ReminderTask>[
+      ReminderTask(
+        id: 'own',
+        title: 'Sendiri',
+        dueDate: '2026-12-11',
+        dueTime: '16:00',
+        reminderOffsets: '30',
+      ),
+      ReminderTask(
+        id: 'glob',
+        title: 'Global',
+        dueDate: '2026-12-11',
+        dueTime: '16:00',
+      ),
+    ]);
+    final List<PlannedReminder> own = r
+        .where((PlannedReminder x) => x.taskId == 'own')
+        .toList();
+    expect(own, hasLength(1));
+    expect(own.single.key, 'task:own:offset:30');
+    expect(_at(own.single.fireAt), '2026-12-11T15:30');
+    // Tugas tanpa pilihan sendiri tetap mengikuti pengaturan global.
+    expect(r.where((PlannedReminder x) => x.taskId == 'glob'), hasLength(3));
+  });
+
+  test('pengaturan global kosong tidak mematikan pengingat milik tugas', () {
+    final List<PlannedReminder> r = _build(const <ReminderTask>[
+      ReminderTask(
+        id: 'own',
+        title: 'Sendiri',
+        dueDate: '2026-12-11',
+        dueTime: '16:00',
+        reminderOffsets: '0',
+      ),
+      ReminderTask(
+        id: 'glob',
+        title: 'Global',
+        dueDate: '2026-12-11',
+        dueTime: '16:00',
+      ),
+    ], offsets: '');
+    expect(r, hasLength(1));
+    expect(r.single.key, 'task:own:offset:0');
+    expect(_at(r.single.fireAt), '2026-12-11T16:00');
+  });
 }

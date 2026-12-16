@@ -13,7 +13,8 @@ import 'package:relaxplan/core/time/floating_time.dart';
 ///
 /// Aturan:
 /// - Tugas dengan jam: satu pengingat per selisih menit pada
-///   `reminder_offsets` (bawaan 1 hari sebelum, 1 jam sebelum, saat tenggat).
+///   `reminder_offsets` tugas itu, atau pada pengaturan global bila kosong
+///   (bawaan 1 hari sebelum, 1 jam sebelum, saat tenggat).
 /// - Tugas hanya bertanggal: selisih dibulatkan ke hari (`menit ~/ 1440`) dan
 ///   pengingat berbunyi pada [AppConstants.reminderDateOnlyHour] di hari itu;
 ///   selisih yang jatuh di hari yang sama digabung menjadi satu (`[Assumption]`
@@ -82,8 +83,8 @@ abstract final class ReminderPlanner {
     required int windowDays,
     required int maxReminders,
   }) {
-    final List<int> offsets = ReminderOffsets.parse(reminderOffsets);
-    if (offsets.isEmpty || maxReminders <= 0) {
+    final List<int> globalOffsets = ReminderOffsets.parse(reminderOffsets);
+    if (maxReminders <= 0) {
       return const <PlannedReminder>[];
     }
     final DateTime horizon = now.add(Duration(days: windowDays));
@@ -91,6 +92,14 @@ abstract final class ReminderPlanner {
     for (final ReminderTask task in tasks) {
       final DateTime? date = FloatingTime.parseDate(task.dueDate);
       if (date == null) {
+        continue;
+      }
+      // Pilihan tugas menang atas pengaturan global (OQ-P77).
+      final String? own = task.reminderOffsets;
+      final List<int> offsets = own == null
+          ? globalOffsets
+          : ReminderOffsets.parse(own);
+      if (offsets.isEmpty) {
         continue;
       }
       final ({int hour, int minute})? time = FloatingTime.parseTime(

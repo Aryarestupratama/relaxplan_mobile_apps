@@ -18,7 +18,6 @@ import 'package:relaxplan/features/tasks/data/task_values.dart';
 import 'package:relaxplan/features/tasks/state/task_actions.dart';
 import 'package:relaxplan/features/tasks/state/task_providers.dart';
 import 'package:relaxplan/features/tasks/ui/task_checkbox.dart';
-import 'package:relaxplan/features/tasks/ui/task_form_sheet.dart';
 import 'package:relaxplan/features/tasks/ui/task_screen_actions.dart';
 import 'package:relaxplan/features/tasks/ui/tasks_screen.dart';
 
@@ -201,8 +200,8 @@ void main() {
 
     // Isi nama dan estimasi, lalu simpan.
     await tester.enterText(_field('task_title_field'), 'Laporan');
-    // Estimasi ada di "Detail lainnya" yang terlipat pada formulir tambah.
-    await _tapVisible(tester, find.byKey(const Key('task_more_toggle')));
+    // Isian estimasi muncul setelah chip "Estimasi" di Detail tambahan diketuk.
+    await _tapVisible(tester, find.byKey(const Key('task_estimate_chip')));
     await tester.enterText(_field('task_estimate_field'), '45');
     await _tapVisible(tester, find.byKey(const Key('task_save_button')));
 
@@ -256,6 +255,7 @@ void main() {
     await tester.pumpAndSettle();
 
     await _openForm(tester);
+    await _tapVisible(tester, find.byKey(const Key('task_category_chip')));
 
     expect(find.text('Tanpa kategori'), findsWidgets);
     expect(find.text('Kuliah'), findsWidgets);
@@ -321,6 +321,122 @@ void main() {
       await expectAccessibleTargets(tester);
     },
   );
+  group('pengingat per tugas (mockup 10 dan 11)', () {
+    Task dated({String? reminderOffsets}) => makeTask(
+      id: 'a',
+      title: 'Tugas aktif',
+      dueDate: '2026-12-09',
+      dueTime: '16:00',
+      reminderOffsets: reminderOffsets,
+    );
+
+    testWidgets('memilih pilihan lalu Selesai: chip dan draf terisi', (
+      tester,
+    ) async {
+      final _FakeActions actions = _FakeActions();
+      final Task task = dated();
+      await tester.pumpWidget(_app(actions, tasks: <Task>[task]));
+      await tester.pumpAndSettle();
+
+      await _openForm(tester, task: task);
+      await _tapVisible(tester, find.byKey(const Key('task_remind_chip')));
+      expect(find.text('Tenggat dan pengingat'), findsOneWidget);
+      await _tapVisible(
+        tester,
+        find.byKey(const Key('task_reminder_option_30')),
+      );
+      await _tapVisible(tester, find.byKey(const Key('task_due_sheet_done')));
+
+      expect(find.text('30 menit sebelum'), findsOneWidget);
+      await _tapVisible(tester, find.byKey(const Key('task_save_button')));
+      expect(actions.lastDraft?.reminderOffsets, '30');
+    });
+
+    testWidgets('mengetuk pilihan yang aktif kembali ke pengaturan global', (
+      tester,
+    ) async {
+      final _FakeActions actions = _FakeActions();
+      final Task task = dated(reminderOffsets: '60');
+      await tester.pumpWidget(_app(actions, tasks: <Task>[task]));
+      await tester.pumpAndSettle();
+
+      await _openForm(tester, task: task);
+      expect(find.text('1 jam sebelum'), findsOneWidget);
+      await _tapVisible(tester, find.byKey(const Key('task_remind_chip')));
+      await _tapVisible(
+        tester,
+        find.byKey(const Key('task_reminder_option_60')),
+      );
+      await _tapVisible(tester, find.byKey(const Key('task_due_sheet_done')));
+
+      expect(find.text('1 jam sebelum'), findsNothing);
+      await _tapVisible(tester, find.byKey(const Key('task_save_button')));
+      expect(actions.lastDraft?.reminderOffsets, isNull);
+    });
+
+    testWidgets('panah kembali membuang perubahan di sheet', (tester) async {
+      final _FakeActions actions = _FakeActions();
+      final Task task = dated();
+      await tester.pumpWidget(_app(actions, tasks: <Task>[task]));
+      await tester.pumpAndSettle();
+
+      await _openForm(tester, task: task);
+      await _tapVisible(tester, find.byKey(const Key('task_remind_chip')));
+      await _tapVisible(
+        tester,
+        find.byKey(const Key('task_reminder_option_30')),
+      );
+      await _tapVisible(tester, find.byKey(const Key('task_due_sheet_back')));
+
+      expect(find.text('30 menit sebelum'), findsNothing);
+      await _tapVisible(tester, find.byKey(const Key('task_save_button')));
+      expect(actions.lastDraft?.reminderOffsets, isNull);
+    });
+
+    testWidgets('tanpa tanggal, pilihan pengingat tidak bisa dipilih', (
+      tester,
+    ) async {
+      final _FakeActions actions = _FakeActions();
+      await tester.pumpWidget(_app(actions));
+      await tester.pumpAndSettle();
+
+      await _openForm(tester);
+      await tester.enterText(_field('task_title_field'), 'Laporan');
+      await _tapVisible(tester, find.byKey(const Key('task_remind_chip')));
+      expect(
+        find.text('Pilih tanggal dulu agar pengingat bisa diatur.'),
+        findsOneWidget,
+      );
+      await _tapVisible(
+        tester,
+        find.byKey(const Key('task_reminder_option_30')),
+      );
+      await _tapVisible(tester, find.byKey(const Key('task_due_sheet_done')));
+      await _tapVisible(tester, find.byKey(const Key('task_save_button')));
+
+      expect(actions.lastDraft?.reminderOffsets, isNull);
+    });
+
+    testWidgets('chip Prioritas membuka pilihan dan menyimpan hasilnya', (
+      tester,
+    ) async {
+      final _FakeActions actions = _FakeActions();
+      await tester.pumpWidget(_app(actions));
+      await tester.pumpAndSettle();
+
+      await _openForm(tester);
+      await tester.enterText(_field('task_title_field'), 'Laporan');
+      await _tapVisible(tester, find.byKey(const Key('task_priority_chip')));
+      await _tapVisible(
+        tester,
+        find.byKey(Key('task_priority_option_${TaskPriority.high}')),
+      );
+      await _tapVisible(tester, find.byKey(const Key('task_save_button')));
+
+      expect(actions.lastDraft?.priority, TaskPriority.high);
+    });
+  });
+
   group('blok waktu (TASK-P072)', () {
     testWidgets('tanpa tenggat, isian blok waktu tidak tampil', (tester) async {
       await tester.pumpWidget(
@@ -424,7 +540,10 @@ void main() {
       await tester.pumpAndSettle();
 
       await _openForm(tester, task: task);
-      await _tapVisible(tester, find.text('Hapus tenggat'));
+      // Hapus tenggat ada di sheet Tenggat dan pengingat (mockup 11).
+      await _tapVisible(tester, find.byKey(const Key('task_due_date_pill')));
+      await _tapVisible(tester, find.byKey(const Key('task_due_sheet_clear')));
+      await _tapVisible(tester, find.byKey(const Key('task_due_sheet_done')));
       expect(find.byKey(const Key('task_start_time_pill')), findsNothing);
 
       await _tapVisible(tester, find.byKey(const Key('task_save_button')));
@@ -450,7 +569,7 @@ void main() {
 
       await _openForm(tester, task: task);
 
-      expect(find.text('Rabu, 9 Des'), findsOneWidget);
+      expect(find.text('Rab, 9 Des'), findsOneWidget);
       expect(find.text('16.00'), findsOneWidget);
     });
 
@@ -465,23 +584,27 @@ void main() {
       await tester.pumpAndSettle();
 
       await _openForm(tester);
+      await _tapVisible(tester, find.byKey(const Key('task_category_chip')));
 
-      final Finder inSheet = find.byType(TaskFormSheet);
+      // Sheet pilihan berada di atas formulir; daftarnya vertikal.
+      final Finder picker = find.byType(BottomSheet).last;
       final Finder category = find.descendant(
-        of: inSheet,
+        of: picker,
         matching: find.text('Kuliah'),
       );
       final Finder none = find.descendant(
-        of: inSheet,
+        of: picker,
         matching: find.text('Tanpa kategori'),
       );
       expect(
-        tester.getTopLeft(category).dx,
-        lessThan(tester.getTopLeft(none).dx),
+        tester.getTopLeft(category).dy,
+        lessThan(tester.getTopLeft(none).dy),
       );
     });
 
-    testWidgets('Detail lainnya terlipat di formulir tambah', (tester) async {
+    testWidgets('Detail tambahan: estimasi dan catatan muncul lewat chip', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         _app(
           _FakeActions(),
@@ -494,12 +617,17 @@ void main() {
       expect(find.byKey(const Key('task_estimate_field')), findsNothing);
       expect(find.byKey(const Key('task_description_field')), findsNothing);
 
-      await _tapVisible(tester, find.byKey(const Key('task_more_toggle')));
+      await _tapVisible(tester, find.byKey(const Key('task_estimate_chip')));
       expect(find.byKey(const Key('task_estimate_field')), findsOneWidget);
+      expect(find.byKey(const Key('task_description_field')), findsNothing);
+
+      await _tapVisible(tester, find.byKey(const Key('task_note_chip')));
       expect(find.byKey(const Key('task_description_field')), findsOneWidget);
     });
 
-    testWidgets('tugas dengan estimasi membuka Detail lainnya', (tester) async {
+    testWidgets('tugas dengan estimasi langsung menampilkan isiannya', (
+      tester,
+    ) async {
       final Task task = makeTask(
         id: 'a',
         title: 'Tugas aktif',
@@ -513,9 +641,7 @@ void main() {
       expect(find.byKey(const Key('task_estimate_field')), findsOneWidget);
     });
 
-    testWidgets('Bagi dengan AI di atas Simpan, lengkap dengan keterangan', (
-      tester,
-    ) async {
+    testWidgets('Bagi dengan AI berada di atas Simpan', (tester) async {
       await tester.pumpWidget(
         _app(
           _FakeActions(),
@@ -526,10 +652,6 @@ void main() {
 
       await _openForm(tester);
 
-      expect(
-        find.text('Pilih rentang waktu dan AI membagi tugasnya.'),
-        findsOneWidget,
-      );
       expect(
         tester.getTopLeft(find.byKey(const Key('task_split_button'))).dy,
         lessThan(

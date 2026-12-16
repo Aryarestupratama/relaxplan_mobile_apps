@@ -308,7 +308,7 @@ Objek di balasan `pull` menambah `updated_at` (ISO UTC 6 digit) di tingkat perub
 | ID | Pertanyaan | Status |
 |---|---|---|
 | OQ-S1 | Apakah cast terenkripsi Laravel dipakai di tabel Relaxplan seperti di web, atau cukup enkripsi disk | **Closed 2026-12-06:** tanpa cast `encrypted` (keputusan founder) |
-| OQ-S2 | Apakah `reminder_offsets` perlu per tugas (bukan hanya global) | Open, usulan: global dulu |
+| OQ-S2 | Apakah `reminder_offsets` perlu per tugas (bukan hanya global) | **Closed 2026-12-16:** per tugas (keputusan founder, mockup 11); kolom `reminder_offsets` pada `relaxplan_tasks`, kosong mengikuti pengaturan (OQ-P77) |
 
 ## Change Log
 

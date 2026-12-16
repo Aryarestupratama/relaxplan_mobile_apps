@@ -20,6 +20,7 @@ JsonMap taskSyncData(Task task) {
     'start_time': task.startTime,
     'end_time': task.endTime,
     'estimate_minutes': task.estimateMinutes,
+    'reminder_offsets': task.reminderOffsets,
     'completed_at': task.completedAt,
     'client_updated_at': task.updatedAt,
   };

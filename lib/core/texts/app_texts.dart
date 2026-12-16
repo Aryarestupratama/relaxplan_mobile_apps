@@ -438,11 +438,39 @@ abstract final class AppTexts {
   static const String statusDoing = 'Dikerjakan';
   static const String statusDone = 'Selesai';
   static const String saveTask = 'Simpan tugas';
-  static const String formSplitHint =
-      'Pilih rentang waktu dan AI membagi tugasnya.';
-  static const String formMoreDetails = 'Detail lainnya';
+  static const String formMoreDetails = 'Detail tambahan';
   static const String formMoreDetailsHint =
-      'Blok waktu, estimasi, dan deskripsi';
+      'Subtugas, estimasi, catatan, dan blok waktu';
+
+  // Formulir tugas mockup 10: chip pilihan dan detail tambahan.
+  static const String chipDate = 'Tanggal';
+  static const String chipTime = 'Jam';
+  static const String chipCategory = 'Kategori';
+  static const String chipRemind = 'Ingatkan';
+  static const String chipSubtasks = 'Subtugas';
+  static const String chipEstimate = 'Estimasi';
+  static const String chipNote = 'Catatan';
+  static const String chipTimeBlock = 'Blok waktu';
+  static const String noteLabel = 'Catatan (opsional)';
+  static const String pickPriorityTitle = 'Pilih prioritas';
+  static const String pickCategoryTitle = 'Pilih kategori';
+  static String priorityChipSemantics(String label) => 'Prioritas: $label';
+
+  // Sheet Tenggat dan pengingat (mockup 11).
+  static const String dueSheetTitle = 'Tenggat dan pengingat';
+  static const String dueSheetDate = 'Tanggal';
+  static const String dueSheetTime = 'Jam';
+  static const String dueSheetRemind = 'Ingatkan';
+  static const String dueSheetDone = 'Selesai';
+  static const String dueSheetNeedsDate =
+      'Pilih tanggal dulu agar pengingat bisa diatur.';
+  static const String dueSheetNoTime = 'Belum diatur';
+  static const String reminderAtTime = 'Tepat waktu';
+  static String reminderMinutesBefore(int minutes) =>
+      '$minutes menit sebelum';
+  static String reminderHoursBefore(int hours) => '$hours jam sebelum';
+  static String reminderDaysBefore(int days) => '$days hari sebelum';
+  static String reminderCount(int count) => '$count pengingat';
   static const String processing = 'Memproses...';
   static const String deleteTask = 'Hapus tugas';
 

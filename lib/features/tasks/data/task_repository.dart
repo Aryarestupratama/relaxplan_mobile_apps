@@ -80,6 +80,7 @@ class TaskRepository {
               startTime: Value(_blockStart(draft)),
               endTime: Value(_blockEnd(draft)),
               estimateMinutes: Value(draft.estimateMinutes),
+              reminderOffsets: Value(_reminderFor(draft)),
             ),
           );
       await _enqueueUpsert(id);
@@ -136,6 +137,7 @@ class TaskRepository {
           startTime: Value(_blockStart(draft)),
           endTime: Value(_blockEnd(draft)),
           estimateMinutes: Value(draft.estimateMinutes),
+          reminderOffsets: Value(_reminderFor(draft)),
           updatedAt: Value(_now()),
         ),
       );
@@ -229,6 +231,16 @@ class TaskRepository {
   }
 
   /// Jam mulai blok; kosong bila tenggat kosong (Schema ENT-P03).
+  /// Pengingat tugas hanya berarti bila ada tenggat; teks kosong sama dengan
+  /// mengikuti pengaturan global.
+  static String? _reminderFor(TaskDraft draft) {
+    final String? value = draft.reminderOffsets?.trim();
+    if (draft.dueDate == null || value == null || value.isEmpty) {
+      return null;
+    }
+    return value;
+  }
+
   static String? _blockStart(TaskDraft draft) {
     return draft.dueDate == null ? null : draft.startTime;
   }

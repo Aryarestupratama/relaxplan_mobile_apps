@@ -13,6 +13,7 @@ class TaskDraft {
     this.startTime,
     this.endTime,
     this.estimateMinutes,
+    this.reminderOffsets,
     this.subtasks = const <String>[],
   });
 
@@ -33,6 +34,10 @@ class TaskDraft {
   final String? startTime;
   final String? endTime;
   final int? estimateMinutes;
+
+  /// Selisih pengingat tugas ini (menit sebelum tenggat, dipisah koma); null
+  /// mengikuti pengaturan global. Diabaikan bila [dueDate] kosong.
+  final String? reminderOffsets;
 
   /// Nama subtugas yang dibuat bersama tugas baru (mockup 8). Hanya dipakai
   /// oleh `TaskRepository.create`; `update` mengabaikannya (subtugas tugas

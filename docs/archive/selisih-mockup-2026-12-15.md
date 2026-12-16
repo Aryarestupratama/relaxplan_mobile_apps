@@ -40,3 +40,12 @@ Selisih antara mockup founder dan kode/dokumen. Status: `Open` (butuh keputusan)
 | SCR-P03 Daftar | 5 (diterima 2026-12-15) | **Dikerjakan di P083 (kelompok X).** Tata letak: nama aplikasi di atas judul dihapus; label "Nama panggilan" (kode: "Nama"); kotak syarat kata sandi berlatar lavender di bawah kolom kata sandi (baru; ikon lingkaran bercentang atau kosong); persetujuan "Aku setuju dengan **Syarat & Ketentuan** serta **Kebijakan Privasi**" (kode: "Saya setuju dengan Ketentuan dan Kebijakan Privasi Relaxboss." dengan dua tombol teks di bawahnya); "Sudah punya akun? Masuk" di dasar layar. **Tidak dibangun:** pemisah "atau" dan "Lanjutkan dengan Google" (permintaan founder: abaikan); baris "Ada huruf dan angka" (server dan klien hanya mewajibkan panjang minimal 8; menambahnya di klien menolak kata sandi yang diterima server; OQ-P76). **Berbeda dari mockup (RULE-P055):** tautan tidak span satu kalimat melainkan tombol 48dp di dalam baris yang sama; kotak centang memakai bentuk bawaan tema, bukan kotak 24dp bersudut bulat (token). Isian, validasi, dan alur tidak berubah | Tampilan **Selaras** (dikonfirmasi founder 2026-12-15); aturan huruf dan angka Open: OQ-P76 |
 | SCR-P04 Masuk | 6 (diterima 2026-12-15) | **Dikerjakan di P083 (kelompok X).** Nama aplikasi di atas judul dihapus; keterangan "Satu akun untuk Relaxboss dan Relaxplan." (kode: menyebut Relaxmate juga; mengikuti mockup, kembalikan bila Relaxmate memang harus disebut); "Belum punya akun? Daftar" di dasar layar. **Tidak dibangun:** "atau" dan "Lanjutkan dengan Google" (abaikan). Isian, "Lupa kata sandi?", tombol, dan alur tidak berubah | Tampilan **Selaras** (dikonfirmasi founder 2026-12-15) |
 | Layar lain | Belum diserahkan | Dibandingkan saat mockupnya diserahkan | Menunggu |
+
+## Tambah tugas dan Tenggat dan pengingat (mockup 10 dan 11, 2026-12-16)
+
+- **Lampiran** (chip di Detail tambahan): tidak ditampilkan; lampiran Fase 3 (P094) masih Blocked.
+- **Pengingat alarm** (saklar layar penuh): tidak ditampilkan; butuh izin di luar RULE-P041 (OQ-P78).
+- **Catatan** (chip): membuka isian deskripsi tugas (label "Catatan"); bukan fitur Catatan belajar.
+- **Blok waktu** (P072) tidak ada di mockup; dipertahankan sebagai chip tambahan di Detail tambahan.
+- **Hapus tenggat**: dipindah ke sheet Tenggat dan pengingat (tidak ada di mockup 10).
+- **Pengingat**: satu pilihan per tugas; pilihan aktif diketuk lagi kembali mengikuti pengaturan (OQ-P77). Tanpa tanggal, pilihan dinonaktifkan dengan satu kalimat petunjuk.

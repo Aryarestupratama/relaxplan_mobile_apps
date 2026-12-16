@@ -59,6 +59,7 @@ final Provider<ReminderScheduler> reminderSchedulerProvider =
                     title: task.title,
                     dueDate: dueDate,
                     dueTime: task.dueTime,
+                    reminderOffsets: task.reminderOffsets,
                   ),
             ],
             reminderOffsets: settings.reminderOffsets,

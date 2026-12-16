@@ -1448,6 +1448,17 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, Task> {
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _reminderOffsetsMeta = const VerificationMeta(
+    'reminderOffsets',
+  );
+  @override
+  late final GeneratedColumn<String> reminderOffsets = GeneratedColumn<String>(
+    'reminder_offsets',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _completedAtMeta = const VerificationMeta(
     'completedAt',
   );
@@ -1513,6 +1524,7 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, Task> {
     startTime,
     endTime,
     estimateMinutes,
+    reminderOffsets,
     completedAt,
     createdAt,
     updatedAt,
@@ -1630,6 +1642,15 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, Task> {
         ),
       );
     }
+    if (data.containsKey('reminder_offsets')) {
+      context.handle(
+        _reminderOffsetsMeta,
+        reminderOffsets.isAcceptableOrUnknown(
+          data['reminder_offsets']!,
+          _reminderOffsetsMeta,
+        ),
+      );
+    }
     if (data.containsKey('completed_at')) {
       context.handle(
         _completedAtMeta,
@@ -1730,6 +1751,10 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, Task> {
         DriftSqlType.int,
         data['${effectivePrefix}estimate_minutes'],
       ),
+      reminderOffsets: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}reminder_offsets'],
+      ),
       completedAt: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}completed_at'],
@@ -1785,6 +1810,12 @@ class Task extends DataClass implements Insertable<Task> {
   final String? endTime;
   final int? estimateMinutes;
 
+  /// Selisih pengingat tenggat milik tugas ini, menit sebelum tenggat dipisah
+  /// koma (mis. `30` atau `1440,60,0`). Kosong berarti mengikuti
+  /// `user_settings.reminder_offsets` (OQ-P77). Hanya berarti bila ada
+  /// [dueDate].
+  final String? reminderOffsets;
+
   /// UTC ISO-8601; terisi saat status Selesai.
   final String? completedAt;
   final String createdAt;
@@ -1806,6 +1837,7 @@ class Task extends DataClass implements Insertable<Task> {
     this.startTime,
     this.endTime,
     this.estimateMinutes,
+    this.reminderOffsets,
     this.completedAt,
     required this.createdAt,
     required this.updatedAt,
@@ -1848,6 +1880,9 @@ class Task extends DataClass implements Insertable<Task> {
     }
     if (!nullToAbsent || estimateMinutes != null) {
       map['estimate_minutes'] = Variable<int>(estimateMinutes);
+    }
+    if (!nullToAbsent || reminderOffsets != null) {
+      map['reminder_offsets'] = Variable<String>(reminderOffsets);
     }
     if (!nullToAbsent || completedAt != null) {
       map['completed_at'] = Variable<String>(completedAt);
@@ -1895,6 +1930,9 @@ class Task extends DataClass implements Insertable<Task> {
       estimateMinutes: estimateMinutes == null && nullToAbsent
           ? const Value.absent()
           : Value(estimateMinutes),
+      reminderOffsets: reminderOffsets == null && nullToAbsent
+          ? const Value.absent()
+          : Value(reminderOffsets),
       completedAt: completedAt == null && nullToAbsent
           ? const Value.absent()
           : Value(completedAt),
@@ -1925,6 +1963,7 @@ class Task extends DataClass implements Insertable<Task> {
       startTime: serializer.fromJson<String?>(json['startTime']),
       endTime: serializer.fromJson<String?>(json['endTime']),
       estimateMinutes: serializer.fromJson<int?>(json['estimateMinutes']),
+      reminderOffsets: serializer.fromJson<String?>(json['reminderOffsets']),
       completedAt: serializer.fromJson<String?>(json['completedAt']),
       createdAt: serializer.fromJson<String>(json['createdAt']),
       updatedAt: serializer.fromJson<String>(json['updatedAt']),
@@ -1950,6 +1989,7 @@ class Task extends DataClass implements Insertable<Task> {
       'startTime': serializer.toJson<String?>(startTime),
       'endTime': serializer.toJson<String?>(endTime),
       'estimateMinutes': serializer.toJson<int?>(estimateMinutes),
+      'reminderOffsets': serializer.toJson<String?>(reminderOffsets),
       'completedAt': serializer.toJson<String?>(completedAt),
       'createdAt': serializer.toJson<String>(createdAt),
       'updatedAt': serializer.toJson<String>(updatedAt),
@@ -1973,6 +2013,7 @@ class Task extends DataClass implements Insertable<Task> {
     Value<String?> startTime = const Value.absent(),
     Value<String?> endTime = const Value.absent(),
     Value<int?> estimateMinutes = const Value.absent(),
+    Value<String?> reminderOffsets = const Value.absent(),
     Value<String?> completedAt = const Value.absent(),
     String? createdAt,
     String? updatedAt,
@@ -1997,6 +2038,9 @@ class Task extends DataClass implements Insertable<Task> {
     estimateMinutes: estimateMinutes.present
         ? estimateMinutes.value
         : this.estimateMinutes,
+    reminderOffsets: reminderOffsets.present
+        ? reminderOffsets.value
+        : this.reminderOffsets,
     completedAt: completedAt.present ? completedAt.value : this.completedAt,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
@@ -2027,6 +2071,9 @@ class Task extends DataClass implements Insertable<Task> {
       estimateMinutes: data.estimateMinutes.present
           ? data.estimateMinutes.value
           : this.estimateMinutes,
+      reminderOffsets: data.reminderOffsets.present
+          ? data.reminderOffsets.value
+          : this.reminderOffsets,
       completedAt: data.completedAt.present
           ? data.completedAt.value
           : this.completedAt,
@@ -2054,6 +2101,7 @@ class Task extends DataClass implements Insertable<Task> {
           ..write('startTime: $startTime, ')
           ..write('endTime: $endTime, ')
           ..write('estimateMinutes: $estimateMinutes, ')
+          ..write('reminderOffsets: $reminderOffsets, ')
           ..write('completedAt: $completedAt, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
@@ -2079,6 +2127,7 @@ class Task extends DataClass implements Insertable<Task> {
     startTime,
     endTime,
     estimateMinutes,
+    reminderOffsets,
     completedAt,
     createdAt,
     updatedAt,
@@ -2103,6 +2152,7 @@ class Task extends DataClass implements Insertable<Task> {
           other.startTime == this.startTime &&
           other.endTime == this.endTime &&
           other.estimateMinutes == this.estimateMinutes &&
+          other.reminderOffsets == this.reminderOffsets &&
           other.completedAt == this.completedAt &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt &&
@@ -2125,6 +2175,7 @@ class TasksCompanion extends UpdateCompanion<Task> {
   final Value<String?> startTime;
   final Value<String?> endTime;
   final Value<int?> estimateMinutes;
+  final Value<String?> reminderOffsets;
   final Value<String?> completedAt;
   final Value<String> createdAt;
   final Value<String> updatedAt;
@@ -2146,6 +2197,7 @@ class TasksCompanion extends UpdateCompanion<Task> {
     this.startTime = const Value.absent(),
     this.endTime = const Value.absent(),
     this.estimateMinutes = const Value.absent(),
+    this.reminderOffsets = const Value.absent(),
     this.completedAt = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
@@ -2168,6 +2220,7 @@ class TasksCompanion extends UpdateCompanion<Task> {
     this.startTime = const Value.absent(),
     this.endTime = const Value.absent(),
     this.estimateMinutes = const Value.absent(),
+    this.reminderOffsets = const Value.absent(),
     this.completedAt = const Value.absent(),
     required String createdAt,
     required String updatedAt,
@@ -2193,6 +2246,7 @@ class TasksCompanion extends UpdateCompanion<Task> {
     Expression<String>? startTime,
     Expression<String>? endTime,
     Expression<int>? estimateMinutes,
+    Expression<String>? reminderOffsets,
     Expression<String>? completedAt,
     Expression<String>? createdAt,
     Expression<String>? updatedAt,
@@ -2215,6 +2269,7 @@ class TasksCompanion extends UpdateCompanion<Task> {
       if (startTime != null) 'start_time': startTime,
       if (endTime != null) 'end_time': endTime,
       if (estimateMinutes != null) 'estimate_minutes': estimateMinutes,
+      if (reminderOffsets != null) 'reminder_offsets': reminderOffsets,
       if (completedAt != null) 'completed_at': completedAt,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
@@ -2239,6 +2294,7 @@ class TasksCompanion extends UpdateCompanion<Task> {
     Value<String?>? startTime,
     Value<String?>? endTime,
     Value<int?>? estimateMinutes,
+    Value<String?>? reminderOffsets,
     Value<String?>? completedAt,
     Value<String>? createdAt,
     Value<String>? updatedAt,
@@ -2261,6 +2317,7 @@ class TasksCompanion extends UpdateCompanion<Task> {
       startTime: startTime ?? this.startTime,
       endTime: endTime ?? this.endTime,
       estimateMinutes: estimateMinutes ?? this.estimateMinutes,
+      reminderOffsets: reminderOffsets ?? this.reminderOffsets,
       completedAt: completedAt ?? this.completedAt,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
@@ -2317,6 +2374,9 @@ class TasksCompanion extends UpdateCompanion<Task> {
     if (estimateMinutes.present) {
       map['estimate_minutes'] = Variable<int>(estimateMinutes.value);
     }
+    if (reminderOffsets.present) {
+      map['reminder_offsets'] = Variable<String>(reminderOffsets.value);
+    }
     if (completedAt.present) {
       map['completed_at'] = Variable<String>(completedAt.value);
     }
@@ -2353,6 +2413,7 @@ class TasksCompanion extends UpdateCompanion<Task> {
           ..write('startTime: $startTime, ')
           ..write('endTime: $endTime, ')
           ..write('estimateMinutes: $estimateMinutes, ')
+          ..write('reminderOffsets: $reminderOffsets, ')
           ..write('completedAt: $completedAt, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
@@ -7145,30 +7206,32 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   ];
 }
 
-typedef $$CategoriesTableCreateCompanionBuilder = CategoriesCompanion Function({
-  required String id,
-  required String name,
-  required String colorKey,
-  required String iconKey,
-  Value<int> sortOrder,
-  Value<bool> isDefault,
-  required String createdAt,
-  required String updatedAt,
-  Value<bool> isDeleted,
-  Value<int> rowid,
-});
-typedef $$CategoriesTableUpdateCompanionBuilder = CategoriesCompanion Function({
-  Value<String> id,
-  Value<String> name,
-  Value<String> colorKey,
-  Value<String> iconKey,
-  Value<int> sortOrder,
-  Value<bool> isDefault,
-  Value<String> createdAt,
-  Value<String> updatedAt,
-  Value<bool> isDeleted,
-  Value<int> rowid,
-});
+typedef $$CategoriesTableCreateCompanionBuilder =
+    CategoriesCompanion Function({
+      required String id,
+      required String name,
+      required String colorKey,
+      required String iconKey,
+      Value<int> sortOrder,
+      Value<bool> isDefault,
+      required String createdAt,
+      required String updatedAt,
+      Value<bool> isDeleted,
+      Value<int> rowid,
+    });
+typedef $$CategoriesTableUpdateCompanionBuilder =
+    CategoriesCompanion Function({
+      Value<String> id,
+      Value<String> name,
+      Value<String> colorKey,
+      Value<String> iconKey,
+      Value<int> sortOrder,
+      Value<bool> isDefault,
+      Value<String> createdAt,
+      Value<String> updatedAt,
+      Value<bool> isDeleted,
+      Value<int> rowid,
+    });
 
 class $$CategoriesTableFilterComposer
     extends Composer<_$AppDatabase, $CategoriesTable> {
@@ -7413,36 +7476,38 @@ typedef $$CategoriesTableProcessedTableManager =
       Category,
       PrefetchHooks Function()
     >;
-typedef $$PlansTableCreateCompanionBuilder = PlansCompanion Function({
-  required String id,
-  required String title,
-  Value<String?> categoryId,
-  required String startDate,
-  required String endDate,
-  required int minutesPerDay,
-  Value<String?> skipWeekdays,
-  required String methodKey,
-  Value<bool> aiText,
-  required String createdAt,
-  required String updatedAt,
-  Value<bool> isDeleted,
-  Value<int> rowid,
-});
-typedef $$PlansTableUpdateCompanionBuilder = PlansCompanion Function({
-  Value<String> id,
-  Value<String> title,
-  Value<String?> categoryId,
-  Value<String> startDate,
-  Value<String> endDate,
-  Value<int> minutesPerDay,
-  Value<String?> skipWeekdays,
-  Value<String> methodKey,
-  Value<bool> aiText,
-  Value<String> createdAt,
-  Value<String> updatedAt,
-  Value<bool> isDeleted,
-  Value<int> rowid,
-});
+typedef $$PlansTableCreateCompanionBuilder =
+    PlansCompanion Function({
+      required String id,
+      required String title,
+      Value<String?> categoryId,
+      required String startDate,
+      required String endDate,
+      required int minutesPerDay,
+      Value<String?> skipWeekdays,
+      required String methodKey,
+      Value<bool> aiText,
+      required String createdAt,
+      required String updatedAt,
+      Value<bool> isDeleted,
+      Value<int> rowid,
+    });
+typedef $$PlansTableUpdateCompanionBuilder =
+    PlansCompanion Function({
+      Value<String> id,
+      Value<String> title,
+      Value<String?> categoryId,
+      Value<String> startDate,
+      Value<String> endDate,
+      Value<int> minutesPerDay,
+      Value<String?> skipWeekdays,
+      Value<String> methodKey,
+      Value<bool> aiText,
+      Value<String> createdAt,
+      Value<String> updatedAt,
+      Value<bool> isDeleted,
+      Value<int> rowid,
+    });
 
 class $$PlansTableFilterComposer extends Composer<_$AppDatabase, $PlansTable> {
   $$PlansTableFilterComposer({
@@ -7743,50 +7808,54 @@ typedef $$PlansTableProcessedTableManager =
       Plan,
       PrefetchHooks Function()
     >;
-typedef $$TasksTableCreateCompanionBuilder = TasksCompanion Function({
-  required String id,
-  Value<String?> categoryId,
-  Value<String?> planId,
-  Value<int?> planPart,
-  Value<int?> portionPercent,
-  Value<String> source,
-  required String title,
-  Value<String?> description,
-  Value<int> priority,
-  Value<int> status,
-  Value<String?> dueDate,
-  Value<String?> dueTime,
-  Value<String?> startTime,
-  Value<String?> endTime,
-  Value<int?> estimateMinutes,
-  Value<String?> completedAt,
-  required String createdAt,
-  required String updatedAt,
-  Value<bool> isDeleted,
-  Value<int> rowid,
-});
-typedef $$TasksTableUpdateCompanionBuilder = TasksCompanion Function({
-  Value<String> id,
-  Value<String?> categoryId,
-  Value<String?> planId,
-  Value<int?> planPart,
-  Value<int?> portionPercent,
-  Value<String> source,
-  Value<String> title,
-  Value<String?> description,
-  Value<int> priority,
-  Value<int> status,
-  Value<String?> dueDate,
-  Value<String?> dueTime,
-  Value<String?> startTime,
-  Value<String?> endTime,
-  Value<int?> estimateMinutes,
-  Value<String?> completedAt,
-  Value<String> createdAt,
-  Value<String> updatedAt,
-  Value<bool> isDeleted,
-  Value<int> rowid,
-});
+typedef $$TasksTableCreateCompanionBuilder =
+    TasksCompanion Function({
+      required String id,
+      Value<String?> categoryId,
+      Value<String?> planId,
+      Value<int?> planPart,
+      Value<int?> portionPercent,
+      Value<String> source,
+      required String title,
+      Value<String?> description,
+      Value<int> priority,
+      Value<int> status,
+      Value<String?> dueDate,
+      Value<String?> dueTime,
+      Value<String?> startTime,
+      Value<String?> endTime,
+      Value<int?> estimateMinutes,
+      Value<String?> reminderOffsets,
+      Value<String?> completedAt,
+      required String createdAt,
+      required String updatedAt,
+      Value<bool> isDeleted,
+      Value<int> rowid,
+    });
+typedef $$TasksTableUpdateCompanionBuilder =
+    TasksCompanion Function({
+      Value<String> id,
+      Value<String?> categoryId,
+      Value<String?> planId,
+      Value<int?> planPart,
+      Value<int?> portionPercent,
+      Value<String> source,
+      Value<String> title,
+      Value<String?> description,
+      Value<int> priority,
+      Value<int> status,
+      Value<String?> dueDate,
+      Value<String?> dueTime,
+      Value<String?> startTime,
+      Value<String?> endTime,
+      Value<int?> estimateMinutes,
+      Value<String?> reminderOffsets,
+      Value<String?> completedAt,
+      Value<String> createdAt,
+      Value<String> updatedAt,
+      Value<bool> isDeleted,
+      Value<int> rowid,
+    });
 
 class $$TasksTableFilterComposer extends Composer<_$AppDatabase, $TasksTable> {
   $$TasksTableFilterComposer({
@@ -7868,6 +7937,11 @@ class $$TasksTableFilterComposer extends Composer<_$AppDatabase, $TasksTable> {
 
   ColumnFilters<int> get estimateMinutes => $composableBuilder(
     column: $table.estimateMinutes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get reminderOffsets => $composableBuilder(
+    column: $table.reminderOffsets,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -7976,6 +8050,11 @@ class $$TasksTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get reminderOffsets => $composableBuilder(
+    column: $table.reminderOffsets,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get completedAt => $composableBuilder(
     column: $table.completedAt,
     builder: (column) => ColumnOrderings(column),
@@ -8059,6 +8138,11 @@ class $$TasksTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get reminderOffsets => $composableBuilder(
+    column: $table.reminderOffsets,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<String> get completedAt => $composableBuilder(
     column: $table.completedAt,
     builder: (column) => column,
@@ -8117,6 +8201,7 @@ class $$TasksTableTableManager
                 Value<String?> startTime = const Value.absent(),
                 Value<String?> endTime = const Value.absent(),
                 Value<int?> estimateMinutes = const Value.absent(),
+                Value<String?> reminderOffsets = const Value.absent(),
                 Value<String?> completedAt = const Value.absent(),
                 Value<String> createdAt = const Value.absent(),
                 Value<String> updatedAt = const Value.absent(),
@@ -8138,6 +8223,7 @@ class $$TasksTableTableManager
                 startTime: startTime,
                 endTime: endTime,
                 estimateMinutes: estimateMinutes,
+                reminderOffsets: reminderOffsets,
                 completedAt: completedAt,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
@@ -8161,6 +8247,7 @@ class $$TasksTableTableManager
                 Value<String?> startTime = const Value.absent(),
                 Value<String?> endTime = const Value.absent(),
                 Value<int?> estimateMinutes = const Value.absent(),
+                Value<String?> reminderOffsets = const Value.absent(),
                 Value<String?> completedAt = const Value.absent(),
                 required String createdAt,
                 required String updatedAt,
@@ -8182,6 +8269,7 @@ class $$TasksTableTableManager
                 startTime: startTime,
                 endTime: endTime,
                 estimateMinutes: estimateMinutes,
+                reminderOffsets: reminderOffsets,
                 completedAt: completedAt,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
@@ -8210,28 +8298,30 @@ typedef $$TasksTableProcessedTableManager =
       Task,
       PrefetchHooks Function()
     >;
-typedef $$SubtasksTableCreateCompanionBuilder = SubtasksCompanion Function({
-  required String id,
-  required String taskId,
-  required String title,
-  Value<bool> done,
-  Value<int> sortOrder,
-  required String createdAt,
-  required String updatedAt,
-  Value<bool> isDeleted,
-  Value<int> rowid,
-});
-typedef $$SubtasksTableUpdateCompanionBuilder = SubtasksCompanion Function({
-  Value<String> id,
-  Value<String> taskId,
-  Value<String> title,
-  Value<bool> done,
-  Value<int> sortOrder,
-  Value<String> createdAt,
-  Value<String> updatedAt,
-  Value<bool> isDeleted,
-  Value<int> rowid,
-});
+typedef $$SubtasksTableCreateCompanionBuilder =
+    SubtasksCompanion Function({
+      required String id,
+      required String taskId,
+      required String title,
+      Value<bool> done,
+      Value<int> sortOrder,
+      required String createdAt,
+      required String updatedAt,
+      Value<bool> isDeleted,
+      Value<int> rowid,
+    });
+typedef $$SubtasksTableUpdateCompanionBuilder =
+    SubtasksCompanion Function({
+      Value<String> id,
+      Value<String> taskId,
+      Value<String> title,
+      Value<bool> done,
+      Value<int> sortOrder,
+      Value<String> createdAt,
+      Value<String> updatedAt,
+      Value<bool> isDeleted,
+      Value<int> rowid,
+    });
 
 class $$SubtasksTableFilterComposer
     extends Composer<_$AppDatabase, $SubtasksTable> {
@@ -9299,11 +9389,16 @@ class $$SyncStateEntriesTableTableManager
               $$SyncStateEntriesTableOrderingComposer($db: db, $table: table),
           createComputedFieldComposer: () =>
               $$SyncStateEntriesTableAnnotationComposer($db: db, $table: table),
-          updateCompanionCallback: ({
-            Value<String> key = const Value.absent(),
-            Value<String> value = const Value.absent(),
-            Value<int> rowid = const Value.absent(),
-          }) => SyncStateEntriesCompanion(key: key, value: value, rowid: rowid),
+          updateCompanionCallback:
+              ({
+                Value<String> key = const Value.absent(),
+                Value<String> value = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SyncStateEntriesCompanion(
+                key: key,
+                value: value,
+                rowid: rowid,
+              ),
           createCompanionCallback:
               ({
                 required String key,
@@ -10184,34 +10279,36 @@ typedef $$InboxNotificationsTableProcessedTableManager =
       InboxNotificationRow,
       PrefetchHooks Function()
     >;
-typedef $$NotesTableCreateCompanionBuilder = NotesCompanion Function({
-  required String id,
-  Value<String?> taskId,
-  Value<String?> categoryId,
-  required String noteDate,
-  required String topic,
-  Value<String?> body,
-  Value<int?> understanding,
-  Value<bool> isPinned,
-  required String createdAt,
-  required String updatedAt,
-  Value<bool> isDeleted,
-  Value<int> rowid,
-});
-typedef $$NotesTableUpdateCompanionBuilder = NotesCompanion Function({
-  Value<String> id,
-  Value<String?> taskId,
-  Value<String?> categoryId,
-  Value<String> noteDate,
-  Value<String> topic,
-  Value<String?> body,
-  Value<int?> understanding,
-  Value<bool> isPinned,
-  Value<String> createdAt,
-  Value<String> updatedAt,
-  Value<bool> isDeleted,
-  Value<int> rowid,
-});
+typedef $$NotesTableCreateCompanionBuilder =
+    NotesCompanion Function({
+      required String id,
+      Value<String?> taskId,
+      Value<String?> categoryId,
+      required String noteDate,
+      required String topic,
+      Value<String?> body,
+      Value<int?> understanding,
+      Value<bool> isPinned,
+      required String createdAt,
+      required String updatedAt,
+      Value<bool> isDeleted,
+      Value<int> rowid,
+    });
+typedef $$NotesTableUpdateCompanionBuilder =
+    NotesCompanion Function({
+      Value<String> id,
+      Value<String?> taskId,
+      Value<String?> categoryId,
+      Value<String> noteDate,
+      Value<String> topic,
+      Value<String?> body,
+      Value<int?> understanding,
+      Value<bool> isPinned,
+      Value<String> createdAt,
+      Value<String> updatedAt,
+      Value<bool> isDeleted,
+      Value<int> rowid,
+    });
 
 class $$NotesTableFilterComposer extends Composer<_$AppDatabase, $NotesTable> {
   $$NotesTableFilterComposer({

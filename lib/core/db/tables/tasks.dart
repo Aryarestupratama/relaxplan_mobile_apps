@@ -35,6 +35,12 @@ class Tasks extends Table {
   TextColumn get endTime => text().nullable()();
   IntColumn get estimateMinutes => integer().nullable()();
 
+  /// Selisih pengingat tenggat milik tugas ini, menit sebelum tenggat dipisah
+  /// koma (mis. `30` atau `1440,60,0`). Kosong berarti mengikuti
+  /// `user_settings.reminder_offsets` (OQ-P77). Hanya berarti bila ada
+  /// [dueDate].
+  TextColumn get reminderOffsets => text().nullable()();
+
   /// UTC ISO-8601; terisi saat status Selesai.
   TextColumn get completedAt => text().nullable()();
   TextColumn get createdAt => text()();
