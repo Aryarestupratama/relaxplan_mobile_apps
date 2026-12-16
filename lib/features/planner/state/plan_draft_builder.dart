@@ -44,6 +44,7 @@ abstract final class PlanDraftBuilder {
       skipWeekdays: skipped.isEmpty ? null : skipped.join(','),
       methodKey: result.method,
       aiText: result.aiText,
+      reminderOffsets: _reminderOffsets(draft.reminderOffsets),
       parts: <PlanPartDraft>[
         for (int i = 0; i < items.length; i++)
           PlanPartDraft(
@@ -59,9 +60,21 @@ abstract final class PlanDraftBuilder {
               max: titleMaxChars,
             ),
             description: _description(items[i].description),
+            startTime: items[i].startTime,
+            endTime: items[i].endTime,
           ),
       ],
     );
+  }
+
+  /// Urut dari terbesar, dipisah koma (sama dengan `ReminderOffsets`);
+  /// `null` bila kosong supaya tugas mengikuti pengaturan global.
+  static String? _reminderOffsets(Set<int> offsets) {
+    if (offsets.isEmpty) {
+      return null;
+    }
+    final List<int> sorted = offsets.toList()..sort((a, b) => b.compareTo(a));
+    return sorted.join(',');
   }
 
   static String _partTitle({

@@ -130,6 +130,7 @@ abstract final class SplitFormValidator {
       minutesPerDay: draft.minutes,
       skipWeekdays: draft.skipWeekdays.toList()..sort(),
       note: note.isEmpty ? null : note,
+      preferredPeriod: draft.preferredPeriod,
     );
   }
 

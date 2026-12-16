@@ -1,5 +1,6 @@
 import 'package:relaxplan/core/api/json_map.dart';
 import 'package:relaxplan/core/time/floating_time.dart';
+import 'package:relaxplan/features/planner/data/study_period.dart';
 
 /// Satu hari pada usulan pembagian.
 class SplitItem {
@@ -9,6 +10,8 @@ class SplitItem {
     required this.minutes,
     required this.title,
     required this.description,
+    this.startTime,
+    this.endTime,
   });
 
   static SplitItem? tryParse(Object? value) {
@@ -20,12 +23,15 @@ class SplitItem {
     final Object? minutes = value['minutes'];
     final Object? title = value['title'];
     final Object? description = value['description'];
+    final Object? startTime = value['start_time'];
+    final Object? endTime = value['end_time'];
     if (date is! String ||
         FloatingTime.parseDate(date) == null ||
         portion is! int ||
         minutes is! int ||
         title is! String ||
-        title.trim().isEmpty) {
+        title.trim().isEmpty ||
+        !_validBlock(startTime, endTime)) {
       return null;
     }
     return SplitItem(
@@ -34,7 +40,26 @@ class SplitItem {
       minutes: minutes,
       title: title,
       description: description is String ? description : '',
+      startTime: startTime as String?,
+      endTime: endTime as String?,
     );
+  }
+
+  /// Jam harus kosong keduanya, atau `HH:mm` keduanya dengan selesai setelah
+  /// mulai (server selalu mengirim keduanya, atau tidak sama sekali).
+  static bool _validBlock(Object? start, Object? end) {
+    if (start == null && end == null) {
+      return true;
+    }
+    if (start is! String || end is! String) {
+      return false;
+    }
+    final ({int hour, int minute})? from = FloatingTime.parseTime(start);
+    final ({int hour, int minute})? to = FloatingTime.parseTime(end);
+    if (from == null || to == null) {
+      return false;
+    }
+    return to.hour * 60 + to.minute > from.hour * 60 + from.minute;
   }
 
   /// `YYYY-MM-DD`. Dipakai apa adanya: server dapat memotong tanggal mulai.
@@ -44,15 +69,28 @@ class SplitItem {
   final String title;
   final String description;
 
+  /// Jam blok `HH:mm` mengambang; `null` keduanya bila tanpa jam belajar
+  /// favorit.
+  final String? startTime;
+  final String? endTime;
+
   /// Salinan untuk pratinjau yang dapat diedit (FR-P014). Pengguna hanya
   /// mengubah tanggal dan porsi; menit ikut porsi lewat `SplitPreview`.
-  SplitItem copyWith({String? date, int? portionPercent, int? minutes}) {
+  /// [endTime] hanya diganti oleh `SplitPreview` saat menit berubah.
+  SplitItem copyWith({
+    String? date,
+    int? portionPercent,
+    int? minutes,
+    String? endTime,
+  }) {
     return SplitItem(
       date: date ?? this.date,
       portionPercent: portionPercent ?? this.portionPercent,
       minutes: minutes ?? this.minutes,
       title: title,
       description: description,
+      startTime: startTime,
+      endTime: endTime ?? this.endTime,
     );
   }
 }
@@ -66,6 +104,7 @@ class SplitResult {
     required this.items,
     required this.skippedDates,
     required this.remainingToday,
+    this.preferredPeriod,
   });
 
   /// `null` bila bentuknya tidak sesuai kontrak.
@@ -105,6 +144,7 @@ class SplitResult {
       items: items,
       skippedDates: skipped,
       remainingToday: remaining,
+      preferredPeriod: StudyPeriod.fromKey(data['preferred_period']),
     );
   }
 
@@ -118,4 +158,7 @@ class SplitResult {
 
   /// Sisa jatah hari ini sesudah permintaan ini.
   final int remainingToday;
+
+  /// Periode yang dipakai server; `null` bila tanpa jam.
+  final StudyPeriod? preferredPeriod;
 }

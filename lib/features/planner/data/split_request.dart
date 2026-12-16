@@ -1,4 +1,5 @@
 import 'package:relaxplan/core/api/json_map.dart';
+import 'package:relaxplan/features/planner/data/study_period.dart';
 
 /// Isi permintaan `POST /relaxplan/split` (API-P003). Hanya isian formulir
 /// yang ada di sini; tidak ada data lain yang boleh ikut (FR-P018,
@@ -12,6 +13,7 @@ class SplitRequest {
     required this.minutesPerDay,
     required this.skipWeekdays,
     required this.note,
+    this.preferredPeriod,
   });
 
   final String title;
@@ -26,6 +28,9 @@ class SplitRequest {
   final List<int> skipWeekdays;
   final String? note;
 
+  /// Jam belajar favorit; `null` berarti tanpa jam (seperti sebelum P096).
+  final StudyPeriod? preferredPeriod;
+
   JsonMap toJson() => <String, Object?>{
     'title': title,
     'category_id': categoryId,
@@ -34,5 +39,6 @@ class SplitRequest {
     'minutes_per_day': minutesPerDay,
     'skip_weekdays': skipWeekdays,
     'note': note,
+    if (preferredPeriod != null) 'preferred_period': preferredPeriod!.key,
   };
 }

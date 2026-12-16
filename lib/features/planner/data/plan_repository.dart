@@ -90,6 +90,10 @@ class PlanRepository {
                 portionPercent: Value(part.portionPercent),
                 source: const Value(TaskSource.ai),
                 dueDate: Value(part.date),
+                dueTime: Value(part.endTime),
+                startTime: Value(part.startTime),
+                endTime: Value(part.endTime),
+                reminderOffsets: Value(draft.reminderOffsets),
                 estimateMinutes: Value(part.minutes),
               ),
             );

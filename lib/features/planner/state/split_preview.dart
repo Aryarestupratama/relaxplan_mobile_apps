@@ -142,13 +142,37 @@ class SplitPreview {
   /// Salinan dengan porsi baru dan menit yang mengikutinya (dibulatkan,
   /// paling sedikit 1 menit).
   SplitItem _withPortion(SplitItem item, int percent) {
-    final int minutes =
+    final int rounded =
         (totalMinutes * percent / AppConstants.splitTotalPercent).round();
+    final int minutes = rounded < 1 ? 1 : rounded;
     return item.copyWith(
       portionPercent: percent,
-      minutes: minutes < 1 ? 1 : minutes,
+      minutes: minutes,
+      endTime: _endFor(item, minutes),
     );
   }
+
+  /// Jam selesai baru bila menit berubah: jam mulai tetap, selesai = mulai +
+  /// menit, paling akhir 23.59 (`[Assumption]`, OQ-P82). `null` (tidak
+  /// berubah) bila item tanpa jam.
+  static String? _endFor(SplitItem item, int minutes) {
+    final ({int hour, int minute})? start = FloatingTime.parseTime(
+      item.startTime,
+    );
+    if (start == null) {
+      return null;
+    }
+    final int startMinutes = start.hour * 60 + start.minute;
+    final int end = startMinutes + minutes;
+    final int capped = end > _lastMinute ? _lastMinute : end;
+    if (capped <= startMinutes) {
+      return item.endTime;
+    }
+    return FloatingTime.formatTime(capped ~/ 60, capped % 60);
+  }
+
+  /// 23.59, menit terakhir dalam sehari.
+  static const int _lastMinute = 23 * 60 + 59;
 
   static int _clamp(int value) {
     if (value < AppConstants.splitPortionMin) {
