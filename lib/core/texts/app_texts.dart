@@ -486,6 +486,8 @@ abstract final class AppTexts {
   static const String estimateLess = 'Kurangi estimasi';
   static const String estimateQuickTitle = 'Pilihan cepat';
   static const String estimateAllDay = 'Seharian';
+  static String estimatePomodoro(int sessions) =>
+      'sekitar $sessions sesi Pomodoro';
   static const String noteSheetTitle = 'Catatan';
   static const String noteSheetHint = 'Tulis hal penting soal tugas ini.';
   static const String noteSheetLabel = 'Catatan tugas';

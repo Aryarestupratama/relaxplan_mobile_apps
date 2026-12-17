@@ -1,5 +1,5 @@
 # Relaxplan Mobile - PRD
-Version: 0.92 | Status: Draft | Last updated: 2026-12-16
+Version: 0.93 | Status: Draft | Last updated: 2026-12-17
 Depends on: PRD RelaxBoss (web), PRD RelaxMate Mobile, Architecture RelaxBoss (web), Rules RelaxBoss (web) | Owner: Founder (solo developer)
 
 Label klaim: `[Verified]` = ada sumber yang dicek, `[Inference]` = kesimpulan dari konteks, `[Assumption]` = asumsi yang bisa diubah. Kedalaman: **Lite**.
@@ -162,6 +162,7 @@ Dokumen ini adalah PRD aplikasi To-Do + Pomodoro yang disebut di PRD RelaxMate M
 | FR-P021 | Jadwal MUST menampilkan minggu (strip tanggal dan timeline) dan bulan; blok memakai warna kategori dengan ikon dan teks; tugas hasil AI berlabel "Dari AI". | Must |
 | FR-P022 | Aplikasi MUST mendeteksi dan menandai blok yang bertumpuk ("Bentrok") dengan tautan "Atur ulang", dan blok yang melewati jam tidur, tanpa warna merah dan tanpa memblokir. Deteksi berjalan di klien. | Must |
 | FR-P023 | Pomodoro MUST menyediakan timer fokus dan jeda (bawaan 25, 5, dan 15 menit; 4 sesi per siklus; dapat diatur), mengikat sesi ke tugas opsional, menghitung waktu dari cap waktu mulai, dan memberi notifikasi lokal saat sesi berakhir. Tidak memblokir progres pengguna. | Must |
+| FR-P023a | Sheet Estimasi tugas SHOULD menampilkan perkiraan sesi Pomodoro: estimasi menit dibagi lama fokus di Pengaturan, dibulatkan ke atas, tanpa menghitung jeda; disembunyikan bila estimasi kosong. | Should |
 | FR-P024 | Jeda MUST dapat menampilkan pengingat opsional (minum air, peregangan, istirahatkan mata) yang hanya mengingatkan dan bisa dilewati. | Must |
 | FR-P025 | Pengingat tidur MUST mengirim notifikasi pada jam tidur dan notifikasi afirmasi **tanpa suara** di titik tengah tidur (jam tidur + setengah target tidur), dapat dimatikan terpisah. Jam tidur bawaan 21.00 dan target 8 jam (`[Assumption]`). | Must |
 | FR-P026 | Saat tugas dijadwalkan melewati jam tidur, aplikasi MUST menawarkan pilihan (geser ke pagi, pindah ke slot lain, tetap) sebagai saran; keputusan tetap di pengguna dan dialog tampil sekali per tugas. | Must |

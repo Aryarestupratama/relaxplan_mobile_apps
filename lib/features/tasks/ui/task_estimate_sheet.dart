@@ -28,23 +28,31 @@ abstract final class TaskEstimateOptions {
       : TaskLabels.estimate(minutes);
 }
 
-/// Sub-sheet Estimasi (mockup 10): stepper dan pilihan cepat. Teks "sekitar N
-/// sesi Pomodoro" dan kartu "Estimasi membantu Bagi dengan AI" ada di mockup
-/// tetapi belum di PRD (TASK-P104, OQ-P87).
+/// Sub-sheet Estimasi (mockup 10): stepper, pilihan cepat, dan perkiraan sesi
+/// Pomodoro (FR-P023a). Kartu "Estimasi membantu Bagi dengan AI" belum di PRD
+/// (TASK-P104, OQ-P87).
 Future<TaskEstimateResult?> showTaskEstimateSheet(
   BuildContext context, {
   required int? initialMinutes,
+  int focusMinutes = AppConstants.defaultPomodoroFocusMinutes,
 }) {
   return showTaskSubSheet<TaskEstimateResult>(
     context,
-    builder: (_) => _TaskEstimateSheet(initialMinutes: initialMinutes),
+    builder: (_) => _TaskEstimateSheet(
+      initialMinutes: initialMinutes,
+      focusMinutes: focusMinutes,
+    ),
   );
 }
 
 class _TaskEstimateSheet extends StatefulWidget {
-  const _TaskEstimateSheet({required this.initialMinutes});
+  const _TaskEstimateSheet({
+    required this.initialMinutes,
+    required this.focusMinutes,
+  });
 
   final int? initialMinutes;
+  final int focusMinutes;
 
   @override
   State<_TaskEstimateSheet> createState() => _TaskEstimateSheetState();
@@ -128,13 +136,30 @@ class _TaskEstimateSheetState extends State<_TaskEstimateSheet> {
                   Expanded(
                     child: Semantics(
                       liveRegion: true,
-                      child: Text(
-                        minutes == null
-                            ? AppTexts.estimateUnset
-                            : TaskLabels.estimate(minutes),
-                        key: const Key('task_estimate_value'),
-                        style: text.h2,
-                        textAlign: TextAlign.center,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          Text(
+                            minutes == null
+                                ? AppTexts.estimateUnset
+                                : TaskLabels.estimate(minutes),
+                            key: const Key('task_estimate_value'),
+                            style: text.h2,
+                            textAlign: TextAlign.center,
+                          ),
+                          if (minutes != null)
+                            Text(
+                              AppTexts.estimatePomodoro(
+                                // Dibulatkan ke atas.
+                                (minutes / widget.focusMinutes).ceil(),
+                              ),
+                              key: const Key('task_estimate_pomodoro'),
+                              style: text.caption.copyWith(
+                                color: colors.textSecondary,
+                              ),
+                              textAlign: TextAlign.center,
+                            ),
+                        ],
                       ),
                     ),
                   ),

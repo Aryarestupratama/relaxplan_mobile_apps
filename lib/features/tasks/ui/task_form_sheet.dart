@@ -19,6 +19,8 @@ import 'package:relaxplan/features/attachments/state/attachment_form_actions.dar
 import 'package:relaxplan/features/attachments/state/attachment_providers.dart';
 import 'package:relaxplan/features/attachments/ui/task_attachments_sheet.dart';
 import 'package:relaxplan/features/categories/state/category_providers.dart';
+import 'package:relaxplan/features/focus/data/focus_values.dart';
+import 'package:relaxplan/features/focus/state/focus_providers.dart';
 import 'package:relaxplan/features/planner/state/split_prefill.dart';
 import 'package:relaxplan/features/settings/state/settings_providers.dart';
 import 'package:relaxplan/features/sleep/state/sleep_conflict.dart';
@@ -329,6 +331,7 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
     final TaskEstimateResult? result = await showTaskEstimateSheet(
       context,
       initialMinutes: TaskFormValidator.parseEstimate(_estimate.text),
+      focusMinutes: ref.read(focusMinutesProvider)(FocusKind.focus),
     );
     if (result == null || !mounted) {
       return;

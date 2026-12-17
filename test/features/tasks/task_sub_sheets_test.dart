@@ -54,6 +54,27 @@ void main() {
     expect(result?.minutes, 90);
   });
 
+  testWidgets('Estimasi: sesi Pomodoro mengikuti lama fokus', (tester) async {
+    await _pump(
+      tester,
+      (context) => TextButton(
+        onPressed: () => showTaskEstimateSheet(
+          context,
+          initialMinutes: 120,
+          focusMinutes: 50,
+        ),
+        child: const Text('buka'),
+      ),
+    );
+    await tester.tap(find.text('buka'));
+    await tester.pumpAndSettle();
+    expect(find.text('sekitar 3 sesi Pomodoro'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('task_estimate_quick_120')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('task_estimate_pomodoro')), findsNothing);
+  });
+
   testWidgets('Estimasi: mengetuk pilihan aktif melepas estimasi', (
     tester,
   ) async {
