@@ -105,6 +105,20 @@ void main() {
     expect(find.text('daftar'), findsOneWidget);
   });
 
+  testWidgets('tata letak mengikuti mockup 33', (tester) async {
+    await open(tester);
+    expect(find.text(AppTexts.noteLinkRelated), findsOneWidget);
+    expect(find.text(AppTexts.noteUnderstanding1), findsOneWidget);
+    expect(find.text(AppTexts.noteUnderstanding2), findsOneWidget);
+    expect(find.text(AppTexts.noteUnderstanding3), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('note_attachments_button')),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text(AppTexts.noteAttachmentsAdd), findsOneWidget);
+  });
+
   testWidgets('pilihan paham dapat dikosongkan dengan ketuk ulang', (
     tester,
   ) async {

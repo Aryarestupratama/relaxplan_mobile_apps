@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
-import 'package:relaxplan/core/theme/rb_icons.dart';
-import 'package:relaxplan/shared/widgets/app_chip.dart';
+import 'package:relaxplan/core/theme/rb_radius.dart';
+import 'package:relaxplan/core/theme/rb_size.dart';
 
-/// Pilihan "Seberapa paham kamu hari ini?" (1..3). Hanya refleksi diri;
-/// tidak dinilai. Mengetuk pilihan yang sama lagi mengosongkannya.
+/// Pilihan "Seberapa paham kamu hari ini?" (1..3), tiga pil selebar sama
+/// (mockup 33). Hanya refleksi diri; tidak dinilai. Mengetuk pilihan yang
+/// sama lagi mengosongkannya.
 class NoteUnderstandingPicker extends StatelessWidget {
   const NoteUnderstandingPicker({
     super.key,
@@ -25,19 +26,71 @@ class NoteUnderstandingPicker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final space = context.rbSpace;
-    return Wrap(
+    return Row(
       spacing: space.sm,
-      runSpacing: space.sm,
       children: <Widget>[
         for (int level = 1; level <= labels.length; level++)
-          AppChip(
-            key: Key('note_understanding_$level'),
-            label: labels[level - 1],
-            icon: value == level ? RbIcons.check : null,
-            selected: value == level,
-            onTap: () => onChanged(value == level ? null : level),
+          Expanded(
+            child: _LevelPill(
+              key: Key('note_understanding_$level'),
+              label: labels[level - 1],
+              selected: value == level,
+              onTap: () => onChanged(value == level ? null : level),
+            ),
           ),
       ],
+    );
+  }
+}
+
+class _LevelPill extends StatelessWidget {
+  const _LevelPill({
+    super.key,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.rbColors;
+    final text = context.rbText;
+    final space = context.rbSpace;
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: label,
+      excludeSemantics: true,
+      onTap: onTap,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: RbRadius.pill,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: RbSize.touchTarget),
+          alignment: Alignment.center,
+          padding: EdgeInsets.symmetric(horizontal: space.sm),
+          decoration: BoxDecoration(
+            color: selected ? colors.softLavender : null,
+            borderRadius: RbRadius.pill,
+            border: Border.all(
+              color: selected ? colors.primary : colors.border,
+              width: selected ? RbSize.borderWidthSelected : RbSize.borderWidth,
+            ),
+          ),
+          child: Text(
+            label,
+            textAlign: TextAlign.center,
+            style: text.small.copyWith(
+              color: colors.primary,
+              fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

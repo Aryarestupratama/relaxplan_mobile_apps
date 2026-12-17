@@ -585,7 +585,7 @@ abstract final class AppTexts {
   static const String linkCopied = 'Tautan disalin.';
   static String linkRowLabel(String description, String shown) =>
       '$description, $shown';
-  static const String noteAttachmentsAdd = 'Tambah lampiran';
+  static const String noteAttachmentsAdd = 'Lampirkan file atau foto';
   static String noteAttachmentsCount(int count) => '$count lampiran';
   static const String attachmentsSomeNotSavedNote =
       'Catatan tersimpan, tetapi sebagian lampiran belum. Buka catatannya lagi untuk menambahkannya.';
@@ -1148,16 +1148,18 @@ abstract final class AppTexts {
   static const String noteSaveShort = 'Simpan';
   static const String noteSaveButton = 'Simpan catatan';
   static const String noteTopicLabel = 'Topik yang dipelajari';
-  static const String noteTopicHint = 'Misalnya: Hukum I Termodinamika';
+  static const String noteTopicHint = 'Misal: Hukum I Termodinamika';
   static const String noteLinkLabel = 'Hubungkan ke tugas';
   static const String noteLinkHint = 'Pilih tugas (opsional)';
+  static const String noteLinkRelated = 'Tugas terkait';
   static const String noteLinkRemove = 'Lepas tugas';
   static const String noteBodyLabel = 'Isi catatan';
-  static const String noteBodyHint = 'Tulis apa yang kamu pahami hari ini.';
+  static const String noteBodyHint =
+      'Tulis poin penting atau ringkasan yang kamu pahami...';
   static const String noteUnderstandingLabel = 'Seberapa paham kamu hari ini?';
-  static const String noteUnderstanding1 = 'Masih bingung';
+  static const String noteUnderstanding1 = 'Bingung';
   static const String noteUnderstanding2 = 'Cukup paham';
-  static const String noteUnderstanding3 = 'Paham sekali';
+  static const String noteUnderstanding3 = 'Paham';
   static const String noteDateSemantics = 'Tanggal catatan';
   static const String noteCategorySemantics = 'Kategori catatan';
   static const String noteCategoryHint = 'Kategori';

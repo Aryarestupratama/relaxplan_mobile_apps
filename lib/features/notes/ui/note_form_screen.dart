@@ -7,6 +7,8 @@ import 'package:relaxplan/core/db/db_providers.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
+import 'package:relaxplan/core/theme/rb_radius.dart';
+import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/core/time/floating_time.dart';
 import 'package:relaxplan/features/attachments/data/attachment_staging.dart';
 import 'package:relaxplan/features/attachments/data/attachment_values.dart';
@@ -18,6 +20,7 @@ import 'package:relaxplan/features/categories/state/category_providers.dart';
 import 'package:relaxplan/features/focus/ui/focus_task_picker.dart';
 import 'package:relaxplan/features/notes/data/note_draft.dart';
 import 'package:relaxplan/features/notes/state/note_providers.dart';
+import 'package:relaxplan/features/notes/ui/note_attach_box.dart';
 import 'package:relaxplan/features/notes/ui/note_understanding_picker.dart';
 import 'package:relaxplan/features/tasks/state/task_providers.dart';
 import 'package:relaxplan/features/tasks/ui/task_labels.dart';
@@ -29,7 +32,7 @@ import 'package:relaxplan/shared/widgets/error_alert.dart';
 import 'package:relaxplan/shared/widgets/input_field.dart';
 import 'package:relaxplan/shared/widgets/snack.dart';
 
-/// Catatan baru atau ubah catatan (FR-P030, mockup 22). Membaca dan menulis
+/// Catatan baru atau ubah catatan (FR-P030, mockup 22 dan 33). Membaca dan menulis
 /// data lokal saja, jadi bekerja tanpa internet (RULE-P034).
 class NoteFormScreen extends ConsumerWidget {
   const NoteFormScreen({super.key, this.noteId, this.initialTaskId});
@@ -375,8 +378,6 @@ class _NoteFormBodyState extends ConsumerState<_NoteFormBody> {
                         setState(() => _understanding = value),
                   ),
                   SizedBox(height: space.lg),
-                  Text(AppTexts.detailAttachmentsTitle, style: label),
-                  SizedBox(height: space.xs),
                   if (widget.note != null)
                     AttachmentsListSection(
                       key: const Key('note_attachments_list'),
@@ -384,16 +385,14 @@ class _NoteFormBodyState extends ConsumerState<_NoteFormBody> {
                       ownerId: widget.note!.id,
                       showTitle: false,
                     ),
-                  OutlinedButton.icon(
+                  NoteAttachBox(
                     key: const Key('note_attachments_button'),
-                    onPressed: _openAttachments,
-                    icon: const Icon(RbIcons.attachment),
-                    label: Text(
-                      _attachmentCount == 0
-                          ? AppTexts.noteAttachmentsAdd
-                          : AppTexts.noteAttachmentsCount(_attachmentCount),
-                    ),
+                    onTap: _openAttachments,
+                    label: _attachmentCount == 0
+                        ? AppTexts.noteAttachmentsAdd
+                        : AppTexts.noteAttachmentsCount(_attachmentCount),
                   ),
+                  SizedBox(height: space.lg),
                 ],
               ),
             ),
@@ -415,8 +414,8 @@ class _NoteFormBodyState extends ConsumerState<_NoteFormBody> {
   }
 }
 
-/// Baris "Hubungkan ke tugas": ikon tautan, judul tugas atau petunjuk, dan
-/// panah; tombol lepas muncul bila sudah terhubung.
+/// Baris "Hubungkan ke tugas" (mockup 33): ikon tautan, "Tugas terkait",
+/// judul tugas di kanan dan panah; tombol lepas muncul bila sudah terhubung.
 class _TaskLinkRow extends StatelessWidget {
   const _TaskLinkRow({required this.title, required this.onTap, this.onClear});
 
@@ -427,18 +426,71 @@ class _TaskLinkRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.rbColors;
+    final text = context.rbText;
     final space = context.rbSpace;
     final String? shown = title;
     return Row(
       children: <Widget>[
         Expanded(
-          child: DateTimePill(
-            key: const Key('note_task_pill'),
-            icon: RbIcons.noteLink,
-            hint: AppTexts.noteLinkHint,
-            value: shown,
-            semanticsLabel: AppTexts.noteLinkLabel,
+          child: Semantics(
+            button: true,
+            label: shown == null
+                ? AppTexts.noteLinkLabel
+                : '${AppTexts.noteLinkLabel}, $shown',
+            excludeSemantics: true,
             onTap: onTap,
+            child: InkWell(
+              key: const Key('note_task_pill'),
+              onTap: onTap,
+              borderRadius: RbRadius.input,
+              child: Container(
+                constraints: const BoxConstraints(
+                  minHeight: RbSize.touchTarget,
+                ),
+                padding: EdgeInsets.symmetric(horizontal: space.lg),
+                decoration: BoxDecoration(
+                  borderRadius: RbRadius.input,
+                  border: Border.all(
+                    color: colors.border,
+                    width: RbSize.borderWidth,
+                  ),
+                ),
+                child: Row(
+                  children: <Widget>[
+                    Icon(
+                      RbIcons.noteLink,
+                      size: RbSize.iconSmall,
+                      color: colors.primary,
+                    ),
+                    SizedBox(width: space.sm),
+                    Text(
+                      AppTexts.noteLinkRelated,
+                      style: text.body.copyWith(color: colors.primary),
+                    ),
+                    SizedBox(width: space.sm),
+                    Expanded(
+                      child: Text(
+                        shown ?? AppTexts.noteLinkHint,
+                        textAlign: TextAlign.end,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: text.small.copyWith(
+                          color: shown == null
+                              ? colors.textMuted
+                              : colors.textSecondary,
+                        ),
+                      ),
+                    ),
+                    SizedBox(width: space.xs),
+                    Icon(
+                      RbIcons.chevronRight,
+                      size: RbSize.iconSmall,
+                      color: colors.textSecondary,
+                    ),
+                  ],
+                ),
+              ),
+            ),
           ),
         ),
         if (onClear != null)
