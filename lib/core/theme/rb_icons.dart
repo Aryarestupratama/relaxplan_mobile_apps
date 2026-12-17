@@ -131,6 +131,14 @@ abstract final class RbIcons {
         return LucideIcons.heart;
       case 'moon':
         return LucideIcons.moon;
+      case 'briefcase':
+        return LucideIcons.briefcase;
+      case 'book-open':
+        return LucideIcons.bookOpen;
+      case 'coffee':
+        return LucideIcons.coffee;
+      case 'sparkles':
+        return LucideIcons.sparkles;
       default:
         return uncategorized;
     }

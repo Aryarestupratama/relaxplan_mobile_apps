@@ -1326,4 +1326,49 @@ abstract final class AppTexts {
   static const String detailEncouragement =
       'Sedikit demi sedikit, kamu pasti sampai.';
   static const String detailStatusMenu = 'Ubah status';
+
+  // Kategori saya (mockup 40 dan 41, FR-P034).
+  static const String categoriesTitle = 'Kategori saya';
+  static const String categoriesSubtitle =
+      'Atur kategori supaya tugasmu mudah dikenali.';
+  static const String categoriesNewShort = 'Baru';
+  static const String categoriesAdd = 'Tambah kategori baru';
+  static const String categoryDefaultChip = 'Bawaan';
+  static String categoryTaskCount(int count) => '$count tugas';
+  static String categoryMoveHandle(String name) => 'Geser untuk urutkan $name';
+  static String categoryOptions(String name) => 'Opsi untuk $name';
+  static const String categoryEditAction = 'Ubah';
+  static const String categoryDeleteAction = 'Hapus';
+  static const String categoryNewTitle = 'Kategori baru';
+  static const String categoryEditTitle = 'Ubah kategori';
+  static const String categoryNameLabel = 'Nama kategori';
+  static const String categoryNameHint = 'Contoh: Magang';
+  static const String categoryNameRequired = 'Isi nama kategorinya dulu.';
+  static const String categoryColorLabel = 'Warna';
+  static const String categoryIconLabel = 'Ikon';
+  static const String categoryPreviewLabel = 'Pratinjau';
+  static const String categoryDefaultNote =
+      'Kategori bawaan hanya bisa diganti ikonnya.';
+  static const String categorySave = 'Simpan kategori';
+  static const String categorySaveFailed =
+      'Kategori belum tersimpan. Coba lagi, ya.';
+  static const String categoryDeleteTitle = 'Hapus kategori?';
+  static String categoryDeleteMessage(String name) =>
+      'Tugas di "$name" pindah ke Tanpa kategori. Tugasnya tidak dihapus.';
+  static const Map<String, String> categoryColorNames = <String, String>{
+    'lavender': 'Lavender',
+    'sky': 'Sky',
+    'mint': 'Mint',
+    'peach': 'Peach',
+  };
+  static const Map<String, String> categoryIconNames = <String, String>{
+    'briefcase': 'Tas kerja',
+    'book-open': 'Buku',
+    'users': 'Orang',
+    'heart': 'Hati',
+    'coffee': 'Cangkir',
+    'sparkles': 'Kilau',
+    'graduation-cap': 'Topi wisuda',
+    'moon': 'Bulan',
+  };
 }

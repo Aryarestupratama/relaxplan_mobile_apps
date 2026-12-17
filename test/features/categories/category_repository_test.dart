@@ -106,4 +106,19 @@ void main() {
       expect(await categories.watchAll().first, isEmpty);
     },
   );
+
+  test('reorder menyimpan urutan dan mengantrekan yang berpindah', () async {
+    await insertDefault('def-1', 'Kuliah');
+    final String id = await categories.create(
+      name: 'Kerja',
+      colorKey: 'mint',
+      iconKey: 'briefcase',
+    );
+
+    await categories.reorder(<String>[id, 'def-1']);
+
+    final List<Category> list = await categories.watchAll().first;
+    expect(list.map((Category c) => c.id), <String>[id, 'def-1']);
+    expect(list.map((Category c) => c.sortOrder), <int>[0, 1]);
+  });
 }

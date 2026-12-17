@@ -134,6 +134,26 @@ class CategoryRepository {
     });
   }
 
+  /// Menyimpan urutan baru sesuai [ids]; hanya baris yang berpindah yang
+  /// ditulis dan diantrekan. Server menerima `sort_order` juga untuk bawaan.
+  Future<void> reorder(List<String> ids) {
+    return _db.transaction(() async {
+      final String now = _now();
+      for (int i = 0; i < ids.length; i++) {
+        final Category category = await _requireLive(ids[i]);
+        if (category.sortOrder == i) {
+          continue;
+        }
+        await (_db.update(
+          _db.categories,
+        )..where((c) => c.id.equals(category.id))).write(
+          CategoriesCompanion(sortOrder: Value(i), updatedAt: Value(now)),
+        );
+        await _enqueueUpsert(category.id);
+      }
+    });
+  }
+
   Future<Category> _requireLive(String id) async {
     return (_db.select(
       _db.categories,

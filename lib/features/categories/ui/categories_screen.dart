@@ -1,0 +1,289 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:relaxplan/core/db/app_database.dart';
+import 'package:relaxplan/core/texts/app_texts.dart';
+import 'package:relaxplan/core/theme/rb_context.dart';
+import 'package:relaxplan/core/theme/rb_icons.dart';
+import 'package:relaxplan/core/theme/rb_radius.dart';
+import 'package:relaxplan/core/theme/rb_size.dart';
+import 'package:relaxplan/features/categories/state/category_providers.dart';
+import 'package:relaxplan/features/categories/ui/category_form_sheet.dart';
+import 'package:relaxplan/features/categories/ui/category_icon_box.dart';
+import 'package:relaxplan/features/home/state/category_task_counts.dart';
+import 'package:relaxplan/features/tasks/state/task_providers.dart';
+import 'package:relaxplan/shared/widgets/app_confirm_dialog.dart';
+import 'package:relaxplan/shared/widgets/snack.dart';
+import 'package:relaxplan/shared/widgets/surface_card.dart';
+
+/// Kategori saya (mockup 40, FR-P034): daftar kategori yang dapat diurutkan,
+/// diubah, dan (khusus kustom) dihapus. Jumlah tugas hanya yang belum
+/// selesai, sama dengan Beranda.
+class CategoriesScreen extends ConsumerStatefulWidget {
+  const CategoriesScreen({super.key});
+
+  @override
+  ConsumerState<CategoriesScreen> createState() => _CategoriesScreenState();
+}
+
+class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
+  /// Urutan hasil seret yang belum tampil di aliran data, agar kartu tidak
+  /// melompat balik sesaat.
+  List<String>? _pendingOrder;
+
+  List<Category> _ordered(List<Category> all) {
+    final List<String>? order = _pendingOrder;
+    if (order == null) {
+      return all;
+    }
+    final Map<String, Category> byId = <String, Category>{
+      for (final Category c in all) c.id: c,
+    };
+    return <Category>[
+      for (final String id in order) ?byId[id],
+      for (final Category c in all)
+        if (!order.contains(c.id)) c,
+    ];
+  }
+
+  Future<void> _reorder(List<Category> items, int from, int to) async {
+    final List<String> ids = <String>[for (final Category c in items) c.id];
+    ids.insert(to, ids.removeAt(from));
+    setState(() => _pendingOrder = ids);
+    try {
+      await ref.read(categoryRepositoryProvider).reorder(ids);
+    } on Object {
+      if (mounted) {
+        setState(() => _pendingOrder = null);
+        Snack.show(context, AppTexts.categorySaveFailed);
+      }
+    }
+  }
+
+  Future<void> _delete(Category category) async {
+    final bool confirmed = await AppConfirmDialog.show(
+      context,
+      title: AppTexts.categoryDeleteTitle,
+      message: AppTexts.categoryDeleteMessage(category.name),
+      confirmLabel: AppTexts.categoryDeleteAction,
+      destructive: true,
+    );
+    if (!confirmed || !mounted) {
+      return;
+    }
+    try {
+      await ref.read(categoryRepositoryProvider).delete(category.id);
+    } on Object {
+      if (mounted) {
+        Snack.show(context, AppTexts.categorySaveFailed);
+      }
+    }
+  }
+
+  void _create() => unawaited(CategoryFormSheet.show(context));
+
+  @override
+  Widget build(BuildContext context) {
+    final space = context.rbSpace;
+    final text = context.rbText;
+    final colors = context.rbColors;
+
+    ref.listen(categoriesProvider, (_, next) {
+      final List<Category>? all = next.value;
+      final List<String>? order = _pendingOrder;
+      if (all != null &&
+          order != null &&
+          listEquals(<String>[for (final Category c in all) c.id], order)) {
+        setState(() => _pendingOrder = null);
+      }
+    });
+
+    final AsyncValue<List<Category>> categories = ref.watch(categoriesProvider);
+    final List<Category> items = _ordered(categories.value ?? <Category>[]);
+    final Map<String, int> counts = CategoryTaskCounts.of(
+      ref.watch(tasksProvider).value ?? <Task>[],
+    );
+
+    return Scaffold(
+      appBar: AppBar(
+        actions: <Widget>[
+          TextButton.icon(
+            key: const Key('category_new'),
+            onPressed: _create,
+            style: TextButton.styleFrom(
+              minimumSize: const Size(RbSize.touchTarget, RbSize.touchTarget),
+            ),
+            icon: const Icon(RbIcons.add, size: RbSize.iconSmall),
+            label: const Text(AppTexts.categoriesNewShort),
+          ),
+          SizedBox(width: space.sm),
+        ],
+      ),
+      body: SafeArea(
+        child: categories.isLoading && !categories.hasValue
+            ? const Center(child: CircularProgressIndicator())
+            : ReorderableListView.builder(
+                padding: EdgeInsets.all(space.screenPadding),
+                buildDefaultDragHandles: false,
+                header: Padding(
+                  padding: EdgeInsets.only(bottom: space.lg),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: <Widget>[
+                      Semantics(
+                        header: true,
+                        child: Text(AppTexts.categoriesTitle, style: text.h1),
+                      ),
+                      SizedBox(height: space.xs),
+                      Text(
+                        AppTexts.categoriesSubtitle,
+                        style: text.small.copyWith(color: colors.textSecondary),
+                      ),
+                    ],
+                  ),
+                ),
+                footer: SurfaceCard(
+                  key: const Key('category_add_card'),
+                  onTap: _create,
+                  child: Row(
+                    children: <Widget>[
+                      Icon(RbIcons.add, color: colors.primary),
+                      SizedBox(width: space.sm),
+                      Expanded(
+                        child: Text(AppTexts.categoriesAdd, style: text.body),
+                      ),
+                    ],
+                  ),
+                ),
+                itemCount: items.length,
+                onReorderItem: (from, to) =>
+                    unawaited(_reorder(items, from, to)),
+                itemBuilder: (context, index) {
+                  final Category category = items[index];
+                  return Padding(
+                    key: ValueKey<String>(category.id),
+                    padding: EdgeInsets.only(bottom: space.cardGap),
+                    child: _CategoryCard(
+                      index: index,
+                      category: category,
+                      taskCount: counts[category.id] ?? 0,
+                      onEdit: () => unawaited(
+                        CategoryFormSheet.show(
+                          context,
+                          category: category,
+                          taskCount: counts[category.id] ?? 0,
+                        ),
+                      ),
+                      onDelete: () => unawaited(_delete(category)),
+                    ),
+                  );
+                },
+              ),
+      ),
+    );
+  }
+}
+
+class _CategoryCard extends StatelessWidget {
+  const _CategoryCard({
+    required this.index,
+    required this.category,
+    required this.taskCount,
+    required this.onEdit,
+    required this.onDelete,
+  });
+
+  final int index;
+  final Category category;
+  final int taskCount;
+  final VoidCallback onEdit;
+  final VoidCallback onDelete;
+
+  @override
+  Widget build(BuildContext context) {
+    final space = context.rbSpace;
+    final text = context.rbText;
+    final colors = context.rbColors;
+
+    return SurfaceCard(
+      padding: EdgeInsets.symmetric(horizontal: space.xs, vertical: space.sm),
+      child: Row(
+        children: <Widget>[
+          ReorderableDragStartListener(
+            index: index,
+            child: Semantics(
+              label: AppTexts.categoryMoveHandle(category.name),
+              child: SizedBox(
+                width: RbSize.touchTarget,
+                height: RbSize.touchTarget,
+                child: Icon(
+                  RbIcons.dragHandle,
+                  size: RbSize.iconSmall,
+                  color: colors.textSecondary,
+                ),
+              ),
+            ),
+          ),
+          CategoryIconBox(
+            colorKey: category.colorKey,
+            iconKey: category.iconKey,
+          ),
+          SizedBox(width: space.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(category.name, style: text.body),
+                SizedBox(height: space.xs),
+                Wrap(
+                  spacing: space.sm,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: <Widget>[
+                    if (category.isDefault)
+                      Container(
+                        padding: EdgeInsets.symmetric(horizontal: space.sm),
+                        decoration: BoxDecoration(
+                          color: colors.softLavender,
+                          borderRadius: RbRadius.pill,
+                        ),
+                        child: Text(
+                          AppTexts.categoryDefaultChip,
+                          style: text.small,
+                        ),
+                      ),
+                    Text(
+                      AppTexts.categoryTaskCount(taskCount),
+                      style: text.small.copyWith(color: colors.textSecondary),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          PopupMenuButton<VoidCallback>(
+            key: Key('category_menu_${category.id}'),
+            tooltip: AppTexts.categoryOptions(category.name),
+            icon: Icon(RbIcons.more, color: colors.primary),
+            onSelected: (action) => action(),
+            itemBuilder: (_) => <PopupMenuEntry<VoidCallback>>[
+              PopupMenuItem<VoidCallback>(
+                value: onEdit,
+                child: const Text(AppTexts.categoryEditAction),
+              ),
+              if (!category.isDefault)
+                PopupMenuItem<VoidCallback>(
+                  value: onDelete,
+                  child: Text(
+                    AppTexts.categoryDeleteAction,
+                    style: text.body.copyWith(color: colors.danger),
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}

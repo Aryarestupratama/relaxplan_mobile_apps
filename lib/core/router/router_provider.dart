@@ -11,6 +11,7 @@ import 'package:relaxplan/features/auth/ui/sign_in_screen.dart';
 import 'package:relaxplan/features/auth/ui/sign_up_screen.dart';
 import 'package:relaxplan/features/auth/ui/splash_screen.dart';
 import 'package:relaxplan/features/auth/ui/verify_email_screen.dart';
+import 'package:relaxplan/features/categories/ui/categories_screen.dart';
 import 'package:relaxplan/features/crisis/ui/crisis_contacts_screen.dart';
 import 'package:relaxplan/features/focus/ui/focus_screen.dart';
 import 'package:relaxplan/features/home/ui/home_screen.dart';
@@ -125,6 +126,10 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.editProfile,
         builder: (context, state) => const EditProfileScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.categorySettings,
+        builder: (context, state) => const CategoriesScreen(),
       ),
       GoRoute(
         path: AppRoutes.themeSettings,

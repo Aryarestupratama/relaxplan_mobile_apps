@@ -41,6 +41,9 @@ abstract final class AppRoutes {
   /// (OQ-P25, OQ-P97).
   static const String editProfile = '/settings/profile';
 
+  /// Kategori saya (mockup 40 dan 41, FR-P034).
+  static const String categorySettings = '/settings/categories';
+
   /// Tema warna (SCR-P38, mockup 37); baru halaman, belum menyimpan.
   static const String themeSettings = '/settings/theme';
 

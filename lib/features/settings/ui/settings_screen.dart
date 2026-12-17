@@ -247,7 +247,8 @@ class SettingsScreen extends ConsumerWidget {
                   SettingsTile(
                     icon: RbIcons.uncategorized,
                     title: AppTexts.settingsCategoriesRow,
-                    onTap: () => _soon(context),
+                    onTap: () =>
+                        unawaited(context.push(AppRoutes.categorySettings)),
                   ),
                 ],
               ),

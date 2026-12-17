@@ -130,6 +130,7 @@ Widget _app(_FakeActions actions, {Stream<SettingsRow>? settings}) {
         AppRoutes.reminders,
         AppRoutes.sleepSettings,
         AppRoutes.themeSettings,
+        AppRoutes.categorySettings,
         AppRoutes.editProfile,
         AppRoutes.terms,
         AppRoutes.privacy,
@@ -205,7 +206,6 @@ void main() {
     for (final String label in <String>[
       AppTexts.settingsHealthRow,
       AppTexts.settingsPriorityRow,
-      AppTexts.settingsCategoriesRow,
       AppTexts.settingsHelpRow,
     ]) {
       await tester.ensureVisible(find.text(label));
@@ -229,6 +229,21 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('layar:${AppRoutes.editProfile}'), findsOneWidget);
+  });
+
+  testWidgets('baris Kategori saya membuka layarnya', (tester) async {
+    _useTallScreen(tester);
+    await tester.pumpWidget(_app(_FakeActions()));
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text(AppTexts.settingsCategoriesRow));
+    await tester.tap(find.text(AppTexts.settingsCategoriesRow));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('layar:${AppRoutes.categorySettings}'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('baris Tidur dan istirahat: nilai dan membuka layarnya', (
