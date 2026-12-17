@@ -78,7 +78,7 @@ Fase 1: TASK-P001 s.d. P061 dan P063 **Done** (kecuali P062 di bawah).
 | TASK-P104a | Perkiraan "sekitar N sesi Pomodoro" di sheet Estimasi (FR-P023a) | **Done** (lolos uji; founder 2026-12-17) |
 | TASK-P104b | Hitungan karakter dan pemilih catatan belajar di sheet Catatan tugas (FR-P004a) | **Done** (lolos uji; founder 2026-12-17) |
 | TASK-P104 | Sisa mockup 10 di luar PRD: kartu \"Estimasi membantu Bagi dengan AI\" | **Blocked** (butuh FR di PRD; OQ-P87) |
-| TASK-P106 | Mobile UI: halaman Tema (SCR-P38, mockup 37): pratinjau dan enam pilihan warna; lanjutan P083. Hanya halaman: pilihan mengubah pratinjau, "Terapkan tema" belum menyimpan | **Doing** (belum dijalankan; menunggu uji founder) |
+| TASK-P106 | Mobile UI: halaman Tema (SCR-P38, mockup 37): pratinjau dan enam pilihan warna; lanjutan P083. Hanya halaman: pilihan mengubah pratinjau, "Terapkan tema" belum menyimpan | **Done** (`analyze`, `test`, uji manual lolos; founder 2026-12-17) |
 | TASK-P107 | Fitur Tema: simpan pilihan (settings), terapkan palet ke `RbColors`/tema seluruh aplikasi, sinkron bila perlu | **Blocked** (butuh FR di PRD dan palet resmi; OQ-P95) |
 | TASK-P105 | Prioritas "Pakai penilaian penting & mendesak" di sheet Prioritas (Eisenhower, mockup 10 dan 29) | **Blocked** (Fase 4, OQ-P74) |
 | TASK-P095 | Tracker belajar | Done |
@@ -112,7 +112,7 @@ Hanya selisih yang masih butuh keputusan. Tampilan yang selaras tidak dirinci di
 | Catatan baru; Detail catatan | 33, 34 (2026-12-17) | Baru: layar Detail catatan (SCR-P37; `/note/:id`, formulir ubah di `/note/:id/edit`). Tidak dibangun: toolbar format dan isi berformat (OQ-P87), tombol bagikan (RULE-P031), tombol foto kamera (OQ-P85), pilihan "Seberapa paham" di detail. Kotak penyemangat selalu tampil | **Selaras** (lolos uji founder 2026-12-17) |
 | Catatan, Tracker (ulang) | 35 (2026-12-17) | Diselaraskan: hari ini bertepi tebal, ubin statistik tanpa ikon, kartu Per tugas (judul, bilah, "n catatan · p%"; tanpa kotak ikon kategori), chip topik bertepi. Label "Tersimpan" di mockup, sedangkan hitungannya catatan minggu ini (tetap). Mockup menulis "4 dari 7 hari" tetapi menandai 2 hari | **Selaras** (lolos uji founder 2026-12-17); OQ-P93 |
 | SCR-P18 Pengaturan (ulang) | 36 (2026-12-17) | Dibangun: judul besar di badan layar, kartu profil dengan huruf awal satu huruf dan \"Ubah profil\", kelompok Pengingat (+ Kebiasaan sehat), Tampilan & tugas (Tema, Tampilan awal, Cara menilai prioritas, Kategori saya), Akun (Bantuan & umpan balik, Tentang, Keluar). Belum berfungsi (ketukan hanya memberi \"Fitur ini segera hadir, ya.\"): Ubah profil, Kebiasaan sehat, Tema, Cara menilai prioritas, Kategori saya, Bantuan & umpan balik. Di luar mockup tetapi dipertahankan di kelompok \"Lainnya\": waktu pengingat tenggat, pengingat layar penuh, sembunyikan judul, jam awal hari, Kontak bantuan (FR-P050), Syarat, Privasi. Teks mockup yang tidak punya data: \"Mahasiswa · Teknik Kimia\" (diganti email), \"Aktif\" di Notifikasi (tetap teks lama), \"Minum air tiap 2 jam\" (diganti \"Segera hadir\"). Ikon Bantuan memakai `messageCircle` (bukan tanda tanya) | Tampilan **Selaras** (lolos uji founder 2026-12-17); fitur: Open OQ-P94 |
-| SCR-P38 Tema | 37 (2026-12-17) | Dibangun: halaman (`/settings/theme`) dengan pratinjau (tugas contoh, chip, tombol utama), enam pilihan (Lavender, Ungu, Mawar, Mint, Langit, Persik) dan \"Terapkan tema\". Memilih hanya mengubah pratinjau; \"Terapkan tema\" hanya memberi \"Fitur ini segera hadir, ya.\" Warna lima tema selain Lavender diperkirakan dari gambar. Baris Tema di Pengaturan sekarang membuka halaman ini (nilai tetap \"Lavender\") | Open: OQ-P95 |
+| SCR-P38 Tema | 37 (2026-12-17) | Dibangun: halaman (`/settings/theme`) dengan pratinjau (tugas contoh, chip, tombol utama), enam pilihan (Lavender, Ungu, Mawar, Mint, Langit, Persik) dan \"Terapkan tema\". Memilih hanya mengubah pratinjau; \"Terapkan tema\" hanya memberi \"Fitur ini segera hadir, ya.\" Warna lima tema selain Lavender diperkirakan dari gambar. Baris Tema di Pengaturan sekarang membuka halaman ini (nilai tetap \"Lavender\") | Tampilan **Selaras** (lolos uji founder 2026-12-17); fitur: Open OQ-P95 |
 | Layar lain | Belum diserahkan | Dibandingkan saat mockupnya diserahkan | Menunggu |
 
 ---
@@ -198,7 +198,7 @@ Simpan 5 entri terakhir, satu baris pendek tiap entri. Entri lama dipindah ke `a
 | Tanggal | Ringkasan |
 |---|---|
 | 2026-12-17 | TASK-P083 Pengaturan (mockup 36) lolos uji (founder); enam baris belum berfungsi (OQ-P94). |
-| 2026-12-17 | TASK-P106 halaman Tema (mockup 37) dibangun, fitur ke P107 (OQ-P95); belum dijalankan. |
+| 2026-12-17 | TASK-P106 halaman Tema (mockup 37) lolos uji dan tes (founder); Done. Fitur di P107 (OQ-P95). Next: P082. |
 | 2026-12-17 | TASK-P083 Catatan Tracker (mockup 35) lolos uji dan tes (founder); P083 Done. Next: P082. |
 | 2026-12-17 | TASK-P083 Catatan daftar (32), Catatan baru (33), Detail catatan (34) lolos uji dan tes (founder); P083 Done. Next: P082. |
 | 2026-12-17 | TASK-P083 Catatan daftar (mockup 32) diselaraskan; belum dijalankan. |
