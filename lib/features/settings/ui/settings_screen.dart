@@ -12,6 +12,7 @@ import 'package:relaxplan/core/theme/rb_icons.dart';
 import 'package:relaxplan/features/auth/state/session_controller.dart';
 import 'package:relaxplan/features/auth/state/session_state.dart';
 import 'package:relaxplan/features/auth/ui/sign_out_flow.dart';
+import 'package:relaxplan/features/reminders/state/lock_screen.dart';
 import 'package:relaxplan/features/settings/state/pomodoro_values.dart';
 import 'package:relaxplan/features/settings/state/settings_choices.dart';
 import 'package:relaxplan/features/settings/state/settings_providers.dart';
@@ -20,6 +21,7 @@ import 'package:relaxplan/features/settings/ui/day_start_sheet.dart';
 import 'package:relaxplan/features/settings/ui/pomodoro_sheet.dart';
 import 'package:relaxplan/features/settings/ui/profile_card.dart';
 import 'package:relaxplan/features/settings/ui/reminder_offsets_sheet.dart';
+import 'package:relaxplan/shared/widgets/app_confirm_dialog.dart';
 import 'package:relaxplan/shared/widgets/error_alert.dart';
 import 'package:relaxplan/shared/widgets/settings_group.dart';
 import 'package:relaxplan/shared/widgets/settings_tile.dart';
@@ -32,6 +34,20 @@ import 'package:relaxplan/shared/widgets/snack.dart';
 /// lokal (tanpa status offline, RULE-P034, RULE-P053).
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
+
+  /// Izin diminta hanya setelah penjelasan dan atas aksi pengguna
+  /// (RULE-P041).
+  Future<void> _allowFullScreen(BuildContext context, WidgetRef ref) async {
+    final bool agreed = await AppConfirmDialog.show(
+      context,
+      title: AppTexts.reminderFullScreenTitle,
+      message: AppTexts.reminderFullScreenMessage,
+      confirmLabel: AppTexts.reminderFullScreenAllow,
+    );
+    if (agreed) {
+      await ref.read(lockScreenProvider).requestFullScreenPermission();
+    }
+  }
 
   Future<void> _saveFailed(BuildContext context) async {
     if (context.mounted) {
@@ -166,6 +182,12 @@ class SettingsScreen extends ConsumerWidget {
                     title: AppTexts.settingsOffsetsRow,
                     value: SettingsChoices.offsetsSummary(row.reminderOffsets),
                     onTap: () => unawaited(_editOffsets(context, ref, row)),
+                  ),
+                  SettingsTile(
+                    icon: RbIcons.lockKeyhole,
+                    title: AppTexts.reminderFullScreenRow,
+                    value: AppTexts.reminderFullScreenValue,
+                    onTap: () => unawaited(_allowFullScreen(context, ref)),
                   ),
                   SettingsTile(
                     icon: RbIcons.sleep,

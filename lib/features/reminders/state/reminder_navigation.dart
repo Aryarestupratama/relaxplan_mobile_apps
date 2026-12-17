@@ -8,6 +8,7 @@ import 'package:relaxplan/core/router/app_routes.dart';
 import 'package:relaxplan/core/router/router_provider.dart';
 import 'package:relaxplan/features/auth/state/session_controller.dart';
 import 'package:relaxplan/features/auth/state/session_state.dart';
+import 'package:relaxplan/features/reminders/state/lock_screen.dart';
 import 'package:relaxplan/features/reminders/state/reminder_providers.dart';
 
 /// ID tugas dari notifikasi yang diketuk dan menunggu aplikasi siap
@@ -66,6 +67,20 @@ reminderSheetTargetProvider = NotifierProvider<ReminderSheetTarget, String?>(
   ReminderSheetTarget.new,
 );
 
+/// Tombol notifikasi (mockup 30) yang menunggu dijalankan Beranda; null
+/// berarti notifikasinya diketuk biasa.
+class ReminderActionTarget extends Notifier<String?> {
+  @override
+  String? build() => null;
+
+  void set(String? action) => state = action;
+}
+
+final NotifierProvider<ReminderActionTarget, String?>
+reminderActionTargetProvider = NotifierProvider<ReminderActionTarget, String?>(
+  ReminderActionTarget.new,
+);
+
 /// Membuka tugas dari notifikasi (mockup 28): Beranda dengan sheet Pengingat
 /// (Mulai fokus, Selesai, Tunda, Buka tugas). Detail tugas dibuka dari
 /// "Buka tugas". Di-override pada pengujian.
@@ -75,9 +90,20 @@ reminderSheetTargetProvider = NotifierProvider<ReminderSheetTarget, String?>(
 final Provider<void Function(String taskId)> reminderTaskOpenerProvider =
     Provider<void Function(String taskId)>((ref) {
       return (String taskId) {
-        final GoRouter router = ref.read(routerProvider);
-        router.go(AppRoutes.home);
-        ref.read(reminderSheetTargetProvider.notifier).set(taskId);
+        unawaited(() async {
+          final bool locked = await ref
+              .read(lockScreenProvider)
+              .takeLockedLaunch();
+          final GoRouter router = ref.read(routerProvider);
+          // HP terkunci: layar penuh (mockup 29), bukan Beranda, agar daftar
+          // tugas tidak tampil di atas layar kunci.
+          if (locked && ref.read(reminderActionTargetProvider) == null) {
+            router.go(AppRoutes.reminderScreenPath(taskId));
+            return;
+          }
+          router.go(AppRoutes.home);
+          ref.read(reminderSheetTargetProvider.notifier).set(taskId);
+        }());
       };
     });
 
@@ -112,7 +138,8 @@ final Provider<void> reminderNavigationProvider = Provider<void>((ref) {
     }
   }
 
-  void receive(String? payload) {
+  void receive(String? value) {
+    final (:action, :payload) = ReminderPayload.split(value);
     if (ReminderPayload.isFocus(payload)) {
       ref.read(pendingFocusTargetProvider.notifier).set();
       openIfReady();
@@ -122,6 +149,7 @@ final Provider<void> reminderNavigationProvider = Provider<void>((ref) {
     if (taskId == null) {
       return;
     }
+    ref.read(reminderActionTargetProvider.notifier).set(action);
     ref.read(pendingReminderTargetProvider.notifier).set(taskId);
     openIfReady();
   }

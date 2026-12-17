@@ -12,6 +12,28 @@ abstract final class ReminderPayload {
   /// aplikasi; tidak ada layar tujuan (RULE-P045: payload hanya ID).
   static const String sleep = 'sleep';
 
+  /// Tombol di notifikasi tugas (mockup 30). Nilainya dipakai sebagai ID
+  /// aksi Android.
+  static const String actionDone = 'done';
+  static const String actionSnooze = 'snooze';
+
+  static const String _actionSeparator = '#';
+
+  /// Menggabungkan ID aksi (bila ada) dengan [payload], supaya keduanya
+  /// lewat satu aliran ketukan.
+  static String withAction(String? actionId, String payload) =>
+      actionId == null || actionId.isEmpty
+      ? payload
+      : '$actionId$_actionSeparator$payload';
+
+  static ({String? action, String? payload}) split(String? value) {
+    final int at = value?.indexOf(_actionSeparator) ?? -1;
+    if (value == null || at < 0) {
+      return (action: null, payload: value);
+    }
+    return (action: value.substring(0, at), payload: value.substring(at + 1));
+  }
+
   static String forTask(String taskId) => '$_taskPrefix$taskId';
 
   /// ID tugas dari [payload]; null bila bukan payload tugas atau kosong.

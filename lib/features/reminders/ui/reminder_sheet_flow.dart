@@ -15,6 +15,7 @@ import 'package:relaxplan/features/inbox/ui/inbox_labels.dart';
 import 'package:relaxplan/features/reminders/ui/reminder_sheet.dart';
 import 'package:relaxplan/features/reminders/ui/reminder_sheet_labels.dart';
 import 'package:relaxplan/features/settings/state/settings_providers.dart';
+import 'package:relaxplan/features/tasks/data/task_values.dart';
 import 'package:relaxplan/features/tasks/ui/task_screen_actions.dart';
 import 'package:relaxplan/shared/widgets/snack.dart';
 
@@ -46,16 +47,28 @@ abstract final class ReminderSheetFlow {
       case ReminderSheetAction.openTask:
         unawaited(context.push<void>(AppRoutes.taskDetailPath(task.id)));
       case ReminderSheetAction.done:
-        await toggleTaskDone(context, ref, task);
+        await complete(context, ref, task);
       case ReminderSheetAction.snooze:
-        await _snooze(context, ref, task.id);
+        await snooze(context, ref, task.id);
+    }
+  }
+
+  /// Menandai selesai. Tugas yang sudah selesai dibiarkan (tombol notifikasi
+  /// lama tidak boleh membukanya kembali).
+  static Future<void> complete(
+    BuildContext context,
+    WidgetRef ref,
+    Task task,
+  ) async {
+    if (task.status != TaskStatus.done) {
+      await toggleTaskDone(context, ref, task);
     }
   }
 
   /// Menunda pengingat terakhir yang sudah berbunyi untuk [taskId]. Payload
   /// notifikasi hanya berisi ID tugas (RULE-P045), jadi barisnya dicari di
   /// Kotak Notifikasi.
-  static Future<void> _snooze(
+  static Future<void> snooze(
     BuildContext context,
     WidgetRef ref,
     String taskId,

@@ -906,6 +906,8 @@ Perlindungan lain: `android:allowBackup="false"`; `usesCleartextTraffic` hanya d
 
 ## 10. Konfigurasi dan Build
 
+**Pengingat layar penuh dan tombol (2026-12-17, mockup 29 dan 30, OQ-P92).** Izin tambahan `USE_FULL_SCREEN_INTENT`. `MainActivity` tampil di atas layar kunci hanya bila dibuka dari notifikasi saat terkunci (kanal `relaxplan/lock_screen`); rute `/reminder/:id`. Tombol Selesai dan Tunda membuka aplikasi (tanpa proses latar).
+
 | Hal | Ketentuan |
 |---|---|
 | Flavor | `dev` (API lokal, `10.0.2.2` pada emulator, cleartext hanya di debug, suffix ID `.dev`, nama "Relaxplan Dev") dan `prod` (HTTPS saja; `AppConfig` menolak URL non-HTTPS) |

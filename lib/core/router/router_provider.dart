@@ -24,6 +24,7 @@ import 'package:relaxplan/features/onboarding/ui/onboarding_screen.dart';
 import 'package:relaxplan/features/planner/state/split_prefill.dart';
 import 'package:relaxplan/features/planner/ui/split_screen.dart';
 import 'package:relaxplan/features/reminders/state/setup_providers.dart';
+import 'package:relaxplan/features/reminders/ui/reminder_screen.dart';
 import 'package:relaxplan/features/reminders/ui/reminder_setup_screen.dart';
 import 'package:relaxplan/features/schedule/state/schedule_view.dart';
 import 'package:relaxplan/features/schedule/ui/schedule_screen.dart';
@@ -100,6 +101,11 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.crisisContacts,
         builder: (context, state) => const CrisisContactsScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.reminderScreen,
+        builder: (context, state) =>
+            ReminderScreen(taskId: state.pathParameters['id'] ?? ''),
       ),
       GoRoute(
         path: AppRoutes.setup,

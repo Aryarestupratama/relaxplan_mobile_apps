@@ -5,6 +5,7 @@ import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:relaxplan/core/config/app_constants.dart';
 import 'package:relaxplan/core/notifications/focus_alarm_platform.dart';
 import 'package:relaxplan/core/notifications/reminder_channel.dart';
+import 'package:relaxplan/core/notifications/reminder_payload.dart';
 import 'package:relaxplan/core/notifications/reminder_platform.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:timezone/data/latest.dart' as tz_data;
@@ -107,7 +108,7 @@ class LocalNotificationsPlatform
   void _onResponse(NotificationResponse response) {
     final String? payload = response.payload;
     if (payload != null && payload.isNotEmpty) {
-      _taps.add(payload);
+      _taps.add(ReminderPayload.withAction(response.actionId, payload));
     }
   }
 
@@ -166,6 +167,7 @@ class LocalNotificationsPlatform
     final NotificationVisibility visibility = request.hideOnLockscreen
         ? NotificationVisibility.private
         : NotificationVisibility.public;
+    final bool isTask = ReminderPayload.taskIdOf(request.payload) != null;
     switch (request.channel) {
       case ReminderChannel.sleep:
         return AndroidNotificationDetails(
@@ -205,6 +207,24 @@ class LocalNotificationsPlatform
           priority: Priority.high,
           category: AndroidNotificationCategory.reminder,
           visibility: visibility,
+          // Hanya pengingat tugas: layar penuh saat HP terkunci (mockup 29)
+          // dan tombol Selesai serta Tunda (mockup 30). Tombol membuka
+          // aplikasi, jadi tidak ada proses latar belakang (OQ-P92).
+          fullScreenIntent: isTask,
+          actions: isTask
+              ? const <AndroidNotificationAction>[
+                  AndroidNotificationAction(
+                    ReminderPayload.actionDone,
+                    AppTexts.statusDone,
+                    showsUserInterface: true,
+                  ),
+                  AndroidNotificationAction(
+                    ReminderPayload.actionSnooze,
+                    AppTexts.inboxSnooze,
+                    showsUserInterface: true,
+                  ),
+                ]
+              : null,
         );
     }
   }
@@ -273,6 +293,10 @@ class LocalNotificationsPlatform
     if (details == null || !details.didNotificationLaunchApp) {
       return null;
     }
-    return details.notificationResponse?.payload;
+    final NotificationResponse? response = details.notificationResponse;
+    final String? payload = response?.payload;
+    return payload == null
+        ? null
+        : ReminderPayload.withAction(response?.actionId, payload);
   }
 }

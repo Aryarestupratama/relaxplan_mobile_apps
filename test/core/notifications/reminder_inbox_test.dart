@@ -15,7 +15,7 @@ PendingSnooze _snooze({
     until: DateTime(2026, 12, 9, 11, 30),
     channel: channel,
     title: 'Laporan praktikum',
-    body: 'Tenggat hari ini pukul 16.00.',
+    body: 'Hari ini 16.00',
     payload: payload,
   );
 }
@@ -109,7 +109,7 @@ void main() {
       expect(request.fireAt, DateTime(2026, 12, 9, 11, 30));
       expect(request.channel, ReminderChannel.deadline);
       expect(request.title, 'Laporan praktikum');
-      expect(request.body, 'Tenggat hari ini pukul 16.00.');
+      expect(request.body, 'Hari ini 16.00');
       expect(request.payload, 'task:a');
       expect(request.hideOnLockscreen, isFalse);
       expect(request.exact, isTrue);

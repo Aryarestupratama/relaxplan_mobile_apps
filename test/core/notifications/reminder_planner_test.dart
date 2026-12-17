@@ -74,8 +74,8 @@ void main() {
       'task:t1:offset:60',
       'task:t1:offset:0',
     ]);
-    expect(r[0].body, 'Tenggat besok pukul 16.00.');
-    expect(r[1].body, 'Tenggat hari ini pukul 16.00.');
+    expect(r[0].body, 'Besok 16.00');
+    expect(r[1].body, 'Hari ini 16.00');
     expect(r.every((e) => e.payload == 'task:t1'), isTrue);
     expect(r[0].title, 'Laporan');
   });
@@ -116,8 +116,8 @@ void main() {
       'task:t4:day:1',
       'task:t4:day:0',
     ]);
-    expect(r[0].body, 'Tenggat besok.');
-    expect(r[1].body, 'Tenggat hari ini.');
+    expect(r[0].body, 'Besok');
+    expect(r[1].body, 'Hari ini');
   });
 
   test(
@@ -141,7 +141,7 @@ void main() {
         dueTime: '08:00',
       ),
     ], offsets: '4320');
-    expect(days.single.body, 'Tenggat 3 hari lagi pukul 08.00.');
+    expect(days.single.body, '3 hari lagi 08.00');
     expect(_at(days.single.fireAt), '2026-12-12T08:00');
 
     final List<PlannedReminder> night = _build(const <ReminderTask>[
@@ -153,7 +153,7 @@ void main() {
       ),
     ], offsets: '90');
     expect(_at(night.single.fireAt), '2026-12-10T23:00');
-    expect(night.single.body, 'Tenggat besok pukul 00.30.');
+    expect(night.single.body, 'Besok 00.30');
   });
 
   test('jendela 30 hari: batas masuk, lewat semenit keluar', () {

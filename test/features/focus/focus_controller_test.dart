@@ -133,7 +133,7 @@ void main() {
       expect(s.alarm.scheduled.single.payload, ReminderPayload.focus);
       // Teks notifikasi tetap, tanpa judul tugas (RULE-P045).
       expect(s.alarm.scheduled.single.title, AppTexts.focusNotificationTitle);
-      expect(s.alarm.scheduled.single.body, AppTexts.focusNotificationBody);
+      expect(s.alarm.scheduled.single.body, AppTexts.focusNotificationBody(5));
       expect(await s.sessions(), isEmpty);
     },
   );

@@ -261,6 +261,16 @@ class FocusController extends Notifier<FocusState> {
   Future<void> _scheduleEnd(ActiveFocus session) async {
     try {
       final FocusAlarmPlatform alarm = ref.read(focusAlarmPlatformProvider);
+      final SettingsRow settings = await ref
+          .read(settingsRepositoryProvider)
+          .read();
+      // Jeda yang menyusul sesi fokus ini: panjang di akhir siklus.
+      final int breakMinutes = FocusDurations.minutes(
+        session.cycle >= session.cycles
+            ? FocusKind.longBreak
+            : FocusKind.shortBreak,
+        settings,
+      );
       await alarm.scheduleEnd(
         endsAt: session.endsAt,
         title: session.isBreak
@@ -268,7 +278,7 @@ class FocusController extends Notifier<FocusState> {
             : AppTexts.focusNotificationTitle,
         body: session.isBreak
             ? AppTexts.focusBreakNotificationBody
-            : AppTexts.focusNotificationBody,
+            : AppTexts.focusNotificationBody(breakMinutes),
         payload: ReminderPayload.focus,
       );
     } on Exception {

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:relaxplan/core/db/app_database.dart';
 import 'package:relaxplan/core/db/db_providers.dart';
+import 'package:relaxplan/core/notifications/reminder_payload.dart';
 import 'package:relaxplan/core/router/app_routes.dart';
 import 'package:relaxplan/core/sync/sync_report.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
@@ -78,6 +79,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       return;
     }
     ref.read(reminderSheetTargetProvider.notifier).clear();
+    final String? action = ref.read(reminderActionTargetProvider);
+    ref.read(reminderActionTargetProvider.notifier).set(null);
     final Task? task = await ref.read(taskByIdProvider(taskId).future);
     if (!mounted) {
       return;
@@ -86,7 +89,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       unawaited(context.push<void>(AppRoutes.taskDetailPath(taskId)));
       return;
     }
-    await ReminderSheetFlow.run(context, ref, task);
+    // Tombol notifikasi (mockup 30) langsung dijalankan, tanpa sheet.
+    switch (action) {
+      case ReminderPayload.actionDone:
+        await ReminderSheetFlow.complete(context, ref, task);
+      case ReminderPayload.actionSnooze:
+        await ReminderSheetFlow.snooze(context, ref, task.id);
+      default:
+        await ReminderSheetFlow.run(context, ref, task);
+    }
   }
 
   @override

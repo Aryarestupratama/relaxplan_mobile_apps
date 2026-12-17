@@ -137,8 +137,18 @@ abstract final class AppTexts {
 
   /// Notifikasi akhir sesi tidak memuat judul tugas (RULE-P045).
   static const String focusNotificationTitle = 'Sesi fokus selesai';
-  static const String focusNotificationBody =
-      'Kerja bagus! Kamu bebas jeda sebentar.';
+  static String focusNotificationBody(int breakMinutes) =>
+      'Kerja bagus! Saatnya jeda $breakMinutes menit.';
+
+  // Pengingat layar penuh (mockup 29, OQ-P92).
+  static const String reminderSnoozeTenMinutes = 'Tunda 10 menit';
+  static const String reminderFullScreenRow = 'Pengingat layar penuh';
+  static const String reminderFullScreenValue = 'Tampil saat HP terkunci';
+  static const String reminderFullScreenTitle = 'Izinkan layar penuh?';
+  static const String reminderFullScreenMessage =
+      'Saat HP terkunci, pengingat tugas bisa tampil memenuhi layar. '
+      'Android mungkin membuka pengaturan untuk mengizinkannya.';
+  static const String reminderFullScreenAllow = 'Izinkan';
 
   static const String focusTitle = 'Fokus';
   static const String focusOpen = 'Mulai fokus';
@@ -276,7 +286,8 @@ abstract final class AppTexts {
   /// [when] dari `reminderDue*`; [time] berbentuk `16.00`, null bila tugas
   /// hanya bertanggal.
   static String reminderBody({required String when, String? time}) {
-    return time == null ? 'Tenggat $when.' : 'Tenggat $when pukul $time.';
+    final String head = '${when[0].toUpperCase()}${when.substring(1)}';
+    return time == null ? head : '$head $time';
   }
 
   // Penyiapan pengingat dan izin (TASK-P041, FR-P011, SCR-P07). Nada saran

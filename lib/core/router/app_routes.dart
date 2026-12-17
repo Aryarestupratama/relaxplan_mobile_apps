@@ -44,6 +44,12 @@ abstract final class AppRoutes {
   static const String notifications = '/notifications';
   static const String tasks = '/tasks';
 
+  /// Pengingat layar penuh saat HP terkunci (mockup 29).
+  static const String reminderScreen = '/reminder/:id';
+
+  static String reminderScreenPath(String taskId) =>
+      '/reminder/${Uri.encodeComponent(taskId)}';
+
   /// Catatan (tab Catatan): tempat sementara sampai Fase 3.
   static const String notes = '/notes';
 
