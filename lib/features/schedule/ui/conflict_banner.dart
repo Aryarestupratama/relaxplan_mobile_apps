@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
+import 'package:relaxplan/core/theme/rb_radius.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
-import 'package:relaxplan/shared/widgets/surface_card.dart';
 
-/// Ringkasan bentrok di atas timeline (mockup 13, FR-P022): jumlah kelompok
-/// blok yang bertumpuk dan tautan "Atur ulang". Hanya saran, tanpa warna
-/// merah.
+/// Ringkasan bentrok di atas timeline (mockup 13 dan 18, FR-P022): jumlah kelompok
+/// blok yang bertumpuk dan tautan "Atur ulang". Kartu bertepi `warning`
+/// (bukan merah); hanya saran.
 class ConflictBanner extends StatelessWidget {
   const ConflictBanner({
     super.key,
@@ -30,7 +30,12 @@ class ConflictBanner extends StatelessWidget {
     final colors = context.rbColors;
     final space = context.rbSpace;
 
-    return SurfaceCard(
+    return Container(
+      decoration: BoxDecoration(
+        color: colors.card,
+        borderRadius: RbRadius.card,
+        border: Border.all(color: colors.warning, width: RbSize.borderWidth),
+      ),
       padding: EdgeInsets.symmetric(horizontal: space.md, vertical: space.xs),
       child: SizedBox(
         width: double.infinity,
@@ -70,7 +75,6 @@ class ConflictBanner extends StatelessWidget {
                   style: context.rbText.small.copyWith(
                     color: colors.primary,
                     fontWeight: FontWeight.w700,
-                    decoration: TextDecoration.underline,
                   ),
                 ),
               ),

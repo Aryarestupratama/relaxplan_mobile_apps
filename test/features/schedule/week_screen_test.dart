@@ -226,8 +226,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Tanpa jam tertentu'), findsOneWidget);
-    expect(find.text('08.00–09.40'), findsOneWidget);
-    expect(find.text('14.00–15.30'), findsOneWidget);
+    expect(find.text('08.00 - 09.40'), findsOneWidget);
+    expect(find.text('14.00 - 15.30'), findsOneWidget);
     expect(find.text('Tugas besok'), findsNothing);
 
     final double early = tester.getTopLeft(find.text('Kuliah pagi')).dy;
@@ -441,7 +441,7 @@ void main() {
     expect(find.text('Dari AI'), findsOneWidget);
     expect(find.text('20%'), findsOneWidget);
     expect(find.text('Kuliah'), findsOneWidget);
-    expect(find.text('10.30–12.30'), findsOneWidget);
+    expect(find.text('10.30 - 12.30'), findsOneWidget);
   });
 
   testWidgets('mengetuk kartu membuka Detail tugas', (tester) async {
@@ -616,7 +616,7 @@ void main() {
     await expectAccessibleTargets(tester);
   });
 
-  testWidgets('blok bertumpuk: ringkasan bentrok dan kartu berdampingan', (
+  testWidgets('blok bertumpuk: ringkasan bentrok dan kartu ditumpuk di satu baris jam', (
     tester,
   ) async {
     _tallScreen(tester);
@@ -642,9 +642,10 @@ void main() {
     expect(find.text('1 jadwal bentrok di hari ini'), findsOneWidget);
     final Offset first = tester.getTopLeft(find.byKey(const Key('block_a')));
     final Offset second = tester.getTopLeft(find.byKey(const Key('block_b')));
-    expect(second.dx, greaterThan(first.dx));
+    expect(second.dx, first.dx);
     expect(second.dy, greaterThan(first.dy));
-    // Kartu berdampingan tanpa kotak centang; blok bersih tetap punya.
+    // Kartu bentrok bertanda bendera prioritas, tanpa kotak centang; blok
+    // bersih tetap punya.
     expect(find.byType(TaskCheckbox), findsOneWidget);
 
     // "Atur ulang" membuka blok yang datang belakangan.
@@ -660,7 +661,7 @@ void main() {
     );
   });
 
-  testWidgets('teks 200%: blok bentrok ditumpuk, bukan berdampingan', (
+  testWidgets('teks 200%: blok bentrok tetap ditumpuk', (
     tester,
   ) async {
     useNarrowScreenWithLargeText(tester);
@@ -670,7 +671,7 @@ void main() {
     final Offset first = tester.getTopLeft(find.byKey(const Key('block_a')));
     final Offset second = tester.getTopLeft(find.byKey(const Key('block_b')));
     expect(second.dx, first.dx);
-    expect(find.byType(TaskCheckbox), findsNWidgets(2));
+    expect(find.byType(TaskCheckbox), findsNothing);
     await expectAccessibleTargets(tester);
   });
 

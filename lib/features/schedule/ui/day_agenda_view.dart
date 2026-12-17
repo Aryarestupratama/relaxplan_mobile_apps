@@ -10,7 +10,6 @@ import 'package:relaxplan/core/router/app_routes.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
-import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/core/time/day_clock.dart';
 import 'package:relaxplan/core/time/floating_time.dart';
 import 'package:relaxplan/core/time/sleep_window.dart';
@@ -31,10 +30,10 @@ import 'package:relaxplan/features/tasks/ui/task_labels.dart';
 import 'package:relaxplan/features/tasks/ui/task_screen_actions.dart';
 import 'package:relaxplan/shared/widgets/empty_state.dart';
 
-/// Isi satu hari pada Jadwal (SCR-P24, SCR-P25; mockup 13): ringkasan
+/// Isi satu hari pada Jadwal (SCR-P24, SCR-P25; mockup 13 dan 18): ringkasan
 /// bentrok, timeline blok waktu dengan penanda "Waktu tidur", lalu tugas
-/// pada tanggal itu yang tidak punya jam mulai. Dua blok bentrok tampil
-/// berdampingan bila layar dan ukuran teks memungkinkan. Hari tanpa tugas
+/// pada tanggal itu yang tidak punya jam mulai. Blok yang bentrok ditumpuk
+/// di satu baris jam (mockup 18). Hari tanpa tugas
 /// menampilkan keadaan kosong dengan aksi tambah (tanggal sudah terisi).
 class DayAgendaView extends ConsumerWidget {
   const DayAgendaView({
@@ -44,9 +43,6 @@ class DayAgendaView extends ConsumerWidget {
     this.isToday = false,
     this.onToday,
   });
-
-  /// Skala teks di atas ini menumpuk blok bentrok, bukan berdampingan.
-  static const double _stackedTextScale = 1.3;
 
   final DayAgenda agenda;
 
@@ -124,46 +120,37 @@ class DayAgendaView extends ConsumerWidget {
       onReschedule: () => reschedule(block.task),
     );
 
-    final bool wide =
-        MediaQuery.textScalerOf(context).scale(1) <= _stackedTextScale &&
-        MediaQuery.sizeOf(context).width >= RbSize.sideBySideMinWidth;
-
     final Map<String, TimeBlock> blockById = <String, TimeBlock>{
       for (final TimeBlock block in agenda.blocks) block.task.id: block,
     };
     // Baris timeline beserta menit mulainya, untuk menyisipkan jam tidur.
+    // Kelompok bentrok ditumpuk dalam satu baris di bawah jam blok pertama
+    // (mockup 18).
     final List<(int, Widget)> rows = <(int, Widget)>[];
-    final Set<String> paired = <String>{};
+    final Set<String> grouped = <String>{};
     for (final TimeBlock block in agenda.blocks) {
-      if (paired.contains(block.task.id)) {
+      if (grouped.contains(block.task.id)) {
         continue;
       }
-      // Hanya kelompok berisi tepat dua blok yang berdampingan; lebih dari
-      // itu terlalu sempit, jadi tetap berurutan.
-      final List<String>? pair = wide
-          ? agenda.conflictGroups
-                .where(
-                  (List<String> group) =>
-                      group.length == 2 && group.contains(block.task.id),
-                )
-                .firstOrNull
-          : null;
+      final List<String>? group = agenda.conflictGroups
+          .where((List<String> ids) => ids.contains(block.task.id))
+          .firstOrNull;
       final Widget child;
-      if (pair == null) {
+      if (group == null) {
         child = card(block);
       } else {
-        paired.addAll(pair);
-        child = Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        grouped.addAll(group);
+        final List<TimeBlock> members = <TimeBlock>[
+          for (final TimeBlock b in agenda.blocks)
+            if (group.contains(b.task.id)) b,
+        ];
+        child = Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            Expanded(child: card(blockById[pair.first]!, compact: true)),
-            SizedBox(width: space.xs),
-            Expanded(
-              child: Padding(
-                padding: EdgeInsets.only(top: space.md),
-                child: card(blockById[pair.last]!, compact: true),
-              ),
-            ),
+            for (int i = 0; i < members.length; i++) ...<Widget>[
+              if (i > 0) SizedBox(height: space.xs),
+              card(members[i], compact: true),
+            ],
           ],
         );
       }

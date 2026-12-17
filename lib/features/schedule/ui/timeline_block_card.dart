@@ -17,7 +17,8 @@ import 'package:relaxplan/shared/widgets/app_chip.dart';
 /// * hasil AI: chip "Dari AI" dan porsi, kotak centang di kanan atas;
 /// * kategori istirahat: ikon kategori di kiri;
 /// * lainnya: judul dengan chip kategori;
-/// * [compact] (dua blok bentrok berdampingan): tanpa kotak centang.
+/// * [compact] (blok dalam kelompok bentrok, mockup 18): tanpa kotak centang,
+///   bendera prioritas di kanan.
 ///
 /// Makna tidak bergantung pada warna: selalu ada ikon atau teks (RULE-P052).
 class TimelineBlockCard extends StatelessWidget {
@@ -51,17 +52,17 @@ class TimelineBlockCard extends StatelessWidget {
   /// bulan, teks `warning`, bukan merah) dan tautan "Atur ulang".
   final bool pastBedtime;
 
-  /// Setengah lebar, untuk blok bentrok yang berdampingan.
+  /// Blok dalam kelompok bentrok yang ditumpuk di satu baris jam.
   final bool compact;
 
   /// Aksi tautan "Atur ulang" (membuka formulir ubah tugas).
   final VoidCallback? onReschedule;
 
-  /// Rentang jam, mis. "09.00–10.30" (hanya jam mulai bila tanpa selesai).
+  /// Rentang jam, mis. "09.00 - 10.30" (hanya jam mulai bila tanpa selesai).
   String get rangeText {
     final String start = TaskLabels.time(block.start);
     final String? end = block.end;
-    return end == null ? start : '$start–${TaskLabels.time(end)}';
+    return end == null ? start : '$start - ${TaskLabels.time(end)}';
   }
 
   @override
@@ -221,25 +222,46 @@ class TimelineBlockCard extends StatelessWidget {
 
   Widget _compact(BuildContext context) {
     final space = context.rbSpace;
-    return Column(
+    final List<Widget> chips = <Widget>[
+      ..._markChips(context),
+      if (block.task.source == TaskSource.ai) _aiChip(context),
+      // Kategori tetap berupa teks, tidak hanya warna latar (RULE-P052).
+      _categoryChip(context),
+    ];
+    return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Wrap(
-          spacing: space.xs,
-          runSpacing: space.xs,
-          children: <Widget>[
-            ..._markChips(context),
-            if (block.task.source == TaskSource.ai) _aiChip(context),
-          ],
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              _title(context),
+              SizedBox(height: space.xs),
+              _time(context),
+              SizedBox(height: space.xs),
+              Wrap(spacing: space.xs, runSpacing: space.xs, children: chips),
+              ..._rescheduleLink(),
+            ],
+          ),
         ),
-        SizedBox(height: space.xs),
-        _title(context, maxLines: 3),
-        SizedBox(height: space.xs),
-        _time(context),
-        SizedBox(height: space.sm),
-        _categoryChip(context),
-        ..._rescheduleLink(),
+        _priorityFlag(context),
       ],
+    );
+  }
+
+  /// Bendera prioritas (pengganti kotak centang pada blok bentrok); makna
+  /// dibaca lewat label, bukan warna saja (RULE-P052).
+  Widget _priorityFlag(BuildContext context) {
+    final colors = context.rbColors;
+    final String label = TaskLabels.priority(block.task.priority);
+    return Padding(
+      padding: EdgeInsets.all(context.rbSpace.xs),
+      child: Icon(
+        RbIcons.flag,
+        size: RbSize.iconSmall,
+        color: colors.priorityStrip(block.task.priority),
+        semanticLabel: AppTexts.priorityChipSemantics(label),
+      ),
     );
   }
 
@@ -261,8 +283,20 @@ class TimelineBlockCard extends StatelessWidget {
     );
   }
 
-  Widget _time(BuildContext context) =>
-      Text(rangeText, style: context.rbText.caption);
+  Widget _time(BuildContext context) => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: <Widget>[
+      ExcludeSemantics(
+        child: Icon(
+          RbIcons.clock,
+          size: RbSize.iconTiny,
+          color: context.rbColors.textSecondary,
+        ),
+      ),
+      SizedBox(width: context.rbSpace.xs),
+      Flexible(child: Text(rangeText, style: context.rbText.caption)),
+    ],
+  );
 
   Widget _aiChip(BuildContext context) => AppChip(
     label: AppTexts.fromAi,
