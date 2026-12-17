@@ -1107,10 +1107,6 @@ abstract final class AppTexts {
   static const String inboxTabTasks = 'Tugas';
   static const String inboxTabRest = 'Istirahat';
   static const String inboxGroupToday = 'Hari ini';
-  static const String inboxJustNow = 'Baru saja';
-  static String inboxMinutesAgo(int minutes) => '$minutes menit lalu';
-  static String inboxHoursAgo(int hours) => '$hours jam lalu';
-  static String inboxYesterdayAt(String time) => 'Kemarin $time';
   static const String inboxFooter = 'Itu semua untuk saat ini. Kamu hebat.';
   static const String inboxTabEmptyMessage = 'Belum ada notifikasi di tab ini.';
   static const String inboxSwipeHint = 'Geser ke kiri untuk Tunda atau Hapus';

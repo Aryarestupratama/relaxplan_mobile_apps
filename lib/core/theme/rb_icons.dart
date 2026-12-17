@@ -15,6 +15,7 @@ abstract final class RbIcons {
   static const IconData calendar = LucideIcons.calendar;
   static const IconData clock = LucideIcons.clock;
   static const IconData flag = LucideIcons.flag;
+  static const IconData heart = LucideIcons.heart;
   static const IconData estimate = LucideIcons.hourglass;
   static const IconData doing = LucideIcons.timer;
   static const IconData focus = LucideIcons.timer;

@@ -8,7 +8,7 @@ import 'package:relaxplan/core/theme/rb_radius.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 
 /// Membungkus satu baris Kotak Notifikasi agar bisa digeser ke kiri dan
-/// membuka dua tombol, Tunda dan Hapus (CMP-P23, mockup 27).
+/// membuka dua tombol, Tunda dan Hapus (CMP-P23, mockup 31).
 ///
 /// Buka atau tutup dipegang pemanggil ([revealed], [onRevealedChanged]) supaya
 /// hanya satu baris terbuka sekaligus. Geser bukan satu-satunya jalan: Tunda
@@ -77,6 +77,11 @@ class _NotificationSwipeState extends State<NotificationSwipe> {
     final double offset = _dragging ? _drag : (widget.revealed ? -extent : 0.0);
     final bool showActions = widget.revealed || _dragging;
     final bool instant = _dragging || MediaQuery.disableAnimationsOf(context);
+    // Kartu menyempit seperti mockup 31. Pada teks besar ruangnya tidak
+    // cukup, jadi kartu digeser keluar layar.
+    final bool shrink = MediaQuery.textScalerOf(context).scale(1) <= 1.3;
+    final double gap = context.rbSpace.xs;
+    final Duration duration = instant ? Duration.zero : RbMotion.feedback;
 
     return GestureDetector(
       behavior: HitTestBehavior.translucent,
@@ -109,52 +114,56 @@ class _NotificationSwipeState extends State<NotificationSwipe> {
               child: Align(
                 alignment: Alignment.centerRight,
                 child: SizedBox(
-                  width: extent,
-                  child: ClipRRect(
-                    borderRadius: RbRadius.card,
-                    child: Row(
-                      children: <Widget>[
-                        Expanded(
-                          child: _SwipeAction(
-                            key: const Key('inbox_swipe_snooze'),
-                            icon: RbIcons.alarm,
-                            label: AppTexts.inboxSnooze,
-                            semanticsLabel: widget.snoozeSemantics,
-                            background: context.rbColors.softLavender,
-                            color: context.rbColors.primary,
-                            onTap: _snooze,
-                          ),
+                  width: extent - gap,
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: <Widget>[
+                      Expanded(
+                        child: _SwipeAction(
+                          key: const Key('inbox_swipe_snooze'),
+                          icon: RbIcons.clock,
+                          label: AppTexts.inboxSnooze,
+                          semanticsLabel: widget.snoozeSemantics,
+                          background: context.rbColors.softLavender,
+                          color: context.rbColors.primary,
+                          onTap: _snooze,
                         ),
-                        Expanded(
-                          child: _SwipeAction(
-                            key: const Key('inbox_swipe_delete'),
-                            icon: RbIcons.delete,
-                            label: AppTexts.delete,
-                            semanticsLabel: widget.deleteSemantics,
-                            background: context.rbColors.card,
-                            color: context.rbColors.danger,
-                            onTap: _delete,
-                          ),
+                      ),
+                      SizedBox(width: gap),
+                      Expanded(
+                        child: _SwipeAction(
+                          key: const Key('inbox_swipe_delete'),
+                          icon: RbIcons.delete,
+                          label: AppTexts.delete,
+                          semanticsLabel: widget.deleteSemantics,
+                          background: context.rbColors.card,
+                          color: context.rbColors.danger,
+                          onTap: _delete,
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
                 ),
               ),
             ),
-          AnimatedContainer(
-            duration: instant ? Duration.zero : RbMotion.feedback,
-            transform: Matrix4.translationValues(offset, 0, 0),
-            child: MergeSemantics(
-              child: Semantics(
-                hint: AppTexts.inboxSwipeHint,
-                customSemanticsActions: <CustomSemanticsAction, VoidCallback>{
-                  CustomSemanticsAction(label: widget.snoozeSemantics):
-                      widget.onSnooze,
-                  CustomSemanticsAction(label: widget.deleteSemantics):
-                      widget.onDelete,
-                },
-                child: widget.child,
+          AnimatedPadding(
+            duration: duration,
+            padding: EdgeInsets.only(right: shrink ? -offset : 0),
+            child: AnimatedContainer(
+              duration: duration,
+              transform: Matrix4.translationValues(shrink ? 0 : offset, 0, 0),
+              child: MergeSemantics(
+                child: Semantics(
+                  hint: AppTexts.inboxSwipeHint,
+                  customSemanticsActions:
+                      <CustomSemanticsAction, VoidCallback>{
+                        CustomSemanticsAction(label: widget.snoozeSemantics):
+                            widget.onSnooze,
+                        CustomSemanticsAction(label: widget.deleteSemantics):
+                            widget.onDelete,
+                      },
+                  child: widget.child,
+                ),
               ),
             ),
           ),
@@ -191,6 +200,11 @@ class _SwipeAction extends StatelessWidget {
       excludeSemantics: true,
       child: Material(
         color: background,
+        shape: RoundedRectangleBorder(
+          borderRadius: RbRadius.card,
+          side: BorderSide(color: context.rbColors.border),
+        ),
+        clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
           child: ConstrainedBox(

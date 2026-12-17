@@ -171,7 +171,7 @@ void main() {
     expect(find.text('Coba lagi'), findsOneWidget);
   });
 
-  testWidgets('daftar dikelompokkan per hari dengan waktu relatif', (
+  testWidgets('daftar dikelompokkan per hari dengan jam', (
     tester,
   ) async {
     _tall(tester);
@@ -192,10 +192,9 @@ void main() {
     expect(find.text('Hari ini'), findsOneWidget);
     expect(find.text('Kemarin'), findsOneWidget);
     expect(find.text('6 Desember'), findsOneWidget);
-    // Waktu: relatif hari ini, jam untuk kemarin, tanggal untuk yang lama.
-    expect(find.text('3 jam lalu'), findsOneWidget);
-    expect(find.text('Kemarin 21.00'), findsOneWidget);
-    expect(find.text('6 Des, 09.00'), findsOneWidget);
+    // Jam di kanan kartu; harinya sudah ada di judul bagian.
+    expect(find.text('09.00'), findsNWidgets(2));
+    expect(find.text('21.00'), findsOneWidget);
     expect(find.text('Tandai semua dibaca'), findsOneWidget);
     expect(find.text('Itu semua untuk saat ini. Kamu hebat.'), findsOneWidget);
     expect(
@@ -228,7 +227,7 @@ void main() {
 
     expect(find.text('Hari ini'), findsNothing);
     expect(find.text('Kemarin'), findsOneWidget);
-    expect(find.text('Kemarin 01.00'), findsOneWidget);
+    expect(find.text('01.00'), findsOneWidget);
   });
 
   testWidgets('tab menyaring: Tugas, Istirahat, lalu Semua', (tester) async {

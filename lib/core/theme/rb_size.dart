@@ -152,6 +152,10 @@ abstract final class RbSize {
   /// Notifikasi digeser (CMP-P23, mockup 27); ikut membesar bersama teks.
   static const double inboxActionWidth = 72;
 
+  /// Lebar isi baris di bawah ini: jam dan titik disembunyikan (baris
+  /// menyempit saat digeser, mockup 31).
+  static const double inboxRowTrailingMin = 200;
+
   /// Strip prioritas di sisi kiri kartu tugas Beranda dan titik kategori.
   static const double priorityStripWidth = 4;
   static const double categoryDot = 8;

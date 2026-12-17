@@ -31,7 +31,7 @@ import 'package:relaxplan/shared/widgets/snack.dart';
 /// dengan aksi Tunda dan Hapus. Sepenuhnya lokal (dibaca dari basis data
 /// perangkat, tidak disinkron), jadi tanpa status offline. Pengingat tidur
 /// ikut tampil, maka layar memuat catatan gaya hidup bila ada (RULE-P046).
-/// Notifikasi (SCR-P33, FR-P027, mockup 27): riwayat pengingat lokal 30 hari
+/// Notifikasi (SCR-P33, FR-P027, mockup 31): riwayat pengingat lokal 30 hari
 /// terakhir, dikelompokkan per hari ("Hari ini", "Kemarin") dan disaring
 /// lewat tab Semua, Tugas, Istirahat. Tunda dan Hapus muncul saat baris
 /// digeser (atau lewat aksi TalkBack). Sepenuhnya lokal (dibaca dari basis
@@ -250,7 +250,12 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
           padding: EdgeInsets.only(top: space.sm, bottom: space.sm),
           child: Semantics(
             header: true,
-            child: Text(InboxLabels.groupTitle(group), style: text.h3),
+            child: Text(
+              InboxLabels.groupTitle(group),
+              style: text.small.copyWith(
+                color: context.rbColors.textSecondary,
+              ),
+            ),
           ),
         ),
       );
@@ -269,7 +274,6 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
               child: NotificationRow(
                 item: item,
                 now: now,
-                dayClock: dayClock,
                 onOpen: () => unawaited(_open(item)),
               ),
             ),
@@ -318,9 +322,9 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
   }
 }
 
-/// Kepala layar (mockup 27): tombol kembali berlingkaran, judul, dan
-/// "Tandai semua dibaca" di kanan (hanya bila ada yang belum dibaca).
-/// Memakai `Wrap` supaya tautan turun ke baris berikutnya pada teks besar.
+/// Kepala layar (mockup 31): panah kembali, lalu judul dengan "Tandai semua
+/// dibaca" di kanan (hanya bila ada yang belum dibaca). Memakai `Wrap`
+/// supaya tautan turun ke baris berikutnya pada teks besar.
 class _Header extends StatelessWidget {
   const _Header({required this.unread, required this.onMarkAllRead});
 
@@ -333,53 +337,45 @@ class _Header extends StatelessWidget {
     final space = context.rbSpace;
 
     return Padding(
-      padding: EdgeInsets.fromLTRB(space.sm, space.sm, space.screenPadding, 0),
-      child: Wrap(
-        alignment: WrapAlignment.spaceBetween,
-        crossAxisAlignment: WrapCrossAlignment.center,
+      padding: EdgeInsets.fromLTRB(space.sm, space.sm, space.sm, 0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              IconButton(
-                key: const Key('inbox_back_button'),
-                tooltip: AppTexts.back,
-                constraints: const BoxConstraints(
-                  minWidth: RbSize.touchTarget,
-                  minHeight: RbSize.touchTarget,
-                ),
-                onPressed: () => Navigator.of(context).maybePop(),
-                icon: Container(
-                  width: RbSize.circleButton,
-                  height: RbSize.circleButton,
-                  decoration: BoxDecoration(
-                    color: colors.surfaceAlt,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(RbIcons.back, color: colors.primary),
-                ),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: IconButton(
+              key: const Key('inbox_back_button'),
+              tooltip: AppTexts.back,
+              constraints: const BoxConstraints(
+                minWidth: RbSize.touchTarget,
+                minHeight: RbSize.touchTarget,
               ),
-              SizedBox(width: space.sm),
-              // Pada teks sangat besar judul mengecil agar muat di samping
-              // tombol kembali, bukan meluap.
-              Flexible(
-                child: Semantics(
+              onPressed: () => Navigator.of(context).maybePop(),
+              icon: Icon(RbIcons.back, color: colors.primary),
+            ),
+          ),
+          Padding(
+            padding: EdgeInsets.only(left: space.screenPadding - space.sm),
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: <Widget>[
+                Semantics(
                   header: true,
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
-                    alignment: AlignmentDirectional.centerStart,
-                    child: Text(AppTexts.inboxTitle, style: context.rbText.h2),
+                    child: Text(AppTexts.inboxTitle, style: context.rbText.h1),
                   ),
                 ),
-              ),
-            ],
-          ),
-          if (unread)
-            TextButton(
-              key: const Key('inbox_mark_all_read'),
-              onPressed: onMarkAllRead,
-              child: const Text(AppTexts.inboxMarkAllRead),
+                if (unread)
+                  TextButton(
+                    key: const Key('inbox_mark_all_read'),
+                    onPressed: onMarkAllRead,
+                    child: const Text(AppTexts.inboxMarkAllRead),
+                  ),
+              ],
             ),
+          ),
         ],
       ),
     );
