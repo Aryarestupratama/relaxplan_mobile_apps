@@ -68,6 +68,7 @@ abstract final class AppTexts {
       'Kami mengingatkanmu dengan lembut, tanpa menghakimi.';
   static const String sleepMasterRow = 'Pengingat tidur';
   static const String sleepScheduleTitle = 'Jadwal tidurmu';
+  static const String sleepWeekendRow = 'Atur akhir pekan';
   static const String sleepWakeLabel = 'Bangun sekitar';
   static const String sleepWakeHint = 'Dihitung dari jam tidur dan target.';
   static const String sleepGroupReceived = 'Pengingat yang kamu terima';
@@ -128,7 +129,7 @@ abstract final class AppTexts {
       '${clockText(bedtime)} · ${sleepTargetValue(targetMinutes)}';
 
   static String sleepAffirmationHint(String midsleep) =>
-      'Muncul sekitar pukul ${clockText(midsleep)}, tanpa suara';
+      'Sekitar pukul ${clockText(midsleep)}, tanpa suara';
 
   // Fokus / Pomodoro (TASK-P075; FR-P023). Nada hangat, tanpa rasa bersalah.
   static const String focusChannelName = 'Sesi fokus';

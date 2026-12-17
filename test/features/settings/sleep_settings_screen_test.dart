@@ -106,13 +106,14 @@ void main() {
     await tester.pumpWidget(_app(_Actions()));
     await tester.pumpAndSettle();
 
-    expect(find.text(AppTexts.sleepTitle), findsOneWidget);
+    // Mockup 38: tanpa judul di bilah atas; kartu sambutan jadi judul.
+    expect(find.text(AppTexts.sleepTitle), findsNothing);
     expect(find.text(AppTexts.sleepHeadline), findsOneWidget);
     expect(find.text('21.00'), findsOneWidget);
     expect(find.text('8 jam'), findsOneWidget);
     // 21.00 + setengah dari 8 jam = 01.00 (FR-P025).
     expect(
-      find.text('Muncul sekitar pukul 01.00, tanpa suara'),
+      find.text('Sekitar pukul 01.00, tanpa suara'),
       findsOneWidget,
     );
     expect(find.byKey(const Key('sleep_reminder_switch')), findsOneWidget);
@@ -243,7 +244,7 @@ void main() {
 
     expect(find.text('7 jam 30 menit'), findsOneWidget);
     expect(
-      find.text('Muncul sekitar pukul 00.45, tanpa suara'),
+      find.text('Sekitar pukul 00.45, tanpa suara'),
       findsOneWidget,
     );
   });
@@ -293,6 +294,21 @@ void main() {
 
     expect(find.text(AppTexts.settingsLoadFailed), findsOneWidget);
     expect(find.byKey(const Key('sleep_reminder_switch')), findsNothing);
+  });
+
+  testWidgets('Atur akhir pekan memberi kabar segera hadir (OQ-P96)', (
+    tester,
+  ) async {
+    _tall(tester);
+    final _Actions actions = _Actions();
+    await tester.pumpWidget(_app(actions));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('sleep_weekend_row')));
+    await tester.pump();
+
+    expect(find.text(AppTexts.sleepWeekendRow), findsOneWidget);
+    expect(find.text(AppTexts.settingsSoon), findsOneWidget);
   });
 
   testWidgets('menampilkan jam bangun dan pratinjau pesan (mockup 26)', (

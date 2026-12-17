@@ -7,7 +7,6 @@ import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
 import 'package:relaxplan/core/theme/rb_radius.dart';
-import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/core/time/sleep_clock.dart';
 import 'package:relaxplan/features/settings/state/settings_actions.dart';
 import 'package:relaxplan/features/settings/state/settings_providers.dart';
@@ -61,7 +60,7 @@ class SleepSettingsScreen extends ConsumerWidget {
     final AsyncValue<SettingsRow> settings = ref.watch(settingsProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text(AppTexts.sleepTitle)),
+      appBar: AppBar(),
       body: SafeArea(
         child: settings.when(
           loading: () => const SizedBox.shrink(),
@@ -88,33 +87,17 @@ class SleepSettingsScreen extends ConsumerWidget {
                     children: <Widget>[
                       SurfaceCard(
                         color: colors.softLavender,
-                        child: Row(
-                          spacing: space.md,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: <Widget>[
-                            Container(
-                              width: RbSize.settingsIconBox,
-                              height: RbSize.settingsIconBox,
-                              decoration: BoxDecoration(
-                                color: colors.card,
-                                shape: BoxShape.circle,
-                              ),
-                              child: Icon(RbIcons.sleep, color: colors.primary),
-                            ),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: <Widget>[
-                                  Semantics(
-                                    header: true,
-                                    child: Text(
-                                      AppTexts.sleepHeadline,
-                                      style: text.h3,
-                                    ),
-                                  ),
-                                  Text(AppTexts.sleepIntro, style: text.small),
-                                ],
+                            Semantics(
+                              header: true,
+                              child: Text(
+                                AppTexts.sleepHeadline,
+                                style: text.h3,
                               ),
                             ),
+                            Text(AppTexts.sleepIntro, style: text.small),
                           ],
                         ),
                       ),
@@ -163,6 +146,8 @@ class SleepSettingsScreen extends ConsumerWidget {
                           row.bedtime,
                           row.sleepTargetMinutes,
                         ),
+                        onWeekendTap: () =>
+                            Snack.show(context, AppTexts.settingsSoon),
                         onBedtimeChanged: (String value) => unawaited(
                           SleepSaver.saveBedtime(context, ref, value),
                         ),
