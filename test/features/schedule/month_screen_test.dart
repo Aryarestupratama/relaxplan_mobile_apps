@@ -252,7 +252,7 @@ void main() {
       expect(find.text('2 tugas'), findsOneWidget);
       expect(find.byKey(const Key('month_task_a')), findsOneWidget);
       expect(find.byKey(const Key('month_task_b')), findsOneWidget);
-      expect(find.text('08.00'), findsOneWidget);
+      expect(find.text('08.00 - 09.30'), findsOneWidget);
       expect(find.text('Tambah tugas di hari ini'), findsOneWidget);
     });
 

@@ -21,8 +21,9 @@ import 'package:relaxplan/shared/widgets/app_chip.dart';
 import 'package:relaxplan/shared/widgets/empty_state.dart';
 import 'package:relaxplan/shared/widgets/surface_card.dart';
 
-/// Daftar tugas hari terpilih pada Jadwal bulan (SCR-P25, mockup 14): satu
-/// kartu per tugas (jam di kiri, judul dan chip, kotak centang di kanan),
+/// Daftar tugas hari terpilih pada Jadwal bulan (SCR-P25, mockup 14 dan 19):
+/// satu kartu per tugas (rentang jam di atas judul, lalu kategori, "Dari AI"
+/// dan prioritas sebagai teks bertanda ikon, kotak centang di kanan),
 /// lalu tombol "Tambah tugas di hari ini". Bukan timeline seperti Jadwal
 /// minggu. Ringkasan bentrok dan penanda "Lewat jam tidur" tetap ada
 /// (FR-P022). Hari tanpa tugas menampilkan keadaan kosong dengan aksi tambah.
@@ -104,7 +105,13 @@ class MonthDayList extends ConsumerWidget {
             SizedBox(height: space.md),
           ],
           for (final TimeBlock block in agenda.blocks)
-            tile(block.task, time: TaskLabels.time(block.start)),
+            tile(
+              block.task,
+              time: block.end == null
+                  ? TaskLabels.time(block.start)
+                  : '${TaskLabels.time(block.start)} - '
+                        '${TaskLabels.time(block.end!)}',
+            ),
           for (final Task task in agenda.untimed) tile(task),
           OutlinedButton.icon(
             key: const Key('month_add_task'),
@@ -133,13 +140,36 @@ class _DayTaskTile extends StatelessWidget {
   final Task task;
   final Category? category;
 
-  /// Jam mulai ("08.00"); null untuk tugas tanpa jam.
+  /// Rentang jam ("08.00 - 09.30", hanya jam mulai bila tanpa selesai); null
+  /// untuk tugas tanpa jam.
   final String? time;
   final bool conflict;
   final bool pastBedtime;
   final VoidCallback onOpen;
   final VoidCallback onToggleDone;
   final VoidCallback onReschedule;
+
+  /// Satu keterangan polos: penanda kecil (titik atau ikon) dan teks.
+  Widget _meta(
+    BuildContext context, {
+    required Widget leading,
+    required String label,
+    String? semanticsLabel,
+  }) {
+    final space = context.rbSpace;
+    return Semantics(
+      label: semanticsLabel,
+      excludeSemantics: semanticsLabel != null,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          leading,
+          SizedBox(width: space.xs),
+          Flexible(child: Text(label, style: context.rbText.small)),
+        ],
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -159,15 +189,17 @@ class _DayTaskTile extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          if (clock != null)
-            SizedBox(
-              width: RbSize.timelineTimeColumn,
-              child: Text(clock, style: text.caption),
-            ),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
+                if (clock != null) ...<Widget>[
+                  Text(
+                    clock,
+                    style: text.caption.copyWith(color: colors.primary),
+                  ),
+                  SizedBox(height: space.xs),
+                ],
                 Text(
                   task.title,
                   maxLines: 2,
@@ -181,25 +213,45 @@ class _DayTaskTile extends StatelessWidget {
                 ),
                 SizedBox(height: space.xs),
                 Wrap(
-                  spacing: space.xs,
+                  spacing: space.sm,
                   runSpacing: space.xs,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: <Widget>[
-                    if (task.source == TaskSource.ai)
-                      AppChip(
-                        label: AppTexts.fromAi,
-                        icon: RbIcons.ai,
-                        background: colors.softLavender,
-                        dense: true,
+                    _meta(
+                      context,
+                      leading: Container(
+                        width: RbSize.categoryDot,
+                        height: RbSize.categoryDot,
+                        decoration: BoxDecoration(
+                          color: cat == null
+                              ? colors.textSecondary
+                              : colors.categoryDot(cat.colorKey),
+                          shape: BoxShape.circle,
+                        ),
                       ),
-                    AppChip(
                       label: cat?.name ?? AppTexts.noCategory,
-                      icon: cat == null
-                          ? RbIcons.uncategorized
-                          : RbIcons.category(cat.iconKey),
-                      background: cat == null
-                          ? colors.surfaceAlt
-                          : colors.categoryBackground(cat.colorKey),
-                      dense: true,
+                    ),
+                    if (task.source == TaskSource.ai)
+                      _meta(
+                        context,
+                        leading: Icon(
+                          RbIcons.ai,
+                          size: RbSize.iconTiny,
+                          color: colors.primary,
+                        ),
+                        label: AppTexts.fromAi,
+                      ),
+                    _meta(
+                      context,
+                      leading: Icon(
+                        RbIcons.flag,
+                        size: RbSize.iconTiny,
+                        color: colors.priorityStrip(task.priority),
+                      ),
+                      label: TaskLabels.priority(task.priority),
+                      semanticsLabel: AppTexts.priorityChipSemantics(
+                        TaskLabels.priority(task.priority),
+                      ),
                     ),
                     if (conflict)
                       AppChip(
