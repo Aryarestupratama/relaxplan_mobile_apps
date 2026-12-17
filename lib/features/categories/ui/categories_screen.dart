@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:relaxplan/core/db/app_database.dart';
@@ -254,7 +254,7 @@ class _CategoryCard extends StatelessWidget {
                         ),
                       ),
                     Text(
-                      AppTexts.categoryTaskCount(taskCount),
+                      AppTexts.categoriesTaskCount(taskCount),
                       style: text.small.copyWith(color: colors.textSecondary),
                     ),
                   ],

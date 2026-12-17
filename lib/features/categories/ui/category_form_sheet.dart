@@ -211,7 +211,7 @@ class _CategoryFormSheetState extends ConsumerState<CategoryFormSheet> {
                       ),
                       SizedBox(width: space.sm),
                       Text(
-                        AppTexts.categoryTaskCount(widget.taskCount),
+                        AppTexts.categoriesTaskCount(widget.taskCount),
                         style: text.small.copyWith(color: colors.textSecondary),
                       ),
                     ],

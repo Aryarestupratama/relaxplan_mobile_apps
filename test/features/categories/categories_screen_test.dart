@@ -72,7 +72,7 @@ void main() {
 
     expect(find.text(AppTexts.categoriesTitle), findsOneWidget);
     expect(find.text(AppTexts.categoryDefaultChip), findsOneWidget);
-    expect(find.text(AppTexts.categoryTaskCount(0)), findsNWidgets(2));
+    expect(find.text(AppTexts.categoriesTaskCount(0)), findsNWidgets(2));
 
     await tester.tap(find.byKey(const Key('category_menu_a')));
     await tester.pumpAndSettle();

@@ -1334,7 +1334,7 @@ abstract final class AppTexts {
   static const String categoriesNewShort = 'Baru';
   static const String categoriesAdd = 'Tambah kategori baru';
   static const String categoryDefaultChip = 'Bawaan';
-  static String categoryTaskCount(int count) => '$count tugas';
+  static String categoriesTaskCount(int count) => '$count tugas';
   static String categoryMoveHandle(String name) => 'Geser untuk urutkan $name';
   static String categoryOptions(String name) => 'Opsi untuk $name';
   static const String categoryEditAction = 'Ubah';
