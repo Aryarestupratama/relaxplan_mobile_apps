@@ -9,6 +9,62 @@ const Color _dotLavender = Color(0xFF9A86C9);
 const Color _dotMint = Color(0xFF6FAF95);
 const Color _dotPeach = Color(0xFFD99A7B);
 
+/// Pilihan tema warna (mockup 37, OQ-P95): warna utama dan pastel pendampingnya.
+/// Hanya dipakai untuk pratinjau; belum mengubah tema aplikasi (TASK-P107).
+/// Nilai diperkirakan dari mockup, belum palet resmi.
+class RbThemeSwatch {
+  const RbThemeSwatch({
+    required this.id,
+    required this.primary,
+    required this.soft,
+  });
+
+  final String id;
+  final Color primary;
+  final Color soft;
+
+  static const RbThemeSwatch lavender = RbThemeSwatch(
+    id: 'lavender',
+    primary: Color(0xFF0A2244),
+    soft: Color(0xFFDED4FF),
+  );
+  static const RbThemeSwatch purple = RbThemeSwatch(
+    id: 'ungu',
+    primary: Color(0xFF5B3FD0),
+    soft: Color(0xFFE6DFFB),
+  );
+  static const RbThemeSwatch rose = RbThemeSwatch(
+    id: 'mawar',
+    primary: Color(0xFFB0285E),
+    soft: Color(0xFFFADCE8),
+  );
+  static const RbThemeSwatch mint = RbThemeSwatch(
+    id: 'mint',
+    primary: Color(0xFF1F6F5A),
+    soft: Color(0xFFD5EFE4),
+  );
+  static const RbThemeSwatch sky = RbThemeSwatch(
+    id: 'langit',
+    primary: Color(0xFF2563B0),
+    soft: Color(0xFFD6E6FA),
+  );
+  static const RbThemeSwatch peach = RbThemeSwatch(
+    id: 'persik',
+    primary: Color(0xFFA8461F),
+    soft: Color(0xFFF8E0D3),
+  );
+
+  /// Urutan sesuai mockup 37.
+  static const List<RbThemeSwatch> all = <RbThemeSwatch>[
+    lavender,
+    purple,
+    rose,
+    mint,
+    sky,
+    peach,
+  ];
+}
+
 /// Token warna (Design bagian 2). Nilai mengikuti kode website
 /// (`app.css`). Hanya berkas token yang boleh memuat nilai heksadesimal
 /// (RULE-P050).

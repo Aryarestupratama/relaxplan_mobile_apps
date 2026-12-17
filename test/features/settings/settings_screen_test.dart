@@ -129,6 +129,7 @@ Widget _app(_FakeActions actions, {Stream<SettingsRow>? settings}) {
       for (final String path in <String>[
         AppRoutes.reminders,
         AppRoutes.sleepSettings,
+        AppRoutes.themeSettings,
         AppRoutes.terms,
         AppRoutes.privacy,
         AppRoutes.crisisContacts,
@@ -203,7 +204,6 @@ void main() {
     for (final String label in <String>[
       AppTexts.settingsEditProfile,
       AppTexts.settingsHealthRow,
-      AppTexts.settingsThemeRow,
       AppTexts.settingsPriorityRow,
       AppTexts.settingsCategoriesRow,
       AppTexts.settingsHelpRow,
@@ -437,6 +437,17 @@ void main() {
     await tester.tap(find.text(AppTexts.settingsNotificationsRow));
     await tester.pumpAndSettle();
     expect(find.text('layar:${AppRoutes.reminders}'), findsOneWidget);
+  });
+
+  testWidgets('baris Tema membuka halaman Tema', (tester) async {
+    _useTallScreen(tester);
+    await tester.pumpWidget(_app(_FakeActions()));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text(AppTexts.settingsThemeRow));
+    await tester.pumpAndSettle();
+
+    expect(find.text('layar:${AppRoutes.themeSettings}'), findsOneWidget);
   });
 
   testWidgets('Hapus akun membuka layar hapus akun', (tester) async {

@@ -230,7 +230,8 @@ class SettingsScreen extends ConsumerWidget {
                     icon: RbIcons.theme,
                     title: AppTexts.settingsThemeRow,
                     value: AppTexts.settingsThemeValue,
-                    onTap: () => _soon(context),
+                    onTap: () =>
+                        unawaited(context.push(AppRoutes.themeSettings)),
                   ),
                   SettingsTile(
                     icon: RbIcons.viewPicker,

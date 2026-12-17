@@ -32,6 +32,7 @@ import 'package:relaxplan/features/schedule/ui/schedule_screen.dart';
 import 'package:relaxplan/features/search/ui/search_screen.dart';
 import 'package:relaxplan/features/settings/ui/settings_screen.dart';
 import 'package:relaxplan/features/settings/ui/sleep_settings_screen.dart';
+import 'package:relaxplan/features/settings/ui/theme_screen.dart';
 import 'package:relaxplan/features/shell/ui/main_shell.dart';
 import 'package:relaxplan/features/tasks/ui/task_detail_screen.dart';
 
@@ -119,6 +120,10 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.settings,
         builder: (context, state) => const SettingsScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.themeSettings,
+        builder: (context, state) => const ThemeScreen(),
       ),
       GoRoute(
         path: AppRoutes.sleepSettings,
