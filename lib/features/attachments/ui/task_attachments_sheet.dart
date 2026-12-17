@@ -9,8 +9,13 @@ import 'package:relaxplan/core/theme/rb_radius.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/features/attachments/data/attachment_staging.dart';
 import 'package:relaxplan/features/attachments/data/attachment_values.dart';
+import 'package:relaxplan/features/attachments/data/attachment_quota.dart';
 import 'package:relaxplan/features/attachments/state/attachment_picker.dart';
+import 'package:relaxplan/features/attachments/state/attachment_providers.dart';
+import 'package:relaxplan/features/attachments/state/attachment_quota_provider.dart';
 import 'package:relaxplan/features/attachments/ui/attachment_labels.dart';
+import 'package:relaxplan/features/attachments/ui/link_form_sheet.dart';
+import 'package:relaxplan/features/attachments/ui/link_open_dialog.dart';
 import 'package:relaxplan/shared/widgets/surface_card.dart';
 
 /// Membuka sheet Lampiran (mockup P101) di atas formulir tugas.
@@ -18,11 +23,14 @@ import 'package:relaxplan/shared/widgets/surface_card.dart';
 /// [existing] adalah lampiran yang sudah tersimpan (kosong untuk tugas
 /// baru); [selection] adalah isian sheet ini sebelumnya. Mengembalikan null
 /// bila ditutup tanpa perubahan; panah kembali dan "Selesai" sama-sama
-/// mengembalikan isian terakhir.
+/// mengembalikan isian terakhir. [ownerId] kosong untuk tugas atau catatan
+/// baru (belum ada tautan tersimpan).
 Future<AttachmentSelection?> showTaskAttachmentsSheet(
   BuildContext context, {
   required List<Attachment> existing,
   required AttachmentSelection selection,
+  String ownerType = AttachmentOwner.task,
+  String? ownerId,
 }) {
   return showModalBottomSheet<AttachmentSelection>(
     context: context,
@@ -33,8 +41,12 @@ Future<AttachmentSelection?> showTaskAttachmentsSheet(
     sheetAnimationStyle: MediaQuery.disableAnimationsOf(context)
         ? AnimationStyle.noAnimation
         : null,
-    builder: (_) =>
-        _TaskAttachmentsSheet(existing: existing, selection: selection),
+    builder: (_) => _TaskAttachmentsSheet(
+      existing: existing,
+      selection: selection,
+      ownerType: ownerType,
+      ownerId: ownerId,
+    ),
   );
 }
 
@@ -42,10 +54,14 @@ class _TaskAttachmentsSheet extends ConsumerStatefulWidget {
   const _TaskAttachmentsSheet({
     required this.existing,
     required this.selection,
+    required this.ownerType,
+    required this.ownerId,
   });
 
   final List<Attachment> existing;
   final AttachmentSelection selection;
+  final String ownerType;
+  final String? ownerId;
 
   @override
   ConsumerState<_TaskAttachmentsSheet> createState() =>
@@ -55,6 +71,8 @@ class _TaskAttachmentsSheet extends ConsumerStatefulWidget {
 class _TaskAttachmentsSheetState extends ConsumerState<_TaskAttachmentsSheet> {
   late List<StagedAttachment> _staged;
   late Set<String> _removed;
+  late List<StagedLink> _stagedLinks;
+  late Set<String> _removedLinks;
   AttachmentProblem? _problem;
   bool _picking = false;
 
@@ -63,6 +81,38 @@ class _TaskAttachmentsSheetState extends ConsumerState<_TaskAttachmentsSheet> {
     super.initState();
     _staged = List<StagedAttachment>.of(widget.selection.staged);
     _removed = Set<String>.of(widget.selection.removedIds);
+    _stagedLinks = List<StagedLink>.of(widget.selection.stagedLinks);
+    _removedLinks = Set<String>.of(widget.selection.removedLinkIds);
+  }
+
+  /// Tautan tersimpan pemilik ini yang belum dilepas.
+  List<AttachmentLink> get _savedLinks {
+    final String? id = widget.ownerId;
+    if (id == null) {
+      return const <AttachmentLink>[];
+    }
+    final List<AttachmentLink> all =
+        ref
+            .watch(
+              linksForOwnerProvider((type: widget.ownerType, id: id)),
+            )
+            .value ??
+        const <AttachmentLink>[];
+    return <AttachmentLink>[
+      for (final AttachmentLink l in all)
+        if (!_removedLinks.contains(l.id)) l,
+    ];
+  }
+
+  Future<void> _addLink(int usedCount) async {
+    final StagedLink? link = await showLinkFormSheet(
+      context,
+      usedCount: usedCount,
+    );
+    if (link == null || !mounted) {
+      return;
+    }
+    setState(() => _stagedLinks = <StagedLink>[..._stagedLinks, link]);
   }
 
   List<Attachment> get _keptExisting => <Attachment>[
@@ -128,7 +178,14 @@ class _TaskAttachmentsSheetState extends ConsumerState<_TaskAttachmentsSheet> {
   void _finish() {
     Navigator.of(
       context,
-    ).pop(AttachmentSelection(staged: _staged, removedIds: _removed));
+    ).pop(
+      AttachmentSelection(
+        staged: _staged,
+        removedIds: _removed,
+        stagedLinks: _stagedLinks,
+        removedLinkIds: _removedLinks,
+      ),
+    );
   }
 
   @override
@@ -136,9 +193,15 @@ class _TaskAttachmentsSheetState extends ConsumerState<_TaskAttachmentsSheet> {
     final colors = context.rbColors;
     final text = context.rbText;
     final space = context.rbSpace;
-    final bool full = _count >= AppConstants.attachmentsPerItem;
+    final AttachmentQuota? quota = ref.watch(attachmentQuotaProvider).value;
+    final bool storageFull = quota != null && quota.remainingBytes <= 0;
+    final bool full = _count >= AppConstants.attachmentsPerItem || storageFull;
     final AttachmentProblem? problem = _problem;
     final List<Attachment> kept = _keptExisting;
+    final List<AttachmentLink> savedLinks = _savedLinks;
+    final int linkCount = savedLinks.length + _stagedLinks.length;
+    final bool linkLimit = linkCount >= AppConstants.linksPerItem;
+    final bool showLinks = storageFull || linkCount > 0;
 
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
@@ -182,6 +245,10 @@ class _TaskAttachmentsSheetState extends ConsumerState<_TaskAttachmentsSheet> {
                 children: <Widget>[
                   Text(AppTexts.attachmentsHintTask, style: text.small),
                   SizedBox(height: space.md),
+                  if (storageFull) ...<Widget>[
+                    _StorageCard(quota: quota),
+                    SizedBox(height: space.md),
+                  ],
                   SurfaceCard(
                     key: const Key('task_attachments_zone'),
                     color: colors.softLavender,
@@ -247,6 +314,69 @@ class _TaskAttachmentsSheetState extends ConsumerState<_TaskAttachmentsSheet> {
                         ),
                       ),
                     ),
+                  if (storageFull)
+                    Padding(
+                      padding: EdgeInsets.only(top: space.sm),
+                      child: Text(AppTexts.storageFullHint, style: text.small),
+                    ),
+                  if (showLinks) ...<Widget>[
+                    SizedBox(height: space.md),
+                    if (linkLimit)
+                      const _LinkLimitBanner(key: Key('link_limit_banner'))
+                    else
+                      _SaveLinkRow(onTap: () => _addLink(linkCount)),
+                  ],
+                  if (linkCount > 0) ...<Widget>[
+                    SizedBox(height: space.lg),
+                    Row(
+                      children: <Widget>[
+                        Expanded(
+                          child: Semantics(
+                            header: true,
+                            child: Text(
+                              AppTexts.linksListTitle(
+                                linkCount,
+                                AppConstants.linksPerItem,
+                              ),
+                              style: text.h3,
+                            ),
+                          ),
+                        ),
+                        TextButton(
+                          key: const Key('link_add_button'),
+                          style: TextButton.styleFrom(
+                            minimumSize: const Size(
+                              RbSize.touchTarget,
+                              RbSize.touchTarget,
+                            ),
+                          ),
+                          onPressed: linkLimit ? null : () => _addLink(linkCount),
+                          child: const Text(AppTexts.linkAdd),
+                        ),
+                      ],
+                    ),
+                    for (final AttachmentLink l in savedLinks)
+                      _LinkRow(
+                        key: Key('task_link_saved_${l.id}'),
+                        description: l.description,
+                        url: l.url,
+                        onRemove: () => setState(
+                          () => _removedLinks = <String>{..._removedLinks, l.id},
+                        ),
+                      ),
+                    for (int i = 0; i < _stagedLinks.length; i++)
+                      _LinkRow(
+                        key: Key('task_link_staged_$i'),
+                        description: _stagedLinks[i].description,
+                        url: _stagedLinks[i].url,
+                        onRemove: () => setState(() {
+                          _stagedLinks = <StagedLink>[
+                            for (int j = 0; j < _stagedLinks.length; j++)
+                              if (j != i) _stagedLinks[j],
+                          ];
+                        }),
+                      ),
+                  ],
                   if (_count > 0) ...<Widget>[
                     SizedBox(height: space.lg),
                     Semantics(
@@ -281,14 +411,22 @@ class _TaskAttachmentsSheetState extends ConsumerState<_TaskAttachmentsSheet> {
                         }),
                       ),
                   ],
-                  SizedBox(height: space.lg),
-                  FilledButton(
-                    key: const Key('task_attachments_done'),
-                    onPressed: _finish,
-                    child: const Text(AppTexts.attachmentsDone),
-                  ),
                 ],
               ),
+            ),
+          ),
+          // Menempel di bawah, di luar area gulir (mockup).
+          Padding(
+            padding: EdgeInsets.fromLTRB(
+              space.screenPadding,
+              0,
+              space.screenPadding,
+              space.lg,
+            ),
+            child: FilledButton(
+              key: const Key('task_attachments_done'),
+              onPressed: _finish,
+              child: const Text(AppTexts.attachmentsDone),
             ),
           ),
         ],
@@ -363,6 +501,249 @@ class _FileRow extends StatelessWidget {
               ),
               onPressed: onRemove,
               icon: Icon(RbIcons.close, color: colors.primary),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Kartu Penyimpanan saat kuota penuh (mockup tautan).
+class _StorageCard extends StatelessWidget {
+  const _StorageCard({required this.quota});
+
+  final AttachmentQuota? quota;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.rbColors;
+    final text = context.rbText;
+    final space = context.rbSpace;
+    final AttachmentQuota q = quota ?? const AttachmentQuota.fallback();
+    final String used = AttachmentLabels.megabytes(q.usedBytes);
+    final String limit = AttachmentLabels.megabytes(q.limitBytes);
+    final double value = q.limitBytes <= 0
+        ? 1
+        : (q.usedBytes / q.limitBytes).clamp(0.0, 1.0);
+
+    return DecoratedBox(
+      key: const Key('task_attachments_storage'),
+      decoration: BoxDecoration(
+        color: colors.softLavender,
+        borderRadius: RbRadius.input,
+      ),
+      child: Padding(
+        padding: EdgeInsets.all(space.md),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Row(
+              children: <Widget>[
+                Expanded(
+                  child: Text(AppTexts.storageLabel, style: text.small),
+                ),
+                Text(AppTexts.storageOf(used, limit), style: text.button),
+              ],
+            ),
+            SizedBox(height: space.xs),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(4),
+              child: LinearProgressIndicator(
+                value: value,
+                minHeight: 6,
+                color: colors.primary,
+                backgroundColor: colors.card,
+              ),
+            ),
+            SizedBox(height: space.sm),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Icon(
+                  RbIcons.info,
+                  size: RbSize.iconSmall,
+                  color: colors.textSecondary,
+                ),
+                SizedBox(width: space.xs),
+                Expanded(
+                  child: Text(AppTexts.storageFullInfo, style: text.small),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Baris "Simpan tautan > Tanpa memakai kuota." (mockup tautan).
+class _SaveLinkRow extends StatelessWidget {
+  const _SaveLinkRow({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.rbColors;
+    final text = context.rbText;
+    final space = context.rbSpace;
+
+    return SurfaceCard(
+      key: const Key('task_attachments_save_link'),
+      onTap: onTap,
+      child: Semantics(
+        button: true,
+        label: '${AppTexts.linkSaveTitle}. ${AppTexts.linkSaveSubtitle}',
+        excludeSemantics: true,
+        child: Row(
+          children: <Widget>[
+            Icon(RbIcons.noteLink, color: colors.primary),
+            SizedBox(width: space.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(AppTexts.linkSaveTitle, style: text.button),
+                  Text(
+                    AppTexts.linkSaveSubtitle,
+                    style: text.caption.copyWith(color: colors.textSecondary),
+                  ),
+                ],
+              ),
+            ),
+            Icon(RbIcons.chevronRight, color: colors.textSecondary),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Pengganti baris "Simpan tautan" saat batas tautan tercapai.
+class _LinkLimitBanner extends StatelessWidget {
+  const _LinkLimitBanner({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.rbColors;
+    final text = context.rbText;
+    final space = context.rbSpace;
+
+    return Semantics(
+      container: true,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: colors.softLavender,
+          borderRadius: RbRadius.input,
+        ),
+        child: Padding(
+          padding: EdgeInsets.all(space.md),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Icon(RbIcons.info, color: colors.textSecondary),
+              SizedBox(width: space.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(AppTexts.linkSaveTitle, style: text.button),
+                    Text(
+                      AppTexts.linkLimitReached(AppConstants.linksPerItem),
+                      style: text.small,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Satu tautan di sheet: ketuk membuka dialog, menu titik tiga menghapus.
+class _LinkRow extends ConsumerWidget {
+  const _LinkRow({
+    super.key,
+    required this.description,
+    required this.url,
+    required this.onRemove,
+  });
+
+  final String description;
+  final String url;
+  final VoidCallback onRemove;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final colors = context.rbColors;
+    final text = context.rbText;
+    final space = context.rbSpace;
+    final String shown = AttachmentLabels.linkDisplay(url);
+
+    return Padding(
+      padding: EdgeInsets.only(bottom: space.sm),
+      child: SurfaceCard(
+        padding: EdgeInsets.only(
+          left: space.md,
+          top: space.xs,
+          bottom: space.xs,
+          right: space.xs,
+        ),
+        onTap: () =>
+            showLinkOpenDialog(context, url: url, description: description),
+        child: Row(
+          children: <Widget>[
+            DecoratedBox(
+              decoration: BoxDecoration(
+                color: colors.softLavender,
+                borderRadius: RbRadius.input,
+              ),
+              child: SizedBox(
+                width: RbSize.touchTarget,
+                height: RbSize.touchTarget,
+                child: Icon(RbIcons.noteLink, color: colors.primary),
+              ),
+            ),
+            SizedBox(width: space.md),
+            Expanded(
+              child: Semantics(
+                label: AppTexts.linkRowLabel(description, shown),
+                excludeSemantics: true,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      description,
+                      style: text.body,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    Text(
+                      shown,
+                      style: text.caption.copyWith(color: colors.textSecondary),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            PopupMenuButton<String>(
+              tooltip: AppTexts.linkMenu,
+              icon: Icon(RbIcons.more, color: colors.primary),
+              constraints: const BoxConstraints(minWidth: RbSize.touchTarget),
+              onSelected: (_) => onRemove(),
+              itemBuilder: (_) => const <PopupMenuEntry<String>>[
+                PopupMenuItem<String>(
+                  value: 'delete',
+                  child: Text(AppTexts.linkDelete),
+                ),
+              ],
             ),
           ],
         ),

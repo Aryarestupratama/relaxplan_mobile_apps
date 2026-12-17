@@ -989,7 +989,7 @@ Setiap layar punya status memuat, kosong, galat, sukses, dan offline (RULE-P053)
 | `dio` | Interceptor token, versi, dan pemetaan galat | Terpasang (TASK-P020) |
 | `flutter_secure_storage` | Token di Keystore | Terpasang (TASK-P020) |
 | `package_info_plus` | Header `X-App-Version` | Terpasang (TASK-P020) |
-| `url_launcher` | `tel:`, buka halaman web dan toko | Belum |
+| `url_launcher` | Buka tautan lampiran di browser (`LaunchMode.externalApplication`, hanya http dan https, atas ketukan pengguna); nanti `tel:` dan toko | Terpasang (TASK-P101d; manifest `<queries>` http dan https) |
 | `lucide_icons_flutter` | Satu set ikon | Terpasang (TASK-P032; semua ikon lewat `core/theme/rb_icons.dart`) |
 | `shared_preferences` | Penanda ringan dan cache kontak bantuan | Terpasang (TASK-P041: penanda Penyiapan dan izin; nomor versi ditulis dari tag repo flutter/packages, pub.dev tidak terjangkau) |
 | `flutter_animate` | Gerak komponen, Dart murni | Belum |

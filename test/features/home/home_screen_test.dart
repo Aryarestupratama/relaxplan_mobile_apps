@@ -163,29 +163,30 @@ void main() {
     await initializeDateFormatting('id');
   });
 
-  testWidgets('kosong: sapaan, kartu progres 0 tugas, ilustrasi, dan dua tombol', (
-    tester,
-  ) async {
-    _useTallScreen(tester);
-    await tester.pumpWidget(_app(_FakeActions()));
-    await tester.pumpAndSettle();
+  testWidgets(
+    'kosong: sapaan, kartu progres 0 tugas, ilustrasi, dan dua tombol',
+    (tester) async {
+      _useTallScreen(tester);
+      await tester.pumpWidget(_app(_FakeActions()));
+      await tester.pumpAndSettle();
 
-    expect(find.text('Halo!'), findsOneWidget);
-    expect(find.text('Minggu, 6 Desember'), findsOneWidget);
-    expect(find.text('0 tugas hari ini'), findsOneWidget);
-    expect(find.text('0 dari 0 selesai'), findsOneWidget);
-    expect(
-      find.text('Hari yang tenang. Mulai dari satu langkah kecil.'),
-      findsOneWidget,
-    );
-    expect(find.byType(ProgressRing), findsOneWidget);
-    expect(find.text('Belum ada tugas hari ini'), findsOneWidget);
-    expect(find.byKey(const Key('home_empty_add_button')), findsOneWidget);
-    expect(find.byKey(const Key('home_empty_ai_button')), findsOneWidget);
-    // Kolom cari tetap ada; menu filter hanya bila ada tugas.
-    expect(find.byKey(const Key('home_search_field')), findsOneWidget);
-    expect(find.byKey(const Key('home_status_filter_button')), findsNothing);
-  });
+      expect(find.text('Halo!'), findsOneWidget);
+      expect(find.text('Minggu, 6 Desember'), findsOneWidget);
+      expect(find.text('0 tugas hari ini'), findsOneWidget);
+      expect(find.text('0 dari 0 selesai'), findsOneWidget);
+      expect(
+        find.text('Hari yang tenang. Mulai dari satu langkah kecil.'),
+        findsOneWidget,
+      );
+      expect(find.byType(ProgressRing), findsOneWidget);
+      expect(find.text('Belum ada tugas hari ini'), findsOneWidget);
+      expect(find.byKey(const Key('home_empty_add_button')), findsOneWidget);
+      expect(find.byKey(const Key('home_empty_ai_button')), findsOneWidget);
+      // Kolom cari tetap ada; menu filter hanya bila ada tugas.
+      expect(find.byKey(const Key('home_search_field')), findsOneWidget);
+      expect(find.byKey(const Key('home_status_filter_button')), findsNothing);
+    },
+  );
 
   testWidgets('kosong tanpa tugas sama sekali: chip kategori disembunyikan', (
     tester,

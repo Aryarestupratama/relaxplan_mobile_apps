@@ -109,9 +109,9 @@ void main() {
       );
 
       expect((await env.allTasks()).single.reminderOffsets, '30');
-      final Map<String, Object?> payload =
-          jsonDecode((await env.outbox.pending()).single.payloadJson)
-              as Map<String, Object?>;
+      final Map<String, Object?> payload = jsonDecode(
+        (await env.outbox.pending()).single.payloadJson,
+      ) as Map<String, Object?>;
       expect(payload['reminder_offsets'], '30');
     });
 

@@ -52,8 +52,8 @@ void main() {
       url: '  https://drive.example.com/berkas  ',
       description: '  Data praktikum ',
     );
-    final AttachmentLink row = (await db.select(db.attachmentLinks).get())
-        .single;
+    final AttachmentLink row =
+        (await db.select(db.attachmentLinks).get()).single;
     expect(row.id, id);
     expect(row.url, 'https://drive.example.com/berkas');
     expect(row.description, 'Data praktikum');
@@ -159,15 +159,12 @@ void main() {
       description: 'x',
     );
     await repo.delete(id);
-    final AttachmentLink row = (await db.select(db.attachmentLinks).get())
-        .single;
+    final AttachmentLink row =
+        (await db.select(db.attachmentLinks).get()).single;
     expect(row.isDeleted, isTrue);
     final List<OutboxEntry> queue = await outbox.pending();
     expect(queue.map((e) => e.op), <String>['upsert', 'delete']);
-    expect(
-      await repo.watchForOwner(AttachmentOwner.task, 't1').first,
-      isEmpty,
-    );
+    expect(await repo.watchForOwner(AttachmentOwner.task, 't1').first, isEmpty);
     // Hapus ulang tidak menambah antrean.
     await repo.delete(id);
     expect(await outbox.pending(), hasLength(2));

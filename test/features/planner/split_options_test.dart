@@ -39,9 +39,7 @@ void main() {
       handle.dispose();
     });
 
-    testWidgets('ketuk: memilih; ketuk yang terpilih: melepas', (
-      tester,
-    ) async {
+    testWidgets('ketuk: memilih; ketuk yang terpilih: melepas', (tester) async {
       final List<StudyPeriod?> changes = <StudyPeriod?>[];
       await tester.pumpWidget(
         _wrap(
@@ -72,9 +70,7 @@ void main() {
   group('SplitReminderList', () {
     testWidgets('tiga pilihan berteks sama dengan mockup 13', (tester) async {
       await tester.pumpWidget(
-        _wrap(
-          SplitReminderList(selected: const <int>{30}, onChanged: (_) {}),
-        ),
+        _wrap(SplitReminderList(selected: const <int>{30}, onChanged: (_) {})),
       );
       expect(find.text('30 menit sebelum'), findsOneWidget);
       expect(find.text('1 jam sebelum'), findsOneWidget);

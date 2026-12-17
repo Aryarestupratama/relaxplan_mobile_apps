@@ -50,10 +50,7 @@ class LinkRepository {
   final String Function() _newId;
 
   /// Tautan satu pemilik, terlama dulu.
-  Stream<List<AttachmentLink>> watchForOwner(
-    String ownerType,
-    String ownerId,
-  ) {
+  Stream<List<AttachmentLink>> watchForOwner(String ownerType, String ownerId) {
     return (_db.select(_db.attachmentLinks)
           ..where(
             (l) =>
@@ -136,15 +133,14 @@ class LinkRepository {
     return _db.transaction(() async {
       final String now = _clock().toUtc().toIso8601String();
       final int changed =
-          await (_db.update(_db.attachmentLinks)..where(
-                (l) => l.id.equals(id) & l.isDeleted.equals(false),
-              ))
-              .write(
-                AttachmentLinksCompanion(
-                  isDeleted: const Value(true),
-                  updatedAt: Value(now),
-                ),
-              );
+          await (_db.update(
+            _db.attachmentLinks,
+          )..where((l) => l.id.equals(id) & l.isDeleted.equals(false))).write(
+            AttachmentLinksCompanion(
+              isDeleted: const Value(true),
+              updatedAt: Value(now),
+            ),
+          );
       if (changed == 0) {
         return;
       }

@@ -15,19 +15,37 @@ class StagedAttachment {
   final int sizeBytes;
 }
 
+/// Tautan yang diisi di formulir tetapi belum disimpan (pemilik baru belum
+/// ada di basis data). Disimpan lewat `LinkRepository.add` setelah pemilik
+/// tersimpan.
+class StagedLink {
+  const StagedLink({required this.url, required this.description});
+
+  final String url;
+  final String description;
+}
+
 /// Hasil sheet Lampiran: berkas baru yang menunggu disimpan dan ID lampiran
-/// tersimpan yang akan dihapus. Tidak ada yang ditulis sebelum formulir
-/// disimpan.
+/// tersimpan yang akan dihapus, serta tautan baru dan tautan tersimpan yang
+/// akan dihapus. Tidak ada yang ditulis sebelum formulir disimpan.
 class AttachmentSelection {
   const AttachmentSelection({
     this.staged = const <StagedAttachment>[],
     this.removedIds = const <String>{},
+    this.stagedLinks = const <StagedLink>[],
+    this.removedLinkIds = const <String>{},
   });
 
   final List<StagedAttachment> staged;
   final Set<String> removedIds;
+  final List<StagedLink> stagedLinks;
+  final Set<String> removedLinkIds;
 
-  bool get isEmpty => staged.isEmpty && removedIds.isEmpty;
+  bool get isEmpty =>
+      staged.isEmpty &&
+      removedIds.isEmpty &&
+      stagedLinks.isEmpty &&
+      removedLinkIds.isEmpty;
 }
 
 /// Pemeriksaan awal berkas pilihan, urutannya sama dengan

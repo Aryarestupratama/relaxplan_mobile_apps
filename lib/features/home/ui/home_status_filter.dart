@@ -11,10 +11,7 @@ import 'package:relaxplan/features/tasks/data/task_values.dart';
 
 /// Status yang tampil di daftar Beranda secara bawaan: Belum dan
 /// Dikerjakan (mockup 8b).
-const Set<int> defaultHomeStatuses = <int>{
-  TaskStatus.todo,
-  TaskStatus.doing,
-};
+const Set<int> defaultHomeStatuses = <int>{TaskStatus.todo, TaskStatus.doing};
 
 /// Tombol titik tiga bulat di samping kolom cari; membuka menu "Tampilkan
 /// tugas" (mockup 8b). Pilihan baru berlaku setelah "Terapkan".
@@ -38,11 +35,8 @@ class HomeStatusFilterButton extends StatelessWidget {
     final Set<int>? result = await showDialog<Set<int>>(
       context: context,
       barrierColor: context.rbColors.primary.withValues(alpha: 0.2),
-      builder: (BuildContext dialogContext) => _FilterMenu(
-        anchor: anchor,
-        initial: selected,
-        counts: counts,
-      ),
+      builder: (BuildContext dialogContext) =>
+          _FilterMenu(anchor: anchor, initial: selected, counts: counts),
     );
     if (result != null) {
       onApplied(result);
@@ -190,9 +184,9 @@ class _FilterMenuState extends State<_FilterMenu> {
                             // Tanpa status terpilih daftar pasti kosong.
                             onPressed: none
                                 ? null
-                                : () => Navigator.of(
-                                    context,
-                                  ).pop(<int>{..._picked}),
+                                : () =>
+                                      Navigator.of(context)
+                                          .pop(<int>{..._picked}),
                             child: const Text(AppTexts.homeFilterApply),
                           ),
                         ),

@@ -48,7 +48,6 @@ final attachmentsForOwnerProvider = StreamProvider.autoDispose
 /// Tautan satu pemilik.
 final linksForOwnerProvider = StreamProvider.autoDispose
     .family<List<AttachmentLink>, AttachmentOwnerKey>(
-      (ref, owner) => ref
-          .watch(linkRepositoryProvider)
-          .watchForOwner(owner.type, owner.id),
+      (ref, owner) =>
+          ref.watch(linkRepositoryProvider).watchForOwner(owner.type, owner.id),
     );

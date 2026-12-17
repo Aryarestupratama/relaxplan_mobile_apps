@@ -79,54 +79,63 @@ void main() {
     displayName: name,
   );
 
-  test('addFile menyalin berkas, mengantre unggahan, dan memicu sinkron', () async {
-    final String id = await add('data.xlsx');
-    final Attachment row = (await db.select(db.attachments).get()).single;
-    expect(row.id, id);
-    expect(row.originalName, 'data.xlsx');
-    expect(row.sizeBytes, 4);
-    expect(row.transferState, AttachmentTransfer.queued);
-    expect(row.mime, contains('spreadsheetml'));
-    expect(await files.exists(id), isTrue);
-    expect(queuedSignals, 1);
-    // Antrean mutasi tidak dipakai berkas.
-    expect(await db.select(db.outboxEntries).get(), isEmpty);
-  });
+  test(
+    'addFile menyalin berkas, mengantre unggahan, dan memicu sinkron',
+    () async {
+      final String id = await add('data.xlsx');
+      final Attachment row = (await db.select(db.attachments).get()).single;
+      expect(row.id, id);
+      expect(row.originalName, 'data.xlsx');
+      expect(row.sizeBytes, 4);
+      expect(row.transferState, AttachmentTransfer.queued);
+      expect(row.mime, contains('spreadsheetml'));
+      expect(await files.exists(id), isTrue);
+      expect(queuedSignals, 1);
+      // Antrean mutasi tidak dipakai berkas.
+      expect(await db.select(db.outboxEntries).get(), isEmpty);
+    },
+  );
 
-  test('menolak tipe, ukuran, berkas kosong, dan pemilik yang tidak ada', () async {
-    expect(
-      await problemOf(() => add('video.mp4')),
-      AttachmentProblem.unsupportedType,
-    );
-    expect(await problemOf(() => add('kosong.pdf', bytes: 0)), AttachmentProblem.empty);
-    expect(
-      await problemOf(() => add('besar.pdf', bytes: 5 * 1024 * 1024 + 1)),
-      AttachmentProblem.tooLarge,
-    );
-    expect(
-      await problemOf(
-        () async => repo.addFile(
-          ownerType: AttachmentOwner.task,
-          ownerId: 'tidak-ada',
-          sourcePath: await source('a.pdf'),
-          displayName: 'a.pdf',
+  test(
+    'menolak tipe, ukuran, berkas kosong, dan pemilik yang tidak ada',
+    () async {
+      expect(
+        await problemOf(() => add('video.mp4')),
+        AttachmentProblem.unsupportedType,
+      );
+      expect(
+        await problemOf(() => add('kosong.pdf', bytes: 0)),
+        AttachmentProblem.empty,
+      );
+      expect(
+        await problemOf(() => add('besar.pdf', bytes: 5 * 1024 * 1024 + 1)),
+        AttachmentProblem.tooLarge,
+      );
+      expect(
+        await problemOf(
+          () async => repo.addFile(
+            ownerType: AttachmentOwner.task,
+            ownerId: 'tidak-ada',
+            sourcePath: await source('a.pdf'),
+            displayName: 'a.pdf',
+          ),
         ),
-      ),
-      AttachmentProblem.ownerMissing,
-    );
-    expect(
-      await problemOf(
-        () => repo.addFile(
-          ownerType: AttachmentOwner.task,
-          ownerId: 't1',
-          sourcePath: '${sourceDir.path}/tidak-ada.pdf',
-          displayName: 'tidak-ada.pdf',
+        AttachmentProblem.ownerMissing,
+      );
+      expect(
+        await problemOf(
+          () => repo.addFile(
+            ownerType: AttachmentOwner.task,
+            ownerId: 't1',
+            sourcePath: '${sourceDir.path}/tidak-ada.pdf',
+            displayName: 'tidak-ada.pdf',
+          ),
         ),
-      ),
-      AttachmentProblem.fileUnreadable,
-    );
-    expect(await db.select(db.attachments).get(), isEmpty);
-  });
+        AttachmentProblem.fileUnreadable,
+      );
+      expect(await db.select(db.attachments).get(), isEmpty);
+    },
+  );
 
   test('maksimal 3 berkas per pemilik; yang gagal tidak dihitung', () async {
     await add('a.pdf');
@@ -148,20 +157,26 @@ void main() {
     expect(await files.exists(id), isFalse);
   });
 
-  test('remove lampiran di server menyembunyikannya dan menunggu DELETE', () async {
-    final String id = await add('a.pdf');
-    await (db.update(db.attachments)..where((a) => a.id.equals(id))).write(
-      const AttachmentsCompanion(
-        transferState: Value(AttachmentTransfer.synced),
-      ),
-    );
-    queuedSignals = 0;
-    await repo.remove(id);
-    final Attachment row = (await db.select(db.attachments).get()).single;
-    expect(row.transferState, AttachmentTransfer.deleting);
-    expect(queuedSignals, 1);
-    expect(await repo.watchForOwner(AttachmentOwner.task, 't1').first, isEmpty);
-  });
+  test(
+    'remove lampiran di server menyembunyikannya dan menunggu DELETE',
+    () async {
+      final String id = await add('a.pdf');
+      await (db.update(db.attachments)..where((a) => a.id.equals(id))).write(
+        const AttachmentsCompanion(
+          transferState: Value(AttachmentTransfer.synced),
+        ),
+      );
+      queuedSignals = 0;
+      await repo.remove(id);
+      final Attachment row = (await db.select(db.attachments).get()).single;
+      expect(row.transferState, AttachmentTransfer.deleting);
+      expect(queuedSignals, 1);
+      expect(
+        await repo.watchForOwner(AttachmentOwner.task, 't1').first,
+        isEmpty,
+      );
+    },
+  );
 
   test('retry mengantre ulang lampiran yang ditolak', () async {
     final String id = await add('a.pdf');
@@ -209,96 +224,108 @@ void main() {
     expect(adapter.requests, hasLength(1));
   });
 
-  test('openFile offline melempar galat offline dan tidak menulis berkas', () async {
-    await db
-        .into(db.attachments)
-        .insert(
-          AttachmentsCompanion.insert(
-            id: 'srv-2',
-            ownerType: AttachmentOwner.task,
-            ownerId: 't1',
-            originalName: 'x.pdf',
-            mime: 'application/pdf',
-            sizeBytes: 3,
-            createdAt: '2026-12-17T08:00:00.000Z',
-            updatedAt: '2026-12-17T08:00:00.000Z',
+  test(
+    'openFile offline melempar galat offline dan tidak menulis berkas',
+    () async {
+      await db
+          .into(db.attachments)
+          .insert(
+            AttachmentsCompanion.insert(
+              id: 'srv-2',
+              ownerType: AttachmentOwner.task,
+              ownerId: 't1',
+              originalName: 'x.pdf',
+              mime: 'application/pdf',
+              sizeBytes: 3,
+              createdAt: '2026-12-17T08:00:00.000Z',
+              updatedAt: '2026-12-17T08:00:00.000Z',
+            ),
+          );
+      adapter.handler = (options) => throw DioException.connectionError(
+        requestOptions: options,
+        reason: 'offline',
+      );
+      await expectLater(
+        repo.openFile('srv-2'),
+        throwsA(
+          isA<ApiException>().having(
+            (e) => e.kind,
+            'kind',
+            ApiErrorKind.offline,
           ),
-        );
-    adapter.handler = (options) => throw DioException.connectionError(
-      requestOptions: options,
-      reason: 'offline',
-    );
-    await expectLater(
-      repo.openFile('srv-2'),
-      throwsA(
-        isA<ApiException>().having(
-          (e) => e.kind,
-          'kind',
-          ApiErrorKind.offline,
         ),
-      ),
-    );
-    expect(await files.exists('srv-2'), isFalse);
-  });
+      );
+      expect(await files.exists('srv-2'), isFalse);
+    },
+  );
 
-  test('fetchQuota membaca API-P011 dan cadangan bila bentuknya salah', () async {
-    adapter.handler = (_) => jsonBody(<String, Object?>{
-      'data': <String, Object?>{
-        'quota': <String, Object?>{
-          'used_bytes': 1000,
-          'limit_bytes': 52428800,
-          'remaining_bytes': 52427800,
-          'file_max_bytes': 5242880,
-          'per_item_max': 3,
-          'links_per_item_max': 10,
+  test(
+    'fetchQuota membaca API-P011 dan cadangan bila bentuknya salah',
+    () async {
+      adapter.handler = (_) => jsonBody(<String, Object?>{
+        'data': <String, Object?>{
+          'quota': <String, Object?>{
+            'used_bytes': 1000,
+            'limit_bytes': 52428800,
+            'remaining_bytes': 52427800,
+            'file_max_bytes': 5242880,
+            'per_item_max': 3,
+            'links_per_item_max': 10,
+          },
         },
-      },
-    });
-    final AttachmentQuota quota = await repo.fetchQuota();
-    expect(quota.usedBytes, 1000);
-    expect(quota.remainingBytes, 52427800);
-    expect(quota.perItemMax, 3);
-    adapter.handler = (_) => jsonBody(<String, Object?>{
-      'data': <String, Object?>{'quota': 'rusak'},
-    });
-    expect((await repo.fetchQuota()).limitBytes, 50 * 1024 * 1024);
-  });
+      });
+      final AttachmentQuota quota = await repo.fetchQuota();
+      expect(quota.usedBytes, 1000);
+      expect(quota.remainingBytes, 52427800);
+      expect(quota.perItemMax, 3);
+      adapter.handler = (_) => jsonBody(<String, Object?>{
+        'data': <String, Object?>{'quota': 'rusak'},
+      });
+      expect((await repo.fetchQuota()).limitBytes, 50 * 1024 * 1024);
+    },
+  );
 
-  test('dropOwnerAttachments membuang tautan dan lampiran pemilik saja', () async {
-    await add('a.pdf');
-    await db
-        .into(db.attachmentLinks)
-        .insert(
-          AttachmentLinksCompanion.insert(
-            id: 'l1',
-            ownerType: AttachmentOwner.task,
-            ownerId: 't1',
-            url: 'https://a.example.com',
-            description: 'x',
-            createdAt: '2026-12-17T08:00:00.000Z',
-            updatedAt: '2026-12-17T08:00:00.000Z',
-          ),
-        );
-    await db
-        .into(db.attachmentLinks)
-        .insert(
-          AttachmentLinksCompanion.insert(
-            id: 'l2',
-            ownerType: AttachmentOwner.note,
-            ownerId: 't1',
-            url: 'https://b.example.com',
-            description: 'catatan dengan ID sama',
-            createdAt: '2026-12-17T08:00:00.000Z',
-            updatedAt: '2026-12-17T08:00:00.000Z',
-          ),
-        );
-    await dropOwnerAttachments(db, AttachmentOwner.task, 't1');
-    expect(await db.select(db.attachments).get(), isEmpty);
-    expect((await db.select(db.attachmentLinks).get()).single.id, 'l2');
-  });
+  test(
+    'dropOwnerAttachments membuang tautan dan lampiran pemilik saja',
+    () async {
+      await add('a.pdf');
+      await db
+          .into(db.attachmentLinks)
+          .insert(
+            AttachmentLinksCompanion.insert(
+              id: 'l1',
+              ownerType: AttachmentOwner.task,
+              ownerId: 't1',
+              url: 'https://a.example.com',
+              description: 'x',
+              createdAt: '2026-12-17T08:00:00.000Z',
+              updatedAt: '2026-12-17T08:00:00.000Z',
+            ),
+          );
+      await db
+          .into(db.attachmentLinks)
+          .insert(
+            AttachmentLinksCompanion.insert(
+              id: 'l2',
+              ownerType: AttachmentOwner.note,
+              ownerId: 't1',
+              url: 'https://b.example.com',
+              description: 'catatan dengan ID sama',
+              createdAt: '2026-12-17T08:00:00.000Z',
+              updatedAt: '2026-12-17T08:00:00.000Z',
+            ),
+          );
+      await dropOwnerAttachments(db, AttachmentOwner.task, 't1');
+      expect(await db.select(db.attachments).get(), isEmpty);
+      expect((await db.select(db.attachmentLinks).get()).single.id, 'l2');
+    },
+  );
 
   test('cleanAttachmentName dan AttachmentTypes', () {
-    expect(cleanAttachmentName('/a/b/Laporan Akhir.PDF', maxChars: 200), 'Laporan Akhir.PDF');
+    expect(
+      cleanAttachmentName('/a/b/Laporan Akhir.PDF', maxChars: 200),
+      'Laporan Akhir.PDF',
+    );
     expect(cleanAttachmentName('..', maxChars: 200), 'berkas');
     expect(cleanAttachmentName('x' * 300, maxChars: 200), hasLength(200));
     expect(AttachmentTypes.mimeForName('Foto.JPG'), 'image/jpeg');

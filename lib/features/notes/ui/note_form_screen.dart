@@ -173,6 +173,8 @@ class _NoteFormBodyState extends ConsumerState<_NoteFormBody> {
       context,
       existing: _savedAttachments(),
       selection: _attachments,
+      ownerType: AttachmentOwner.note,
+      ownerId: widget.note?.id,
     );
     if (result == null || !mounted) {
       return;

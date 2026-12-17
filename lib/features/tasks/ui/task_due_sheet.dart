@@ -211,8 +211,7 @@ class _TaskDueSheetState extends ConsumerState<_TaskDueSheet> {
                       child: _ReminderOption(
                         key: Key('task_reminder_option_$minutes'),
                         label: TaskReminderOptions.label(minutes),
-                        selected:
-                            chosen.length == 1 && chosen.first == minutes,
+                        selected: chosen.length == 1 && chosen.first == minutes,
                         onTap: hasDate ? () => _toggleOffset(minutes) : null,
                       ),
                     ),

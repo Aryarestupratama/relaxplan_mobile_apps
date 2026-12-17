@@ -471,6 +471,42 @@ abstract final class AppTexts {
   static String attachmentsLimit(int max) => 'Maksimal $max file per tugas.';
   static const String attachmentsUnreadable =
       'File tidak bisa dibaca. Coba pilih lagi.';
+  // Tautan lampiran saat kuota penuh (mockup tautan, TASK-P101d).
+  static const String storageLabel = 'Penyimpanan';
+  static String storageOf(String used, String limit) => '$used dari $limit';
+  static const String storageFullInfo =
+      'Penyimpanan penuh. Kamu masih bisa menyimpan tautan.';
+  static const String storageFullHint = 'Hapus file lama untuk menambah file baru.';
+  static const String linkSaveTitle = 'Simpan tautan';
+  static const String linkSaveSubtitle = 'Tanpa memakai kuota.';
+  static String linkLimitReached(int max) =>
+      'Batas $max tautan tercapai. Hapus satu tautan untuk menambah.';
+  static String linksListTitle(int count, int max) =>
+      'Tautan ($count dari $max)';
+  static const String linkAdd = '+ Tambah';
+  static const String linkMenu = 'Menu tautan';
+  static const String linkDelete = 'Hapus tautan';
+  static const String linkFieldLabel = 'Tautan';
+  static const String linkFieldHint = 'https://';
+  static const String linkPaste = 'Tempel';
+  static const String linkDescriptionLabel = 'Deskripsi';
+  static const String linkDescriptionHint = 'Misalnya: Modul praktikum bab 3';
+  static String linkUsage(int used, int max) => '$used dari $max tautan terpakai';
+  static const String linkUrlInvalid =
+      'Tautan harus diawali http:// atau https://.';
+  static const String linkDescriptionMissing =
+      'Tulis deskripsi singkat agar tautan mudah dikenali.';
+  static const String linkSaveAction = 'Simpan tautan';
+  static const String linkCancel = 'Batal';
+  static const String linkOpenTitle = 'Buka tautan?';
+  static const String linkOpenBody =
+      'Tautan ini akan terbuka di browser, di luar Relaxplan.';
+  static const String linkOpenAction = 'Buka';
+  static const String linkOpenFailed = 'Tautan belum bisa dibuka. Coba lagi ya.';
+  static const String linkCopy = 'Salin tautan';
+  static const String linkCopied = 'Tautan disalin.';
+  static String linkRowLabel(String description, String shown) =>
+      '$description, $shown';
   static const String noteAttachmentsAdd = 'Tambah lampiran';
   static String noteAttachmentsCount(int count) => '$count lampiran';
   static const String attachmentsSomeNotSavedNote =

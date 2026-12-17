@@ -31,12 +31,11 @@ final attachmentsOfOwnerProvider = StreamProvider.autoDispose
 final attachmentByIdProvider = StreamProvider.autoDispose
     .family<Attachment?, String>((ref, id) {
       final AppDatabase db = ref.watch(appDatabaseProvider);
-      return (db.select(db.attachments)
-            ..where(
-              (a) =>
-                  a.id.equals(id) &
-                  a.transferState.equals(AttachmentTransfer.deleting).not(),
-            ))
+      return (db.select(db.attachments)..where(
+            (a) =>
+                a.id.equals(id) &
+                a.transferState.equals(AttachmentTransfer.deleting).not(),
+          ))
           .watchSingleOrNull();
     });
 

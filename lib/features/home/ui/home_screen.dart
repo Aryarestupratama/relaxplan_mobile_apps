@@ -203,7 +203,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             ],
           ),
           SizedBox(height: space.md),
-          if (categories.isNotEmpty && (!blank || hasCategoryTasks)) ...<Widget>[
+          if (categories.isNotEmpty &&
+              (!blank || hasCategoryTasks)) ...<Widget>[
             HomeCategoryChips(
               categories: categories,
               selectedId: categoryId,

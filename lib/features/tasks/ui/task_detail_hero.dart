@@ -59,10 +59,7 @@ class TaskDetailHero extends StatelessWidget {
             ),
             SizedBox(width: space.sm),
             Flexible(
-              child: Text(
-                cat?.name ?? AppTexts.noCategory,
-                style: text.small,
-              ),
+              child: Text(cat?.name ?? AppTexts.noCategory, style: text.small),
             ),
           ],
         ),

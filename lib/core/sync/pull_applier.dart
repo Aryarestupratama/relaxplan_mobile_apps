@@ -125,9 +125,7 @@ class PullApplier {
       case SyncEntity.attachment:
         // Berkas lokalnya (cache atau salinan) dibersihkan oleh
         // `AttachmentUploader` setelah putaran sinkron.
-        await (_db.delete(
-          _db.attachments,
-        )..where((a) => a.id.equals(id))).go();
+        await (_db.delete(_db.attachments)..where((a) => a.id.equals(id))).go();
       case SyncEntity.settings:
         return false;
     }

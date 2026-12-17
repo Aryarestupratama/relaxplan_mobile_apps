@@ -204,7 +204,11 @@ class _MetaLine extends StatelessWidget {
           Row(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              Icon(RbIcons.clock, size: RbSize.iconSmall, color: colors.warning),
+              Icon(
+                RbIcons.clock,
+                size: RbSize.iconSmall,
+                color: colors.warning,
+              ),
               SizedBox(width: space.xs),
               Flexible(
                 child: Text(

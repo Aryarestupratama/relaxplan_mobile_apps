@@ -52,10 +52,7 @@ class TaskDetailNotes extends ConsumerWidget {
                   SizedBox(width: space.sm),
                   Expanded(child: Text(note.topic, style: text.body)),
                   SizedBox(width: space.sm),
-                  Text(
-                    TaskLabels.dayMonth(note.noteDate),
-                    style: text.caption,
-                  ),
+                  Text(TaskLabels.dayMonth(note.noteDate), style: text.caption),
                 ],
               ),
             ),
@@ -70,8 +67,7 @@ class TaskDetailNotes extends ConsumerWidget {
           alignment: AlignmentDirectional.centerStart,
           child: TextButton.icon(
             key: const Key('task_detail_add_note'),
-            onPressed: () =>
-                context.push(AppRoutes.noteNewForTask(taskId)),
+            onPressed: () => context.push(AppRoutes.noteNewForTask(taskId)),
             icon: const Icon(RbIcons.add, size: RbSize.iconSmall),
             label: const Text(AppTexts.noteAdd),
           ),

@@ -28,10 +28,8 @@ abstract final class AttachmentTypes {
     'jpeg': 'image/jpeg',
     'png': 'image/png',
     'pdf': 'application/pdf',
-    'xlsx':
-        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-    'docx':
-        'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    'xlsx': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    'docx': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
   };
 
   /// Ekstensi yang boleh dipilih (tanpa titik), untuk filter pemilih berkas.

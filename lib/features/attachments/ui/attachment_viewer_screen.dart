@@ -162,9 +162,8 @@ class _AttachmentViewerScreenState
       await ref.read(attachmentRepositoryProvider).remove(attachment.id);
     } on Object {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(const SnackBar(content: Text(AppTexts.errorGeneric)));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(const SnackBar(content: Text(AppTexts.errorGeneric)));
       }
       return;
     }
@@ -248,56 +247,53 @@ class _AttachmentViewerScreenState
                     unawaited(_detach(attachment));
                 }
               },
-              itemBuilder: (BuildContext context) =>
-                  <PopupMenuEntry<_Menu>>[
-                    PopupMenuItem<_Menu>(
-                      key: const Key('attachment_menu_download'),
-                      value: _Menu.download,
-                      child: Row(
-                        children: <Widget>[
-                          Icon(
-                            RbIcons.download,
-                            size: RbSize.iconSmall,
-                            color: colors.primary,
-                          ),
-                          SizedBox(width: space.sm),
-                          const Flexible(child: Text(AppTexts.viewerDownload)),
-                        ],
+              itemBuilder: (BuildContext context) => <PopupMenuEntry<_Menu>>[
+                PopupMenuItem<_Menu>(
+                  key: const Key('attachment_menu_download'),
+                  value: _Menu.download,
+                  child: Row(
+                    children: <Widget>[
+                      Icon(
+                        RbIcons.download,
+                        size: RbSize.iconSmall,
+                        color: colors.primary,
                       ),
-                    ),
-                    PopupMenuItem<_Menu>(
-                      key: const Key('attachment_menu_open_external'),
-                      value: _Menu.openExternal,
-                      child: Row(
-                        children: <Widget>[
-                          Icon(
-                            RbIcons.externalLink,
-                            size: RbSize.iconSmall,
-                            color: colors.primary,
-                          ),
-                          SizedBox(width: space.sm),
-                          const Flexible(
-                            child: Text(AppTexts.viewerOpenExternal),
-                          ),
-                        ],
+                      SizedBox(width: space.sm),
+                      const Flexible(child: Text(AppTexts.viewerDownload)),
+                    ],
+                  ),
+                ),
+                PopupMenuItem<_Menu>(
+                  key: const Key('attachment_menu_open_external'),
+                  value: _Menu.openExternal,
+                  child: Row(
+                    children: <Widget>[
+                      Icon(
+                        RbIcons.externalLink,
+                        size: RbSize.iconSmall,
+                        color: colors.primary,
                       ),
-                    ),
-                    PopupMenuItem<_Menu>(
-                      key: const Key('attachment_menu_detach'),
-                      value: _Menu.detach,
-                      child: Row(
-                        children: <Widget>[
-                          Icon(
-                            RbIcons.unlink,
-                            size: RbSize.iconSmall,
-                            color: colors.primary,
-                          ),
-                          SizedBox(width: space.sm),
-                          const Flexible(child: Text(AppTexts.viewerDetach)),
-                        ],
+                      SizedBox(width: space.sm),
+                      const Flexible(child: Text(AppTexts.viewerOpenExternal)),
+                    ],
+                  ),
+                ),
+                PopupMenuItem<_Menu>(
+                  key: const Key('attachment_menu_detach'),
+                  value: _Menu.detach,
+                  child: Row(
+                    children: <Widget>[
+                      Icon(
+                        RbIcons.unlink,
+                        size: RbSize.iconSmall,
+                        color: colors.primary,
                       ),
-                    ),
-                  ],
+                      SizedBox(width: space.sm),
+                      const Flexible(child: Text(AppTexts.viewerDetach)),
+                    ],
+                  ),
+                ),
+              ],
             ),
         ],
       ),
@@ -425,7 +421,11 @@ class _FileBody extends StatelessWidget {
               child: SizedBox(
                 width: RbSize.illustration,
                 height: RbSize.illustration,
-                child: Icon(RbIcons.file, size: RbSize.icon, color: colors.primary),
+                child: Icon(
+                  RbIcons.file,
+                  size: RbSize.icon,
+                  color: colors.primary,
+                ),
               ),
             ),
           ),

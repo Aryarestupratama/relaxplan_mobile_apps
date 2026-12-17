@@ -42,9 +42,7 @@ class TaskFormChip extends StatelessWidget {
       child: Material(
         color: selected ? colors.softLavender : colors.card,
         shape: StadiumBorder(
-          side: BorderSide(
-            color: selected ? colors.primary : colors.border,
-          ),
+          side: BorderSide(color: selected ? colors.primary : colors.border),
         ),
         child: InkWell(
           customBorder: const StadiumBorder(),
@@ -61,10 +59,7 @@ class TaskFormChip extends StatelessWidget {
                   Icon(icon, size: RbSize.iconSmall, color: iconColor ?? ink),
                   SizedBox(width: space.sm),
                   Flexible(
-                    child: Text(
-                      label,
-                      style: text.small.copyWith(color: ink),
-                    ),
+                    child: Text(label, style: text.small.copyWith(color: ink)),
                   ),
                 ],
               ),

@@ -115,9 +115,7 @@ class SplitFailureView extends StatelessWidget {
                           SplitLabels.approx(draft.minutes),
                         ),
                         key: const Key('split_input_summary'),
-                        style: text.small.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
+                        style: text.small.copyWith(fontWeight: FontWeight.w600),
                       ),
                       SizedBox(height: space.xs),
                       TextButton(
@@ -136,9 +134,7 @@ class SplitFailureView extends StatelessWidget {
                           excludeSemantics: true,
                           child: Text(
                             AppTexts.splitInputEdit,
-                            style: const TextStyle(
-                              fontWeight: FontWeight.w700,
-                            ),
+                            style: const TextStyle(fontWeight: FontWeight.w700),
                           ),
                         ),
                       ),

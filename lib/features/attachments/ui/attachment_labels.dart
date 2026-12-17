@@ -17,6 +17,26 @@ abstract final class AttachmentLabels {
     return '$mb MB';
   }
 
+  /// "50 MB" bila bulat, selain itu "49,5 MB" (kartu Penyimpanan).
+  static String megabytes(int bytes) {
+    final double mb = bytes / _mb;
+    final String text = mb == mb.roundToDouble()
+        ? mb.round().toString()
+        : mb.toStringAsFixed(1).replaceAll('.', ',');
+    return '$text MB';
+  }
+
+  /// Tautan tanpa skema untuk ditampilkan: "drive.example.com/modul".
+  static String linkDisplay(String url) {
+    final Uri? uri = Uri.tryParse(url);
+    if (uri == null || uri.host.isEmpty) {
+      return url;
+    }
+    final String path = uri.path == '/' ? '' : uri.path;
+    final String query = uri.hasQuery ? '?${uri.query}' : '';
+    return '${uri.host}$path$query';
+  }
+
   static int get maxMb => AppConstants.attachmentFileMaxBytes ~/ _mb;
 
   /// Pesan untuk satu penolakan sisi klien (RULE-P040: tanpa nama berkas).

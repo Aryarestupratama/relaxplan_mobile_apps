@@ -1478,10 +1478,7 @@ void main() {
       await _fillAndSubmit(tester);
 
       expect(find.text(AppTexts.splitInputTitle), findsOneWidget);
-      expect(
-        find.text('Laporan · 6–8 Des · 1 jam per hari'),
-        findsOneWidget,
-      );
+      expect(find.text('Laporan · 6–8 Des · 1 jam per hari'), findsOneWidget);
       expect(
         find.descendant(
           of: find.byKey(const Key('split_edit')),
@@ -1503,13 +1500,7 @@ void main() {
           kind: ApiErrorKind.server,
           message: 'abaikan',
         );
-      await _pump(
-        tester,
-        planner,
-        _Consent(),
-        clock: () => start,
-        tall: false,
-      );
+      await _pump(tester, planner, _Consent(), clock: () => start, tall: false);
       await tester.ensureVisible(find.byKey(const Key('split_submit')));
       await _fillAndSubmit(tester);
 

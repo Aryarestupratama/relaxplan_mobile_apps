@@ -62,7 +62,9 @@ class SplitTimelineRow extends StatelessWidget {
                     ),
                   if (icon != null)
                     Positioned(
-                      top: dotTop - (RbSize.splitRailIcon - RbSize.splitRailDot) / 2,
+                      top:
+                          dotTop -
+                          (RbSize.splitRailIcon - RbSize.splitRailDot) / 2,
                       child: Container(
                         color: colors.pageBg,
                         child: Icon(

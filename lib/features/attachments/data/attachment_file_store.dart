@@ -51,7 +51,10 @@ class AttachmentFileStore {
   /// Membuang berkas yang tidak punya baris lampiran. Berkas yang lebih muda
   /// dari [minAge] dibiarkan: salinannya bisa baru ditulis dan barisnya
   /// belum ada.
-  Future<void> deleteExcept(Set<String> keepIds, {required Duration minAge}) async {
+  Future<void> deleteExcept(
+    Set<String> keepIds, {
+    required Duration minAge,
+  }) async {
     final Directory dir = await _directory();
     final DateTime cutoff = DateTime.now().subtract(minAge);
     await for (final FileSystemEntity entity in dir.list()) {

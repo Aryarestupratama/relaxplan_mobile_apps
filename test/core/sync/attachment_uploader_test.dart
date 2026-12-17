@@ -80,9 +80,8 @@ void main() {
     }
   }
 
-  Future<Attachment> rowOf(String id) => (db.select(
-    db.attachments,
-  )..where((a) => a.id.equals(id))).getSingle();
+  Future<Attachment> rowOf(String id) =>
+      (db.select(db.attachments)..where((a) => a.id.equals(id))).getSingle();
 
   test('mengunggah multipart dengan id, pemilik, dan berkas', () async {
     await queue('a1');
@@ -92,10 +91,11 @@ void main() {
     expect(request.method, 'POST');
     expect(request.path, '/relaxplan/attachments');
     final FormData form = request.data as FormData;
-    expect(
-      Map<String, String>.fromEntries(form.fields),
-      <String, String>{'id': 'a1', 'owner_type': 'task', 'owner_id': 't1'},
-    );
+    expect(Map<String, String>.fromEntries(form.fields), <String, String>{
+      'id': 'a1',
+      'owner_type': 'task',
+      'owner_id': 't1',
+    });
     expect(form.files.single.key, 'file');
     expect(form.files.single.value.filename, 'laporan.pdf');
     final Attachment row = await rowOf('a1');
@@ -125,14 +125,17 @@ void main() {
     expect(await files.exists('a1'), isFalse);
   });
 
-  test('berkas antrean hilang: ditandai gagal tanpa menyentuh jaringan', () async {
-    await queue('a1', withFile: false);
-    await uploader.run();
-    final Attachment row = await rowOf('a1');
-    expect(row.transferState, AttachmentTransfer.failed);
-    expect(row.lastErrorCode, 'file_missing');
-    expect(adapter.requests, isEmpty);
-  });
+  test(
+    'berkas antrean hilang: ditandai gagal tanpa menyentuh jaringan',
+    () async {
+      await queue('a1', withFile: false);
+      await uploader.run();
+      final Attachment row = await rowOf('a1');
+      expect(row.transferState, AttachmentTransfer.failed);
+      expect(row.lastErrorCode, 'file_missing');
+      expect(adapter.requests, isEmpty);
+    },
+  );
 
   test('penolakan pasti menandai gagal dengan kodenya dan lanjut', () async {
     await queue('a1', createdAt: '2026-12-17T08:30:00.000Z');
@@ -182,11 +185,7 @@ void main() {
     await expectLater(
       uploader.run(),
       throwsA(
-        isA<ApiException>().having(
-          (e) => e.kind,
-          'kind',
-          ApiErrorKind.offline,
-        ),
+        isA<ApiException>().having((e) => e.kind, 'kind', ApiErrorKind.offline),
       ),
     );
     expect((await rowOf('a1')).transferState, AttachmentTransfer.queued);
@@ -223,7 +222,9 @@ void main() {
   test('berkas tanpa baris dibersihkan setelah masa tenggang', () async {
     await files.writeBytes('yatim', <int>[1]);
     final File orphan = await files.fileFor('yatim');
-    await orphan.setLastModified(DateTime.now().subtract(const Duration(hours: 1)));
+    await orphan.setLastModified(
+      DateTime.now().subtract(const Duration(hours: 1)),
+    );
     await files.writeBytes('baru', <int>[1]);
     await uploader.run();
     expect(await files.exists('yatim'), isFalse);

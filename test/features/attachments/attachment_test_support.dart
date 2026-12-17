@@ -52,10 +52,9 @@ ResponseBody jsonBody(Object body, {int status = 200}) {
   );
 }
 
-ResponseBody errorBody(String code, int status) =>
-    jsonBody(<String, Object?>{
-      'error': <String, Object?>{'code': code, 'message': 'pesan'},
-    }, status: status);
+ResponseBody errorBody(String code, int status) => jsonBody(<String, Object?>{
+  'error': <String, Object?>{'code': code, 'message': 'pesan'},
+}, status: status);
 
 ResponseBody bytesBody(List<int> bytes, {int status = 200}) {
   return ResponseBody.fromBytes(

@@ -40,10 +40,7 @@ abstract final class SplitConflicts {
   }) {
     final Map<String, SplitConflict> result = <String, SplitConflict>{};
     for (final SplitItem item in items) {
-      final ({int start, int end})? span = _span(
-        item.startTime,
-        item.endTime,
-      );
+      final ({int start, int end})? span = _span(item.startTime, item.endTime);
       if (span == null) {
         continue;
       }

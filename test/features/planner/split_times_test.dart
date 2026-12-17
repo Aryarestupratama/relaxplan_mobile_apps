@@ -179,10 +179,11 @@ void main() {
     }
 
     test('jam dan pengingat diteruskan; pengingat urut menurun', () {
-      final PlanDraft plan = build(
-        <int>{30, 1440, 60},
-        _result(<SplitItem>[_item('2026-12-06', 100)]),
-      );
+      final PlanDraft plan = build(<int>{
+        30,
+        1440,
+        60,
+      }, _result(<SplitItem>[_item('2026-12-06', 100)]));
       expect(plan.reminderOffsets, '1440,60,30');
       expect(plan.parts.single.startTime, '19:00');
       expect(plan.parts.single.endTime, '21:00');
@@ -217,49 +218,52 @@ void main() {
 
     tearDown(() => db.close());
 
-    test('tugas hasil memakai jam blok, tenggat = jam selesai, pengingat', () async {
-      await plans.apply(
-        const PlanDraft(
-          title: 'Laporan',
-          categoryId: null,
-          startDate: '2026-12-06',
-          endDate: '2026-12-07',
-          minutesPerDay: 120,
-          skipWeekdays: null,
-          methodKey: 'even_spread',
-          aiText: true,
-          reminderOffsets: '60,30',
-          parts: <PlanPartDraft>[
-            PlanPartDraft(
-              date: '2026-12-06',
-              portionPercent: 50,
-              minutes: 120,
-              title: 'Satu',
-              description: null,
-              startTime: '19:00',
-              endTime: '21:00',
-            ),
-            PlanPartDraft(
-              date: '2026-12-07',
-              portionPercent: 50,
-              minutes: 120,
-              title: 'Dua',
-              description: null,
-              startTime: '19:00',
-              endTime: '21:00',
-            ),
-          ],
-        ),
-      );
-      final List<Task> tasks = await db.select(db.tasks).get();
-      expect(tasks, hasLength(2));
-      for (final Task task in tasks) {
-        expect(task.startTime, '19:00');
-        expect(task.endTime, '21:00');
-        expect(task.dueTime, '21:00');
-        expect(task.reminderOffsets, '60,30');
-      }
-    });
+    test(
+      'tugas hasil memakai jam blok, tenggat = jam selesai, pengingat',
+      () async {
+        await plans.apply(
+          const PlanDraft(
+            title: 'Laporan',
+            categoryId: null,
+            startDate: '2026-12-06',
+            endDate: '2026-12-07',
+            minutesPerDay: 120,
+            skipWeekdays: null,
+            methodKey: 'even_spread',
+            aiText: true,
+            reminderOffsets: '60,30',
+            parts: <PlanPartDraft>[
+              PlanPartDraft(
+                date: '2026-12-06',
+                portionPercent: 50,
+                minutes: 120,
+                title: 'Satu',
+                description: null,
+                startTime: '19:00',
+                endTime: '21:00',
+              ),
+              PlanPartDraft(
+                date: '2026-12-07',
+                portionPercent: 50,
+                minutes: 120,
+                title: 'Dua',
+                description: null,
+                startTime: '19:00',
+                endTime: '21:00',
+              ),
+            ],
+          ),
+        );
+        final List<Task> tasks = await db.select(db.tasks).get();
+        expect(tasks, hasLength(2));
+        for (final Task task in tasks) {
+          expect(task.startTime, '19:00');
+          expect(task.endTime, '21:00');
+          expect(task.dueTime, '21:00');
+          expect(task.reminderOffsets, '60,30');
+        }
+      },
+    );
   });
 
   group('SplitConflicts', () {

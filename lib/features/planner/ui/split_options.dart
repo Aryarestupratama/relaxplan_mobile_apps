@@ -130,7 +130,9 @@ class _PeriodCard extends StatelessWidget {
                       label,
                       style: text.small.copyWith(
                         color: colors.primary,
-                        fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                        fontWeight: selected
+                            ? FontWeight.w700
+                            : FontWeight.w500,
                       ),
                     ),
                   ),
@@ -235,7 +237,9 @@ class _ReminderRow extends StatelessWidget {
                       label,
                       style: text.small.copyWith(
                         color: colors.primary,
-                        fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                        fontWeight: selected
+                            ? FontWeight.w700
+                            : FontWeight.w500,
                       ),
                     ),
                   ),

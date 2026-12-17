@@ -68,9 +68,7 @@ Future<TaskChoice<T>?> showTaskChoiceSheet<T>(
                         color: choice.iconColor ?? colors.primary,
                       ),
                       SizedBox(width: space.sm),
-                      Expanded(
-                        child: Text(choice.label, style: text.body),
-                      ),
+                      Expanded(child: Text(choice.label, style: text.body)),
                       if (choice.value == selected)
                         Icon(
                           RbIcons.check,

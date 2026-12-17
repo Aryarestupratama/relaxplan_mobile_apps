@@ -24,17 +24,21 @@ import 'package:relaxplan/features/tasks/ui/task_detail_screen.dart';
 import '../../a11y/a11y_helpers.dart';
 import 'task_fixtures.dart';
 
-Note _note(String id, String topic, {String? taskId, String date = '2026-12-03'}) =>
-    Note(
-      id: id,
-      taskId: taskId,
-      noteDate: date,
-      topic: topic,
-      isPinned: false,
-      createdAt: '2026-12-03T01:00:00.000Z',
-      updatedAt: '2026-12-03T01:00:00.000Z',
-      isDeleted: false,
-    );
+Note _note(
+  String id,
+  String topic, {
+  String? taskId,
+  String date = '2026-12-03',
+}) => Note(
+  id: id,
+  taskId: taskId,
+  noteDate: date,
+  topic: topic,
+  isPinned: false,
+  createdAt: '2026-12-03T01:00:00.000Z',
+  updatedAt: '2026-12-03T01:00:00.000Z',
+  isDeleted: false,
+);
 
 class _FakeTaskActions implements TaskActions {
   @override
@@ -401,7 +405,10 @@ void main() {
     testWidgets('tanpa pengingat tugas tidak ada baris Ingatkan', (
       tester,
     ) async {
-      await pump(tester, task: makeTask(id: 't1', dueDate: '2026-12-04'));
+      await pump(
+        tester,
+        task: makeTask(id: 't1', dueDate: '2026-12-04'),
+      );
       expect(find.byKey(const Key('task_detail_remind')), findsNothing);
     });
 
@@ -413,23 +420,24 @@ void main() {
       expect(find.byKey(const Key('task_detail_time')), findsNothing);
     });
 
-    testWidgets('Catatan belajar: hanya catatan tugas ini, plus tautan tambah', (
-      tester,
-    ) async {
-      await pump(
-        tester,
-        task: makeTask(id: 't1'),
-        notes: <Note>[
-          _note('n1', 'Konsep termodinamika bab 3', taskId: 't1'),
-          _note('n2', 'Catatan tugas lain', taskId: 't2'),
-        ],
-      );
-      expect(find.text('Catatan belajar'), findsOneWidget);
-      expect(find.text('Konsep termodinamika bab 3'), findsOneWidget);
-      expect(find.text('3 Des'), findsOneWidget);
-      expect(find.text('Catatan tugas lain'), findsNothing);
-      expect(find.byKey(const Key('task_detail_add_note')), findsOneWidget);
-    });
+    testWidgets(
+      'Catatan belajar: hanya catatan tugas ini, plus tautan tambah',
+      (tester) async {
+        await pump(
+          tester,
+          task: makeTask(id: 't1'),
+          notes: <Note>[
+            _note('n1', 'Konsep termodinamika bab 3', taskId: 't1'),
+            _note('n2', 'Catatan tugas lain', taskId: 't2'),
+          ],
+        );
+        expect(find.text('Catatan belajar'), findsOneWidget);
+        expect(find.text('Konsep termodinamika bab 3'), findsOneWidget);
+        expect(find.text('3 Des'), findsOneWidget);
+        expect(find.text('Catatan tugas lain'), findsNothing);
+        expect(find.byKey(const Key('task_detail_add_note')), findsOneWidget);
+      },
+    );
 
     testWidgets('kalimat penutup tampil', (tester) async {
       await pump(tester, task: makeTask(id: 't1'));
