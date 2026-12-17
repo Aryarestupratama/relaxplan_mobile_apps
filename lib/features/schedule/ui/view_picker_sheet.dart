@@ -9,7 +9,7 @@ import 'package:relaxplan/features/schedule/state/view_option.dart';
 import 'package:relaxplan/features/schedule/ui/view_option_card.dart';
 import 'package:relaxplan/shared/widgets/app_bottom_sheet.dart';
 
-/// Membuka sheet "Pilih tampilan" (SCR-P26, mockup 16). Pilihan hanya
+/// Membuka sheet "Pilih tampilan" (SCR-P26, mockup 16 dan 20). Pilihan hanya
 /// disorot di sheet; tampilan berganti setelah "Terapkan tampilan". Bila
 /// hasilnya tampilan lain dari [current], rute Jadwal diganti ke tampilan
 /// itu. Memakai `replace` agar layar di bawahnya (mis. Beranda) tetap ada.
@@ -63,7 +63,7 @@ class _ViewOptionsState extends State<_ViewOptions> {
                     ViewOption.list,
                     const Key('view_option_list'),
                     RbIcons.viewList,
-                    colors.softSky,
+                    colors.softLavender,
                     AppTexts.viewListLabel,
                     AppTexts.viewListHint,
                   ),
@@ -81,7 +81,7 @@ class _ViewOptionsState extends State<_ViewOptions> {
                     ViewOption.eisenhower,
                     const Key('view_option_eisenhower'),
                     RbIcons.viewEisenhower,
-                    colors.softPeach,
+                    colors.softLavender,
                     AppTexts.viewEisenhowerLabel,
                     AppTexts.viewEisenhowerHint,
                   ),
@@ -90,7 +90,7 @@ class _ViewOptionsState extends State<_ViewOptions> {
                     ViewOption.kanban,
                     const Key('view_option_kanban'),
                     RbIcons.viewKanban,
-                    colors.softMint,
+                    colors.softLavender,
                     AppTexts.viewKanbanLabel,
                     AppTexts.viewKanbanHint,
                   ),

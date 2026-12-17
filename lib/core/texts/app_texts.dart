@@ -1164,13 +1164,12 @@ abstract final class AppTexts {
   static const String viewListLabel = 'Daftar';
   static const String viewListHint = 'Semua tugas dalam satu daftar.';
   static const String viewScheduleLabel = 'Jadwal';
-  static const String viewScheduleHint =
-      'Lihat tugas berdasarkan jam dan hari.';
+  static const String viewScheduleHint = 'Tugas berdasarkan jam dan hari.';
   static const String viewEisenhowerLabel = 'Eisenhower';
   static const String viewEisenhowerHint =
-      'Kelompokkan berdasarkan penting dan mendesak.';
+      'Dikelompokkan penting dan mendesak.';
   static const String viewKanbanLabel = 'Kanban';
-  static const String viewKanbanHint = 'Pindahkan tugas antar status.';
+  static const String viewKanbanHint = 'Dipindahkan antar status.';
   static const String viewSoon = 'Segera hadir';
   static const String viewApply = 'Terapkan tampilan';
   static const String weekPrevious = 'Minggu sebelumnya';

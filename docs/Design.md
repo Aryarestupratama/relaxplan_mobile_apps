@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Design System dan Spesifikasi Layar
-Version: 0.67 | Status: Draft | Last updated: 2026-12-17
+Version: 0.68 | Status: Draft | Last updated: 2026-12-17
 Depends on: PRD Relaxplan Mobile, Architecture Relaxplan Mobile, Design RelaxMate Mobile, Design RelaxBoss (web) | Owner: Founder (solo developer)
 
 Label: `[Verified]` ada sumber, `[Assumption]` bisa diubah. Kedalaman: **Lite**. Platform: Android (phone) dulu, mode terang, portrait saja. Tata letak layar yang tidak tertulis dibangun sederhana (fungsi dulu) memakai token dan komponen di dokumen ini (RULE-P007). **Layar yang sudah dibangun: SCR-P18 (Pengaturan, Fase 1), SCR-P09 (Beranda), SCR-P10 (Tambah dan ubah tugas), SCR-P11 (Detail tugas), dan SCR-P12 (Tugas, tampilan Daftar), dan SCR-P03 s.d. SCR-P06 (Daftar, Masuk, Lupa kata sandi, Cek email), SCR-P20 (Hapus akun), SCR-P47 (teks Ketentuan dan Privasi), SCR-P22 (Perbarui aplikasi), SCR-P07 (Penyiapan, notifikasi dan jam tidur), SCR-P31 (Pengaturan tidur dan istirahat), SCR-P21 (Kontak bantuan), dan SCR-P02 (Onboarding); lihat bagian 4.**
@@ -459,3 +459,4 @@ Jangan memakai: "gagal", "malas", "buruk", "terlambat!", hitungan streak, atau k
 | 0.65 | 2026-12-15 | SCR-P46 dan layar chat Relaxmate dihapus; teks Akun dan Hapus akun tidak lagi menyebut Relaxmate (selaras kode). Belum dijalankan. |
 | 0.66 | 2026-12-17 | SCR-P24 selaras mockup 18 (Jadwal harian): blok bentrok ditumpuk dalam satu baris jam (tidak lagi berdampingan; CMP-P20), tanpa kotak centang dan berbendera prioritas; rentang jam "08.00 - 10.00" berikon jam; ringkasan bentrok bertepi `warning`. Belum dijalankan. |
 | 0.67 | 2026-12-17 | SCR-P24 (mockup 18) dikonfirmasi founder. SCR-P25 selaras mockup 19: kartu hari terpilih berisi rentang jam di atas judul, lalu kategori (titik), "Dari AI" dan prioritas sebagai teks polos. Belum dijalankan. |
+| 0.68 | 2026-12-17 | SCR-P25 (mockup 19) dikonfirmasi founder. SCR-P26 selaras mockup 20: kotak ikon lavender seragam (putih bila terpilih), keterangan kartu diubah; Eisenhower dan Kanban tetap "Segera hadir". SCR-P32 (mockup 21) sudah selaras; selisih di OQ-P44. Belum dijalankan. |

@@ -6,8 +6,8 @@ import 'package:relaxplan/core/theme/rb_radius.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/shared/widgets/app_chip.dart';
 
-/// Satu kartu pilihan di sheet "Pilih tampilan" (mockup 16): kotak ikon
-/// pastel, judul, keterangan, dan lingkaran pilihan di kanan.
+/// Satu kartu pilihan di sheet "Pilih tampilan" (mockup 16 dan 20): kotak
+/// ikon lavender (putih bila kartu terpilih), judul, keterangan, dan lingkaran pilihan di kanan.
 ///
 /// Bila [onTap] kosong, pilihan belum tersedia: kartu tidak dapat disentuh,
 /// lingkaran pilihan diganti chip "Segera hadir" (makna tidak hanya lewat
@@ -25,7 +25,7 @@ class ViewOptionCard extends StatelessWidget {
 
   final IconData icon;
 
-  /// Pastel kotak ikon (token kategori; teks dan ikon tetap navy).
+  /// Latar kotak ikon; kartu terpilih memakai warna kartu (mockup 20).
   final Color iconBackground;
   final String title;
   final String hint;
@@ -67,7 +67,7 @@ class ViewOptionCard extends StatelessWidget {
                 width: RbSize.settingsIconBox,
                 height: RbSize.settingsIconBox,
                 decoration: BoxDecoration(
-                  color: iconBackground,
+                  color: selected ? colors.card : iconBackground,
                   borderRadius: RbRadius.card,
                 ),
                 child: Icon(icon, size: RbSize.icon, color: colors.primary),
