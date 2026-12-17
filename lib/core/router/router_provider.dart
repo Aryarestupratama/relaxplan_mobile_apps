@@ -17,6 +17,7 @@ import 'package:relaxplan/features/home/ui/home_screen.dart';
 import 'package:relaxplan/features/inbox/ui/inbox_screen.dart';
 import 'package:relaxplan/features/legal/data/legal_kind.dart';
 import 'package:relaxplan/features/legal/ui/legal_screen.dart';
+import 'package:relaxplan/features/notes/ui/note_detail_screen.dart';
 import 'package:relaxplan/features/notes/ui/note_form_screen.dart';
 import 'package:relaxplan/features/notes/ui/notes_screen.dart';
 import 'package:relaxplan/features/onboarding/state/onboarding_providers.dart';
@@ -175,6 +176,11 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.noteNew,
         builder: (context, state) =>
             NoteFormScreen(initialTaskId: state.uri.queryParameters['task']),
+      ),
+      GoRoute(
+        path: AppRoutes.noteDetail,
+        builder: (context, state) =>
+            NoteDetailScreen(noteId: state.pathParameters['id'] ?? ''),
       ),
       GoRoute(
         path: AppRoutes.noteEdit,

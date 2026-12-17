@@ -59,8 +59,12 @@ abstract final class AppRoutes {
   /// Catatan baru yang sudah terhubung ke tugas [taskId].
   static String noteNewForTask(String taskId) =>
       '$noteNew?task=${Uri.encodeQueryComponent(taskId)}';
-  static const String noteEdit = '/note/:id';
+
+  /// Detail catatan (SCR-P37, mockup 34); "Ubah" di sana membuka formulir.
+  static const String noteDetail = '/note/:id';
   static String notePath(String id) => '/note/$id';
+  static const String noteEdit = '/note/:id/edit';
+  static String noteEditPath(String id) => '/note/$id/edit';
 
   /// Pencarian tugas (SCR-P34, FR-P027).
   static const String search = '/search';

@@ -6,7 +6,7 @@ import 'package:relaxplan/core/theme/rb_icons.dart';
 import 'package:relaxplan/core/theme/rb_radius.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 
-/// Kotak putus-putus \"Lampirkan file atau foto\" di formulir catatan
+/// Kotak putus-putus "Lampirkan file atau foto" di formulir catatan
 /// (mockup 33). Membuka sheet Lampiran lewat [onTap].
 class NoteAttachBox extends StatelessWidget {
   const NoteAttachBox({super.key, required this.label, required this.onTap});

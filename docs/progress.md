@@ -57,7 +57,7 @@ Fase 1: TASK-P001 s.d. P061 dan P063 **Done** (kecuali P062 di bawah).
 | TASK-P078 | Dialog bentrok jam tidur (SCR-P32) | Done |
 | TASK-P079 | Kotak Notifikasi lokal (SCR-P33) | Done |
 | TASK-P080 | Pencarian tugas (SCR-P34) | Done |
-| TASK-P083 | Selaraskan semua UI dengan mockup (RULE-P056), per kelompok saat mockup diserahkan; Done bila semua kelompok yang diserahkan selaras dan diuji | Doing: kelompok Catatan daftar (mockup 32) dan Catatan baru (mockup 33; tanpa toolbar format, OQ-P87; belum dijalankan) menunggu uji founder; kelompok sebelumnya Done |
+| TASK-P083 | Selaraskan semua UI dengan mockup (RULE-P056), per kelompok saat mockup diserahkan; Done bila semua kelompok yang diserahkan selaras dan diuji | Doing: kelompok Detail catatan (mockup 34; belum dijalankan; tanpa tombol bagikan, tanpa format isi) menunggu uji founder; Catatan daftar (32) dan Catatan baru (33) lolos uji founder 2026-12-17 |
 | TASK-P090 | Backend: `relaxplan_notes` dan sinkron `note` | Done |
 | TASK-P091 | Drift dan `SyncEngine` untuk catatan | Done |
 | TASK-P092 | Daftar Catatan | Done |

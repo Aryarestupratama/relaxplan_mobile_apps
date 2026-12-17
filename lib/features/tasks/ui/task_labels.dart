@@ -87,6 +87,15 @@ abstract final class TaskLabels {
     return DateFormat('EEE, d MMM y', _locale).format(date);
   }
 
+  /// Tanggal panjang, mis. "Selasa, 15 Desember 2026" (Detail catatan).
+  static String longDate(String date) {
+    final DateTime? parsed = FloatingTime.parseDate(date);
+    if (parsed == null) {
+      return date;
+    }
+    return DateFormat('EEEE, d MMMM y', _locale).format(parsed);
+  }
+
   /// Tanggal di pil formulir (mockup 8): "Jumat, 4 Des", dengan tahun bila
   /// bukan tahun [now].
   static String formDate(String dueDate, {required DateTime now}) {

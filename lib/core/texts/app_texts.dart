@@ -1145,6 +1145,11 @@ abstract final class AppTexts {
   static const String noteAdd = 'Tambah catatan';
   static const String noteNewTitle = 'Catatan baru';
   static const String noteEditTitle = 'Ubah catatan';
+  static const String noteDetailMore = 'Menu catatan';
+  static const String noteDetailLinked = 'Terhubung ke tugas';
+  static String noteDetailPercent(int percent) => '$percent%';
+  static const String noteDetailEncourage =
+      'Kamu sudah belajar hari ini. Itu sudah cukup berharga.';
   static const String noteSaveShort = 'Simpan';
   static const String noteSaveButton = 'Simpan catatan';
   static const String noteTopicLabel = 'Topik yang dipelajari';
