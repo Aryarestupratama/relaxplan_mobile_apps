@@ -118,6 +118,68 @@ void main() {
     expect(result?.stagedLinks.single.description, 'Modul praktikum bab 3');
   });
 
+  testWidgets('kuota belum penuh: kartu tanpa keterangan penuh', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      overrides: <Override>[
+        attachmentQuotaProvider.overrideWith(
+          (ref) async => const AttachmentQuota(
+            usedBytes: _mb,
+            limitBytes: 50 * _mb,
+            fileMaxBytes: 5 * _mb,
+            perItemMax: 3,
+            linksPerItemMax: 10,
+          ),
+        ),
+      ],
+      body: (context) => TextButton(
+        onPressed: () => showTaskAttachmentsSheet(
+          context,
+          existing: const [],
+          selection: const AttachmentSelection(),
+        ),
+        child: const Text('buka'),
+      ),
+    );
+    await tester.tap(find.text('buka'));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('task_attachments_storage')), findsOneWidget);
+    expect(
+      find.text('Penyimpanan penuh. Kamu masih bisa menyimpan tautan.'),
+      findsNothing,
+    );
+    expect(
+      find.byKey(const Key('task_attachments_save_link')),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('pemakaian belum diketahui: kartu disembunyikan', (tester) async {
+    await _pump(
+      tester,
+      overrides: <Override>[
+        attachmentQuotaProvider.overrideWith(
+          (ref) async => const AttachmentQuota.fallback(),
+        ),
+      ],
+      body: (context) => TextButton(
+        onPressed: () => showTaskAttachmentsSheet(
+          context,
+          existing: const [],
+          selection: const AttachmentSelection(),
+        ),
+        child: const Text('buka'),
+      ),
+    );
+    await tester.tap(find.text('buka'));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('task_attachments_storage')), findsNothing);
+  });
+
   testWidgets('batas 10 tautan: spanduk tampil dan Tambah nonaktif', (
     tester,
   ) async {

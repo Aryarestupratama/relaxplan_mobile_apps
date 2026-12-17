@@ -454,7 +454,8 @@ abstract final class AppTexts {
   // Sheet Lampiran pada formulir tugas (mockup P101).
   static const String chipAttachments = 'Lampiran';
   static const String attachmentsTitle = 'Lampiran';
-  static const String attachmentsHintTask = 'File atau foto untuk tugas ini.';
+  static const String attachmentsHintTask =
+      'File, foto, atau tautan untuk tugas ini.';
   static const String attachmentsPickZone = 'Pilih file atau foto';
   static String attachmentsPickHint(int maxMb) =>
       'PDF, gambar, atau dokumen, maks $maxMb MB';

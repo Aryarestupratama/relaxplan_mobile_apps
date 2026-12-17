@@ -191,13 +191,16 @@ class _TaskAttachmentsSheetState extends ConsumerState<_TaskAttachmentsSheet> {
     final space = context.rbSpace;
     final AttachmentQuota? quota = ref.watch(attachmentQuotaProvider).value;
     final bool storageFull = quota != null && quota.remainingBytes <= 0;
+    // Nilai cadangan berarti pemakaian belum diketahui (offline); kartu tidak
+    // menampilkan angka yang bisa keliru (OQ-P90).
+    final bool usageKnown =
+        quota != null && !identical(quota, const AttachmentQuota.fallback());
     final bool full = _count >= AppConstants.attachmentsPerItem || storageFull;
     final AttachmentProblem? problem = _problem;
     final List<Attachment> kept = _keptExisting;
     final List<AttachmentLink> savedLinks = _savedLinks;
     final int linkCount = savedLinks.length + _stagedLinks.length;
     final bool linkLimit = linkCount >= AppConstants.linksPerItem;
-    final bool showLinks = storageFull || linkCount > 0;
 
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
@@ -244,7 +247,7 @@ class _TaskAttachmentsSheetState extends ConsumerState<_TaskAttachmentsSheet> {
                 children: <Widget>[
                   Text(AppTexts.attachmentsHintTask, style: text.small),
                   SizedBox(height: space.md),
-                  if (storageFull) ...<Widget>[
+                  if (usageKnown) ...<Widget>[
                     _StorageCard(quota: quota),
                     SizedBox(height: space.md),
                   ],
@@ -318,13 +321,11 @@ class _TaskAttachmentsSheetState extends ConsumerState<_TaskAttachmentsSheet> {
                       padding: EdgeInsets.only(top: space.sm),
                       child: Text(AppTexts.storageFullHint, style: text.small),
                     ),
-                  if (showLinks) ...<Widget>[
-                    SizedBox(height: space.md),
-                    if (linkLimit)
-                      const _LinkLimitBanner(key: Key('link_limit_banner'))
-                    else
-                      _SaveLinkRow(onTap: () => _addLink(linkCount)),
-                  ],
+                  SizedBox(height: space.md),
+                  if (linkLimit)
+                    const _LinkLimitBanner(key: Key('link_limit_banner'))
+                  else
+                    _SaveLinkRow(onTap: () => _addLink(linkCount)),
                   if (linkCount > 0) ...<Widget>[
                     SizedBox(height: space.lg),
                     Row(
@@ -511,23 +512,22 @@ class _FileRow extends StatelessWidget {
   }
 }
 
-/// Kartu Penyimpanan saat kuota penuh (mockup tautan).
+/// Kartu Penyimpanan (mockup 10); keterangan penuh hanya saat kuota habis.
 class _StorageCard extends StatelessWidget {
   const _StorageCard({required this.quota});
 
-  final AttachmentQuota? quota;
+  final AttachmentQuota quota;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.rbColors;
     final text = context.rbText;
     final space = context.rbSpace;
-    final AttachmentQuota q = quota ?? const AttachmentQuota.fallback();
-    final String used = AttachmentLabels.megabytes(q.usedBytes);
-    final String limit = AttachmentLabels.megabytes(q.limitBytes);
-    final double value = q.limitBytes <= 0
+    final String used = AttachmentLabels.megabytes(quota.usedBytes);
+    final String limit = AttachmentLabels.megabytes(quota.limitBytes);
+    final double value = quota.limitBytes <= 0
         ? 1
-        : (q.usedBytes / q.limitBytes).clamp(0.0, 1.0);
+        : (quota.usedBytes / quota.limitBytes).clamp(0.0, 1.0);
 
     return DecoratedBox(
       key: const Key('task_attachments_storage'),
@@ -556,21 +556,23 @@ class _StorageCard extends StatelessWidget {
                 backgroundColor: colors.card,
               ),
             ),
-            SizedBox(height: space.sm),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Icon(
-                  RbIcons.info,
-                  size: RbSize.iconSmall,
-                  color: colors.textSecondary,
-                ),
-                SizedBox(width: space.xs),
-                Expanded(
-                  child: Text(AppTexts.storageFullInfo, style: text.small),
-                ),
-              ],
-            ),
+            if (quota.remainingBytes <= 0) ...<Widget>[
+              SizedBox(height: space.sm),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Icon(
+                    RbIcons.info,
+                    size: RbSize.iconSmall,
+                    color: colors.textSecondary,
+                  ),
+                  SizedBox(width: space.xs),
+                  Expanded(
+                    child: Text(AppTexts.storageFullInfo, style: text.small),
+                  ),
+                ],
+              ),
+            ],
           ],
         ),
       ),
