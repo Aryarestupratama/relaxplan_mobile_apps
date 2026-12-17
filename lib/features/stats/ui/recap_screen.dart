@@ -10,6 +10,8 @@ import 'package:relaxplan/core/router/app_routes.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
+import 'package:relaxplan/core/theme/rb_motion.dart';
+import 'package:relaxplan/core/theme/rb_radius.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/features/categories/state/category_providers.dart';
 import 'package:relaxplan/features/settings/state/settings_providers.dart';
@@ -121,7 +123,19 @@ class _RecapScreenState extends ConsumerState<RecapScreen> {
                 key: const Key('recap_best'),
                 child: Row(
                   children: <Widget>[
-                    Icon(RbIcons.check, color: colors.primary),
+                    Container(
+                      width: RbSize.settingsIconBox,
+                      height: RbSize.settingsIconBox,
+                      decoration: BoxDecoration(
+                        color: colors.softLavender,
+                        borderRadius: RbRadius.card,
+                      ),
+                      child: Icon(
+                        RbIcons.bestDay,
+                        size: RbSize.iconSmall,
+                        color: colors.primary,
+                      ),
+                    ),
                     SizedBox(width: space.md),
                     Expanded(
                       child: Text.rich(
@@ -263,14 +277,23 @@ class _RecapScreenState extends ConsumerState<RecapScreen> {
               child: Stack(
                 alignment: Alignment.center,
                 children: <Widget>[
-                  CustomPaint(
-                    size: const Size.square(176),
-                    painter: _DonutPainter(
-                      values: <int>[
-                        for (final entry in stats.byCategory) entry.value,
-                      ],
-                      fills: fills,
-                      track: colors.card,
+                  // Isian menyapu di bawah 400 ms; tanpa gerak bila pengguna
+                  // meminta pengurangan gerak (RULE-P055).
+                  TweenAnimationBuilder<double>(
+                    tween: Tween<double>(begin: 0, end: 1),
+                    duration: RbMotion.resolve(context, RbMotion.fill),
+                    curve: RbMotion.curve,
+                    builder: (_, double t, _) =>
+                        CustomPaint(
+                      size: const Size.square(176),
+                      painter: _DonutPainter(
+                        values: <int>[
+                          for (final entry in stats.byCategory) entry.value,
+                        ],
+                        fills: fills,
+                        track: colors.card,
+                        progress: t,
+                      ),
                     ),
                   ),
                   Column(
@@ -379,11 +402,15 @@ class _DonutPainter extends CustomPainter {
     required this.values,
     required this.fills,
     required this.track,
+    this.progress = 1,
   });
 
   final List<int> values;
   final List<Color> fills;
   final Color track;
+
+  /// 0 sampai 1: seberapa jauh donat sudah terisi.
+  final double progress;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -406,14 +433,19 @@ class _DonutPainter extends CustomPainter {
     final double gap = values.length > 1 ? 0.05 : 0;
     double start = -math.pi / 2;
     for (int i = 0; i < values.length; i++) {
-      final double sweep = 2 * math.pi * values[i] / total;
+      final double sweep = 2 * math.pi * values[i] / total * progress;
       paint.color = fills[math.min(i, fills.length - 1)];
-      canvas.drawArc(rect, start + gap / 2, sweep - gap, false, paint);
-      start += sweep;
+      if (sweep > gap) {
+        canvas.drawArc(rect, start + gap / 2, sweep - gap, false, paint);
+      }
+      start += 2 * math.pi * values[i] / total;
     }
   }
 
   @override
   bool shouldRepaint(_DonutPainter old) =>
-      old.values != values || old.fills != fills || old.track != track;
+      old.values != values ||
+      old.fills != fills ||
+      old.track != track ||
+      old.progress != progress;
 }

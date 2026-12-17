@@ -150,4 +150,7 @@ abstract final class RbIcons {
   static const IconData moodTired = LucideIcons.frown;
   static const IconData moodOkay = LucideIcons.meh;
   static const IconData moodGood = LucideIcons.smile;
+
+  /// Kartu "Bagian terbaik" di Rekap minggu.
+  static const IconData bestDay = LucideIcons.star;
 }

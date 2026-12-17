@@ -11,6 +11,9 @@ abstract final class RbMotion {
   /// Animasi centang tugas (di bawah 300 ms).
   static const Duration check = Duration(milliseconds: 250);
 
+  /// Animasi isian donat dan cincin ringkasan (di bawah 400 ms; mockup 44).
+  static const Duration fill = Duration(milliseconds: 350);
+
   /// Lama Snack tampil.
   static const Duration snack = Duration(seconds: 4);
 
