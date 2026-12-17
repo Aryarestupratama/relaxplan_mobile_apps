@@ -587,6 +587,51 @@ void main() {
     expect(find.text('Offline'), findsOneWidget);
   });
 
+  testWidgets('offline dengan tugas: kartu Bagi dengan AI nonaktif tampil', (
+    tester,
+  ) async {
+    _useTallScreen(tester);
+    await tester.pumpWidget(
+      _app(
+        _FakeActions(),
+        syncStatus: SyncStatus.offline,
+        tasks: <Task>[
+          makeTask(id: 'a', title: 'Baca bab 3', dueDate: '2026-12-06'),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('ai_offline_card')), findsOneWidget);
+    expect(find.text('Bagi dengan AI butuh internet.'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('ai_offline_card')));
+    await tester.pumpAndSettle();
+    expect(find.text('bagi-ai'), findsNothing);
+
+    // Banner ditutup: kartu tetap tampil selama masih offline.
+    await tester.tap(find.byKey(const Key('offline_banner_dismiss')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('ai_offline_card')), findsOneWidget);
+  });
+
+  testWidgets('online dengan tugas: tanpa kartu Bagi dengan AI', (
+    tester,
+  ) async {
+    _useTallScreen(tester);
+    await tester.pumpWidget(
+      _app(
+        _FakeActions(),
+        tasks: <Task>[
+          makeTask(id: 'a', title: 'Baca bab 3', dueDate: '2026-12-06'),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('ai_offline_card')), findsNothing);
+  });
+
   testWidgets(
     'aksesibilitas: teks 200%, tanpa overflow, target 48dp, berlabel',
     (tester) async {

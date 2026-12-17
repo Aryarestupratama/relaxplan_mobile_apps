@@ -16,6 +16,7 @@ import 'package:relaxplan/features/auth/state/session_controller.dart';
 import 'package:relaxplan/features/categories/state/category_providers.dart';
 import 'package:relaxplan/features/home/state/home_providers.dart';
 import 'package:relaxplan/features/home/state/today_model.dart';
+import 'package:relaxplan/features/home/ui/ai_offline_card.dart';
 import 'package:relaxplan/features/home/ui/home_avatar.dart';
 import 'package:relaxplan/features/home/ui/home_empty_view.dart';
 import 'package:relaxplan/features/home/ui/home_category_chips.dart';
@@ -263,6 +264,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             SizedBox(height: space.sectionGap),
           ] else
             SizedBox(height: space.md),
+          // Mockup 45: saat offline, baris "Bagi dengan AI" tampil nonaktif
+          // di atas daftar; tidak ada pintu AI lain di Beranda berisi.
+          if (!blank && syncDisplay == SyncDisplay.offline) ...<Widget>[
+            const AiOfflineCard(),
+            SizedBox(height: space.cardGap),
+          ],
           if (blank)
             HomeEmptyView(
               onAddTask: () => openTaskForm(context),
