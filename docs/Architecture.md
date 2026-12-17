@@ -1175,3 +1175,4 @@ Alat pengembangan di luar aplikasi: Node.js untuk `tool/mock_api.mjs` dan `tool/
 | 1.18 | 2026-12-17 | TASK-P100: Drift skema 8 (`attachments`, `attachment_links`), entitas sinkron `link` dan `attachment`, `AttachmentUploader`, repository lampiran dan tautan, dependency `path_provider` (6.60). Belum dijalankan. |
 | 1.19 | 2026-12-17 | TASK-P101: dependency `file_picker` (pemilih sistem, tanpa izin; RULE-P041), `AttachmentPicker`, sheet Lampiran di formulir tugas; berkas ditampung lalu diantre setelah tugas tersimpan. Belum dijalankan. |
 | 1.20 | 2026-12-17 | TASK-P101b: dependency `open_filex`, rute `/attachment/:id` (Penampil Dokumen), `AttachmentOpener`, manifest membuang izin penyimpanan ikutan. Belum dijalankan. |
+| 1.21 | 2026-12-17 | TASK-P101c: `attachmentsOfOwnerProvider` (tugas dan catatan), `AttachmentsListSection`, `AttachmentFormActions`; formulir Catatan memakai sheet Lampiran. Belum dijalankan. |

@@ -8,6 +8,12 @@ import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
 import 'package:relaxplan/core/time/floating_time.dart';
+import 'package:relaxplan/features/attachments/data/attachment_staging.dart';
+import 'package:relaxplan/features/attachments/data/attachment_values.dart';
+import 'package:relaxplan/features/attachments/state/attachment_form_actions.dart';
+import 'package:relaxplan/features/attachments/state/attachment_view_providers.dart';
+import 'package:relaxplan/features/attachments/ui/attachment_list_section.dart';
+import 'package:relaxplan/features/attachments/ui/task_attachments_sheet.dart';
 import 'package:relaxplan/features/categories/state/category_providers.dart';
 import 'package:relaxplan/features/focus/ui/focus_task_picker.dart';
 import 'package:relaxplan/features/notes/data/note_draft.dart';
@@ -79,6 +85,9 @@ class _NoteFormBodyState extends ConsumerState<_NoteFormBody> {
   bool _saving = false;
   bool _failed = false;
 
+  /// Perubahan lampiran yang menunggu tombol simpan (mockup P101c).
+  AttachmentSelection _attachments = const AttachmentSelection();
+
   @override
   void initState() {
     super.initState();
@@ -137,6 +146,40 @@ class _NoteFormBodyState extends ConsumerState<_NoteFormBody> {
     setState(() => _taskId = picked);
   }
 
+  List<Attachment> _savedAttachments() {
+    final Note? note = widget.note;
+    if (note == null) {
+      return const <Attachment>[];
+    }
+    return ref
+            .read(
+              attachmentsOfOwnerProvider((
+                type: AttachmentOwner.note,
+                id: note.id,
+              )),
+            )
+            .value ??
+        const <Attachment>[];
+  }
+
+  int get _attachmentCount =>
+      _savedAttachments()
+          .where((Attachment a) => !_attachments.removedIds.contains(a.id))
+          .length +
+      _attachments.staged.length;
+
+  Future<void> _openAttachments() async {
+    final AttachmentSelection? result = await showTaskAttachmentsSheet(
+      context,
+      existing: _savedAttachments(),
+      selection: _attachments,
+    );
+    if (result == null || !mounted) {
+      return;
+    }
+    setState(() => _attachments = result);
+  }
+
   Future<void> _save() async {
     if (_saving) {
       return;
@@ -166,9 +209,10 @@ class _NoteFormBodyState extends ConsumerState<_NoteFormBody> {
     );
     final repository = ref.read(noteRepositoryProvider);
     final Note? existing = widget.note;
+    String? savedId = existing?.id;
     try {
       if (existing == null) {
-        await repository.create(draft);
+        savedId = await repository.create(draft);
       } else {
         await repository.update(existing.id, draft);
       }
@@ -181,10 +225,22 @@ class _NoteFormBodyState extends ConsumerState<_NoteFormBody> {
       }
       return;
     }
+    bool attachmentsOk = true;
+    if (savedId != null && !_attachments.isEmpty) {
+      attachmentsOk = await AttachmentFormActions.apply(
+        ref,
+        ownerType: AttachmentOwner.note,
+        ownerId: savedId,
+        selection: _attachments,
+      );
+    }
     if (!mounted) {
       return;
     }
-    Snack.show(context, AppTexts.noteSaved);
+    Snack.show(
+      context,
+      attachmentsOk ? AppTexts.noteSaved : AppTexts.attachmentsSomeNotSavedNote,
+    );
     context.pop();
   }
 
@@ -315,6 +371,26 @@ class _NoteFormBodyState extends ConsumerState<_NoteFormBody> {
                     value: _understanding,
                     onChanged: (value) =>
                         setState(() => _understanding = value),
+                  ),
+                  SizedBox(height: space.lg),
+                  Text(AppTexts.detailAttachmentsTitle, style: label),
+                  SizedBox(height: space.xs),
+                  if (widget.note != null)
+                    AttachmentsListSection(
+                      key: const Key('note_attachments_list'),
+                      ownerType: AttachmentOwner.note,
+                      ownerId: widget.note!.id,
+                      showTitle: false,
+                    ),
+                  OutlinedButton.icon(
+                    key: const Key('note_attachments_button'),
+                    onPressed: _openAttachments,
+                    icon: const Icon(RbIcons.attachment),
+                    label: Text(
+                      _attachmentCount == 0
+                          ? AppTexts.noteAttachmentsAdd
+                          : AppTexts.noteAttachmentsCount(_attachmentCount),
+                    ),
                   ),
                 ],
               ),

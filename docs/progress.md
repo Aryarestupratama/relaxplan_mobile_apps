@@ -12,11 +12,11 @@ Dibaca pertama setiap sesi (RULE-P001); prosedur kerja ada di `docs/Workflow.md`
 |---|---|
 | Tahap | Fase 1 dibangun (TASK-P062 persiapan rilis tersisa, paling akhir). Fase 2 dibangun. Fase 3 (Catatan) dibangun kecuali lampiran (P094 Blocked). **Rilis satu kali setelah semua fitur** (OQ-P28). |
 | Redesign UI | TASK-P083 (selaras mockup) dikerjakan per kelompok. Semua kelompok yang diserahkan sampai 2026-12-15 sudah selaras dan dikonfirmasi founder: Onboarding (diulang 2x), Penyiapan, Masuk, Daftar, Beranda (isi dan kosong), Tambah tugas, Bagi dengan AI (input, memuat, pratinjau, sukses), Jadwal (minggu, bulan), Detail tugas, Pilih tampilan, Fokus (siap mulai, berjalan, istirahat, ringkasan), Pengaturan, Tidur dan istirahat, Notifikasi, Dialog bentrok jam tidur, Catatan (baru dan ubah, Tracker). Beranda (mockup 8, 8b, 9) dan Tambah tugas serta Tenggat dan pengingat (mockup 10 dan 11, termasuk pengingat per tugas: kolom `reminder_offsets`, Drift skema 7, migration web `000031`) dikonfirmasi lolos uji oleh founder 2026-12-16. Detail tugas (ulang, mockup 12) dikonfirmasi lolos uji founder 2026-12-16. Bagi dengan AI, input (ulang, mockup 13; sisi tampilan) dikonfirmasi lolos uji founder 2026-12-16. Tidak ada kelompok Doing. Bagi dengan AI penuh (mockup 13 s.d. 17; TASK-P096 s.d. P098) lolos uji founder 2026-12-16; **hold TASK-P083 dicabut**, dilanjutkan saat mockup berikutnya diserahkan. Rincian per layar di `archive/selisih-mockup-2026-12-15.md`. |
-| Berikutnya | **TASK-P101c** (Lampiran di formulir Catatan dan Detail catatan, tautan saat kuota penuh, `privacy_audit --release`). Alasan: P101 Done (founder 2026-12-17); P101b (Penampil Dokumen, mockup 2026-12-17) Doing, menunggu uji. Pratinjau PDF dalam aplikasi, Unduh, Bagikan, Salin tautan menunggu OQ-P86. P083 menunggu mockup berikutnya; P082 menunggu P083. OQ-P82 Open. |
+| Berikutnya | **TASK-P101d** (tautan saat kuota 50 MB penuh: simpan, daftar, buka; audit manifest rilis). Alasan: P101b Done (founder 2026-12-17); P101c (lampiran berkas di formulir/detail Catatan) Doing, menunggu uji; tautan butuh mockup dari founder (RULE-P056). OQ-P86 dan OQ-P85 Open. P083 menunggu mockup berikutnya; P082 menunggu P083. OQ-P82 Open. |
 | Pemblokir | Tidak ada yang menahan P082. Keputusan founder yang masih menunggu: lihat bagian 4. |
 | Keputusan terbaru | 2026-12-13: navigasi bawah mengikuti desain Stitch (Beranda, Jadwal, "+", Fokus, Catatan; OQ-DP2). 2026-12-12: rilis menunggu semua fitur, tanpa rilis bertahap (OQ-P28; Fase 3 dan 4 dikerjakan sebelum rilis); teks tugas tidak melewati `CrisisDetector` (OQ-P5; RULE-P047 tidak berlaku); kontak asli Healing119.id dipakai (OQ-P27; nomor dicoba ditelepon sebelum rilis); halaman web `/privasi` dan `/ketentuan` tidak diubah (OQ-P21); teks Privasi dan toko tidak boleh mengklaim enkripsi data tugas (OQ-P14 ditunda). |
 | Identitas | Paket Dart `relaxplan`; ID aplikasi `id.my.relaxboss.relaxplan`; nama "Relaxplan" dipakai (OQ-P9); Android dulu. |
-| Versi dokumen | PRD 0.92, Architecture 1.20, Schema 0.22, Design 0.65, Rules 0.5, Workflow 1.0, progress 5.8, TODO-LATER 0.25. Web: Architecture 1.95, Schema 1.27, progress 2.09. |
+| Versi dokumen | PRD 0.92, Architecture 1.21, Schema 0.22, Design 0.65, Rules 0.5, Workflow 1.0, progress 5.8, TODO-LATER 0.25. Web: Architecture 1.95, Schema 1.27, progress 2.09. |
 
 > Task yang butuh uji manual atau konfirmasi founder tidak dianggap terverifikasi hanya karena catatannya sudah ditulis.
 
@@ -69,8 +69,9 @@ Fase 1: TASK-P001 s.d. P061 dan P063 **Done** (kecuali P062 di bawah).
 | TASK-P099 | Backend (repo web): lampiran berkas dan tautan (tabel baru untuk tautan), kuota total 50 MB per pengguna, API unggah, unduh, hapus, tautan, sisa kuota; Schema, Architecture, Postman | **Done** (migration, Postman, `p099-check.php` lolos; founder 2026-12-17) |
 | TASK-P100 | Mobile data: tabel Drift lampiran dan tautan, `SyncEngine`, antrean unggah saat offline, cache berkas | **Done** (`build_runner`, `analyze`, `test` lolos; founder 2026-12-17) |
 | TASK-P101 | Mobile UI: sheet Lampiran di formulir tugas (mockup P101; `file_picker`, berkas ditampung lalu diantre saat simpan) | **Done** (`analyze`, `test`, uji manual lolos; founder 2026-12-17) |
-| TASK-P101b | Penampil Dokumen (mockup 2026-12-17) dan bagian Lampiran di Detail tugas: gambar dalam aplikasi, berkas lain dibuka dengan aplikasi lain (`open_filex`), Lepas dari tugas | **Doing** (belum diuji founder) |
-| TASK-P101c | Lampiran di formulir Catatan dan Detail catatan (FR-P030), tautan saat kuota penuh, audit manifest rilis | **Next** |
+| TASK-P101b | Penampil Dokumen (mockup 2026-12-17) dan bagian Lampiran di Detail tugas: gambar dalam aplikasi, berkas lain dibuka dengan aplikasi lain (`open_filex`), Lepas dari tugas | **Done** (lolos uji; founder 2026-12-17) |
+| TASK-P101c | Lampiran berkas di formulir Catatan dan Detail catatan (FR-P030): sheet Lampiran dipakai ulang, daftar ke Penampil Dokumen | **Doing** (belum diuji founder) |
+| TASK-P101d | Tautan saat kuota penuh (`LinkRepository`, maks 10): simpan, daftar, buka; audit manifest rilis | **Next** (menunggu mockup) |
 | TASK-P095 | Tracker belajar | Done |
 | TASK-P082 | Uji Fase 2: pengingat tidur dan Pomodoro di perangkat nyata, `privacy_audit`, aksesibilitas layar baru | Todo (menunggu P083) |
 
@@ -163,11 +164,11 @@ Simpan 5 entri terakhir, satu baris pendek tiap entri. Entri lama dipindah ke `a
 
 | Tanggal | Ringkasan |
 |---|---|
+| 2026-12-17 | TASK-P101b Done (founder). TASK-P101c: bagian Lampiran di formulir Catatan (tanpa mockup; bentuk mengikuti baris Hubungkan ke tugas: label, daftar, tombol Tambah lampiran), `AttachmentsListSection` dipakai Tugas dan Catatan, `AttachmentFormActions`. Doing; belum diuji. |
 | 2026-12-17 | TASK-P101 Done (founder). TASK-P101b: Penampil Dokumen (`/attachment/:id`), bagian Lampiran di Detail tugas, `open_filex ^4.7.0`, manifest membuang izin penyimpanan ikutan. Doing; belum diuji. |
 | 2026-12-17 | TASK-P101: sheet Lampiran di formulir tugas (`file_picker ^10.3.0`, pemilih dibungkus `AttachmentPicker`), chip Lampiran, antre saat simpan; `privacy_audit` mengizinkan `file_picker`. Doing; `pub get`, `analyze`, `test` belum dijalankan. |
 | 2026-12-17 | Docs: OQ-P83 (hanya `file_picker`) dan OQ-P84 (membuka lampiran diizinkan) diputuskan; Rules 0.5 (RULE-P031, P041). Tanpa perubahan kode. |
 | 2026-12-17 | TASK-P099 Done (founder). TASK-P100 (mobile data): Drift skema 8 (`attachments`, `attachment_links`), entitas sinkron `link` dan `attachment`, `AttachmentUploader`, repository berkas dan tautan, cache berkas, pembersihan saat hapus pemilik dan keluar akun. Done (uji lolos, founder). |
-| 2026-12-17 | TASK-P099 (repo web): migration `2026_12_17_000032` (`relaxplan_attachments`, `relaxplan_links`), API-P004 sampai P006 dan P011, entitas sinkron `link` dan `attachment` (hanya baca), batas di `GET /config`, Postman `Relaxplan-P099`. Doing; belum diuji. OQ-P81c sampai e dipakai sebagai `[Assumption]`. |
 
 ---
 

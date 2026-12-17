@@ -14,6 +14,7 @@ import 'package:relaxplan/features/attachments/data/attachment_values.dart';
 import 'package:relaxplan/features/attachments/state/attachment_providers.dart';
 import 'package:relaxplan/features/attachments/state/attachment_view_providers.dart';
 import 'package:relaxplan/features/attachments/ui/attachment_labels.dart';
+import 'package:relaxplan/features/notes/state/note_providers.dart';
 import 'package:relaxplan/features/tasks/state/task_providers.dart';
 import 'package:relaxplan/shared/widgets/app_confirm_dialog.dart';
 
@@ -130,7 +131,7 @@ class _AttachmentViewerScreenState
         ? null
         : (attachment.ownerType == AttachmentOwner.task
               ? ref.watch(taskByIdProvider(attachment.ownerId)).value?.title
-              : null);
+              : ref.watch(noteByIdProvider(attachment.ownerId)).value?.topic);
 
     final bool isImage = attachment?.mime.startsWith('image/') ?? false;
     if (attachment != null && isImage && !_imageRequested) {

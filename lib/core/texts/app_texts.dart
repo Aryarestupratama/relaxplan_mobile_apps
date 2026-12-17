@@ -471,6 +471,10 @@ abstract final class AppTexts {
   static String attachmentsLimit(int max) => 'Maksimal $max file per tugas.';
   static const String attachmentsUnreadable =
       'File tidak bisa dibaca. Coba pilih lagi.';
+  static const String noteAttachmentsAdd = 'Tambah lampiran';
+  static String noteAttachmentsCount(int count) => '$count lampiran';
+  static const String attachmentsSomeNotSavedNote =
+      'Catatan tersimpan, tetapi sebagian lampiran belum. Buka catatannya lagi untuk menambahkannya.';
   static const String attachmentsSomeNotSaved =
       'Sebagian lampiran belum tersimpan. Buka Ubah tugas untuk menambahkannya lagi.';
   static const String noteLabel = 'Catatan (opsional)';

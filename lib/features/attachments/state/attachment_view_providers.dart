@@ -5,16 +5,19 @@ import 'package:relaxplan/core/db/app_database.dart';
 import 'package:relaxplan/core/db/db_providers.dart';
 import 'package:relaxplan/features/attachments/data/attachment_values.dart';
 
-/// Lampiran berkas satu tugas (terlama dulu; yang sedang dihapus
-/// disembunyikan). Hanya membaca basis data lokal.
-final attachmentsOfTaskProvider = StreamProvider.autoDispose
-    .family<List<Attachment>, String>((ref, taskId) {
+/// Pemilik lampiran: jenis ([AttachmentOwner]) dan ID-nya.
+typedef AttachmentOwnerKey = ({String type, String id});
+
+/// Lampiran berkas satu pemilik (tugas atau catatan), terlama dulu; yang
+/// sedang dihapus disembunyikan. Hanya membaca basis data lokal.
+final attachmentsOfOwnerProvider = StreamProvider.autoDispose
+    .family<List<Attachment>, AttachmentOwnerKey>((ref, owner) {
       final AppDatabase db = ref.watch(appDatabaseProvider);
       return (db.select(db.attachments)
             ..where(
               (a) =>
-                  a.ownerType.equals(AttachmentOwner.task) &
-                  a.ownerId.equals(taskId) &
+                  a.ownerType.equals(owner.type) &
+                  a.ownerId.equals(owner.id) &
                   a.transferState.equals(AttachmentTransfer.deleting).not(),
             )
             ..orderBy(<OrderClauseGenerator<$AttachmentsTable>>[
