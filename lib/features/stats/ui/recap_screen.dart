@@ -17,9 +17,9 @@ import 'package:relaxplan/features/categories/state/category_providers.dart';
 import 'package:relaxplan/features/settings/state/settings_providers.dart';
 import 'package:relaxplan/features/stats/state/stats_providers.dart';
 import 'package:relaxplan/features/stats/state/week_stats.dart';
+import 'package:relaxplan/features/stats/ui/donut_painter.dart';
 import 'package:relaxplan/features/tasks/state/task_providers.dart';
 import 'package:relaxplan/shared/widgets/app_chip.dart';
-import 'package:relaxplan/shared/widgets/snack.dart';
 import 'package:relaxplan/shared/widgets/surface_card.dart';
 
 /// Rekap minggu (SCR-P42, mockup 44, FR-P033): ringkasan minggu berjalan
@@ -35,8 +35,7 @@ class RecapScreen extends ConsumerStatefulWidget {
 class _RecapScreenState extends ConsumerState<RecapScreen> {
   int? _mood;
 
-  // Bagikan memakai `share_plus` yang dilarang (RULE-P031).
-  void _soon() => Snack.show(context, AppTexts.settingsSoon);
+  void _openShare() => unawaited(context.push(AppRoutes.statsShare));
 
   @override
   Widget build(BuildContext context) {
@@ -62,7 +61,7 @@ class _RecapScreenState extends ConsumerState<RecapScreen> {
             key: const Key('recap_share_top'),
             tooltip: AppTexts.recapShare,
             icon: const Icon(RbIcons.share),
-            onPressed: _soon,
+            onPressed: _openShare,
           ),
         ],
       ),
@@ -220,7 +219,7 @@ class _RecapScreenState extends ConsumerState<RecapScreen> {
               width: double.infinity,
               child: FilledButton.icon(
                 key: const Key('recap_share'),
-                onPressed: _soon,
+                onPressed: _openShare,
                 icon: const Icon(RbIcons.share),
                 label: const Text(AppTexts.recapShare),
               ),
@@ -286,7 +285,7 @@ class _RecapScreenState extends ConsumerState<RecapScreen> {
                     builder: (_, double t, _) =>
                         CustomPaint(
                       size: const Size.square(176),
-                      painter: _DonutPainter(
+                      painter: DonutPainter(
                         values: <int>[
                           for (final entry in stats.byCategory) entry.value,
                         ],
@@ -395,57 +394,4 @@ class _RecapScreenState extends ConsumerState<RecapScreen> {
       ),
     );
   }
-}
-
-class _DonutPainter extends CustomPainter {
-  const _DonutPainter({
-    required this.values,
-    required this.fills,
-    required this.track,
-    this.progress = 1,
-  });
-
-  final List<int> values;
-  final List<Color> fills;
-  final Color track;
-
-  /// 0 sampai 1: seberapa jauh donat sudah terisi.
-  final double progress;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    const double stroke = 24;
-    final Rect rect = Rect.fromLTWH(
-      stroke / 2,
-      stroke / 2,
-      size.width - stroke,
-      size.height - stroke,
-    );
-    final Paint paint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = stroke
-      ..color = track;
-    final int total = values.fold(0, (a, b) => a + b);
-    if (total == 0) {
-      canvas.drawArc(rect, 0, 2 * math.pi, false, paint);
-      return;
-    }
-    final double gap = values.length > 1 ? 0.05 : 0;
-    double start = -math.pi / 2;
-    for (int i = 0; i < values.length; i++) {
-      final double sweep = 2 * math.pi * values[i] / total * progress;
-      paint.color = fills[math.min(i, fills.length - 1)];
-      if (sweep > gap) {
-        canvas.drawArc(rect, start + gap / 2, sweep - gap, false, paint);
-      }
-      start += 2 * math.pi * values[i] / total;
-    }
-  }
-
-  @override
-  bool shouldRepaint(_DonutPainter old) =>
-      old.values != values ||
-      old.fills != fills ||
-      old.track != track ||
-      old.progress != progress;
 }

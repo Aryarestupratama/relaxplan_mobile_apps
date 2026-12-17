@@ -1441,4 +1441,26 @@ abstract final class AppTexts {
   static const String recapAiAction = 'Bagi dengan AI';
   static const String recapShare = 'Bagikan rekap';
   static const String recapClose = 'Tutup';
+
+  // Bagikan rekap (lanjutan SCR-P42).
+  static const String shareCardTitle = 'Rekap Relaxplan';
+  static const String shareHeadline = 'Minggu ini, aku sudah luar biasa';
+  static const String shareSessionUnit = 'Pomodoro';
+  static String shareSessions(int n) => '$n sesi';
+  static const String shareFocusUnit = 'fokus';
+  static const String shareBestUnit = 'hari terbaik';
+  static const String shareAppName = 'Relaxplan';
+  static const String shareTagline = 'Atur tugas, tetap tenang.';
+  static const String shareStyleTitle = 'Gaya kartu';
+  static const List<String> shareStyles = <String>[
+    'Ringkas', 'Kategori', 'Fokus',
+  ];
+  static const String shareShowTitle = 'Tampilkan di kartu';
+  static const List<String> shareOptions = <String>[
+    'Nama tugas', 'Data tidur', 'Namaku',
+  ];
+  static const String shareOptionNote =
+      'Kartu tetap bersih tanpa detail pribadi';
+  static const String shareAction = 'Bagikan';
+  static const String shareSave = 'Simpan ke galeri';
 }

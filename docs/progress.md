@@ -85,6 +85,7 @@ Fase 1: TASK-P001 s.d. P061 dan P063 **Done** (kecuali P062 di bawah).
 | TASK-P110 | Mobile UI: dialog Hapus akun (SCR-P20, mockup 42); lanjutan P083. Kolom kata sandi dipertahankan (API-M017, RULE-P023) | **Done** (lolos uji; founder 2026-12-17) |
 | TASK-P111 | Mobile UI: Statistik ringkasan (SCR-P39, mockup 43, FR-P033) di `/statistics`, data lokal; rata-rata tidur, Bulan ini, rincian, dan rekap belum berfungsi (OQ-P99) | **Done** (lolos uji; founder 2026-12-17) |
 | TASK-P112 | Mobile UI: Rekap minggu (SCR-P42, mockup 44, FR-P033) di `/statistics/recap`, data lokal; lanjutan P083. Perasaan, Bagikan rekap, dan target fokus belum berfungsi (OQ-P100); selaras ulang 2026-12-17 (ikon bintang, animasi donat) | **Done** (`analyze`, `test`, uji manual lolos; founder 2026-12-17) |
+| TASK-P113 | Mobile UI: Bagikan rekap (lanjutan SCR-P42) di `/statistics/recap/share`; hanya tampilan, lanjutan P083 | Doing (menunggu uji founder) |
 | TASK-P105 | Prioritas "Pakai penilaian penting & mendesak" di sheet Prioritas (Eisenhower, mockup 10 dan 29) | **Blocked** (Fase 4, OQ-P74) |
 | TASK-P095 | Tracker belajar | Done |
 | TASK-P082 | Uji Fase 2: pengingat tidur dan Pomodoro di perangkat nyata, `privacy_audit`, aksesibilitas layar baru | Next |
@@ -122,6 +123,7 @@ Hanya selisih yang masih butuh keputusan. Tampilan yang selaras tidak dirinci di
 | SCR-P18 Ubah profil | 39 (2026-12-17) | Dibangun: halaman `/settings/profile` sesuai mockup (kolom Email hanya baca). Belum berfungsi: Simpan, Ganti foto (kamera dilarang RULE-P041; OQ-P85), Ubah kata sandi (tidak ada rute server). Kampus dan Jurusan tidak diisi dari akun (profil mobile hanya `name` dan `email`; server punya `institution_name` dan `major`). Nama panggilan kosong | Open: OQ-P25, OQ-P97 |
 | SCR-P20 Hapus akun | 42 (2026-12-17) | Menjadi dialog. Mockup tidak memuat kolom kata sandi: dipertahankan karena API-M017 mewajibkannya (RULE-P023). Keterangan butuh internet dihapus mengikuti mockup. |
 | SCR-P42 Rekap minggu | 44 (2026-12-17) | Dibangun: tanggal, judul, donat per kategori dengan legenda dan padanan teks, kartu waktu fokus dan tidur, Bagian terbaik, pilihan perasaan, ajakan Bagi dengan AI (membuka `/split`), Bagikan rekap, Tutup. Berbeda: tanpa target fokus 6 jam dan persen 88% (RULE-P046); tidur "–" (OQ-P99a); perasaan tidak disimpan dan tidak terpilih awal; Bagikan memberi "Fitur ini segera hadir, ya." (RULE-P031); animasi donat 350 ms (tanpa gerak bila reduced-motion); catatan desain di dasar mockup (400 ms, Minggu malam) bukan isi layar | Open: OQ-P100 |
+| Bagikan rekap | Tanpa nomor (2026-12-17) | Tampilan dan data minggu berjalan dibangun. Gaya Kategori/Fokus dan sakelar belum mengubah kartu (isinya tidak digambar); Bagikan dan Simpan ke galeri memberi "segera hadir" (RULE-P031) | Open: OQ-P100 |
 | Layar lain | Belum diserahkan | Dibandingkan saat mockupnya diserahkan | Menunggu |
 
 ---
@@ -133,7 +135,7 @@ Hanya yang masih butuh keputusan. Teks lengkap tiap OQ ada di `archive/oq-2026-1
 | ID | Pokok | Memblokir | Status |
 |---|---|---|---|
 | OQ-P99 | Statistik (mockup 43): (a) sumber data tidur belum ada (kini "–"); (b) "Bulan ini" di luar FR-P033; (c) pintu masuk tidak digambar (sementara Pengaturan > Lainnya); (d) SCR-P40 s.d. P42 menunggu mockup | P111 | Open |
-| OQ-P100 | Rekap (mockup 44): (a) target fokus 6 jam dan persen bertentangan dengan RULE-P046, tidak dibangun; (b) perasaan mingguan belum punya tabel atau FR, hanya di layar; (c) rekap Minggu malam (pengingat) tidak dibangun; (d) Bagikan rekap menunggu keputusan RULE-P031; (e) pintu: kartu "Rekap minggu ini" di Statistik | P112 | Open |
+| OQ-P100 | Rekap (mockup 44): (a) target fokus 6 jam dan persen bertentangan dengan RULE-P046, tidak dibangun; (b) perasaan mingguan belum punya tabel atau FR, hanya di layar; (c) rekap Minggu malam (pengingat) tidak dibangun; (d) Bagikan rekap dan Simpan ke galeri menunggu keputusan RULE-P031; isi gaya Kategori/Fokus dan efek sakelar belum ada mockup; (e) pintu: kartu "Rekap minggu ini" di Statistik | P112 | Open |
 | OQ-P98a | Pratinjau mockup 15: (a) "Padat" dipakai bila rata-rata >= 120 menit per hari, tanpa label lain bila di bawahnya; (b) "Tersisa n hari" = jumlah hari yang berisi bagian | Tidak | Open (dipakai `[Assumption]`) |
 | OQ-P98b | Ubah Mulai: lama blok tetap (selesai ikut bergeser). Ubah Selesai: menit dan porsi tidak ikut berubah | Tidak | Open (dipakai `[Assumption]`) |
 | OQ-P98c | Mockup 15 tidak memuat "Total 100%", "Ratakan porsi", "Saran AI", nama tugas, dan "Hapus hari": total dan Ratakan hanya tampil bila belum 100%; Saran AI (RULE-P081), sisa jatah, dan Hapus hari dipertahankan | Tidak | Open (dipakai `[Assumption]`) |
@@ -210,6 +212,7 @@ Simpan 5 entri terakhir, satu baris pendek tiap entri. Entri lama dipindah ke `a
 
 | Tanggal | Ringkasan |
 |---|---|
+| 2026-12-17 | TASK-P113 Bagikan rekap (tampilan saja) dibangun, menunggu uji. |
 | 2026-12-17 | TASK-P112 Rekap minggu (mockup 44) lolos uji dan tes (founder); Done. Fitur di OQ-P100. Next: P082. |
 | 2026-12-17 | TASK-P111 lolos uji (founder); Done. TASK-P112 Rekap minggu (mockup 44) dibangun, menunggu uji. |
 | 2026-12-17 | TASK-P083 Pengaturan (mockup 36) lolos uji (founder); enam baris belum berfungsi (OQ-P94). |

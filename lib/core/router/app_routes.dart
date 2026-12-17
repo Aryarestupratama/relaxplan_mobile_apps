@@ -49,6 +49,9 @@ abstract final class AppRoutes {
 
   /// Rekap minggu (SCR-P42, mockup 44).
   static const String statsRecap = '/statistics/recap';
+
+  /// Bagikan rekap: pratinjau kartu; belum membagikan (OQ-P100d).
+  static const String statsShare = '/statistics/recap/share';
   static const String themeSettings = '/settings/theme';
 
   /// Pengaturan tidur dan istirahat (SCR-P31, FR-P025).

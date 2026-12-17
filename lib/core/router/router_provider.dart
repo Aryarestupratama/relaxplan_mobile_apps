@@ -38,6 +38,7 @@ import 'package:relaxplan/features/settings/ui/sleep_settings_screen.dart';
 import 'package:relaxplan/features/settings/ui/theme_screen.dart';
 import 'package:relaxplan/features/shell/ui/main_shell.dart';
 import 'package:relaxplan/features/stats/ui/recap_screen.dart';
+import 'package:relaxplan/features/stats/ui/share_recap_screen.dart';
 import 'package:relaxplan/features/stats/ui/statistics_screen.dart';
 import 'package:relaxplan/features/tasks/ui/task_detail_screen.dart';
 
@@ -158,6 +159,10 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.statsRecap,
         builder: (context, state) => const RecapScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.statsShare,
+        builder: (context, state) => const ShareRecapScreen(),
       ),
       GoRoute(
         path: AppRoutes.themeSettings,
