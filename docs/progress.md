@@ -12,7 +12,7 @@ Dibaca pertama setiap sesi (RULE-P001); prosedur kerja ada di `docs/Workflow.md`
 |---|---|
 | Tahap | Fase 1 dibangun (TASK-P062 persiapan rilis tersisa, paling akhir). Fase 2 dibangun. Fase 3 (Catatan) dibangun kecuali lampiran (P094 Blocked). **Rilis satu kali setelah semua fitur** (OQ-P28). |
 | Redesign UI | TASK-P083 (selaras mockup) dikerjakan per kelompok. Semua kelompok yang diserahkan sampai 2026-12-15 sudah selaras dan dikonfirmasi founder: Onboarding (diulang 2x), Penyiapan, Masuk, Daftar, Beranda (isi dan kosong), Tambah tugas, Bagi dengan AI (input, memuat, pratinjau, sukses), Jadwal (minggu, bulan), Detail tugas, Pilih tampilan, Fokus (siap mulai, berjalan, istirahat, ringkasan), Pengaturan, Tidur dan istirahat, Notifikasi, Dialog bentrok jam tidur, Catatan (baru dan ubah, Tracker). Beranda (mockup 8, 8b, 9) dan Tambah tugas serta Tenggat dan pengingat (mockup 10 dan 11, termasuk pengingat per tugas: kolom `reminder_offsets`, Drift skema 7, migration web `000031`) dikonfirmasi lolos uji oleh founder 2026-12-16. Detail tugas (ulang, mockup 12) dikonfirmasi lolos uji founder 2026-12-16. Bagi dengan AI, input (ulang, mockup 13; sisi tampilan) dikonfirmasi lolos uji founder 2026-12-16. Tidak ada kelompok Doing. Bagi dengan AI penuh (mockup 13 s.d. 17; TASK-P096 s.d. P098) lolos uji founder 2026-12-16; **hold TASK-P083 dicabut**, dilanjutkan saat mockup berikutnya diserahkan. Rincian per layar di `archive/selisih-mockup-2026-12-15.md`. |
-| Berikutnya | **TASK-P082** (P116 menunggu uji) (uji Fase 2 di perangkat nyata); P083 dan P112 Done, tidak ada kelompok Doing. P104 dan P105 menunggu keputusan PRD (OQ-P87, OQ-P74). |
+| Berikutnya | **TASK-P082** (uji Fase 2 di perangkat nyata); P116 Done. Redesign Pencarian (P083) menunggu uji founder. P104 dan P105 menunggu keputusan PRD (OQ-P87, OQ-P74). |
 | Pemblokir | Tidak ada yang menahan P082. Keputusan founder yang masih menunggu: lihat bagian 4. |
 | Keputusan terbaru | 2026-12-13: navigasi bawah mengikuti desain Stitch (Beranda, Jadwal, "+", Fokus, Catatan; OQ-DP2). 2026-12-12: rilis menunggu semua fitur, tanpa rilis bertahap (OQ-P28; Fase 3 dan 4 dikerjakan sebelum rilis); teks tugas tidak melewati `CrisisDetector` (OQ-P5; RULE-P047 tidak berlaku); kontak asli Healing119.id dipakai (OQ-P27; nomor dicoba ditelepon sebelum rilis); halaman web `/privasi` dan `/ketentuan` tidak diubah (OQ-P21); teks Privasi dan toko tidak boleh mengklaim enkripsi data tugas (OQ-P14 ditunda). |
 | Identitas | Paket Dart `relaxplan`; ID aplikasi `id.my.relaxboss.relaxplan`; nama "Relaxplan" dipakai (OQ-P9); Android dulu. |
@@ -88,7 +88,7 @@ Fase 1: TASK-P001 s.d. P061 dan P063 **Done** (kecuali P062 di bawah).
 | TASK-P113 | Mobile UI: Bagikan rekap (lanjutan SCR-P42) di `/statistics/recap/share`; hanya tampilan, lanjutan P083 | **Done** (lolos uji; founder 2026-12-17) |
 | TASK-P114 | Mobile UI: sheet "Bagikan ke" pada Bagikan rekap; hanya tampilan | **Done** (lolos uji; founder 2026-12-17) |
 | TASK-P115 | Mobile UI: Beranda offline (mockup 45); kartu "Bagi dengan AI" nonaktif saat offline; lanjutan P083 | Done (lolos uji tes dan manual; founder 2026-12-18) |
-| TASK-P116 | Mobile UI: Notifikasi belum aktif (mockup 46, di layar Notifikasi saat izin mati) dan galat umum "Ada yang belum berjalan" (mockup 47, `/server-error`); lanjutan P083. Hanya tampilan: saklar nonaktif, galat belum dipicu alur apa pun | Doing (menunggu uji founder) |
+| TASK-P116 | Mobile UI: Notifikasi belum aktif (mockup 46, di layar Notifikasi saat izin mati) dan galat umum "Ada yang belum berjalan" (mockup 47, `/server-error`); lanjutan P083. Hanya tampilan: saklar nonaktif, galat belum dipicu alur apa pun | Done |
 | TASK-P105 | Prioritas "Pakai penilaian penting & mendesak" di sheet Prioritas (Eisenhower, mockup 10 dan 29) | **Blocked** (Fase 4, OQ-P74) |
 | TASK-P095 | Tracker belajar | Done |
 | TASK-P082 | Uji Fase 2: pengingat tidur dan Pomodoro di perangkat nyata, `privacy_audit`, aksesibilitas layar baru | Next |
@@ -145,6 +145,7 @@ Hanya yang masih butuh keputusan. Teks lengkap tiap OQ ada di `archive/oq-2026-1
 | OQ-P100 | Rekap (mockup 44): (a) target fokus 6 jam dan persen bertentangan dengan RULE-P046, tidak dibangun; (b) perasaan mingguan belum punya tabel atau FR, hanya di layar; (c) rekap Minggu malam (pengingat) tidak dibangun; (d) Bagikan rekap dan Simpan ke galeri menunggu keputusan RULE-P031; isi gaya Kategori/Fokus dan efek sakelar belum ada mockup; (e) pintu: kartu "Rekap minggu ini" di Statistik | P112 | Open |
 | OQ-P101 | Notifikasi belum aktif (mockup 46): (a) saklar Pengingat tugas, Jeda fokus, Pengingat tidur belum punya pengaturan per jenis (kini hanya penanda nonaktif); (b) riwayat disembunyikan saat izin mati sampai "Nanti saja" (asumsi; mockup tidak menggambar riwayat) | P116 | Open |
 | OQ-P102 | Galat umum (mockup 47): kapan layar penuh dipakai (mis. 5xx dari server) dibanding ErrorAlert di tempat, dan peta kode ERR-xxx; kini hanya halaman `/server-error?code=` | P116 | Open |
+| OQ-P103 | Pencarian (mockup): (a) "Pencarian terakhir" hanya di memori; disimpan permanen atau tidak? (b) kotak centang hasil tugas dihapus mengikuti mockup (beda dari Design SCR-P34); (c) "Tugas hari ini" dan "Catatan minggu ini" hanya membuka daftar, belum menyaring | P083 | Open |
 | OQ-P98a | Pratinjau mockup 15: (a) "Padat" dipakai bila rata-rata >= 120 menit per hari, tanpa label lain bila di bawahnya; (b) "Tersisa n hari" = jumlah hari yang berisi bagian | Tidak | Open (dipakai `[Assumption]`) |
 | OQ-P98b | Ubah Mulai: lama blok tetap (selesai ikut bergeser). Ubah Selesai: menit dan porsi tidak ikut berubah | Tidak | Open (dipakai `[Assumption]`) |
 | OQ-P98c | Mockup 15 tidak memuat "Total 100%", "Ratakan porsi", "Saran AI", nama tugas, dan "Hapus hari": total dan Ratakan hanya tampil bila belum 100%; Saran AI (RULE-P081), sisa jatah, dan Hapus hari dipertahankan | Tidak | Open (dipakai `[Assumption]`) |
@@ -221,6 +222,7 @@ Simpan 5 entri terakhir, satu baris pendek tiap entri. Entri lama dipindah ke `a
 
 | Tanggal | Ringkasan |
 |---|---|
+| 2026-12-18 | TASK-P116 lolos uji (founder); Done. P083 Pencarian diselaraskan (tugas, catatan, nama lampiran), menunggu uji; selisih di OQ-P103. |
 | 2026-12-18 | TASK-P115 lolos uji (founder); Done. TASK-P116 Notifikasi belum aktif dan galat umum (mockup 46, 47) dibangun, menunggu uji. Next: P082. |
 | 2026-12-17 | TASK-P114 lolos uji (founder); Done. TASK-P115 Beranda offline (mockup 45) dibangun, menunggu uji. |
 | 2026-12-17 | TASK-P113 lolos uji (founder); Done. TASK-P114 sheet Bagikan ke (tampilan saja) dibangun, menunggu uji. |

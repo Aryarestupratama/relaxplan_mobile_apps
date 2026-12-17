@@ -15,16 +15,21 @@ abstract final class AppTexts {
   // Pencarian (SCR-P34, TASK-P080).
   static const String searchOpen = 'Cari tugas';
   static const String searchTitle = 'Pencarian';
-  static const String searchFieldLabel = 'Cari tugas';
-  static const String searchFieldHint = 'Judul, deskripsi, atau subtugas';
+  static const String searchFieldLabel = 'Cari';
+  static const String searchFieldHint = 'Cari tugas, catatan, atau lampiran';
   static const String searchClear = 'Hapus pencarian';
-  static const String searchStartTitle = 'Cari tugasmu';
-  static const String searchStartMessage =
-      'Ketik satu atau dua kata yang kamu ingat.';
-  static const String searchEmptyTitle = 'Tidak ada yang cocok';
+  static const String searchRecent = 'Pencarian terakhir';
+  static const String searchTry = 'Coba cari';
+  static const String searchTryToday = 'Tugas hari ini';
+  static const String searchTryNotes = 'Catatan minggu ini';
+  static const String searchTryPdf = 'Lampiran PDF';
+  static const String searchFilterAll = 'Semua';
+  static const String searchFilterNotes = 'Catatan';
+  static const String searchFilterAttachments = 'Lampiran';
+  static const String searchEmptyTitle = 'Belum ada yang cocok';
   static const String searchEmptyMessage =
-      'Coba kata lain yang lebih singkat, ya.';
-  static String searchResultCount(int count) => '$count tugas ditemukan';
+      'Coba kata kunci lain, atau tambahkan sebagai tugas baru.';
+  static const String searchAddTask = 'Tambah sebagai tugas';
 
   // Tugas (TASK-P032).
   static const String tasksTitle = 'Tugas';

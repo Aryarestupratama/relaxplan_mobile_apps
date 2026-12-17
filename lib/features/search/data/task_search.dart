@@ -14,6 +14,12 @@ abstract final class TaskSearch {
       .where((String term) => term.isNotEmpty)
       .toList();
 
+  /// True bila setiap kata di [wanted] ada pada salah satu [fields].
+  static bool matches(List<String> wanted, List<String?> fields) {
+    final String text = fields.nonNulls.join('\n').toLowerCase();
+    return wanted.isNotEmpty && wanted.every(text.contains);
+  }
+
   /// Tugas yang cocok dengan [query], dikelompokkan dan diurutkan seperti
   /// layar Tugas. Tugas cocok bila **setiap** kata ada di judul, deskripsi,
   /// atau nama subtugasnya (boleh di isian yang berbeda), tanpa membedakan

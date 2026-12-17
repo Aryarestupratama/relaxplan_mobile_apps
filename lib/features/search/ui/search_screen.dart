@@ -1,7 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:relaxplan/core/config/app_constants.dart';
+import 'package:relaxplan/core/router/app_routes.dart';
+import 'package:relaxplan/features/tasks/data/task_draft.dart';
+import 'package:relaxplan/features/tasks/ui/task_screen_actions.dart';
+import 'package:relaxplan/shared/widgets/surface_card.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
@@ -13,7 +18,6 @@ import 'package:relaxplan/features/tasks/state/task_list_model.dart';
 import 'package:relaxplan/features/tasks/state/task_providers.dart';
 import 'package:relaxplan/shared/widgets/empty_state.dart';
 import 'package:relaxplan/shared/widgets/error_alert.dart';
-import 'package:relaxplan/shared/widgets/input_field.dart';
 
 /// Pencarian tugas (SCR-P34, FR-P027): isian di atas, hasil di bawahnya
 /// langsung saat mengetik. Sepenuhnya lokal, jadi bekerja tanpa internet.
@@ -42,70 +46,178 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     _onChanged('');
   }
 
+  SearchFilter _filter = SearchFilter.all;
+
+  void _use(String query, [SearchFilter filter = SearchFilter.all]) {
+    _controller.text = query;
+    setState(() {
+      _query = query;
+      _filter = filter;
+    });
+  }
+
+  void _remember() => ref.read(recentSearchesProvider.notifier).add(_query);
+
   @override
   Widget build(BuildContext context) {
     final space = context.rbSpace;
+    final bool searching = TaskSearch.terms(_query).isNotEmpty;
 
     return Scaffold(
-      appBar: AppBar(
-        leading: IconButton(
-          tooltip: AppTexts.back,
-          onPressed: () => Navigator.of(context).maybePop(),
-          icon: Icon(RbIcons.back, color: context.rbColors.primary),
-        ),
-        title: Semantics(header: true, child: const Text(AppTexts.searchTitle)),
-      ),
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          Padding(
-            padding: EdgeInsets.fromLTRB(
-              space.screenPadding,
-              space.sm,
-              space.screenPadding,
-              space.sm,
-            ),
-            child: InputField(
-              key: const Key('search_field'),
-              label: AppTexts.searchFieldLabel,
-              hint: AppTexts.searchFieldHint,
-              controller: _controller,
-              autofocus: true,
-              autocorrect: false,
-              textInputAction: TextInputAction.search,
-              inputFormatters: <TextInputFormatter>[
-                LengthLimitingTextInputFormatter(
-                  AppConstants.searchQueryMaxChars,
-                ),
-              ],
-              onChanged: _onChanged,
-              suffix: _query.isEmpty
-                  ? null
-                  : IconButton(
-                      key: const Key('search_clear'),
-                      tooltip: AppTexts.searchClear,
-                      constraints: const BoxConstraints(
-                        minWidth: RbSize.touchTarget,
-                        minHeight: RbSize.touchTarget,
+      body: SafeArea(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Padding(
+              padding: EdgeInsets.fromLTRB(
+                space.sm,
+                space.sm,
+                space.screenPadding,
+                space.sm,
+              ),
+              child: Row(
+                children: <Widget>[
+                  IconButton(
+                    tooltip: AppTexts.back,
+                    onPressed: () => Navigator.of(context).maybePop(),
+                    icon: Icon(RbIcons.back, color: context.rbColors.primary),
+                  ),
+                  SizedBox(width: space.sm),
+                  Expanded(
+                    child: Semantics(
+                      label: AppTexts.searchFieldLabel,
+                      child: TextField(
+                        key: const Key('search_field'),
+                        controller: _controller,
+                        autofocus: true,
+                        autocorrect: false,
+                        textInputAction: TextInputAction.search,
+                        inputFormatters: <TextInputFormatter>[
+                          LengthLimitingTextInputFormatter(
+                            AppConstants.searchQueryMaxChars,
+                          ),
+                        ],
+                        onChanged: _onChanged,
+                        onSubmitted: (_) => _remember(),
+                        decoration: InputDecoration(
+                          hintText: AppTexts.searchFieldHint,
+                          prefixIcon: const Icon(
+                            RbIcons.search,
+                            size: RbSize.iconSmall,
+                          ),
+                          suffixIcon: _query.isEmpty
+                              ? null
+                              : IconButton(
+                                  key: const Key('search_clear'),
+                                  tooltip: AppTexts.searchClear,
+                                  onPressed: _clear,
+                                  icon: const Icon(
+                                    RbIcons.close,
+                                    size: RbSize.iconSmall,
+                                  ),
+                                ),
+                        ),
                       ),
-                      onPressed: _clear,
-                      icon: const Icon(RbIcons.close, size: RbSize.iconSmall),
                     ),
+                  ),
+                ],
+              ),
             ),
-          ),
-          Expanded(child: _results()),
-        ],
+            if (searching)
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                padding: EdgeInsets.symmetric(horizontal: space.screenPadding),
+                child: Row(
+                  children: <Widget>[
+                    for (final SearchFilter f in SearchFilter.values)
+                      Padding(
+                        padding: EdgeInsets.only(right: space.sm),
+                        child: ChoiceChip(
+                          label: Text(f.label),
+                          selected: _filter == f,
+                          onSelected: (_) => setState(() => _filter = f),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            Expanded(child: searching ? _results() : _start()),
+          ],
+        ),
       ),
     );
   }
 
+  Widget _start() {
+    final space = context.rbSpace;
+    final text = context.rbText;
+    final List<String> recent = ref.watch(recentSearchesProvider);
+
+    Widget shortcut(IconData icon, String label, VoidCallback onTap) => Padding(
+      padding: EdgeInsets.only(top: space.sm),
+      child: SurfaceCard(
+        onTap: onTap,
+        child: Row(
+          children: <Widget>[
+            Icon(icon, color: context.rbColors.primary),
+            SizedBox(width: space.md),
+            Expanded(child: Text(label, style: text.h3)),
+            const Icon(RbIcons.chevronRight, size: RbSize.iconSmall),
+          ],
+        ),
+      ),
+    );
+
+    return ListView(
+      padding: EdgeInsets.all(space.screenPadding),
+      children: <Widget>[
+        if (recent.isNotEmpty) ...<Widget>[
+          Row(
+            children: <Widget>[
+              Expanded(child: Text(AppTexts.searchRecent, style: text.h3)),
+              TextButton(
+                onPressed: ref.read(recentSearchesProvider.notifier).clear,
+                child: const Text(AppTexts.delete),
+              ),
+            ],
+          ),
+          Wrap(
+            spacing: space.sm,
+            children: <Widget>[
+              for (final String q in recent)
+                ActionChip(
+                  avatar: const Icon(RbIcons.clock, size: RbSize.iconSmall),
+                  label: Text(q),
+                  onPressed: () => _use(q),
+                ),
+            ],
+          ),
+          SizedBox(height: space.md),
+        ],
+        Semantics(
+          header: true,
+          child: Text(AppTexts.searchTry, style: text.h3),
+        ),
+        shortcut(
+          RbIcons.calendar,
+          AppTexts.searchTryToday,
+          () => context.go(AppRoutes.tasksPath(view: AppRoutes.viewList)),
+        ),
+        shortcut(
+          RbIcons.notePin,
+          AppTexts.searchTryNotes,
+          () => context.go(AppRoutes.notes),
+        ),
+        shortcut(
+          RbIcons.attachment,
+          AppTexts.searchTryPdf,
+          () => _use('pdf', SearchFilter.attachments),
+        ),
+      ],
+    );
+  }
+
   Widget _results() {
-    if (TaskSearch.terms(_query).isEmpty) {
-      return const _Message(
-        title: AppTexts.searchStartTitle,
-        message: AppTexts.searchStartMessage,
-      );
-    }
     return ref
         .watch(searchResultsProvider(_query))
         .when(
@@ -119,47 +231,41 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               onRetry: () => ref.invalidate(tasksProvider),
             ),
           ),
-          data: (TaskListModel model) => model.isEmpty
-              ? _Message(
-                  title: AppTexts.searchEmptyTitle,
-                  message: AppTexts.searchEmptyMessage,
-                  actionLabel: AppTexts.searchClear,
-                  onAction: _clear,
-                )
-              : SearchResultList(model: model),
+          data: (TaskListModel model) => SearchResultList(
+            model: model,
+            query: _query,
+            filter: _filter,
+            onOpen: _remember,
+            empty: _empty(),
+          ),
         );
   }
-}
 
-/// Ajakan mengetik atau hasil kosong. Dapat digulir karena papan ketik
-/// menyisakan ruang yang sempit.
-class _Message extends StatelessWidget {
-  const _Message({
-    required this.title,
-    required this.message,
-    this.actionLabel,
-    this.onAction,
-  });
-
-  final String title;
-  final String message;
-  final String? actionLabel;
-  final VoidCallback? onAction;
-
-  @override
-  Widget build(BuildContext context) {
+  Widget _empty() {
     return Center(
       child: SingleChildScrollView(
         child: Semantics(
           liveRegion: true,
           container: true,
           explicitChildNodes: true,
-          child: EmptyState(
-            icon: RbIcons.search,
-            title: title,
-            message: message,
-            actionLabel: actionLabel,
-            onAction: onAction,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              EmptyState(
+                icon: RbIcons.search,
+                title: AppTexts.searchEmptyTitle,
+                message: AppTexts.searchEmptyMessage,
+                actionLabel: AppTexts.searchAddTask,
+                onAction: () => openTaskForm(
+                  context,
+                  prefill: TaskDraft(title: _query.trim()),
+                ),
+              ),
+              TextButton(
+                onPressed: _clear,
+                child: const Text(AppTexts.searchClear),
+              ),
+            ],
           ),
         ),
       ),

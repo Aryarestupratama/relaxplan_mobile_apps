@@ -9,13 +9,14 @@ import 'package:relaxplan/core/db/db_providers.dart';
 import 'package:relaxplan/core/theme/rb_theme.dart';
 import 'package:relaxplan/core/time/day_clock.dart';
 import 'package:relaxplan/features/categories/state/category_providers.dart';
+import 'package:relaxplan/features/notes/state/note_providers.dart';
+import 'package:relaxplan/features/search/state/search_providers.dart';
 import 'package:relaxplan/features/search/ui/search_screen.dart';
 import 'package:relaxplan/features/settings/state/settings_providers.dart';
 import 'package:relaxplan/features/tasks/data/task_draft.dart';
 import 'package:relaxplan/features/tasks/data/task_values.dart';
 import 'package:relaxplan/features/tasks/state/task_actions.dart';
 import 'package:relaxplan/features/tasks/state/task_providers.dart';
-import 'package:relaxplan/features/tasks/ui/task_checkbox.dart';
 
 import '../../a11y/a11y_helpers.dart';
 import '../tasks/task_fixtures.dart';
@@ -75,6 +76,10 @@ Widget _app(
         (ref) => Stream.value(const <Category>[]),
       ),
       dayClockProvider.overrideWithValue(const DayClock(dayStartHour: 4)),
+      notesProvider.overrideWith((ref) => Stream.value(const <Note>[])),
+      searchAttachmentsProvider.overrideWith(
+        (ref) => Stream.value(const <Attachment>[]),
+      ),
       clockProvider.overrideWithValue(() => DateTime(2026, 12, 6, 10)),
       taskActionsProvider.overrideWithValue(actions),
     ],
@@ -98,13 +103,13 @@ void main() {
     await initializeDateFormatting('id');
   });
 
-  testWidgets('sebelum mengetik: ajakan, tanpa daftar', (tester) async {
+  testWidgets('sebelum mengetik: pintasan, tanpa daftar', (tester) async {
     await tester.pumpWidget(
       _app(_FakeActions(), tasks: <Task>[makeTask(title: 'Laporan')]),
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Cari tugasmu'), findsOneWidget);
+    expect(find.text('Coba cari'), findsOneWidget);
     expect(find.text('Laporan'), findsNothing);
     expect(find.byKey(const Key('search_clear')), findsNothing);
   });
@@ -127,10 +132,9 @@ void main() {
 
     await _type(tester, 'laporan');
 
-    expect(find.text('2 tugas ditemukan'), findsOneWidget);
+    expect(find.text('Tugas (2)'), findsOneWidget);
     expect(find.text('Laporan kimia'), findsOneWidget);
     expect(find.text('Praktikum'), findsOneWidget);
-    expect(find.text('Selesai (1)'), findsOneWidget);
     expect(find.text('Belanja'), findsNothing);
   });
 
@@ -143,12 +147,12 @@ void main() {
     await tester.pumpAndSettle();
 
     await _type(tester, 'zzz');
-    expect(find.text('Tidak ada yang cocok'), findsOneWidget);
+    expect(find.text('Belum ada yang cocok'), findsOneWidget);
 
-    await tester.tap(find.widgetWithText(FilledButton, 'Hapus pencarian'));
+    await tester.tap(find.widgetWithText(TextButton, 'Hapus pencarian'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Cari tugasmu'), findsOneWidget);
+    expect(find.text('Coba cari'), findsOneWidget);
     expect(find.text('zzz'), findsNothing);
   });
 
@@ -166,23 +170,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('detail:a'), findsOneWidget);
-  });
-
-  testWidgets('kotak centang pada hasil menyelesaikan tugas', (tester) async {
-    final _FakeActions actions = _FakeActions();
-    await tester.pumpWidget(
-      _app(
-        actions,
-        tasks: <Task>[makeTask(id: 'a', title: 'Laporan')],
-      ),
-    );
-    await tester.pumpAndSettle();
-    await _type(tester, 'lap');
-
-    await tester.tap(find.byType(TaskCheckbox));
-    await tester.pumpAndSettle();
-
-    expect(actions.calls, <String>['setStatus:a:${TaskStatus.done}']);
   });
 
   testWidgets(
