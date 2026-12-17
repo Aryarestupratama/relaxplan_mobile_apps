@@ -1,24 +1,24 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:relaxplan/core/db/app_database.dart';
+import 'package:relaxplan/core/router/app_routes.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
-import 'package:go_router/go_router.dart';
-import 'package:relaxplan/core/router/app_routes.dart';
+import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/features/categories/state/category_providers.dart';
-import 'package:relaxplan/features/home/ui/home_header_button.dart';
+import 'package:relaxplan/features/home/ui/home_category_chips.dart';
 import 'package:relaxplan/features/notes/state/note_groups.dart';
 import 'package:relaxplan/features/notes/state/note_providers.dart';
 import 'package:relaxplan/features/notes/ui/note_card.dart';
 import 'package:relaxplan/features/notes/ui/study_tracker_view.dart';
 import 'package:relaxplan/features/tasks/state/task_providers.dart';
 import 'package:relaxplan/features/tasks/ui/task_labels.dart';
-import 'package:relaxplan/shared/widgets/app_chip.dart';
 import 'package:relaxplan/shared/widgets/app_segmented_control.dart';
 import 'package:relaxplan/shared/widgets/empty_state.dart';
 
-/// Catatan: daftar (FR-P030, mockup 21). Membaca data lokal saja, jadi bekerja
+/// Catatan: daftar (FR-P030, mockup 32). Membaca data lokal saja, jadi bekerja
 /// tanpa internet.
 class NotesScreen extends ConsumerStatefulWidget {
   const NotesScreen({super.key});
@@ -32,13 +32,20 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
   String _query = '';
   String? _categoryId;
 
+  /// Catatan yang tombol aksinya terbuka; paling banyak satu.
+  String? _openId;
+
   Widget _headerButton(String tooltip, IconData icon, String route) {
-    return HomeHeaderButton(
+    return IconButton(
       tooltip: tooltip,
-      onTap: () async {
+      constraints: const BoxConstraints(
+        minWidth: RbSize.touchTarget,
+        minHeight: RbSize.touchTarget,
+      ),
+      onPressed: () async {
         await context.push(route);
       },
-      child: Icon(icon, color: context.rbColors.primary),
+      icon: Icon(icon, color: context.rbColors.primary),
     );
   }
 
@@ -46,38 +53,55 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
   Widget build(BuildContext context) {
     final space = context.rbSpace;
     return Scaffold(
-      appBar: AppBar(
-        title: Semantics(header: true, child: const Text(AppTexts.notesTitle)),
-        actions: <Widget>[
-          if (!_tracker)
-            _headerButton(AppTexts.noteAdd, RbIcons.add, AppRoutes.noteNew),
-          _headerButton(
-            AppTexts.noteSearchOpen,
-            RbIcons.search,
-            AppRoutes.search,
-          ),
-          _headerButton(
-            AppTexts.noteNotificationsOpen,
-            RbIcons.bell,
-            AppRoutes.notifications,
-          ),
-          SizedBox(width: space.sm),
-        ],
-      ),
-      body: ListView(
-        padding: EdgeInsets.all(space.screenPadding),
-        children: <Widget>[
-          AppSegmentedControl<bool>(
-            segments: const <AppSegment<bool>>[
-              AppSegment<bool>(value: false, label: AppTexts.notesTitle),
-              AppSegment<bool>(value: true, label: AppTexts.noteTracker),
-            ],
-            selected: _tracker,
-            onChanged: (value) => setState(() => _tracker = value),
-          ),
-          SizedBox(height: space.md),
-          if (_tracker) const StudyTrackerView() else ..._notes(context),
-        ],
+      body: SafeArea(
+        bottom: false,
+        child: ListView(
+          padding: EdgeInsets.all(space.screenPadding),
+          children: <Widget>[
+            Row(
+              children: <Widget>[
+                Expanded(
+                  child: Semantics(
+                    header: true,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Text(
+                        AppTexts.notesTitle,
+                        style: context.rbText.h1,
+                      ),
+                    ),
+                  ),
+                ),
+                if (!_tracker)
+                  _headerButton(
+                    AppTexts.noteAdd,
+                    RbIcons.add,
+                    AppRoutes.noteNew,
+                  ),
+                _headerButton(
+                  AppTexts.noteSearchOpen,
+                  RbIcons.search,
+                  AppRoutes.search,
+                ),
+              ],
+            ),
+            SizedBox(height: space.md),
+            AppSegmentedControl<bool>(
+              segments: const <AppSegment<bool>>[
+                AppSegment<bool>(value: false, label: AppTexts.notesTitle),
+                AppSegment<bool>(value: true, label: AppTexts.noteTracker),
+              ],
+              selected: _tracker,
+              onChanged: (value) => setState(() {
+                _tracker = value;
+                _openId = null;
+              }),
+            ),
+            SizedBox(height: space.md),
+            if (_tracker) const StudyTrackerView() else ..._notes(context),
+          ],
+        ),
       ),
     );
   }
@@ -116,24 +140,13 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
         ),
       ),
       SizedBox(height: space.sm),
-      SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: Row(
-          spacing: space.sm,
-          children: <Widget>[
-            AppChip(
-              label: AppTexts.noteAll,
-              selected: _categoryId == null,
-              onTap: () => setState(() => _categoryId = null),
-            ),
-            for (final Category c in categories)
-              AppChip(
-                label: c.name,
-                selected: _categoryId == c.id,
-                onTap: () => setState(() => _categoryId = c.id),
-              ),
-          ],
-        ),
+      HomeCategoryChips(
+        categories: categories,
+        selectedId: _categoryId,
+        onSelected: (String? id) => setState(() {
+          _categoryId = id;
+          _openId = null;
+        }),
       ),
       if (notes.hasError)
         const EmptyState(
@@ -151,24 +164,27 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
         ),
       for (final NoteGroup group in groups) ...<Widget>[
         SizedBox(height: space.sectionGap),
-        Row(
-          spacing: space.sm,
-          children: <Widget>[
-            Expanded(
-              child: Semantics(
-                header: true,
-                child: Text(title(group.date), style: text.h3),
-              ),
-            ),
-            Text(
-              AppTexts.noteCount(group.notes.length),
-              style: text.small.copyWith(color: colors.textSecondary),
-            ),
-          ],
+        Semantics(
+          header: true,
+          child: Text(
+            title(group.date),
+            style: text.small.copyWith(color: colors.textSecondary),
+          ),
         ),
         for (final Note note in group.notes) ...<Widget>[
           SizedBox(height: space.sm),
-          NoteCard(key: ValueKey<String>(note.id), note: note),
+          NoteCard(
+            key: ValueKey<String>(note.id),
+            note: note,
+            open: _openId == note.id,
+            onOpenChanged: (bool value) => setState(() {
+              if (value) {
+                _openId = note.id;
+              } else if (_openId == note.id) {
+                _openId = null;
+              }
+            }),
+          ),
         ],
       ],
     ];

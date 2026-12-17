@@ -1127,9 +1127,8 @@ abstract final class AppTexts {
   static const String noteTracker = 'Tracker';
   static const String noteSearchHint = 'Cari topik atau tugas';
   static const String noteSearchOpen = 'Cari';
-  static const String noteNotificationsOpen = 'Notifikasi';
-  static const String noteAll = 'Semua';
   static const String notePinned = 'Disematkan';
+  static const String noteSwipeHint = 'Geser ke kiri untuk Sematkan atau Hapus';
   static const String notePin = 'Sematkan';
   static const String noteUnpin = 'Lepas sematan';
   static const String noteDeleteTitle = 'Hapus catatan ini?';
@@ -1140,7 +1139,6 @@ abstract final class AppTexts {
   static const String noteErrorTitle = 'Catatan belum bisa dibuka';
   static const String noteErrorBody = 'Coba tutup lalu buka lagi aplikasinya.';
   static String noteToday(String date) => 'Hari ini · $date';
-  static String noteCount(int count) => '$count catatan';
   static String noteFocusMinutes(int minutes) => '$minutes menit fokus';
 
   // Catatan baru dan ubah (TASK-P093; SCR catatan, mockup 22).

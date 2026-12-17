@@ -26,7 +26,20 @@ class NotificationSwipe extends StatefulWidget {
     required this.onDelete,
     required this.snoozeSemantics,
     required this.deleteSemantics,
+    this.primaryIcon = RbIcons.clock,
+    this.primaryLabel = AppTexts.inboxSnooze,
+    this.primaryKey = const Key('inbox_swipe_snooze'),
+    this.deleteKey = const Key('inbox_swipe_delete'),
+    this.hint = AppTexts.inboxSwipeHint,
   });
+
+  /// Aksi pertama (bawaan Tunda); daftar Catatan memakainya untuk
+  /// "Sematkan" (mockup 32).
+  final IconData primaryIcon;
+  final String primaryLabel;
+  final Key primaryKey;
+  final Key deleteKey;
+  final String hint;
 
   final Widget child;
   final bool revealed;
@@ -120,9 +133,9 @@ class _NotificationSwipeState extends State<NotificationSwipe> {
                     children: <Widget>[
                       Expanded(
                         child: _SwipeAction(
-                          key: const Key('inbox_swipe_snooze'),
-                          icon: RbIcons.clock,
-                          label: AppTexts.inboxSnooze,
+                          key: widget.primaryKey,
+                          icon: widget.primaryIcon,
+                          label: widget.primaryLabel,
                           semanticsLabel: widget.snoozeSemantics,
                           background: context.rbColors.softLavender,
                           color: context.rbColors.primary,
@@ -132,7 +145,7 @@ class _NotificationSwipeState extends State<NotificationSwipe> {
                       SizedBox(width: gap),
                       Expanded(
                         child: _SwipeAction(
-                          key: const Key('inbox_swipe_delete'),
+                          key: widget.deleteKey,
                           icon: RbIcons.delete,
                           label: AppTexts.delete,
                           semanticsLabel: widget.deleteSemantics,
@@ -154,7 +167,7 @@ class _NotificationSwipeState extends State<NotificationSwipe> {
               transform: Matrix4.translationValues(shrink ? 0 : offset, 0, 0),
               child: MergeSemantics(
                 child: Semantics(
-                  hint: AppTexts.inboxSwipeHint,
+                  hint: widget.hint,
                   customSemanticsActions:
                       <CustomSemanticsAction, VoidCallback>{
                         CustomSemanticsAction(label: widget.snoozeSemantics):
