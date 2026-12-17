@@ -54,7 +54,7 @@ Future<void> _pump(WidgetTester tester, _FakeSession fake) async {
 Finder get _button => find.byKey(const Key('delete_account_button'));
 
 bool _enabled(WidgetTester tester) =>
-    tester.widget<FilledButton>(_button).onPressed != null;
+    tester.widget<OutlinedButton>(_button).onPressed != null;
 
 Future<void> _fill(
   WidgetTester tester, {
@@ -91,7 +91,16 @@ void main() {
 
       expect(find.text(AppTexts.deleteAccountTitle), findsOneWidget);
       expect(find.text(AppTexts.deleteAccountBody), findsOneWidget);
-      expect(find.text(AppTexts.deleteAccountOnline), findsOneWidget);
+    });
+
+    testWidgets('teks 200% di layar sempit tanpa overflow', (tester) async {
+      await _pump(tester, _FakeSession());
+      tester.view.physicalSize = const Size(360, 640);
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('tombol nonaktif sampai kata hapus dan sandi terisi', (

@@ -739,11 +739,8 @@ abstract final class AppTexts {
   static const String deleteAccountAction = 'Hapus akun';
   static const String deleteAccountTitle = 'Hapus akunmu?';
   static const String deleteAccountBody =
-      'Akun ini dipakai di semua produk Relaxboss, termasuk Relaxplan. '
+      'Akun ini dipakai di Relaxboss dan Relaxplan. '
       'Semua data ikut terhapus dan tidak bisa dikembalikan.';
-  static const String deleteAccountOnline =
-      'Kamu perlu terhubung ke internet untuk menghapus akun. '
-      'Tugas di HP ini juga ikut terhapus.';
   static const String deleteAccountConfirmLabel =
       'Ketik hapus untuk melanjutkan';
   static const String deleteAccountDone = 'Akunmu sudah dihapus.';

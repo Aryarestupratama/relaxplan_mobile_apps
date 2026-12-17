@@ -1,8 +1,10 @@
-import 'package:flutter/foundation.dart';
+import 'package:flutter/foundation.dart' show ValueNotifier;
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:relaxplan/core/router/app_routes.dart';
 import 'package:relaxplan/core/router/auth_redirect.dart';
+import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/features/attachments/ui/attachment_viewer_screen.dart';
 import 'package:relaxplan/features/auth/state/session_controller.dart';
 import 'package:relaxplan/features/auth/ui/delete_account_screen.dart';
@@ -92,7 +94,24 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: AppRoutes.deleteAccount,
-        builder: (context, state) => const DeleteAccountScreen(),
+        // Dialog di atas layar asal (mockup 42).
+        pageBuilder: (context, state) {
+          final Duration duration = MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : const Duration(milliseconds: 150);
+          return CustomTransitionPage<void>(
+            key: state.pageKey,
+            opaque: false,
+            barrierDismissible: true,
+            barrierColor: Colors.black54,
+            barrierLabel: AppTexts.cancel,
+            transitionDuration: duration,
+            reverseTransitionDuration: duration,
+            transitionsBuilder: (context, animation, _, child) =>
+                FadeTransition(opacity: animation, child: child),
+            child: const DeleteAccountScreen(),
+          );
+        },
       ),
       GoRoute(
         path: AppRoutes.terms,

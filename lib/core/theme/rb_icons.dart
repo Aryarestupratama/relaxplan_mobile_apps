@@ -5,6 +5,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 /// kelas ini agar penggantian nama atau paket cukup di satu berkas.
 abstract final class RbIcons {
   static const IconData add = LucideIcons.plus;
+  static const IconData warning = LucideIcons.triangleAlert;
   static const IconData minus = LucideIcons.minus;
   static const IconData dragHandle = LucideIcons.gripVertical;
   static const IconData back = LucideIcons.arrowLeft;

@@ -81,7 +81,8 @@ Fase 1: TASK-P001 s.d. P061 dan P063 **Done** (kecuali P062 di bawah).
 | TASK-P106 | Mobile UI: halaman Tema (SCR-P38, mockup 37): pratinjau dan enam pilihan warna; lanjutan P083. Hanya halaman: pilihan mengubah pratinjau, "Terapkan tema" belum menyimpan | **Done** (`analyze`, `test`, uji manual lolos; founder 2026-12-17) |
 | TASK-P107 | Fitur Tema: simpan pilihan (settings), terapkan palet ke `RbColors`/tema seluruh aplikasi, sinkron bila perlu | **Blocked** (butuh FR di PRD dan palet resmi; OQ-P95) |
 | TASK-P108 | Mobile UI: halaman Ubah profil (sub-layar SCR-P18, mockup 39): avatar, nama panggilan, nama lengkap, email hanya baca, kampus, jurusan, Ubah kata sandi; lanjutan P083. Hanya halaman: Simpan, Ganti foto, dan Ubah kata sandi memberi "Fitur ini segera hadir, ya." (OQ-P25, OQ-P97) | **Done** (`analyze`, `test`, uji manual lolos; founder 2026-12-17) |
-| TASK-P109 | Mobile UI: Kategori saya (mockup 40, 41; FR-P034) di `/settings/categories`: daftar, urut seret, tambah, ubah, hapus, tersambung ke data lokal dan sinkron; lanjutan P083. Selisih: jumlah hanya tugas belum selesai; ikon bawaan tetap dari data (bukan buku/cangkir) | **Doing** (menunggu `analyze`, `test`, uji manual founder); 2026-12-17: 18 error `flutter analyze` diperbaiki, belum diverifikasi founder |
+| TASK-P109 | Mobile UI: Kategori saya (mockup 40, 41; FR-P034) di `/settings/categories`: daftar, urut seret, tambah, ubah, hapus, tersambung ke data lokal dan sinkron; lanjutan P083. Selisih: jumlah hanya tugas belum selesai; ikon bawaan tetap dari data (bukan buku/cangkir) | Done (lolos uji tes dan manual; founder 2026-12-17) |
+| TASK-P110 | Mobile UI: dialog Hapus akun (SCR-P20, mockup 42); lanjutan P083. Kolom kata sandi dipertahankan (API-M017, RULE-P023) | **Doing** (menunggu `analyze`, `test`, uji manual founder) |
 | TASK-P105 | Prioritas "Pakai penilaian penting & mendesak" di sheet Prioritas (Eisenhower, mockup 10 dan 29) | **Blocked** (Fase 4, OQ-P74) |
 | TASK-P095 | Tracker belajar | Done |
 | TASK-P082 | Uji Fase 2: pengingat tidur dan Pomodoro di perangkat nyata, `privacy_audit`, aksesibilitas layar baru | Todo |
@@ -117,6 +118,7 @@ Hanya selisih yang masih butuh keputusan. Tampilan yang selaras tidak dirinci di
 | SCR-P38 Tema | 37 (2026-12-17) | Dibangun: halaman (`/settings/theme`) dengan pratinjau (tugas contoh, chip, tombol utama), enam pilihan (Lavender, Ungu, Mawar, Mint, Langit, Persik) dan \"Terapkan tema\". Memilih hanya mengubah pratinjau; \"Terapkan tema\" hanya memberi \"Fitur ini segera hadir, ya.\" Warna lima tema selain Lavender diperkirakan dari gambar. Baris Tema di Pengaturan sekarang membuka halaman ini (nilai tetap \"Lavender\") | Tampilan **Selaras** (lolos uji founder 2026-12-17); fitur: Open OQ-P95 |
 | SCR-P31 Tidur & istirahat (ulang) | 38 (2026-12-17) | Diselaraskan: bilah atas tanpa judul (kartu sambutan jadi judul layar), kartu sambutan tanpa lingkaran ikon, baris \"Bangun sekitar\" dalam kotak berlatar lembut, baris baru \"Atur akhir pekan\" (hanya memberi \"Fitur ini segera hadir, ya.\"), teks \"Sekitar pukul 01.00, tanpa suara\". Tetap dipertahankan walau tidak tampak di mockup: catatan saran gaya hidup (RULE-P046, FR-P050) | Tampilan **Selaras** (lolos uji founder 2026-12-17); fitur: Open OQ-P96 |
 | SCR-P18 Ubah profil | 39 (2026-12-17) | Dibangun: halaman `/settings/profile` sesuai mockup (kolom Email hanya baca). Belum berfungsi: Simpan, Ganti foto (kamera dilarang RULE-P041; OQ-P85), Ubah kata sandi (tidak ada rute server). Kampus dan Jurusan tidak diisi dari akun (profil mobile hanya `name` dan `email`; server punya `institution_name` dan `major`). Nama panggilan kosong | Open: OQ-P25, OQ-P97 |
+| SCR-P20 Hapus akun | 42 (2026-12-17) | Menjadi dialog. Mockup tidak memuat kolom kata sandi: dipertahankan karena API-M017 mewajibkannya (RULE-P023). Keterangan butuh internet dihapus mengikuti mockup. |
 | Layar lain | Belum diserahkan | Dibandingkan saat mockupnya diserahkan | Menunggu |
 
 ---
@@ -203,11 +205,11 @@ Simpan 5 entri terakhir, satu baris pendek tiap entri. Entri lama dipindah ke `a
 
 | Tanggal | Ringkasan |
 |---|---|
-| 2026-12-17 | TASK-P108 Ubah profil (mockup 39) lolos uji dan tes (founder); Done. Fitur di OQ-P97. Next: P082. |
 | 2026-12-17 | TASK-P083 Pengaturan (mockup 36) lolos uji (founder); enam baris belum berfungsi (OQ-P94). |
 | 2026-12-17 | TASK-P083 Tidur & istirahat (mockup 38) lolos uji dan tes (founder); Done. Atur akhir pekan di OQ-P96. Next: P082. |
 | 2026-12-17 | TASK-P106 halaman Tema (mockup 37) lolos uji dan tes (founder); Done. Fitur di P107 (OQ-P95). Next: P082. |
 | 2026-12-17 | TASK-P083 Catatan Tracker (mockup 35) lolos uji dan tes (founder); P083 Done. Next: P082. |
+| 2026-12-17 | TASK-P109 lolos uji dan tes (founder); Done. TASK-P110 dialog Hapus akun dibangun, menunggu uji. |
 
 ---
 

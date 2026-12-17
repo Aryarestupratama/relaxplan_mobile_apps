@@ -5,15 +5,16 @@ import 'package:relaxplan/core/error/api_exception.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
+import 'package:relaxplan/core/theme/rb_radius.dart';
+import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/features/auth/state/auth_validation.dart';
 import 'package:relaxplan/features/auth/state/session_controller.dart';
 import 'package:relaxplan/features/auth/ui/auth_errors.dart';
-import 'package:relaxplan/features/auth/ui/auth_page.dart';
 import 'package:relaxplan/shared/widgets/error_alert.dart';
 import 'package:relaxplan/shared/widgets/input_field.dart';
 import 'package:relaxplan/shared/widgets/password_field.dart';
 
-/// Hapus akun (SCR-P20, FR-P003, API-M017). Tombol baru aktif setelah
+/// Dialog Hapus akun (mockup 42, SCR-P20, FR-P003, API-M017). Tombol baru aktif setelah
 /// pengguna mengetik kata konfirmasi dan mengisi kata sandi; server tetap
 /// memeriksa kata sandinya (RULE-P023). Setelah berhasil, router membawa
 /// pengguna ke Masuk dengan pesan "Akunmu sudah dihapus.".
@@ -79,57 +80,93 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
     final space = context.rbSpace;
     final String? message = _message;
 
-    return AuthPage(
-      title: AppTexts.deleteAccountTitle,
-      children: <Widget>[
-        Text(AppTexts.deleteAccountBody, style: text.body),
-        SizedBox(height: space.sm),
-        Text(AppTexts.deleteAccountOnline, style: text.small),
-        SizedBox(height: space.xl),
-        if (message != null) ...<Widget>[
-          ErrorAlert(icon: RbIcons.errorField, message: message),
-          SizedBox(height: space.lg),
-        ],
-        InputField(
-          key: const Key('delete_confirm_field'),
-          label: AppTexts.deleteAccountConfirmLabel,
-          hint: AppConstants.deleteAccountConfirmWord,
-          controller: _confirm,
-          autocorrect: false,
-          textInputAction: TextInputAction.next,
-          onChanged: (_) => setState(() {}),
-        ),
-        SizedBox(height: space.lg),
-        PasswordField(
-          key: const Key('delete_password_field'),
-          controller: _password,
-          errorText: _passwordError,
-          textInputAction: TextInputAction.done,
-          autofillHints: const <String>[AutofillHints.password],
-          onChanged: (_) => setState(() {}),
-          onSubmitted: (_) => _submit(),
-        ),
-        SizedBox(height: space.xl),
-        FilledButton(
-          key: const Key('delete_account_button'),
-          style: FilledButton.styleFrom(
-            backgroundColor: colors.danger,
-            foregroundColor: colors.onPrimary,
+    // Saat menghapus, dialog tidak bisa ditutup.
+    return PopScope(
+      canPop: !_submitting,
+      child: Dialog(
+        backgroundColor: colors.card,
+        // Elevasi 0 agar Material 3 tidak menambah tint pada latar putih.
+        elevation: 0,
+        shape: const RoundedRectangleBorder(borderRadius: RbRadius.panel),
+        child: SingleChildScrollView(
+          padding: EdgeInsets.all(space.xl),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Container(
+                  width: RbSize.sleepDialogIconTile,
+                  height: RbSize.sleepDialogIconTile,
+                  decoration: BoxDecoration(
+                    color: colors.softLavender,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(RbIcons.warning, color: colors.primary),
+                ),
+              ),
+              SizedBox(height: space.lg),
+              Semantics(
+                header: true,
+                child: Text(AppTexts.deleteAccountTitle, style: text.h2),
+              ),
+              SizedBox(height: space.sm),
+              Text(
+                AppTexts.deleteAccountBody,
+                style: text.small.copyWith(color: colors.textSecondary),
+              ),
+              SizedBox(height: space.lg),
+              if (message != null) ...<Widget>[
+                ErrorAlert(icon: RbIcons.errorField, message: message),
+                SizedBox(height: space.lg),
+              ],
+              InputField(
+                key: const Key('delete_confirm_field'),
+                label: AppTexts.deleteAccountConfirmLabel,
+                hint: AppConstants.deleteAccountConfirmWord,
+                controller: _confirm,
+                autocorrect: false,
+                textInputAction: TextInputAction.next,
+                onChanged: (_) => setState(() {}),
+              ),
+              SizedBox(height: space.lg),
+              PasswordField(
+                key: const Key('delete_password_field'),
+                controller: _password,
+                errorText: _passwordError,
+                textInputAction: TextInputAction.done,
+                autofillHints: const <String>[AutofillHints.password],
+                onChanged: (_) => setState(() {}),
+                onSubmitted: (_) => _submit(),
+              ),
+              SizedBox(height: space.xl),
+              FilledButton(
+                key: const Key('delete_cancel_button'),
+                onPressed: _submitting
+                    ? null
+                    : () => Navigator.of(context).maybePop(),
+                child: const Text(AppTexts.cancel),
+              ),
+              SizedBox(height: space.sm),
+              OutlinedButton(
+                key: const Key('delete_account_button'),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: colors.danger,
+                  side: BorderSide(color: colors.danger),
+                  minimumSize: const Size.fromHeight(RbSize.touchTarget),
+                ),
+                onPressed: (_ready && !_submitting) ? _submit : null,
+                child: Text(
+                  _submitting
+                      ? AppTexts.processing
+                      : AppTexts.deleteAccountAction,
+                ),
+              ),
+            ],
           ),
-          onPressed: (_ready && !_submitting) ? _submit : null,
-          child: Text(
-            _submitting ? AppTexts.processing : AppTexts.deleteAccountAction,
-          ),
         ),
-        SizedBox(height: space.sm),
-        TextButton(
-          key: const Key('delete_cancel_button'),
-          onPressed: _submitting
-              ? null
-              : () => Navigator.of(context).maybePop(),
-          child: const Text(AppTexts.cancel),
-        ),
-      ],
+      ),
     );
   }
 }
