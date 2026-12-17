@@ -68,6 +68,31 @@ class NoteRepository {
     );
   }
 
+  /// Menghubungkan catatan ke [taskId], atau melepasnya bila [linked] false
+  /// (FR-P004a). Catatan yang sudah dihapus, atau yang sudah berpindah ke
+  /// tugas lain saat akan dilepas, dibiarkan.
+  Future<void> setTaskLink(
+    String noteId, {
+    required String taskId,
+    required bool linked,
+  }) {
+    return _db.transaction(() async {
+      final Note? note =
+          await (_db.select(_db.notes)..where(
+                (n) => n.id.equals(noteId) & n.isDeleted.equals(false),
+              ))
+              .getSingleOrNull();
+      if (note == null || (!linked && note.taskId != taskId)) {
+        return;
+      }
+      await _write(
+        noteId,
+        NotesCompanion(taskId: Value(linked ? taskId : null)),
+        SyncOp.upsert,
+      );
+    });
+  }
+
   static String? _blankToNull(String? value) {
     final String? trimmed = value?.trim();
     return trimmed == null || trimmed.isEmpty ? null : trimmed;

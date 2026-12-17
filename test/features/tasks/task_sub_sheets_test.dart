@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:relaxplan/core/db/app_database.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
 import 'package:relaxplan/core/theme/rb_theme.dart';
+import 'package:relaxplan/features/notes/state/note_providers.dart';
 import 'package:relaxplan/features/tasks/ui/task_estimate_sheet.dart';
 import 'package:relaxplan/features/tasks/ui/task_note_sheet.dart';
 import 'package:relaxplan/features/tasks/ui/task_subtasks_sheet.dart';
@@ -129,10 +133,65 @@ void main() {
     expect(result, unorderedEquals(<String>['Satu', 'Dua', 'Tiga']));
   });
 
+  testWidgets('Catatan: memindahkan catatan perlu konfirmasi', (tester) async {
+    await initializeDateFormatting('id');
+    TaskNoteResult? result;
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          notesProvider.overrideWith(
+            (ref) => Stream<List<Note>>.value(const <Note>[
+              Note(
+                id: 'n1',
+                taskId: 'lain',
+                noteDate: '2026-12-03',
+                topic: 'Termodinamika',
+                isPinned: false,
+                createdAt: '2026-12-03T00:00:00.000Z',
+                updatedAt: '2026-12-03T00:00:00.000Z',
+                isDeleted: false,
+              ),
+            ]),
+          ),
+        ],
+        child: MaterialApp(
+          theme: RbTheme.light(),
+          home: Builder(
+            builder: (context) => Scaffold(
+              body: TextButton(
+                onPressed: () async => result = await showTaskNoteSheet(
+                  context,
+                  initial: '',
+                  taskId: 'ini',
+                ),
+                child: const Text('buka'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('buka'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('task_note_link_notes')));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('task_note_link_n1')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Pindahkan'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('task_note_links_done')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('task_note_done')));
+    await tester.pumpAndSettle();
+    expect(result?.noteLinks, <String, bool>{'n1': true});
+  });
+
   testWidgets('Catatan: isi awal tampil dan hasil dikembalikan', (
     tester,
   ) async {
-    String? result;
+    TaskNoteResult? result;
     await _pump(
       tester,
       (context) => TextButton(
@@ -145,12 +204,15 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Awal'), findsOneWidget);
 
+    expect(find.text('4/2.000'), findsOneWidget);
+
     await tester.enterText(
       find.byKey(const Key('task_note_field')),
       'Butuh data praktikum',
     );
     await tester.tap(find.byKey(const Key('task_note_done')));
     await tester.pumpAndSettle();
-    expect(result, 'Butuh data praktikum');
+    expect(result?.text, 'Butuh data praktikum');
+    expect(result?.noteLinks, isEmpty);
   });
 }

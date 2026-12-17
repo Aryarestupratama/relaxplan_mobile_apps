@@ -97,6 +97,25 @@ void main() {
     expect(payloadOf(pending.last)['is_pinned'], isTrue);
   });
 
+  test('setTaskLink menghubungkan, memindahkan, dan melepas', () async {
+    final String id = await repo.create(
+      const NoteDraft(noteDate: '2026-12-03', topic: 'Topik'),
+    );
+    Future<String?> taskId() async =>
+        (await db.select(db.notes).get()).single.taskId;
+
+    await repo.setTaskLink(id, taskId: 'task-1', linked: true);
+    expect(await taskId(), 'task-1');
+    await repo.setTaskLink(id, taskId: 'task-2', linked: true);
+    expect(await taskId(), 'task-2');
+    // Melepas dari tugas yang sudah bukan pemiliknya tidak berpengaruh.
+    await repo.setTaskLink(id, taskId: 'task-1', linked: false);
+    expect(await taskId(), 'task-2');
+    await repo.setTaskLink(id, taskId: 'task-2', linked: false);
+    expect(await taskId(), isNull);
+    expect(payloadOf((await outbox.pending()).last)['task_id'], isNull);
+  });
+
   test('watchById tidak memuat catatan terhapus', () async {
     final String id = await repo.create(
       const NoteDraft(noteDate: '2026-12-03', topic: 'Topik'),

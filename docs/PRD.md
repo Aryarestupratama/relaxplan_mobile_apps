@@ -1,5 +1,5 @@
 # Relaxplan Mobile - PRD
-Version: 0.93 | Status: Draft | Last updated: 2026-12-17
+Version: 0.94 | Status: Draft | Last updated: 2026-12-17
 Depends on: PRD RelaxBoss (web), PRD RelaxMate Mobile, Architecture RelaxBoss (web), Rules RelaxBoss (web) | Owner: Founder (solo developer)
 
 Label klaim: `[Verified]` = ada sumber yang dicek, `[Inference]` = kesimpulan dari konteks, `[Assumption]` = asumsi yang bisa diubah. Kedalaman: **Lite**.
@@ -123,6 +123,7 @@ Dokumen ini adalah PRD aplikasi To-Do + Pomodoro yang disebut di PRD RelaxMate M
 | ID | Requirement | Prioritas |
 |---|---|---|
 | FR-P004 | Pengguna MUST dapat membuat, mengubah, menyelesaikan, dan menghapus tugas: nama (maks. 120), deskripsi opsional (maks. 2.000), kategori, prioritas (Tinggi, Sedang, Rendah), tenggat tanggal dan jam opsional, estimasi menit opsional, status (Belum, Dikerjakan, Selesai). Semua bekerja offline. | Must |
+| FR-P004a | Sheet Catatan tugas SHOULD menampilkan hitungan karakter (maks. 2.000, teks biasa tanpa format) dan dapat menghubungkan beberapa catatan belajar ke tugas. Satu catatan hanya milik satu tugas; memindahkan dari tugas lain perlu konfirmasi. | Should |
 | FR-P005 | Tugas MUST dapat memiliki subtugas (checklist, maks. 20); kemajuan subtugas tampil di kartu. | Should |
 | FR-P006 | Aplikasi MUST menyediakan empat kategori bawaan: Kuliah, Organisasi, Pribadi, Istirahat dan Kesehatan. Kategori selalu tampil dengan ikon dan teks, tidak hanya warna. | Must |
 | FR-P007 | Beranda MUST menampilkan sapaan, progres harian (selesai/total dan persentase), kartu "Sedang dikerjakan", pintasan kategori, daftar tugas hari ini dalam tab status, dan kartu ajakan "Bagi dengan AI". | Must |

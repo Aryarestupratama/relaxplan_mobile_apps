@@ -489,6 +489,21 @@ abstract final class AppTexts {
   static String estimatePomodoro(int sessions) =>
       'sekitar $sessions sesi Pomodoro';
   static const String noteSheetTitle = 'Catatan';
+  static const String noteLinkTitle = 'Hubungkan ke catatan belajar';
+  static const String noteLinkPickerHint =
+      'Pilih satu atau beberapa catatan.';
+  static const String noteLinkEmpty = 'Belum ada catatan belajar.';
+  static const String noteMoveTitle = 'Pindahkan catatan?';
+  static const String noteMoveBody =
+      'Catatan ini sudah terhubung ke tugas lain. Pindahkan ke tugas ini?';
+  static const String noteMoveConfirm = 'Pindahkan';
+  static const String noteLinksNotSaved =
+      'Tugas tersimpan, tetapi ada catatan yang belum terhubung.';
+  static String noteCounter(int length, int max) =>
+      '${_thousands(length)}/${_thousands(max)}';
+  static String _thousands(int value) => value < 1000
+      ? '$value'
+      : '${value ~/ 1000}.${(value % 1000).toString().padLeft(3, '0')}';
   static const String noteSheetHint = 'Tulis hal penting soal tugas ini.';
   static const String noteSheetLabel = 'Catatan tugas';
   static const String noteSheetFieldHint =

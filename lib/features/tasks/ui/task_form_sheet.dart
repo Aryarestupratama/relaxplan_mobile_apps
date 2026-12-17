@@ -21,6 +21,7 @@ import 'package:relaxplan/features/attachments/ui/task_attachments_sheet.dart';
 import 'package:relaxplan/features/categories/state/category_providers.dart';
 import 'package:relaxplan/features/focus/data/focus_values.dart';
 import 'package:relaxplan/features/focus/state/focus_providers.dart';
+import 'package:relaxplan/features/notes/state/note_providers.dart';
 import 'package:relaxplan/features/planner/state/split_prefill.dart';
 import 'package:relaxplan/features/settings/state/settings_providers.dart';
 import 'package:relaxplan/features/sleep/state/sleep_conflict.dart';
@@ -111,6 +112,9 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
   /// Lampiran dibuka) dan perubahan yang menunggu tombol simpan.
   List<Attachment> _savedAttachments = const <Attachment>[];
   AttachmentSelection _attachments = const AttachmentSelection();
+
+  /// Tautan catatan belajar yang diubah; diterapkan saat tugas disimpan.
+  Map<String, bool> _noteLinks = const <String, bool>{};
 
   int get _attachmentCount =>
       _savedAttachments
@@ -342,14 +346,34 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
   }
 
   Future<void> _openNote() async {
-    final String? result = await showTaskNoteSheet(
+    final TaskNoteResult? result = await showTaskNoteSheet(
       context,
       initial: _description.text,
+      taskId: widget.task?.id,
+      noteLinks: _noteLinks,
     );
     if (result == null || !mounted) {
       return;
     }
-    setState(() => _description.text = result);
+    setState(() {
+      _description.text = result.text;
+      _noteLinks = result.noteLinks;
+    });
+  }
+
+  /// False bila ada tautan yang gagal disimpan; tugasnya tetap tersimpan.
+  Future<bool> _applyNoteLinks(String taskId) async {
+    bool ok = true;
+    for (final MapEntry<String, bool> link in _noteLinks.entries) {
+      try {
+        await ref
+            .read(noteRepositoryProvider)
+            .setTaskLink(link.key, taskId: taskId, linked: link.value);
+      } on Object {
+        ok = false;
+      }
+    }
+    return ok;
   }
 
   void _clearBlock() {
@@ -512,19 +536,25 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
         draft,
         status: _status == task.status ? null : _status,
       );
-    } else if (_sleepAsked || _attachments.staged.isNotEmpty) {
-      // ID dibutuhkan untuk mengingat bahwa dialog jam tidur sudah ditanya
-      // dan untuk mengantre lampiran ke tugas baru.
+    } else if (_sleepAsked ||
+        _attachments.staged.isNotEmpty ||
+        _noteLinks.isNotEmpty) {
+      // ID dibutuhkan untuk mengingat bahwa dialog jam tidur sudah ditanya,
+      // mengantre lampiran, dan menghubungkan catatan ke tugas baru.
       savedId = await actions.createReturningId(draft);
       ok = savedId != null;
     } else {
       ok = await actions.create(draft);
     }
     bool attachmentsOk = true;
+    bool noteLinksOk = true;
     if (ok) {
       await _rememberSleepPrompt(savedId);
       if (savedId != null && !_attachments.isEmpty) {
         attachmentsOk = await _applyAttachments(savedId);
+      }
+      if (savedId != null && _noteLinks.isNotEmpty) {
+        noteLinksOk = await _applyNoteLinks(savedId);
       }
     }
     if (!mounted) {
@@ -540,6 +570,11 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
       if (!attachmentsOk) {
         messenger?.showSnackBar(
           const SnackBar(content: Text(AppTexts.attachmentsSomeNotSaved)),
+        );
+      }
+      if (!noteLinksOk) {
+        messenger?.showSnackBar(
+          const SnackBar(content: Text(AppTexts.noteLinksNotSaved)),
         );
       }
       return;
