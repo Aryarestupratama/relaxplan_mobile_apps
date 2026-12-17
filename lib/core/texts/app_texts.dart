@@ -1136,6 +1136,27 @@ abstract final class AppTexts {
   // Detail tugas selaras mockup 12 (TASK-P083, ulang).
   static const String detailStatusLabel = 'Status';
   static const String detailNotesTitle = 'Catatan belajar';
+
+  // Lampiran di Detail tugas dan Penampil Dokumen (mockup P101b).
+  static const String detailAttachmentsTitle = 'Lampiran';
+  static const String detailAttachmentOpen = 'Buka';
+  static const String detailAttachmentQueued = 'Menunggu diunggah';
+  static const String detailAttachmentFailed = 'Gagal diunggah';
+  static String viewerSubtitle(String? taskTitle) =>
+      taskTitle == null ? 'Lampiran' : 'Lampiran · $taskTitle';
+  static const String viewerMenu = 'Menu lampiran';
+  static const String viewerOpenExternal = 'Buka dengan aplikasi lain';
+  static const String viewerDetach = 'Lepas dari tugas';
+  static const String viewerOpening = 'Membuka dokumen...';
+  static const String viewerFailed = 'Dokumen belum bisa dibuka. Coba lagi ya.';
+  static const String viewerNoApp =
+      'Belum ada aplikasi di perangkat ini yang bisa membuka file ini.';
+  static const String viewerRetry = 'Coba lagi';
+  static const String viewerGone = 'Lampiran ini sudah tidak ada.';
+  static const String detachTitle = 'Lepas lampiran?';
+  static const String detachMessage =
+      'File ini dilepas dari tugas dan dihapus dari akunmu.';
+  static const String detachConfirm = 'Lepas';
   static const String detailEncouragement =
       'Sedikit demi sedikit, kamu pasti sampai.';
   static const String detailStatusMenu = 'Ubah status';

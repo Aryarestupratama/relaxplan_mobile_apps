@@ -92,6 +92,12 @@ abstract final class AppRoutes {
   static String taskDetailPath(String id) =>
       '/tasks/${Uri.encodeComponent(id)}';
 
+  /// Penampil Dokumen (mockup P101b); parameter jalur `id` adalah ID lampiran.
+  static const String attachment = '/attachment/:id';
+
+  static String attachmentPath(String id) =>
+      '/attachment/${Uri.encodeComponent(id)}';
+
   /// Fokus (SCR-P27, P28, P30; FR-P023): tab Fokus di navigasi bawah.
   /// Parameter kueri [focusTaskQuery] mengikat sesi ke satu tugas.
   static const String focus = '/focus';

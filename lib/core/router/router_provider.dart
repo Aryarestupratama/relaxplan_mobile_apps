@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:relaxplan/core/router/app_routes.dart';
 import 'package:relaxplan/core/router/auth_redirect.dart';
+import 'package:relaxplan/features/attachments/ui/attachment_viewer_screen.dart';
 import 'package:relaxplan/features/auth/state/session_controller.dart';
 import 'package:relaxplan/features/auth/ui/delete_account_screen.dart';
 import 'package:relaxplan/features/auth/ui/forgot_password_screen.dart';
@@ -173,6 +174,12 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.noteEdit,
         builder: (context, state) =>
             NoteFormScreen(noteId: state.pathParameters['id']),
+      ),
+      GoRoute(
+        path: AppRoutes.attachment,
+        builder: (context, state) => AttachmentViewerScreen(
+          attachmentId: state.pathParameters['id'] ?? '',
+        ),
       ),
       GoRoute(
         path: AppRoutes.taskDetail,

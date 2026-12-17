@@ -107,6 +107,8 @@ const BANNED_ANY = [
 // Hanya pada paket langsung di `dependencies` pubspec.yaml.
 // file_picker diizinkan sejak 2026-12-17 (RULE-P041, OQ-P83): pemilih sistem tanpa
 // izin penyimpanan; manifest gabungan tetap diperiksa.
+// open_filex diizinkan sejak 2026-12-17 (RULE-P031, OQ-P84): membuka satu
+// lampiran atas ketukan pengguna; bukan ekspor atau berbagi.
 const BANNED_DIRECT = [
   [/^(geolocator|location|flutter_contacts|contacts_service|camera|image_picker|record|flutter_sound|permission_handler)$/, 'butuh izin yang dilarang atau tidak terdaftar (RULE-P041)'],
   [/^(share_plus|flutter_share|screenshot|open_file|downloads_path_provider)$/, 'ekspor atau berbagi data (RULE-P031)'],

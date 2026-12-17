@@ -24,6 +24,7 @@ import 'package:relaxplan/features/tasks/ui/subtask_row.dart';
 import 'package:relaxplan/features/tasks/ui/task_form_sheet.dart';
 import 'package:relaxplan/features/tasks/ui/task_detail_bottom_bar.dart';
 import 'package:relaxplan/features/tasks/ui/task_detail_hero.dart';
+import 'package:relaxplan/features/tasks/ui/task_detail_attachments.dart';
 import 'package:relaxplan/features/tasks/ui/task_detail_notes.dart';
 import 'package:relaxplan/features/tasks/ui/task_detail_when.dart';
 import 'package:relaxplan/features/tasks/ui/task_overdue_row.dart';
@@ -162,6 +163,7 @@ class _DetailBody extends ConsumerWidget {
           SizedBox(height: space.sectionGap),
           _SubtasksSection(taskId: task.id),
           SizedBox(height: space.sectionGap),
+          TaskDetailAttachments(taskId: task.id),
           TaskDetailNotes(taskId: task.id),
           SizedBox(height: space.lg),
           Text(
