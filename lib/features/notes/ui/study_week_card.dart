@@ -8,7 +8,7 @@ import 'package:relaxplan/features/notes/data/study_tracker.dart';
 import 'package:relaxplan/features/notes/ui/tracker_labels.dart';
 import 'package:relaxplan/shared/widgets/surface_card.dart';
 
-/// Kartu "Minggu ini" (mockup 24): rentang minggu, tujuh hari dengan centang
+/// Kartu "Minggu ini" (mockup 24 dan 35; hari ini bertepi tebal): rentang minggu, tujuh hari dengan centang
 /// pada hari belajar, dan ringkasan. Hari yang tidak dipakai belajar tidak
 /// diberi tanda apa pun (FR-P031, RULE-P046).
 class StudyWeekCard extends StatelessWidget {
@@ -72,10 +72,8 @@ class _DayCell extends StatelessWidget {
     final text = context.rbText;
     final space = context.rbSpace;
     final DateTime date = FloatingTime.parseDate(day.date) ?? DateTime.now();
-    final Color background = day.isToday
+    final Color background = day.isToday || day.studied
         ? colors.softLavender
-        : day.studied
-        ? colors.softMint
         : colors.card;
     return Semantics(
       label: AppTexts.trackerDaySemantics(
@@ -87,7 +85,10 @@ class _DayCell extends StatelessWidget {
         children: <Widget>[
           Text(
             TrackerLabels.weekday(date),
-            style: text.caption.copyWith(color: colors.textSecondary),
+            style: text.caption.copyWith(
+              color: day.isToday ? colors.primary : colors.textSecondary,
+              fontWeight: day.isToday ? FontWeight.w700 : FontWeight.w500,
+            ),
           ),
           SizedBox(height: space.xs),
           Container(
@@ -98,7 +99,14 @@ class _DayCell extends StatelessWidget {
               shape: BoxShape.circle,
               color: background,
               border: Border.all(
-                color: day.studied || day.isToday ? background : colors.border,
+                color: day.isToday
+                    ? colors.primary
+                    : day.studied
+                    ? background
+                    : colors.border,
+                width: day.isToday
+                    ? RbSize.borderWidthSelected
+                    : RbSize.borderWidth,
               ),
             ),
             child: day.studied

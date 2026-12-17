@@ -1,16 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:relaxplan/core/db/app_database.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
-import 'package:relaxplan/features/categories/state/category_providers.dart';
 import 'package:relaxplan/features/notes/data/study_tracker.dart';
 import 'package:relaxplan/features/notes/state/study_tracker_providers.dart';
 import 'package:relaxplan/features/notes/ui/study_task_row.dart';
 import 'package:relaxplan/features/notes/ui/study_week_card.dart';
 import 'package:relaxplan/features/notes/ui/tracker_labels.dart';
-import 'package:relaxplan/shared/widgets/app_chip.dart';
+import 'package:relaxplan/core/theme/rb_radius.dart';
+import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/shared/widgets/empty_state.dart';
 import 'package:relaxplan/shared/widgets/surface_card.dart';
 
@@ -36,7 +35,6 @@ class StudyTrackerView extends ConsumerWidget {
     if (tracker == null) {
       return const Center(child: CircularProgressIndicator());
     }
-    final Map<String, Category> categories = ref.watch(categoryMapProvider);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
@@ -47,21 +45,18 @@ class StudyTrackerView extends ConsumerWidget {
           children: <Widget>[
             Expanded(
               child: _StatTile(
-                icon: RbIcons.navNotes,
                 value: AppTexts.trackerNotesValue(tracker.noteCount),
                 label: AppTexts.trackerNotesLabel,
               ),
             ),
             Expanded(
               child: _StatTile(
-                icon: RbIcons.clock,
                 value: TrackerLabels.duration(tracker.focusSeconds),
                 label: AppTexts.trackerFocusLabel,
               ),
             ),
             Expanded(
               child: _StatTile(
-                icon: RbIcons.bookOpen,
                 value: AppTexts.trackerTopicsValue(tracker.topicCount),
                 label: AppTexts.trackerTopicsLabel,
               ),
@@ -84,7 +79,6 @@ class StudyTrackerView extends ConsumerWidget {
             StudyTaskRow(
               key: ValueKey<String>(t.taskId),
               progress: t,
-              category: categories[t.categoryId],
             ),
             SizedBox(height: space.sm),
           ],
@@ -100,7 +94,7 @@ class StudyTrackerView extends ConsumerWidget {
             runSpacing: space.sm,
             children: <Widget>[
               for (final String topic in tracker.recentTopics)
-                AppChip(label: topic, dense: true),
+                _TopicChip(label: topic),
             ],
           ),
         ],
@@ -111,12 +105,10 @@ class StudyTrackerView extends ConsumerWidget {
 
 class _StatTile extends StatelessWidget {
   const _StatTile({
-    required this.icon,
     required this.value,
     required this.label,
   });
 
-  final IconData icon;
   final String value;
   final String label;
 
@@ -133,14 +125,50 @@ class _StatTile extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            Icon(icon, color: colors.primary),
-            SizedBox(height: space.sm),
-            Text(value, style: text.body),
+            Text(value, style: text.body.copyWith(fontWeight: FontWeight.w700)),
+            SizedBox(height: space.xs),
             Text(
               label,
               style: text.caption.copyWith(color: colors.textSecondary),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Chip topik terakhir (mockup 35): pil putih bertepi tipis, hanya penanda.
+class _TopicChip extends StatelessWidget {
+  const _TopicChip({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.rbColors;
+    final space = context.rbSpace;
+    return Semantics(
+      container: true,
+      label: label,
+      excludeSemantics: true,
+      child: Container(
+        constraints: const BoxConstraints(minHeight: RbSize.chipHeight),
+        padding: EdgeInsets.symmetric(
+          horizontal: space.md,
+          vertical: space.xs,
+        ),
+        decoration: BoxDecoration(
+          color: colors.card,
+          borderRadius: RbRadius.pill,
+          border: Border.all(
+            color: colors.border,
+            width: RbSize.borderWidth,
+          ),
+        ),
+        child: Text(
+          label,
+          style: context.rbText.small.copyWith(color: colors.primary),
         ),
       ),
     );
