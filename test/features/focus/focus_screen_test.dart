@@ -367,7 +367,7 @@ void main() {
     await _dispose(tester);
   });
 
-  testWidgets('istirahat (mockup 19): pil lama, gerigi, tersisa, kartu', (
+  testWidgets('istirahat (mockup 27): pil jenis, cincin, tanpa X dan gerigi', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -385,9 +385,11 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.text('Istirahat singkat · 5 menit'), findsOneWidget);
-    expect(find.byKey(const Key('focus_settings_button')), findsOneWidget);
-    expect(find.text(AppTexts.focusRemainingCaption), findsOneWidget);
+    expect(find.text(AppTexts.focusBreakShortTitle), findsOneWidget);
+    expect(find.byKey(const Key('focus_settings_button')), findsNothing);
+    expect(find.byKey(const Key('focus_close_button')), findsNothing);
+    expect(find.text(AppTexts.focusKindShort), findsOneWidget);
+    expect(find.text(AppTexts.focusRemainingCaption), findsNothing);
     expect(find.textContaining('Sesi 1 dari'), findsNothing);
     expect(find.text(AppTexts.focusExtend), findsOneWidget);
     expect(find.text(AppTexts.focusBreakFree), findsOneWidget);
@@ -427,9 +429,57 @@ void main() {
 
     expect(controller.stops, 1);
     expect(find.text(AppTexts.focusStoppedTitle), findsOneWidget);
-    expect(find.text(AppTexts.focusStoppedBody), findsOneWidget);
-    expect(find.text('10 menit'), findsOneWidget);
+    // Mockup 26: kalimat menyebut menit yang sudah terpakai, tanpa X/gerigi,
+    // tanpa statistik, kartu tugas, atau tawaran istirahat.
+    expect(
+      find.text(AppTexts.focusStoppedBodyMinutes(10)),
+      findsOneWidget,
+    );
+    expect(find.text(AppTexts.focusAgain), findsOneWidget);
+    expect(find.text(AppTexts.focusBackHome), findsOneWidget);
+    expect(find.byKey(const Key('focus_close_button')), findsNothing);
+    expect(find.byKey(const Key('focus_settings_button')), findsNothing);
+    expect(find.byKey(const Key('focus_break_button')), findsNothing);
+    expect(find.text(AppTexts.focusStatTime), findsNothing);
     await _dispose(tester);
+  });
+
+  testWidgets('sesi dihentikan (mockup 26): di bawah semenit, Mulai lagi', (
+    tester,
+  ) async {
+    final _FakeFocusController controller = _FakeFocusController(
+      const FocusSummary(
+        FocusResult(plannedSeconds: 1500, actualSeconds: 20, completed: false),
+      ),
+    );
+    await tester.pumpWidget(_app(controller));
+    await tester.pumpAndSettle();
+
+    expect(find.text(AppTexts.focusStoppedTitle), findsOneWidget);
+    expect(find.text(AppTexts.focusStoppedBody), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('focus_again_button')));
+    await tester.pump();
+    expect(controller.continues, 1);
+    await _dispose(tester);
+  });
+
+  testWidgets('sesi dihentikan: Kembali ke Beranda menutup ringkasan', (
+    tester,
+  ) async {
+    final _FakeFocusController controller = _FakeFocusController(
+      const FocusSummary(
+        FocusResult(plannedSeconds: 1500, actualSeconds: 720, completed: false),
+      ),
+    );
+    await tester.pumpWidget(_app(controller));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('focus_finish_button')));
+    await tester.pumpAndSettle();
+
+    expect(controller.dismisses, 1);
+    expect(find.text('layar:home'), findsOneWidget);
   });
 
   testWidgets('waktu sudah habis: layar meminta pencatatan sesi', (
@@ -509,17 +559,14 @@ void main() {
     await tester.pump();
 
     expect(controller.breaks, 1);
-    expect(
-      find.text(AppTexts.focusBreakChip(AppTexts.focusBreakShortTitle, 5)),
-      findsOneWidget,
-    );
+    expect(find.text(AppTexts.focusBreakShortTitle), findsOneWidget);
     expect(find.text(AppTexts.focusBreakHint), findsOneWidget);
-    expect(find.text(AppTexts.focusBreakHintBody), findsOneWidget);
+    expect(find.text(AppTexts.focusBreakHintBody), findsNothing);
     expect(find.text(AppTexts.focusBreakWaterTitle), findsOneWidget);
     expect(find.text(AppTexts.focusBreakStretchTitle), findsOneWidget);
     expect(find.text(AppTexts.focusBreakEyesTitle), findsOneWidget);
     expect(find.text(AppTexts.focusBreakFree), findsOneWidget);
-    expect(find.text(AppTexts.lifestyleNote), findsOneWidget);
+    expect(find.text(AppTexts.lifestyleNote), findsNothing);
     expect(find.text('05:00'), findsOneWidget);
     await _dispose(tester);
   });
@@ -538,10 +585,8 @@ void main() {
     );
     await tester.pumpWidget(_app(controller));
     await tester.pump();
-    expect(
-      find.text(AppTexts.focusBreakChip(AppTexts.focusBreakLongTitle, 5)),
-      findsOneWidget,
-    );
+    expect(find.text(AppTexts.focusBreakLongTitle), findsOneWidget);
+    expect(find.text(AppTexts.focusKindLong), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('focus_extend_button')));
     await tester.pump();
@@ -550,7 +595,6 @@ void main() {
     await tester.tap(find.byKey(const Key('focus_continue_button')));
     await tester.pump();
     expect(controller.continues, 1);
-    expect(find.byKey(const Key('focus_close_button')), findsOneWidget);
     await _dispose(tester);
   });
 

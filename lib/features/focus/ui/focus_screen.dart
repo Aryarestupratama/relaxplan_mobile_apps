@@ -18,10 +18,11 @@ import 'package:relaxplan/features/focus/ui/focus_pomodoro_editor.dart';
 import 'package:relaxplan/features/focus/ui/focus_ready_view.dart';
 import 'package:relaxplan/features/focus/ui/focus_running_view.dart';
 import 'package:relaxplan/features/focus/ui/focus_session_chip.dart';
+import 'package:relaxplan/features/focus/ui/focus_stopped_view.dart';
 import 'package:relaxplan/features/focus/ui/focus_summary_view.dart';
 import 'package:relaxplan/shared/widgets/snack.dart';
 
-/// Fokus (SCR-P27, P28, P30; FR-P023; mockup 22 sampai 25): siap mulai dan
+/// Fokus (SCR-P27, P28, P30; FR-P023; mockup 22 sampai 27): siap mulai dan
 /// timer berjalan berlatar lavender tanpa judul bar. Saat timer berjalan, X
 /// dan tombol kembali membuka dialog keluar (keluar menghentikan sesi). Semua keadaan berasal dari [FocusController]. Layar
 /// ini bekerja penuh tanpa internet (data lokal).
@@ -65,8 +66,6 @@ class FocusScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final FocusState state = ref.watch(focusControllerProvider);
     final bool onBreak = state is FocusRunning && state.session.isBreak;
-    // Istirahat: kepala layar berlatar pastel mint, menyatu dengan panel di
-    // badan (Design 7, SCR-P29, mockup 19).
     final bool ready = state is FocusIdle;
     final ActiveFocus? focusing = switch (state) {
       FocusRunning(:final session) when !session.isBreak => session,
@@ -78,10 +77,14 @@ class FocusScreen extends ConsumerWidget {
     };
 
     final bool done = state is FocusSummary && !state.result.isBreak;
-    // Siap mulai dan timer berjalan berlatar lavender muda (mockup 22, 23).
-    final Color? background = onBreak
-        ? context.rbColors.softMint
-        : (ready || focusing != null)
+    // Sesi dihentikan lebih awal (mockup 26): tanpa X dan tanpa gerigi.
+    final bool stopped =
+        state is FocusSummary &&
+        !state.result.isBreak &&
+        !state.result.completed;
+    // Siap mulai, timer berjalan, istirahat, dan sesi dihentikan berlatar
+    // lavender muda (mockup 22, 23, 26, 27).
+    final Color? background = (ready || focusing != null || onBreak || stopped)
         ? Color.alphaBlend(
             context.rbColors.softLavender.withValues(alpha: 0.35),
             context.rbColors.card,
@@ -102,7 +105,7 @@ class FocusScreen extends ConsumerWidget {
         surfaceTintColor: background,
         scrolledUnderElevation: 0,
         automaticallyImplyLeading: false,
-        leading: ready
+        leading: (ready || onBreak || stopped)
             ? null
             : IconButton(
                 key: const Key('focus_close_button'),
@@ -118,17 +121,14 @@ class FocusScreen extends ConsumerWidget {
           child: resting != null
               ? FocusSessionChip(
                   background: context.rbColors.card,
-                  label: AppTexts.focusBreakChip(
-                    _title(state),
-                    resting.plannedSeconds ~/ Duration.secondsPerMinute,
-                  ),
+                  label: _title(state),
                 )
               : (done || ready || focusing != null)
               ? null
               : Text(_title(state)),
         ),
         actions: <Widget>[
-          if (ready || done || resting != null)
+          if (ready || (done && !stopped))
             IconButton(
               key: const Key('focus_settings_button'),
               tooltip: AppTexts.focusSettingsOpen,
@@ -144,9 +144,7 @@ class FocusScreen extends ConsumerWidget {
                 width: RbSize.circleButton,
                 height: RbSize.circleButton,
                 decoration: BoxDecoration(
-                  color: onBreak
-                      ? context.rbColors.card
-                      : context.rbColors.surfaceAlt,
+                  color: context.rbColors.surfaceAlt,
                   shape: BoxShape.circle,
                 ),
                 child: Icon(RbIcons.settings, color: context.rbColors.primary),
@@ -160,6 +158,9 @@ class FocusScreen extends ConsumerWidget {
           session: session,
         ),
         FocusRunning(:final session) => FocusRunningView(session: session),
+        FocusSummary(:final result)
+            when !result.isBreak && !result.completed =>
+          FocusStoppedView(result: result),
         FocusSummary(:final result) => FocusSummaryView(
           result: result,
           onFinish: () => _close(context),

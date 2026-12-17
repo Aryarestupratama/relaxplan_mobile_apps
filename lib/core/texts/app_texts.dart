@@ -185,6 +185,9 @@ abstract final class AppTexts {
   static const String focusStoppedTitle = 'Sesi dihentikan';
   static const String focusStoppedBody =
       'Tidak apa-apa. Langkah kecil tetap berarti.';
+  static const String focusAgain = 'Mulai lagi';
+  static String focusStoppedBodyMinutes(int minutes) =>
+      'Tidak apa-apa. Kamu sudah fokus $minutes menit.';
   static const String focusNextSession = 'Sesi berikutnya';
   static const String focusBackHome = 'Kembali ke Beranda';
   static const String focusStatTime = 'Waktu fokus';

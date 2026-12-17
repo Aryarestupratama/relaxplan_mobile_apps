@@ -6,18 +6,17 @@ import 'package:relaxplan/core/db/db_providers.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
-import 'package:relaxplan/core/theme/rb_radius.dart';
 import 'package:relaxplan/features/focus/data/active_focus.dart';
+import 'package:relaxplan/features/focus/data/focus_values.dart';
 import 'package:relaxplan/features/focus/state/focus_controller.dart';
 import 'package:relaxplan/features/focus/state/focus_state.dart';
 import 'package:relaxplan/features/focus/ui/break_reminder_card.dart';
 import 'package:relaxplan/features/focus/ui/focus_timer_dial.dart';
 import 'package:relaxplan/shared/widgets/countdown_builder.dart';
-import 'package:relaxplan/shared/widgets/lifestyle_note.dart';
 import 'package:relaxplan/shared/widgets/snack.dart';
 
-/// Fokus: istirahat (SCR-P29, FR-P024; mockup 19: panel mint berisi cincin
-/// yang menyusut, lalu tiga kartu). Tiga kartu pengingat (minum, regang,
+/// Fokus: istirahat (SCR-P29, FR-P024; mockup 27: cincin yang menyusut di
+/// latar lavender muda, lalu tiga kartu). Tiga kartu pengingat (minum, regang,
 /// mata) hanya penanda tampilan yang opsional; "Lanjut fokus" dan
 /// "Perpanjang 5 menit" selalu tersedia dan tidak ada yang dipaksa.
 /// Sisa waktu dihitung dari cap waktu (RULE-P075), dan istirahat yang waktunya
@@ -79,13 +78,9 @@ class _FocusBreakViewState extends ConsumerState<FocusBreakView> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
-                  // Panel mint menyatu dengan bar atas (mockup 19).
-                  Container(
+                  // Cincin di atas latar lavender muda (mockup 27).
+                  Padding(
                     padding: EdgeInsets.symmetric(vertical: space.lg),
-                    decoration: BoxDecoration(
-                      color: colors.softMint,
-                      borderRadius: RbRadius.panelBottom,
-                    ),
                     child: Center(
                       child: CountdownBuilder(
                         until: session.endsAt,
@@ -101,9 +96,12 @@ class _FocusBreakViewState extends ConsumerState<FocusBreakView> {
                           return FocusTimerDial(
                             remaining: remaining,
                             plannedSeconds: session.plannedSeconds,
-                            caption: AppTexts.focusRemainingCaption,
+                            caption: session.kind == FocusKind.longBreak
+                                ? AppTexts.focusKindLong
+                                : AppTexts.focusKindShort,
                             depleting: true,
-                            track: colors.card,
+                            showKnob: true,
+                            track: colors.softLavender,
                           );
                         },
                       ),
@@ -112,7 +110,7 @@ class _FocusBreakViewState extends ConsumerState<FocusBreakView> {
                   Padding(
                     padding: EdgeInsets.fromLTRB(
                       space.screenPadding,
-                      space.sectionGap,
+                      space.md,
                       space.screenPadding,
                       space.md,
                     ),
@@ -121,22 +119,13 @@ class _FocusBreakViewState extends ConsumerState<FocusBreakView> {
                       children: <Widget>[
                         Semantics(
                           header: true,
-                          child: Text(AppTexts.focusBreakHint, style: text.h2),
+                          child: Text(AppTexts.focusBreakHint, style: text.h3),
                         ),
-                        SizedBox(height: space.xs),
-                        Text(
-                          AppTexts.focusBreakHintBody,
-                          style: text.body.copyWith(
-                            color: colors.textSecondary,
-                          ),
-                        ),
-                        SizedBox(height: space.md),
+                        SizedBox(height: space.sm),
                         BreakReminderCard(
                           key: const Key('break_card_water'),
                           icon: RbIcons.water,
-                          iconBackground: colors.softSky,
                           title: AppTexts.focusBreakWaterTitle,
-                          body: AppTexts.focusBreakWaterBody,
                           checked: _marked.contains('water'),
                           onChanged: () => _toggle('water'),
                         ),
@@ -144,9 +133,7 @@ class _FocusBreakViewState extends ConsumerState<FocusBreakView> {
                         BreakReminderCard(
                           key: const Key('break_card_stretch'),
                           icon: RbIcons.stretch,
-                          iconBackground: colors.softLavender,
                           title: AppTexts.focusBreakStretchTitle,
-                          body: AppTexts.focusBreakStretchBody,
                           checked: _marked.contains('stretch'),
                           onChanged: () => _toggle('stretch'),
                         ),
@@ -154,14 +141,10 @@ class _FocusBreakViewState extends ConsumerState<FocusBreakView> {
                         BreakReminderCard(
                           key: const Key('break_card_eyes'),
                           icon: RbIcons.eyeRest,
-                          iconBackground: colors.softPeach,
                           title: AppTexts.focusBreakEyesTitle,
-                          body: AppTexts.focusBreakEyesBody,
                           checked: _marked.contains('eyes'),
                           onChanged: () => _toggle('eyes'),
                         ),
-                        SizedBox(height: space.md),
-                        const LifestyleNote(),
                       ],
                     ),
                   ),
