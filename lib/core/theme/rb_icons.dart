@@ -144,4 +144,10 @@ abstract final class RbIcons {
         return uncategorized;
     }
   }
+
+  /// Rekap minggu (SCR-P42): bagikan dan tiga pilihan perasaan.
+  static const IconData share = LucideIcons.share2;
+  static const IconData moodTired = LucideIcons.frown;
+  static const IconData moodOkay = LucideIcons.meh;
+  static const IconData moodGood = LucideIcons.smile;
 }

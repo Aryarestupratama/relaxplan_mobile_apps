@@ -1411,4 +1411,34 @@ abstract final class AppTexts {
   ];
   static String statsSummary(int n, List<String> days) =>
       '$n tugas selesai, terbanyak di ${days.join(' dan ')}.';
+
+  // Rekap minggu (SCR-P42, mockup 44, FR-P033).
+  static const String recapTitle = 'Minggu ini, kamu sudah luar biasa';
+  static const String recapTitleQuiet = 'Minggu ini boleh berjalan pelan';
+  static const String recapSubtitle =
+      'Terima kasih sudah merawat dirimu sambil menyelesaikan tugas.';
+  static const String recapDoneLabel = 'tugas selesai';
+  static const String recapNone = 'Belum ada tugas selesai minggu ini.';
+  static String recapDetail(int n, List<String> parts) =>
+      '$n tugas selesai: ${parts.join(', ')}.';
+  static const String recapFocusCaption = 'Waktu fokus';
+  static String recapSleepCaption(String target) =>
+      'Rata-rata tidur, target $target';
+  static String recapTarget(int minutes) => minutes % 60 == 0
+      ? '${minutes ~/ 60} jam'
+      : '${minutes ~/ 60} jam ${minutes % 60} menit';
+  static String recapBest(List<String> days) =>
+      '${days.join(' dan ')}, hari terbaikmu.';
+  static const String recapBestLabel = 'Bagian terbaik';
+  static const String recapMoodTitle = 'Bagaimana perasaanmu minggu ini?';
+  static const List<String> recapMoods = <String>[
+    'Capek', 'Biasa saja', 'Senang',
+  ];
+  static const String recapMoodNote =
+      'Hanya untuk refleksi. Tidak pernah dinilai atau dibagikan.';
+  static const String recapAiTitle =
+      'Mau Relaxplan membantu membagi tugas minggu depan?';
+  static const String recapAiAction = 'Bagi dengan AI';
+  static const String recapShare = 'Bagikan rekap';
+  static const String recapClose = 'Tutup';
 }

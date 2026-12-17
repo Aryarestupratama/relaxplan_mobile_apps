@@ -46,6 +46,9 @@ abstract final class AppRoutes {
 
   /// Tema warna (SCR-P38, mockup 37); baru halaman, belum menyimpan.
   static const String statistics = '/statistics';
+
+  /// Rekap minggu (SCR-P42, mockup 44).
+  static const String statsRecap = '/statistics/recap';
   static const String themeSettings = '/settings/theme';
 
   /// Pengaturan tidur dan istirahat (SCR-P31, FR-P025).

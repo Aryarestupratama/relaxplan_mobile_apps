@@ -48,6 +48,19 @@ class WeekStats {
 
   int get done => perDay.fold(0, (a, b) => a + b);
 
+  /// Indeks hari dengan tugas selesai terbanyak (bisa lebih dari satu bila
+  /// sama banyak); kosong bila belum ada tugas selesai.
+  List<int> get bestDays {
+    final int top = perDay.fold(0, (a, b) => a > b ? a : b);
+    if (top == 0) {
+      return const <int>[];
+    }
+    return <int>[
+      for (int i = 0; i < perDay.length; i++)
+        if (perDay[i] == top) i,
+    ];
+  }
+
   static DateTime mondayOf(DateTime date) =>
       DateTime(date.year, date.month, date.day - (date.weekday - 1));
 

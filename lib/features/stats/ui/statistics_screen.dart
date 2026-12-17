@@ -1,9 +1,12 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:relaxplan/core/db/app_database.dart';
 import 'package:relaxplan/core/db/db_providers.dart';
+import 'package:relaxplan/core/router/app_routes.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
@@ -141,7 +144,7 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
             SizedBox(height: space.lg),
             SurfaceCard(
               key: const Key('stats_recap'),
-              onTap: _soon,
+              onTap: () => unawaited(context.push(AppRoutes.statsRecap)),
               child: Row(
                 children: <Widget>[
                   Expanded(child: Text(AppTexts.statsRecap, style: text.h3)),
