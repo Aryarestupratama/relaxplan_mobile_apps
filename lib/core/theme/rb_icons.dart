@@ -37,6 +37,12 @@ abstract final class RbIcons {
   static const IconData more = LucideIcons.ellipsisVertical;
   static const IconData mail = LucideIcons.mail;
   static const IconData mailCheck = LucideIcons.mailCheck;
+
+  // Sheet Bagikan ke (rekap).
+  static const IconData shareStory = LucideIcons.image;
+  static const IconData shareChat = LucideIcons.messageCircle;
+  static const IconData shareCopy = LucideIcons.copy;
+  static const IconData shareMore = LucideIcons.ellipsis;
   static const IconData signOut = LucideIcons.logOut;
   static const IconData account = LucideIcons.user;
   static const IconData terms = LucideIcons.fileText;

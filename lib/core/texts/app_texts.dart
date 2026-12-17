@@ -1463,4 +1463,16 @@ abstract final class AppTexts {
       'Kartu tetap bersih tanpa detail pribadi';
   static const String shareAction = 'Bagikan';
   static const String shareSave = 'Simpan ke galeri';
+  static const String shareSheetTitle = 'Bagikan ke';
+  static const String shareFileName = 'Rekap minggu ini.png';
+  static const String shareStory = 'Story';
+  static const String shareWhatsApp = 'WhatsApp';
+  static const String shareMessage = 'Pesan';
+  static const String shareCopyImage = 'Salin gambar';
+  static const String shareOther = 'Lainnya';
+  static const String sharePrivacyNote =
+      'Kartu dibuat di perangkat sebagai gambar dan dibagikan hanya jika '
+      'kamu memilihnya—tidak ada yang diposting otomatis. Gambar bebas dari '
+      'data pribadi kecuali sakelar diaktifkan, dan perbandingan dengan orang '
+      'lain tidak pernah ditampilkan.';
 }

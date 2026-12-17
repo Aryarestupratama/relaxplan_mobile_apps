@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -11,6 +13,7 @@ import 'package:relaxplan/core/theme/rb_radius.dart';
 import 'package:relaxplan/features/stats/state/stats_providers.dart';
 import 'package:relaxplan/features/stats/state/week_stats.dart';
 import 'package:relaxplan/features/stats/ui/donut_painter.dart';
+import 'package:relaxplan/features/stats/ui/share_target_sheet.dart';
 import 'package:relaxplan/features/tasks/state/task_providers.dart';
 import 'package:relaxplan/shared/widgets/app_chip.dart';
 import 'package:relaxplan/shared/widgets/snack.dart';
@@ -31,6 +34,14 @@ class _ShareRecapScreenState extends ConsumerState<ShareRecapScreen> {
   final List<bool> _show = <bool>[false, false, false];
 
   void _soon() => Snack.show(context, AppTexts.settingsSoon);
+
+  // Snack ditampilkan setelah sheet tertutup agar tidak tertutup olehnya.
+  Future<void> _openTargets() async {
+    final bool? picked = await showShareTargetSheet(context);
+    if (picked == true && mounted) {
+      _soon();
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -119,7 +130,7 @@ class _ShareRecapScreenState extends ConsumerState<ShareRecapScreen> {
               children: <Widget>[
                 FilledButton.icon(
                   key: const Key('share_send'),
-                  onPressed: _soon,
+                  onPressed: () => unawaited(_openTargets()),
                   icon: const Icon(RbIcons.share),
                   label: const Text(AppTexts.shareAction),
                 ),
