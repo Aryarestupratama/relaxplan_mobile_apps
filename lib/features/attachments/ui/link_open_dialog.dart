@@ -145,9 +145,7 @@ class _LinkOpenDialogState extends ConsumerState<_LinkOpenDialog> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
                       Text(
-                        _copied
-                            ? AppTexts.linkCopied
-                            : AppTexts.linkOpenFailed,
+                        _copied ? AppTexts.linkCopied : AppTexts.linkOpenFailed,
                         style: text.small,
                       ),
                       TextButton(

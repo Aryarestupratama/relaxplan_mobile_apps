@@ -200,14 +200,15 @@ void main() {
 
     // Isi nama dan estimasi, lalu simpan.
     await tester.enterText(_field('task_title_field'), 'Laporan');
-    // Isian estimasi muncul setelah chip "Estimasi" di Detail tambahan diketuk.
+    // Estimasi dipilih di sub-sheet yang dibuka chip "Estimasi".
     await _tapVisible(tester, find.byKey(const Key('task_estimate_chip')));
-    await tester.enterText(_field('task_estimate_field'), '45');
+    await _tapVisible(tester, find.byKey(const Key('task_estimate_quick_120')));
+    await _tapVisible(tester, find.byKey(const Key('task_estimate_done')));
     await _tapVisible(tester, find.byKey(const Key('task_save_button')));
 
     expect(actions.calls, <String>['create']);
     expect(actions.lastDraft?.title, 'Laporan');
-    expect(actions.lastDraft?.estimateMinutes, 45);
+    expect(actions.lastDraft?.estimateMinutes, 120);
     expect(actions.lastDraft?.priority, TaskPriority.medium);
     expect(find.text('Tugas ditambahkan.'), findsOneWidget);
   });
@@ -602,7 +603,7 @@ void main() {
       );
     });
 
-    testWidgets('Detail tambahan: estimasi dan catatan muncul lewat chip', (
+    testWidgets('Detail tambahan: estimasi dan catatan membuka sub-sheet', (
       tester,
     ) async {
       await tester.pumpWidget(
@@ -614,18 +615,17 @@ void main() {
       await tester.pumpAndSettle();
 
       await _openForm(tester);
-      expect(find.byKey(const Key('task_estimate_field')), findsNothing);
-      expect(find.byKey(const Key('task_description_field')), findsNothing);
+      expect(find.byKey(const Key('task_estimate_value')), findsNothing);
 
       await _tapVisible(tester, find.byKey(const Key('task_estimate_chip')));
-      expect(find.byKey(const Key('task_estimate_field')), findsOneWidget);
-      expect(find.byKey(const Key('task_description_field')), findsNothing);
+      expect(find.byKey(const Key('task_estimate_value')), findsOneWidget);
+      await _tapVisible(tester, find.byKey(const Key('task_estimate_back')));
 
       await _tapVisible(tester, find.byKey(const Key('task_note_chip')));
-      expect(find.byKey(const Key('task_description_field')), findsOneWidget);
+      expect(find.byKey(const Key('task_note_field')), findsOneWidget);
     });
 
-    testWidgets('tugas dengan estimasi langsung menampilkan isiannya', (
+    testWidgets('tugas dengan estimasi menampilkan nilainya di chip', (
       tester,
     ) async {
       final Task task = makeTask(
@@ -638,7 +638,7 @@ void main() {
 
       await _openForm(tester, task: task);
 
-      expect(find.byKey(const Key('task_estimate_field')), findsOneWidget);
+      expect(find.text('1 jam 30 mnt'), findsOneWidget);
     });
 
     testWidgets('Bagi dengan AI berada di atas Simpan', (tester) async {
@@ -691,17 +691,22 @@ void main() {
           find.byKey(const Key('task_add_subtask_link')),
         );
         await tester.enterText(
-          _field('task_subtask_field'),
+          find.byKey(const Key('task_subtask_sheet_field')),
           'Kumpulkan referensi',
         );
         await _tapVisible(
           tester,
-          find.byKey(const Key('task_subtask_add_button')),
+          find.byKey(const Key('task_subtask_sheet_add')),
         );
         expect(find.text('Kumpulkan referensi'), findsOneWidget);
 
-        // Belum ditekan "Tambah": ikut tersimpan saat Simpan.
-        await tester.enterText(_field('task_subtask_field'), 'Susun kerangka');
+        // Belum ditekan tambah: ikut masuk saat Selesai.
+        await tester.enterText(
+          find.byKey(const Key('task_subtask_sheet_field')),
+          'Susun kerangka',
+        );
+        await _tapVisible(tester, find.byKey(const Key('task_subtasks_done')));
+        expect(find.text('2 subtugas'), findsOneWidget);
         await _tapVisible(tester, find.byKey(const Key('task_save_button')));
 
         expect(actions.calls, <String>['create']);
@@ -727,11 +732,11 @@ void main() {
       await _tapVisible(tester, find.byKey(const Key('task_add_subtask_link')));
       await _tapVisible(
         tester,
-        find.byKey(const Key('task_subtask_add_button')),
+        find.byKey(const Key('task_subtask_sheet_add')),
       );
 
       expect(find.text('Tulis nama subtugasnya dulu, ya.'), findsOneWidget);
-      expect(find.byKey(const Key('task_staged_subtask_0')), findsNothing);
+      expect(find.byKey(const Key('task_subtask_item_0')), findsNothing);
     });
 
     testWidgets('subtugas sementara bisa dihapus sebelum disimpan', (
@@ -747,16 +752,19 @@ void main() {
 
       await _openForm(tester);
       await _tapVisible(tester, find.byKey(const Key('task_add_subtask_link')));
-      await tester.enterText(_field('task_subtask_field'), 'Satu');
+      await tester.enterText(
+        find.byKey(const Key('task_subtask_sheet_field')),
+        'Satu',
+      );
       await _tapVisible(
         tester,
-        find.byKey(const Key('task_subtask_add_button')),
+        find.byKey(const Key('task_subtask_sheet_add')),
       );
-      expect(find.byKey(const Key('task_staged_subtask_0')), findsOneWidget);
+      expect(find.byKey(const Key('task_subtask_item_0')), findsOneWidget);
 
       await _tapVisible(tester, find.byTooltip('Hapus subtugas: Satu'));
 
-      expect(find.byKey(const Key('task_staged_subtask_0')), findsNothing);
+      expect(find.byKey(const Key('task_subtask_item_0')), findsNothing);
     });
   });
 }

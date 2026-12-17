@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:relaxplan/core/config/app_constants.dart';
@@ -16,8 +15,8 @@ import 'package:relaxplan/core/time/floating_time.dart';
 import 'package:relaxplan/core/time/sleep_window.dart';
 import 'package:relaxplan/features/attachments/data/attachment_staging.dart';
 import 'package:relaxplan/features/attachments/data/attachment_values.dart';
-import 'package:relaxplan/features/attachments/state/attachment_providers.dart';
 import 'package:relaxplan/features/attachments/state/attachment_form_actions.dart';
+import 'package:relaxplan/features/attachments/state/attachment_providers.dart';
 import 'package:relaxplan/features/attachments/ui/task_attachments_sheet.dart';
 import 'package:relaxplan/features/categories/state/category_providers.dart';
 import 'package:relaxplan/features/planner/state/split_prefill.dart';
@@ -29,13 +28,15 @@ import 'package:relaxplan/features/tasks/data/task_draft.dart';
 import 'package:relaxplan/features/tasks/data/task_values.dart';
 import 'package:relaxplan/features/tasks/state/task_actions.dart';
 import 'package:relaxplan/features/tasks/state/task_form_validation.dart';
-import 'package:relaxplan/features/tasks/state/subtask_validation.dart';
 import 'package:relaxplan/features/tasks/state/task_providers.dart';
 import 'package:relaxplan/features/tasks/ui/task_choice_sheet.dart';
 import 'package:relaxplan/features/tasks/ui/task_due_sheet.dart';
+import 'package:relaxplan/features/tasks/ui/task_estimate_sheet.dart';
 import 'package:relaxplan/features/tasks/ui/task_form_chip.dart';
 import 'package:relaxplan/features/tasks/ui/task_labels.dart';
+import 'package:relaxplan/features/tasks/ui/task_note_sheet.dart';
 import 'package:relaxplan/features/tasks/ui/task_reminder_options.dart';
+import 'package:relaxplan/features/tasks/ui/task_subtasks_sheet.dart';
 import 'package:relaxplan/shared/widgets/app_bottom_sheet.dart';
 import 'package:relaxplan/shared/widgets/app_confirm_dialog.dart';
 import 'package:relaxplan/shared/widgets/app_segmented_control.dart';
@@ -65,7 +66,8 @@ Future<TaskFormOutcome?> showTaskFormSheet(
 /// Isi formulir tugas (mockup 10): nama, chip Tanggal, Jam, Prioritas,
 /// Kategori, dan Ingatkan (tanggal, jam, dan pengingat diatur di sheet
 /// Tenggat dan pengingat, mockup 11), bagian "Detail tambahan" berisi chip
-/// Subtugas (hanya tambah), Estimasi, Catatan, dan Blok waktu (TASK-P072),
+/// Subtugas (hanya tambah), Estimasi, Catatan (masing-masing sub-sheet,
+/// TASK-P103), dan Blok waktu (TASK-P072),
 /// lalu "Bagi dengan AI" dan "Simpan tugas". Saat ubah ada juga status.
 /// Subtugas tugas yang ada dikelola di Detail tugas.
 class TaskFormSheet extends ConsumerStatefulWidget {
@@ -93,13 +95,8 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
   late String? _reminderOffsets;
   late int _status;
   late bool _moreOpen;
-  late bool _showEstimate;
-  late bool _showNote;
   late bool _showBlock;
-  final TextEditingController _subtaskField = TextEditingController();
   final List<String> _subtasks = <String>[];
-  bool _addingSubtask = false;
-  String? _subtaskError;
   TaskFormErrors _errors = const TaskFormErrors();
   bool _saving = false;
   bool _failed = false;
@@ -140,8 +137,6 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
     // Detail tambahan terbuka seperti mockup 10; isian yang sudah ada (mis.
     // saat ubah tugas) langsung tampil.
     _moreOpen = true;
-    _showEstimate = task?.estimateMinutes != null;
-    _showNote = task?.description?.trim().isNotEmpty ?? false;
     _showBlock = _startTime != null || _endTime != null;
     // Menjaga pengaturan tetap termuat untuk dialog jam tidur (FR-P026).
     ref.listenManual<AsyncValue<SettingsRow>>(
@@ -155,7 +150,6 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
     _title.dispose();
     _description.dispose();
     _estimate.dispose();
-    _subtaskField.dispose();
     super.dispose();
   }
 
@@ -316,28 +310,43 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
     });
   }
 
-  /// Menambah isian subtugas ke daftar sementara. Mengembalikan false bila
-  /// isiannya tidak sah atau batas tercapai (galat tampil di bawah isian).
-  bool _stageSubtask() {
-    final String? invalid = SubtaskValidator.validate(_subtaskField.text);
-    if (invalid != null) {
-      setState(() => _subtaskError = invalid);
-      return false;
-    }
-    if (_subtasks.length >= AppConstants.fallbackSubtasksMax) {
-      setState(() {
-        _subtaskError = AppTexts.subtaskLimitReached(
-          AppConstants.fallbackSubtasksMax,
-        );
-      });
-      return false;
+  Future<void> _openSubtasks() async {
+    final List<String>? result = await showTaskSubtasksSheet(
+      context,
+      initial: _subtasks,
+    );
+    if (result == null || !mounted) {
+      return;
     }
     setState(() {
-      _subtasks.add(_subtaskField.text.trim());
-      _subtaskField.clear();
-      _subtaskError = null;
+      _subtasks
+        ..clear()
+        ..addAll(result);
     });
-    return true;
+  }
+
+  Future<void> _openEstimate() async {
+    final TaskEstimateResult? result = await showTaskEstimateSheet(
+      context,
+      initialMinutes: TaskFormValidator.parseEstimate(_estimate.text),
+    );
+    if (result == null || !mounted) {
+      return;
+    }
+    setState(() {
+      _estimate.text = result.minutes?.toString() ?? '';
+    });
+  }
+
+  Future<void> _openNote() async {
+    final String? result = await showTaskNoteSheet(
+      context,
+      initial: _description.text,
+    );
+    if (result == null || !mounted) {
+      return;
+    }
+    setState(() => _description.text = result);
   }
 
   void _clearBlock() {
@@ -461,14 +470,6 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
         _errors = errors;
         _failed = false;
       });
-      return;
-    }
-    // Isian subtugas yang belum ditekan "Tambah" ikut disimpan; bila tidak
-    // sah, formulir tetap terbuka dengan galatnya.
-    if (widget.task == null &&
-        _addingSubtask &&
-        _subtaskField.text.trim().isNotEmpty &&
-        !_stageSubtask()) {
       return;
     }
     if (!await _resolveSleepConflict()) {
@@ -674,16 +675,25 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
       ),
     ];
 
-    // Hanya membuka bagian; isian yang sudah ada tidak hilang bila chip
-    // diketuk lagi. Lampiran membuka sheet sendiri (mockup P101).
+    // Subtugas, Lampiran, Estimasi, dan Catatan membuka sub-sheet sendiri
+    // (mockup 10); Blok waktu hanya membuka bagiannya.
+    final int? estimateMinutes = TaskFormValidator.parseEstimate(
+      _estimate.text,
+    );
     final List<Widget> detailChips = <Widget>[
       if (!isEdit)
         TaskFormChip(
           key: const Key('task_add_subtask_link'),
           icon: RbIcons.subtasks,
-          label: AppTexts.chipSubtasks,
-          selected: _addingSubtask || _subtasks.isNotEmpty,
-          onTap: () => setState(() => _addingSubtask = true),
+          label: _subtasks.isEmpty
+              ? AppTexts.chipSubtasks
+              : AppTexts.chipSubtasksCount(_subtasks.length),
+          semanticsLabel: _subtasks.isEmpty
+              ? AppTexts.chipSubtasks
+              : '${AppTexts.chipSubtasks}, '
+                    '${AppTexts.chipSubtasksCount(_subtasks.length)}',
+          selected: _subtasks.isNotEmpty,
+          onTap: _openSubtasks,
         ),
       TaskFormChip(
         key: const Key('task_attachments_chip'),
@@ -695,16 +705,22 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
       TaskFormChip(
         key: const Key('task_estimate_chip'),
         icon: RbIcons.estimate,
-        label: AppTexts.chipEstimate,
-        selected: _showEstimate,
-        onTap: () => setState(() => _showEstimate = true),
+        label: estimateMinutes == null
+            ? AppTexts.chipEstimate
+            : TaskLabels.estimate(estimateMinutes),
+        semanticsLabel: estimateMinutes == null
+            ? AppTexts.chipEstimate
+            : '${AppTexts.chipEstimate}, '
+                  '${TaskLabels.estimate(estimateMinutes)}',
+        selected: estimateMinutes != null,
+        onTap: _openEstimate,
       ),
       TaskFormChip(
         key: const Key('task_note_chip'),
         icon: RbIcons.terms,
         label: AppTexts.chipNote,
-        selected: _showNote,
-        onTap: () => setState(() => _showNote = true),
+        selected: _description.text.trim().isNotEmpty,
+        onTap: _openNote,
       ),
       if (dueDate != null)
         TaskFormChip(
@@ -753,73 +769,6 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
           if (_moreOpen) ...<Widget>[
             SizedBox(height: space.xs),
             _ChipGrid(chips: detailChips, gap: space.sm),
-            if (!isEdit && _subtasks.isNotEmpty) SizedBox(height: space.sm),
-            if (!isEdit)
-              for (int i = 0; i < _subtasks.length; i++)
-                Row(
-                  key: Key('task_staged_subtask_$i'),
-                  children: <Widget>[
-                    Expanded(
-                      child: Text(_subtasks[i], style: context.rbText.body),
-                    ),
-                    IconButton(
-                      tooltip: AppTexts.deleteSubtask(_subtasks[i]),
-                      constraints: const BoxConstraints(
-                        minWidth: RbSize.touchTarget,
-                        minHeight: RbSize.touchTarget,
-                      ),
-                      onPressed: () => setState(() => _subtasks.removeAt(i)),
-                      icon: Icon(RbIcons.close, color: colors.primary),
-                    ),
-                  ],
-                ),
-            if (!isEdit && _addingSubtask) ...<Widget>[
-              SizedBox(height: space.sm),
-              InputField(
-                key: const Key('task_subtask_field'),
-                label: AppTexts.addSubtask,
-                hint: AppTexts.addSubtaskHint,
-                controller: _subtaskField,
-                errorText: _subtaskError,
-                textInputAction: TextInputAction.done,
-                onSubmitted: (_) => _stageSubtask(),
-              ),
-              SizedBox(height: space.sm),
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: FilledButton(
-                  key: const Key('task_subtask_add_button'),
-                  onPressed: _stageSubtask,
-                  child: const Text(AppTexts.addSubtaskButton),
-                ),
-              ),
-            ],
-            if (_showEstimate) ...<Widget>[
-              SizedBox(height: space.lg),
-              InputField(
-                key: const Key('task_estimate_field'),
-                label: AppTexts.estimateLabel,
-                hint: AppTexts.estimateHint,
-                controller: _estimate,
-                errorText: _errors.estimate,
-                keyboardType: TextInputType.number,
-                textInputAction: TextInputAction.next,
-                inputFormatters: <TextInputFormatter>[
-                  FilteringTextInputFormatter.digitsOnly,
-                ],
-              ),
-            ],
-            if (_showNote) ...<Widget>[
-              SizedBox(height: space.lg),
-              InputField(
-                key: const Key('task_description_field'),
-                label: AppTexts.noteLabel,
-                controller: _description,
-                errorText: _errors.description,
-                maxLines: 4,
-                keyboardType: TextInputType.multiline,
-              ),
-            ],
             if (dueDate != null && _showBlock) ...<Widget>[
               SizedBox(height: space.lg),
               const _FieldLabel(AppTexts.timeBlockLabel),

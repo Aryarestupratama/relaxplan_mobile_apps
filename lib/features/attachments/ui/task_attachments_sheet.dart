@@ -93,9 +93,7 @@ class _TaskAttachmentsSheetState extends ConsumerState<_TaskAttachmentsSheet> {
     }
     final List<AttachmentLink> all =
         ref
-            .watch(
-              linksForOwnerProvider((type: widget.ownerType, id: id)),
-            )
+            .watch(linksForOwnerProvider((type: widget.ownerType, id: id)))
             .value ??
         const <AttachmentLink>[];
     return <AttachmentLink>[
@@ -176,9 +174,7 @@ class _TaskAttachmentsSheetState extends ConsumerState<_TaskAttachmentsSheet> {
   }
 
   void _finish() {
-    Navigator.of(
-      context,
-    ).pop(
+    Navigator.of(context).pop(
       AttachmentSelection(
         staged: _staged,
         removedIds: _removed,
@@ -210,7 +206,10 @@ class _TaskAttachmentsSheetState extends ConsumerState<_TaskAttachmentsSheet> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           Padding(
-            padding: EdgeInsets.only(left: space.sm, right: space.screenPadding),
+            padding: EdgeInsets.only(
+              left: space.sm,
+              right: space.screenPadding,
+            ),
             child: Row(
               children: <Widget>[
                 IconButton(
@@ -350,7 +349,9 @@ class _TaskAttachmentsSheetState extends ConsumerState<_TaskAttachmentsSheet> {
                               RbSize.touchTarget,
                             ),
                           ),
-                          onPressed: linkLimit ? null : () => _addLink(linkCount),
+                          onPressed: linkLimit
+                              ? null
+                              : () => _addLink(linkCount),
                           child: const Text(AppTexts.linkAdd),
                         ),
                       ],
@@ -361,7 +362,8 @@ class _TaskAttachmentsSheetState extends ConsumerState<_TaskAttachmentsSheet> {
                         description: l.description,
                         url: l.url,
                         onRemove: () => setState(
-                          () => _removedLinks = <String>{..._removedLinks, l.id},
+                          () =>
+                              _removedLinks = <String>{..._removedLinks, l.id},
                         ),
                       ),
                     for (int i = 0; i < _stagedLinks.length; i++)
@@ -540,9 +542,7 @@ class _StorageCard extends StatelessWidget {
           children: <Widget>[
             Row(
               children: <Widget>[
-                Expanded(
-                  child: Text(AppTexts.storageLabel, style: text.small),
-                ),
+                Expanded(child: Text(AppTexts.storageLabel, style: text.small)),
                 Text(AppTexts.storageOf(used, limit), style: text.button),
               ],
             ),

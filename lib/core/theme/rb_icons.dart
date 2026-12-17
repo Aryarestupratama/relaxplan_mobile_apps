@@ -6,6 +6,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 abstract final class RbIcons {
   static const IconData add = LucideIcons.plus;
   static const IconData minus = LucideIcons.minus;
+  static const IconData dragHandle = LucideIcons.gripVertical;
   static const IconData back = LucideIcons.arrowLeft;
   static const IconData check = LucideIcons.check;
   static const IconData statToday = LucideIcons.target;

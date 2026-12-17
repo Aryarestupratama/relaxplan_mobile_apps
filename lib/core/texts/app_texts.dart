@@ -393,8 +393,7 @@ abstract final class AppTexts {
   static const String homeFilterEmpty = 'Tidak ada tugas yang cocok.';
   static const String homeCategoryAll = 'Semua';
   static const String homeReschedule = 'Geser';
-  static String homeRescheduleSemantics(String title) =>
-      'Geser jadwal: $title';
+  static String homeRescheduleSemantics(String title) => 'Geser jadwal: $title';
   static String homePriorityLabel(String priority) => 'Prioritas $priority';
   static String homeTimeRange(String start, String end) => '$start - $end';
 
@@ -471,12 +470,35 @@ abstract final class AppTexts {
   static String attachmentsLimit(int max) => 'Maksimal $max file per tugas.';
   static const String attachmentsUnreadable =
       'File tidak bisa dibaca. Coba pilih lagi.';
+  // Sub-sheet Subtugas, Estimasi, Catatan di formulir tugas (mockup 10,
+  // TASK-P103).
+  static const String subSheetDone = 'Selesai';
+  static const String subtasksSheetHint = 'Pecah tugas jadi langkah kecil.';
+  static const String subtasksSheetFieldHint = 'Tambah subtugas';
+  static const String subtasksSheetAdd = 'Tambah subtugas';
+  static String subtasksSheetCount(int count) => '$count subtugas';
+  static String subtaskMoveHandle(String title) => 'Geser subtugas: $title';
+  static const String estimateSheetTitle = 'Estimasi';
+  static const String estimateSheetHint = 'Perkiraan waktu yang kamu butuhkan.';
+  static const String estimateUnset = 'Belum diatur';
+  static const String estimateMore = 'Tambah estimasi';
+  static const String estimateLess = 'Kurangi estimasi';
+  static const String estimateQuickTitle = 'Pilihan cepat';
+  static const String estimateAllDay = 'Seharian';
+  static const String noteSheetTitle = 'Catatan';
+  static const String noteSheetHint = 'Tulis hal penting soal tugas ini.';
+  static const String noteSheetLabel = 'Catatan tugas';
+  static const String noteSheetFieldHint =
+      'Misalnya: butuh data praktikum dan 3 grafik';
+  static String chipSubtasksCount(int count) => '$count subtugas';
+
   // Tautan lampiran saat kuota penuh (mockup tautan, TASK-P101d).
   static const String storageLabel = 'Penyimpanan';
   static String storageOf(String used, String limit) => '$used dari $limit';
   static const String storageFullInfo =
       'Penyimpanan penuh. Kamu masih bisa menyimpan tautan.';
-  static const String storageFullHint = 'Hapus file lama untuk menambah file baru.';
+  static const String storageFullHint =
+      'Hapus file lama untuk menambah file baru.';
   static const String linkSaveTitle = 'Simpan tautan';
   static const String linkSaveSubtitle = 'Tanpa memakai kuota.';
   static String linkLimitReached(int max) =>
@@ -491,7 +513,8 @@ abstract final class AppTexts {
   static const String linkPaste = 'Tempel';
   static const String linkDescriptionLabel = 'Deskripsi';
   static const String linkDescriptionHint = 'Misalnya: Modul praktikum bab 3';
-  static String linkUsage(int used, int max) => '$used dari $max tautan terpakai';
+  static String linkUsage(int used, int max) =>
+      '$used dari $max tautan terpakai';
   static const String linkUrlInvalid =
       'Tautan harus diawali http:// atau https://.';
   static const String linkDescriptionMissing =
@@ -502,7 +525,8 @@ abstract final class AppTexts {
   static const String linkOpenBody =
       'Tautan ini akan terbuka di browser, di luar Relaxplan.';
   static const String linkOpenAction = 'Buka';
-  static const String linkOpenFailed = 'Tautan belum bisa dibuka. Coba lagi ya.';
+  static const String linkOpenFailed =
+      'Tautan belum bisa dibuka. Coba lagi ya.';
   static const String linkCopy = 'Salin tautan';
   static const String linkCopied = 'Tautan disalin.';
   static String linkRowLabel(String description, String shown) =>
@@ -528,8 +552,7 @@ abstract final class AppTexts {
       'Pilih tanggal dulu agar pengingat bisa diatur.';
   static const String dueSheetNoTime = 'Belum diatur';
   static const String reminderAtTime = 'Tepat waktu';
-  static String reminderMinutesBefore(int minutes) =>
-      '$minutes menit sebelum';
+  static String reminderMinutesBefore(int minutes) => '$minutes menit sebelum';
   static String reminderHoursBefore(int hours) => '$hours jam sebelum';
   static String reminderDaysBefore(int days) => '$days hari sebelum';
   static String reminderCount(int count) => '$count pengingat';

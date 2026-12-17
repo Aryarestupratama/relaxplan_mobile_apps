@@ -75,9 +75,7 @@ class _LinkFormSheetState extends State<_LinkFormSheet> {
       setState(() => _problem = problem);
       return;
     }
-    Navigator.of(
-      context,
-    ).pop(StagedLink(url: url, description: description));
+    Navigator.of(context).pop(StagedLink(url: url, description: description));
   }
 
   String? get _problemText => switch (_problem) {
@@ -101,7 +99,10 @@ class _LinkFormSheetState extends State<_LinkFormSheet> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           Padding(
-            padding: EdgeInsets.only(left: space.sm, right: space.screenPadding),
+            padding: EdgeInsets.only(
+              left: space.sm,
+              right: space.screenPadding,
+            ),
             child: Row(
               children: <Widget>[
                 IconButton(
@@ -220,7 +221,9 @@ class _LinkFormSheetState extends State<_LinkFormSheet> {
                               color: colors.warning,
                             ),
                             SizedBox(width: space.xs),
-                            Expanded(child: Text(problemText, style: text.small)),
+                            Expanded(
+                              child: Text(problemText, style: text.small),
+                            ),
                           ],
                         ),
                       ),

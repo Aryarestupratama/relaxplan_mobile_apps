@@ -40,9 +40,7 @@ class AttachmentsListSection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final List<Attachment> files =
         ref
-            .watch(
-              attachmentsOfOwnerProvider((type: ownerType, id: ownerId)),
-            )
+            .watch(attachmentsOfOwnerProvider((type: ownerType, id: ownerId)))
             .value ??
         const <Attachment>[];
     final List<AttachmentLink> links =
