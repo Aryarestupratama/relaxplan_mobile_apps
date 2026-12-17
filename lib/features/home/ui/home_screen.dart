@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -23,7 +25,9 @@ import 'package:relaxplan/features/home/ui/home_task_card.dart';
 import 'package:relaxplan/features/home/ui/progress_card.dart';
 import 'package:relaxplan/features/home/ui/reminder_hint_card.dart';
 import 'package:relaxplan/features/inbox/ui/inbox_bell_button.dart';
+import 'package:relaxplan/features/reminders/state/reminder_navigation.dart';
 import 'package:relaxplan/features/reminders/state/reminder_setup_controller.dart';
+import 'package:relaxplan/features/reminders/ui/reminder_sheet_flow.dart';
 import 'package:relaxplan/features/settings/state/settings_providers.dart';
 import 'package:relaxplan/features/sync/state/sync_controller.dart';
 import 'package:relaxplan/features/sync/state/sync_display.dart';
@@ -56,9 +60,44 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   String? _categoryId;
 
   @override
+  void initState() {
+    super.initState();
+    // Aplikasi dibuka dari notifikasi: tujuannya sudah menunggu saat Beranda
+    // pertama tampil (mockup 28).
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        unawaited(_openReminderSheet(ref.read(reminderSheetTargetProvider)));
+      }
+    });
+  }
+
+  /// Sheet Pengingat untuk tugas dari notifikasi yang diketuk. Tugas yang
+  /// sudah tidak ada membuka Detail tugas, yang menampilkan keadaan itu.
+  Future<void> _openReminderSheet(String? taskId) async {
+    if (taskId == null) {
+      return;
+    }
+    ref.read(reminderSheetTargetProvider.notifier).clear();
+    final Task? task = await ref.read(taskByIdProvider(taskId).future);
+    if (!mounted) {
+      return;
+    }
+    if (task == null) {
+      unawaited(context.push<void>(AppRoutes.taskDetailPath(taskId)));
+      return;
+    }
+    await ReminderSheetFlow.run(context, ref, task);
+  }
+
+  @override
   Widget build(BuildContext context) {
     final AsyncValue<TodayModel> today = ref.watch(todayModelProvider);
     final space = context.rbSpace;
+
+    ref.listen<String?>(
+      reminderSheetTargetProvider,
+      (String? previous, String? next) => unawaited(_openReminderSheet(next)),
+    );
 
     // Mutasi yang ditolak server sudah dipulihkan: beri tahu sekali.
     ref.listen<int>(

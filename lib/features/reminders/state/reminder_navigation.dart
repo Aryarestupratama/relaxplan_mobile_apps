@@ -50,7 +50,25 @@ final Provider<void Function()> reminderFocusOpenerProvider =
       };
     });
 
-/// Membuka Detail tugas dari notifikasi. Di-override pada pengujian.
+/// ID tugas yang sheet Pengingat-nya menunggu ditampilkan Beranda (mockup
+/// 28). Beranda membacanya lalu mengosongkannya.
+class ReminderSheetTarget extends Notifier<String?> {
+  @override
+  String? build() => null;
+
+  void set(String taskId) => state = taskId;
+
+  void clear() => state = null;
+}
+
+final NotifierProvider<ReminderSheetTarget, String?>
+reminderSheetTargetProvider = NotifierProvider<ReminderSheetTarget, String?>(
+  ReminderSheetTarget.new,
+);
+
+/// Membuka tugas dari notifikasi (mockup 28): Beranda dengan sheet Pengingat
+/// (Mulai fokus, Selesai, Tunda, Buka tugas). Detail tugas dibuka dari
+/// "Buka tugas". Di-override pada pengujian.
 ///
 /// Beranda lebih dulu agar tombol kembali berakhir di sana, juga saat
 /// aplikasi baru dibuka dari notifikasi.
@@ -59,7 +77,7 @@ final Provider<void Function(String taskId)> reminderTaskOpenerProvider =
       return (String taskId) {
         final GoRouter router = ref.read(routerProvider);
         router.go(AppRoutes.home);
-        unawaited(router.push<void>(AppRoutes.taskDetailPath(taskId)));
+        ref.read(reminderSheetTargetProvider.notifier).set(taskId);
       };
     });
 

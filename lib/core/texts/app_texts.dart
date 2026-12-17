@@ -1071,6 +1071,14 @@ abstract final class AppTexts {
     return '${minutes ~/ 60} jam lagi';
   }
 
+  /// Sisa waktu di sheet Pengingat (mockup 28): "30 menit lagi", "2 jam lagi".
+  static String reminderSheetIn(int minutes) {
+    if (minutes < 60) {
+      return '$minutes menit lagi';
+    }
+    return '${minutes ~/ 60} jam lagi';
+  }
+
   static String inboxSnoozedUntil(String time) => 'Ditunda sampai $time';
   static String inboxSnoozedDone(String time) =>
       'Oke, kami ingatkan lagi pukul $time.';

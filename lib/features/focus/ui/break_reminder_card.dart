@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
-import 'package:relaxplan/core/theme/rb_icons.dart';
 import 'package:relaxplan/features/tasks/ui/task_checkbox.dart';
 import 'package:relaxplan/shared/widgets/surface_card.dart';
 
