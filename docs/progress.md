@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Progress
-Version: 5.14 | Status: Living document | Last updated: 2026-12-17
+Version: 5.15 | Status: Living document | Last updated: 2026-12-17
 Owner: Founder (solo developer)
 
 Dibaca pertama setiap sesi (RULE-P001); prosedur kerja ada di `docs/Workflow.md`. Dokumen ini sengaja ringkas (target <= 12 KB): satu baris per task, hanya Pertanyaan Terbuka yang belum selesai, dan 5 entri log terakhir. Riwayat lengkap ada di `docs/archive/` (lihat bagian 7); baca hanya bila perlu menelusuri keputusan lama.
@@ -80,7 +80,7 @@ Fase 1: TASK-P001 s.d. P061 dan P063 **Done** (kecuali P062 di bawah).
 | TASK-P104 | Sisa mockup 10 di luar PRD: kartu \"Estimasi membantu Bagi dengan AI\" | **Blocked** (butuh FR di PRD; OQ-P87) |
 | TASK-P106 | Mobile UI: halaman Tema (SCR-P38, mockup 37): pratinjau dan enam pilihan warna; lanjutan P083. Hanya halaman: pilihan mengubah pratinjau, "Terapkan tema" belum menyimpan | **Done** (`analyze`, `test`, uji manual lolos; founder 2026-12-17) |
 | TASK-P107 | Fitur Tema: simpan pilihan (settings), terapkan palet ke `RbColors`/tema seluruh aplikasi, sinkron bila perlu | **Blocked** (butuh FR di PRD dan palet resmi; OQ-P95) |
-| TASK-P108 | Mobile UI: halaman Ubah profil (sub-layar SCR-P18, mockup 39): avatar, nama panggilan, nama lengkap, email hanya baca, kampus, jurusan, Ubah kata sandi; lanjutan P083. Hanya halaman: Simpan, Ganti foto, dan Ubah kata sandi memberi "Fitur ini segera hadir, ya." (OQ-P25, OQ-P97) | **Doing** (menunggu `analyze`, `test`, uji manual founder) |
+| TASK-P108 | Mobile UI: halaman Ubah profil (sub-layar SCR-P18, mockup 39): avatar, nama panggilan, nama lengkap, email hanya baca, kampus, jurusan, Ubah kata sandi; lanjutan P083. Hanya halaman: Simpan, Ganti foto, dan Ubah kata sandi memberi "Fitur ini segera hadir, ya." (OQ-P25, OQ-P97) | **Done** (`analyze`, `test`, uji manual lolos; founder 2026-12-17) |
 | TASK-P105 | Prioritas "Pakai penilaian penting & mendesak" di sheet Prioritas (Eisenhower, mockup 10 dan 29) | **Blocked** (Fase 4, OQ-P74) |
 | TASK-P095 | Tracker belajar | Done |
 | TASK-P082 | Uji Fase 2: pengingat tidur dan Pomodoro di perangkat nyata, `privacy_audit`, aksesibilitas layar baru | Todo |
@@ -202,7 +202,7 @@ Simpan 5 entri terakhir, satu baris pendek tiap entri. Entri lama dipindah ke `a
 
 | Tanggal | Ringkasan |
 |---|---|
-| 2026-12-17 | TASK-P108 Ubah profil (mockup 39): halaman dibangun, belum berfungsi (OQ-P97); menunggu uji founder. Next: P082. |
+| 2026-12-17 | TASK-P108 Ubah profil (mockup 39) lolos uji dan tes (founder); Done. Fitur di OQ-P97. Next: P082. |
 | 2026-12-17 | TASK-P083 Pengaturan (mockup 36) lolos uji (founder); enam baris belum berfungsi (OQ-P94). |
 | 2026-12-17 | TASK-P083 Tidur & istirahat (mockup 38) lolos uji dan tes (founder); Done. Atur akhir pekan di OQ-P96. Next: P082. |
 | 2026-12-17 | TASK-P106 halaman Tema (mockup 37) lolos uji dan tes (founder); Done. Fitur di P107 (OQ-P95). Next: P082. |
