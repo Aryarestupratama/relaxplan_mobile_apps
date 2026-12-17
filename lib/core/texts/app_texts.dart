@@ -1149,6 +1149,8 @@ abstract final class AppTexts {
   static String viewerSubtitle(String? taskTitle) =>
       taskTitle == null ? 'Lampiran' : 'Lampiran · $taskTitle';
   static const String viewerMenu = 'Menu lampiran';
+  static const String viewerDownload = 'Unduh';
+  static const String viewerSaved = 'Berkas tersimpan.';
   static const String viewerOpenExternal = 'Buka dengan aplikasi lain';
   static const String viewerDetach = 'Lepas dari tugas';
   static const String viewerOpening = 'Membuka dokumen...';

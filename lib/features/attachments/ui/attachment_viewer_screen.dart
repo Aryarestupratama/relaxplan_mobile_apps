@@ -1,10 +1,12 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:relaxplan/core/db/app_database.dart';
+import 'package:relaxplan/core/router/app_routes.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
@@ -12,13 +14,15 @@ import 'package:relaxplan/core/theme/rb_radius.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/features/attachments/data/attachment_values.dart';
 import 'package:relaxplan/features/attachments/state/attachment_providers.dart';
+import 'package:relaxplan/features/attachments/state/attachment_saver.dart';
 import 'package:relaxplan/features/attachments/state/attachment_view_providers.dart';
 import 'package:relaxplan/features/attachments/ui/attachment_labels.dart';
 import 'package:relaxplan/features/notes/state/note_providers.dart';
 import 'package:relaxplan/features/tasks/state/task_providers.dart';
 import 'package:relaxplan/shared/widgets/app_confirm_dialog.dart';
+import 'package:relaxplan/shared/widgets/snack.dart';
 
-enum _Menu { openExternal, detach }
+enum _Menu { download, openExternal, detach }
 
 enum _Phase { idle, opening, failed, noApp }
 
@@ -39,6 +43,9 @@ class AttachmentViewerScreen extends ConsumerStatefulWidget {
 class _AttachmentViewerScreenState
     extends ConsumerState<AttachmentViewerScreen> {
   _Phase _phase = _Phase.idle;
+
+  /// Aksi terakhir yang gagal, untuk "Coba lagi".
+  _Menu _lastAction = _Menu.openExternal;
   File? _image;
   bool _imageRequested = false;
 
@@ -65,10 +72,58 @@ class _AttachmentViewerScreenState
     });
   }
 
+  /// Unduh: menyimpan satu berkas ke lokasi pilihan pengguna lewat dialog
+  /// simpan sistem. Dibatalkan = tanpa pesan.
+  Future<void> _download(Attachment attachment) async {
+    if (_phase == _Phase.opening) {
+      return;
+    }
+    _lastAction = _Menu.download;
+    setState(() => _phase = _Phase.opening);
+    final File? file = await _fetch();
+    if (!mounted) {
+      return;
+    }
+    if (file == null) {
+      setState(() => _phase = _Phase.failed);
+      return;
+    }
+    String? saved;
+    try {
+      final Uint8List bytes = await file.readAsBytes();
+      saved = await ref
+          .read(attachmentSaverProvider)
+          .save(attachment.originalName, bytes);
+    } on Object {
+      if (mounted) {
+        setState(() => _phase = _Phase.failed);
+      }
+      return;
+    }
+    if (!mounted) {
+      return;
+    }
+    setState(() => _phase = _Phase.idle);
+    if (saved != null) {
+      Snack.show(context, AppTexts.viewerSaved);
+    }
+  }
+
+  void _retry(Attachment attachment) {
+    switch (_lastAction) {
+      case _Menu.download:
+        unawaited(_download(attachment));
+      case _Menu.openExternal:
+      case _Menu.detach:
+        unawaited(_openExternal(attachment));
+    }
+  }
+
   Future<void> _openExternal(Attachment attachment) async {
     if (_phase == _Phase.opening) {
       return;
     }
+    _lastAction = _Menu.openExternal;
     setState(() => _phase = _Phase.opening);
     final File? file = await _fetch();
     if (!mounted) {
@@ -133,6 +188,17 @@ class _AttachmentViewerScreenState
               ? ref.watch(taskByIdProvider(attachment.ownerId)).value?.title
               : ref.watch(noteByIdProvider(attachment.ownerId)).value?.topic);
 
+    // "Mulai fokus": tugas pemilik lampiran, atau tugas yang terhubung ke
+    // catatan pemiliknya (P102). Tanpa tugas, bar bawah disembunyikan.
+    final String? focusTaskId = attachment == null
+        ? null
+        : (attachment.ownerType == AttachmentOwner.task
+              ? attachment.ownerId
+              : ref.watch(noteByIdProvider(attachment.ownerId)).value?.taskId);
+    final Task? focusTask = focusTaskId == null
+        ? null
+        : ref.watch(taskByIdProvider(focusTaskId)).value;
+
     final bool isImage = attachment?.mime.startsWith('image/') ?? false;
     if (attachment != null && isImage && !_imageRequested) {
       _imageRequested = true;
@@ -174,6 +240,8 @@ class _AttachmentViewerScreenState
               icon: Icon(RbIcons.more, color: colors.primary),
               onSelected: (_Menu item) {
                 switch (item) {
+                  case _Menu.download:
+                    unawaited(_download(attachment));
                   case _Menu.openExternal:
                     unawaited(_openExternal(attachment));
                   case _Menu.detach:
@@ -182,6 +250,21 @@ class _AttachmentViewerScreenState
               },
               itemBuilder: (BuildContext context) =>
                   <PopupMenuEntry<_Menu>>[
+                    PopupMenuItem<_Menu>(
+                      key: const Key('attachment_menu_download'),
+                      value: _Menu.download,
+                      child: Row(
+                        children: <Widget>[
+                          Icon(
+                            RbIcons.download,
+                            size: RbSize.iconSmall,
+                            color: colors.primary,
+                          ),
+                          SizedBox(width: space.sm),
+                          const Flexible(child: Text(AppTexts.viewerDownload)),
+                        ],
+                      ),
+                    ),
                     PopupMenuItem<_Menu>(
                       key: const Key('attachment_menu_open_external'),
                       value: _Menu.openExternal,
@@ -218,6 +301,21 @@ class _AttachmentViewerScreenState
             ),
         ],
       ),
+      bottomNavigationBar: focusTask == null
+          ? null
+          : SafeArea(
+              child: Padding(
+                padding: EdgeInsets.all(space.screenPadding),
+                child: FilledButton.icon(
+                  key: const Key('attachment_viewer_focus_button'),
+                  onPressed: () => unawaited(
+                    context.push(AppRoutes.focusPath(taskId: focusTask.id)),
+                  ),
+                  icon: const Icon(RbIcons.play),
+                  label: const Text(AppTexts.focusStart),
+                ),
+              ),
+            ),
       body: attachment == null
           ? Center(
               child: Text(
@@ -243,6 +341,8 @@ class _AttachmentViewerScreenState
                           attachment: attachment,
                           phase: _phase,
                           onOpen: () => _openExternal(attachment),
+                          onDownload: () => _download(attachment),
+                          onRetry: () => _retry(attachment),
                         ),
                 ),
               ],
@@ -294,11 +394,15 @@ class _FileBody extends StatelessWidget {
     required this.attachment,
     required this.phase,
     required this.onOpen,
+    required this.onDownload,
+    required this.onRetry,
   });
 
   final Attachment attachment;
   final _Phase phase;
   final VoidCallback onOpen;
+  final VoidCallback onDownload;
+  final VoidCallback onRetry;
 
   @override
   Widget build(BuildContext context) {
@@ -343,6 +447,12 @@ class _FileBody extends StatelessWidget {
             onPressed: phase == _Phase.opening ? null : onOpen,
             child: const Text(AppTexts.viewerOpenExternal),
           ),
+          SizedBox(height: space.xs),
+          TextButton(
+            key: const Key('attachment_viewer_download_button'),
+            onPressed: phase == _Phase.opening ? null : onDownload,
+            child: const Text(AppTexts.viewerDownload),
+          ),
           if (phase == _Phase.opening)
             Padding(
               padding: EdgeInsets.only(top: space.md),
@@ -355,7 +465,7 @@ class _FileBody extends StatelessWidget {
           if (phase == _Phase.failed || phase == _Phase.noApp)
             Padding(
               padding: EdgeInsets.only(top: space.md),
-              child: _Notice(phase: phase, onRetry: onOpen),
+              child: _Notice(phase: phase, onRetry: onRetry),
             ),
         ],
       ),
