@@ -765,6 +765,18 @@ abstract final class AppTexts {
   static const String settingsGroupOther = 'Lainnya';
   static const String settingsSoon = 'Fitur ini segera hadir, ya.';
   static const String settingsEditProfile = 'Ubah profil';
+  static const String profileChangePhoto = 'Ganti foto';
+  static const String profileFullName = 'Nama lengkap';
+  static const String profileFullNameHint = 'Nama lengkapmu';
+  static const String profileEmail = 'Email';
+  static const String profileEmailNote =
+      'Email ini dipakai di Relaxboss dan Relaxplan.';
+  static const String profileCampus = 'Kampus (opsional)';
+  static const String profileCampusHint = 'Contoh: Institut Teknologi Bandung';
+  static const String profileMajor = 'Jurusan (opsional)';
+  static const String profileMajorHint = 'Contoh: Teknik Kimia';
+  static const String profileChangePassword = 'Ubah kata sandi';
+  static const String profileSave = 'Simpan perubahan';
   static const String settingsHealthRow = 'Kebiasaan sehat';
   static const String settingsHealthValue = 'Segera hadir';
   static const String settingsThemeRow = 'Tema';

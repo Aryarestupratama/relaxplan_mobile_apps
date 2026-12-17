@@ -84,6 +84,9 @@ abstract final class RbIcons {
   static const IconData periodAfternoon = LucideIcons.sunset;
   static const IconData radioOff = LucideIcons.circle;
   static const IconData lockKeyhole = LucideIcons.lockKeyhole;
+  static const IconData lock = LucideIcons.lock;
+  static const IconData camera = LucideIcons.camera;
+  static const IconData keyRound = LucideIcons.keyRound;
   static const IconData layoutList = LucideIcons.layoutList;
   static const IconData chevronRight = LucideIcons.chevronRight;
   static const IconData crisis = LucideIcons.lifeBuoy;

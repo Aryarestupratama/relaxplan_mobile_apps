@@ -30,6 +30,7 @@ import 'package:relaxplan/features/reminders/ui/reminder_setup_screen.dart';
 import 'package:relaxplan/features/schedule/state/schedule_view.dart';
 import 'package:relaxplan/features/schedule/ui/schedule_screen.dart';
 import 'package:relaxplan/features/search/ui/search_screen.dart';
+import 'package:relaxplan/features/settings/ui/edit_profile_screen.dart';
 import 'package:relaxplan/features/settings/ui/settings_screen.dart';
 import 'package:relaxplan/features/settings/ui/sleep_settings_screen.dart';
 import 'package:relaxplan/features/settings/ui/theme_screen.dart';
@@ -120,6 +121,10 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.settings,
         builder: (context, state) => const SettingsScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.editProfile,
+        builder: (context, state) => const EditProfileScreen(),
       ),
       GoRoute(
         path: AppRoutes.themeSettings,

@@ -88,6 +88,10 @@ abstract final class RbSize {
   static const double settingsRowHeight = 56;
   static const double settingsIconBox = 40;
 
+  /// Ubah profil (mockup 39): lingkaran avatar dan lencana kamera.
+  static const double profileAvatar = 96;
+  static const double profileCameraBadge = 32;
+
   /// Pegangan seret pada sheet.
   static const double dragHandleWidth = 40;
   static const double dragHandleHeight = 4;

@@ -130,6 +130,7 @@ Widget _app(_FakeActions actions, {Stream<SettingsRow>? settings}) {
         AppRoutes.reminders,
         AppRoutes.sleepSettings,
         AppRoutes.themeSettings,
+        AppRoutes.editProfile,
         AppRoutes.terms,
         AppRoutes.privacy,
         AppRoutes.crisisContacts,
@@ -202,7 +203,6 @@ void main() {
     await tester.pumpAndSettle();
 
     for (final String label in <String>[
-      AppTexts.settingsEditProfile,
       AppTexts.settingsHealthRow,
       AppTexts.settingsPriorityRow,
       AppTexts.settingsCategoriesRow,
@@ -218,6 +218,17 @@ void main() {
       await tester.pumpAndSettle();
     }
     expect(actions.calls, isEmpty);
+  });
+
+  testWidgets('Ubah profil membuka layar Ubah profil', (tester) async {
+    _useTallScreen(tester);
+    await tester.pumpWidget(_app(_FakeActions()));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text(AppTexts.settingsEditProfile));
+    await tester.pumpAndSettle();
+
+    expect(find.text('layar:${AppRoutes.editProfile}'), findsOneWidget);
   });
 
   testWidgets('baris Tidur dan istirahat: nilai dan membuka layarnya', (

@@ -37,6 +37,10 @@ abstract final class AppRoutes {
   /// Pengaturan (SCR-P18, FR-P051).
   static const String settings = '/settings';
 
+  /// Ubah profil (sub-layar SCR-P18, mockup 39); baru halaman, belum menyimpan
+  /// (OQ-P25, OQ-P97).
+  static const String editProfile = '/settings/profile';
+
   /// Tema warna (SCR-P38, mockup 37); baru halaman, belum menyimpan.
   static const String themeSettings = '/settings/theme';
 

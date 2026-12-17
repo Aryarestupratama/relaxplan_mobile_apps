@@ -178,7 +178,7 @@ class SettingsScreen extends ConsumerWidget {
               if (session is SignedIn) ...<Widget>[
                 ProfileCard(
                   profile: session.profile,
-                  onEdit: () => _soon(context),
+                  onEdit: () => unawaited(context.push(AppRoutes.editProfile)),
                 ),
                 SizedBox(height: space.sectionGap),
               ],
