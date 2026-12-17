@@ -37,6 +37,10 @@ abstract final class RbIcons {
   static const IconData signOut = LucideIcons.logOut;
   static const IconData account = LucideIcons.user;
   static const IconData terms = LucideIcons.fileText;
+  static const IconData attachment = LucideIcons.paperclip;
+  static const IconData folder = LucideIcons.folder;
+  static const IconData file = LucideIcons.file;
+  static const IconData upload = LucideIcons.upload;
   static const IconData privacy = LucideIcons.shieldCheck;
   static const IconData showPassword = LucideIcons.eye;
   static const IconData hidePassword = LucideIcons.eyeOff;

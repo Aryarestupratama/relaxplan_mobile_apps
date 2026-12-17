@@ -14,6 +14,11 @@ import 'package:relaxplan/core/theme/rb_icons.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/core/time/floating_time.dart';
 import 'package:relaxplan/core/time/sleep_window.dart';
+import 'package:relaxplan/features/attachments/data/attachment_staging.dart';
+import 'package:relaxplan/features/attachments/data/attachment_values.dart';
+import 'package:relaxplan/features/attachments/state/attachment_picker.dart';
+import 'package:relaxplan/features/attachments/state/attachment_providers.dart';
+import 'package:relaxplan/features/attachments/ui/task_attachments_sheet.dart';
 import 'package:relaxplan/features/categories/state/category_providers.dart';
 import 'package:relaxplan/features/planner/state/split_prefill.dart';
 import 'package:relaxplan/features/settings/state/settings_providers.dart';
@@ -103,6 +108,17 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
   /// FR-P026); dipakai juga untuk mengingatnya setelah tersimpan.
   bool _sleepAsked = false;
 
+  /// Lampiran yang tersimpan (hanya saat ubah tugas; dimuat saat sheet
+  /// Lampiran dibuka) dan perubahan yang menunggu tombol simpan.
+  List<Attachment> _savedAttachments = const <Attachment>[];
+  AttachmentSelection _attachments = const AttachmentSelection();
+
+  int get _attachmentCount =>
+      _savedAttachments
+          .where((Attachment a) => !_attachments.removedIds.contains(a.id))
+          .length +
+      _attachments.staged.length;
+
   @override
   void initState() {
     super.initState();
@@ -165,6 +181,69 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
         _showBlock = false;
       }
     });
+  }
+
+  /// Membuka sheet Lampiran. Berkas baru hanya ditampung; diantre setelah
+  /// tugas tersimpan (tugas baru belum ada di basis data).
+  Future<void> _openAttachments() async {
+    final Task? task = widget.task;
+    if (task != null) {
+      try {
+        _savedAttachments = await ref
+            .read(attachmentRepositoryProvider)
+            .watchForOwner(AttachmentOwner.task, task.id)
+            .first;
+      } on Object {
+        _savedAttachments = const <Attachment>[];
+      }
+    }
+    if (!mounted) {
+      return;
+    }
+    final AttachmentSelection? result = await showTaskAttachmentsSheet(
+      context,
+      existing: _savedAttachments,
+      selection: _attachments,
+    );
+    if (result == null || !mounted) {
+      return;
+    }
+    setState(() => _attachments = result);
+  }
+
+  /// Menerapkan perubahan lampiran pada tugas yang sudah tersimpan. Mengembalikan
+  /// false bila ada yang gagal; tugasnya tetap tersimpan.
+  Future<bool> _applyAttachments(String taskId) async {
+    bool allOk = true;
+    try {
+      final repository = ref.read(attachmentRepositoryProvider);
+      final AttachmentPicker picker = ref.read(attachmentPickerProvider);
+      for (final String id in _attachments.removedIds) {
+        try {
+          await repository.remove(id);
+        } on Object {
+          allOk = false;
+        }
+      }
+      for (final StagedAttachment file in _attachments.staged) {
+        try {
+          await repository.addFile(
+            ownerType: AttachmentOwner.task,
+            ownerId: taskId,
+            sourcePath: file.path,
+            displayName: file.name,
+          );
+        } on Object {
+          allOk = false;
+        }
+      }
+      if (_attachments.staged.isNotEmpty) {
+        await picker.clearTemporaryFiles();
+      }
+    } on Object {
+      allOk = false;
+    }
+    return allOk;
   }
 
   Future<void> _pickPriority() async {
@@ -451,23 +530,36 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
         draft,
         status: _status == task.status ? null : _status,
       );
-    } else if (_sleepAsked) {
-      // ID dibutuhkan untuk mengingat bahwa dialog jam tidur sudah ditanya.
+    } else if (_sleepAsked || _attachments.staged.isNotEmpty) {
+      // ID dibutuhkan untuk mengingat bahwa dialog jam tidur sudah ditanya
+      // dan untuk mengantre lampiran ke tugas baru.
       savedId = await actions.createReturningId(draft);
       ok = savedId != null;
     } else {
       ok = await actions.create(draft);
     }
+    bool attachmentsOk = true;
     if (ok) {
       await _rememberSleepPrompt(savedId);
+      if (savedId != null && !_attachments.isEmpty) {
+        attachmentsOk = await _applyAttachments(savedId);
+      }
     }
     if (!mounted) {
       return;
     }
     if (ok) {
+      final ScaffoldMessengerState? messenger = ScaffoldMessenger.maybeOf(
+        context,
+      );
       Navigator.of(
         context,
       ).pop(task == null ? TaskFormOutcome.created : TaskFormOutcome.updated);
+      if (!attachmentsOk) {
+        messenger?.showSnackBar(
+          const SnackBar(content: Text(AppTexts.attachmentsSomeNotSaved)),
+        );
+      }
       return;
     }
     setState(() {
@@ -605,7 +697,7 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
     ];
 
     // Hanya membuka bagian; isian yang sudah ada tidak hilang bila chip
-    // diketuk lagi. Lampiran di mockup belum dibangun (Fase 3).
+    // diketuk lagi. Lampiran membuka sheet sendiri (mockup P101).
     final List<Widget> detailChips = <Widget>[
       if (!isEdit)
         TaskFormChip(
@@ -615,6 +707,13 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
           selected: _addingSubtask || _subtasks.isNotEmpty,
           onTap: () => setState(() => _addingSubtask = true),
         ),
+      TaskFormChip(
+        key: const Key('task_attachments_chip'),
+        icon: RbIcons.attachment,
+        label: AppTexts.chipAttachments,
+        selected: _attachmentCount > 0,
+        onTap: _openAttachments,
+      ),
       TaskFormChip(
         key: const Key('task_estimate_chip'),
         icon: RbIcons.estimate,

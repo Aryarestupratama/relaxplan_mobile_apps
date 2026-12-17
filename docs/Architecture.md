@@ -1173,3 +1173,4 @@ Alat pengembangan di luar aplikasi: Node.js untuk `tool/mock_api.mjs` dan `tool/
 | 1.16 | 2026-12-16 | TASK-P098 (SCR-P13): jam belajar favorit dan Ingatkan saya di formulir Bagi dengan AI (6.23). Belum diuji. |
 | 1.17 | 2026-12-17 | TASK-P099 (server): API-P004 sampai P006 dan P011, entitas sinkron `link` dan `attachment`, batas lampiran di `GET /config`. Klien menyusul di TASK-P100. Belum diuji. |
 | 1.18 | 2026-12-17 | TASK-P100: Drift skema 8 (`attachments`, `attachment_links`), entitas sinkron `link` dan `attachment`, `AttachmentUploader`, repository lampiran dan tautan, dependency `path_provider` (6.60). Belum dijalankan. |
+| 1.19 | 2026-12-17 | TASK-P101: dependency `file_picker` (pemilih sistem, tanpa izin; RULE-P041), `AttachmentPicker`, sheet Lampiran di formulir tugas; berkas ditampung lalu diantre setelah tugas tersimpan. Belum dijalankan. |

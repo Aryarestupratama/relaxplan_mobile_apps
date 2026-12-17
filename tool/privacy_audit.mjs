@@ -105,8 +105,10 @@ const BANNED_ANY = [
   [/^(workmanager|flutter_foreground_task|flutter_background_service|android_alarm_manager|background_fetch|flutter_background)$/, 'layanan latar belakang (RULE-P032, P060)'],
 ];
 // Hanya pada paket langsung di `dependencies` pubspec.yaml.
+// file_picker diizinkan sejak 2026-12-17 (RULE-P041, OQ-P83): pemilih sistem tanpa
+// izin penyimpanan; manifest gabungan tetap diperiksa.
 const BANNED_DIRECT = [
-  [/^(geolocator|location|flutter_contacts|contacts_service|camera|image_picker|file_picker|record|flutter_sound|permission_handler)$/, 'butuh izin yang dilarang atau tidak terdaftar (RULE-P041)'],
+  [/^(geolocator|location|flutter_contacts|contacts_service|camera|image_picker|record|flutter_sound|permission_handler)$/, 'butuh izin yang dilarang atau tidak terdaftar (RULE-P041)'],
   [/^(share_plus|flutter_share|screenshot|open_file|downloads_path_provider)$/, 'ekspor atau berbagi data (RULE-P031)'],
   [/^(socket_io_client|web_socket_channel|laravel_echo|pusher_channels_flutter|flutter_chat_ui|dash_chat_2|stream_chat_flutter)$/, 'WebSocket atau UI chat (RULE-P032, P060)'],
   [/^(groq|openai|dart_openai|google_generative_ai|anthropic|langchain)/, 'klien AI langsung (RULE-P030)'],

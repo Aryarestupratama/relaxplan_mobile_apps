@@ -451,6 +451,28 @@ abstract final class AppTexts {
   static const String chipEstimate = 'Estimasi';
   static const String chipNote = 'Catatan';
   static const String chipTimeBlock = 'Blok waktu';
+
+  // Sheet Lampiran pada formulir tugas (mockup P101).
+  static const String chipAttachments = 'Lampiran';
+  static const String attachmentsTitle = 'Lampiran';
+  static const String attachmentsHintTask = 'File atau foto untuk tugas ini.';
+  static const String attachmentsPickZone = 'Pilih file atau foto';
+  static String attachmentsPickHint(int maxMb) =>
+      'PDF, gambar, atau dokumen, maks $maxMb MB';
+  static const String attachmentsPickFile = 'Pilih file';
+  static String attachmentsListTitle(int count) => 'Terlampir ($count)';
+  static String attachmentsRemove(String name) => 'Hapus lampiran $name';
+  static const String attachmentsDone = 'Selesai';
+  static const String attachmentsUnsupported =
+      'Tipe file ini belum didukung. Pilih PDF, gambar, Excel, atau Word.';
+  static const String attachmentsEmptyFile = 'File ini kosong.';
+  static String attachmentsTooLarge(int maxMb) =>
+      'File terlalu besar. Maksimal $maxMb MB per file.';
+  static String attachmentsLimit(int max) => 'Maksimal $max file per tugas.';
+  static const String attachmentsUnreadable =
+      'File tidak bisa dibaca. Coba pilih lagi.';
+  static const String attachmentsSomeNotSaved =
+      'Sebagian lampiran belum tersimpan. Buka Ubah tugas untuk menambahkannya lagi.';
   static const String noteLabel = 'Catatan (opsional)';
   static const String pickPriorityTitle = 'Pilih prioritas';
   static const String pickCategoryTitle = 'Pilih kategori';

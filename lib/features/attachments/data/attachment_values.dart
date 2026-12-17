@@ -34,6 +34,10 @@ abstract final class AttachmentTypes {
         'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
   };
 
+  /// Ekstensi yang boleh dipilih (tanpa titik), untuk filter pemilih berkas.
+  static List<String> get extensions =>
+      _mimeByExtension.keys.toList(growable: false);
+
   /// Tipe MIME dari ekstensi [fileName], atau `null` bila tidak didukung.
   static String? mimeForName(String fileName) {
     final int dot = fileName.lastIndexOf('.');
