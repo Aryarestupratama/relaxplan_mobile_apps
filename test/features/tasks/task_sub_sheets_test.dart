@@ -30,16 +30,24 @@ void main() {
     );
     await tester.tap(find.text('buka'));
     await tester.pumpAndSettle();
-    expect(find.text('2 jam'), findsOneWidget);
+    // "2 jam" juga ada pada pilihan cepat, jadi nilai stepper dibaca lewat key.
+    void expectValue(String value) {
+      final Text shown = tester.widget<Text>(
+        find.byKey(const Key('task_estimate_value')),
+      );
+      expect(shown.data, value);
+    }
+
+    expectValue('2 jam');
 
     await tester.tap(find.byKey(const Key('task_estimate_more')));
     await tester.pumpAndSettle();
-    expect(find.text('2 jam 30 mnt'), findsOneWidget);
+    expectValue('2 jam 30 mnt');
 
     await tester.tap(find.byKey(const Key('task_estimate_less')));
     await tester.tap(find.byKey(const Key('task_estimate_less')));
     await tester.pumpAndSettle();
-    expect(find.text('1 jam 30 mnt'), findsOneWidget);
+    expectValue('1 jam 30 mnt');
 
     await tester.tap(find.byKey(const Key('task_estimate_done')));
     await tester.pumpAndSettle();

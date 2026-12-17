@@ -638,7 +638,14 @@ void main() {
 
       await _openForm(tester, task: task);
 
-      expect(find.text('1 jam 30 mnt'), findsOneWidget);
+      // Kartu tugas di belakang formulir memuat teks yang sama.
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('task_estimate_chip')),
+          matching: find.text('1 jam 30 mnt'),
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets('Bagi dengan AI berada di atas Simpan', (tester) async {

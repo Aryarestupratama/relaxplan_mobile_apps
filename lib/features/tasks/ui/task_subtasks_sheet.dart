@@ -84,8 +84,7 @@ class _TaskSubtasksSheetState extends State<_TaskSubtasksSheet> {
   void _reorder(int oldIndex, int newIndex) {
     setState(() {
       final List<_Item> next = List<_Item>.of(_items);
-      final int target = newIndex > oldIndex ? newIndex - 1 : newIndex;
-      next.insert(target, next.removeAt(oldIndex));
+      next.insert(newIndex, next.removeAt(oldIndex));
       _items = next;
     });
   }
@@ -109,7 +108,7 @@ class _TaskSubtasksSheetState extends State<_TaskSubtasksSheet> {
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             buildDefaultDragHandles: false,
-            onReorder: _reorder,
+            onReorderItem: _reorder,
             children: <Widget>[
               for (int i = 0; i < _items.length; i++)
                 Padding(
