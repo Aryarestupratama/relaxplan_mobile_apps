@@ -761,6 +761,17 @@ abstract final class AppTexts {
   static const String settingsGroupReminders = 'Pengingat';
   static const String settingsGroupDisplay = 'Tampilan & tugas';
   static const String settingsGroupAccount = 'Akun';
+  static const String settingsGroupOther = 'Lainnya';
+  static const String settingsSoon = 'Fitur ini segera hadir, ya.';
+  static const String settingsEditProfile = 'Ubah profil';
+  static const String settingsHealthRow = 'Kebiasaan sehat';
+  static const String settingsHealthValue = 'Segera hadir';
+  static const String settingsThemeRow = 'Tema';
+  static const String settingsThemeValue = 'Lavender';
+  static const String settingsPriorityRow = 'Cara menilai prioritas';
+  static const String settingsPriorityValue = 'Prioritas biasa';
+  static const String settingsCategoriesRow = 'Kategori saya';
+  static const String settingsHelpRow = 'Bantuan & umpan balik';
   static const String settingsNotificationsRow = 'Notifikasi';
   static const String settingsNotificationsValue =
       'Atur izin dan panduan penghemat baterai';

@@ -1,25 +1,28 @@
 import 'package:flutter/material.dart';
+import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/features/auth/data/session_profile.dart';
 import 'package:relaxplan/shared/widgets/surface_card.dart';
 
-/// Kartu profil di Pengaturan: huruf awal, nama, dan email akun (hanya baca;
-/// belum ada rute server untuk mengubah profil, OQ-P25).
+/// Kartu profil di Pengaturan (mockup 36): huruf awal, nama, email akun, dan
+/// tombol "Ubah profil". Belum ada rute server untuk mengubah profil
+/// (OQ-P25, OQ-P94), jadi tombol hanya memanggil [onEdit].
 class ProfileCard extends StatelessWidget {
-  const ProfileCard({super.key, required this.profile});
+  const ProfileCard({super.key, required this.profile, this.onEdit});
 
   final SessionProfile profile;
+  final VoidCallback? onEdit;
 
-  /// Huruf awal dua kata pertama nama, huruf besar (mis. "Dinda Pratiwi" →
-  /// "DP"); kosong bila nama kosong.
+  /// Huruf awal kata pertama nama, huruf besar (mis. "Dinda Pratiwi" →
+  /// "D", sesuai mockup 36); kosong bila nama kosong.
   static String initialsOf(String name) {
     final List<String> words = name
         .trim()
         .split(RegExp(r'\s+'))
         .where((w) => w.isNotEmpty)
-        .take(2)
+        .take(1)
         .toList();
     return words
         .map((w) => String.fromCharCode(w.runes.first))
@@ -36,41 +39,52 @@ class ProfileCard extends StatelessWidget {
     final String initials = initialsOf(name);
 
     return SurfaceCard(
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Container(
-            width: RbSize.touchTarget,
-            height: RbSize.touchTarget,
-            decoration: BoxDecoration(
-              color: colors.softLavender,
-              shape: BoxShape.circle,
-            ),
-            alignment: Alignment.center,
-            child: initials.isEmpty
-                ? Icon(
-                    RbIcons.account,
-                    size: RbSize.icon,
-                    color: colors.primary,
-                  )
-                : ExcludeSemantics(
-                    child: Text(
-                      initials,
-                      style: text.h3.copyWith(color: colors.primary),
-                    ),
-                  ),
-          ),
-          SizedBox(width: space.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                if (name.isNotEmpty) Text(name, style: text.h3),
-                Text(
-                  profile.email,
-                  style: text.small.copyWith(color: colors.textSecondary),
+          Row(
+            children: <Widget>[
+              Container(
+                width: RbSize.touchTarget,
+                height: RbSize.touchTarget,
+                decoration: BoxDecoration(
+                  color: colors.softLavender,
+                  shape: BoxShape.circle,
                 ),
-              ],
-            ),
+                alignment: Alignment.center,
+                child: initials.isEmpty
+                    ? Icon(
+                        RbIcons.account,
+                        size: RbSize.icon,
+                        color: colors.primary,
+                      )
+                    : ExcludeSemantics(
+                        child: Text(
+                          initials,
+                          style: text.h3.copyWith(color: colors.primary),
+                        ),
+                      ),
+              ),
+              SizedBox(width: space.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    if (name.isNotEmpty) Text(name, style: text.h3),
+                    Text(
+                      profile.email,
+                      style: text.small.copyWith(color: colors.textSecondary),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          SizedBox(height: space.xs),
+          TextButton(
+            key: const Key('profile_edit'),
+            onPressed: onEdit,
+            child: const Text(AppTexts.settingsEditProfile),
           ),
         ],
       ),

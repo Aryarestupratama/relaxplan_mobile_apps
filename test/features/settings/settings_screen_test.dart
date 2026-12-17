@@ -188,8 +188,36 @@ void main() {
     expect(find.text(AppTexts.crisisTitle), findsOneWidget);
     expect(find.text('D'), findsOneWidget);
     expect(find.text(AppTexts.settingsFooter('0.1.0')), findsOneWidget);
-    // Bantuan dan umpan balik belum punya tujuan (OQ-P26).
-    expect(find.textContaining('umpan balik'), findsNothing);
+    expect(find.text(AppTexts.settingsEditProfile), findsOneWidget);
+    expect(find.text(AppTexts.settingsHelpRow), findsOneWidget);
+  });
+
+  testWidgets('baris mockup 36 yang belum berfungsi memberi kabar ramah', (
+    tester,
+  ) async {
+    _useTallScreen(tester);
+    final _FakeActions actions = _FakeActions();
+    await tester.pumpWidget(_app(actions));
+    await tester.pumpAndSettle();
+
+    for (final String label in <String>[
+      AppTexts.settingsEditProfile,
+      AppTexts.settingsHealthRow,
+      AppTexts.settingsThemeRow,
+      AppTexts.settingsPriorityRow,
+      AppTexts.settingsCategoriesRow,
+      AppTexts.settingsHelpRow,
+    ]) {
+      await tester.ensureVisible(find.text(label));
+      await tester.tap(find.text(label));
+      await tester.pump();
+      expect(find.text(AppTexts.settingsSoon), findsOneWidget, reason: label);
+      ScaffoldMessenger.of(
+        tester.element(find.byType(Scaffold).first),
+      ).hideCurrentSnackBar();
+      await tester.pumpAndSettle();
+    }
+    expect(actions.calls, isEmpty);
   });
 
   testWidgets('baris Tidur dan istirahat: nilai dan membuka layarnya', (

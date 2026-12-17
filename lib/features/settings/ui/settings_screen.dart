@@ -49,6 +49,12 @@ class SettingsScreen extends ConsumerWidget {
     }
   }
 
+  /// Baris dari mockup 36 yang belum punya fitur (OQ-P94): hanya memberi
+  /// kabar ramah, tanpa mengubah data.
+  void _soon(BuildContext context) {
+    Snack.show(context, AppTexts.settingsSoon);
+  }
+
   Future<void> _saveFailed(BuildContext context) async {
     if (context.mounted) {
       Snack.show(context, AppTexts.settingsSaveFailed);
@@ -149,7 +155,7 @@ class SettingsScreen extends ConsumerWidget {
     final SessionState session = ref.watch(sessionControllerProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text(AppTexts.settingsTitle)),
+      appBar: AppBar(),
       body: SafeArea(
         child: settings.when(
           loading: () => const SizedBox.shrink(),
@@ -164,8 +170,16 @@ class SettingsScreen extends ConsumerWidget {
           data: (SettingsRow row) => ListView(
             padding: EdgeInsets.all(space.screenPadding),
             children: <Widget>[
+              Semantics(
+                header: true,
+                child: Text(AppTexts.settingsTitle, style: text.h1),
+              ),
+              SizedBox(height: space.lg),
               if (session is SignedIn) ...<Widget>[
-                ProfileCard(profile: session.profile),
+                ProfileCard(
+                  profile: session.profile,
+                  onEdit: () => _soon(context),
+                ),
                 SizedBox(height: space.sectionGap),
               ],
               SettingsGroup(
@@ -178,20 +192,7 @@ class SettingsScreen extends ConsumerWidget {
                     onTap: () => unawaited(context.push(AppRoutes.reminders)),
                   ),
                   SettingsTile(
-                    icon: RbIcons.alarm,
-                    title: AppTexts.settingsOffsetsRow,
-                    value: SettingsChoices.offsetsSummary(row.reminderOffsets),
-                    onTap: () => unawaited(_editOffsets(context, ref, row)),
-                  ),
-                  SettingsTile(
-                    icon: RbIcons.lockKeyhole,
-                    title: AppTexts.reminderFullScreenRow,
-                    value: AppTexts.reminderFullScreenValue,
-                    onTap: () => unawaited(_allowFullScreen(context, ref)),
-                  ),
-                  SettingsTile(
                     icon: RbIcons.sleep,
-                    tone: colors.softSky,
                     title: AppTexts.settingsSleepRow,
                     value:
                         row.sleepReminderEnabled ||
@@ -204,16 +205,68 @@ class SettingsScreen extends ConsumerWidget {
                     onTap: () =>
                         unawaited(context.push(AppRoutes.sleepSettings)),
                   ),
-
                   SettingsTile(
                     icon: RbIcons.focus,
-                    tone: colors.softMint,
                     title: AppTexts.settingsFocusRow,
                     value: AppTexts.settingsFocusValue(
                       row.pomodoroFocusMinutes,
                       row.pomodoroShortBreakMinutes,
                     ),
                     onTap: () => unawaited(_editPomodoro(context, ref, row)),
+                  ),
+                  SettingsTile(
+                    icon: RbIcons.water,
+                    title: AppTexts.settingsHealthRow,
+                    value: AppTexts.settingsHealthValue,
+                    onTap: () => _soon(context),
+                  ),
+                ],
+              ),
+              SizedBox(height: space.sectionGap),
+              SettingsGroup(
+                label: AppTexts.settingsGroupDisplay,
+                rows: <Widget>[
+                  SettingsTile(
+                    icon: RbIcons.theme,
+                    title: AppTexts.settingsThemeRow,
+                    value: AppTexts.settingsThemeValue,
+                    onTap: () => _soon(context),
+                  ),
+                  SettingsTile(
+                    icon: RbIcons.viewPicker,
+                    title: AppTexts.settingsDefaultViewRow,
+                    value: AppTexts.settingsDefaultViewList,
+                  ),
+                  SettingsTile(
+                    icon: RbIcons.flag,
+                    title: AppTexts.settingsPriorityRow,
+                    value: AppTexts.settingsPriorityValue,
+                    onTap: () => _soon(context),
+                  ),
+                  SettingsTile(
+                    icon: RbIcons.uncategorized,
+                    title: AppTexts.settingsCategoriesRow,
+                    onTap: () => _soon(context),
+                  ),
+                ],
+              ),
+              SizedBox(height: space.sectionGap),
+              // Pengaturan yang sudah ada tetapi tidak digambar di mockup 36
+              // (OQ-P94): tetap terjangkau di sini.
+              SettingsGroup(
+                label: AppTexts.settingsGroupOther,
+                rows: <Widget>[
+                  SettingsTile(
+                    icon: RbIcons.alarm,
+                    title: AppTexts.settingsOffsetsRow,
+                    value: SettingsChoices.offsetsSummary(row.reminderOffsets),
+                    onTap: () => unawaited(_editOffsets(context, ref, row)),
+                  ),
+                  SettingsTile(
+                    icon: RbIcons.lockKeyhole,
+                    title: AppTexts.reminderFullScreenRow,
+                    value: AppTexts.reminderFullScreenValue,
+                    onTap: () => unawaited(_allowFullScreen(context, ref)),
                   ),
                   MergeSemantics(
                     child: SettingsTile(
@@ -236,34 +289,14 @@ class SettingsScreen extends ConsumerWidget {
                       ),
                     ),
                   ),
-                ],
-              ),
-              SizedBox(height: space.sectionGap),
-              SettingsGroup(
-                label: AppTexts.settingsGroupDisplay,
-                rows: <Widget>[
                   SettingsTile(
                     icon: RbIcons.sunrise,
-                    tone: colors.softPeach,
                     title: AppTexts.settingsDayStartRow,
                     value: AppTexts.settingsDayStartValue(row.dayStartHour),
                     onTap: () => unawaited(_editDayStart(context, ref, row)),
                   ),
                   SettingsTile(
-                    icon: RbIcons.layoutList,
-                    tone: colors.softSky,
-                    title: AppTexts.settingsDefaultViewRow,
-                    value: AppTexts.settingsDefaultViewList,
-                  ),
-                ],
-              ),
-              SizedBox(height: space.sectionGap),
-              SettingsGroup(
-                label: AppTexts.settingsGroupAccount,
-                rows: <Widget>[
-                  SettingsTile(
                     icon: RbIcons.crisis,
-                    tone: colors.softPeach,
                     title: AppTexts.crisisTitle,
                     onTap: () =>
                         unawaited(context.push(AppRoutes.crisisContacts)),
@@ -275,19 +308,27 @@ class SettingsScreen extends ConsumerWidget {
                   ),
                   SettingsTile(
                     icon: RbIcons.privacy,
-                    tone: colors.softSky,
                     title: AppTexts.privacyLink,
                     onTap: () => unawaited(context.push(AppRoutes.privacy)),
                   ),
+                ],
+              ),
+              SizedBox(height: space.sectionGap),
+              SettingsGroup(
+                label: AppTexts.settingsGroupAccount,
+                rows: <Widget>[
+                  SettingsTile(
+                    icon: RbIcons.feedback,
+                    title: AppTexts.settingsHelpRow,
+                    onTap: () => _soon(context),
+                  ),
                   SettingsTile(
                     icon: RbIcons.info,
-                    tone: colors.softPeach,
                     title: AppTexts.settingsAboutRow,
                     onTap: () => unawaited(_openAbout(context, ref)),
                   ),
                   SettingsTile(
                     icon: RbIcons.signOut,
-                    tone: colors.surfaceAlt,
                     title: AppTexts.signOutAction,
                     onTap: () => unawaited(confirmAndSignOut(context, ref)),
                   ),
