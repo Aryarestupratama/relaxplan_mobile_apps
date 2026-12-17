@@ -1368,4 +1368,47 @@ abstract final class AppTexts {
     'graduation-cap': 'Topi wisuda',
     'moon': 'Bulan',
   };
+
+  // Statistik (SCR-P39, mockup 43).
+  static const String statsTitle = 'Statistik';
+  static const String statsThisWeek = 'Minggu ini';
+  static const String statsThisMonth = 'Bulan ini';
+  static const String statsPreviousWeek = 'Minggu sebelumnya';
+  static const String statsNextWeek = 'Minggu berikutnya';
+  static const String statsDone = 'Tugas selesai';
+  static const String statsFocus = 'Waktu fokus';
+  static const String statsSleep = 'Rata-rata tidur';
+  static const String statsPerDay = 'Tugas selesai per hari';
+  static const String statsPerCategory = 'Berdasarkan kategori';
+  static const String statsNoCategory = 'Tanpa kategori';
+  static const String statsRecap = 'Rekap minggu ini';
+  static const String statsEncourage =
+      'Tidak apa-apa kalau ada hari yang kurang. '
+      'Yang penting kamu terus mencoba.';
+  static String statsPraise(int n) =>
+      'Minggu yang baik! Kamu sudah menyelesaikan $n tugas. '
+      'Itu bukan hal kecil.';
+  static String statsTaskCount(int n) => '$n tugas';
+  static String statsDuration(int seconds) {
+    final int minutes = seconds ~/ 60;
+    return minutes < 60
+        ? '${minutes}m'
+        : '${minutes ~/ 60}j ${minutes % 60}m';
+  }
+
+  static const List<String> statsDays = <String>[
+    'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min',
+  ];
+  static const List<String> statsMonths = <String>[
+    'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
+    'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des',
+  ];
+  static String statsRange(DateTime from, DateTime to) =>
+      '${from.day} ${statsMonths[from.month - 1]} - '
+      '${to.day} ${statsMonths[to.month - 1]}';
+  static const List<String> statsDayNames = <String>[
+    'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu',
+  ];
+  static String statsSummary(int n, List<String> days) =>
+      '$n tugas selesai, terbanyak di ${days.join(' dan ')}.';
 }

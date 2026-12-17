@@ -90,6 +90,14 @@ class FocusSessionRepository {
     return query.map((FocusSession row) => row.startedAt).watch();
   }
 
+  /// Semua sesi berjenis fokus (untuk Statistik).
+  Stream<List<FocusSession>> watchFocusSessions() {
+    final query = _db.select(
+      _db.focusSessions,
+    )..where((f) => f.kind.equals(FocusKind.focus) & f.isDeleted.equals(false));
+    return query.watch();
+  }
+
   static int _bound(int value, int min, int max) {
     if (value < min) {
       return min;

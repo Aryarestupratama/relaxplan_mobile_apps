@@ -82,7 +82,8 @@ Fase 1: TASK-P001 s.d. P061 dan P063 **Done** (kecuali P062 di bawah).
 | TASK-P107 | Fitur Tema: simpan pilihan (settings), terapkan palet ke `RbColors`/tema seluruh aplikasi, sinkron bila perlu | **Blocked** (butuh FR di PRD dan palet resmi; OQ-P95) |
 | TASK-P108 | Mobile UI: halaman Ubah profil (sub-layar SCR-P18, mockup 39): avatar, nama panggilan, nama lengkap, email hanya baca, kampus, jurusan, Ubah kata sandi; lanjutan P083. Hanya halaman: Simpan, Ganti foto, dan Ubah kata sandi memberi "Fitur ini segera hadir, ya." (OQ-P25, OQ-P97) | **Done** (`analyze`, `test`, uji manual lolos; founder 2026-12-17) |
 | TASK-P109 | Mobile UI: Kategori saya (mockup 40, 41; FR-P034) di `/settings/categories`: daftar, urut seret, tambah, ubah, hapus, tersambung ke data lokal dan sinkron; lanjutan P083. Selisih: jumlah hanya tugas belum selesai; ikon bawaan tetap dari data (bukan buku/cangkir) | Done (lolos uji tes dan manual; founder 2026-12-17) |
-| TASK-P110 | Mobile UI: dialog Hapus akun (SCR-P20, mockup 42); lanjutan P083. Kolom kata sandi dipertahankan (API-M017, RULE-P023) | **Doing** (info `analyze` di router diperbaiki; menunggu `analyze` ulang, `test`, uji manual founder) |
+| TASK-P110 | Mobile UI: dialog Hapus akun (SCR-P20, mockup 42); lanjutan P083. Kolom kata sandi dipertahankan (API-M017, RULE-P023) | **Done** (lolos uji; founder 2026-12-17) |
+| TASK-P111 | Mobile UI: Statistik ringkasan (SCR-P39, mockup 43, FR-P033) di `/statistics`, data lokal; rata-rata tidur, Bulan ini, rincian, dan rekap belum berfungsi (OQ-P99) | **Doing** (menunggu `analyze`, `test`, uji manual founder) |
 | TASK-P105 | Prioritas "Pakai penilaian penting & mendesak" di sheet Prioritas (Eisenhower, mockup 10 dan 29) | **Blocked** (Fase 4, OQ-P74) |
 | TASK-P095 | Tracker belajar | Done |
 | TASK-P082 | Uji Fase 2: pengingat tidur dan Pomodoro di perangkat nyata, `privacy_audit`, aksesibilitas layar baru | Todo |
@@ -129,6 +130,7 @@ Hanya yang masih butuh keputusan. Teks lengkap tiap OQ ada di `archive/oq-2026-1
 
 | ID | Pokok | Memblokir | Status |
 |---|---|---|---|
+| OQ-P99 | Statistik (mockup 43): (a) sumber data tidur belum ada (kini "–"); (b) "Bulan ini" di luar FR-P033; (c) pintu masuk tidak digambar (sementara Pengaturan > Lainnya); (d) SCR-P40 s.d. P42 menunggu mockup | P111 | Open |
 | OQ-P98a | Pratinjau mockup 15: (a) "Padat" dipakai bila rata-rata >= 120 menit per hari, tanpa label lain bila di bawahnya; (b) "Tersisa n hari" = jumlah hari yang berisi bagian | Tidak | Open (dipakai `[Assumption]`) |
 | OQ-P98b | Ubah Mulai: lama blok tetap (selesai ikut bergeser). Ubah Selesai: menit dan porsi tidak ikut berubah | Tidak | Open (dipakai `[Assumption]`) |
 | OQ-P98c | Mockup 15 tidak memuat "Total 100%", "Ratakan porsi", "Saran AI", nama tugas, dan "Hapus hari": total dan Ratakan hanya tampil bila belum 100%; Saran AI (RULE-P081), sisa jatah, dan Hapus hari dipertahankan | Tidak | Open (dipakai `[Assumption]`) |

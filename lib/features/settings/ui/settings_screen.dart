@@ -259,6 +259,13 @@ class SettingsScreen extends ConsumerWidget {
                 label: AppTexts.settingsGroupOther,
                 rows: <Widget>[
                   SettingsTile(
+                    key: const Key('settings_statistics'),
+                    icon: RbIcons.check,
+                    title: AppTexts.statsTitle,
+                    onTap: () =>
+                        unawaited(context.push(AppRoutes.statistics)),
+                  ),
+                  SettingsTile(
                     icon: RbIcons.alarm,
                     title: AppTexts.settingsOffsetsRow,
                     value: SettingsChoices.offsetsSummary(row.reminderOffsets),

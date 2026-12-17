@@ -37,6 +37,7 @@ import 'package:relaxplan/features/settings/ui/settings_screen.dart';
 import 'package:relaxplan/features/settings/ui/sleep_settings_screen.dart';
 import 'package:relaxplan/features/settings/ui/theme_screen.dart';
 import 'package:relaxplan/features/shell/ui/main_shell.dart';
+import 'package:relaxplan/features/stats/ui/statistics_screen.dart';
 import 'package:relaxplan/features/tasks/ui/task_detail_screen.dart';
 
 /// Router aplikasi. Pengalihan mengikuti keadaan sesi (masuk, keluar,
@@ -148,6 +149,10 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.categorySettings,
         builder: (context, state) => const CategoriesScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.statistics,
+        builder: (context, state) => const StatisticsScreen(),
       ),
       GoRoute(
         path: AppRoutes.themeSettings,
