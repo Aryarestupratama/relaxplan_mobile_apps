@@ -75,7 +75,7 @@ Fase 1: TASK-P001 s.d. P061 dan P063 **Done** (kecuali P062 di bawah).
 | TASK-P102 | Penampil Dokumen: **Unduh** (simpan satu berkas lewat dialog simpan sistem, tanpa izin penyimpanan) dan bar bawah dengan **Mulai fokus** (membuka Fokus untuk tugas pemilik lampiran; untuk lampiran catatan, tugas yang terhubung; disembunyikan bila tidak ada tugas). Ikon cari dan bagikan di bar bawah tidak dibangun (OQ-P86) | **Done** (lolos uji; founder 2026-12-17) |
 | TASK-P103 | Mobile UI: sub-sheet Subtugas (daftar, seret urut, tambah), Estimasi (stepper, pilihan cepat) dan Catatan (isian catatan tugas) pada formulir tugas, mengikuti mockup 10 (2026-12-17); bagian yang belum ada di PRD ada di P104 | **Done** (lolos uji; founder 2026-12-17) |
 | TASK-P101e | Sheet Lampiran selaras mockup 2026-12-17: kartu Penyimpanan selalu tampil (bukan hanya saat penuh); "Ambil foto" tetap tidak dibangun (OQ-P85) | **Done** (lolos uji; founder 2026-12-17) |
-| TASK-P104a | Perkiraan "sekitar N sesi Pomodoro" di sheet Estimasi (FR-P023a) | **Doing** (dibangun 2026-12-17; menunggu `analyze`, `test`, uji founder) |
+| TASK-P104a | Perkiraan "sekitar N sesi Pomodoro" di sheet Estimasi (FR-P023a) | **Done** (lolos uji; founder 2026-12-17) |
 | TASK-P104 | Fitur mockup 10 yang belum ada di PRD: Kartu "Estimasi membantu Bagi dengan AI"; Catatan tugas dengan toolbar format (B, daftar, centang, tautan), hitung 0/500, "Hubungkan ke catatan belajar" | **Blocked** (butuh FR di PRD; OQ-P87) |
 | TASK-P105 | Prioritas "Pakai penilaian penting & mendesak" di sheet Prioritas (Eisenhower, mockup 10 dan 29) | **Blocked** (Fase 4, OQ-P74) |
 | TASK-P095 | Tracker belajar | Done |
