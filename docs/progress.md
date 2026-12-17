@@ -12,7 +12,7 @@ Dibaca pertama setiap sesi (RULE-P001); prosedur kerja ada di `docs/Workflow.md`
 |---|---|
 | Tahap | Fase 1 dibangun (TASK-P062 persiapan rilis tersisa, paling akhir). Fase 2 dibangun. Fase 3 (Catatan) dibangun kecuali lampiran (P094 Blocked). **Rilis satu kali setelah semua fitur** (OQ-P28). |
 | Redesign UI | TASK-P083 (selaras mockup) dikerjakan per kelompok. Semua kelompok yang diserahkan sampai 2026-12-15 sudah selaras dan dikonfirmasi founder: Onboarding (diulang 2x), Penyiapan, Masuk, Daftar, Beranda (isi dan kosong), Tambah tugas, Bagi dengan AI (input, memuat, pratinjau, sukses), Jadwal (minggu, bulan), Detail tugas, Pilih tampilan, Fokus (siap mulai, berjalan, istirahat, ringkasan), Pengaturan, Tidur dan istirahat, Notifikasi, Dialog bentrok jam tidur, Catatan (baru dan ubah, Tracker). Beranda (mockup 8, 8b, 9) dan Tambah tugas serta Tenggat dan pengingat (mockup 10 dan 11, termasuk pengingat per tugas: kolom `reminder_offsets`, Drift skema 7, migration web `000031`) dikonfirmasi lolos uji oleh founder 2026-12-16. Detail tugas (ulang, mockup 12) dikonfirmasi lolos uji founder 2026-12-16. Bagi dengan AI, input (ulang, mockup 13; sisi tampilan) dikonfirmasi lolos uji founder 2026-12-16. Tidak ada kelompok Doing. Bagi dengan AI penuh (mockup 13 s.d. 17; TASK-P096 s.d. P098) lolos uji founder 2026-12-16; **hold TASK-P083 dicabut**, dilanjutkan saat mockup berikutnya diserahkan. Rincian per layar di `archive/selisih-mockup-2026-12-15.md`. |
-| Berikutnya | **TASK-P082** setelah P112 lolos uji (uji Fase 2 di perangkat nyata); P083 tidak punya kelompok Doing. P104 dan P105 menunggu keputusan PRD (OQ-P87, OQ-P74). |
+| Berikutnya | **TASK-P082** (uji Fase 2 di perangkat nyata); P083 dan P112 Done, tidak ada kelompok Doing. P104 dan P105 menunggu keputusan PRD (OQ-P87, OQ-P74). |
 | Pemblokir | Tidak ada yang menahan P082. Keputusan founder yang masih menunggu: lihat bagian 4. |
 | Keputusan terbaru | 2026-12-13: navigasi bawah mengikuti desain Stitch (Beranda, Jadwal, "+", Fokus, Catatan; OQ-DP2). 2026-12-12: rilis menunggu semua fitur, tanpa rilis bertahap (OQ-P28; Fase 3 dan 4 dikerjakan sebelum rilis); teks tugas tidak melewati `CrisisDetector` (OQ-P5; RULE-P047 tidak berlaku); kontak asli Healing119.id dipakai (OQ-P27; nomor dicoba ditelepon sebelum rilis); halaman web `/privasi` dan `/ketentuan` tidak diubah (OQ-P21); teks Privasi dan toko tidak boleh mengklaim enkripsi data tugas (OQ-P14 ditunda). |
 | Identitas | Paket Dart `relaxplan`; ID aplikasi `id.my.relaxboss.relaxplan`; nama "Relaxplan" dipakai (OQ-P9); Android dulu. |
@@ -84,10 +84,10 @@ Fase 1: TASK-P001 s.d. P061 dan P063 **Done** (kecuali P062 di bawah).
 | TASK-P109 | Mobile UI: Kategori saya (mockup 40, 41; FR-P034) di `/settings/categories`: daftar, urut seret, tambah, ubah, hapus, tersambung ke data lokal dan sinkron; lanjutan P083. Selisih: jumlah hanya tugas belum selesai; ikon bawaan tetap dari data (bukan buku/cangkir) | Done (lolos uji tes dan manual; founder 2026-12-17) |
 | TASK-P110 | Mobile UI: dialog Hapus akun (SCR-P20, mockup 42); lanjutan P083. Kolom kata sandi dipertahankan (API-M017, RULE-P023) | **Done** (lolos uji; founder 2026-12-17) |
 | TASK-P111 | Mobile UI: Statistik ringkasan (SCR-P39, mockup 43, FR-P033) di `/statistics`, data lokal; rata-rata tidur, Bulan ini, rincian, dan rekap belum berfungsi (OQ-P99) | **Done** (lolos uji; founder 2026-12-17) |
-| TASK-P112 | Mobile UI: Rekap minggu (SCR-P42, mockup 44, FR-P033) di `/statistics/recap`, data lokal; lanjutan P083. Perasaan, Bagikan rekap, dan target fokus belum berfungsi (OQ-P100); diselaraskan lagi 2026-12-17 (ikon bintang Bagian terbaik, animasi donat) | **Doing** (menunggu `analyze`, `test`, uji manual founder) |
+| TASK-P112 | Mobile UI: Rekap minggu (SCR-P42, mockup 44, FR-P033) di `/statistics/recap`, data lokal; lanjutan P083. Perasaan, Bagikan rekap, dan target fokus belum berfungsi (OQ-P100); selaras ulang 2026-12-17 (ikon bintang, animasi donat) | **Done** (`analyze`, `test`, uji manual lolos; founder 2026-12-17) |
 | TASK-P105 | Prioritas "Pakai penilaian penting & mendesak" di sheet Prioritas (Eisenhower, mockup 10 dan 29) | **Blocked** (Fase 4, OQ-P74) |
 | TASK-P095 | Tracker belajar | Done |
-| TASK-P082 | Uji Fase 2: pengingat tidur dan Pomodoro di perangkat nyata, `privacy_audit`, aksesibilitas layar baru | Todo |
+| TASK-P082 | Uji Fase 2: pengingat tidur dan Pomodoro di perangkat nyata, `privacy_audit`, aksesibilitas layar baru | Next |
 
 Urutan: P096 sampai P098 (jam AI) dan P099 sampai P101 (lampiran) berurutan di dalam kelompoknya; kelompok mana yang lebih dulu mengikuti prioritas founder. P082 paling akhir di Fase 2 dan butuh P083. P062 butuh P017 (Done); di hosting isi `RELAXPLAN_MIN_APP_VERSION` dan jalankan `config:cache` ulang setelah deploy.
 
@@ -210,11 +210,11 @@ Simpan 5 entri terakhir, satu baris pendek tiap entri. Entri lama dipindah ke `a
 
 | Tanggal | Ringkasan |
 |---|---|
-| 2026-12-17 | TASK-P112 Rekap (mockup 44) diselaraskan lagi: ikon bintang dan animasi donat; menunggu uji. |
+| 2026-12-17 | TASK-P112 Rekap minggu (mockup 44) lolos uji dan tes (founder); Done. Fitur di OQ-P100. Next: P082. |
 | 2026-12-17 | TASK-P111 lolos uji (founder); Done. TASK-P112 Rekap minggu (mockup 44) dibangun, menunggu uji. |
 | 2026-12-17 | TASK-P083 Pengaturan (mockup 36) lolos uji (founder); enam baris belum berfungsi (OQ-P94). |
 | 2026-12-17 | TASK-P083 Tidur & istirahat (mockup 38) lolos uji dan tes (founder); Done. Atur akhir pekan di OQ-P96. Next: P082. |
-| 2026-12-17 | TASK-P106 halaman Tema (mockup 37) lolos uji dan tes (founder); Done. Fitur di P107 (OQ-P95). Next: P082. |
+| 2026-12-17 | TASK-P083 Catatan Tracker (mockup 35) lolos uji dan tes (founder); P083 Done. Next: P082. |
 
 ---
 
