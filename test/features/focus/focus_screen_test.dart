@@ -173,27 +173,26 @@ Future<void> _tapVisible(WidgetTester tester, Finder finder) async {
 }
 
 void main() {
-  testWidgets('siap mulai (mockup 17): segmen, cincin, kartu, siklus, jeda', (
+  testWidgets('siap mulai (mockup 22): segmen, cincin, kartu, sesi hari ini', (
     tester,
   ) async {
     await tester.pumpWidget(_app(_FakeFocusController(const FocusIdle())));
     await tester.pumpAndSettle();
 
     expect(find.text(AppTexts.focusTitle), findsWidgets);
-    expect(find.text(AppTexts.focusBreakShortTitle), findsOneWidget);
-    expect(find.text(AppTexts.focusBreakLongTitle), findsOneWidget);
+    expect(find.text(AppTexts.focusKindShort), findsOneWidget);
+    expect(find.text(AppTexts.focusKindLong), findsOneWidget);
     expect(find.text('25:00'), findsOneWidget);
     expect(find.text('+5 menit'), findsOneWidget);
-    expect(find.text(AppTexts.focusTaskLabel), findsOneWidget);
+    expect(find.text(AppTexts.focusTaskLabel), findsNothing);
     expect(find.text(AppTexts.focusNoTask), findsOneWidget);
     expect(find.byKey(const Key('focus_pick_task_button')), findsOneWidget);
-    expect(find.text(AppTexts.focusSessionOf(1, 4)), findsOneWidget);
-    expect(find.text('4 sesi · 1 siklus'), findsOneWidget);
-    expect(find.byKey(const Key('focus_cycle_dot_3')), findsOneWidget);
+    expect(find.text(AppTexts.focusSessionToday(1, 4)), findsOneWidget);
+    expect(find.byKey(const Key('focus_cycle_dot_3')), findsNothing);
     expect(find.byKey(const Key('focus_start_button')), findsOneWidget);
     // Tanpa tugas, tidak ada tautan "Mulai tanpa memilih tugas".
     expect(find.byKey(const Key('focus_start_no_task_button')), findsNothing);
-    expect(find.byKey(const Key('focus_jeda_hint')), findsOneWidget);
+    expect(find.byKey(const Key('focus_jeda_hint')), findsNothing);
     expect(find.byKey(const Key('focus_settings_button')), findsOneWidget);
     await _dispose(tester);
   });
@@ -244,13 +243,13 @@ void main() {
     await tester.pumpWidget(_app(controller));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text(AppTexts.focusBreakShortTitle));
+    await tester.tap(find.text(AppTexts.focusKindShort));
     await tester.pumpAndSettle();
     expect(find.text('05:00'), findsOneWidget);
     expect(find.text(AppTexts.focusTaskLabel), findsNothing);
     expect(find.byKey(const Key('focus_jeda_hint')), findsNothing);
 
-    await tester.tap(find.text(AppTexts.focusBreakLongTitle));
+    await tester.tap(find.text(AppTexts.focusKindLong));
     await tester.pumpAndSettle();
     expect(find.text('15:00'), findsOneWidget);
 
@@ -270,7 +269,7 @@ void main() {
     await tester.tap(find.byKey(const Key('focus_extend_chip')));
     await tester.pumpAndSettle();
     expect(find.text('30:00'), findsOneWidget);
-    await tester.tap(find.text(AppTexts.focusBreakShortTitle));
+    await tester.tap(find.text(AppTexts.focusKindShort));
     await tester.pumpAndSettle();
     // Judul AppBar juga bertulisan "Fokus"; ketuk yang ada di kontrol segmen.
     await tester.tap(
@@ -320,12 +319,12 @@ void main() {
     expect(controller.starts, 1);
     expect(controller.startedTaskId, 'task-1');
     expect(find.text('25:00'), findsOneWidget);
-    expect(find.text(AppTexts.focusRunningHint), findsOneWidget);
-    expect(find.byKey(const Key('focus_stop_button')), findsOneWidget);
+    expect(find.text(AppTexts.focusRingCaption), findsOneWidget);
+    expect(find.byKey(const Key('focus_close_button')), findsOneWidget);
     await _dispose(tester);
   });
 
-  testWidgets('berjalan (mockup 18): pil sesi, tersisa, tugas saat ini', (
+  testWidgets('berjalan (mockup 23): cincin Fokus, judul tugas, Detail tugas', (
     tester,
   ) async {
     final _FakeFocusController controller = _FakeFocusController(
@@ -347,32 +346,24 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.text('Fokus · Sesi 2 dari 4'), findsOneWidget);
-    expect(find.text(AppTexts.focusRemainingCaption), findsOneWidget);
-    expect(
-      find.text(AppTexts.focusCurrentTaskLabel.toUpperCase()),
-      findsOneWidget,
-    );
+    expect(find.text(AppTexts.focusRingCaption), findsOneWidget);
     expect(find.text('Olah data'), findsOneWidget);
-    expect(find.byKey(const Key('focus_current_task_edit')), findsOneWidget);
-    expect(find.byKey(const Key('focus_settings_button')), findsOneWidget);
-    expect(find.text(AppTexts.focusRunningHint), findsOneWidget);
+    expect(find.byKey(const Key('focus_detail_button')), findsOneWidget);
+    expect(find.byKey(const Key('focus_close_button')), findsOneWidget);
+    expect(find.byKey(const Key('focus_settings_button')), findsNothing);
     expect(find.text(AppTexts.focusTaskLabel), findsNothing);
     await _dispose(tester);
   });
 
-  testWidgets('berjalan tanpa tugas: kartu tugas tersembunyi', (tester) async {
+  testWidgets('berjalan tanpa tugas: judul tugas dan Detail tugas tersembunyi', (tester) async {
     await tester.pumpWidget(
       _app(_FakeFocusController(FocusRunning(_running()))),
     );
     await tester.pump();
 
-    expect(find.byKey(const Key('focus_current_task_edit')), findsNothing);
-    expect(
-      find.text(AppTexts.focusCurrentTaskLabel.toUpperCase()),
-      findsNothing,
-    );
-    expect(find.byKey(const Key('focus_stop_button')), findsOneWidget);
+    expect(find.byKey(const Key('focus_detail_button')), findsNothing);
+    expect(find.byKey(const Key('focus_running_task_title')), findsNothing);
+    expect(find.byKey(const Key('focus_close_button')), findsOneWidget);
     await _dispose(tester);
   });
 
@@ -416,7 +407,7 @@ void main() {
     await _dispose(tester);
   });
 
-  testWidgets('hentikan sesi: memanggil stop lalu menampilkan ringkasan', (
+  testWidgets('keluar dari sesi (mockup 25): dialog lalu stop dan ringkasan', (
     tester,
   ) async {
     final _FakeFocusController controller = _FakeFocusController(
@@ -425,7 +416,13 @@ void main() {
     await tester.pumpWidget(_app(controller));
     await tester.pump();
 
-    await tester.tap(find.byKey(const Key('focus_stop_button')));
+    await tester.tap(find.byKey(const Key('focus_close_button')));
+    await tester.pumpAndSettle();
+    expect(find.text(AppTexts.focusExitTitle), findsOneWidget);
+    expect(find.text(AppTexts.focusExitMessage), findsOneWidget);
+    expect(controller.stops, 0);
+
+    await tester.tap(find.byKey(const Key('focus_exit_confirm')));
     await tester.pumpAndSettle();
 
     expect(controller.stops, 1);
@@ -493,7 +490,7 @@ void main() {
     await tester.pump();
 
     expect(controller.continues, 1);
-    expect(find.byKey(const Key('focus_stop_button')), findsOneWidget);
+    expect(find.byKey(const Key('focus_close_button')), findsOneWidget);
     await _dispose(tester);
   });
 
@@ -553,7 +550,7 @@ void main() {
     await tester.tap(find.byKey(const Key('focus_continue_button')));
     await tester.pump();
     expect(controller.continues, 1);
-    expect(find.byKey(const Key('focus_stop_button')), findsOneWidget);
+    expect(find.byKey(const Key('focus_close_button')), findsOneWidget);
     await _dispose(tester);
   });
 
@@ -611,7 +608,7 @@ void main() {
   });
 
   testWidgets(
-    'tombol tutup membawa kembali ke Beranda tanpa menghentikan sesi',
+    'tombol tutup saat berjalan: "Lanjut fokus" menutup dialog, sesi tetap',
     (tester) async {
       final _FakeFocusController controller = _FakeFocusController(
         FocusRunning(_running()),
@@ -621,8 +618,11 @@ void main() {
 
       await tester.tap(find.byKey(const Key('focus_close_button')));
       await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('focus_exit_continue')));
+      await tester.pumpAndSettle();
 
-      expect(find.text('layar:home'), findsOneWidget);
+      expect(find.text(AppTexts.focusExitTitle), findsNothing);
+      expect(find.text('layar:home'), findsNothing);
       expect(controller.stops, 0);
     },
   );

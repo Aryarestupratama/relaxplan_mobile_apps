@@ -149,6 +149,25 @@ abstract final class AppTexts {
   static const String focusCurrentTaskLabel = 'Tugas saat ini';
   static const String focusOpenTask = 'Buka tugas';
   static const String focusRemainingCaption = 'tersisa';
+  static const String focusRingCaption = 'Fokus';
+  static const String focusKindShort = 'Singkat';
+  static const String focusKindLong = 'Panjang';
+  static const String focusDetailTask = 'Detail tugas';
+  static const String focusDetailEncourage =
+      'Sedikit demi sedikit, kamu pasti sampai.';
+  static const String focusExitTitle = 'Keluar dari sesi fokus?';
+  static const String focusExitMessage = 'Waktu sesi ini akan diatur ulang.';
+  static const String focusExitContinue = 'Lanjut fokus';
+  static const String focusExitLeave = 'Keluar';
+  static String focusDetailMeta({String? due, required int subtasks}) {
+    final List<String> parts = <String>[
+      if (due != null) 'Tenggat $due',
+      if (subtasks > 0) '$subtasks subtugas',
+    ];
+    return parts.join(' · ');
+  }
+
+  static String focusSubtaskToggle(String title) => 'Tandai selesai: $title';
   static const String focusStartNoTask = 'Mulai tanpa memilih tugas';
   static const String focusJedaHint =
       'Jeda akan mengingatkanmu minum air dan meregangkan badan.';
@@ -231,6 +250,9 @@ abstract final class AppTexts {
 
   static String focusSessionOf(int number, int total) =>
       'Sesi $number dari $total.';
+
+  static String focusSessionToday(int number, int total) =>
+      'Sesi $number dari $total hari ini.';
 
   static String focusCycleCaption(int sessions) => '$sessions sesi · 1 siklus';
 

@@ -100,6 +100,14 @@ abstract final class TaskLabels {
     return DateFormat(pattern, _locale).format(date);
   }
 
+  /// Hari dan tanggal tanpa tahun, mis. "Rab, 16 Des".
+  static String dayShort(String date) {
+    final DateTime? parsed = FloatingTime.parseDate(date);
+    return parsed == null
+        ? date
+        : DateFormat('EEE, d MMM', _locale).format(parsed);
+  }
+
   /// Tanggal ringkas tanpa hari dan tahun, mis. "3 Des" (baris catatan di
   /// Detail tugas).
   static String dayMonth(String date) {

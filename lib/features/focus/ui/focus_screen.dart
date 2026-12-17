@@ -13,14 +13,17 @@ import 'package:relaxplan/features/focus/state/focus_controller.dart';
 import 'package:relaxplan/features/focus/state/focus_state.dart';
 import 'package:relaxplan/features/focus/data/focus_values.dart';
 import 'package:relaxplan/features/focus/ui/focus_break_view.dart';
+import 'package:relaxplan/features/focus/ui/focus_exit_dialog.dart';
 import 'package:relaxplan/features/focus/ui/focus_pomodoro_editor.dart';
 import 'package:relaxplan/features/focus/ui/focus_ready_view.dart';
 import 'package:relaxplan/features/focus/ui/focus_running_view.dart';
 import 'package:relaxplan/features/focus/ui/focus_session_chip.dart';
 import 'package:relaxplan/features/focus/ui/focus_summary_view.dart';
+import 'package:relaxplan/shared/widgets/snack.dart';
 
-/// Fokus (SCR-P27, P28, P30; FR-P023): layar imersif tanpa navigasi bawah,
-/// dengan tombol tutup. Semua keadaan berasal dari [FocusController]. Layar
+/// Fokus (SCR-P27, P28, P30; FR-P023; mockup 22 sampai 25): siap mulai dan
+/// timer berjalan berlatar lavender tanpa judul bar. Saat timer berjalan, X
+/// dan tombol kembali membuka dialog keluar (keluar menghentikan sesi). Semua keadaan berasal dari [FocusController]. Layar
 /// ini bekerja penuh tanpa internet (data lokal).
 class FocusScreen extends ConsumerWidget {
   const FocusScreen({super.key, this.taskId});
@@ -33,6 +36,19 @@ class FocusScreen extends ConsumerWidget {
       context.pop();
     } else {
       context.go(AppRoutes.home);
+    }
+  }
+
+  Future<void> _confirmExit(BuildContext context, WidgetRef ref) async {
+    final bool leave = await FocusExitDialog.show(context);
+    if (!leave || !context.mounted) {
+      return;
+    }
+    final bool stopped = await ref.read(focusControllerProvider.notifier).stop();
+    if (!stopped &&
+        context.mounted &&
+        ref.read(focusControllerProvider) is FocusRunning) {
+      Snack.show(context, AppTexts.focusStopFailed);
     }
   }
 
@@ -51,7 +67,6 @@ class FocusScreen extends ConsumerWidget {
     final bool onBreak = state is FocusRunning && state.session.isBreak;
     // Istirahat: kepala layar berlatar pastel mint, menyatu dengan panel di
     // badan (Design 7, SCR-P29, mockup 19).
-    final Color? background = onBreak ? context.rbColors.softMint : null;
     final bool ready = state is FocusIdle;
     final ActiveFocus? focusing = switch (state) {
       FocusRunning(:final session) when !session.isBreak => session,
@@ -63,35 +78,44 @@ class FocusScreen extends ConsumerWidget {
     };
 
     final bool done = state is FocusSummary && !state.result.isBreak;
+    // Siap mulai dan timer berjalan berlatar lavender muda (mockup 22, 23).
+    final Color? background = onBreak
+        ? context.rbColors.softMint
+        : (ready || focusing != null)
+        ? Color.alphaBlend(
+            context.rbColors.softLavender.withValues(alpha: 0.35),
+            context.rbColors.card,
+          )
+        : null;
 
-    return Scaffold(
+    return PopScope(
+      canPop: focusing == null,
+      onPopInvokedWithResult: (bool didPop, Object? result) {
+        if (!didPop && focusing != null) {
+          unawaited(_confirmExit(context, ref));
+        }
+      },
+      child: Scaffold(
+      backgroundColor: background,
       appBar: AppBar(
         backgroundColor: background,
         surfaceTintColor: background,
         scrolledUnderElevation: 0,
-        leading: IconButton(
-          key: const Key('focus_close_button'),
-          tooltip: AppTexts.close,
-          onPressed: () => _close(context),
-          // Siap mulai memakai panah kembali (mockup 17); keadaan lain tetap
-          // X karena menutup tidak menghentikan sesi.
-          icon: Icon(
-            ready ? RbIcons.back : RbIcons.close,
-            color: context.rbColors.primary,
-          ),
-        ),
-        centerTitle: focusing != null || resting != null,
+        automaticallyImplyLeading: false,
+        leading: ready
+            ? null
+            : IconButton(
+                key: const Key('focus_close_button'),
+                tooltip: AppTexts.close,
+                onPressed: () => focusing != null
+                    ? unawaited(_confirmExit(context, ref))
+                    : _close(context),
+                icon: Icon(RbIcons.close, color: context.rbColors.primary),
+              ),
+        centerTitle: resting != null,
         title: Semantics(
           header: true,
-          child: focusing != null
-              ? FocusSessionChip(
-                  icon: RbIcons.wave,
-                  label: AppTexts.focusRunningChip(
-                    focusing.cycle,
-                    focusing.cycles,
-                  ),
-                )
-              : resting != null
+          child: resting != null
               ? FocusSessionChip(
                   background: context.rbColors.card,
                   label: AppTexts.focusBreakChip(
@@ -99,12 +123,12 @@ class FocusScreen extends ConsumerWidget {
                     resting.plannedSeconds ~/ Duration.secondsPerMinute,
                   ),
                 )
-              : done
+              : (done || ready || focusing != null)
               ? null
               : Text(_title(state)),
         ),
         actions: <Widget>[
-          if (ready || done || focusing != null || resting != null)
+          if (ready || done || resting != null)
             IconButton(
               key: const Key('focus_settings_button'),
               tooltip: AppTexts.focusSettingsOpen,
@@ -141,6 +165,7 @@ class FocusScreen extends ConsumerWidget {
           onFinish: () => _close(context),
         ),
       },
+      ),
     );
   }
 }

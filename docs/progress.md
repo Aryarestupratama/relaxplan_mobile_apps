@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Progress
-Version: 5.12 | Status: Living document | Last updated: 2026-12-17
+Version: 5.13 | Status: Living document | Last updated: 2026-12-17
 Owner: Founder (solo developer)
 
 Dibaca pertama setiap sesi (RULE-P001); prosedur kerja ada di `docs/Workflow.md`. Dokumen ini sengaja ringkas (target <= 12 KB): satu baris per task, hanya Pertanyaan Terbuka yang belum selesai, dan 5 entri log terakhir. Riwayat lengkap ada di `docs/archive/` (lihat bagian 7); baca hanya bila perlu menelusuri keputusan lama.
@@ -12,11 +12,11 @@ Dibaca pertama setiap sesi (RULE-P001); prosedur kerja ada di `docs/Workflow.md`
 |---|---|
 | Tahap | Fase 1 dibangun (TASK-P062 persiapan rilis tersisa, paling akhir). Fase 2 dibangun. Fase 3 (Catatan) dibangun kecuali lampiran (P094 Blocked). **Rilis satu kali setelah semua fitur** (OQ-P28). |
 | Redesign UI | TASK-P083 (selaras mockup) dikerjakan per kelompok. Semua kelompok yang diserahkan sampai 2026-12-15 sudah selaras dan dikonfirmasi founder: Onboarding (diulang 2x), Penyiapan, Masuk, Daftar, Beranda (isi dan kosong), Tambah tugas, Bagi dengan AI (input, memuat, pratinjau, sukses), Jadwal (minggu, bulan), Detail tugas, Pilih tampilan, Fokus (siap mulai, berjalan, istirahat, ringkasan), Pengaturan, Tidur dan istirahat, Notifikasi, Dialog bentrok jam tidur, Catatan (baru dan ubah, Tracker). Beranda (mockup 8, 8b, 9) dan Tambah tugas serta Tenggat dan pengingat (mockup 10 dan 11, termasuk pengingat per tugas: kolom `reminder_offsets`, Drift skema 7, migration web `000031`) dikonfirmasi lolos uji oleh founder 2026-12-16. Detail tugas (ulang, mockup 12) dikonfirmasi lolos uji founder 2026-12-16. Bagi dengan AI, input (ulang, mockup 13; sisi tampilan) dikonfirmasi lolos uji founder 2026-12-16. Tidak ada kelompok Doing. Bagi dengan AI penuh (mockup 13 s.d. 17; TASK-P096 s.d. P098) lolos uji founder 2026-12-16; **hold TASK-P083 dicabut**, dilanjutkan saat mockup berikutnya diserahkan. Rincian per layar di `archive/selisih-mockup-2026-12-15.md`. |
-| Berikutnya | **TASK-P082** (uji Fase 2 di perangkat nyata; Next sebagai antrean). Semua kelompok P083 yang diserahkan sampai mockup 21 (Jadwal harian, bulan, Pilih tampilan, Dialog jam tidur) lolos uji founder 2026-12-17; tidak ada kelompok Doing. Mockup berikutnya belum dibuat; P083 dibuka lagi per kelompok saat mockup diserahkan. P104 dan P105 menunggu keputusan PRD (OQ-P87, OQ-P74). P101e Done 2026-12-17. P104 dan P105 menunggu keputusan PRD (OQ-P87, OQ-P74); P082 menunggu P083. |
+| Berikutnya | **TASK-P083** kelompok Fokus (mockup 22 sampai 25) Doing, menunggu uji founder; setelah itu TASK-P082 (uji Fase 2 di perangkat nyata). Kelompok Jadwal dan Pilih tampilan (mockup 18 sampai 21) sudah Done. P104 dan P105 menunggu keputusan PRD (OQ-P87, OQ-P74). P101e Done 2026-12-17. P104 dan P105 menunggu keputusan PRD (OQ-P87, OQ-P74); P082 menunggu P083. |
 | Pemblokir | Tidak ada yang menahan P082. Keputusan founder yang masih menunggu: lihat bagian 4. |
 | Keputusan terbaru | 2026-12-13: navigasi bawah mengikuti desain Stitch (Beranda, Jadwal, "+", Fokus, Catatan; OQ-DP2). 2026-12-12: rilis menunggu semua fitur, tanpa rilis bertahap (OQ-P28; Fase 3 dan 4 dikerjakan sebelum rilis); teks tugas tidak melewati `CrisisDetector` (OQ-P5; RULE-P047 tidak berlaku); kontak asli Healing119.id dipakai (OQ-P27; nomor dicoba ditelepon sebelum rilis); halaman web `/privasi` dan `/ketentuan` tidak diubah (OQ-P21); teks Privasi dan toko tidak boleh mengklaim enkripsi data tugas (OQ-P14 ditunda). |
 | Identitas | Paket Dart `relaxplan`; ID aplikasi `id.my.relaxboss.relaxplan`; nama "Relaxplan" dipakai (OQ-P9); Android dulu. |
-| Versi dokumen | PRD 0.94, Architecture 1.22, Schema 0.22, Design 0.68, Rules 0.6, Workflow 1.0, progress 5.12, TODO-LATER 0.25. Web: Architecture 1.95, Schema 1.27, progress 2.09. |
+| Versi dokumen | PRD 0.94, Architecture 1.22, Schema 0.22, Design 0.69, Rules 0.6, Workflow 1.0, progress 5.13, TODO-LATER 0.25. Web: Architecture 1.95, Schema 1.27, progress 2.09. |
 
 > Task yang butuh uji manual atau konfirmasi founder tidak dianggap terverifikasi hanya karena catatannya sudah ditulis.
 
@@ -57,7 +57,7 @@ Fase 1: TASK-P001 s.d. P061 dan P063 **Done** (kecuali P062 di bawah).
 | TASK-P078 | Dialog bentrok jam tidur (SCR-P32) | Done |
 | TASK-P079 | Kotak Notifikasi lokal (SCR-P33) | Done |
 | TASK-P080 | Pencarian tugas (SCR-P34) | Done |
-| TASK-P083 | Selaraskan semua UI dengan mockup (RULE-P056), per kelompok saat mockup diserahkan; Done bila semua kelompok yang diserahkan selaras dan diuji | Done untuk semua kelompok yang diserahkan sampai mockup 21 (founder 2026-12-17); dibuka lagi per kelompok bila mockup baru diserahkan |
+| TASK-P083 | Selaraskan semua UI dengan mockup (RULE-P056), per kelompok saat mockup diserahkan; Done bila semua kelompok yang diserahkan selaras dan diuji | Doing: kelompok Fokus (mockup 22 sampai 25); kelompok sebelumnya Done (founder 2026-12-17) |
 | TASK-P090 | Backend: `relaxplan_notes` dan sinkron `note` | Done |
 | TASK-P091 | Drift dan `SyncEngine` untuk catatan | Done |
 | TASK-P092 | Daftar Catatan | Done |
@@ -80,7 +80,7 @@ Fase 1: TASK-P001 s.d. P061 dan P063 **Done** (kecuali P062 di bawah).
 | TASK-P104 | Sisa mockup 10 di luar PRD: kartu \"Estimasi membantu Bagi dengan AI\" | **Blocked** (butuh FR di PRD; OQ-P87) |
 | TASK-P105 | Prioritas "Pakai penilaian penting & mendesak" di sheet Prioritas (Eisenhower, mockup 10 dan 29) | **Blocked** (Fase 4, OQ-P74) |
 | TASK-P095 | Tracker belajar | Done |
-| TASK-P082 | Uji Fase 2: pengingat tidur dan Pomodoro di perangkat nyata, `privacy_audit`, aksesibilitas layar baru | **Next** (P083 selesai untuk mockup yang ada) |
+| TASK-P082 | Uji Fase 2: pengingat tidur dan Pomodoro di perangkat nyata, `privacy_audit`, aksesibilitas layar baru | Todo (menunggu kelompok Fokus P083) |
 
 Urutan: P096 sampai P098 (jam AI) dan P099 sampai P101 (lampiran) berurutan di dalam kelompoknya; kelompok mana yang lebih dulu mengikuti prioritas founder. P082 paling akhir di Fase 2 dan butuh P083. P062 butuh P017 (Done); di hosting isi `RELAXPLAN_MIN_APP_VERSION` dan jalankan `config:cache` ulang setelah deploy.
 
@@ -102,6 +102,7 @@ Hanya selisih yang masih butuh keputusan. Tampilan yang selaras tidak dirinci di
 | SCR-P24 Jadwal harian | 18 (2026-12-17) | Dibangun: ringkasan bentrok bertepi warning, kelompok bentrok ditumpuk di satu baris jam (menggantikan berdampingan), bendera prioritas di kartu bentrok, jam berikon "08.00 - 10.00". Tidak dibangun: baris lokasi ("Gedung B, R.204"; tidak ada di Schema), chip "Deadline · Sab 19 Des", ikon bendera dan bulan di strip tanggal (arti belum jelas; OQ-P59 untuk bulan), chip prioritas "Sedang" di kartu biasa, ikon tetes air di kartu istirahat, kotak centang yang hilang di kartu Kuliah (aturan slot kanan tidak konsisten). Kartu bentrok tetap memuat chip kategori (RULE-P052) | Open: OQ-P90 |
 | SCR-P25 Jadwal bulan (daftar hari) | 19 (2026-12-17) | Dibangun: kartu tugas dengan rentang jam di atas judul, kategori (titik warna), "Dari AI" dan prioritas (bendera) sebagai teks polos. Tidak dibangun: ikon bendera dan bulan di sel kisi (OQ-P59c). Mockup menulis "4 tugas" tetapi memuat 3 kartu; prioritas tampil di semua kartu (mockup tidak memuatnya di kartu pertama). Bentrok dan "Lewat jam tidur" tetap berupa chip | Open: OQ-P59c |
 | SCR-P26 Pilih tampilan; SCR-P32 Dialog bentrok jam tidur | 20 dan 21 (2026-12-17) | Pilih tampilan: dibangun kotak ikon lavender seragam (putih pada kartu terpilih) dan keterangan sesuai mockup. Eisenhower dan Kanban tetap berlabel "Segera hadir" (mockup menggambar lingkaran pilihan; keputusan founder: label dulu). Dialog: sudah selaras. Tidak dibangun: "Geser ke besok, 07.00" (kode: "Geser ke pagi", tanggal sama) dan "Pindah ke sore ini, 18.30 / Masih ada slot kosong" (kode: "Pindah ke slot lain"), karena butuh geser ke tanggal berikutnya dan pencarian slot kosong. `LifestyleNote` tetap tampil (RULE-P046), tidak ada di mockup | Open: OQ-P44 |
+| SCR-P27, P28 Fokus; dialog keluar | 22 sampai 25 (2026-12-17) | Dibangun: siap mulai (segmen Fokus/Singkat/Panjang, "Fokus" di cincin, "+5 menit" di bawah cincin, kartu tugas judul + rencana + "Ganti", "Sesi n dari m hari ini.", tombol "Mulai fokus" selebar layar, "Mulai tanpa memilih tugas"); timer berjalan (judul tugas dan rencana di bawah cincin, tombol "Detail tugas"); sheet Detail tugas (tenggat, jumlah subtugas, subtugas yang bisa dicentang, kalimat penyemangat); dialog keluar ("Lanjut fokus" / "Keluar"). Latar lavender muda. Tidak dibangun / berbeda: (a) gerigi pengaturan Pomodoro tetap di bar atas saat siap mulai karena tidak ada jalan lain ke pengaturan itu; (b) navigasi bawah tetap tampil saat timer berjalan (mockup menyembunyikannya; OQ-P40); (c) tombol X tetap ada di kiri atas saat berjalan sebagai jalan keluar yang terlihat, membuka dialog keluar; (d) cincin tidak mengecil ke atas saat sheet terbuka; (e) "Keluar" menghentikan sesi dan menampilkan ringkasan "dihentikan lebih awal", sedangkan teks mockup berbunyi "Waktu sesi ini akan diatur ulang"; (f) titik siklus, petunjuk jeda, tombol "Hentikan sesi", dan kartu tugas saat ini berpensil dihapus dari layar sesuai mockup (widget lamanya belum dibuang). Perilaku "X menutup tanpa menghentikan sesi" berubah | Open: OQ-P91 |
 | Layar lain | Belum diserahkan | Dibandingkan saat mockupnya diserahkan | Menunggu |
 
 ---
@@ -128,6 +129,7 @@ Hanya yang masih butuh keputusan. Teks lengkap tiap OQ ada di `archive/oq-2026-1
 | OQ-P88 | Mockup tautan: (a) deskripsi "0/80" di mockup vs 200 di data (OQ-P81c); sementara formulir 80, data tetap 200; (b) **dijawab mockup 2026-12-17: kartu Penyimpanan selalu tampil (P101e)**; (c) menu titik tiga hanya "Hapus tautan"; (d) tautan baru pada tugas atau catatan baru ditampung dan disimpan bersama formulir; (e) tautan tampil di daftar Lampiran Detail tugas padahal mockup 12 belum memuatnya | P101d | Open |
 | OQ-P89 | Estimasi (mockup 10, P103): (a) langkah stepper 30 menit dan batas bawah 30 menit; (b) "Seharian" = 8 jam (480 menit); (c) mengetuk pilihan cepat yang aktif melepas estimasi (mockup tidak menggambar cara menghapus); (d) chip Subtugas, Estimasi menampilkan jumlah atau nilainya (mockup 10 formulir utama belum menunjukkan) | P103 | Open |
 | OQ-P90 | Mockup 18: arti bendera dan bulan di strip tanggal, sumber "Deadline · Sab 19 Des" (tugas punya tenggat selain tanggal), kolom lokasi tugas, dan aturan ikon kanan kartu (kotak centang, bendera, tetes air) | Fase 2 | Open |
+| OQ-P91 | Mockup 22 sampai 25: apakah timer berjalan menyembunyikan navigasi bawah dan di mana pengaturan Pomodoro berada; apa arti "diatur ulang" pada dialog keluar (buang sesi atau catat sebagian); apakah tugas masih bisa diedit dari layar timer | Fase 2 | Open |
 | OQ-P90 | Kartu Penyimpanan saat pemakaian belum diketahui (offline, gagal, memuat): sementara disembunyikan agar tidak menampilkan "0 MB" yang keliru; mockup tidak menggambar keadaan ini | P101e | Open |
 | OQ-P86 | Penampil Dokumen. **Diputuskan founder 2026-12-17:** Unduh boleh (Rules 0.6) dan "Mulai fokus" memulai Fokus untuk tugas pemilik lampiran; keduanya dikerjakan di P102. **Masih Open:** Bagikan dan Salin tautan masih bertentangan dengan RULE-P031 (berbagi massal dan salinan keluar aplikasi); pratinjau PDF dalam aplikasi (gulir, "3 dari 12", pencarian) butuh paket render PDF baru (dependency dan pustaka native); ikon cari dan bagikan di bar bawah mengikuti keduanya | P102 | Open |
 | OQ-P87 | Diputuskan founder 2026-12-17: tanpa toolbar format (teks biasa); batas tetap 2.000 (bukan 500); satu tugas banyak catatan belajar, satu catatan satu tugas (P104b, FR-P004a). Tersisa: kartu "Estimasi membantu Bagi dengan AI" | P104 | Sebagian dijawab |
@@ -181,11 +183,11 @@ Simpan 5 entri terakhir, satu baris pendek tiap entri. Entri lama dipindah ke `a
 
 | Tanggal | Ringkasan |
 |---|---|
+| 2026-12-17 | TASK-P083 Fokus (mockup 22 sampai 25): siap mulai, timer berjalan, sheet Detail tugas, dialog keluar. Belum dijalankan; menunggu uji founder. OQ-P91. |
 | 2026-12-17 | TASK-P083 Pilih tampilan (mockup 20) dan dialog jam tidur (mockup 21) Done (founder); P083 Done untuk semua mockup yang ada. Next: P082. Hanya dokumen. |
 | 2026-12-17 | TASK-P083 Jadwal bulan (mockup 19) Done (founder). Pilih tampilan (mockup 20) diselaraskan; dialog jam tidur (mockup 21) sudah selaras, selisih di OQ-P44. Belum dijalankan. |
 | 2026-12-17 | TASK-P083 Jadwal harian (mockup 18) Done (founder). Jadwal bulan (mockup 19): kartu tugas harian diselaraskan. Belum dijalankan; menunggu uji founder. |
 | 2026-12-17 | TASK-P083 kelompok Jadwal harian (mockup 18): banner bentrok, kelompok bentrok ditumpuk, jam berikon; OQ-P90. Belum dijalankan; menunggu uji founder. |
-| 2026-12-17 | TASK-P101d Done (founder). TASK-P103 dikerjakan: sub-sheet Subtugas, Estimasi, Catatan; OQ-P89. Menunggu uji founder. |
 
 ---
 

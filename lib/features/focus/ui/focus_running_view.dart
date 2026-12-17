@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:relaxplan/core/db/app_database.dart';
 import 'package:relaxplan/core/db/db_providers.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
@@ -9,16 +10,17 @@ import 'package:relaxplan/core/theme/rb_icons.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/features/focus/data/active_focus.dart';
 import 'package:relaxplan/features/focus/state/focus_controller.dart';
-import 'package:relaxplan/features/focus/state/focus_state.dart';
-import 'package:relaxplan/features/focus/ui/focus_current_task_card.dart';
+import 'package:relaxplan/features/focus/ui/focus_task_detail_sheet.dart';
 import 'package:relaxplan/features/focus/ui/focus_timer_dial.dart';
+import 'package:relaxplan/features/planner/state/plan_title_provider.dart';
+import 'package:relaxplan/features/tasks/state/task_providers.dart';
 import 'package:relaxplan/shared/widgets/countdown_builder.dart';
-import 'package:relaxplan/shared/widgets/snack.dart';
 
-/// Fokus: timer berjalan (SCR-P28). Sisa waktu dihitung dari cap waktu mulai
-/// dan jam sistem (RULE-P075). Menutup layar tidak menghentikan sesi; hanya
-/// "Hentikan sesi" yang mengakhirinya, dan sesi yang waktunya habis dicatat
-/// otomatis begitu layar melihatnya.
+/// Fokus: timer berjalan (SCR-P28, mockup 23). Sisa waktu dihitung dari cap
+/// waktu mulai dan jam sistem (RULE-P075). Cincin berisi "Fokus", judul tugas
+/// dan rencananya di bawahnya, serta tombol "Detail tugas" (mockup 24) bila
+/// sesi terikat tugas. Keluar lewat tombol X atau kembali (dialog, mockup 25);
+/// sesi yang waktunya habis dicatat otomatis begitu layar melihatnya.
 class FocusRunningView extends ConsumerWidget {
   const FocusRunningView({super.key, required this.session});
 
@@ -32,6 +34,14 @@ class FocusRunningView extends ConsumerWidget {
     final FocusController controller = ref.read(
       focusControllerProvider.notifier,
     );
+    final String? id = session.taskId;
+    final Task? task = id == null
+        ? null
+        : ref.watch(taskByIdProvider(id)).value;
+    final String? planId = task?.planId;
+    final String? plan = planId == null
+        ? null
+        : ref.watch(planTitleProvider(planId)).value;
 
     return SafeArea(
       child: Padding(
@@ -65,50 +75,58 @@ class FocusRunningView extends ConsumerWidget {
                           return FocusTimerDial(
                             remaining: remaining,
                             plannedSeconds: session.plannedSeconds,
-                            caption: AppTexts.focusRemainingCaption,
+                            caption: AppTexts.focusRingCaption,
                             showKnob: true,
+                            track: colors.softLavender,
                           );
                         },
                       ),
-                      SizedBox(height: space.sectionGap),
-                      FocusCurrentTaskCard(taskId: session.taskId),
+                      if (task != null) ...<Widget>[
+                        SizedBox(height: space.sectionGap),
+                        Text(
+                          task.title,
+                          key: const Key('focus_running_task_title'),
+                          style: text.h3,
+                          textAlign: TextAlign.center,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        if (plan != null)
+                          Text(
+                            plan,
+                            style: text.small.copyWith(
+                              color: colors.textSecondary,
+                            ),
+                            textAlign: TextAlign.center,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                      ],
                     ],
                   ),
                 ),
               ),
             ),
-            SizedBox(height: space.md),
-            Text(
-              AppTexts.focusRunningHint,
-              style: text.body.copyWith(color: colors.textSecondary),
-              textAlign: TextAlign.center,
-            ),
-            SizedBox(height: space.md),
-            // Jeda dan lompat ke sesi berikutnya ada di mockup 18 tetapi
-            // belum didefinisikan (OQ-P63); sementara hanya Hentikan.
-            Center(
-              child: IconButton.outlined(
-                key: const Key('focus_stop_button'),
-                tooltip: AppTexts.focusStop,
-                style: IconButton.styleFrom(
-                  fixedSize: const Size.square(RbSize.focusSideButton),
-                  foregroundColor: colors.primary,
-                  side: BorderSide(
-                    color: colors.border,
-                    width: RbSize.borderWidth,
+            if (task != null) ...<Widget>[
+              SizedBox(height: space.md),
+              Center(
+                child: TextButton.icon(
+                  key: const Key('focus_detail_button'),
+                  onPressed: () => unawaited(
+                    FocusTaskDetailSheet.show(context, taskId: task.id),
+                  ),
+                  icon: const Icon(RbIcons.collapse, size: RbSize.iconSmall),
+                  label: const Text(AppTexts.focusDetailTask),
+                  style: TextButton.styleFrom(
+                    backgroundColor: colors.card,
+                    foregroundColor: colors.primary,
+                    shape: const StadiumBorder(),
+                    minimumSize: const Size(0, RbSize.touchTarget),
+                    padding: EdgeInsets.symmetric(horizontal: space.lg),
                   ),
                 ),
-                onPressed: () async {
-                  final bool stopped = await controller.stop();
-                  if (!stopped &&
-                      context.mounted &&
-                      ref.read(focusControllerProvider) is FocusRunning) {
-                    Snack.show(context, AppTexts.focusStopFailed);
-                  }
-                },
-                icon: const Icon(RbIcons.stop, size: RbSize.icon),
               ),
-            ),
+            ],
           ],
         ),
       ),
