@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:relaxplan/core/db/db_providers.dart';
+import 'package:relaxplan/core/notifications/reminder_permissions.dart';
 import 'package:relaxplan/core/theme/rb_theme.dart';
 import 'package:relaxplan/core/time/day_clock.dart';
 import 'package:relaxplan/features/inbox/data/inbox_item.dart';
@@ -12,6 +13,7 @@ import 'package:relaxplan/features/inbox/data/snooze_option.dart';
 import 'package:relaxplan/features/inbox/state/inbox_actions.dart';
 import 'package:relaxplan/features/inbox/state/inbox_providers.dart';
 import 'package:relaxplan/features/inbox/ui/inbox_screen.dart';
+import 'package:relaxplan/features/reminders/state/setup_providers.dart';
 import 'package:relaxplan/features/settings/state/settings_providers.dart';
 
 import '../../a11y/a11y_helpers.dart';
@@ -61,6 +63,34 @@ class _FakeActions implements InboxActions {
   }
 }
 
+/// Izin notifikasi palsu: [enabled] menentukan status; mencatat pembukaan
+/// pengaturan HP.
+class _FakePermissions implements ReminderPermissions {
+  _FakePermissions({this.enabled = true, this.opens = true});
+
+  final bool enabled;
+  final bool opens;
+  int openCalls = 0;
+
+  @override
+  Future<ReminderPermissionStatus> read() async => ReminderPermissionStatus(
+    notificationsEnabled: enabled,
+    exactAlarmsAllowed: true,
+  );
+
+  @override
+  Future<bool> requestNotifications() async => enabled;
+
+  @override
+  Future<bool> requestExactAlarms() async => true;
+
+  @override
+  Future<bool> openNotificationSettings() async {
+    openCalls++;
+    return opens;
+  }
+}
+
 final DateTime _now = DateTime(2026, 12, 13, 12);
 
 InboxItem _item(
@@ -90,6 +120,7 @@ Widget _app(
   AsyncValue<List<InboxItem>> items = const AsyncData<List<InboxItem>>(
     <InboxItem>[],
   ),
+  _FakePermissions? permissions,
 }) {
   final GoRouter router = GoRouter(
     initialLocation: '/notifications',
@@ -112,6 +143,9 @@ Widget _app(
       dayClockProvider.overrideWithValue(const DayClock(dayStartHour: 4)),
       inboxActionsProvider.overrideWithValue(actions),
       inboxItemsProvider.overrideWithValue(items),
+      reminderPermissionsProvider.overrideWithValue(
+        permissions ?? _FakePermissions(),
+      ),
     ],
     child: MaterialApp.router(
       theme: RbTheme.light(),
@@ -570,5 +604,77 @@ void main() {
     await _reveal(tester, 'Laporan praktikum');
     expect(find.byKey(const Key('inbox_swipe_snooze')), findsOneWidget);
     await expectAccessibleTargets(tester);
+  });
+
+  testWidgets('notifikasi mati: kartu ajakan dan saklar nonaktif', (
+    tester,
+  ) async {
+    _tall(tester);
+    final _FakePermissions perms = _FakePermissions(enabled: false);
+    await tester.pumpWidget(_app(_FakeActions(), permissions: perms));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Notifikasi belum aktif'), findsOneWidget);
+    expect(find.text('Buka pengaturan HP'), findsOneWidget);
+    expect(find.text('Nanti saja'), findsOneWidget);
+    expect(find.text('Pengingat tugas'), findsOneWidget);
+    expect(find.text('Jeda fokus'), findsOneWidget);
+    expect(find.text('Pengingat tidur'), findsOneWidget);
+    expect(find.text('Aktifkan notifikasi untuk memakai ini.'), findsOneWidget);
+    expect(find.text('Belum ada notifikasi'), findsNothing);
+    final Iterable<Switch> switches = tester.widgetList<Switch>(
+      find.byType(Switch),
+    );
+    expect(switches.length, 3);
+    expect(switches.every((Switch s) => s.onChanged == null), isTrue);
+  });
+
+  testWidgets('notifikasi mati: Buka pengaturan HP memanggil sistem', (
+    tester,
+  ) async {
+    _tall(tester);
+    final _FakePermissions perms = _FakePermissions(enabled: false);
+    await tester.pumpWidget(_app(_FakeActions(), permissions: perms));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('notif_off_open_settings')));
+    await tester.pumpAndSettle();
+    expect(perms.openCalls, 1);
+  });
+
+  testWidgets('notifikasi mati: gagal membuka pengaturan memberi Snack', (
+    tester,
+  ) async {
+    _tall(tester);
+    final _FakePermissions perms = _FakePermissions(
+      enabled: false,
+      opens: false,
+    );
+    await tester.pumpWidget(_app(_FakeActions(), permissions: perms));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('notif_off_open_settings')));
+    await tester.pump();
+    expect(
+      find.text(
+        'Pengaturan HP belum bisa dibuka. Coba buka lewat Info aplikasi, ya.',
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('notifikasi mati: Nanti saja menampilkan riwayat', (
+    tester,
+  ) async {
+    _tall(tester);
+    await tester.pumpWidget(
+      _app(_FakeActions(), permissions: _FakePermissions(enabled: false)),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('notif_off_later')));
+    await tester.pumpAndSettle();
+    expect(find.text('Notifikasi belum aktif'), findsNothing);
+    expect(find.text('Belum ada notifikasi'), findsOneWidget);
   });
 }

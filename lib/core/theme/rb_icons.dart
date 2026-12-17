@@ -57,6 +57,8 @@ abstract final class RbIcons {
   static const IconData hidePassword = LucideIcons.eyeOff;
   static const IconData update = LucideIcons.download;
   static const IconData bell = LucideIcons.bell;
+  static const IconData bellOff = LucideIcons.bellOff;
+  static const IconData cloudOff = LucideIcons.cloudOff;
   static const IconData theme = LucideIcons.palette;
   static const IconData feedback = LucideIcons.messageCircle;
   static const IconData alarm = LucideIcons.alarmClock;

@@ -61,6 +61,11 @@ abstract final class AppRoutes {
   static const String notifications = '/notifications';
   static const String tasks = '/tasks';
 
+  /// Galat umum layar penuh (mockup 47); `code` (mis. ERR-502) hanya teks.
+  /// Baru halaman: belum ada alur yang membukanya otomatis.
+  static const String serverError = '/server-error';
+  static const String errorCodeQuery = 'code';
+
   /// Pengingat layar penuh saat HP terkunci (mockup 29).
   static const String reminderScreen = '/reminder/:id';
 

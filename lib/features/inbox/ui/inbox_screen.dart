@@ -19,7 +19,9 @@ import 'package:relaxplan/features/inbox/state/inbox_providers.dart';
 import 'package:relaxplan/features/inbox/ui/inbox_labels.dart';
 import 'package:relaxplan/features/inbox/ui/notification_row.dart';
 import 'package:relaxplan/features/inbox/ui/notification_swipe.dart';
+import 'package:relaxplan/features/inbox/ui/notifications_off_view.dart';
 import 'package:relaxplan/features/inbox/ui/snooze_sheet.dart';
+import 'package:relaxplan/features/reminders/state/setup_providers.dart';
 import 'package:relaxplan/features/settings/state/settings_providers.dart';
 import 'package:relaxplan/shared/widgets/app_segmented_control.dart';
 import 'package:relaxplan/shared/widgets/empty_state.dart';
@@ -45,8 +47,13 @@ class InboxScreen extends ConsumerStatefulWidget {
   ConsumerState<InboxScreen> createState() => _InboxScreenState();
 }
 
-class _InboxScreenState extends ConsumerState<InboxScreen> {
+class _InboxScreenState extends ConsumerState<InboxScreen>
+    with WidgetsBindingObserver {
   InboxFilter _filter = InboxFilter.all;
+
+  /// "Nanti saja" pada kartu Notifikasi belum aktif (mockup 46): riwayat
+  /// tampil untuk kunjungan ini saja; tidak disimpan.
+  bool _offDismissed = false;
 
   /// ID baris yang sedang digeser terbuka; paling banyak satu.
   String? _openId;
@@ -54,8 +61,32 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     // Membuang riwayat lebih dari 30 hari saat layar dibuka.
     unawaited(ref.read(inboxActionsProvider).purge());
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  /// Kembali dari pengaturan HP: baca ulang status notifikasi.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      ref.invalidate(notificationsEnabledProvider);
+    }
+  }
+
+  Future<void> _openSystemSettings() async {
+    final bool opened = await ref
+        .read(reminderPermissionsProvider)
+        .openNotificationSettings();
+    if (!opened && mounted) {
+      Snack.show(context, AppTexts.notifOffOpenFailed);
+    }
   }
 
   Future<void> _open(InboxItem item) async {
@@ -128,6 +159,28 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
   @override
   Widget build(BuildContext context) {
     final AsyncValue<List<InboxItem>> items = ref.watch(inboxItemsProvider);
+    final bool notificationsOff =
+        !_offDismissed &&
+        ref.watch(notificationsEnabledProvider).value == false;
+
+    if (notificationsOff) {
+      return Scaffold(
+        body: SafeArea(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              _Header(unread: false, onMarkAllRead: () {}),
+              Expanded(
+                child: NotificationsOffView(
+                  onOpenSettings: () => unawaited(_openSystemSettings()),
+                  onLater: () => setState(() => _offDismissed = true),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
 
     return Scaffold(
       body: SafeArea(

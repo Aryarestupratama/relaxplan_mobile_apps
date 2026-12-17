@@ -1144,6 +1144,24 @@ abstract final class AppTexts {
   static const String inboxTabEmptyMessage = 'Belum ada notifikasi di tab ini.';
   static const String inboxSwipeHint = 'Geser ke kiri untuk Tunda atau Hapus';
 
+  // Notifikasi belum aktif (mockup 46) dan galat umum (mockup 47).
+  static const String notifOffTitle = 'Notifikasi belum aktif';
+  static const String notifOffMessage =
+      'Pengingat tugas dan istirahat belum bisa muncul di HP-mu.';
+  static const String notifOffOpenSettings = 'Buka pengaturan HP';
+  static const String notifOffLater = 'Nanti saja';
+  static const String notifOffOpenFailed =
+      'Pengaturan HP belum bisa dibuka. Coba buka lewat Info aplikasi, ya.';
+  static const String notifOffTaskReminder = 'Pengingat tugas';
+  static const String notifOffFocusBreak = 'Jeda fokus';
+  static const String notifOffSleepReminder = 'Pengingat tidur';
+  static const String notifOffHint = 'Aktifkan notifikasi untuk memakai ini.';
+  static const String serverErrorTitle = 'Ada yang belum berjalan';
+  static const String serverErrorMessage =
+      'Bukan salahmu. Coba lagi sebentar, tugasmu aman.';
+  static const String serverErrorBackHome = 'Kembali ke Beranda';
+  static String serverErrorCode(String code) => 'Kode: $code';
+
   static String inboxSnoozeItem(String title) => 'Tunda: $title';
   static String inboxDeleteItem(String title) => 'Hapus: $title';
 

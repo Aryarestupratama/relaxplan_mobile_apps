@@ -5,6 +5,7 @@ import 'package:relaxplan/core/config/app_constants.dart';
 import 'package:relaxplan/core/db/db_providers.dart';
 import 'package:relaxplan/features/inbox/data/inbox_item.dart';
 import 'package:relaxplan/features/inbox/data/inbox_repository.dart';
+import 'package:relaxplan/features/reminders/state/setup_providers.dart';
 
 final Provider<InboxRepository> inboxRepositoryProvider =
     Provider<InboxRepository>(
@@ -41,3 +42,16 @@ final Provider<int> inboxUnreadCountProvider = Provider<int>((ref) {
   }
   return InboxItem.unreadCount(items, ref.watch(clockProvider)());
 });
+
+/// Notifikasi aplikasi menyala di sistem (mockup 46). `true` bila gagal
+/// dibaca, supaya riwayat tetap tampil. Dibaca ulang saat aplikasi kembali
+/// dari pengaturan HP.
+final FutureProvider<bool> notificationsEnabledProvider =
+    FutureProvider.autoDispose<bool>((ref) async {
+      try {
+        final status = await ref.watch(reminderPermissionsProvider).read();
+        return status.notificationsEnabled;
+      } on Object {
+        return true;
+      }
+    });

@@ -5,6 +5,7 @@ import 'package:relaxplan/core/router/app_routes.dart';
 import 'package:relaxplan/core/router/auth_redirect.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/features/attachments/ui/attachment_viewer_screen.dart';
+import 'package:relaxplan/features/error/ui/server_error_screen.dart';
 import 'package:relaxplan/features/auth/state/session_controller.dart';
 import 'package:relaxplan/features/auth/ui/delete_account_screen.dart';
 import 'package:relaxplan/features/auth/ui/forgot_password_screen.dart';
@@ -179,6 +180,12 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.search,
         builder: (context, state) => const SearchScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.serverError,
+        builder: (context, state) => ServerErrorScreen(
+          code: state.uri.queryParameters[AppRoutes.errorCodeQuery],
+        ),
       ),
       // Rute tab di dalam kerangka navigasi bawah (CMP-P06, OQ-DP2). Rute
       // lain berada di luarnya, jadi dibuka di atas dan menutup bar.
