@@ -891,6 +891,10 @@ abstract final class AppTexts {
       'Ketik hapus untuk melanjutkan';
   static const String deleteAccountDone = 'Akunmu sudah dihapus.';
   static String legalUpdated(String date) => 'Terakhir diperbarui $date';
+  static const String privacySummaryLabel = 'Singkatnya';
+  // Naskah awal (OQ-P111): mockup menyebut "mengunduh"; fitur ekspor belum ada.
+  static const String privacySummary =
+      'Datamu milikmu. Kamu bisa menghapus akunmu beserta datanya kapan saja.';
   static const String legalLoadFailed =
       'Teksnya belum bisa dibuka. Coba lagi, ya.';
 

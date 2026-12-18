@@ -7,6 +7,7 @@ import 'package:relaxplan/features/legal/data/legal_document.dart';
 import 'package:relaxplan/features/legal/data/legal_kind.dart';
 import 'package:relaxplan/features/legal/state/legal_providers.dart';
 import 'package:relaxplan/shared/widgets/error_alert.dart';
+import 'package:relaxplan/shared/widgets/surface_card.dart';
 
 /// Ketentuan penggunaan dan Kebijakan privasi (FR-P003). Teks dibaca dari
 /// aset di perangkat, jadi layar ini bekerja tanpa internet dan sebelum
@@ -37,7 +38,7 @@ class LegalScreen extends ConsumerWidget {
               onRetry: () => ref.invalidate(legalDocumentProvider(kind)),
             ),
           ),
-          data: (LegalDocument doc) => _LegalBody(document: doc),
+          data: (LegalDocument doc) => _LegalBody(document: doc, kind: kind),
         ),
       ),
     );
@@ -47,9 +48,10 @@ class LegalScreen extends ConsumerWidget {
 const String _updatedPrefix = 'Diperbarui:';
 
 class _LegalBody extends StatelessWidget {
-  const _LegalBody({required this.document});
+  const _LegalBody({required this.document, required this.kind});
 
   final LegalDocument document;
+  final LegalKind kind;
 
   @override
   Widget build(BuildContext context) {
@@ -123,6 +125,25 @@ class _LegalBody extends StatelessWidget {
               AppTexts.legalUpdated(updated),
               key: const Key('legal_updated'),
               style: text.small,
+            ),
+          ),
+        if (kind == LegalKind.privacy)
+          Padding(
+            padding: EdgeInsets.only(top: space.lg),
+            child: SurfaceCard(
+              key: const Key('legal_summary'),
+              color: colors.softLavender,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(AppTexts.privacySummaryLabel, style: text.small),
+                  SizedBox(height: space.xs),
+                  Text(
+                    AppTexts.privacySummary,
+                    style: text.body.copyWith(fontWeight: FontWeight.w600),
+                  ),
+                ],
+              ),
             ),
           ),
         ...rest.map(block),

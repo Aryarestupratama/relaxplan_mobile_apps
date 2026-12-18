@@ -102,5 +102,22 @@ void main() {
         expect(source, isNot(contains('http')));
       });
     }
+
+    testWidgets('Kebijakan privasi memuat kartu Singkatnya, Syarat tidak', (
+      tester,
+    ) async {
+      await _pump(tester, LegalKind.privacy, (String path) async {
+        return '# Privasi uji\n\nIsi.\n';
+      });
+      expect(find.byKey(const Key('legal_summary')), findsOneWidget);
+      expect(find.text(AppTexts.privacySummary), findsOneWidget);
+    });
+
+    testWidgets('Syarat & ketentuan tanpa kartu Singkatnya', (tester) async {
+      await _pump(tester, LegalKind.terms, (String path) async {
+        return '# Ketentuan uji\n\nIsi.\n';
+      });
+      expect(find.byKey(const Key('legal_summary')), findsNothing);
+    });
   });
 }
