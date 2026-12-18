@@ -31,6 +31,20 @@ abstract final class AppTexts {
       'Coba kata kunci lain, atau tambahkan sebagai tugas baru.';
   static const String searchAddTask = 'Tambah sebagai tugas';
 
+  // Ubah kata sandi.
+  static const String changePasswordTitle = 'Ubah kata sandi';
+  static const String changePasswordIntro =
+      'Kata sandi ini berlaku di semua produk Relaxboss.';
+  static const String changePasswordCurrent = 'Kata sandi saat ini';
+  static const String changePasswordNew = 'Kata sandi baru';
+  static const String changePasswordRepeat = 'Ulangi kata sandi baru';
+  static const String changePasswordCurrentEmpty =
+      'Isi kata sandi saat ini dulu, ya.';
+  static const String changePasswordMismatch = 'Kata sandi belum sama. Coba lagi ya.';
+  static const String changePasswordSave = 'Simpan kata sandi';
+  static const String changePasswordNote =
+      'Pesan galat terhubung ke kolom terkait dan tampil sebagai ikon dan teks amber. Area sentuh minimal 48 x 48dp, dan teks panjang membungkus tanpa terpotong.';
+
   // Pindahkan tugas (alternatif seret kartu).
   static const String moveTaskTitle = 'Pindahkan tugas';
   static const String kanbanTodoLong = 'Belum dikerjakan';

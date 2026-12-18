@@ -64,7 +64,7 @@ void main() {
     expect(find.byKey(const Key('profile_email')), findsOneWidget);
   });
 
-  testWidgets('Simpan, Ganti foto, dan Ubah kata sandi memberi kabar ramah', (
+  testWidgets('Simpan dan Ganti foto memberi kabar ramah', (
     tester,
   ) async {
     _tallScreen(tester);
@@ -73,7 +73,6 @@ void main() {
     final List<Finder> targets = <Finder>[
       find.byKey(const Key('profile_save')),
       find.byKey(const Key('profile_change_photo')),
-      find.text(AppTexts.profileChangePassword),
     ];
     for (final Finder target in targets) {
       await tester.ensureVisible(target);

@@ -41,6 +41,9 @@ abstract final class AppRoutes {
   /// (OQ-P25, OQ-P97).
   static const String editProfile = '/settings/profile';
 
+  /// Ubah kata sandi (hanya tampilan, OQ-P107).
+  static const String changePassword = '/settings/password';
+
   /// Kategori saya (mockup 40 dan 41, FR-P034).
   static const String categorySettings = '/settings/categories';
 
