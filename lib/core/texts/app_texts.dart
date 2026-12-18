@@ -31,6 +31,22 @@ abstract final class AppTexts {
       'Coba kata kunci lain, atau tambahkan sebagai tugas baru.';
   static const String searchAddTask = 'Tambah sebagai tugas';
 
+  // Tampilan Eisenhower (FR-P040).
+  static const String eisenhowerTitle = 'Eisenhower';
+  static const String quadrantDoNowName = 'Kerjakan sekarang';
+  static const String quadrantQuickName = 'Delegasikan atau singkat';
+  static const String quadrantDoNowHint = 'Penting dan mendesak';
+  static const String quadrantScheduleHint = 'Penting, belum mendesak';
+  static const String quadrantQuickHint = 'Mendesak, kurang penting';
+  static const String quadrantReduceHint = 'Kurang penting, belum mendesak';
+  static const String heavyDayTitle = 'Hari berat?';
+  static String heavyDayBody(int n) =>
+      'Fokus ke $n tugas ini dulu, sisanya bisa digeser.';
+  static const String heavyDayAction = 'Bagi dengan AI';
+  static String quadrantAdd(String name) => 'Tambah ke $name';
+  static const String quadrantNote =
+      'Warna kuadran selalu disertai ikon dan label teks. Geser kiri atau kanan untuk pindah kuadran.';
+
   // Cara menilai prioritas (FR-P040).
   static const String priorityMethodTitle = 'Cara menilai prioritas';
   static const String priorityMethodIntro =

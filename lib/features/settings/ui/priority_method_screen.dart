@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:relaxplan/core/router/app_routes.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
-import 'package:relaxplan/shared/widgets/snack.dart';
 import 'package:relaxplan/shared/widgets/surface_card.dart';
 
 /// Cara menilai prioritas (FR-P040). Hanya tampilan: Eisenhower adalah fitur
@@ -21,7 +22,8 @@ class _PriorityMethodScreenState extends State<PriorityMethodScreen> {
   void _save() {
     // "Biasa" adalah perilaku saat ini, jadi cukup kembali.
     if (_matrix) {
-      Snack.show(context, AppTexts.settingsSoon);
+      // Pilihan belum disimpan (OQ-P74); hanya membuka pratinjau tampilan.
+      context.push(AppRoutes.eisenhower);
     } else {
       Navigator.of(context).maybePop();
     }
