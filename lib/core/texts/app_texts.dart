@@ -31,6 +31,18 @@ abstract final class AppTexts {
       'Coba kata kunci lain, atau tambahkan sebagai tugas baru.';
   static const String searchAddTask = 'Tambah sebagai tugas';
 
+  // Pindahkan tugas (alternatif seret kartu).
+  static const String moveTaskTitle = 'Pindahkan tugas';
+  static const String kanbanTodoLong = 'Belum dikerjakan';
+  static const String kanbanDoingLong = 'Sedang dikerjakan';
+  static const String moveCurrent = 'Posisi sekarang';
+  static const String moveFinishSubtasks = 'Tandai semua subtugas selesai';
+  static String moveSubtaskCount(int done, int total) =>
+      '$done dari $total subtugas selesai.';
+  static const String moveConfirm = 'Pindahkan';
+  static const String moveNote =
+      'Sheet ini adalah alternatif yang aksesibel untuk menggeser kartu (drag-and-drop).';
+
   // Kanban.
   static const String kanbanTodo = 'Belum';
   static const String kanbanDoing = 'Dikerjakan';
