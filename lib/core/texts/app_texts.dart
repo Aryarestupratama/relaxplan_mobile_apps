@@ -871,9 +871,9 @@ abstract final class AppTexts {
       'Email belum bisa dikirim. Coba lagi nanti.';
 
   static const String signOutAction = 'Keluar';
-  static const String signOutTitle = 'Keluar dari Relaxplan?';
+  static const String signOutTitle = 'Keluar dari akun?';
   static const String signOutBody =
-      'Tugas di HP ini akan dihapus saat kamu keluar.';
+      'Kamu bisa masuk lagi kapan saja. Tugas dan catatanmu tetap aman.';
   static const String signOutUnsyncedBody =
       'Ada perubahan yang belum tersimpan. '
       'Tugas di HP ini akan dihapus saat kamu keluar. Keluar tetap?';
