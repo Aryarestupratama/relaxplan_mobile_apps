@@ -1,5 +1,5 @@
 # Relaxplan Mobile - PRD
-Version: 0.94 | Status: Draft | Last updated: 2026-12-17
+Version: 0.95 | Status: Draft | Last updated: 2026-12-18
 Depends on: PRD RelaxBoss (web), PRD RelaxMate Mobile, Architecture RelaxBoss (web), Rules RelaxBoss (web) | Owner: Founder (solo developer)
 
 Label klaim: `[Verified]` = ada sumber yang dicek, `[Inference]` = kesimpulan dari konteks, `[Assumption]` = asumsi yang bisa diubah. Kedalaman: **Lite**.
@@ -178,6 +178,7 @@ Dokumen ini adalah PRD aplikasi To-Do + Pomodoro yang disebut di PRD RelaxMate M
 | FR-P032 | Lampiran MUST dibatasi (foto, PDF, Excel xlsx, atau Word docx; maks. 5 MB; maks. 3 berkas per tugas atau catatan; kuota total 50 MB per pengguna; bila penuh, pengguna menyimpan tautan http atau https dengan deskripsi; OQ-P8, OQ-P81), disimpan privat di server, dan hanya dapat diakses pemiliknya. | Should |
 | FR-P033 | Statistik mingguan (tugas selesai, waktu fokus, rata-rata tidur) dan rekap akhir minggu MUST dihitung di klien dari data lokal, dengan nada apresiasi; perbandingan hanya dengan minggu lalu milik pengguna sendiri; hari yang belum lewat tampil kosong, bukan nol. | Should |
 | FR-P034 | Pengguna MUST dapat menambah, mengubah, mengurutkan, dan menghapus kategori kustom (warna dari token, ikon dari set tetap). Kategori bawaan tidak dapat dihapus. | Could |
+| FR-P035 | Pengguna MUST dapat mencatat tidurnya secara manual (tanggal bangun, jam tidur, jam bangun; satu catatan per tanggal, dapat diubah dan dihapus). Catatan disimpan di perangkat dan disinkron ke server milik pengguna sendiri; tidak dikirim ke AI. Rata-rata tidur, grafik, dan kebiasaan di Statistik dan Rekap dihitung dari catatan ini (FR-P033); tanpa catatan, tampil "–", bukan nol. Tanpa streak, tanpa tanda untuk malam yang tidak dicatat, tanpa perbandingan dengan orang lain (RULE-P046). | Should |
 
 **Tampilan lain dan tautan (Fase 4 dan seterusnya)**
 
@@ -297,3 +298,4 @@ Rincian dan alasan per paket di Architecture bagian 12.
 | 0.8 | 2026-12-14 | FR-P030: sematkan catatan (OQ-P66). OQ-P4 diputuskan. |
 | 0.9 | 2026-12-15 | FR-P042 (Hubungkan Relaxmate) dihapus; tautan ke RelaxMate dihapus dari Fase 2 dan FR-P051; chat AI bukan lagi ide tertunda. Hanya docs. |
 | 0.92 | 2026-12-17 | FR-P032: tipe xlsx dan docx, kuota 50 MB per pengguna, tautan bila penuh (OQ-P81). |
+| 0.95 | 2026-12-18 | FR-P035: catatan tidur manual, disinkron ke server (OQ-P99a, OQ-P115a diputuskan founder). |
