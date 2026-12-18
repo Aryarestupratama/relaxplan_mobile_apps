@@ -132,6 +132,7 @@ Widget _app(_FakeActions actions, {Stream<SettingsRow>? settings}) {
         AppRoutes.themeSettings,
         AppRoutes.priorityMethod,
         AppRoutes.help,
+        AppRoutes.about,
         AppRoutes.categorySettings,
         AppRoutes.editProfile,
         AppRoutes.terms,
@@ -515,7 +516,7 @@ void main() {
     expect(find.text('layar:${AppRoutes.deleteAccount}'), findsOneWidget);
   });
 
-  testWidgets('Tentang menampilkan versi aplikasi', (tester) async {
+  testWidgets('Tentang membuka layar Tentang Relaxplan', (tester) async {
     _useTallScreen(tester);
     await tester.pumpWidget(_app(_FakeActions()));
     await tester.pumpAndSettle();
@@ -523,8 +524,7 @@ void main() {
     await tester.tap(find.text(AppTexts.settingsAboutRow));
     await tester.pumpAndSettle();
 
-    expect(find.text('Versi 0.1.0'), findsOneWidget);
-    expect(find.text(AppTexts.settingsAboutBody), findsOneWidget);
+    expect(find.text('layar:${AppRoutes.about}'), findsOneWidget);
   });
 
   testWidgets('galat membaca pengaturan: kartu galat dengan Coba lagi', (

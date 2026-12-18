@@ -16,7 +16,6 @@ import 'package:relaxplan/features/reminders/state/lock_screen.dart';
 import 'package:relaxplan/features/settings/state/pomodoro_values.dart';
 import 'package:relaxplan/features/settings/state/settings_choices.dart';
 import 'package:relaxplan/features/settings/state/settings_providers.dart';
-import 'package:relaxplan/features/settings/ui/about_sheet.dart';
 import 'package:relaxplan/features/settings/ui/day_start_sheet.dart';
 import 'package:relaxplan/features/settings/ui/pomodoro_sheet.dart';
 import 'package:relaxplan/features/settings/ui/profile_card.dart';
@@ -135,13 +134,6 @@ class SettingsScreen extends ConsumerWidget {
         .setHideTitleOnLockscreen(hide: hide);
     if (!ok && context.mounted) {
       await _saveFailed(context);
-    }
-  }
-
-  Future<void> _openAbout(BuildContext context, WidgetRef ref) async {
-    final String version = await ref.read(appVersionProvider.future);
-    if (context.mounted) {
-      await AboutSheet.show(context, version: version);
     }
   }
 
@@ -335,7 +327,7 @@ class SettingsScreen extends ConsumerWidget {
                   SettingsTile(
                     icon: RbIcons.info,
                     title: AppTexts.settingsAboutRow,
-                    onTap: () => unawaited(_openAbout(context, ref)),
+                    onTap: () => unawaited(context.push(AppRoutes.about)),
                   ),
                   SettingsTile(
                     icon: RbIcons.signOut,

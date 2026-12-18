@@ -31,6 +31,16 @@ abstract final class AppTexts {
       'Coba kata kunci lain, atau tambahkan sebagai tugas baru.';
   static const String searchAddTask = 'Tambah sebagai tugas';
 
+  // Tentang Relaxplan.
+  static const String aboutTerms = 'Syarat & Ketentuan';
+  static const String aboutPrivacy = 'Kebijakan Privasi';
+  static const String aboutLicenses = 'Lisensi sumber terbuka';
+  static const String aboutRate = 'Beri nilai Relaxplan';
+  static const String aboutEcosystem =
+      'Relaxplan adalah bagian dari ekosistem Relaxboss.';
+  static const String aboutNote =
+      'Area sentuh setiap baris minimal 48 x 48dp, pesan galat pada form terhubung ke kolom dengan ikon + teks, baris lipat mengumumkan statusnya, dan teks panjang membungkus tanpa terpotong.';
+
   // Kirim masukan.
   static const String feedbackTitle = 'Kirim masukan';
   static const String feedbackIntro =

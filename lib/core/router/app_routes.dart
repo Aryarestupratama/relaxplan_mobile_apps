@@ -41,6 +41,9 @@ abstract final class AppRoutes {
   /// (OQ-P25, OQ-P97).
   static const String editProfile = '/settings/profile';
 
+  /// Tentang Relaxplan.
+  static const String about = '/settings/about';
+
   /// Kirim masukan (hanya tampilan, OQ-P108).
   static const String feedback = '/settings/feedback';
 
