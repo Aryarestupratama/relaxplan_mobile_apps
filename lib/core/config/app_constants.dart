@@ -102,6 +102,10 @@ abstract final class AppConstants {
   /// Onboarding (SCR-P02) sudah dilihat atau dilewati di perangkat ini.
   static const String prefOnboardingDone = 'onboarding_done';
 
+  /// Pencarian terakhir (OQ-P103a): hanya teks kueri, maks. 5, per perangkat;
+  /// dibuang saat keluar akun.
+  static const String prefRecentSearches = 'recent_searches';
+
   /// Sesi fokus yang sedang berjalan (TASK-P075): hanya angka, cap waktu, dan
   /// ID tugas, tanpa judul (RULE-P031, RULE-P040).
   static const String prefFocusActive = 'focus_active';
@@ -145,7 +149,7 @@ abstract final class AppConstants {
   /// Batas tunggu klien untuk pembagian AI (API-P003). Lebih panjang dari
   /// batas AI di server (20 detik per model, dua model), supaya teks cadangan
   /// server sempat diterima (OQ-P33).
-  static const Duration splitTimeout = Duration(seconds: 50);
+  static const Duration splitTimeout = Duration(seconds: 25);
 
   /// Batas estimasi tugas dalam menit (Schema ENT-P03: 1..1440), juga untuk
   /// waktu per hari pada Bagi dengan AI.

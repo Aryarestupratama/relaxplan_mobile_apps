@@ -45,12 +45,6 @@ class _FakeActions implements SettingsActions {
   }
 
   @override
-  Future<bool> setHideTitleOnLockscreen({required bool hide}) async {
-    calls.add('hide:$hide');
-    return ok;
-  }
-
-  @override
   Future<bool> setSleepConflictHintEnabled({required bool enabled}) async {
     calls.add('hint:$enabled');
     return ok;
@@ -306,28 +300,12 @@ void main() {
     expect(find.text(AppTexts.settingsSleepOff), findsOneWidget);
   });
 
-  testWidgets('saklar sembunyikan judul memanggil aksi', (tester) async {
+  testWidgets('tidak ada saklar sembunyikan judul (OQ-P11)', (tester) async {
     _useTallScreen(tester);
-    final _FakeActions actions = _FakeActions();
-    await tester.pumpWidget(_app(actions));
+    await tester.pumpWidget(_app(_FakeActions()));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byKey(const Key('hide_title_switch')));
-    await tester.pumpAndSettle();
-
-    expect(actions.calls, <String>['hide:true']);
-  });
-
-  testWidgets('mengetuk barisnya juga mengganti saklar', (tester) async {
-    _useTallScreen(tester);
-    final _FakeActions actions = _FakeActions();
-    await tester.pumpWidget(_app(actions));
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.text(AppTexts.settingsHideTitleRow));
-    await tester.pumpAndSettle();
-
-    expect(actions.calls, <String>['hide:true']);
+    expect(find.byKey(const Key('hide_title_switch')), findsNothing);
   });
 
   testWidgets('waktu pengingat: matikan satu pilihan lalu simpan', (
@@ -478,7 +456,9 @@ void main() {
     await tester.pumpWidget(_app(_FakeActions(ok: false)));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byKey(const Key('hide_title_switch')));
+    await tester.tap(find.text(AppTexts.settingsDayStartRow));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('day_start_5')));
     await tester.pumpAndSettle();
 
     expect(find.text(AppTexts.settingsSaveFailed), findsOneWidget);

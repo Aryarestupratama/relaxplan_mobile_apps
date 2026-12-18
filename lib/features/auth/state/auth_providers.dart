@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:relaxplan/core/api/api_providers.dart';
+import 'package:relaxplan/core/config/app_constants.dart';
 import 'package:relaxplan/core/db/db_providers.dart';
 import 'package:relaxplan/features/attachments/state/attachment_file_providers.dart';
 import 'package:relaxplan/features/auth/data/auth_repository.dart';
@@ -7,6 +8,7 @@ import 'package:relaxplan/features/auth/data/profile_storage.dart';
 import 'package:relaxplan/features/auth/data/secure_profile_storage.dart';
 import 'package:relaxplan/features/focus/state/focus_providers.dart';
 import 'package:relaxplan/features/reminders/state/reminder_providers.dart';
+import 'package:relaxplan/features/reminders/state/setup_providers.dart';
 import 'package:relaxplan/features/sleep/state/sleep_providers.dart';
 
 /// Penyimpanan ringkasan akun (Keystore). Di-override pada pengujian.
@@ -26,6 +28,10 @@ final Provider<Future<void> Function()> localDataWiperProvider =
     Provider<Future<void> Function()>(
       (ref) => () async {
         await ref.read(appDatabaseProvider).clearAllData();
+        // Judul tugas di Pencarian terakhir tidak boleh terbawa ke akun lain.
+        await ref
+            .read(sharedPreferencesProvider)
+            .remove(AppConstants.prefRecentSearches);
         // Berkas lampiran milik akun lama tidak boleh terbawa ke akun lain.
         try {
           await ref.read(attachmentFileStoreProvider).clearAll();

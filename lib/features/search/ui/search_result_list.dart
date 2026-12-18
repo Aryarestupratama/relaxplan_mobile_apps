@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -15,7 +17,10 @@ import 'package:relaxplan/features/search/state/search_providers.dart';
 import 'package:relaxplan/features/settings/state/settings_providers.dart';
 import 'package:relaxplan/features/tasks/state/task_list_model.dart';
 import 'package:relaxplan/features/tasks/state/task_providers.dart';
+import 'package:relaxplan/features/tasks/data/task_values.dart';
+import 'package:relaxplan/features/tasks/ui/task_checkbox.dart';
 import 'package:relaxplan/features/tasks/ui/task_labels.dart';
+import 'package:relaxplan/features/tasks/ui/task_screen_actions.dart';
 import 'package:relaxplan/features/tasks/ui/task_meta_chips.dart';
 import 'package:relaxplan/shared/widgets/surface_card.dart';
 
@@ -128,7 +133,19 @@ class SearchResultList extends ConsumerWidget {
         () => section(AppTexts.tasksTitle, tasks.length),
       for (final Task t in tasks)
         () => card(AppRoutes.taskDetailPath(t.id), <Widget>[
-          _Highlighted(t.title, terms, text.h3),
+          Row(
+            children: <Widget>[
+              TaskCheckbox(
+                checked: t.status == TaskStatus.done,
+                label: t.status == TaskStatus.done
+                    ? AppTexts.markNotDone(t.title)
+                    : AppTexts.markDone(t.title),
+                onChanged: () => unawaited(toggleTaskDone(context, ref, t)),
+              ),
+              SizedBox(width: space.sm),
+              Expanded(child: _Highlighted(t.title, terms, text.h3)),
+            ],
+          ),
           TaskMetaChips(
             task: t,
             category: categories[t.categoryId],

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_theme.dart';
 import 'package:relaxplan/features/attachments/data/attachment_quota.dart';
 import 'package:relaxplan/features/attachments/data/attachment_staging.dart';
@@ -177,7 +178,10 @@ void main() {
     await tester.tap(find.text('buka'));
     await tester.pumpAndSettle();
 
-    expect(find.byKey(const Key('task_attachments_storage')), findsNothing);
+    // Pemakaian belum diketahui: kartu tetap tampil dengan "–" (OQ-P90).
+    expect(find.byKey(const Key('task_attachments_storage')), findsOneWidget);
+    expect(find.text(AppTexts.storageUnknown), findsOneWidget);
+    expect(find.textContaining('0 MB'), findsNothing);
   });
 
   testWidgets('batas 10 tautan: spanduk tampil dan Tambah nonaktif', (

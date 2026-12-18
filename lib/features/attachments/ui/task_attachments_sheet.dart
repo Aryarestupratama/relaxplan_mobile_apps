@@ -191,8 +191,8 @@ class _TaskAttachmentsSheetState extends ConsumerState<_TaskAttachmentsSheet> {
     final space = context.rbSpace;
     final AttachmentQuota? quota = ref.watch(attachmentQuotaProvider).value;
     final bool storageFull = quota != null && quota.remainingBytes <= 0;
-    // Nilai cadangan berarti pemakaian belum diketahui (offline); kartu tidak
-    // menampilkan angka yang bisa keliru (OQ-P90).
+    // Nilai cadangan berarti pemakaian belum diketahui (offline); kartu tetap
+    // tampil dengan "–", bukan angka yang bisa keliru (OQ-P90).
     final bool usageKnown =
         quota != null && !identical(quota, const AttachmentQuota.fallback());
     final bool full = _count >= AppConstants.attachmentsPerItem || storageFull;
@@ -247,10 +247,8 @@ class _TaskAttachmentsSheetState extends ConsumerState<_TaskAttachmentsSheet> {
                 children: <Widget>[
                   Text(AppTexts.attachmentsHintTask, style: text.small),
                   SizedBox(height: space.md),
-                  if (usageKnown) ...<Widget>[
-                    _StorageCard(quota: quota),
-                    SizedBox(height: space.md),
-                  ],
+                  _StorageCard(quota: usageKnown ? quota : null),
+                  SizedBox(height: space.md),
                   SurfaceCard(
                     key: const Key('task_attachments_zone'),
                     color: colors.softLavender,
@@ -516,18 +514,26 @@ class _FileRow extends StatelessWidget {
 class _StorageCard extends StatelessWidget {
   const _StorageCard({required this.quota});
 
-  final AttachmentQuota quota;
+  /// Null bila pemakaian belum diketahui: tampil "–", tanpa angka.
+  final AttachmentQuota? quota;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.rbColors;
     final text = context.rbText;
     final space = context.rbSpace;
-    final String used = AttachmentLabels.megabytes(quota.usedBytes);
-    final String limit = AttachmentLabels.megabytes(quota.limitBytes);
-    final double value = quota.limitBytes <= 0
+    final AttachmentQuota? q = quota;
+    final String amount = q == null
+        ? AppTexts.storageUnknown
+        : AppTexts.storageOf(
+            AttachmentLabels.megabytes(q.usedBytes),
+            AttachmentLabels.megabytes(q.limitBytes),
+          );
+    final double value = q == null
+        ? 0
+        : q.limitBytes <= 0
         ? 1
-        : (quota.usedBytes / quota.limitBytes).clamp(0.0, 1.0);
+        : (q.usedBytes / q.limitBytes).clamp(0.0, 1.0);
 
     return DecoratedBox(
       key: const Key('task_attachments_storage'),
@@ -543,7 +549,7 @@ class _StorageCard extends StatelessWidget {
             Row(
               children: <Widget>[
                 Expanded(child: Text(AppTexts.storageLabel, style: text.small)),
-                Text(AppTexts.storageOf(used, limit), style: text.button),
+                Text(amount, style: text.button),
               ],
             ),
             SizedBox(height: space.xs),
@@ -556,7 +562,7 @@ class _StorageCard extends StatelessWidget {
                 backgroundColor: colors.card,
               ),
             ),
-            if (quota.remainingBytes <= 0) ...<Widget>[
+            if (q != null && q.remainingBytes <= 0) ...<Widget>[
               SizedBox(height: space.sm),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,

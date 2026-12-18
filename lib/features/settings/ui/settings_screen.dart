@@ -124,19 +124,6 @@ class SettingsScreen extends ConsumerWidget {
     }
   }
 
-  Future<void> _toggleHideTitle(
-    BuildContext context,
-    WidgetRef ref, {
-    required bool hide,
-  }) async {
-    final bool ok = await ref
-        .read(settingsActionsProvider)
-        .setHideTitleOnLockscreen(hide: hide);
-    if (!ok && context.mounted) {
-      await _saveFailed(context);
-    }
-  }
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final space = context.rbSpace;
@@ -269,27 +256,6 @@ class SettingsScreen extends ConsumerWidget {
                     title: AppTexts.reminderFullScreenRow,
                     value: AppTexts.reminderFullScreenValue,
                     onTap: () => unawaited(_allowFullScreen(context, ref)),
-                  ),
-                  MergeSemantics(
-                    child: SettingsTile(
-                      icon: RbIcons.lockKeyhole,
-                      title: AppTexts.settingsHideTitleRow,
-                      value: AppTexts.settingsHideTitleValue,
-                      onTap: () => unawaited(
-                        _toggleHideTitle(
-                          context,
-                          ref,
-                          hide: !row.hideTitleOnLockscreen,
-                        ),
-                      ),
-                      trailing: Switch(
-                        key: const Key('hide_title_switch'),
-                        value: row.hideTitleOnLockscreen,
-                        onChanged: (bool value) => unawaited(
-                          _toggleHideTitle(context, ref, hide: value),
-                        ),
-                      ),
-                    ),
                   ),
                   SettingsTile(
                     icon: RbIcons.sunrise,

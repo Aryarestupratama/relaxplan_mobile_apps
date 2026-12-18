@@ -63,7 +63,8 @@ final Provider<ReminderScheduler> reminderSchedulerProvider =
                   ),
             ],
             reminderOffsets: settings.reminderOffsets,
-            hideTitleOnLockscreen: settings.hideTitleOnLockscreen,
+            // Judul selalu tampil (OQ-P11); kolom lama tidak lagi dibaca.
+            hideTitleOnLockscreen: false,
             sleep: SleepPlan(
               bedtime: settings.bedtime,
               targetMinutes: settings.sleepTargetMinutes,

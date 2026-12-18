@@ -45,13 +45,6 @@ void main() {
     expect((await lastPayload())['reminder_offsets'], '');
   });
 
-  test('sembunyikan judul di layar kunci', () async {
-    expect(await actions.setHideTitleOnLockscreen(hide: true), isTrue);
-
-    expect((await repository.read()).hideTitleOnLockscreen, isTrue);
-    expect((await lastPayload())['hide_title_on_lockscreen'], true);
-  });
-
   test('jam awal hari 0 sampai 6 diterima', () async {
     expect(await actions.setDayStartHour(2), isTrue);
 
@@ -175,7 +168,6 @@ void main() {
   test('kegagalan repository menjadi false tanpa melempar', () async {
     final SettingsActions failing = SettingsActions(_ThrowingRepository());
 
-    expect(await failing.setHideTitleOnLockscreen(hide: true), isFalse);
     expect(await failing.setDayStartHour(2), isFalse);
     expect(await failing.setReminderOffsets(<int>{0}), isFalse);
     expect(await failing.setBedtime('22:00'), isFalse);

@@ -4,12 +4,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:relaxplan/core/config/app_constants.dart';
 import 'package:relaxplan/core/db/app_database.dart';
 import 'package:relaxplan/core/db/db_providers.dart';
+import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_theme.dart';
 import 'package:relaxplan/core/time/day_clock.dart';
 import 'package:relaxplan/features/categories/state/category_providers.dart';
 import 'package:relaxplan/features/notes/state/note_providers.dart';
+import 'package:relaxplan/features/reminders/state/setup_providers.dart';
 import 'package:relaxplan/features/search/state/search_providers.dart';
 import 'package:relaxplan/features/search/ui/search_screen.dart';
 import 'package:relaxplan/features/settings/state/settings_providers.dart';
@@ -17,6 +20,8 @@ import 'package:relaxplan/features/tasks/data/task_draft.dart';
 import 'package:relaxplan/features/tasks/data/task_values.dart';
 import 'package:relaxplan/features/tasks/state/task_actions.dart';
 import 'package:relaxplan/features/tasks/state/task_providers.dart';
+import 'package:relaxplan/features/tasks/ui/task_checkbox.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../a11y/a11y_helpers.dart';
 import '../tasks/task_fixtures.dart';
@@ -53,8 +58,16 @@ class _FakeActions implements TaskActions {
   }
 }
 
+Future<SharedPreferences> _prefs([
+  Map<String, Object> initial = const <String, Object>{},
+]) async {
+  SharedPreferences.setMockInitialValues(initial);
+  return SharedPreferences.getInstance();
+}
+
 Widget _app(
   _FakeActions actions, {
+  required SharedPreferences prefs,
   List<Task> tasks = const <Task>[],
   List<Subtask> subtasks = const <Subtask>[],
 }) {
@@ -70,6 +83,7 @@ Widget _app(
   );
   return ProviderScope(
     overrides: [
+      sharedPreferencesProvider.overrideWithValue(prefs),
       tasksProvider.overrideWith((ref) => Stream.value(tasks)),
       allSubtasksProvider.overrideWith((ref) => Stream.value(subtasks)),
       categoriesProvider.overrideWith(
@@ -105,7 +119,11 @@ void main() {
 
   testWidgets('sebelum mengetik: pintasan, tanpa daftar', (tester) async {
     await tester.pumpWidget(
-      _app(_FakeActions(), tasks: <Task>[makeTask(title: 'Laporan')]),
+      _app(
+        _FakeActions(),
+        prefs: await _prefs(),
+        tasks: <Task>[makeTask(title: 'Laporan')],
+      ),
     );
     await tester.pumpAndSettle();
 
@@ -120,6 +138,7 @@ void main() {
     await tester.pumpWidget(
       _app(
         _FakeActions(),
+        prefs: await _prefs(),
         tasks: <Task>[
           makeTask(id: 'a', title: 'Laporan kimia'),
           makeTask(id: 'b', title: 'Praktikum', status: TaskStatus.done),
@@ -142,7 +161,11 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      _app(_FakeActions(), tasks: <Task>[makeTask(title: 'Laporan')]),
+      _app(
+        _FakeActions(),
+        prefs: await _prefs(),
+        tasks: <Task>[makeTask(title: 'Laporan')],
+      ),
     );
     await tester.pumpAndSettle();
 
@@ -160,6 +183,7 @@ void main() {
     await tester.pumpWidget(
       _app(
         _FakeActions(),
+        prefs: await _prefs(),
         tasks: <Task>[makeTask(id: 'a', title: 'Laporan')],
       ),
     );
@@ -172,6 +196,56 @@ void main() {
     expect(find.text('detail:a'), findsOneWidget);
   });
 
+  testWidgets('hasil tugas punya kotak centang yang menyelesaikan tugas', (
+    tester,
+  ) async {
+    final _FakeActions actions = _FakeActions();
+    await tester.pumpWidget(
+      _app(
+        actions,
+        prefs: await _prefs(),
+        tasks: <Task>[makeTask(id: 'a', title: 'Laporan')],
+      ),
+    );
+    await tester.pumpAndSettle();
+    await _type(tester, 'laporan');
+
+    await tester.tap(find.byType(TaskCheckbox));
+    await tester.pumpAndSettle();
+
+    expect(actions.calls, <String>['setStatus:a:${TaskStatus.done}']);
+    expect(find.text('detail:a'), findsNothing);
+  });
+
+  testWidgets('pencarian terakhir disimpan di perangkat dan bisa dihapus', (
+    tester,
+  ) async {
+    final SharedPreferences prefs = await _prefs(<String, Object>{
+      AppConstants.prefRecentSearches: <String>['kimia'],
+    });
+    await tester.pumpWidget(_app(_FakeActions(), prefs: prefs));
+    await tester.pumpAndSettle();
+
+    expect(find.text('kimia'), findsOneWidget);
+
+    await _type(tester, 'laporan');
+    await tester.testTextInput.receiveAction(TextInputAction.search);
+    await tester.pumpAndSettle();
+
+    expect(
+      prefs.getStringList(AppConstants.prefRecentSearches),
+      <String>['laporan', 'kimia'],
+    );
+
+    await tester.tap(find.byKey(const Key('search_clear')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(AppTexts.delete));
+    await tester.pumpAndSettle();
+
+    expect(prefs.getStringList(AppConstants.prefRecentSearches), isNull);
+    expect(find.text('kimia'), findsNothing);
+  });
+
   testWidgets(
     'aksesibilitas: teks 200%, tanpa overflow, target 48dp, berlabel',
     (tester) async {
@@ -179,6 +253,7 @@ void main() {
       await tester.pumpWidget(
         _app(
           _FakeActions(),
+          prefs: await _prefs(),
           tasks: <Task>[
             makeTask(
               id: 'a',

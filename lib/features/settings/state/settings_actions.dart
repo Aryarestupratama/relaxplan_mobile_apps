@@ -20,10 +20,6 @@ class SettingsActions {
     );
   }
 
-  Future<bool> setHideTitleOnLockscreen({required bool hide}) {
-    return _guard(SettingsChanges(hideTitleOnLockscreen: hide));
-  }
-
   /// Menolak jam di luar 0..6 (server juga menolak).
   Future<bool> setDayStartHour(int hour) async {
     if (hour < SettingsChoices.dayStartMin ||

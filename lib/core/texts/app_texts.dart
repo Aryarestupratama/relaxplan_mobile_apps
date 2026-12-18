@@ -695,6 +695,7 @@ abstract final class AppTexts {
 
   // Tautan lampiran saat kuota penuh (mockup tautan, TASK-P101d).
   static const String storageLabel = 'Penyimpanan';
+  static const String storageUnknown = '–';
   static String storageOf(String used, String limit) => '$used dari $limit';
   static const String storageFullInfo =
       'Penyimpanan penuh. Kamu masih bisa menyimpan tautan.';
@@ -892,7 +893,7 @@ abstract final class AppTexts {
   static const String deleteAccountDone = 'Akunmu sudah dihapus.';
   static String legalUpdated(String date) => 'Terakhir diperbarui $date';
   static const String privacySummaryLabel = 'Singkatnya';
-  // Naskah awal (OQ-P111): mockup menyebut "mengunduh"; fitur ekspor belum ada.
+  // Naskah awal (OQ-P111): tanpa "mengunduh"; fitur ekspor belum ada.
   static const String privacySummary =
       'Datamu milikmu. Kamu bisa menghapus akunmu beserta datanya kapan saja.';
   static const String legalLoadFailed =
@@ -959,9 +960,6 @@ abstract final class AppTexts {
   static String settingsOffsetDays(int days) => '$days hari sebelum';
   static String settingsOffsetHours(int hours) => '$hours jam sebelum';
   static String settingsOffsetMinutes(int minutes) => '$minutes menit sebelum';
-  static const String settingsHideTitleRow = 'Sembunyikan judul di notifikasi';
-  static const String settingsHideTitleValue =
-      'Notifikasi memakai teks netral, bukan judul tugasmu';
   static const String settingsDayStartRow = 'Jam awal hari';
   static const String settingsDayStartSheetTitle = 'Jam awal hari';
   static const String settingsDayStartHint =

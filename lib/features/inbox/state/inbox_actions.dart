@@ -1,5 +1,4 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:relaxplan/core/db/app_database.dart';
 import 'package:relaxplan/core/db/db_providers.dart';
 import 'package:relaxplan/core/notifications/reminder_channel.dart';
 import 'package:relaxplan/core/notifications/reminder_inbox.dart';
@@ -9,7 +8,6 @@ import 'package:relaxplan/features/inbox/data/inbox_repository.dart';
 import 'package:relaxplan/features/inbox/data/snooze_option.dart';
 import 'package:relaxplan/features/inbox/state/inbox_providers.dart';
 import 'package:relaxplan/features/reminders/state/reminder_providers.dart';
-import 'package:relaxplan/features/settings/state/settings_providers.dart';
 
 /// Aksi pengguna atas Kotak Notifikasi untuk lapisan UI (FR-P027). Membungkus
 /// [InboxRepository] dan alarm sistem (RULE-P022); kegagalan menjadi `false`
@@ -135,12 +133,8 @@ final Provider<InboxActions> inboxActionsProvider = Provider<InboxActions>((
   return InboxActions(
     repository: ref.watch(inboxRepositoryProvider),
     platform: ref.watch(reminderPlatformProvider),
-    hideTitle: () async {
-      final SettingsRow settings = await ref
-          .read(settingsRepositoryProvider)
-          .read();
-      return settings.hideTitleOnLockscreen;
-    },
+    // Judul selalu tampil (OQ-P11).
+    hideTitle: () async => false,
     clock: ref.watch(clockProvider),
   );
 });

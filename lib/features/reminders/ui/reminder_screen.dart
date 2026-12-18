@@ -75,9 +75,7 @@ class _ReminderScreenState extends ConsumerState<ReminderScreen> {
     final space = context.rbSpace;
     final AsyncValue<Task?> loaded = ref.watch(taskByIdProvider(widget.taskId));
     final Task? task = loaded.value;
-    final bool hide =
-        ref.watch(settingsProvider).value?.hideTitleOnLockscreen ?? true;
-    final Category? category = hide || task == null
+    final Category? category = task == null
         ? null
         : ref.watch(categoryMapProvider)[task.categoryId];
     // Hanya "Hari ini 16.00", tanpa sisa waktu.
@@ -141,11 +139,7 @@ class _ReminderScreenState extends ConsumerState<ReminderScreen> {
                           Semantics(
                             header: true,
                             child: Text(
-                              task == null
-                                  ? ''
-                                  : hide
-                                  ? AppTexts.reminderTitleHidden
-                                  : task.title,
+                              task?.title ?? '',
                               style: text.h1,
                             ),
                           ),
