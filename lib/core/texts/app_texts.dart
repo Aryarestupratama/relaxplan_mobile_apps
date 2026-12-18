@@ -31,6 +31,27 @@ abstract final class AppTexts {
       'Coba kata kunci lain, atau tambahkan sebagai tugas baru.';
   static const String searchAddTask = 'Tambah sebagai tugas';
 
+  // Penilaian Penting dan Mendesak (FR-P040).
+  static const String importanceTitle = 'Seberapa pentingnya?';
+  static const String importanceIntro =
+      'Jawab dua pertanyaan singkat, nanti kami tempatkan di kuadran yang pas.';
+  static const String importanceQ1 = 'Apakah tugas ini penting?';
+  static const String importanceYes = 'Penting';
+  static const String importanceYesHint = 'Berpengaruh pada nilai atau tujuanmu.';
+  static const String importanceNo = 'Tidak terlalu';
+  static const String importanceNoHint = 'Boleh ditunda atau dilewati.';
+  static const String importanceQ2 = 'Apakah tugas ini mendesak?';
+  static const String urgentYes = 'Mendesak';
+  static const String urgentYesHint = 'Ada batas waktu dekat.';
+  static const String urgentNo = 'Tidak mendesak';
+  static const String urgentNoHint = 'Masih ada waktu.';
+  static const String importanceResultLead = 'Masuk ke kuadran';
+  static const String importanceUseLevels = 'Pakai prioritas biasa';
+  static const String importanceNote =
+      'Pengguna memilih satu metode di Pengaturan > Cara menilai prioritas; tautan ini hanya mengganti untuk tugas ini.';
+  static const String importanceDone = 'Selesai';
+  static const String importanceOpen = 'Coba penilaian penting & mendesak';
+
   // Tampilan Eisenhower (FR-P040).
   static const String eisenhowerTitle = 'Eisenhower';
   static const String quadrantDoNowName = 'Kerjakan sekarang';

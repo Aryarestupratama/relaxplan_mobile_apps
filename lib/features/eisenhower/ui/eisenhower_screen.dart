@@ -10,6 +10,7 @@ import 'package:relaxplan/core/theme/rb_icons.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/features/categories/state/category_providers.dart';
 import 'package:relaxplan/features/eisenhower/state/quadrant.dart';
+import 'package:relaxplan/features/eisenhower/ui/importance_sheet.dart';
 import 'package:relaxplan/features/settings/state/settings_providers.dart';
 import 'package:relaxplan/features/tasks/data/task_draft.dart';
 import 'package:relaxplan/features/tasks/data/task_values.dart';
@@ -39,26 +40,9 @@ class _EisenhowerScreenState extends ConsumerState<EisenhowerScreen> {
     super.dispose();
   }
 
-  static String _name(Quadrant q) => switch (q) {
-    Quadrant.doNow => AppTexts.quadrantDoNowName,
-    Quadrant.schedule => AppTexts.quadrantSchedule,
-    Quadrant.quick => AppTexts.quadrantQuickName,
-    Quadrant.reduce => AppTexts.quadrantReduce,
-  };
-
-  static String _hint(Quadrant q) => switch (q) {
-    Quadrant.doNow => AppTexts.quadrantDoNowHint,
-    Quadrant.schedule => AppTexts.quadrantScheduleHint,
-    Quadrant.quick => AppTexts.quadrantQuickHint,
-    Quadrant.reduce => AppTexts.quadrantReduceHint,
-  };
-
-  static IconData _icon(Quadrant q) => switch (q) {
-    Quadrant.doNow => RbIcons.quadrantDo,
-    Quadrant.schedule => RbIcons.calendar,
-    Quadrant.quick => RbIcons.quadrantQuick,
-    Quadrant.reduce => RbIcons.quadrantReduce,
-  };
+  static String _name(Quadrant q) => quadrantName(q);
+  static String _hint(Quadrant q) => quadrantHint(q);
+  static IconData _icon(Quadrant q) => quadrantIcon(q);
 
   @override
   Widget build(BuildContext context) {
@@ -200,6 +184,11 @@ class _EisenhowerScreenState extends ConsumerState<EisenhowerScreen> {
             ),
             icon: const Icon(RbIcons.add, size: RbSize.iconSmall),
             label: Text(AppTexts.quadrantAdd(_name(q))),
+          ),
+          TextButton(
+            key: const Key('open_importance'),
+            onPressed: () => showImportanceSheet(context),
+            child: const Text(AppTexts.importanceOpen),
           ),
           SizedBox(height: space.md),
           SurfaceCard(
