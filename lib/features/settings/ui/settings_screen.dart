@@ -242,7 +242,8 @@ class SettingsScreen extends ConsumerWidget {
                     icon: RbIcons.flag,
                     title: AppTexts.settingsPriorityRow,
                     value: AppTexts.settingsPriorityValue,
-                    onTap: () => _soon(context),
+                    onTap: () =>
+                        unawaited(context.push(AppRoutes.priorityMethod)),
                   ),
                   SettingsTile(
                     icon: RbIcons.uncategorized,

@@ -54,6 +54,9 @@ abstract final class AppRoutes {
   static const String statsShare = '/statistics/recap/share';
   static const String themeSettings = '/settings/theme';
 
+  /// Cara menilai prioritas (FR-P040, hanya tampilan).
+  static const String priorityMethod = '/settings/priority';
+
   /// Pengaturan tidur dan istirahat (SCR-P31, FR-P025).
   static const String sleepSettings = '/settings/sleep';
 

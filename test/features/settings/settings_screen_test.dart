@@ -130,6 +130,7 @@ Widget _app(_FakeActions actions, {Stream<SettingsRow>? settings}) {
         AppRoutes.reminders,
         AppRoutes.sleepSettings,
         AppRoutes.themeSettings,
+        AppRoutes.priorityMethod,
         AppRoutes.categorySettings,
         AppRoutes.editProfile,
         AppRoutes.terms,
@@ -205,7 +206,6 @@ void main() {
 
     for (final String label in <String>[
       AppTexts.settingsHealthRow,
-      AppTexts.settingsPriorityRow,
       AppTexts.settingsHelpRow,
     ]) {
       await tester.ensureVisible(find.text(label));
@@ -218,6 +218,20 @@ void main() {
       await tester.pumpAndSettle();
     }
     expect(actions.calls, isEmpty);
+  });
+
+  testWidgets('baris Prioritas membuka layar Cara menilai prioritas', (
+    tester,
+  ) async {
+    _useTallScreen(tester);
+    await tester.pumpWidget(_app(_FakeActions()));
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text(AppTexts.settingsPriorityRow));
+    await tester.tap(find.text(AppTexts.settingsPriorityRow));
+    await tester.pumpAndSettle();
+
+    expect(find.text('layar:${AppRoutes.priorityMethod}'), findsOneWidget);
   });
 
   testWidgets('Ubah profil membuka layar Ubah profil', (tester) async {

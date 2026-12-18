@@ -31,6 +31,23 @@ abstract final class AppTexts {
       'Coba kata kunci lain, atau tambahkan sebagai tugas baru.';
   static const String searchAddTask = 'Tambah sebagai tugas';
 
+  // Cara menilai prioritas (FR-P040).
+  static const String priorityMethodTitle = 'Cara menilai prioritas';
+  static const String priorityMethodIntro =
+      'Pilih satu cara supaya tugasmu tidak terasa rumit.';
+  static const String priorityMethodLevel = 'Prioritas biasa';
+  static const String priorityMethodLevelHint = 'Tinggi, Sedang, atau Rendah.';
+  static const String priorityMethodMatrix = 'Penting & mendesak';
+  static const String priorityMethodMatrixHint =
+      'Dua pertanyaan singkat, tugas masuk ke kuadran Eisenhower.';
+  static const String quadrantDo = 'Kerjakan';
+  static const String quadrantSchedule = 'Jadwalkan';
+  static const String quadrantQuick = 'Singkat';
+  static const String quadrantReduce = 'Kurangi';
+  static const String priorityMethodNote =
+      'Tugas yang sudah ada tidak berubah. Kamu bisa mengganti cara ini kapan saja.';
+  static const String priorityMethodSave = 'Simpan pengaturan';
+
   // Tugas (TASK-P032).
   static const String tasksTitle = 'Tugas';
   static const String addTask = 'Tambah tugas';

@@ -91,6 +91,9 @@ abstract final class RbIcons {
   /// Jam belajar favorit (SCR-P13): Pagi memakai [sunrise], Malam [sleep].
   static const IconData periodNoon = LucideIcons.sun;
   static const IconData periodAfternoon = LucideIcons.sunset;
+  static const IconData quadrantDo = LucideIcons.flame;
+  static const IconData quadrantQuick = LucideIcons.users;
+  static const IconData quadrantReduce = LucideIcons.circleMinus;
   static const IconData radioOff = LucideIcons.circle;
   static const IconData lockKeyhole = LucideIcons.lockKeyhole;
   static const IconData lock = LucideIcons.lock;
