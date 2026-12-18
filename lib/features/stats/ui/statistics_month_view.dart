@@ -19,6 +19,7 @@ class StatisticsMonthView extends StatelessWidget {
     required this.now,
     required this.onSoon,
     this.onFocus,
+    this.onSleep,
     super.key,
   });
 
@@ -28,6 +29,9 @@ class StatisticsMonthView extends StatelessWidget {
 
   /// Membuka rincian Waktu fokus; bawaan "segera hadir" ([onSoon]).
   final VoidCallback? onFocus;
+
+  /// Membuka rincian Tidur & istirahat; bawaan "segera hadir" ([onSoon]).
+  final VoidCallback? onSleep;
 
   bool get _isCurrent =>
       stats.month.year == now.year && stats.month.month == now.month;
@@ -61,7 +65,7 @@ class StatisticsMonthView extends StatelessWidget {
           tint: colors.softPeach,
           label: AppTexts.statsSleep,
           value: '–',
-          onTap: onSoon,
+          onTap: onSleep ?? onSoon,
         ),
         SizedBox(height: space.sm),
         _perWeek(context),

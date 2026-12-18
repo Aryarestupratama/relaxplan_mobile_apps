@@ -73,6 +73,18 @@ abstract final class AppRoutes {
     },
   ).toString();
 
+  /// Rincian Tidur & istirahat (mockup Tidur & istirahat); kueri periode
+  /// sama dengan [statsFocus]. Belum ada data tidur (OQ-P99a).
+  static const String statsSleep = '/statistics/sleep';
+
+  static String statsSleepPath({bool month = false, int offset = 0}) => Uri(
+    path: statsSleep,
+    queryParameters: <String, String>{
+      if (month) statsMonthQuery: '1',
+      if (offset != 0) statsOffsetQuery: '$offset',
+    },
+  ).toString();
+
   /// Rekap minggu (SCR-P42, mockup 44).
   static const String statsRecap = '/statistics/recap';
 

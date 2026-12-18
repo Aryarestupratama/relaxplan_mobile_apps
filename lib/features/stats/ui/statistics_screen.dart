@@ -184,6 +184,11 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
                 ),
                 now: now,
                 onSoon: _soon,
+                onSleep: () => unawaited(
+                  context.push(
+                    AppRoutes.statsSleepPath(month: true, offset: _monthOffset),
+                  ),
+                ),
                 onFocus: () => unawaited(
                   context.push(
                     AppRoutes.statsFocusPath(month: true, offset: _monthOffset),
@@ -223,7 +228,9 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
               tint: colors.softPeach,
               label: AppTexts.statsSleep,
               value: '–',
-              onTap: _soon,
+              onTap: () => unawaited(
+                context.push(AppRoutes.statsSleepPath(offset: _offset)),
+              ),
             ),
             SizedBox(height: space.sm),
             _chart(stats, today),

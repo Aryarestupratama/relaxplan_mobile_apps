@@ -1664,6 +1664,28 @@ abstract final class AppTexts {
   static const String focusTimeThanks =
       'Setiap sesi kecil itu berarti. Terima kasih sudah bertahan.';
 
+  // Statistik, Tidur & istirahat (mockup Tidur & istirahat, FR-P033).
+  static const String sleepStatsTitle = 'Tidur & istirahat';
+  static String sleepStatsAverage(bool month) =>
+      month ? 'Rata-rata tidur bulan ini' : 'Rata-rata tidur minggu ini';
+  static String sleepStatsTarget(int minutes) =>
+      'Target ${sleepTargetValue(minutes)}';
+  static const String sleepStatsPerNight = 'Tidur per malam';
+  static const String sleepStatsPerWeek = 'Tidur per minggu';
+  static const String sleepStatsNoData =
+      'Catatan tidur belum tersedia, jadi grafik ini masih kosong.';
+  static const String sleepStatsHabits = 'Kebiasaan tidurmu';
+  static const String sleepStatsAvgBed = 'Jam tidur rata-rata';
+  static const String sleepStatsAvgWake = 'Bangun rata-rata';
+  static const String sleepStatsConflicts = 'Bentrok jam tidur';
+  static const String sleepStatsStepTitle = 'Satu langkah kecil untuk malam ini';
+  static String sleepStatsStepBody(String bedtime) =>
+      'Geser tugas yang melewati jam ${clockText(bedtime)} ke besok pagi. '
+      'Tidurmu juga penting.';
+  static const String sleepStatsStepAction = 'Lihat jadwal malam ini';
+  static const String sleepStatsReminder = 'Pengingat tidur';
+  static const String sleepStatsReminderCaption = 'Atur di Pengaturan';
+
   // Rekap minggu (SCR-P42, mockup 44, FR-P033).
   static const String recapTitle = 'Minggu ini, kamu sudah luar biasa';
   static const String recapTitleQuiet = 'Minggu ini boleh berjalan pelan';
