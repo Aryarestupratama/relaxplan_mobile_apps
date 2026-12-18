@@ -45,6 +45,7 @@ import 'package:relaxplan/features/settings/ui/settings_screen.dart';
 import 'package:relaxplan/features/settings/ui/sleep_settings_screen.dart';
 import 'package:relaxplan/features/settings/ui/theme_screen.dart';
 import 'package:relaxplan/features/shell/ui/main_shell.dart';
+import 'package:relaxplan/features/stats/ui/focus_time_screen.dart';
 import 'package:relaxplan/features/stats/ui/recap_screen.dart';
 import 'package:relaxplan/features/stats/ui/share_recap_screen.dart';
 import 'package:relaxplan/features/stats/ui/statistics_screen.dart';
@@ -179,6 +180,18 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.statistics,
         builder: (context, state) => const StatisticsScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.statsFocus,
+        builder: (context, state) => FocusTimeScreen(
+          initialMonth:
+              state.uri.queryParameters[AppRoutes.statsMonthQuery] == '1',
+          initialOffset:
+              int.tryParse(
+                state.uri.queryParameters[AppRoutes.statsOffsetQuery] ?? '',
+              ) ??
+              0,
+        ),
       ),
       GoRoute(
         path: AppRoutes.statsRecap,

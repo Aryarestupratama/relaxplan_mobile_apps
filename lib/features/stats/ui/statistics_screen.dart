@@ -184,6 +184,11 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
                 ),
                 now: now,
                 onSoon: _soon,
+                onFocus: () => unawaited(
+                  context.push(
+                    AppRoutes.statsFocusPath(month: true, offset: _monthOffset),
+                  ),
+                ),
               )
             else ...<Widget>[
             SurfaceCard(
@@ -208,7 +213,9 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
               tint: colors.softSky,
               label: AppTexts.statsFocus,
               value: AppTexts.statsDuration(stats.focusSeconds),
-              onTap: _soon,
+              onTap: () => unawaited(
+                context.push(AppRoutes.statsFocusPath(offset: _offset)),
+              ),
             ),
             // Belum ada data tidur yang dicatat; jangan tampilkan angka palsu.
             StatsMetricTile(

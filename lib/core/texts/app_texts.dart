@@ -1619,6 +1619,51 @@ abstract final class AppTexts {
   static const String statsLongestFocus = 'Sesi fokus terpanjang';
   static String statsLongestFocusBody(int minutes) => '$minutes menit';
 
+  // Rincian Waktu fokus (mockup Waktu fokus, FR-P033).
+  static String focusTimeTotal(bool month) =>
+      month ? 'Total bulan ini' : 'Total minggu ini';
+  static String focusTimeSessions(int n, int averageMinutes) =>
+      '$n sesi Pomodoro, rata-rata $averageMinutes menit.';
+  static const String focusTimeEmpty =
+      'Belum ada sesi fokus di sini. Tidak apa-apa, mulai kapan pun '
+      'kamu siap.';
+  static const String focusTimePerDay = 'Fokus per hari';
+  static const String focusTimePerWeek = 'Fokus per minggu';
+  static String focusTimeWeekShort(int index) => 'M${index + 1}';
+  static String focusTimeBarLabel(String label, int seconds) =>
+      '$label: ${statsDuration(seconds)}';
+  static String focusTimeLong(int seconds) {
+    final int minutes = seconds ~/ 60;
+    if (minutes < 60) {
+      return '$minutes menit';
+    }
+    return minutes % 60 == 0
+        ? '${minutes ~/ 60} jam'
+        : '${minutes ~/ 60} jam ${minutes % 60} menit';
+  }
+
+  static String focusTimeSummary(int seconds, String best) =>
+      '${focusTimeLong(seconds)} fokus, terbanyak di $best.';
+  static String focusTimeWeekName(int index) => 'minggu ke-${index + 1}';
+  static const String focusTimeHours = 'Jam paling fokus';
+  static String focusTimeWindow(int start) =>
+      '${start.toString().padLeft(2, '0')}–'
+      '${(start + 3).toString().padLeft(2, '0')}';
+  static String focusTimeBestWindow(String part) =>
+      'Kamu paling fokus di $part hari. Coba jadwalkan tugas berat di jam '
+      'itu.';
+  static const List<String> focusTimeDayParts = <String>[
+    'pagi', 'pagi', 'siang', 'sore', 'malam', 'malam',
+  ];
+  static String focusTimeWindowTotal(String range, int seconds) => seconds == 0
+      ? 'Belum ada sesi fokus di jam $range.'
+      : 'Di jam $range kamu fokus ${focusTimeLong(seconds)}.';
+  static const String focusTimePerTask = 'Per tugas';
+  static String focusTimeTaskCaption(String title, int seconds) =>
+      '$title – ${statsDuration(seconds)}';
+  static const String focusTimeThanks =
+      'Setiap sesi kecil itu berarti. Terima kasih sudah bertahan.';
+
   // Rekap minggu (SCR-P42, mockup 44, FR-P033).
   static const String recapTitle = 'Minggu ini, kamu sudah luar biasa';
   static const String recapTitleQuiet = 'Minggu ini boleh berjalan pelan';

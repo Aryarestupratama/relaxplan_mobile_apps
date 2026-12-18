@@ -59,6 +59,20 @@ abstract final class AppRoutes {
   /// Tema warna (SCR-P38, mockup 37); baru halaman, belum menyimpan.
   static const String statistics = '/statistics';
 
+  /// Rincian Waktu fokus (mockup Waktu fokus); kueri [statsMonthQuery] dan
+  /// [statsOffsetQuery] memilih periode awal.
+  static const String statsFocus = '/statistics/focus';
+  static const String statsMonthQuery = 'month';
+  static const String statsOffsetQuery = 'offset';
+
+  static String statsFocusPath({bool month = false, int offset = 0}) => Uri(
+    path: statsFocus,
+    queryParameters: <String, String>{
+      if (month) statsMonthQuery: '1',
+      if (offset != 0) statsOffsetQuery: '$offset',
+    },
+  ).toString();
+
   /// Rekap minggu (SCR-P42, mockup 44).
   static const String statsRecap = '/statistics/recap';
 
