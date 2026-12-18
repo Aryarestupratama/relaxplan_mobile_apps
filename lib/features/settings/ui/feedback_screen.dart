@@ -49,7 +49,6 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.rbColors;
     final space = context.rbSpace;
     final text = context.rbText;
 
@@ -135,11 +134,6 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
                         ),
                       ],
                     ),
-                  ),
-                  SizedBox(height: space.md),
-                  SurfaceCard(
-                    color: colors.softLavender,
-                    child: Text(AppTexts.feedbackNote, style: text.small),
                   ),
                 ],
               ),

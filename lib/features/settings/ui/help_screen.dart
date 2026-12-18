@@ -166,11 +166,6 @@ class _HelpScreenState extends State<HelpScreen> {
               AppTexts.helpEmailAddress,
               _soon,
             ),
-            SizedBox(height: space.md),
-            SurfaceCard(
-              color: colors.softLavender,
-              child: Text(AppTexts.helpNote, style: text.small),
-            ),
           ],
         ),
       ),

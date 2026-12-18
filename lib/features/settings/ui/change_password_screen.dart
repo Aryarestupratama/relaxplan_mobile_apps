@@ -5,7 +5,6 @@ import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/features/auth/ui/password_rules.dart';
 import 'package:relaxplan/shared/widgets/password_field.dart';
 import 'package:relaxplan/shared/widgets/snack.dart';
-import 'package:relaxplan/shared/widgets/surface_card.dart';
 
 /// Ubah kata sandi (mockup, sub-layar Ubah profil). Hanya tampilan: isian
 /// diperiksa di perangkat, tetapi belum dikirim ke server (OQ-P107).
@@ -57,7 +56,6 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
   Widget build(BuildContext context) {
     final space = context.rbSpace;
     final text = context.rbText;
-    final colors = context.rbColors;
 
     return Scaffold(
       appBar: AppBar(),
@@ -116,11 +114,6 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                           Snack.show(context, AppTexts.settingsSoon),
                       child: const Text(AppTexts.forgotPasswordLink),
                     ),
-                  ),
-                  SizedBox(height: space.md),
-                  SurfaceCard(
-                    color: colors.softLavender,
-                    child: Text(AppTexts.changePasswordNote, style: text.small),
                   ),
                 ],
               ),

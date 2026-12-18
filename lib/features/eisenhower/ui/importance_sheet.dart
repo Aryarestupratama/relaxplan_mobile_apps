@@ -170,7 +170,6 @@ class _ImportanceBodyState extends State<_ImportanceBody> {
               child: const Text(AppTexts.importanceUseLevels),
             ),
           ),
-          Text(AppTexts.importanceNote, style: text.small),
           SizedBox(height: space.lg),
           FilledButton(
             key: const Key('importance_done'),

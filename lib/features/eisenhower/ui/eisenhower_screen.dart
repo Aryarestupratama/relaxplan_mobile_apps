@@ -190,11 +190,6 @@ class _EisenhowerScreenState extends ConsumerState<EisenhowerScreen> {
             onPressed: () => showImportanceSheet(context),
             child: const Text(AppTexts.importanceOpen),
           ),
-          SizedBox(height: space.md),
-          SurfaceCard(
-            color: colors.surfaceAlt,
-            child: Text(AppTexts.quadrantNote, style: text.small),
-          ),
         ],
       );
     }

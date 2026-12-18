@@ -229,6 +229,7 @@ Simpan 5 entri terakhir, satu baris pendek tiap entri. Entri lama dipindah ke `a
 
 | Tanggal | Ringkasan |
 |---|---|
+| 2026-12-18 | P083 kotak "Catatan desain & aksesibilitas" (anotasi mockup) dihapus dari layar dan `app_texts.dart`: Eisenhower, Penilaian, Kanban, Bantuan, Kirim masukan, Tentang, Ubah kata sandi; menunggu uji. |
 | 2026-12-18 | Pencarian lolos uji (founder); Done. P083 Cara menilai prioritas dibangun hanya tampilan (pilihan tidak disimpan, OQ-P74), menunggu uji. |
 | 2026-12-18 | TASK-P116 lolos uji (founder); Done. P083 Pencarian diselaraskan (tugas, catatan, nama lampiran), menunggu uji; selisih di OQ-P103. |
 | 2026-12-18 | TASK-P115 lolos uji (founder); Done. TASK-P116 Notifikasi belum aktif dan galat umum (mockup 46, 47) dibangun, menunggu uji. Next: P082. |

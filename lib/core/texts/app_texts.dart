@@ -38,8 +38,6 @@ abstract final class AppTexts {
   static const String aboutRate = 'Beri nilai Relaxplan';
   static const String aboutEcosystem =
       'Relaxplan adalah bagian dari ekosistem Relaxboss.';
-  static const String aboutNote =
-      'Area sentuh setiap baris minimal 48 x 48dp, pesan galat pada form terhubung ke kolom dengan ikon + teks, baris lipat mengumumkan statusnya, dan teks panjang membungkus tanpa terpotong.';
 
   // Kirim masukan.
   static const String feedbackTitle = 'Kirim masukan';
@@ -56,8 +54,6 @@ abstract final class AppTexts {
   static const String feedbackDeviceHint =
       'Versi aplikasi dan tipe HP, tanpa data pribadi.';
   static const String feedbackSend = 'Kirim masukan';
-  static const String feedbackNote =
-      'Chip memakai warna soft + tepi primary + ikon centang. Area sentuh minimal 48 x 48dp, pesan galat terhubung ke kolom dengan ikon + teks, dan teks panjang membungkus tanpa terpotong.';
 
   // Bantuan dan umpan balik (naskah awal, OQ-P108).
   static const String helpTitle = 'Bantuan & umpan balik';
@@ -68,8 +64,6 @@ abstract final class AppTexts {
   static const String helpFeedbackHint = 'Ceritakan ide atau kendalamu.';
   static const String helpEmail = 'Email dukungan';
   static const String helpEmailAddress = 'dukungan@relaxboss.id';
-  static const String helpNote =
-      'Pertanyaan mengumumkan status buka atau tutup ke pembaca layar (aria-expanded). Area sentuh minimal 48 x 48dp, pesan galat terhubung ke kolom dengan ikon dan teks, dan teks panjang membungkus tanpa terpotong.';
   static const String faqAiQ = 'Bagaimana cara AI membagi tugas?';
   static const String faqAiA =
       'Kamu memasukkan nama tugas, deadline, dan waktu per hari. Relaxplan menyusun porsi dan jam per hari, dan kamu bisa mengubahnya sebelum menerapkan.';
@@ -97,8 +91,6 @@ abstract final class AppTexts {
       'Isi kata sandi saat ini dulu, ya.';
   static const String changePasswordMismatch = 'Kata sandi belum sama. Coba lagi ya.';
   static const String changePasswordSave = 'Simpan kata sandi';
-  static const String changePasswordNote =
-      'Pesan galat terhubung ke kolom terkait dan tampil sebagai ikon dan teks amber. Area sentuh minimal 48 x 48dp, dan teks panjang membungkus tanpa terpotong.';
 
   // Pindahkan tugas (alternatif seret kartu).
   static const String moveTaskTitle = 'Pindahkan tugas';
@@ -129,8 +121,6 @@ abstract final class AppTexts {
       'Ini hanya saran lembut, bukan batas keras.';
   static const String kanbanEmpty = 'Belum ada tugas di sini';
   static const String kanbanAdd = 'Tambah tugas';
-  static const String kanbanNote =
-      'Pindahkan kartu lewat ikon pegangan. Progres memakai padanan teks, area sentuh minimal 48 x 48dp, dan animasi menghormati prefers-reduced-motion.';
 
   // Penilaian Penting dan Mendesak (FR-P040).
   static const String importanceTitle = 'Seberapa pentingnya?';
@@ -148,8 +138,6 @@ abstract final class AppTexts {
   static const String urgentNoHint = 'Masih ada waktu.';
   static const String importanceResultLead = 'Masuk ke kuadran';
   static const String importanceUseLevels = 'Pakai prioritas biasa';
-  static const String importanceNote =
-      'Pengguna memilih satu metode di Pengaturan > Cara menilai prioritas; tautan ini hanya mengganti untuk tugas ini.';
   static const String importanceDone = 'Selesai';
   static const String importanceOpen = 'Coba penilaian penting & mendesak';
 
@@ -166,8 +154,6 @@ abstract final class AppTexts {
       'Fokus ke $n tugas ini dulu, sisanya bisa digeser.';
   static const String heavyDayAction = 'Bagi dengan AI';
   static String quadrantAdd(String name) => 'Tambah ke $name';
-  static const String quadrantNote =
-      'Warna kuadran selalu disertai ikon dan label teks. Geser kiri atau kanan untuk pindah kuadran.';
 
   // Cara menilai prioritas (FR-P040).
   static const String priorityMethodTitle = 'Cara menilai prioritas';

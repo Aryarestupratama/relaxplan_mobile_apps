@@ -208,11 +208,6 @@ class _KanbanScreenState extends ConsumerState<KanbanScreen> {
             icon: const Icon(RbIcons.add, size: RbSize.iconSmall),
             label: const Text(AppTexts.kanbanAdd),
           ),
-          SizedBox(height: space.md),
-          SurfaceCard(
-            color: colors.surfaceAlt,
-            child: Text(AppTexts.kanbanNote, style: text.small),
-          ),
         ],
       );
     }

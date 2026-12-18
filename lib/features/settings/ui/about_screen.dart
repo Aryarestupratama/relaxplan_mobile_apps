@@ -132,11 +132,6 @@ class AboutScreen extends ConsumerWidget {
               style: text.small,
               textAlign: TextAlign.center,
             ),
-            SizedBox(height: space.lg),
-            SurfaceCard(
-              color: colors.softLavender,
-              child: Text(AppTexts.aboutNote, style: text.small),
-            ),
           ],
         ),
       ),
