@@ -7,7 +7,7 @@ enum ViewOption {
   list(available: true),
   schedule(available: true),
   eisenhower(available: false),
-  kanban(available: false);
+  kanban(available: true);
 
   const ViewOption({required this.available});
 

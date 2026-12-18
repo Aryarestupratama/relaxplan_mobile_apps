@@ -31,6 +31,26 @@ abstract final class AppTexts {
       'Coba kata kunci lain, atau tambahkan sebagai tugas baru.';
   static const String searchAddTask = 'Tambah sebagai tugas';
 
+  // Kanban.
+  static const String kanbanTodo = 'Belum';
+  static const String kanbanDoing = 'Dikerjakan';
+  static const String kanbanDone = 'Selesai';
+  static const String kanbanTodoTitle = 'Belum dikerjakan';
+  static const String kanbanDoingTitle = 'Sedang dikerjakan';
+  static const String kanbanDoneTitle = 'Sudah selesai';
+  static const String kanbanMoveTitle = 'Pindahkan ke';
+  static String kanbanMove(String title) => 'Pindahkan kartu: $title';
+  static String kanbanProgress(int done, int total) =>
+      'Subtugas selesai $done dari $total';
+  static String kanbanSuggested(int n, int max) =>
+      '$n dari $max tugas disarankan';
+  static const String kanbanSoftNote =
+      'Ini hanya saran lembut, bukan batas keras.';
+  static const String kanbanEmpty = 'Belum ada tugas di sini';
+  static const String kanbanAdd = 'Tambah tugas';
+  static const String kanbanNote =
+      'Pindahkan kartu lewat ikon pegangan. Progres memakai padanan teks, area sentuh minimal 48 x 48dp, dan animasi menghormati prefers-reduced-motion.';
+
   // Penilaian Penting dan Mendesak (FR-P040).
   static const String importanceTitle = 'Seberapa pentingnya?';
   static const String importanceIntro =

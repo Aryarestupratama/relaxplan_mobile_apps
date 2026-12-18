@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:relaxplan/core/router/app_routes.dart';
@@ -129,6 +131,13 @@ class _ViewOptionsState extends State<_ViewOptions> {
   }
 
   void _apply() {
+    if (_selected == ViewOption.kanban) {
+      // Kanban adalah layar sendiri, bukan salah satu ScheduleView.
+      final GoRouter router = GoRouter.of(context);
+      Navigator.of(context).pop();
+      unawaited(router.push<void>(AppRoutes.kanban));
+      return;
+    }
     Navigator.of(context).pop(_selected.resolve(widget.current));
   }
 }

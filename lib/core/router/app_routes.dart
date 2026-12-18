@@ -55,6 +55,9 @@ abstract final class AppRoutes {
   static const String themeSettings = '/settings/theme';
 
   /// Cara menilai prioritas (FR-P040, hanya tampilan).
+  /// Tampilan Kanban (kolom status tugas).
+  static const String kanban = '/tasks/kanban';
+
   /// Tampilan Eisenhower (FR-P040, hanya tampilan).
   static const String eisenhower = '/tasks/eisenhower';
 

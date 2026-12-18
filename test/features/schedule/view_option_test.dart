@@ -21,9 +21,9 @@ void main() {
     }
   });
 
-  test('Eisenhower dan Kanban belum tersedia dan tidak punya tampilan', () {
+  test('Eisenhower belum tersedia; Kanban membuka layar sendiri', () {
     expect(ViewOption.eisenhower.available, isFalse);
-    expect(ViewOption.kanban.available, isFalse);
+    expect(ViewOption.kanban.available, isTrue);
     expect(ViewOption.eisenhower.resolve(ScheduleView.week), isNull);
     expect(ViewOption.kanban.resolve(ScheduleView.list), isNull);
     expect(ViewOption.list.available, isTrue);

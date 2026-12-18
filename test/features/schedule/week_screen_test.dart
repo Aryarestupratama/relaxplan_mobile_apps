@@ -689,10 +689,10 @@ void main() {
     expect(find.byKey(const Key('view_option_eisenhower')), findsOneWidget);
     expect(find.byKey(const Key('view_option_kanban')), findsOneWidget);
     expect(find.text('Terapkan tampilan'), findsOneWidget);
-    expect(find.text('Segera hadir'), findsNWidgets(2));
+    expect(find.text('Segera hadir'), findsNWidgets(1));
 
-    // Eisenhower dan Kanban tidak dapat dipilih (Fase 4).
-    await tester.tap(find.byKey(const Key('view_option_kanban')));
+    // Eisenhower tidak dapat dipilih (Fase 4).
+    await tester.tap(find.byKey(const Key('view_option_eisenhower')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('view_apply')));
     await tester.pumpAndSettle();

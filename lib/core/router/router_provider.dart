@@ -34,6 +34,7 @@ import 'package:relaxplan/features/schedule/state/schedule_view.dart';
 import 'package:relaxplan/features/schedule/ui/schedule_screen.dart';
 import 'package:relaxplan/features/search/ui/search_screen.dart';
 import 'package:relaxplan/features/eisenhower/ui/eisenhower_screen.dart';
+import 'package:relaxplan/features/kanban/ui/kanban_screen.dart';
 import 'package:relaxplan/features/settings/ui/priority_method_screen.dart';
 import 'package:relaxplan/features/settings/ui/edit_profile_screen.dart';
 import 'package:relaxplan/features/settings/ui/settings_screen.dart';
@@ -166,6 +167,10 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.statsShare,
         builder: (context, state) => const ShareRecapScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.kanban,
+        builder: (context, state) => const KanbanScreen(),
       ),
       GoRoute(
         path: AppRoutes.eisenhower,
