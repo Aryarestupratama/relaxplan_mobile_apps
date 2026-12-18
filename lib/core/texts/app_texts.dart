@@ -904,6 +904,7 @@ abstract final class AppTexts {
   static const String deleteAccountConfirmLabel =
       'Ketik hapus untuk melanjutkan';
   static const String deleteAccountDone = 'Akunmu sudah dihapus.';
+  static String legalUpdated(String date) => 'Terakhir diperbarui $date';
   static const String legalLoadFailed =
       'Teksnya belum bisa dibuka. Coba lagi, ya.';
 

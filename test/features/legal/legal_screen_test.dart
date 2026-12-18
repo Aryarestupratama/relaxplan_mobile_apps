@@ -53,6 +53,18 @@ void main() {
       expect(find.text('butir uji'), findsOneWidget);
     });
 
+    testWidgets('baris Diperbarui tampil sebagai keterangan di bawah judul', (
+      tester,
+    ) async {
+      await _pump(tester, LegalKind.terms, (String path) async {
+        return '# Ketentuan uji\n\nDiperbarui: 8 Desember 2026\n\nIsi.\n';
+      });
+
+      expect(find.text('Terakhir diperbarui 8 Desember 2026'), findsOneWidget);
+      expect(find.text('Diperbarui: 8 Desember 2026'), findsNothing);
+      expect(find.text('Isi.'), findsOneWidget);
+    });
+
     testWidgets('kebijakan privasi membaca berkas privasi', (tester) async {
       String? requested;
       await _pump(tester, LegalKind.privacy, (String path) async {

@@ -44,6 +44,8 @@ class LegalScreen extends ConsumerWidget {
   }
 }
 
+const String _updatedPrefix = 'Diperbarui:';
+
 class _LegalBody extends StatelessWidget {
   const _LegalBody({required this.document});
 
@@ -92,6 +94,19 @@ class _LegalBody extends StatelessWidget {
       }
     }
 
+    // Baris "Diperbarui: <tanggal>" tampil sebagai keterangan di bawah judul
+    // (mockup Syarat & ketentuan), bukan sebagai paragraf.
+    final List<LegalBlock> blocks = document.blocks;
+    String? updated;
+    if (blocks.isNotEmpty &&
+        blocks.first is LegalParagraph &&
+        blocks.first.text.startsWith(_updatedPrefix)) {
+      updated = blocks.first.text.substring(_updatedPrefix.length).trim();
+    }
+    final Iterable<LegalBlock> rest = updated == null
+        ? blocks
+        : blocks.skip(1);
+
     return ListView(
       padding: EdgeInsets.fromLTRB(
         space.guestPadding,
@@ -101,7 +116,16 @@ class _LegalBody extends StatelessWidget {
       ),
       children: <Widget>[
         Semantics(header: true, child: Text(document.title, style: text.h1)),
-        ...document.blocks.map(block),
+        if (updated != null)
+          Padding(
+            padding: EdgeInsets.only(top: space.sm),
+            child: Text(
+              AppTexts.legalUpdated(updated),
+              key: const Key('legal_updated'),
+              style: text.small,
+            ),
+          ),
+        ...rest.map(block),
       ],
     );
   }
