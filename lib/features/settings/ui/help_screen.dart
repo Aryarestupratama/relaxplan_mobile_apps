@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:relaxplan/core/router/app_routes.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
@@ -82,12 +84,18 @@ class _HelpScreenState extends State<HelpScreen> {
       );
     }
 
-    Widget contact(Key key, IconData icon, String title, String hint) =>
+    Widget contact(
+      Key key,
+      IconData icon,
+      String title,
+      String hint,
+      VoidCallback onTap,
+    ) =>
         Padding(
           padding: EdgeInsets.only(bottom: space.sm),
           child: SurfaceCard(
             key: key,
-            onTap: _soon,
+            onTap: onTap,
             child: Row(
               children: <Widget>[
                 Container(
@@ -149,12 +157,14 @@ class _HelpScreenState extends State<HelpScreen> {
               RbIcons.feedback,
               AppTexts.helpFeedback,
               AppTexts.helpFeedbackHint,
+              () => context.push(AppRoutes.feedback),
             ),
             contact(
               const Key('help_email'),
               RbIcons.mail,
               AppTexts.helpEmail,
               AppTexts.helpEmailAddress,
+              _soon,
             ),
             SizedBox(height: space.md),
             SurfaceCard(

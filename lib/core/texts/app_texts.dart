@@ -31,6 +31,24 @@ abstract final class AppTexts {
       'Coba kata kunci lain, atau tambahkan sebagai tugas baru.';
   static const String searchAddTask = 'Tambah sebagai tugas';
 
+  // Kirim masukan.
+  static const String feedbackTitle = 'Kirim masukan';
+  static const String feedbackIntro =
+      'Masukanmu membantu Relaxplan jadi lebih nyaman.';
+  static const String feedbackKindLabel = 'Jenis masukan';
+  static const String feedbackIdea = 'Ide';
+  static const String feedbackIssue = 'Kendala';
+  static const String feedbackOther = 'Lainnya';
+  static const String feedbackMessageLabel = 'Ceritakan di sini';
+  static const String feedbackMessageHint = 'Tulis ide atau kendalamu.';
+  static const String feedbackEmpty = 'Tulis masukanmu dulu, ya.';
+  static const String feedbackDevice = 'Sertakan info perangkat';
+  static const String feedbackDeviceHint =
+      'Versi aplikasi dan tipe HP, tanpa data pribadi.';
+  static const String feedbackSend = 'Kirim masukan';
+  static const String feedbackNote =
+      'Chip memakai warna soft + tepi primary + ikon centang. Area sentuh minimal 48 x 48dp, pesan galat terhubung ke kolom dengan ikon + teks, dan teks panjang membungkus tanpa terpotong.';
+
   // Bantuan dan umpan balik (naskah awal, OQ-P108).
   static const String helpTitle = 'Bantuan & umpan balik';
   static const String helpIntro = 'Ada yang bingung? Cari jawabannya di sini.';
