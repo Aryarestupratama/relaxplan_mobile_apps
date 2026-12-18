@@ -12,7 +12,7 @@ Dibaca pertama setiap sesi (RULE-P001); prosedur kerja ada di `docs/Workflow.md`
 |---|---|
 | Tahap | Fase 1 dibangun (TASK-P062 persiapan rilis tersisa, paling akhir). Fase 2 dibangun. Fase 3 (Catatan) dibangun kecuali lampiran (P094 Blocked). **Rilis satu kali setelah semua fitur** (OQ-P28). |
 | Redesign UI | TASK-P083 (selaras mockup) dikerjakan per kelompok. Semua kelompok yang diserahkan sampai 2026-12-15 sudah selaras dan dikonfirmasi founder: Onboarding (diulang 2x), Penyiapan, Masuk, Daftar, Beranda (isi dan kosong), Tambah tugas, Bagi dengan AI (input, memuat, pratinjau, sukses), Jadwal (minggu, bulan), Detail tugas, Pilih tampilan, Fokus (siap mulai, berjalan, istirahat, ringkasan), Pengaturan, Tidur dan istirahat, Notifikasi, Dialog bentrok jam tidur, Catatan (baru dan ubah, Tracker). Beranda (mockup 8, 8b, 9) dan Tambah tugas serta Tenggat dan pengingat (mockup 10 dan 11, termasuk pengingat per tugas: kolom `reminder_offsets`, Drift skema 7, migration web `000031`) dikonfirmasi lolos uji oleh founder 2026-12-16. Detail tugas (ulang, mockup 12) dikonfirmasi lolos uji founder 2026-12-16. Bagi dengan AI, input (ulang, mockup 13; sisi tampilan) dikonfirmasi lolos uji founder 2026-12-16. Tidak ada kelompok Doing. Bagi dengan AI penuh (mockup 13 s.d. 17; TASK-P096 s.d. P098) lolos uji founder 2026-12-16; **hold TASK-P083 dicabut**, dilanjutkan saat mockup berikutnya diserahkan. Rincian per layar di `archive/selisih-mockup-2026-12-15.md`. |
-| Berikutnya | **TASK-P082** (uji Fase 2 di perangkat nyata); Tentang Relaxplan Done. Syarat & ketentuan diselaraskan (P083) menunggu uji founder. P104 menunggu OQ-P87; P105 menunggu OQ-P104 dan OQ-P105. |
+| Berikutnya | **TASK-P082** (uji Fase 2 di perangkat nyata); Semua kelompok P083 yang diserahkan sudah lolos uji (2026-12-18). P104 menunggu OQ-P87; P105 menunggu OQ-P104 dan OQ-P105. |
 | Pemblokir | Tidak ada yang menahan P082. Keputusan founder yang masih menunggu: lihat bagian 4. |
 | Keputusan terbaru | 2026-12-13: navigasi bawah mengikuti desain Stitch (Beranda, Jadwal, "+", Fokus, Catatan; OQ-DP2). 2026-12-12: rilis menunggu semua fitur, tanpa rilis bertahap (OQ-P28; Fase 3 dan 4 dikerjakan sebelum rilis); teks tugas tidak melewati `CrisisDetector` (OQ-P5; RULE-P047 tidak berlaku); kontak asli Healing119.id dipakai (OQ-P27; nomor dicoba ditelepon sebelum rilis); halaman web `/privasi` dan `/ketentuan` tidak diubah (OQ-P21); teks Privasi dan toko tidak boleh mengklaim enkripsi data tugas (OQ-P14 ditunda). |
 | Identitas | Paket Dart `relaxplan`; ID aplikasi `id.my.relaxboss.relaxplan`; nama "Relaxplan" dipakai (OQ-P9); Android dulu. |
@@ -57,7 +57,7 @@ Fase 1: TASK-P001 s.d. P061 dan P063 **Done** (kecuali P062 di bawah).
 | TASK-P078 | Dialog bentrok jam tidur (SCR-P32) | Done |
 | TASK-P079 | Kotak Notifikasi lokal (SCR-P33) | Done |
 | TASK-P080 | Pencarian tugas (SCR-P34) | Done |
-| TASK-P083 | Selaraskan semua UI dengan mockup (RULE-P056), per kelompok saat mockup diserahkan; Done bila semua kelompok yang diserahkan selaras dan diuji | **Done** untuk semua kelompok yang diserahkan; terakhir Catatan daftar (32), Catatan baru (33), Detail catatan (34), Tracker (35) lolos uji founder 2026-12-17. Dibuka lagi bila mockup baru diserahkan |
+| TASK-P083 | Selaraskan semua UI dengan mockup (RULE-P056), per kelompok saat mockup diserahkan; Done bila semua kelompok yang diserahkan selaras dan diuji | **Done** untuk semua kelompok yang diserahkan; terakhir kotak anotasi dihapus, Kebijakan privasi, dialog Keluar, dan Statistik Bulan ini lolos uji founder 2026-12-18. Dibuka lagi bila mockup baru diserahkan |
 | TASK-P090 | Backend: `relaxplan_notes` dan sinkron `note` | Done |
 | TASK-P091 | Drift dan `SyncEngine` untuk catatan | Done |
 | TASK-P092 | Daftar Catatan | Done |
@@ -232,6 +232,7 @@ Simpan 5 entri terakhir, satu baris pendek tiap entri. Entri lama dipindah ke `a
 
 | Tanggal | Ringkasan |
 |---|---|
+| 2026-12-18 | Statistik Bulan ini lolos uji tes dan manual (founder); P083 Done. Next: P082 (belum dikerjakan). |
 | 2026-12-18 | Dialog Keluar lolos uji (founder). P083 Statistik, tab Bulan ini dibangun dari data lokal (ringkasan, per minggu, kalender, kategori, sorotan), menunggu uji; selisih di OQ-P113. |
 | 2026-12-18 | Kebijakan privasi lolos uji (founder). P083 Dialog Keluar diselaraskan (dialog khusus, tombol Batal utama), menunggu uji; selisih di OQ-P112. |
 | 2026-12-18 | Kotak anotasi lolos uji (founder). P083 Kebijakan privasi diselaraskan (kartu "Singkatnya"; layar legal dipakai bersama Syarat), menunggu uji; selisih di OQ-P111. |
