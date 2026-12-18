@@ -36,6 +36,7 @@ import 'package:relaxplan/features/search/ui/search_screen.dart';
 import 'package:relaxplan/features/eisenhower/ui/eisenhower_screen.dart';
 import 'package:relaxplan/features/kanban/ui/kanban_screen.dart';
 import 'package:relaxplan/features/settings/ui/change_password_screen.dart';
+import 'package:relaxplan/features/settings/ui/help_screen.dart';
 import 'package:relaxplan/features/settings/ui/priority_method_screen.dart';
 import 'package:relaxplan/features/settings/ui/edit_profile_screen.dart';
 import 'package:relaxplan/features/settings/ui/settings_screen.dart';
@@ -148,6 +149,10 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.settings,
         builder: (context, state) => const SettingsScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.help,
+        builder: (context, state) => const HelpScreen(),
       ),
       GoRoute(
         path: AppRoutes.changePassword,

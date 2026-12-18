@@ -31,6 +31,33 @@ abstract final class AppTexts {
       'Coba kata kunci lain, atau tambahkan sebagai tugas baru.';
   static const String searchAddTask = 'Tambah sebagai tugas';
 
+  // Bantuan dan umpan balik (naskah awal, OQ-P108).
+  static const String helpTitle = 'Bantuan & umpan balik';
+  static const String helpIntro = 'Ada yang bingung? Cari jawabannya di sini.';
+  static const String helpFaqHeading = 'Pertanyaan umum';
+  static const String helpContactHeading = 'Hubungi kami';
+  static const String helpFeedback = 'Kirim masukan';
+  static const String helpFeedbackHint = 'Ceritakan ide atau kendalamu.';
+  static const String helpEmail = 'Email dukungan';
+  static const String helpEmailAddress = 'dukungan@relaxboss.id';
+  static const String helpNote =
+      'Pertanyaan mengumumkan status buka atau tutup ke pembaca layar (aria-expanded). Area sentuh minimal 48 x 48dp, pesan galat terhubung ke kolom dengan ikon dan teks, dan teks panjang membungkus tanpa terpotong.';
+  static const String faqAiQ = 'Bagaimana cara AI membagi tugas?';
+  static const String faqAiA =
+      'Kamu memasukkan nama tugas, deadline, dan waktu per hari. Relaxplan menyusun porsi dan jam per hari, dan kamu bisa mengubahnya sebelum menerapkan.';
+  static const String faqReminderQ = 'Kenapa pengingat tidak muncul?';
+  static const String faqReminderA =
+      'Pastikan izin notifikasi untuk Relaxplan aktif di pengaturan ponselmu, dan pengingat sudah dinyalakan di Pengaturan > Pengingat. Mode hemat baterai di beberapa ponsel juga bisa menunda pengingat.';
+  static const String faqThemeQ = 'Bagaimana mengubah tema?';
+  static const String faqThemeA =
+      'Buka Pengaturan, cari bagian Tampilan, lalu pilih Tema dan warna yang kamu suka.';
+  static const String faqSleepQ = 'Apakah data tidurku dibagikan?';
+  static const String faqSleepA =
+      'Data tidur dipakai untuk jadwal dan pengingat istirahatmu. Rincian lengkapnya ada di Kebijakan privasi di Pengaturan.';
+  static const String faqDeleteQ = 'Bagaimana menghapus akun?';
+  static const String faqDeleteA =
+      'Buka Pengaturan, gulir ke bagian bawah, lalu pilih Hapus akun. Kamu akan diminta konfirmasi sebelum akunmu dihapus.';
+
   // Ubah kata sandi.
   static const String changePasswordTitle = 'Ubah kata sandi';
   static const String changePasswordIntro =

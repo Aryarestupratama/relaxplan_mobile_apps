@@ -131,6 +131,7 @@ Widget _app(_FakeActions actions, {Stream<SettingsRow>? settings}) {
         AppRoutes.sleepSettings,
         AppRoutes.themeSettings,
         AppRoutes.priorityMethod,
+        AppRoutes.help,
         AppRoutes.categorySettings,
         AppRoutes.editProfile,
         AppRoutes.terms,
@@ -206,7 +207,6 @@ void main() {
 
     for (final String label in <String>[
       AppTexts.settingsHealthRow,
-      AppTexts.settingsHelpRow,
     ]) {
       await tester.ensureVisible(find.text(label));
       await tester.tap(find.text(label));
@@ -232,6 +232,20 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('layar:${AppRoutes.priorityMethod}'), findsOneWidget);
+  });
+
+  testWidgets('baris Bantuan membuka layar Bantuan & umpan balik', (
+    tester,
+  ) async {
+    _useTallScreen(tester);
+    await tester.pumpWidget(_app(_FakeActions()));
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text(AppTexts.settingsHelpRow));
+    await tester.tap(find.text(AppTexts.settingsHelpRow));
+    await tester.pumpAndSettle();
+
+    expect(find.text('layar:${AppRoutes.help}'), findsOneWidget);
   });
 
   testWidgets('Ubah profil membuka layar Ubah profil', (tester) async {

@@ -330,7 +330,7 @@ class SettingsScreen extends ConsumerWidget {
                   SettingsTile(
                     icon: RbIcons.feedback,
                     title: AppTexts.settingsHelpRow,
-                    onTap: () => _soon(context),
+                    onTap: () => unawaited(context.push(AppRoutes.help)),
                   ),
                   SettingsTile(
                     icon: RbIcons.info,
