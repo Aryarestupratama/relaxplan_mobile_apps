@@ -12,9 +12,11 @@ import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
 import 'package:relaxplan/core/theme/rb_radius.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
-import 'package:relaxplan/features/categories/state/category_providers.dart';
+import 'package:relaxplan/features/stats/state/month_stats.dart';
 import 'package:relaxplan/features/stats/state/stats_providers.dart';
 import 'package:relaxplan/features/stats/state/week_stats.dart';
+import 'package:relaxplan/features/stats/ui/statistics_month_view.dart';
+import 'package:relaxplan/features/stats/ui/stats_tiles.dart';
 import 'package:relaxplan/features/tasks/state/task_providers.dart';
 import 'package:relaxplan/shared/widgets/snack.dart';
 import 'package:relaxplan/shared/widgets/surface_card.dart';
@@ -30,6 +32,10 @@ class StatisticsScreen extends ConsumerStatefulWidget {
 class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
   /// 0 = minggu berjalan, -1 = minggu lalu, dan seterusnya.
   int _offset = 0;
+
+  /// Tab Bulan ini; 0 = bulan berjalan, -1 = bulan lalu, dan seterusnya.
+  bool _month = false;
+  int _monthOffset = 0;
 
   void _soon() => Snack.show(context, AppTexts.settingsSoon);
 
@@ -50,6 +56,7 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
       tasks: ref.watch(tasksProvider).value ?? const <Task>[],
       focus: ref.watch(statsFocusProvider).value ?? const <FocusSession>[],
     );
+    final DateTime monthDate = DateTime(now.year, now.month + _monthOffset, 1);
     // Indeks hari ini di minggu yang tampil; 7 bila minggu sudah lewat.
     final int today = _offset == 0 ? now.weekday - 1 : 7;
 
@@ -69,26 +76,63 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
               children: <Widget>[
                 IconButton(
                   key: const Key('stats_previous'),
-                  tooltip: AppTexts.statsPreviousWeek,
+                  tooltip: _month
+                      ? AppTexts.statsPreviousMonth
+                      : AppTexts.statsPreviousWeek,
                   icon: const Icon(RbIcons.chevronLeft),
-                  onPressed: () => setState(() => _offset--),
+                  onPressed: () => setState(() {
+                    if (_month) {
+                      _monthOffset--;
+                    } else {
+                      _offset--;
+                    }
+                  }),
                 ),
                 Expanded(
-                  child: Text(
-                    AppTexts.statsRange(
-                      monday,
-                      DateTime(monday.year, monday.month, monday.day + 6),
-                    ),
-                    textAlign: TextAlign.center,
-                    style: text.h3,
-                  ),
+                  child: _month
+                      ? Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: <Widget>[
+                            const ExcludeSemantics(
+                              child: Icon(
+                                RbIcons.calendar,
+                                size: RbSize.iconSmall,
+                              ),
+                            ),
+                            SizedBox(width: space.sm),
+                            Flexible(
+                              child: Text(
+                                AppTexts.statsMonthTitle(monthDate),
+                                key: const Key('stats_month_title'),
+                                textAlign: TextAlign.center,
+                                style: text.h3,
+                              ),
+                            ),
+                          ],
+                        )
+                      : Text(
+                          AppTexts.statsRange(
+                            monday,
+                            DateTime(monday.year, monday.month, monday.day + 6),
+                          ),
+                          textAlign: TextAlign.center,
+                          style: text.h3,
+                        ),
                 ),
                 IconButton(
                   key: const Key('stats_next'),
-                  tooltip: AppTexts.statsNextWeek,
+                  tooltip: _month
+                      ? AppTexts.statsNextMonth
+                      : AppTexts.statsNextWeek,
                   icon: const Icon(RbIcons.chevronRight),
-                  onPressed: _offset < 0
-                      ? () => setState(() => _offset++)
+                  onPressed: (_month ? _monthOffset : _offset) < 0
+                      ? () => setState(() {
+                          if (_month) {
+                            _monthOffset++;
+                          } else {
+                            _offset++;
+                          }
+                        })
                       : null,
                 ),
               ],
@@ -103,22 +147,45 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
               child: Row(
                 children: <Widget>[
                   Expanded(
-                    child: FilledButton(
-                      onPressed: () => setState(() => _offset = 0),
-                      child: const Text(AppTexts.statsThisWeek),
+                    child: _segment(
+                      const Key('stats_week'),
+                      AppTexts.statsThisWeek,
+                      selected: !_month,
+                      onTap: () => setState(() {
+                        _month = false;
+                        _offset = 0;
+                      }),
                     ),
                   ),
                   Expanded(
-                    child: TextButton(
-                      key: const Key('stats_month'),
-                      onPressed: _soon,
-                      child: const Text(AppTexts.statsThisMonth),
+                    child: _segment(
+                      const Key('stats_month'),
+                      AppTexts.statsThisMonth,
+                      selected: _month,
+                      onTap: () => setState(() {
+                        _month = true;
+                        _monthOffset = 0;
+                      }),
                     ),
                   ),
                 ],
               ),
             ),
             SizedBox(height: space.lg),
+            if (_month)
+              StatisticsMonthView(
+                stats: MonthStats.from(
+                  month: monthDate,
+                  now: now,
+                  tasks: ref.watch(tasksProvider).value ?? const <Task>[],
+                  focus:
+                      ref.watch(statsFocusProvider).value ??
+                      const <FocusSession>[],
+                ),
+                now: now,
+                onSoon: _soon,
+              )
+            else ...<Widget>[
             SurfaceCard(
               color: colors.softLavender,
               child: Text(
@@ -129,17 +196,33 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
               ),
             ),
             SizedBox(height: space.lg),
-            _metric(RbIcons.check, colors.softMint, AppTexts.statsDone,
-                '${stats.done}'),
-            _metric(RbIcons.focus, colors.softSky, AppTexts.statsFocus,
-                AppTexts.statsDuration(stats.focusSeconds)),
+            StatsMetricTile(
+              icon: RbIcons.check,
+              tint: colors.softMint,
+              label: AppTexts.statsDone,
+              value: '${stats.done}',
+              onTap: _soon,
+            ),
+            StatsMetricTile(
+              icon: RbIcons.focus,
+              tint: colors.softSky,
+              label: AppTexts.statsFocus,
+              value: AppTexts.statsDuration(stats.focusSeconds),
+              onTap: _soon,
+            ),
             // Belum ada data tidur yang dicatat; jangan tampilkan angka palsu.
-            _metric(RbIcons.sleep, colors.softPeach, AppTexts.statsSleep, '–'),
+            StatsMetricTile(
+              icon: RbIcons.sleep,
+              tint: colors.softPeach,
+              label: AppTexts.statsSleep,
+              value: '–',
+              onTap: _soon,
+            ),
             SizedBox(height: space.sm),
             _chart(stats, today),
             if (stats.byCategory.isNotEmpty) ...<Widget>[
               SizedBox(height: space.lg),
-              _categories(stats),
+              StatsCategoryCard(entries: stats.byCategory),
             ],
             SizedBox(height: space.lg),
             SurfaceCard(
@@ -152,37 +235,22 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
                 ],
               ),
             ),
+            ],
           ],
         ),
       ),
     );
   }
 
-  Widget _metric(IconData icon, Color tint, String label, String value) {
-    final space = context.rbSpace;
-    return Padding(
-      padding: EdgeInsets.only(bottom: space.sm),
-      child: SurfaceCard(
-        onTap: _soon,
-        child: Row(
-          children: <Widget>[
-            Container(
-              padding: EdgeInsets.all(space.sm),
-              decoration: BoxDecoration(
-                color: tint,
-                borderRadius: RbRadius.card,
-              ),
-              child: Icon(icon, color: context.rbColors.primary),
-            ),
-            SizedBox(width: space.md),
-            Expanded(child: Text(label, style: context.rbText.small)),
-            Text(value, style: context.rbText.h3),
-            SizedBox(width: space.sm),
-            const Icon(RbIcons.chevronRight),
-          ],
-        ),
-      ),
-    );
+  Widget _segment(
+    Key key,
+    String label, {
+    required bool selected,
+    required VoidCallback onTap,
+  }) {
+    return selected
+        ? FilledButton(key: key, onPressed: onTap, child: Text(label))
+        : TextButton(key: key, onPressed: onTap, child: Text(label));
   }
 
   Widget _chart(WeekStats stats, int today) {
@@ -265,75 +333,6 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
               style: text.caption.copyWith(color: colors.textSecondary),
             ),
           ],
-        ],
-      ),
-    );
-  }
-
-  Widget _categories(WeekStats stats) {
-    final colors = context.rbColors;
-    final text = context.rbText;
-    final space = context.rbSpace;
-    final Map<String, Category> map = ref.watch(categoryMapProvider);
-
-    return SurfaceCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Text(AppTexts.statsPerCategory, style: text.h3),
-          SizedBox(height: space.md),
-          Row(
-            children: <Widget>[
-              for (final entry in stats.byCategory)
-                Expanded(
-                  flex: entry.value,
-                  child: Container(
-                    height: space.sm,
-                    margin: EdgeInsets.only(right: space.xs),
-                    decoration: BoxDecoration(
-                      color: colors.primary,
-                      borderRadius: RbRadius.pill,
-                    ),
-                  ),
-                ),
-            ],
-          ),
-          for (final entry in stats.byCategory)
-            Padding(
-              padding: EdgeInsets.only(top: space.md),
-              child: Row(
-                children: <Widget>[
-                  Container(
-                    width: space.sm,
-                    height: space.sm,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: map[entry.key] == null
-                          ? colors.textMuted
-                          : colors.categoryDot(map[entry.key]!.colorKey),
-                    ),
-                  ),
-                  SizedBox(width: space.sm),
-                  Icon(
-                    map[entry.key] == null
-                        ? RbIcons.uncategorized
-                        : RbIcons.category(map[entry.key]!.iconKey),
-                    size: RbSize.iconSmall,
-                  ),
-                  SizedBox(width: space.sm),
-                  Expanded(
-                    child: Text(
-                      map[entry.key]?.name ?? AppTexts.statsNoCategory,
-                      style: text.small,
-                    ),
-                  ),
-                  Text(
-                    AppTexts.statsTaskCount(entry.value),
-                    style: text.caption,
-                  ),
-                ],
-              ),
-            ),
         ],
       ),
     );

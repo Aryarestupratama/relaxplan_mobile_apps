@@ -1581,6 +1581,44 @@ abstract final class AppTexts {
   static String statsSummary(int n, List<String> days) =>
       '$n tugas selesai, terbanyak di ${days.join(' dan ')}.';
 
+  // Statistik, tab Bulan ini.
+  static const List<String> statsMonthNames = <String>[
+    'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+    'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember',
+  ];
+  static String statsMonthTitle(DateTime month) =>
+      '${statsMonthNames[month.month - 1]} ${month.year}';
+  static const String statsPreviousMonth = 'Bulan sebelumnya';
+  static const String statsNextMonth = 'Bulan berikutnya';
+  static const String statsMonthWarm = 'Bulan yang hangat.';
+  static String statsMonthPraiseNow(int n, int day) =>
+      'Sudah $n tugas kamu selesaikan sampai tanggal $day. '
+      'Terus pelan-pelan ya.';
+  static String statsMonthPraisePast(int n, String month) =>
+      '$n tugas kamu selesaikan sepanjang $month. Terus pelan-pelan ya.';
+  static String statsMonthUp(int n, String previous) =>
+      'Naik $n dari $previous';
+  static const String statsMonthPerWeek = 'Tugas selesai per minggu';
+  static String statsWeekLabel(DateTime from, DateTime to) =>
+      from.month == to.month
+      ? '${from.day}–${to.day} ${statsMonths[to.month - 1]}'
+      : '${from.day} ${statsMonths[from.month - 1]}–'
+            '${to.day} ${statsMonths[to.month - 1]}';
+  static String statsMonthSummary(int n, String week) =>
+      '$n tugas selesai, terbanyak di minggu $week.';
+  static const String statsMonthDays = 'Hari kamu menyelesaikan tugas';
+  static String statsMonthDaysCount(int done, int total) =>
+      '$done dari $total hari kamu menyelesaikan tugas';
+  static const String statsMonthLegend = 'Ada tugas selesai';
+  static String statsMonthDayLabel(int day, String month, bool done) =>
+      done ? '$day $month, ada tugas selesai' : '$day $month';
+  static const String statsMonthHighlights = 'Sorotan bulan ini';
+  static String statsBestWeek(String week) => 'Minggu terbaikmu: $week';
+  static String statsBestWeekBody(int tasks, int focusSeconds) =>
+      '$tasks tugas dan ${statsDuration(focusSeconds)} fokus';
+  static const String statsLongestFocus = 'Sesi fokus terpanjang';
+  static String statsLongestFocusBody(int minutes) => '$minutes menit';
+
   // Rekap minggu (SCR-P42, mockup 44, FR-P033).
   static const String recapTitle = 'Minggu ini, kamu sudah luar biasa';
   static const String recapTitleQuiet = 'Minggu ini boleh berjalan pelan';
