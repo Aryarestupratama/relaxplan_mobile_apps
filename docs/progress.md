@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Progress
-Version: 5.21 | Status: Living document | Last updated: 2026-12-18
+Version: 5.22 | Status: Living document | Last updated: 2026-12-18
 Owner: Founder (solo developer)
 
 Dibaca pertama setiap sesi (RULE-P001); prosedur kerja ada di `docs/Workflow.md`. Dokumen ini sengaja ringkas (target <= 12 KB): satu baris per task, hanya Pertanyaan Terbuka yang belum selesai, dan 5 entri log terakhir. Riwayat lengkap ada di `docs/archive/` (lihat bagian 7); baca hanya bila perlu menelusuri keputusan lama.
@@ -12,7 +12,7 @@ Dibaca pertama setiap sesi (RULE-P001); prosedur kerja ada di `docs/Workflow.md`
 |---|---|
 | Tahap | Fase 1 dibangun (TASK-P062 persiapan rilis tersisa, paling akhir). Fase 2 dibangun. Fase 3 (Catatan) dibangun kecuali lampiran (P094 Blocked). **Rilis satu kali setelah semua fitur** (OQ-P28). |
 | Redesign UI | TASK-P083 (selaras mockup) dikerjakan per kelompok. Semua kelompok yang diserahkan sampai 2026-12-15 sudah selaras dan dikonfirmasi founder: Onboarding (diulang 2x), Penyiapan, Masuk, Daftar, Beranda (isi dan kosong), Tambah tugas, Bagi dengan AI (input, memuat, pratinjau, sukses), Jadwal (minggu, bulan), Detail tugas, Pilih tampilan, Fokus (siap mulai, berjalan, istirahat, ringkasan), Pengaturan, Tidur dan istirahat, Notifikasi, Dialog bentrok jam tidur, Catatan (baru dan ubah, Tracker). Beranda (mockup 8, 8b, 9) dan Tambah tugas serta Tenggat dan pengingat (mockup 10 dan 11, termasuk pengingat per tugas: kolom `reminder_offsets`, Drift skema 7, migration web `000031`) dikonfirmasi lolos uji oleh founder 2026-12-16. Detail tugas (ulang, mockup 12) dikonfirmasi lolos uji founder 2026-12-16. Bagi dengan AI, input (ulang, mockup 13; sisi tampilan) dikonfirmasi lolos uji founder 2026-12-16. Tidak ada kelompok Doing. Bagi dengan AI penuh (mockup 13 s.d. 17; TASK-P096 s.d. P098) lolos uji founder 2026-12-16; **hold TASK-P083 dicabut**, dilanjutkan saat mockup berikutnya diserahkan. Rincian per layar di `archive/selisih-mockup-2026-12-15.md`. |
-| Berikutnya | **TASK-P082** (uji Fase 2; mulai dengan `flutter test` penuh setelah P120 dikonfirmasi di perangkat nyata). Semua kelompok P083 yang diserahkan sudah lolos uji (2026-12-18). P104 menunggu OQ-P87; P105 menunggu OQ-P104 dan OQ-P105. |
+| Berikutnya | **TASK-P082** (uji Fase 2; mulai dengan `flutter test` penuh). Semua kelompok P083 yang diserahkan sudah lolos uji (2026-12-18). P104 menunggu OQ-P87; P105 menunggu OQ-P104 dan OQ-P105. |
 | Pemblokir | Tidak ada yang menahan P082. Keputusan founder yang masih menunggu: lihat bagian 4. |
 | Keputusan terbaru | 2026-12-13: navigasi bawah mengikuti desain Stitch (Beranda, Jadwal, "+", Fokus, Catatan; OQ-DP2). 2026-12-12: rilis menunggu semua fitur, tanpa rilis bertahap (OQ-P28; Fase 3 dan 4 dikerjakan sebelum rilis); teks tugas tidak melewati `CrisisDetector` (OQ-P5; RULE-P047 tidak berlaku); kontak asli Healing119.id dipakai (OQ-P27; nomor dicoba ditelepon sebelum rilis); halaman web `/privasi` dan `/ketentuan` tidak diubah (OQ-P21); teks Privasi dan toko tidak boleh mengklaim enkripsi data tugas (OQ-P14 ditunda). |
 | Identitas | Paket Dart `relaxplan`; ID aplikasi `id.my.relaxboss.relaxplan`; nama "Relaxplan" dipakai (OQ-P9); Android dulu. |
@@ -94,7 +94,7 @@ Fase 1: TASK-P001 s.d. P061 dan P063 **Done** (kecuali P062 di bawah).
 | TASK-P105 | Prioritas "Pakai penilaian penting & mendesak" di sheet Prioritas (Eisenhower, mockup 10 dan 29) | **Blocked** (Fase 4, OQ-P74) |
 | TASK-P095 | Tracker belajar | Done |
 | TASK-P119 | Mobile: terapkan keputusan OQ 2026-12-18 (`archive/oq-diputuskan-2026-12-18.md`): Pencarian terakhir disimpan lokal permanen (P103a); kotak centang hasil tugas di Pencarian dikembalikan (P103b); saklar "sembunyikan judul" dihapus, judul notifikasi selalu tampil (P11; Architecture 6.3 langkah 5); kartu Penyimpanan tampil "–" saat pemakaian belum diketahui (P90); batas waktu klien AI 25 detik (P33). Kartu Singkatnya sudah tanpa "mengunduh" (hanya komentar kode). Lolos uji (founder 2026-12-18) | Done |
-| TASK-P120 | Web: batas waktu AI server 20 detik total (P33); `/split` `minutes_per_day` 15..720 (P34). Dibangun, menunggu uji founder (`php -l` lolos; Postman belum) | Doing |
+| TASK-P120 | Web: batas waktu AI server 20 detik total (P33); `/split` `minutes_per_day` 15..720 (P34). Lolos uji (founder 2026-12-18) | Done |
 | TASK-P082 | Uji Fase 2: pengingat tidur dan Pomodoro di perangkat nyata, `privacy_audit`, aksesibilitas layar baru (setelah P120 lolos uji) | Next |
 
 Urutan: P096 sampai P098 (jam AI) dan P099 sampai P101 (lampiran) berurutan di dalam kelompoknya; kelompok mana yang lebih dulu mengikuti prioritas founder. P082 paling akhir di Fase 2 dan butuh P083. P062 butuh P017 (Done); di hosting isi `RELAXPLAN_MIN_APP_VERSION` dan jalankan `config:cache` ulang setelah deploy.
@@ -213,6 +213,7 @@ Simpan 5 entri terakhir, satu baris pendek tiap entri. Entri lama dipindah ke `a
 
 | Tanggal | Ringkasan |
 |---|---|
+| 2026-12-18 | P120 (web) lolos uji (founder); Done. Next: P082. |
 | 2026-12-18 | P119 lolos uji (founder); Done. P120 (web) dibangun: `/split` 15..720, batas total AI `todo` 20 dtk; menunggu uji. Next: P082. |
 | 2026-12-18 | P119 dibangun (Pencarian terakhir permanen, kotak centang hasil Pencarian, saklar sembunyikan judul dihapus, kartu Penyimpanan "–", timeout AI klien 25 dtk); menunggu uji. Rules 0.8. Next: P120. |
 | 2026-12-18 | Semua OQ pada daftar founder diputuskan dan diarsipkan; RULE-P036 diubah (prompt todo buatan asisten). P119 (mobile) dan P120 (web) dibuat untuk perubahan kodenya. Next: P119. |
