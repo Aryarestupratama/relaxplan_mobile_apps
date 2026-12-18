@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Rules (Aturan Proyek)
-Version: 0.6 | Status: Draft | Last updated: 2026-12-17
+Version: 0.7 | Status: Draft | Last updated: 2026-12-18
 Depends on: PRD Relaxplan Mobile, Architecture Relaxplan Mobile, Schema Relaxplan Mobile, Design Relaxplan Mobile, Rules RelaxMate Mobile, Rules RelaxBoss (web) | Owner: Founder (solo developer)
 
 Dokumen ini adalah panduan kerja founder sebagai pengembang tunggal untuk **repo mobile Relaxplan (Flutter)**; bantuan AI boleh dipakai dengan tetap mengikuti seluruh aturan, melakukan verifikasi manual, dan tidak menganggap keluaran otomatis sebagai bukti kebenaran. Untuk pekerjaan di **repo web** (task backend `TASK-P01x` dan sejenisnya), `Rules.md` web tetap berlaku penuh; aturan di sini hanya menambah. Kata MUST, MUST NOT, SHOULD dipakai secara tegas. Kedalaman: **Lite**. Prinsip: sederhana, fungsi dulu, aman dulu.
@@ -60,7 +60,7 @@ Dokumen ini sengaja pendek: **catatan pemeriksaan per task dan log sesi ditulis 
 | RULE-P033 | **Waktu:** tenggat, jam tidur, dan tanggal catatan adalah tanggal dan jam lokal mengambang (ADR-P05), tidak dikonversi ke UTC. Cap waktu kejadian nyata (`created_at`, `updated_at`, `completed_at`, `started_at`) UTC ISO-8601. "Hari" tampilan mengikuti `day_start_hour`. Logika tanggal hanya lewat `core/time` (`DayClock`). |
 | RULE-P034 | **Offline-first:** UI membaca dari Drift. Setiap tulis pengguna MUST melalui repository dalam **satu transaksi** yang menulis baris lokal dan baris `outbox`; dilarang menulis langsung ke API dari UI atau menunggu server untuk menampilkan perubahan. |
 | RULE-P035 | **Sinkron:** mutasi idempoten (`mutation_id`), ID UUID dibuat klien, urutan mutasi induk sebelum anak, penulis terakhir menang (ADR-P03). Tidak ada pengulangan otomatis tanpa batas; pemicu sinkron hanya yang tercantum di Architecture 6.1. Mutasi yang ditolak server tidak diulang. |
-| RULE-P036 | Prompt AI tetap milik founder di backend (RULE-036 web). Aplikasi tidak memuat prompt. |
+| RULE-P036 | Prompt AI tetap di backend (RULE-036 web); aplikasi tidak memuat prompt. Prompt `todo` boleh ditulis asisten (diputuskan founder 2026-12-18, OQ-P32); founder dapat meninjau dan mengubahnya. |
 | RULE-P037 | **Basis data lokal:** skema berversi dengan migrasi Drift bernomor; setiap perubahan skema diuji manual dari versi aplikasi sebelumnya. Data lokal tidak boleh dihapus otomatis kecuali saat keluar akun, hapus akun, atau pemulihan yang dikonfirmasi pengguna. |
 | RULE-P038 | Waktu dari server ISO-8601; kursor sinkron diperlakukan buram dan diteruskan apa adanya. |
 | RULE-P039 | Tangani 401 dengan menghapus token dan kembali ke Masuk; jangan menampilkan galat teknis, jejak tumpukan, atau isi respons. |
