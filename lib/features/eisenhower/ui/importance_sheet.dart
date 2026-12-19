@@ -7,26 +7,58 @@ import 'package:relaxplan/features/eisenhower/state/quadrant.dart';
 import 'package:relaxplan/shared/widgets/app_bottom_sheet.dart';
 import 'package:relaxplan/shared/widgets/surface_card.dart';
 
+/// Hasil sheet penilaian: jawaban Penting dan Mendesak, atau pilihan
+/// "Pakai prioritas biasa" ([useLevels]).
+class ImportanceChoice {
+  const ImportanceChoice.rated({required this.important, required this.urgent})
+    : useLevels = false;
+
+  const ImportanceChoice.useLevels()
+    : important = null,
+      urgent = null,
+      useLevels = true;
+
+  final bool? important;
+  final bool? urgent;
+  final bool useLevels;
+}
+
 /// Sheet "Seberapa pentingnya?" (mockup Penilaian Penting dan Mendesak).
-/// Hanya tampilan: jawaban belum disimpan ke tugas (OQ-P105).
-Future<void> showImportanceSheet(BuildContext context) {
-  return AppBottomSheet.show<void>(
+/// Mengembalikan [ImportanceChoice] bila pengguna menekan "Selesai" atau
+/// "Pakai prioritas biasa"; null bila ditutup. Penyimpanan dilakukan
+/// pemanggil: formulir tugas (TASK-P105); dari halaman Eisenhower sheet ini
+/// hanya percobaan dan hasilnya tidak disimpan (OQ-P105).
+Future<ImportanceChoice?> showImportanceSheet(
+  BuildContext context, {
+  bool? initialImportant,
+  bool? initialUrgent,
+}) {
+  return AppBottomSheet.show<ImportanceChoice>(
     context,
     title: AppTexts.importanceTitle,
-    builder: (_) => const _ImportanceBody(),
+    builder: (_) => _ImportanceBody(
+      initialImportant: initialImportant ?? true,
+      initialUrgent: initialUrgent ?? true,
+    ),
   );
 }
 
 class _ImportanceBody extends StatefulWidget {
-  const _ImportanceBody();
+  const _ImportanceBody({
+    required this.initialImportant,
+    required this.initialUrgent,
+  });
+
+  final bool initialImportant;
+  final bool initialUrgent;
 
   @override
   State<_ImportanceBody> createState() => _ImportanceBodyState();
 }
 
 class _ImportanceBodyState extends State<_ImportanceBody> {
-  bool _important = true;
-  bool _urgent = true;
+  late bool _important = widget.initialImportant;
+  late bool _urgent = widget.initialUrgent;
 
   @override
   Widget build(BuildContext context) {
@@ -166,14 +198,18 @@ class _ImportanceBodyState extends State<_ImportanceBody> {
           Align(
             alignment: Alignment.centerLeft,
             child: TextButton(
-              onPressed: () => Navigator.of(context).maybePop(),
+              key: const Key('importance_use_levels'),
+              onPressed: () =>
+                  Navigator.of(context).pop(const ImportanceChoice.useLevels()),
               child: const Text(AppTexts.importanceUseLevels),
             ),
           ),
           SizedBox(height: space.lg),
           FilledButton(
             key: const Key('importance_done'),
-            onPressed: () => Navigator.of(context).maybePop(),
+            onPressed: () => Navigator.of(context).pop(
+              ImportanceChoice.rated(important: _important, urgent: _urgent),
+            ),
             child: const Text(AppTexts.importanceDone),
           ),
         ],

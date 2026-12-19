@@ -27,6 +27,16 @@ class _FakeAssessment implements AssessmentActions {
     calls.add('move:$id:${quadrant.name}');
     return true;
   }
+
+  @override
+  Future<bool> setAssessment(
+    String id, {
+    required bool important,
+    required bool urgent,
+  }) async {
+    calls.add('assess:$id:$important:$urgent');
+    return true;
+  }
 }
 
 Widget _app(_FakeAssessment actions) {

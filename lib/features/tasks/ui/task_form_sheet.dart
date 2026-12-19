@@ -19,10 +19,14 @@ import 'package:relaxplan/features/attachments/state/attachment_form_actions.dar
 import 'package:relaxplan/features/attachments/state/attachment_providers.dart';
 import 'package:relaxplan/features/attachments/ui/task_attachments_sheet.dart';
 import 'package:relaxplan/features/categories/state/category_providers.dart';
+import 'package:relaxplan/features/eisenhower/state/assessment_actions.dart';
+import 'package:relaxplan/features/eisenhower/state/quadrant.dart';
+import 'package:relaxplan/features/eisenhower/ui/importance_sheet.dart';
 import 'package:relaxplan/features/focus/data/focus_values.dart';
 import 'package:relaxplan/features/focus/state/focus_providers.dart';
 import 'package:relaxplan/features/notes/state/note_providers.dart';
 import 'package:relaxplan/features/planner/state/split_prefill.dart';
+import 'package:relaxplan/features/settings/state/settings_choices.dart';
 import 'package:relaxplan/features/settings/state/settings_providers.dart';
 import 'package:relaxplan/features/sleep/data/sleep_conflict_repository.dart';
 import 'package:relaxplan/features/sleep/state/sleep_conflict.dart';
@@ -93,6 +97,12 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
   late final TextEditingController _estimate;
   late String? _categoryId;
   late int _priority;
+
+  /// Penilaian Penting dan Mendesak (FR-P040a); kosong = belum dinilai.
+  /// [_assessmentDirty] hanya benar bila pengguna mengubahnya di formulir ini.
+  late bool? _important;
+  late bool? _urgent;
+  bool _assessmentDirty = false;
   late String? _dueDate;
   late String? _dueTime;
   late String? _startTime;
@@ -136,6 +146,8 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
     );
     _categoryId = task?.categoryId ?? prefill?.categoryId;
     _priority = task?.priority ?? TaskPriority.medium;
+    _important = task?.isImportant;
+    _urgent = task?.isUrgent;
     _dueDate = task?.dueDate ?? prefill?.dueDate;
     _dueTime = task?.dueTime;
     _startTime = task?.startTime ?? prefill?.startTime;
@@ -226,7 +238,50 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
     );
   }
 
+  /// Cara menilai prioritas (Pengaturan): `matrix` membuka sheet penilaian,
+  /// selain itu pilihan level (FR-P040a).
   Future<void> _pickPriority() async {
+    final String? method = ref.read(settingsProvider).value?.priorityMethod;
+    if (method != SettingsChoices.priorityMatrix) {
+      await _pickLevel();
+      return;
+    }
+    final ImportanceChoice? result = await showImportanceSheet(
+      context,
+      initialImportant: _important,
+      initialUrgent: _urgent,
+    );
+    if (result == null || !mounted) {
+      return;
+    }
+    if (result.useLevels) {
+      // Memilih level untuk tugas ini saja: penilaian awal tugas dipertahankan
+      // dan perubahan penilaian di formulir ini dibuang.
+      final Task? task = widget.task;
+      final int before = _priority;
+      await _pickLevel();
+      if (mounted && _priority != before) {
+        setState(() {
+          _important = task?.isImportant;
+          _urgent = task?.isUrgent;
+          _assessmentDirty = false;
+        });
+      }
+      return;
+    }
+    final bool important = result.important ?? true;
+    final bool urgent = result.urgent ?? true;
+    setState(() {
+      _important = important;
+      _urgent = urgent;
+      _assessmentDirty = true;
+      _priority = priorityFromQuadrant(
+        quadrantFrom(important: important, urgent: urgent),
+      );
+    });
+  }
+
+  Future<void> _pickLevel() async {
     final TaskChoice<int>? choice = await showTaskChoiceSheet<int>(
       context,
       title: AppTexts.pickPriorityTitle,
@@ -533,6 +588,8 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
       description: _description.text,
       categoryId: _categoryId,
       priority: _priority,
+      isImportant: _assessmentDirty ? _important : null,
+      isUrgent: _assessmentDirty ? _urgent : null,
       dueDate: _dueDate,
       dueTime: _dueTime,
       startTime: _dueDate == null ? null : _startTime,
@@ -565,7 +622,20 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
     }
     bool attachmentsOk = true;
     bool noteLinksOk = true;
+    bool assessmentOk = true;
     if (ok) {
+      // `update` mengabaikan penilaian; tugas yang ada menyimpannya lewat
+      // `setAssessment` (menurunkan prioritas dari kuadran, tenggat tetap).
+      final bool? important = _important;
+      final bool? urgent = _urgent;
+      if (task != null &&
+          _assessmentDirty &&
+          important != null &&
+          urgent != null) {
+        assessmentOk = await ref
+            .read(assessmentActionsProvider)
+            .setAssessment(task.id, important: important, urgent: urgent);
+      }
       await _rememberSleepPrompt(savedId);
       if (savedId != null && !_attachments.isEmpty) {
         attachmentsOk = await _applyAttachments(savedId);
@@ -584,6 +654,11 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
       Navigator.of(
         context,
       ).pop(task == null ? TaskFormOutcome.created : TaskFormOutcome.updated);
+      if (!assessmentOk) {
+        messenger?.showSnackBar(
+          const SnackBar(content: Text(AppTexts.errorGeneric)),
+        );
+      }
       if (!attachmentsOk) {
         messenger?.showSnackBar(
           const SnackBar(content: Text(AppTexts.attachmentsSomeNotSaved)),
