@@ -1,5 +1,5 @@
 # Relaxplan Mobile - PRD
-Version: 0.96 | Status: Draft | Last updated: 2026-12-19
+Version: 0.97 | Status: Draft | Last updated: 2026-12-19
 Depends on: PRD RelaxBoss (web), PRD RelaxMate Mobile, Architecture RelaxBoss (web), Rules RelaxBoss (web) | Owner: Founder (solo developer)
 
 Label klaim: `[Verified]` = ada sumber yang dicek, `[Inference]` = kesimpulan dari konteks, `[Assumption]` = asumsi yang bisa diubah. Kedalaman: **Lite**.
@@ -83,7 +83,7 @@ Dokumen ini adalah PRD aplikasi To-Do + Pomodoro yang disebut di PRD RelaxMate M
 | **1 - MVP** | Akun dan consent AI; onboarding dan penyiapan; to-do (tambah, ubah, hapus, prioritas, kategori bawaan, subtugas, tenggat, estimasi); Beranda dengan progres harian; pengingat deadline lokal; **sinkron offline-first**; **Bagi dengan AI + Terapkan**; Pengaturan dasar; hapus akun | Must |
 | **2 - Waktu dan istirahat** | Jadwal (minggu, bulan, timeline, deteksi bentrok); Pomodoro dengan jeda pengingat; pengingat tidur dan dialog bentrok jam tidur; kotak Notifikasi; pencarian | Must (rilis berikutnya) |
 | **3 - Belajar dan ringkasan** | Catatan belajar per tanggal dan tracker; lampiran file; statistik mingguan dan rekap; kategori kustom | Should |
-| **4 - Tampilan lain** | Tampilan Eisenhower (termasuk penilaian Penting dan Mendesak) dan Kanban | Could |
+| **4 - Tampilan lain** | Tampilan Eisenhower (termasuk penilaian Penting dan Mendesak) dan Kanban | Could (dikerjakan sebelum rilis, keputusan founder 2026-12-19) |
 | **Won't** | Lihat Non-goals | - |
 
 `[Assumption]` urutan fase mengikuti prioritas rangkuman awal: tinggi = to-do, skala prioritas, AI pembagi tugas, notifikasi HP; sedang = Pomodoro, pengingat tidur, lampiran; pelengkap = catatan belajar. Jadwal dengan deteksi bentrok masuk Fase 2 karena butuh jam pada tugas dan jam tidur. Pada Fase 1, pembagian AI membuat tugas per **hari** (tanpa jam), dengan estimasi menit.
@@ -185,8 +185,10 @@ Dokumen ini adalah PRD aplikasi To-Do + Pomodoro yang disebut di PRD RelaxMate M
 
 | ID | Requirement | Prioritas |
 |---|---|---|
-| FR-P040 | Tampilan Eisenhower MUST menampilkan satu kuadran per halaman dengan mini-map; penilaian lewat dua pertanyaan Penting dan Mendesak. Pengguna memilih **satu** cara menilai prioritas (level biasa atau Eisenhower) di Pengaturan. | Could |
-| FR-P041 | Tampilan Kanban MUST menampilkan satu kolom per halaman dan menyediakan sheet "Pindahkan tugas" sebagai alternatif seret. Batas jumlah kolom Dikerjakan hanya saran. | Could |
+| FR-P040 | Tampilan Eisenhower MUST menampilkan satu kuadran per halaman dengan mini-map. Empat kuadran: Kerjakan sekarang (penting, mendesak), Jadwalkan (penting, tidak mendesak), Delegasikan atau singkat (tidak penting, mendesak), Kurangi (tidak penting, tidak mendesak). Tugas yang belum dinilai ditempatkan dengan aturan turunan: penting = prioritas bukan Rendah, mendesak = tenggat paling lambat besok `[Assumption]` (OQ-P130b). | Could |
+| FR-P040a | Pengguna memilih **satu** cara menilai prioritas di Pengaturan: `level` (Tinggi, Sedang, Rendah) atau `matrix` (dua pertanyaan Penting dan Mendesak); pilihan disimpan dan disinkron (`priority_method`). Pada cara `matrix`, formulir tugas menyimpan penilaian (`is_important`, `is_urgent`, kosong = belum dinilai) dan prioritas level diturunkan otomatis dari kuadran `[Assumption]` (OQ-P130a). Mengubah cara tidak menghapus penilaian yang sudah ada. | Could |
+| FR-P040b | Pengguna MUST dapat memindahkan tugas antar kuadran dengan seret dan lewat sheet "Pindahkan tugas" sebagai alternatif; memindah mengubah penilaian, bukan tenggat. "Hari berat?" bukan bagian FR ini (TL-P03). | Could |
+| FR-P041 | Tampilan Kanban MUST menampilkan satu kolom per halaman dengan tiga kolom sesuai status tugas (Belum, Dikerjakan, Selesai), menyediakan seret kartu antar kolom dan sheet "Pindahkan tugas" sebagai alternatif. Pindah ke Selesai mengisi `completed_at`; kembali ke kolom lain mengosongkannya (aturan Schema ENT-P03). Batas jumlah kolom Dikerjakan (3) hanya saran. Avatar kolaborator tidak dibangun (TL-P07). | Could |
 
 **Lintas fitur**
 
@@ -301,3 +303,4 @@ Rincian dan alasan per paket di Architecture bagian 12.
 | 0.92 | 2026-12-17 | FR-P032: tipe xlsx dan docx, kuota 50 MB per pengguna, tautan bila penuh (OQ-P81). |
 | 0.95 | 2026-12-18 | FR-P035: catatan tidur manual, disinkron ke server (OQ-P99a, OQ-P115a diputuskan founder). |
 | 0.96 | 2026-12-19 | FR-P012a: estimasi tugas menjadi masukan opsional Bagi dengan AI (keputusan founder, menutup P104 sebagai TASK-P126 s.d. P128); FR-P018 menyebut estimasi. Cara pakai diputuskan founder 2026-12-19: isi awal waktu per hari dan peringatan kekurangan (OQ-P121). |
+| 0.97 | 2026-12-19 | Fase 4 dimajukan sebelum rilis (keputusan founder, OQ-P74 diputuskan): FR-P040 diperinci, FR-P040a (cara menilai prioritas disimpan, penilaian di tugas) dan FR-P040b (pindah kuadran) baru, FR-P041 diperinci (seret dan status). Asumsi di OQ-P130 (progress). Hanya docs. |
