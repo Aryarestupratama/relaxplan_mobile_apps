@@ -19,6 +19,29 @@ abstract final class RbMotion {
 
   static const Curve curve = Curves.easeOut;
 
+  /// Kurva animasi tugas P144 (OQ-P144): muncul, berulang, mendarat.
+  static const Curve appear = Curves.easeOutCubic;
+  static const Curve loop = Curves.easeInOutSine;
+  static const Curve land = Curves.easeOutBack;
+
+  /// Lama muncul: 300 sampai 500 ms.
+  static const Duration appearShort = Duration(milliseconds: 300);
+  static const Duration appearLong = Duration(milliseconds: 500);
+
+  /// Centang tergambar (`DrawnCheck`).
+  static const Duration drawnCheck = Duration(milliseconds: 450);
+
+  /// Angka naik dari 0 (`CountUp`).
+  static const Duration countUp = Duration(milliseconds: 600);
+
+  /// Geser muncul, 4 sampai 8 dp (dipakai `Staggered` sampai 12 dp).
+  static const double shift = 8;
+
+  /// Benar bila pengguna meminta pengurangan gerak: tampilkan keadaan
+  /// akhir tanpa gerak (RULE-P055).
+  static bool reduced(BuildContext context) =>
+      MediaQuery.disableAnimationsOf(context);
+
   /// Mengembalikan [Duration.zero] bila pengguna meminta pengurangan gerak.
   static Duration resolve(BuildContext context, Duration duration) {
     return MediaQuery.disableAnimationsOf(context) ? Duration.zero : duration;

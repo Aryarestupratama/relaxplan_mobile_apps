@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Design System dan Spesifikasi Layar
-Version: 0.76 | Status: Draft | Last updated: 2026-12-19
+Version: 0.77 | Status: Draft | Last updated: 2026-12-19
 Depends on: PRD Relaxplan Mobile, Architecture Relaxplan Mobile, Design RelaxMate Mobile, Design RelaxBoss (web) | Owner: Founder (solo developer)
 
 Label: `[Verified]` ada sumber, `[Assumption]` bisa diubah. Kedalaman: **Lite**. Platform: Android (phone) dulu, mode terang, portrait saja. Tata letak layar yang tidak tertulis dibangun sederhana (fungsi dulu) memakai token dan komponen di dokumen ini (RULE-P007). **Layar yang sudah dibangun: SCR-P18 (Pengaturan, Fase 1), SCR-P09 (Beranda), SCR-P10 (Tambah dan ubah tugas), SCR-P11 (Detail tugas), dan SCR-P12 (Tugas, tampilan Daftar), dan SCR-P03 s.d. SCR-P06 (Daftar, Masuk, Lupa kata sandi, Cek email), SCR-P20 (Hapus akun), SCR-P47 (teks Ketentuan dan Privasi), SCR-P22 (Perbarui aplikasi), SCR-P07 (Penyiapan, notifikasi dan jam tidur), SCR-P31 (Pengaturan tidur dan istirahat), SCR-P21 (Kontak bantuan), dan SCR-P02 (Onboarding); lihat bagian 4.**
@@ -110,7 +110,7 @@ Pemetaan ke `TextTheme` Material (diterapkan di `RbTheme`, TASK-P025): `headline
 - Jarak (basis 4): 4, 8, 12, 16, 24, 32, 48. Padding sisi layar 16 (24 untuk Onboarding dan layar tamu). Antar bagian 24, antar kartu 12, di dalam kartu 16.
 - Radius: 8 (input dan kontrol kecil), 12 (kartu), 24 (panel, sheet, dialog, wadah ilustrasi besar), pil penuh (chip, tombol, saklar).
 - Bayangan diturunkan dari `primary`: kartu (6%) blur 12 offset (0, 4); panel dan sheet (12%) blur 24 offset (0, 8) (`RbShadow.card`, `RbShadow.panel`). Tanpa kaca buram.
-- Gerak: 150 ms ease-out untuk umpan balik; transisi layar 250 ms; animasi centang tugas di bawah 300 ms; tanpa konfeti dan tanpa animasi berulang otomatis. Hormati `MediaQuery.disableAnimations` (RULE-P055).
+- Gerak: 150 ms ease-out untuk umpan balik; transisi layar 250 ms; animasi centang tugas di bawah 300 ms; tanpa konfeti. Animasi berulang otomatis dilarang kecuali tiga loop tak hingga yang ditetapkan (bintang Onboarding slide 4, awan Galat umum, napas cincin timer Fokus; keputusan founder 2026-12-19, OQ-P144), masing-masing dibungkus `RepaintBoundary`, berhenti saat halaman tidak terlihat atau pengurangan gerak. Hormati `MediaQuery.disableAnimations` (RULE-P055).
 - Target sentuh minimal **48 x 48 dp**; jarak antar target >= 8dp. Hanya portrait.
 - Ikon: Lucide (`lucide_icons_flutter`), stroke 2, 24dp (20dp dalam chip).
 
@@ -497,3 +497,4 @@ Jangan memakai: "gagal", "malas", "buruk", "terlambat!", hitungan streak, atau k
 | 0.74 | 2026-12-19 | OQ-P136 dan OQ-P137 diputuskan: peta peran tema ke token (`border` tetap, `hairline` token terpisah, pastel kategori dipisah dari `soft`), tema sebelum masuk dan offline. Hanya dokumen. |
 | 0.75 | 2026-12-19 | TASK-P137: aturan turunan `navHover` per tema. |
 | 0.76 | 2026-12-19 | OQ-P138 diputuskan: `hairline` hanya pemisah baris, kartu info memakai `tint`, titik tugas `primary` (putih di tanggal terpilih). |
+| 0.77 | 2026-12-19 | OQ-P144 diputuskan: tiga loop tak hingga diizinkan (bagian Gerak). |
