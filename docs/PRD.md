@@ -1,5 +1,5 @@
 # Relaxplan Mobile - PRD
-Version: 0.99 | Status: Draft | Last updated: 2026-12-19
+Version: 0.100 | Status: Draft | Last updated: 2026-12-19
 Depends on: PRD RelaxBoss (web), PRD RelaxMate Mobile, Architecture RelaxBoss (web), Rules RelaxBoss (web) | Owner: Founder (solo developer)
 
 Label klaim: `[Verified]` = ada sumber yang dicek, `[Inference]` = kesimpulan dari konteks, `[Assumption]` = asumsi yang bisa diubah. Kedalaman: **Lite**.
@@ -198,6 +198,8 @@ Dokumen ini adalah PRD aplikasi To-Do + Pomodoro yang disebut di PRD RelaxMate M
 | FR-P050 | Layar yang menyentuh tidur dan istirahat MUST memuat catatan "saran gaya hidup, bukan layanan medis", dan aplikasi MUST menyediakan akses ke Kontak bantuan (API-M011, tersimpan di perangkat) dari Pengaturan. | Must |
 | FR-P051 | Pengaturan MUST mencakup profil, notifikasi, jam tidur dan istirahat, Pomodoro, tampilan awal, cara menilai prioritas, kategori, bantuan, tentang, keluar, dan hapus akun. | Must |
 | FR-P052 | Aplikasi MUST memeriksa versi minimum dari `GET /config` (API-M007) dengan pola gagal-terbuka dan menampilkan layar "Perbarui aplikasi" bila perlu. | Must |
+| FR-P053 | Selama timer Fokus (sesi fokus atau istirahat) berjalan dan layar Fokus terbuka, layar perangkat MUST tetap menyala; dilepas begitu sesi berhenti atau layar ditutup. Kegagalan mengaktifkannya tidak boleh mengganggu timer (OQ-P145 diputuskan founder). | Should |
+| FR-P054 | Pengguna MAY membagikan kartu rekap mingguan sebagai gambar (bagikan lewat sheet sistem atau simpan ke galeri); opsi privasi pada kartu berstatus mati secara bawaan (OQ-P145 diputuskan founder; rincian di OQ-P151b). | Could |
 
 ---
 
@@ -307,3 +309,4 @@ Rincian dan alasan per paket di Architecture bagian 12.
 | 0.97 | 2026-12-19 | Fase 4 dimajukan sebelum rilis (keputusan founder, OQ-P74 diputuskan): FR-P040 diperinci, FR-P040a (cara menilai prioritas disimpan, penilaian di tugas) dan FR-P040b (pindah kuadran) baru, FR-P041 diperinci (seret dan status). Asumsi di OQ-P130 (progress). Hanya docs. |
 | 0.98 | 2026-12-19 | OQ-P130 diputuskan (founder memilih rekomendasi asisten): label `[Assumption]` pada FR-P040 dan FR-P040a dihapus; turunan prioritas, perilaku saat cara = `level`, dan yang tidak dibangun dipastikan. Hanya docs. |
 | 0.99 | 2026-12-19 | FR-P036 (Tema warna): enam tema, pilihan disimpan di server, pratinjau berupa kartu, berlaku setelah "Terapkan tema" (OQ-P95 diputuskan founder). |
+| 0.100 | 2026-12-19 | FR-P053 (layar menyala saat timer Fokus) dan FR-P054 (kartu berbagi rekap, privasi bawaan mati): OQ-P145 diputuskan founder. |

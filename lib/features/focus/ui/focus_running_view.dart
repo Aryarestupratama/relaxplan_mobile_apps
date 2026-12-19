@@ -14,6 +14,7 @@ import 'package:relaxplan/features/focus/ui/focus_task_detail_sheet.dart';
 import 'package:relaxplan/features/focus/ui/focus_timer_dial.dart';
 import 'package:relaxplan/features/planner/state/plan_title_provider.dart';
 import 'package:relaxplan/features/tasks/state/task_providers.dart';
+import 'package:relaxplan/shared/widgets/breathing.dart';
 import 'package:relaxplan/shared/widgets/countdown_builder.dart';
 
 /// Fokus: timer berjalan (SCR-P28, mockup 23). Sisa waktu dihitung dari cap
@@ -72,12 +73,15 @@ class FocusRunningView extends ConsumerWidget {
                               }
                             });
                           }
-                          return FocusTimerDial(
-                            remaining: remaining,
-                            plannedSeconds: session.plannedSeconds,
-                            caption: AppTexts.focusRingCaption,
-                            showKnob: true,
-                            track: colors.soft,
+                          // Cincin bernapas pelan = loop tak hingga ke-2.
+                          return Breathing(
+                            child: FocusTimerDial(
+                              remaining: remaining,
+                              plannedSeconds: session.plannedSeconds,
+                              caption: AppTexts.focusRingCaption,
+                              showKnob: true,
+                              track: colors.soft,
+                            ),
                           );
                         },
                       ),

@@ -7,6 +7,7 @@ import 'package:relaxplan/core/router/app_routes.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
+import 'package:relaxplan/core/theme/rb_motion.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/features/focus/data/active_focus.dart';
 import 'package:relaxplan/features/focus/state/focus_controller.dart';
@@ -20,6 +21,7 @@ import 'package:relaxplan/features/focus/ui/focus_running_view.dart';
 import 'package:relaxplan/features/focus/ui/focus_session_chip.dart';
 import 'package:relaxplan/features/focus/ui/focus_stopped_view.dart';
 import 'package:relaxplan/features/focus/ui/focus_summary_view.dart';
+import 'package:relaxplan/features/focus/ui/focus_wakelock_guard.dart';
 import 'package:relaxplan/shared/widgets/snack.dart';
 
 /// Fokus (SCR-P27, P28, P30; FR-P023; mockup 22 sampai 27): siap mulai dan
@@ -64,6 +66,17 @@ class FocusScreen extends ConsumerWidget {
     return AppTexts.focusTitle;
   }
 
+  /// Satu kunci per fase; pergantian fase (siap, fokus, istirahat, dihentikan,
+  /// ringkasan) memudar 300 ms, perubahan di dalam fase yang sama tidak.
+  static String _phase(FocusState state) => switch (state) {
+    FocusIdle() => 'ready',
+    FocusRunning(:final session) => session.isBreak ? 'break' : 'focus',
+    FocusSummary(:final result) =>
+      result.isBreak
+          ? 'summary_break'
+          : (result.completed ? 'summary' : 'stopped'),
+  };
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final FocusState state = ref.watch(focusControllerProvider);
@@ -90,84 +103,98 @@ class FocusScreen extends ConsumerWidget {
         ? context.rbColors.tint
         : null;
 
-    return PopScope(
-      canPop: focusing == null,
-      onPopInvokedWithResult: (bool didPop, Object? result) {
-        if (!didPop && focusing != null) {
-          unawaited(_confirmExit(context, ref));
-        }
-      },
-      child: Scaffold(
-        backgroundColor: background,
-        appBar: AppBar(
-          backgroundColor: background,
-          surfaceTintColor: background,
-          scrolledUnderElevation: 0,
-          automaticallyImplyLeading: false,
-          leading: (ready || onBreak || stopped)
-              ? null
-              : IconButton(
-                  key: const Key('focus_close_button'),
-                  tooltip: AppTexts.close,
-                  onPressed: () => focusing != null
-                      ? unawaited(_confirmExit(context, ref))
-                      : _close(context),
-                  icon: Icon(RbIcons.close, color: context.rbColors.primary),
-                ),
-          centerTitle: resting != null,
-          title: Semantics(
-            header: true,
-            child: resting != null
-                ? FocusSessionChip(
-                    background: context.rbColors.card,
-                    label: _title(state),
-                  )
-                : (done || ready || focusing != null)
-                ? null
-                : Text(_title(state)),
-          ),
-          actions: <Widget>[
-            if (ready || (done && !stopped))
-              IconButton(
-                key: const Key('focus_settings_button'),
-                tooltip: AppTexts.focusSettingsOpen,
-                constraints: const BoxConstraints(
-                  minWidth: RbSize.touchTarget,
-                  minHeight: RbSize.touchTarget,
-                ),
-                onPressed: () =>
-                    unawaited(FocusPomodoroEditor.open(context, ref)),
-                // Lingkaran seperti tombol di bar atas lain; putih di atas
-                // panel istirahat.
-                icon: Container(
-                  width: RbSize.circleButton,
-                  height: RbSize.circleButton,
-                  decoration: BoxDecoration(
-                    color: context.rbColors.surfaceAlt,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    RbIcons.settings,
-                    color: context.rbColors.primary,
-                  ),
-                ),
-              ),
-          ],
-        ),
-        body: switch (state) {
-          FocusIdle() => FocusReadyView(initialTaskId: taskId),
-          FocusRunning(:final session) when session.isBreak => FocusBreakView(
-            session: session,
-          ),
-          FocusRunning(:final session) => FocusRunningView(session: session),
-          FocusSummary(:final result)
-              when !result.isBreak && !result.completed =>
-            FocusStoppedView(result: result),
-          FocusSummary(:final result) => FocusSummaryView(
-            result: result,
-            onFinish: () => _close(context),
-          ),
+    return FocusWakelockGuard(
+      child: PopScope(
+        canPop: focusing == null,
+        onPopInvokedWithResult: (bool didPop, Object? result) {
+          if (!didPop && focusing != null) {
+            unawaited(_confirmExit(context, ref));
+          }
         },
+        child: Scaffold(
+          backgroundColor: background,
+          appBar: AppBar(
+            backgroundColor: background,
+            surfaceTintColor: background,
+            scrolledUnderElevation: 0,
+            automaticallyImplyLeading: false,
+            leading: (ready || onBreak || stopped)
+                ? null
+                : IconButton(
+                    key: const Key('focus_close_button'),
+                    tooltip: AppTexts.close,
+                    onPressed: () => focusing != null
+                        ? unawaited(_confirmExit(context, ref))
+                        : _close(context),
+                    icon: Icon(RbIcons.close, color: context.rbColors.primary),
+                  ),
+            centerTitle: resting != null,
+            title: Semantics(
+              header: true,
+              child: resting != null
+                  ? FocusSessionChip(
+                      background: context.rbColors.card,
+                      label: _title(state),
+                    )
+                  : (done || ready || focusing != null)
+                  ? null
+                  : Text(_title(state)),
+            ),
+            actions: <Widget>[
+              if (ready || (done && !stopped))
+                IconButton(
+                  key: const Key('focus_settings_button'),
+                  tooltip: AppTexts.focusSettingsOpen,
+                  constraints: const BoxConstraints(
+                    minWidth: RbSize.touchTarget,
+                    minHeight: RbSize.touchTarget,
+                  ),
+                  onPressed: () =>
+                      unawaited(FocusPomodoroEditor.open(context, ref)),
+                  // Lingkaran seperti tombol di bar atas lain; putih di atas
+                  // panel istirahat.
+                  icon: Container(
+                    width: RbSize.circleButton,
+                    height: RbSize.circleButton,
+                    decoration: BoxDecoration(
+                      color: context.rbColors.surfaceAlt,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      RbIcons.settings,
+                      color: context.rbColors.primary,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          body: AnimatedSwitcher(
+            duration: RbMotion.resolve(context, RbMotion.appearShort),
+            switchInCurve: RbMotion.appear,
+            layoutBuilder: (Widget? current, List<Widget> previous) => Stack(
+              fit: StackFit.expand,
+              children: <Widget>[...previous, ?current],
+            ),
+            child: KeyedSubtree(
+              key: ValueKey<String>(_phase(state)),
+              child: switch (state) {
+                FocusIdle() => FocusReadyView(initialTaskId: taskId),
+                FocusRunning(:final session) when session.isBreak =>
+                  FocusBreakView(session: session),
+                FocusRunning(:final session) => FocusRunningView(
+                  session: session,
+                ),
+                FocusSummary(:final result)
+                    when !result.isBreak && !result.completed =>
+                  FocusStoppedView(result: result),
+                FocusSummary(:final result) => FocusSummaryView(
+                  result: result,
+                  onFinish: () => _close(context),
+                ),
+              },
+            ),
+          ),
+        ),
       ),
     );
   }

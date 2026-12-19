@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
+import 'package:relaxplan/core/theme/rb_motion.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/features/focus/ui/focus_labels.dart';
 
@@ -61,16 +62,24 @@ class FocusTimerDial extends StatelessWidget {
       child: Stack(
         alignment: Alignment.center,
         children: <Widget>[
-          SizedBox.expand(
-            child: CustomPaint(
-              painter: _RingPainter(
-                progress: progress,
-                track: track ?? colors.border,
-                arc: colors.primary,
-                knobBorder: colors.card,
-                showKnob: showKnob && !fullRing,
-              ),
-            ),
+          // Busur bergerak linear selama satu detik menuju nilai ketukan
+          // berikutnya, jadi tampak mengalir (TASK-P147). Nilai tetap dari
+          // `endAt - now`; pengurangan gerak: melompat per detik.
+          TweenAnimationBuilder<double>(
+            tween: Tween<double>(end: progress),
+            duration: RbMotion.resolve(context, RbMotion.dialTick),
+            builder: (BuildContext context, double value, Widget? _) =>
+                SizedBox.expand(
+                  child: CustomPaint(
+                    painter: _RingPainter(
+                      progress: value,
+                      track: track ?? colors.border,
+                      arc: colors.primary,
+                      knobBorder: colors.card,
+                      showKnob: showKnob && !fullRing,
+                    ),
+                  ),
+                ),
           ),
           Padding(
             padding: EdgeInsets.all(context.rbSpace.xl),

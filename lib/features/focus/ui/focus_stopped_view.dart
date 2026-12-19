@@ -11,6 +11,8 @@ import 'package:relaxplan/core/theme/rb_radius.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/features/focus/state/focus_controller.dart';
 import 'package:relaxplan/features/focus/state/focus_state.dart';
+import 'package:relaxplan/shared/widgets/land_in.dart';
+import 'package:relaxplan/shared/widgets/staggered.dart';
 
 /// Fokus: sesi dihentikan lebih awal (SCR-P30; mockup 26). Nada hangat tanpa
 /// rasa bersalah (RULE-P046): hanya menyebut menit yang sudah terpakai, tanpa
@@ -52,29 +54,44 @@ class FocusStoppedView extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    Container(
-                      width: RbSize.summaryIconCircle,
-                      height: RbSize.summaryIconCircle,
-                      decoration: BoxDecoration(
-                        color: colors.soft,
-                        borderRadius: RbRadius.card,
-                      ),
-                      child: Icon(
-                        RbIcons.breakTime,
-                        color: colors.primary,
-                        size: RbSize.summaryIconCircle / 2,
+                    LandIn(
+                      child: Container(
+                        width: RbSize.summaryIconCircle,
+                        height: RbSize.summaryIconCircle,
+                        decoration: BoxDecoration(
+                          color: colors.soft,
+                          borderRadius: RbRadius.card,
+                        ),
+                        child: Icon(
+                          RbIcons.breakTime,
+                          color: colors.primary,
+                          size: RbSize.summaryIconCircle / 2,
+                        ),
                       ),
                     ),
-                    SizedBox(height: space.sectionGap),
-                    Semantics(
-                      header: true,
-                      child: Text(AppTexts.focusStoppedTitle, style: text.h2),
-                    ),
-                    SizedBox(height: space.sm),
-                    Text(
-                      bodyFor(result),
-                      key: const Key('focus_stopped_body'),
-                      style: text.body.copyWith(color: colors.textSecondary),
+                    Staggered(
+                      children: <Widget>[
+                        Padding(
+                          padding: EdgeInsets.only(top: space.sectionGap),
+                          child: Semantics(
+                            header: true,
+                            child: Text(
+                              AppTexts.focusStoppedTitle,
+                              style: text.h2,
+                            ),
+                          ),
+                        ),
+                        Padding(
+                          padding: EdgeInsets.only(top: space.sm),
+                          child: Text(
+                            bodyFor(result),
+                            key: const Key('focus_stopped_body'),
+                            style: text.body.copyWith(
+                              color: colors.textSecondary,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),

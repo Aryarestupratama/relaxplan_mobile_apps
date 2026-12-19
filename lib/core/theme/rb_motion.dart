@@ -14,6 +14,9 @@ abstract final class RbMotion {
   /// Animasi isian donat dan cincin ringkasan (di bawah 400 ms; mockup 44).
   static const Duration fill = Duration(milliseconds: 350);
 
+  /// Busur timer Fokus bergerak mulus antar ketukan detik (TASK-P147).
+  static const Duration dialTick = Duration(seconds: 1);
+
   /// Lama Snack tampil.
   static const Duration snack = Duration(seconds: 4);
 

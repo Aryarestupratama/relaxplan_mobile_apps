@@ -13,6 +13,7 @@ import 'package:relaxplan/features/focus/data/focus_values.dart';
 import 'package:relaxplan/features/focus/state/focus_controller.dart';
 import 'package:relaxplan/features/focus/state/focus_providers.dart';
 import 'package:relaxplan/features/focus/state/focus_state.dart';
+import 'package:relaxplan/features/focus/state/focus_wakelock.dart';
 import 'package:relaxplan/features/focus/ui/focus_screen.dart';
 import 'package:relaxplan/features/tasks/state/task_providers.dart';
 import 'package:relaxplan/shared/widgets/app_segmented_control.dart';
@@ -104,6 +105,14 @@ class _FakeFocusController extends FocusController {
   }
 }
 
+/// Wakelock palsu: mencatat urutan nyala (true) dan lepas (false).
+class _RecordingWakelock implements FocusWakelock {
+  final List<bool> calls = <bool>[];
+
+  @override
+  Future<void> set({required bool enabled}) async => calls.add(enabled);
+}
+
 final DateTime _now = DateTime.utc(2026, 12, 12, 10);
 
 Widget _app(
@@ -111,6 +120,7 @@ Widget _app(
   String? taskId,
   DateTime? clockNow,
   Task? task,
+  _RecordingWakelock? wakelock,
 }) {
   final GoRouter router = GoRouter(
     initialLocation: AppRoutes.focusPath(taskId: taskId),
@@ -144,8 +154,17 @@ Widget _app(
         (ref) => Stream<List<Subtask>>.value(const <Subtask>[]),
       ),
       taskByIdProvider.overrideWith((ref, id) => Stream<Task?>.value(task)),
+      focusWakelockProvider.overrideWithValue(
+        wakelock ?? _RecordingWakelock(),
+      ),
     ],
     child: MaterialApp.router(
+      // Pengurangan gerak: napas cincin (loop tak hingga) dan pergantian fase
+      // tidak menahan `pumpAndSettle`.
+      builder: (BuildContext context, Widget? child) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(disableAnimations: true),
+        child: child!,
+      ),
       theme: RbTheme.light(),
       locale: const Locale('id'),
       supportedLocales: const <Locale>[Locale('id')],
@@ -195,6 +214,42 @@ void main() {
     expect(find.byKey(const Key('focus_jeda_hint')), findsNothing);
     expect(find.byKey(const Key('focus_settings_button')), findsOneWidget);
     await _dispose(tester);
+  });
+
+  testWidgets('layar menyala selama sesi berjalan, dilepas saat layar ditutup', (
+    tester,
+  ) async {
+    final _RecordingWakelock wakelock = _RecordingWakelock();
+    await tester.pumpWidget(
+      _app(_FakeFocusController(const FocusIdle()), wakelock: wakelock),
+    );
+    await tester.pumpAndSettle();
+    expect(wakelock.calls, isEmpty);
+
+    await _tapVisible(tester, find.byKey(const Key('focus_start_button')));
+    await tester.pumpAndSettle();
+    expect(wakelock.calls, <bool>[true]);
+
+    await _dispose(tester);
+    expect(wakelock.calls, <bool>[true, false]);
+  });
+
+  testWidgets('layar dilepas begitu sesi dihentikan (ringkasan)', (
+    tester,
+  ) async {
+    final _RecordingWakelock wakelock = _RecordingWakelock();
+    final _FakeFocusController controller = _FakeFocusController(
+      FocusRunning(_running()),
+    );
+    await tester.pumpWidget(_app(controller, wakelock: wakelock));
+    await tester.pumpAndSettle();
+    expect(wakelock.calls, <bool>[true]);
+
+    await controller.stop();
+    await tester.pumpAndSettle();
+    expect(wakelock.calls, <bool>[true, false]);
+    await _dispose(tester);
+    expect(wakelock.calls, <bool>[true, false]);
   });
 
   testWidgets('+5 menit menambah lama sesi ini dan ikut ke controller', (

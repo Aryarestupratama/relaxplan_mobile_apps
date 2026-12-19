@@ -14,6 +14,7 @@ import 'package:relaxplan/features/focus/ui/break_reminder_card.dart';
 import 'package:relaxplan/features/focus/ui/focus_timer_dial.dart';
 import 'package:relaxplan/shared/widgets/countdown_builder.dart';
 import 'package:relaxplan/shared/widgets/snack.dart';
+import 'package:relaxplan/shared/widgets/staggered.dart';
 
 /// Fokus: istirahat (SCR-P29, FR-P024; mockup 27: cincin yang menyusut di
 /// latar lavender muda, lalu tiga kartu). Tiga kartu pengingat (minum, regang,
@@ -114,30 +115,41 @@ class _FocusBreakViewState extends ConsumerState<FocusBreakView> {
                       space.screenPadding,
                       space.md,
                     ),
-                    child: Column(
+                    // Judul dan tiga kartu muncul bergantian sekali saat
+                    // istirahat dimulai (TASK-P147).
+                    child: Staggered(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: <Widget>[
-                        Semantics(
-                          header: true,
-                          child: Text(AppTexts.focusBreakHint, style: text.h3),
+                        Padding(
+                          padding: EdgeInsets.only(bottom: space.sm),
+                          child: Semantics(
+                            header: true,
+                            child: Text(
+                              AppTexts.focusBreakHint,
+                              style: text.h3,
+                            ),
+                          ),
                         ),
-                        SizedBox(height: space.sm),
-                        BreakReminderCard(
-                          key: const Key('break_card_water'),
-                          icon: RbIcons.water,
-                          title: AppTexts.focusBreakWaterTitle,
-                          checked: _marked.contains('water'),
-                          onChanged: () => _toggle('water'),
+                        Padding(
+                          padding: EdgeInsets.only(bottom: space.cardGap),
+                          child: BreakReminderCard(
+                            key: const Key('break_card_water'),
+                            icon: RbIcons.water,
+                            title: AppTexts.focusBreakWaterTitle,
+                            checked: _marked.contains('water'),
+                            onChanged: () => _toggle('water'),
+                          ),
                         ),
-                        SizedBox(height: space.cardGap),
-                        BreakReminderCard(
-                          key: const Key('break_card_stretch'),
-                          icon: RbIcons.stretch,
-                          title: AppTexts.focusBreakStretchTitle,
-                          checked: _marked.contains('stretch'),
-                          onChanged: () => _toggle('stretch'),
+                        Padding(
+                          padding: EdgeInsets.only(bottom: space.cardGap),
+                          child: BreakReminderCard(
+                            key: const Key('break_card_stretch'),
+                            icon: RbIcons.stretch,
+                            title: AppTexts.focusBreakStretchTitle,
+                            checked: _marked.contains('stretch'),
+                            onChanged: () => _toggle('stretch'),
+                          ),
                         ),
-                        SizedBox(height: space.cardGap),
                         BreakReminderCard(
                           key: const Key('break_card_eyes'),
                           icon: RbIcons.eyeRest,

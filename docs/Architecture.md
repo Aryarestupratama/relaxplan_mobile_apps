@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Architecture
-Version: 1.33 | Status: Draft | Last updated: 2026-12-19
+Version: 1.34 | Status: Draft | Last updated: 2026-12-19
 Depends on: PRD Relaxplan Mobile, Architecture RelaxMate Mobile, Architecture RelaxBoss (web), Schema Relaxplan Mobile, Rules Relaxplan Mobile | Owner: Founder (solo developer)
 
 Label: `[Verified]` ada sumber (untuk bagian yang disalin dari RelaxMate: Architecture RelaxMate Mobile), `[Inference]` kesimpulan, `[Assumption]` bisa diubah. **Belum ada kode Relaxplan**; semua yang tidak berlabel `[Verified]` adalah rencana dan harus diperbarui mengikuti kode begitu ada (bila berbeda dari kode, kode yang benar). Kedalaman: **Lite**. Dokumen ini hanya mengatur sisi mobile dan tambahan di backend. Subsistem AI (rotasi key, `ChatCompletionClient`, `CrisisDetector`), enkripsi, dan admin tetap di Architecture web dan tidak diulang.
@@ -1041,6 +1041,7 @@ Setiap layar punya status memuat, kosong, galat, sukses, dan offline (RULE-P053)
 | `shared_preferences` | Penanda ringan dan cache kontak bantuan | Terpasang (TASK-P041: penanda Penyiapan dan izin; nomor versi ditulis dari tag repo flutter/packages, pub.dev tidak terjangkau) |
 | `flutter_animate` | Gerak komponen, Dart murni | Belum |
 | `flutter_svg` (`^2.2.0`) | Menggambar ilustrasi SVG yang warnanya mengikuti tema (`ThemedSvg`, `assets/illustrations/`); tanpa Lottie atau Rive | Ditambahkan (TASK-P151; belum diresolusi, jalankan `flutter pub get` dan commit `pubspec.lock`) |
+| `wakelock_plus` (`^1.3.0`) | Layar tetap menyala selama timer Fokus berjalan (FR-P053); dipakai lewat `FocusWakelock` dan `focusWakelockProvider` (`features/focus/state/focus_wakelock.dart`), kegagalan plugin diabaikan | Ditambahkan (TASK-P147; belum diresolusi, jalankan `flutter pub get` dan commit `pubspec.lock`) |
 | `flutter_lints` (dev) | Aturan lint dasar | Terpasang (TASK-P004; aturan di `analysis_options.yaml`) |
 | `drift` + `drift_flutter` + `drift_dev` dan `build_runner` (dev) | Basis data lokal bertipe dengan migrasi dan aliran reaktif (ADR-P01) | Terpasang (TASK-P030) |
 | `flutter_local_notifications` | Pengingat lokal terjadwal tanpa server (ADR-P06). Versi terbaru saat riset: 23.0.4 (pub.dev, 2026-11-23); syaratnya di 6.12 | Terpasang (TASK-P040; API diperiksa terhadap sumber v23.0.4) |
@@ -1240,3 +1241,4 @@ Alat pengembangan di luar aplikasi: Node.js untuk `tool/mock_api.mjs` dan `tool/
 | 1.31 | 2026-12-19 | TASK-P137: `RbThemeId`, `RbColors.of`, token `ink`, `soft`, `tint`, `hairline`, `navHoverFor` (6.68). Belum dijalankan. |
 | 1.32 | 2026-12-19 | TASK-P140: `activeThemeProvider`, `RbTheme.light(id)` di akar aplikasi (6.68). Belum dijalankan. |
 | 1.33 | 2026-12-19 | TASK-P151: dependency `flutter_svg` dan `ThemedSvg` (bagian 12). Belum dijalankan. |
+| 1.34 | 2026-12-19 | TASK-P147: dependency `wakelock_plus`, `focusWakelockProvider`, `FocusWakelockGuard`, widget `Breathing` (bagian 12). Belum dijalankan. |

@@ -13,7 +13,10 @@ import 'package:relaxplan/features/focus/state/focus_controller.dart';
 import 'package:relaxplan/features/focus/state/focus_state.dart';
 import 'package:relaxplan/features/focus/ui/focus_summary_stats.dart';
 import 'package:relaxplan/features/focus/ui/focus_summary_task_card.dart';
+import 'package:relaxplan/shared/widgets/drawn_check.dart';
+import 'package:relaxplan/shared/widgets/land_in.dart';
 import 'package:relaxplan/shared/widgets/lifestyle_note.dart';
+import 'package:relaxplan/shared/widgets/staggered.dart';
 
 /// Fokus: ringkasan sesi (SCR-P30). Nada hangat tanpa rasa bersalah
 /// (RULE-P046): sesi yang dihentikan lebih awal tetap disambut baik, tanpa
@@ -68,58 +71,79 @@ class FocusSummaryView extends ConsumerWidget {
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: <Widget>[
+                      // Lingkaran mendarat, lalu centang tergambar (tanpa
+                      // haptic), lalu teks dan kartu muncul bergantian.
                       Center(
-                        child: Container(
-                          width: RbSize.summaryIconCircle,
-                          height: RbSize.summaryIconCircle,
-                          decoration: BoxDecoration(
-                            color: colors.softMint,
-                            borderRadius: RbRadius.card,
-                          ),
-                          child: Icon(
-                            RbIcons.check,
-                            color: colors.primary,
-                            size: RbSize.summaryIconCircle / 2,
-                          ),
-                        ),
-                      ),
-                      SizedBox(height: space.sectionGap),
-                      Semantics(
-                        header: true,
-                        child: Text(
-                          _title(result),
-                          style: text.h2,
-                          textAlign: TextAlign.center,
-                        ),
-                      ),
-                      SizedBox(height: space.sm),
-                      Text(
-                        _body(result),
-                        style: text.body.copyWith(color: colors.textSecondary),
-                        textAlign: TextAlign.center,
-                      ),
-                      if (!result.isBreak) ...<Widget>[
-                        SizedBox(height: space.sectionGap),
-                        FocusSummaryStats(result: result),
-                        FocusSummaryTaskCard(taskId: result.taskId),
-                        SizedBox(height: space.sm),
-                        // Jeda (FR-P024) tetap ditawarkan (OQ-P65).
-                        Center(
-                          child: TextButton.icon(
-                            key: const Key('focus_break_button'),
-                            onPressed: () => unawaited(
-                              ref
-                                  .read(focusControllerProvider.notifier)
-                                  .startBreak(),
+                        child: LandIn(
+                          child: Container(
+                            width: RbSize.summaryIconCircle,
+                            height: RbSize.summaryIconCircle,
+                            decoration: BoxDecoration(
+                              color: colors.softMint,
+                              borderRadius: RbRadius.card,
                             ),
-                            icon: const Icon(RbIcons.navFocus),
-                            label: const Text(AppTexts.focusStartBreak),
+                            alignment: Alignment.center,
+                            child: const DrawnCheck(
+                              size: RbSize.summaryIconCircle / 2,
+                              delay: Duration(milliseconds: 250),
+                              haptic: false,
+                            ),
                           ),
                         ),
-                      ] else ...<Widget>[
-                        SizedBox(height: space.sectionGap),
-                        const LifestyleNote(),
-                      ],
+                      ),
+                      Staggered(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: <Widget>[
+                          Padding(
+                            padding: EdgeInsets.only(top: space.sectionGap),
+                            child: Semantics(
+                              header: true,
+                              child: Text(
+                                _title(result),
+                                style: text.h2,
+                                textAlign: TextAlign.center,
+                              ),
+                            ),
+                          ),
+                          Padding(
+                            padding: EdgeInsets.only(top: space.sm),
+                            child: Text(
+                              _body(result),
+                              style: text.body.copyWith(
+                                color: colors.textSecondary,
+                              ),
+                              textAlign: TextAlign.center,
+                            ),
+                          ),
+                          if (!result.isBreak) ...<Widget>[
+                            Padding(
+                              padding: EdgeInsets.only(top: space.sectionGap),
+                              child: FocusSummaryStats(result: result),
+                            ),
+                            FocusSummaryTaskCard(taskId: result.taskId),
+                            // Jeda (FR-P024) tetap ditawarkan (OQ-P65).
+                            Padding(
+                              padding: EdgeInsets.only(top: space.sm),
+                              child: Center(
+                                child: TextButton.icon(
+                                  key: const Key('focus_break_button'),
+                                  onPressed: () => unawaited(
+                                    ref
+                                        .read(focusControllerProvider.notifier)
+                                        .startBreak(),
+                                  ),
+                                  icon: const Icon(RbIcons.navFocus),
+                                  label: const Text(AppTexts.focusStartBreak),
+                                ),
+                              ),
+                            ),
+                          ] else
+                            Padding(
+                              padding: EdgeInsets.only(top: space.sectionGap),
+                              child: const LifestyleNote(),
+                            ),
+                        ],
+                      ),
                     ],
                   ),
                 ),
