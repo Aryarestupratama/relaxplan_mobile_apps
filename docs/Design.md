@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Design System dan Spesifikasi Layar
-Version: 0.73 | Status: Draft | Last updated: 2026-12-19
+Version: 0.74 | Status: Draft | Last updated: 2026-12-19
 Depends on: PRD Relaxplan Mobile, Architecture Relaxplan Mobile, Design RelaxMate Mobile, Design RelaxBoss (web) | Owner: Founder (solo developer)
 
 Label: `[Verified]` ada sumber, `[Assumption]` bisa diubah. Kedalaman: **Lite**. Platform: Android (phone) dulu, mode terang, portrait saja. Tata letak layar yang tidak tertulis dibangun sederhana (fungsi dulu) memakai token dan komponen di dokumen ini (RULE-P007). **Layar yang sudah dibangun: SCR-P18 (Pengaturan, Fase 1), SCR-P09 (Beranda), SCR-P10 (Tambah dan ubah tugas), SCR-P11 (Detail tugas), dan SCR-P12 (Tugas, tampilan Daftar), dan SCR-P03 s.d. SCR-P06 (Daftar, Masuk, Lupa kata sandi, Cek email), SCR-P20 (Hapus akun), SCR-P47 (teks Ketentuan dan Privasi), SCR-P22 (Perbarui aplikasi), SCR-P07 (Penyiapan, notifikasi dan jam tidur), SCR-P31 (Pengaturan tidur dan istirahat), SCR-P21 (Kontak bantuan), dan SCR-P02 (Onboarding); lihat bagian 4.**
@@ -30,17 +30,17 @@ Nilai token **mengikuti kode** (sama dengan Design RelaxMate, yang mengikuti `ap
 | `pageBg` / `card` | `#FFFFFF` | Latar layar dan kartu |
 | `textSecondary` | `#42506A` | Teks pendukung |
 | `textMuted` | `#555B72` | Keterangan, placeholder (hanya di atas putih atau `surfaceAlt`) |
-| `border` | `#D5DCE8` | Garis dekoratif kartu, lintasan progres, titik indikator tidak aktif |
+| `border` | `#D5DCE8` | Garis dekoratif kartu, lintasan progres, titik indikator tidak aktif; tetap di semua tema (bukan peran tema; OQ-P136b) |
 | `inputBorder` | `#76819A` | Batas input, kotak centang, saklar mati |
 | `surfaceAlt` | `#EEF2F8` | Panel sekunder, baris saklar, chip netral, kontrol segmen tidak aktif |
-| `softLavender` | `#DED4FF` | Kartu pastel, kotak ikon, latar keadaan terpilih |
+| `softLavender` | `#DED4FF` | Pastel kategori Lavender (kartu pastel, kotak ikon kategori); tetap di semua tema, terpisah dari `soft` tema (OQ-P136d) |
 | `softSky` / `softMint` / `softPeach` | `#C9E2F8` / `#CDEEDD` / `#FBDCCD` (token sendiri sejak TASK-P138; bukan alias lagi) | Kartu pastel dan kotak ikon; tetap di semua tema |
-| `brandSoft` | `#C3B1FF` | Hanya tint 30% di balik item navigasi aktif |
+| `brandSoft` | `#C3B1FF` | Hanya tint 30% di balik item navigasi aktif; saat Tema dibangun, pindah ke peran `soft` tema (OQ-P136d, TASK-P142) |
 | `success` | `#047857` | Teks atau ikon sukses kecil |
 | `warning` | `#B45309` | Teks atau ikon peringatan kecil (terlambat, bentrok) |
 | `danger` | `#DC2626` | Aksi merusak dan galat kolom; bukan untuk urgensi tugas |
 | `crisisBg` / `crisisText` | `#FEF2F2` / `#991B1B` | Hanya banner bantuan (bila ada) |
-| `navHover` | `#163A6B` | Keadaan tekan tombol navy |
+| `navHover` | `#163A6B` | Keadaan tekan tombol navy; saat Tema dibangun, diturunkan dari `primary` lewat satu fungsi (Lavender tetap `#163A6B`) |
 
 Warna mood (`mood1..5`) **tidak dipakai** di Relaxplan.
 
@@ -65,7 +65,9 @@ Tabel Warna di atas adalah tema **Lavender** (bawaan). Lima tema lain hanya meng
 
 **Kontras (dihitung asisten, WCAG).** Putih di atas `primary`: 6,26 (Mawar, terendah) s.d. 15,85 (Lavender); batas desain 5,8 terpenuhi. `ink` di atas `soft`: minimum 11,29 (Lavender); batas 11 terpenuhi. `primary` sebagai teks di atas `soft` (label tab aktif): minimum 4,97 (Mawar). `inkMuted` di atas putih minimum 5,76 dan di atas `tint` minimum 5,29 (Langit). Catatan: bendera Sedang `#B7791F` di atas putih hanya 3,64, jadi dipakai sebagai ikon dan selalu bersama teks, bukan sebagai teks (RULE-P052).
 
-**Pratinjau dan penyimpanan.** Layar Tema (SCR-P48) menampilkan kartu pratinjau (tugas contoh, chip, tombol utama) yang berubah saat memilih; aplikasi berganti hanya setelah "Terapkan tema", yang menyimpan ke server. Peta peran ke token kode: OQ-P136.
+**Pratinjau dan penyimpanan.** Layar Tema (SCR-P48) menampilkan kartu pratinjau (tugas contoh, chip, tombol utama) yang berubah saat memilih; aplikasi berganti hanya setelah "Terapkan tema", yang menyimpan ke server. 
+
+**Peta peran ke token kode** (OQ-P136 diputuskan founder 2026-12-19). (a) `text`, `textSecondary`, `textMuted` mengikuti `ink`, `inkSecondary`, `inkMuted`. (b) `border` tetap `#D5DCE8` di semua tema; `hairline` token baru terpisah per tema (Lavender `#E3E7F0`) dan tidak menggantikan `border`; layar yang dipakai `hairline` atau `border` ditentukan audit P142 menurut definisi peran di atas. (c) `inputBorder` (`#76819A`) dan `surfaceAlt` (`#EEF2F8`) tetap sama di semua tema; `tint` token baru. (d) `brandSoft` pindah ke `soft` per tema (di Lavender nilainya menjadi `#DED4FF` bukan `#C3B1FF`; periksa tampilan di P142); `navHover` diturunkan dari `primary` lewat satu fungsi. Pastel kategori (`softLavender`, `softSky`, `softMint`, `softPeach`) **dipisah dari `soft` tema**: tetap di semua tema, `softLavender` tidak berganti warna. Pemakaian yang sesuai definisi peran `soft` (chip terpilih, pil tab aktif, avatar, lintasan progres, kotak ikon, hari ini) pindah ke `soft`; pemakaian sebagai pastel kategori atau panel hias tetap `softLavender`; audit P142 mencatat tiap pemakaian. Tema sebelum masuk dan saat offline (OQ-P137): tema dibaca dari `user_settings.theme` lokal; Lavender di Onboarding, Masuk, Daftar, dan setelah keluar akun; di perangkat baru tema berganti saat sinkron pertama selesai.
 
 ### Selisih antara mockup Stitch dan kode (penting)
 
@@ -492,3 +494,4 @@ Jangan memakai: "gagal", "malas", "buruk", "terlambat!", hitungan streak, atau k
 | 0.71 | 2026-12-19 | TASK-P135: SCR-P26 Eisenhower dapat dipilih; sheet "Tampilan Jadwal" di Pengaturan; baris "Tampilan awal" menjadi "Tampilan jadwal"; bawaan `schedule`. Belum diuji. |
 | 0.72 | 2026-12-19 | Bagian 2 "Tema warna" (enam palet, peran, warna tetap, kontras); SCR-P48 Tema (FR-P036). Hanya dokumen; belum ada kode. |
 | 0.73 | 2026-12-19 | TASK-P138: pastel Sky, Mint, Peach bukan alias lagi; token bendera prioritas; OQ-DP1 diputuskan. Belum dijalankan. |
+| 0.74 | 2026-12-19 | OQ-P136 dan OQ-P137 diputuskan: peta peran tema ke token (`border` tetap, `hairline` token terpisah, pastel kategori dipisah dari `soft`), tema sebelum masuk dan offline. Hanya dokumen. |
