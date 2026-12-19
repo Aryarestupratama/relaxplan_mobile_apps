@@ -60,6 +60,7 @@ class SettingsRepository {
             changes.pomodoroLongBreakMinutes,
           ),
           pomodoroCycles: Value.absentIfNull(changes.pomodoroCycles),
+          theme: Value.absentIfNull(changes.theme),
           updatedAt: Value(_clock().toUtc().toIso8601String()),
         ),
       );

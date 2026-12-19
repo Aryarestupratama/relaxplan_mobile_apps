@@ -3238,6 +3238,16 @@ class $UserSettingsTable extends UserSettings
     requiredDuringInsert: false,
     defaultValue: const Constant(AppConstants.defaultPomodoroCycles),
   );
+  static const VerificationMeta _themeMeta = const VerificationMeta('theme');
+  @override
+  late final GeneratedColumn<String> theme = GeneratedColumn<String>(
+    'theme',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(AppConstants.defaultTheme),
+  );
   static const VerificationMeta _updatedAtMeta = const VerificationMeta(
     'updatedAt',
   );
@@ -3266,6 +3276,7 @@ class $UserSettingsTable extends UserSettings
     pomodoroShortBreakMinutes,
     pomodoroLongBreakMinutes,
     pomodoroCycles,
+    theme,
     updatedAt,
   ];
   @override
@@ -3406,6 +3417,12 @@ class $UserSettingsTable extends UserSettings
         ),
       );
     }
+    if (data.containsKey('theme')) {
+      context.handle(
+        _themeMeta,
+        theme.isAcceptableOrUnknown(data['theme']!, _themeMeta),
+      );
+    }
     if (data.containsKey('updated_at')) {
       context.handle(
         _updatedAtMeta,
@@ -3481,6 +3498,10 @@ class $UserSettingsTable extends UserSettings
         DriftSqlType.int,
         data['${effectivePrefix}pomodoro_cycles'],
       )!,
+      theme: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}theme'],
+      )!,
       updatedAt: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}updated_at'],
@@ -3509,7 +3530,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
   final bool hideTitleOnLockscreen;
   final int dayStartHour;
 
-  /// `list`, `schedule`, `matrix`, atau `kanban`.
+  /// `schedule` (bawaan), `matrix`, atau `kanban`; `list` hanya nilai lama.
   final String defaultView;
 
   /// `level` atau `matrix`.
@@ -3521,6 +3542,10 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
   final int pomodoroShortBreakMinutes;
   final int pomodoroLongBreakMinutes;
   final int pomodoroCycles;
+
+  /// Tema warna (FR-P036, TASK-P139): `lavender` (bawaan), `ungu`, `mawar`,
+  /// `mint`, `langit`, atau `persik`. Disimpan di server dan disinkron.
+  final String theme;
   final String? updatedAt;
   const SettingsRow({
     required this.id,
@@ -3538,6 +3563,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
     required this.pomodoroShortBreakMinutes,
     required this.pomodoroLongBreakMinutes,
     required this.pomodoroCycles,
+    required this.theme,
     this.updatedAt,
   });
   @override
@@ -3566,6 +3592,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
       pomodoroLongBreakMinutes,
     );
     map['pomodoro_cycles'] = Variable<int>(pomodoroCycles);
+    map['theme'] = Variable<String>(theme);
     if (!nullToAbsent || updatedAt != null) {
       map['updated_at'] = Variable<String>(updatedAt);
     }
@@ -3589,6 +3616,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
       pomodoroShortBreakMinutes: Value(pomodoroShortBreakMinutes),
       pomodoroLongBreakMinutes: Value(pomodoroLongBreakMinutes),
       pomodoroCycles: Value(pomodoroCycles),
+      theme: Value(theme),
       updatedAt: updatedAt == null && nullToAbsent
           ? const Value.absent()
           : Value(updatedAt),
@@ -3630,6 +3658,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
         json['pomodoroLongBreakMinutes'],
       ),
       pomodoroCycles: serializer.fromJson<int>(json['pomodoroCycles']),
+      theme: serializer.fromJson<String>(json['theme']),
       updatedAt: serializer.fromJson<String?>(json['updatedAt']),
     );
   }
@@ -3660,6 +3689,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
         pomodoroLongBreakMinutes,
       ),
       'pomodoroCycles': serializer.toJson<int>(pomodoroCycles),
+      'theme': serializer.toJson<String>(theme),
       'updatedAt': serializer.toJson<String?>(updatedAt),
     };
   }
@@ -3680,6 +3710,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
     int? pomodoroShortBreakMinutes,
     int? pomodoroLongBreakMinutes,
     int? pomodoroCycles,
+    String? theme,
     Value<String?> updatedAt = const Value.absent(),
   }) => SettingsRow(
     id: id ?? this.id,
@@ -3701,6 +3732,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
     pomodoroLongBreakMinutes:
         pomodoroLongBreakMinutes ?? this.pomodoroLongBreakMinutes,
     pomodoroCycles: pomodoroCycles ?? this.pomodoroCycles,
+    theme: theme ?? this.theme,
     updatedAt: updatedAt.present ? updatedAt.value : this.updatedAt,
   );
   SettingsRow copyWithCompanion(UserSettingsCompanion data) {
@@ -3746,6 +3778,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
       pomodoroCycles: data.pomodoroCycles.present
           ? data.pomodoroCycles.value
           : this.pomodoroCycles,
+      theme: data.theme.present ? data.theme.value : this.theme,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
     );
   }
@@ -3768,6 +3801,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
           ..write('pomodoroShortBreakMinutes: $pomodoroShortBreakMinutes, ')
           ..write('pomodoroLongBreakMinutes: $pomodoroLongBreakMinutes, ')
           ..write('pomodoroCycles: $pomodoroCycles, ')
+          ..write('theme: $theme, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
         .toString();
@@ -3790,6 +3824,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
     pomodoroShortBreakMinutes,
     pomodoroLongBreakMinutes,
     pomodoroCycles,
+    theme,
     updatedAt,
   );
   @override
@@ -3811,6 +3846,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
           other.pomodoroShortBreakMinutes == this.pomodoroShortBreakMinutes &&
           other.pomodoroLongBreakMinutes == this.pomodoroLongBreakMinutes &&
           other.pomodoroCycles == this.pomodoroCycles &&
+          other.theme == this.theme &&
           other.updatedAt == this.updatedAt);
 }
 
@@ -3830,6 +3866,7 @@ class UserSettingsCompanion extends UpdateCompanion<SettingsRow> {
   final Value<int> pomodoroShortBreakMinutes;
   final Value<int> pomodoroLongBreakMinutes;
   final Value<int> pomodoroCycles;
+  final Value<String> theme;
   final Value<String?> updatedAt;
   final Value<int> rowid;
   const UserSettingsCompanion({
@@ -3848,6 +3885,7 @@ class UserSettingsCompanion extends UpdateCompanion<SettingsRow> {
     this.pomodoroShortBreakMinutes = const Value.absent(),
     this.pomodoroLongBreakMinutes = const Value.absent(),
     this.pomodoroCycles = const Value.absent(),
+    this.theme = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -3867,6 +3905,7 @@ class UserSettingsCompanion extends UpdateCompanion<SettingsRow> {
     this.pomodoroShortBreakMinutes = const Value.absent(),
     this.pomodoroLongBreakMinutes = const Value.absent(),
     this.pomodoroCycles = const Value.absent(),
+    this.theme = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -3886,6 +3925,7 @@ class UserSettingsCompanion extends UpdateCompanion<SettingsRow> {
     Expression<int>? pomodoroShortBreakMinutes,
     Expression<int>? pomodoroLongBreakMinutes,
     Expression<int>? pomodoroCycles,
+    Expression<String>? theme,
     Expression<String>? updatedAt,
     Expression<int>? rowid,
   }) {
@@ -3913,6 +3953,7 @@ class UserSettingsCompanion extends UpdateCompanion<SettingsRow> {
       if (pomodoroLongBreakMinutes != null)
         'pomodoro_long_break_minutes': pomodoroLongBreakMinutes,
       if (pomodoroCycles != null) 'pomodoro_cycles': pomodoroCycles,
+      if (theme != null) 'theme': theme,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (rowid != null) 'rowid': rowid,
     });
@@ -3934,6 +3975,7 @@ class UserSettingsCompanion extends UpdateCompanion<SettingsRow> {
     Value<int>? pomodoroShortBreakMinutes,
     Value<int>? pomodoroLongBreakMinutes,
     Value<int>? pomodoroCycles,
+    Value<String>? theme,
     Value<String?>? updatedAt,
     Value<int>? rowid,
   }) {
@@ -3958,6 +4000,7 @@ class UserSettingsCompanion extends UpdateCompanion<SettingsRow> {
       pomodoroLongBreakMinutes:
           pomodoroLongBreakMinutes ?? this.pomodoroLongBreakMinutes,
       pomodoroCycles: pomodoroCycles ?? this.pomodoroCycles,
+      theme: theme ?? this.theme,
       updatedAt: updatedAt ?? this.updatedAt,
       rowid: rowid ?? this.rowid,
     );
@@ -4023,6 +4066,9 @@ class UserSettingsCompanion extends UpdateCompanion<SettingsRow> {
     if (pomodoroCycles.present) {
       map['pomodoro_cycles'] = Variable<int>(pomodoroCycles.value);
     }
+    if (theme.present) {
+      map['theme'] = Variable<String>(theme.value);
+    }
     if (updatedAt.present) {
       map['updated_at'] = Variable<String>(updatedAt.value);
     }
@@ -4050,6 +4096,7 @@ class UserSettingsCompanion extends UpdateCompanion<SettingsRow> {
           ..write('pomodoroShortBreakMinutes: $pomodoroShortBreakMinutes, ')
           ..write('pomodoroLongBreakMinutes: $pomodoroLongBreakMinutes, ')
           ..write('pomodoroCycles: $pomodoroCycles, ')
+          ..write('theme: $theme, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -9287,30 +9334,32 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   ];
 }
 
-typedef $$CategoriesTableCreateCompanionBuilder = CategoriesCompanion Function({
-  required String id,
-  required String name,
-  required String colorKey,
-  required String iconKey,
-  Value<int> sortOrder,
-  Value<bool> isDefault,
-  required String createdAt,
-  required String updatedAt,
-  Value<bool> isDeleted,
-  Value<int> rowid,
-});
-typedef $$CategoriesTableUpdateCompanionBuilder = CategoriesCompanion Function({
-  Value<String> id,
-  Value<String> name,
-  Value<String> colorKey,
-  Value<String> iconKey,
-  Value<int> sortOrder,
-  Value<bool> isDefault,
-  Value<String> createdAt,
-  Value<String> updatedAt,
-  Value<bool> isDeleted,
-  Value<int> rowid,
-});
+typedef $$CategoriesTableCreateCompanionBuilder =
+    CategoriesCompanion Function({
+      required String id,
+      required String name,
+      required String colorKey,
+      required String iconKey,
+      Value<int> sortOrder,
+      Value<bool> isDefault,
+      required String createdAt,
+      required String updatedAt,
+      Value<bool> isDeleted,
+      Value<int> rowid,
+    });
+typedef $$CategoriesTableUpdateCompanionBuilder =
+    CategoriesCompanion Function({
+      Value<String> id,
+      Value<String> name,
+      Value<String> colorKey,
+      Value<String> iconKey,
+      Value<int> sortOrder,
+      Value<bool> isDefault,
+      Value<String> createdAt,
+      Value<String> updatedAt,
+      Value<bool> isDeleted,
+      Value<int> rowid,
+    });
 
 class $$CategoriesTableFilterComposer
     extends Composer<_$AppDatabase, $CategoriesTable> {
@@ -9555,36 +9604,38 @@ typedef $$CategoriesTableProcessedTableManager =
       Category,
       PrefetchHooks Function()
     >;
-typedef $$PlansTableCreateCompanionBuilder = PlansCompanion Function({
-  required String id,
-  required String title,
-  Value<String?> categoryId,
-  required String startDate,
-  required String endDate,
-  required int minutesPerDay,
-  Value<String?> skipWeekdays,
-  required String methodKey,
-  Value<bool> aiText,
-  required String createdAt,
-  required String updatedAt,
-  Value<bool> isDeleted,
-  Value<int> rowid,
-});
-typedef $$PlansTableUpdateCompanionBuilder = PlansCompanion Function({
-  Value<String> id,
-  Value<String> title,
-  Value<String?> categoryId,
-  Value<String> startDate,
-  Value<String> endDate,
-  Value<int> minutesPerDay,
-  Value<String?> skipWeekdays,
-  Value<String> methodKey,
-  Value<bool> aiText,
-  Value<String> createdAt,
-  Value<String> updatedAt,
-  Value<bool> isDeleted,
-  Value<int> rowid,
-});
+typedef $$PlansTableCreateCompanionBuilder =
+    PlansCompanion Function({
+      required String id,
+      required String title,
+      Value<String?> categoryId,
+      required String startDate,
+      required String endDate,
+      required int minutesPerDay,
+      Value<String?> skipWeekdays,
+      required String methodKey,
+      Value<bool> aiText,
+      required String createdAt,
+      required String updatedAt,
+      Value<bool> isDeleted,
+      Value<int> rowid,
+    });
+typedef $$PlansTableUpdateCompanionBuilder =
+    PlansCompanion Function({
+      Value<String> id,
+      Value<String> title,
+      Value<String?> categoryId,
+      Value<String> startDate,
+      Value<String> endDate,
+      Value<int> minutesPerDay,
+      Value<String?> skipWeekdays,
+      Value<String> methodKey,
+      Value<bool> aiText,
+      Value<String> createdAt,
+      Value<String> updatedAt,
+      Value<bool> isDeleted,
+      Value<int> rowid,
+    });
 
 class $$PlansTableFilterComposer extends Composer<_$AppDatabase, $PlansTable> {
   $$PlansTableFilterComposer({
@@ -9885,56 +9936,58 @@ typedef $$PlansTableProcessedTableManager =
       Plan,
       PrefetchHooks Function()
     >;
-typedef $$TasksTableCreateCompanionBuilder = TasksCompanion Function({
-  required String id,
-  Value<String?> categoryId,
-  Value<String?> planId,
-  Value<int?> planPart,
-  Value<int?> portionPercent,
-  Value<String> source,
-  required String title,
-  Value<String?> description,
-  Value<int> priority,
-  Value<int> status,
-  Value<String?> dueDate,
-  Value<String?> dueTime,
-  Value<String?> startTime,
-  Value<String?> endTime,
-  Value<int?> estimateMinutes,
-  Value<String?> reminderOffsets,
-  Value<bool?> isImportant,
-  Value<bool?> isUrgent,
-  Value<String?> completedAt,
-  required String createdAt,
-  required String updatedAt,
-  Value<bool> isDeleted,
-  Value<int> rowid,
-});
-typedef $$TasksTableUpdateCompanionBuilder = TasksCompanion Function({
-  Value<String> id,
-  Value<String?> categoryId,
-  Value<String?> planId,
-  Value<int?> planPart,
-  Value<int?> portionPercent,
-  Value<String> source,
-  Value<String> title,
-  Value<String?> description,
-  Value<int> priority,
-  Value<int> status,
-  Value<String?> dueDate,
-  Value<String?> dueTime,
-  Value<String?> startTime,
-  Value<String?> endTime,
-  Value<int?> estimateMinutes,
-  Value<String?> reminderOffsets,
-  Value<bool?> isImportant,
-  Value<bool?> isUrgent,
-  Value<String?> completedAt,
-  Value<String> createdAt,
-  Value<String> updatedAt,
-  Value<bool> isDeleted,
-  Value<int> rowid,
-});
+typedef $$TasksTableCreateCompanionBuilder =
+    TasksCompanion Function({
+      required String id,
+      Value<String?> categoryId,
+      Value<String?> planId,
+      Value<int?> planPart,
+      Value<int?> portionPercent,
+      Value<String> source,
+      required String title,
+      Value<String?> description,
+      Value<int> priority,
+      Value<int> status,
+      Value<String?> dueDate,
+      Value<String?> dueTime,
+      Value<String?> startTime,
+      Value<String?> endTime,
+      Value<int?> estimateMinutes,
+      Value<String?> reminderOffsets,
+      Value<bool?> isImportant,
+      Value<bool?> isUrgent,
+      Value<String?> completedAt,
+      required String createdAt,
+      required String updatedAt,
+      Value<bool> isDeleted,
+      Value<int> rowid,
+    });
+typedef $$TasksTableUpdateCompanionBuilder =
+    TasksCompanion Function({
+      Value<String> id,
+      Value<String?> categoryId,
+      Value<String?> planId,
+      Value<int?> planPart,
+      Value<int?> portionPercent,
+      Value<String> source,
+      Value<String> title,
+      Value<String?> description,
+      Value<int> priority,
+      Value<int> status,
+      Value<String?> dueDate,
+      Value<String?> dueTime,
+      Value<String?> startTime,
+      Value<String?> endTime,
+      Value<int?> estimateMinutes,
+      Value<String?> reminderOffsets,
+      Value<bool?> isImportant,
+      Value<bool?> isUrgent,
+      Value<String?> completedAt,
+      Value<String> createdAt,
+      Value<String> updatedAt,
+      Value<bool> isDeleted,
+      Value<int> rowid,
+    });
 
 class $$TasksTableFilterComposer extends Composer<_$AppDatabase, $TasksTable> {
   $$TasksTableFilterComposer({
@@ -10413,28 +10466,30 @@ typedef $$TasksTableProcessedTableManager =
       Task,
       PrefetchHooks Function()
     >;
-typedef $$SubtasksTableCreateCompanionBuilder = SubtasksCompanion Function({
-  required String id,
-  required String taskId,
-  required String title,
-  Value<bool> done,
-  Value<int> sortOrder,
-  required String createdAt,
-  required String updatedAt,
-  Value<bool> isDeleted,
-  Value<int> rowid,
-});
-typedef $$SubtasksTableUpdateCompanionBuilder = SubtasksCompanion Function({
-  Value<String> id,
-  Value<String> taskId,
-  Value<String> title,
-  Value<bool> done,
-  Value<int> sortOrder,
-  Value<String> createdAt,
-  Value<String> updatedAt,
-  Value<bool> isDeleted,
-  Value<int> rowid,
-});
+typedef $$SubtasksTableCreateCompanionBuilder =
+    SubtasksCompanion Function({
+      required String id,
+      required String taskId,
+      required String title,
+      Value<bool> done,
+      Value<int> sortOrder,
+      required String createdAt,
+      required String updatedAt,
+      Value<bool> isDeleted,
+      Value<int> rowid,
+    });
+typedef $$SubtasksTableUpdateCompanionBuilder =
+    SubtasksCompanion Function({
+      Value<String> id,
+      Value<String> taskId,
+      Value<String> title,
+      Value<bool> done,
+      Value<int> sortOrder,
+      Value<String> createdAt,
+      Value<String> updatedAt,
+      Value<bool> isDeleted,
+      Value<int> rowid,
+    });
 
 class $$SubtasksTableFilterComposer
     extends Composer<_$AppDatabase, $SubtasksTable> {
@@ -10679,6 +10734,7 @@ typedef $$UserSettingsTableCreateCompanionBuilder =
       Value<int> pomodoroShortBreakMinutes,
       Value<int> pomodoroLongBreakMinutes,
       Value<int> pomodoroCycles,
+      Value<String> theme,
       Value<String?> updatedAt,
       Value<int> rowid,
     });
@@ -10699,6 +10755,7 @@ typedef $$UserSettingsTableUpdateCompanionBuilder =
       Value<int> pomodoroShortBreakMinutes,
       Value<int> pomodoroLongBreakMinutes,
       Value<int> pomodoroCycles,
+      Value<String> theme,
       Value<String?> updatedAt,
       Value<int> rowid,
     });
@@ -10784,6 +10841,11 @@ class $$UserSettingsTableFilterComposer
 
   ColumnFilters<int> get pomodoroCycles => $composableBuilder(
     column: $table.pomodoroCycles,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get theme => $composableBuilder(
+    column: $table.theme,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -10877,6 +10939,11 @@ class $$UserSettingsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get theme => $composableBuilder(
+    column: $table.theme,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get updatedAt => $composableBuilder(
     column: $table.updatedAt,
     builder: (column) => ColumnOrderings(column),
@@ -10963,6 +11030,9 @@ class $$UserSettingsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get theme =>
+      $composableBuilder(column: $table.theme, builder: (column) => column);
+
   GeneratedColumn<String> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
 }
@@ -11013,6 +11083,7 @@ class $$UserSettingsTableTableManager
                 Value<int> pomodoroShortBreakMinutes = const Value.absent(),
                 Value<int> pomodoroLongBreakMinutes = const Value.absent(),
                 Value<int> pomodoroCycles = const Value.absent(),
+                Value<String> theme = const Value.absent(),
                 Value<String?> updatedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => UserSettingsCompanion(
@@ -11031,6 +11102,7 @@ class $$UserSettingsTableTableManager
                 pomodoroShortBreakMinutes: pomodoroShortBreakMinutes,
                 pomodoroLongBreakMinutes: pomodoroLongBreakMinutes,
                 pomodoroCycles: pomodoroCycles,
+                theme: theme,
                 updatedAt: updatedAt,
                 rowid: rowid,
               ),
@@ -11051,6 +11123,7 @@ class $$UserSettingsTableTableManager
                 Value<int> pomodoroShortBreakMinutes = const Value.absent(),
                 Value<int> pomodoroLongBreakMinutes = const Value.absent(),
                 Value<int> pomodoroCycles = const Value.absent(),
+                Value<String> theme = const Value.absent(),
                 Value<String?> updatedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => UserSettingsCompanion.insert(
@@ -11069,6 +11142,7 @@ class $$UserSettingsTableTableManager
                 pomodoroShortBreakMinutes: pomodoroShortBreakMinutes,
                 pomodoroLongBreakMinutes: pomodoroLongBreakMinutes,
                 pomodoroCycles: pomodoroCycles,
+                theme: theme,
                 updatedAt: updatedAt,
                 rowid: rowid,
               ),
@@ -11502,11 +11576,16 @@ class $$SyncStateEntriesTableTableManager
               $$SyncStateEntriesTableOrderingComposer($db: db, $table: table),
           createComputedFieldComposer: () =>
               $$SyncStateEntriesTableAnnotationComposer($db: db, $table: table),
-          updateCompanionCallback: ({
-            Value<String> key = const Value.absent(),
-            Value<String> value = const Value.absent(),
-            Value<int> rowid = const Value.absent(),
-          }) => SyncStateEntriesCompanion(key: key, value: value, rowid: rowid),
+          updateCompanionCallback:
+              ({
+                Value<String> key = const Value.absent(),
+                Value<String> value = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SyncStateEntriesCompanion(
+                key: key,
+                value: value,
+                rowid: rowid,
+              ),
           createCompanionCallback:
               ({
                 required String key,
@@ -12387,34 +12466,36 @@ typedef $$InboxNotificationsTableProcessedTableManager =
       InboxNotificationRow,
       PrefetchHooks Function()
     >;
-typedef $$NotesTableCreateCompanionBuilder = NotesCompanion Function({
-  required String id,
-  Value<String?> taskId,
-  Value<String?> categoryId,
-  required String noteDate,
-  required String topic,
-  Value<String?> body,
-  Value<int?> understanding,
-  Value<bool> isPinned,
-  required String createdAt,
-  required String updatedAt,
-  Value<bool> isDeleted,
-  Value<int> rowid,
-});
-typedef $$NotesTableUpdateCompanionBuilder = NotesCompanion Function({
-  Value<String> id,
-  Value<String?> taskId,
-  Value<String?> categoryId,
-  Value<String> noteDate,
-  Value<String> topic,
-  Value<String?> body,
-  Value<int?> understanding,
-  Value<bool> isPinned,
-  Value<String> createdAt,
-  Value<String> updatedAt,
-  Value<bool> isDeleted,
-  Value<int> rowid,
-});
+typedef $$NotesTableCreateCompanionBuilder =
+    NotesCompanion Function({
+      required String id,
+      Value<String?> taskId,
+      Value<String?> categoryId,
+      required String noteDate,
+      required String topic,
+      Value<String?> body,
+      Value<int?> understanding,
+      Value<bool> isPinned,
+      required String createdAt,
+      required String updatedAt,
+      Value<bool> isDeleted,
+      Value<int> rowid,
+    });
+typedef $$NotesTableUpdateCompanionBuilder =
+    NotesCompanion Function({
+      Value<String> id,
+      Value<String?> taskId,
+      Value<String?> categoryId,
+      Value<String> noteDate,
+      Value<String> topic,
+      Value<String?> body,
+      Value<int?> understanding,
+      Value<bool> isPinned,
+      Value<String> createdAt,
+      Value<String> updatedAt,
+      Value<bool> isDeleted,
+      Value<int> rowid,
+    });
 
 class $$NotesTableFilterComposer extends Composer<_$AppDatabase, $NotesTable> {
   $$NotesTableFilterComposer({
@@ -13262,26 +13343,28 @@ typedef $$AttachmentLinksTableProcessedTableManager =
       AttachmentLink,
       PrefetchHooks Function()
     >;
-typedef $$SleepLogsTableCreateCompanionBuilder = SleepLogsCompanion Function({
-  required String id,
-  required String sleepDate,
-  required String bedtime,
-  required String wakeTime,
-  required String createdAt,
-  required String updatedAt,
-  Value<bool> isDeleted,
-  Value<int> rowid,
-});
-typedef $$SleepLogsTableUpdateCompanionBuilder = SleepLogsCompanion Function({
-  Value<String> id,
-  Value<String> sleepDate,
-  Value<String> bedtime,
-  Value<String> wakeTime,
-  Value<String> createdAt,
-  Value<String> updatedAt,
-  Value<bool> isDeleted,
-  Value<int> rowid,
-});
+typedef $$SleepLogsTableCreateCompanionBuilder =
+    SleepLogsCompanion Function({
+      required String id,
+      required String sleepDate,
+      required String bedtime,
+      required String wakeTime,
+      required String createdAt,
+      required String updatedAt,
+      Value<bool> isDeleted,
+      Value<int> rowid,
+    });
+typedef $$SleepLogsTableUpdateCompanionBuilder =
+    SleepLogsCompanion Function({
+      Value<String> id,
+      Value<String> sleepDate,
+      Value<String> bedtime,
+      Value<String> wakeTime,
+      Value<String> createdAt,
+      Value<String> updatedAt,
+      Value<bool> isDeleted,
+      Value<int> rowid,
+    });
 
 class $$SleepLogsTableFilterComposer
     extends Composer<_$AppDatabase, $SleepLogsTable> {

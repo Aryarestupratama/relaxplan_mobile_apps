@@ -84,6 +84,9 @@ abstract final class AppConstants {
   static const int defaultPomodoroLongBreakMinutes = 15;
   static const int defaultPomodoroCycles = 4;
 
+  /// Tema warna bawaan (FR-P036; Schema ENT-P05 `theme`).
+  static const String defaultTheme = 'lavender';
+
   /// Batas atas `planned_seconds` dan `actual_seconds` sesi fokus: satu hari
   /// penuh, sama dengan `relaxplan.focus_max_seconds` di server (Schema
   /// ENT-P07, OQ-P36). Server tetap yang menentukan (RULE-P023).

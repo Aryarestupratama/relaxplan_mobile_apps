@@ -78,6 +78,12 @@ class _FakeActions implements SettingsActions {
   }
 
   @override
+  Future<bool> setTheme(String theme) async {
+    calls.add('theme:$theme');
+    return ok;
+  }
+
+  @override
   Future<bool> setBedtime(String bedtime) async {
     calls.add('bedtime:$bedtime');
     return ok;
@@ -125,6 +131,7 @@ SettingsRow _row({
     pomodoroShortBreakMinutes: AppConstants.defaultPomodoroShortBreakMinutes,
     pomodoroLongBreakMinutes: AppConstants.defaultPomodoroLongBreakMinutes,
     pomodoroCycles: AppConstants.defaultPomodoroCycles,
+    theme: AppConstants.defaultTheme,
   );
 }
 

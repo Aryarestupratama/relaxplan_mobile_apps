@@ -46,7 +46,7 @@ class AppDatabase extends _$AppDatabase {
   /// Naikkan setiap perubahan skema dan tambah langkah di [migration]
   /// (RULE-P037). Berkas `app_database.g.dart` di-commit (TASK-P005).
   @override
-  int get schemaVersion => 11;
+  int get schemaVersion => 12;
 
   /// Menghapus seluruh data lokal akun lalu membuat ulang baris pengaturan
   /// bawaan, dalam satu transaksi. Hanya untuk keluar akun dan sesi yang
@@ -189,6 +189,16 @@ class AppDatabase extends _$AppDatabase {
         // lokal tidak disentuh (RULE-P037).
         await migrator.addColumn(tasks, tasks.isImportant);
         await migrator.addColumn(tasks, tasks.isUrgent);
+        await (delete(
+          syncStateEntries,
+        )..where((s) => s.key.equals(SyncStateStore.cursorKey))).go();
+      }
+      if (from < 12) {
+        // TASK-P139 (FR-P036): tema warna pada pengaturan. Baris yang ada
+        // mendapat `lavender`, sama dengan bawaan server. Kursor dibuang agar
+        // pull berikutnya membawa tema yang tersimpan di server; antrean dan
+        // baris lokal tidak disentuh (RULE-P037).
+        await migrator.addColumn(userSettings, userSettings.theme);
         await (delete(
           syncStateEntries,
         )..where((s) => s.key.equals(SyncStateStore.cursorKey))).go();

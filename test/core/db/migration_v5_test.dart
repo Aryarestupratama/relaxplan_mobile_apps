@@ -2,6 +2,8 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:relaxplan/core/db/app_database.dart';
 
+import 'legacy_settings_table.dart';
+
 void main() {
   test('migrasi 4 ke 5 menambah tabel Kotak Notifikasi tanpa menyentuh data', () async {
     // Meniru perangkat dengan skema versi 4: hanya satu tabel lama yang
@@ -9,6 +11,7 @@ void main() {
     final AppDatabase db = AppDatabase(
       NativeDatabase.memory(
         setup: (rawDb) {
+          rawDb.execute(settingsTableV11);
           rawDb.execute(
             'CREATE TABLE scheduled_reminders ('
             'reminder_key TEXT NOT NULL, notif_id INTEGER NOT NULL UNIQUE, '

@@ -71,6 +71,7 @@ SettingsRow _row({
     pomodoroShortBreakMinutes: AppConstants.defaultPomodoroShortBreakMinutes,
     pomodoroLongBreakMinutes: AppConstants.defaultPomodoroLongBreakMinutes,
     pomodoroCycles: AppConstants.defaultPomodoroCycles,
+    theme: AppConstants.defaultTheme,
   );
 }
 

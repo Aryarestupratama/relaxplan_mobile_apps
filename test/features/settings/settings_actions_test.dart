@@ -8,6 +8,7 @@ import 'package:relaxplan/features/settings/data/settings_changes.dart';
 import 'package:relaxplan/features/settings/data/settings_repository.dart';
 import 'package:relaxplan/features/settings/state/pomodoro_values.dart';
 import 'package:relaxplan/features/settings/state/settings_actions.dart';
+import 'package:relaxplan/features/settings/state/settings_choices.dart';
 
 void main() {
   late AppDatabase db;
@@ -201,6 +202,26 @@ void main() {
     expect(await actions.setDefaultView('lain'), isFalse);
 
     expect((await repository.read()).defaultView, 'schedule');
+  });
+
+  test('tema tersimpan dan masuk antrean', () async {
+    expect(await actions.setTheme('mint'), isTrue);
+
+    expect((await repository.read()).theme, 'mint');
+    expect((await lastPayload())['theme'], 'mint');
+  });
+
+  test('tema yang tidak dikenal ditolak dan tema lama tetap', () async {
+    expect(await actions.setTheme('biru'), isFalse);
+    expect(await actions.setTheme('Mint'), isFalse);
+
+    expect((await repository.read()).theme, 'lavender');
+  });
+
+  test('normalizeTheme: kosong atau tak dikenal menjadi lavender', () {
+    expect(SettingsChoices.normalizeTheme('persik'), 'persik');
+    expect(SettingsChoices.normalizeTheme(null), 'lavender');
+    expect(SettingsChoices.normalizeTheme('biru'), 'lavender');
   });
 }
 

@@ -43,6 +43,7 @@ SettingsRow _row(String method) {
     pomodoroShortBreakMinutes: AppConstants.defaultPomodoroShortBreakMinutes,
     pomodoroLongBreakMinutes: AppConstants.defaultPomodoroLongBreakMinutes,
     pomodoroCycles: AppConstants.defaultPomodoroCycles,
+    theme: AppConstants.defaultTheme,
   );
 }
 

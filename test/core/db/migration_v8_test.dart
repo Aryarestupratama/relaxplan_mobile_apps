@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:relaxplan/core/db/app_database.dart';
 import 'package:relaxplan/core/sync/sync_state_store.dart';
 
+import 'legacy_settings_table.dart';
 import 'legacy_tasks_table.dart';
 
 /// Skema versi 7 untuk tabel catatan (RULE-P037).
@@ -21,6 +22,7 @@ void main() {
     final AppDatabase db = AppDatabase(
       NativeDatabase.memory(
         setup: (rawDb) {
+          rawDb.execute(settingsTableV11);
           rawDb.execute(tasksTableV10);
           rawDb.execute(_notesV7);
           rawDb.execute(

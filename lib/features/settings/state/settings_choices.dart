@@ -34,6 +34,24 @@ abstract final class SettingsChoices {
   static const int sleepTargetMax = 720;
   static const int sleepTargetStep = 30;
 
+  /// Nilai `theme` (FR-P036; Schema ENT-P05), urut seperti di layar Tema.
+  static const List<String> themes = <String>[
+    'lavender',
+    'ungu',
+    'mawar',
+    'mint',
+    'langit',
+    'persik',
+  ];
+
+  /// Tema yang dipakai: kosong atau tak dikenal menjadi bawaan `lavender`.
+  static String normalizeTheme(String? value) {
+    if (value != null && themes.contains(value)) {
+      return value;
+    }
+    return AppConstants.defaultTheme;
+  }
+
   /// Nilai `priority_method` (FR-P040a; Schema ENT-P05).
   static const String priorityLevel = 'level';
   static const String priorityMatrix = 'matrix';

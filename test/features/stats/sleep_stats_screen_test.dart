@@ -43,6 +43,7 @@ SettingsRow _row({bool reminder = true}) => SettingsRow(
   pomodoroShortBreakMinutes: AppConstants.defaultPomodoroShortBreakMinutes,
   pomodoroLongBreakMinutes: AppConstants.defaultPomodoroLongBreakMinutes,
   pomodoroCycles: AppConstants.defaultPomodoroCycles,
+  theme: AppConstants.defaultTheme,
 );
 
 // Kamis 3 Des 2026; minggu 30 Nov sampai 6 Des.

@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Architecture
-Version: 1.27 | Status: Draft | Last updated: 2026-12-19
+Version: 1.28 | Status: Draft | Last updated: 2026-12-19
 Depends on: PRD Relaxplan Mobile, Architecture RelaxMate Mobile, Architecture RelaxBoss (web), Schema Relaxplan Mobile, Rules Relaxplan Mobile | Owner: Founder (solo developer)
 
 Label: `[Verified]` ada sumber (untuk bagian yang disalin dari RelaxMate: Architecture RelaxMate Mobile), `[Inference]` kesimpulan, `[Assumption]` bisa diubah. **Belum ada kode Relaxplan**; semua yang tidak berlabel `[Verified]` adalah rencana dan harus diperbarui mengikuti kode begitu ada (bila berbeda dari kode, kode yang benar). Kedalaman: **Lite**. Dokumen ini hanya mengatur sisi mobile dan tambahan di backend. Subsistem AI (rotasi key, `ChatCompletionClient`, `CrisisDetector`), enkripsi, dan admin tetap di Architecture web dan tidak diulang.
@@ -894,9 +894,9 @@ Drift skema 11: `tasks.is_important` dan `is_urgent` (boolean nullable; kosong =
 
 Ikon pegangan kartu di `KanbanScreen` kini `Draggable<Task>`; chip kolom (Belum, Dikerjakan, Selesai) adalah `DragTarget<Task>` yang menolak kolom asal dan menyorot tepi saat dilewati. Jatuh ke chip memanggil `TaskActions.setStatus` (status 0, 1, 2; `completed_at` diisi atau dikosongkan oleh `TaskRepository.setStatus`, tidak ada aturan baru). Pindah ke Selesai menampilkan Snack dengan Batalkan (kembali ke status sebelumnya); pindah lain tanpa Snack. Mengetuk pegangan tetap membuka sheet "Pindahkan tugas" (alternatif, termasuk menyelesaikan subtugas); keduanya lewat satu fungsi `_changeStatus`. Batas 3 Dikerjakan hanya saran. `[Assumption]` sasaran jatuh berupa chip karena satu kolom per halaman; tidak ada geser halaman otomatis saat menyeret (OQ-P106). Tanpa teks atau tata letak baru selain tepi sorot dan kartu seret berisi judul.
 
-### 6.68 Tema warna (rencana; FR-P036, TASK-P136 s.d. P143) `[Unverified: rencana, belum ada kode]`
+### 6.68 Tema warna (rencana; FR-P036, TASK-P136 s.d. P143) `[Unverified: P136 dan P139 ditulis 2026-12-19, belum dijalankan founder; sisanya rencana]`
 
-`RbThemeId` (enam nilai, sama dengan kolom `theme`) dan `RbColors.of(id)` memberi palet per tema (Design bagian 2); `RbColors.light` tetap sama dengan Lavender. Provider tema aktif membaca `user_settings.theme` lokal dan memasang `RbTheme.light(id)` di akar aplikasi, sehingga `context.rbColors` otomatis mengikuti tema (RULE-P050). Lavender dipakai bila kolom kosong, sebelum masuk, dan setelah keluar akun (OQ-P137). `SettingsActions.setTheme` menyimpan lokal lalu sinkron seperti pengaturan lain; server menyimpan `relaxplan_settings.theme` (P136). Layar Tema memakai `RbColors.of` untuk kartu pratinjau menggantikan `RbThemeSwatch`. Urutan: P136, P137, P138, P139, P140, P141, P142; P143 (merah Pratinjau AI) bebas.
+Sudah ada (P136, P139): kolom server `theme`; `user_settings.theme` (Drift skema 12), `SettingsChanges.theme`, `SettingsActions.setTheme` (menolak nilai di luar `SettingsChoices.themes`), `SettingsChoices.normalizeTheme` (tak dikenal menjadi `lavender`), push (`settingsSyncData`) dan pull (`PullApplier`). Rencana: `RbThemeId` (enam nilai, sama dengan kolom `theme`) dan `RbColors.of(id)` memberi palet per tema (Design bagian 2); `RbColors.light` tetap sama dengan Lavender. Provider tema aktif membaca `user_settings.theme` lokal dan memasang `RbTheme.light(id)` di akar aplikasi, sehingga `context.rbColors` otomatis mengikuti tema (RULE-P050). Lavender dipakai bila kolom kosong, sebelum masuk, dan setelah keluar akun (OQ-P137). `SettingsActions.setTheme` menyimpan lokal lalu sinkron seperti pengaturan lain; server menyimpan `relaxplan_settings.theme` (P136). Layar Tema memakai `RbColors.of` untuk kartu pratinjau menggantikan `RbThemeSwatch`. Urutan: P136, P137, P138, P139, P140, P141, P142; P143 (merah Pratinjau AI) bebas.
 
 ## 7. Autentikasi (Sanctum Personal Access Token)
 
@@ -1233,3 +1233,4 @@ Alat pengembangan di luar aplikasi: Node.js untuk `tool/mock_api.mjs` dan `tool/
 | 1.25 | 2026-12-19 | TASK-P132: `SettingsActions.setPriorityMethod`, layar Cara menilai prioritas menyimpan `priority_method` (6.66). Belum dijalankan. |
 | 1.26 | 2026-12-19 | TASK-P134: seret kartu Kanban ke chip kolom (6.67). Belum dijalankan. |
 | 1.27 | 2026-12-19 | Bagian 6.68: rencana Tema warna (FR-P036). Belum ada kode. |
+| 1.28 | 2026-12-19 | TASK-P139: tema di Drift skema 12, `setTheme`, sinkron (6.68). Belum dijalankan. |

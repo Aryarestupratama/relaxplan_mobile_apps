@@ -456,6 +456,7 @@ class PullApplier {
         _intOrNull(d, 'pomodoro_long_break_minutes'),
       ),
       pomodoroCycles: Value.absentIfNull(_intOrNull(d, 'pomodoro_cycles')),
+      theme: Value.absentIfNull(_stringOrNull(d, 'theme')),
       updatedAt: Value(updatedAt),
     );
     final int changed = await (_db.update(

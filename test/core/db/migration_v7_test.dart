@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:relaxplan/core/db/app_database.dart';
 import 'package:relaxplan/core/sync/sync_state_store.dart';
 
+import 'legacy_settings_table.dart';
+
 /// Skema versi 6 untuk tabel tugas (RULE-P037).
 const String _tasksV6 =
     'CREATE TABLE tasks ('
@@ -22,6 +24,7 @@ void main() {
     final AppDatabase db = AppDatabase(
       NativeDatabase.memory(
         setup: (rawDb) {
+          rawDb.execute(settingsTableV11);
           rawDb.execute(_tasksV6);
           rawDb.execute(
             'INSERT INTO tasks (id, title, due_date, due_time, created_at, '

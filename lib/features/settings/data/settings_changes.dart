@@ -15,6 +15,7 @@ class SettingsChanges {
     this.pomodoroShortBreakMinutes,
     this.pomodoroLongBreakMinutes,
     this.pomodoroCycles,
+    this.theme,
   });
 
   final String? bedtime;
@@ -31,4 +32,5 @@ class SettingsChanges {
   final int? pomodoroShortBreakMinutes;
   final int? pomodoroLongBreakMinutes;
   final int? pomodoroCycles;
+  final String? theme;
 }

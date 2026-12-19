@@ -88,6 +88,15 @@ class SettingsActions {
     return _guard(SettingsChanges(priorityMethod: method));
   }
 
+  /// Menyimpan tema warna (FR-P036, `theme`). Hanya enam tema yang dikenal;
+  /// nilai lain ditolak. Belum dipakai layar (TASK-P141).
+  Future<bool> setTheme(String theme) async {
+    if (!SettingsChoices.themes.contains(theme)) {
+      return false;
+    }
+    return _guard(SettingsChanges(theme: theme));
+  }
+
   /// Menyimpan tampilan awal tab Jadwal (`default_view`): `schedule`,
   /// `matrix`, atau `kanban`. Nilai lain ditolak (termasuk `list`, yang
   /// tidak ada lagi di sheet).

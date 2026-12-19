@@ -26,6 +26,7 @@ SettingsRow _row({
     pomodoroShortBreakMinutes: short,
     pomodoroLongBreakMinutes: long,
     pomodoroCycles: cycles,
+    theme: 'lavender',
   );
 }
 

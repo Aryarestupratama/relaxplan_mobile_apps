@@ -26,6 +26,7 @@ SettingsRow _row() => SettingsRow(
   pomodoroShortBreakMinutes: AppConstants.defaultPomodoroShortBreakMinutes,
   pomodoroLongBreakMinutes: AppConstants.defaultPomodoroLongBreakMinutes,
   pomodoroCycles: AppConstants.defaultPomodoroCycles,
+  theme: AppConstants.defaultTheme,
 );
 
 // Senin 14 Des 2026; hari tampilan 2026-12-14.
