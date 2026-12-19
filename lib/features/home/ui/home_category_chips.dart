@@ -91,10 +91,10 @@ class _Chip extends StatelessWidget {
                 vertical: space.xs,
               ),
               decoration: BoxDecoration(
-                color: selected ? colors.softLavender : colors.card,
+                color: selected ? colors.soft : colors.card,
                 borderRadius: RbRadius.pill,
                 border: Border.all(
-                  color: selected ? colors.brandSoft : colors.border,
+                  color: selected ? colors.soft : colors.border,
                   width: RbSize.borderWidth,
                 ),
               ),

@@ -73,7 +73,7 @@ class _DayCell extends StatelessWidget {
     final space = context.rbSpace;
     final DateTime date = FloatingTime.parseDate(day.date) ?? DateTime.now();
     final Color background = day.isToday || day.studied
-        ? colors.softLavender
+        ? colors.soft
         : colors.card;
     return Semantics(
       label: AppTexts.trackerDaySemantics(

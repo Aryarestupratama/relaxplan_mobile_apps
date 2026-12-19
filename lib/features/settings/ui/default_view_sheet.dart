@@ -156,7 +156,7 @@ class _DefaultViewBodyState extends State<_DefaultViewBody> {
     return ViewOptionCard(
       key: key,
       icon: icon,
-      iconBackground: context.rbColors.softLavender,
+      iconBackground: context.rbColors.soft,
       title: defaultViewLabel(option),
       hint: hint,
       badge: badge,

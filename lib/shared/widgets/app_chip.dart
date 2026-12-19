@@ -56,7 +56,7 @@ class AppChip extends StatelessWidget {
         vertical: dense ? space.xs / 2 : space.xs,
       ),
       decoration: BoxDecoration(
-        color: selected ? colors.softLavender : background ?? colors.surfaceAlt,
+        color: selected ? colors.soft : background ?? colors.surfaceAlt,
         borderRadius: RbRadius.pill,
         border: selected
             ? Border.all(

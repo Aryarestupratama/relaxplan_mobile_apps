@@ -151,7 +151,7 @@ class RbColors extends ThemeExtension<RbColors> {
     softSky: _softSky,
     softMint: _softMint,
     softPeach: _softPeach,
-    brandSoft: Color(0xFFC3B1FF),
+    brandSoft: Color(0xFFDED4FF),
     success: Color(0xFF047857),
     warning: Color(0xFFB45309),
     danger: Color(0xFFDC2626),

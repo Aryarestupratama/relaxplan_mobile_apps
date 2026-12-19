@@ -44,7 +44,7 @@ class HomeHeaderButton extends StatelessWidget {
                 height: RbSize.circleButton,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: colors.softLavender,
+                  color: colors.soft,
                   shape: BoxShape.circle,
                 ),
                 child: child,

@@ -60,7 +60,7 @@ class ViewOptionCard extends StatelessWidget {
           constraints: const BoxConstraints(minHeight: RbSize.touchTarget),
           padding: EdgeInsets.all(space.md),
           decoration: BoxDecoration(
-            color: selected ? colors.softLavender : colors.card,
+            color: selected ? colors.soft : colors.card,
             borderRadius: RbRadius.card,
             border: Border.all(
               color: selected ? colors.primary : colors.border,

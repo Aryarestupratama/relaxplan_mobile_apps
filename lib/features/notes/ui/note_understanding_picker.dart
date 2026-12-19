@@ -74,7 +74,7 @@ class _LevelPill extends StatelessWidget {
           alignment: Alignment.center,
           padding: EdgeInsets.symmetric(horizontal: space.sm),
           decoration: BoxDecoration(
-            color: selected ? colors.softLavender : null,
+            color: selected ? colors.soft : null,
             borderRadius: RbRadius.pill,
             border: Border.all(
               color: selected ? colors.primary : colors.border,

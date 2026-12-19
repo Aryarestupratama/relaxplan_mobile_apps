@@ -77,7 +77,7 @@ class FocusRunningView extends ConsumerWidget {
                             plannedSeconds: session.plannedSeconds,
                             caption: AppTexts.focusRingCaption,
                             showKnob: true,
-                            track: colors.softLavender,
+                            track: colors.soft,
                           );
                         },
                       ),

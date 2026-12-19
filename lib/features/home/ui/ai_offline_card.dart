@@ -29,7 +29,7 @@ class AiOfflineCard extends StatelessWidget {
                 width: RbSize.settingsIconBox,
                 height: RbSize.settingsIconBox,
                 decoration: BoxDecoration(
-                  color: colors.softLavender,
+                  color: colors.soft,
                   borderRadius: RbRadius.input,
                 ),
                 child: Icon(

@@ -101,7 +101,7 @@ class _FocusBreakViewState extends ConsumerState<FocusBreakView> {
                                 : AppTexts.focusKindShort,
                             depleting: true,
                             showKnob: true,
-                            track: colors.softLavender,
+                            track: colors.soft,
                           );
                         },
                       ),

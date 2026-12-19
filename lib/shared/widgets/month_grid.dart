@@ -38,7 +38,7 @@ class MonthGridDay {
 
 /// Kisi bulan (SCR-P25): baris nama hari lalu satu baris per minggu, tujuh
 /// sel per baris. Sel kosong (null) adalah pengisi bulan lain. Gaya sel
-/// mengikuti [WeekStrip] (hari ini = `softLavender` dan tebal, terpilih =
+/// mengikuti [WeekStrip] (hari ini = `soft` dan tebal, terpilih =
 /// `primary`, titik penanda maks. 3). Hari yang punya blok bertumpuk
 /// ditandai ikon jam berwarna `warning` (bukan merah) dan label pembaca
 /// layar; makna tidak bergantung pada warna (RULE-P052).
@@ -135,7 +135,7 @@ class _MonthCell extends StatelessWidget {
     final bool selected = data.isSelected;
     final Color? fill = selected
         ? colors.primary
-        : (data.isToday ? colors.softLavender : null);
+        : (data.isToday ? colors.soft : null);
     final Color ink = selected ? colors.onPrimary : colors.primary;
     final FontWeight weight = (selected || data.isToday)
         ? FontWeight.w700

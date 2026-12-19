@@ -56,7 +56,7 @@ class FocusStoppedView extends ConsumerWidget {
                       width: RbSize.summaryIconCircle,
                       height: RbSize.summaryIconCircle,
                       decoration: BoxDecoration(
-                        color: colors.softLavender,
+                        color: colors.soft,
                         borderRadius: RbRadius.card,
                       ),
                       child: Icon(

@@ -54,7 +54,8 @@ void main() {
   test('Lavender sama dengan RbColors.light', () {
     expect(identical(RbColors.of(RbThemeId.lavender), RbColors.light), isTrue);
     expect(RbColors.light.navHover, const Color(0xFF163A6B));
-    expect(RbColors.light.brandSoft, const Color(0xFFC3B1FF));
+    expect(RbColors.light.brandSoft, const Color(0xFFDED4FF));
+    expect(RbColors.light.brandSoft, RbColors.light.soft);
     expect(RbColors.light.border, const Color(0xFFD5DCE8));
   });
 

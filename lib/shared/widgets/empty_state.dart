@@ -37,7 +37,7 @@ class EmptyState extends StatelessWidget {
             width: RbSize.illustration,
             height: RbSize.illustration,
             decoration: BoxDecoration(
-              color: colors.softLavender,
+              color: colors.soft,
               shape: BoxShape.circle,
             ),
             child: Icon(icon, size: RbSize.icon, color: colors.primary),

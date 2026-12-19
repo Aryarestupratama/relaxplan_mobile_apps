@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Progress
-Version: 5.55 | Status: Living document | Last updated: 2026-12-19
+Version: 5.56 | Status: Living document | Last updated: 2026-12-19
 Owner: Founder (solo developer)
 
 Dibaca pertama setiap sesi (RULE-P001); prosedur kerja ada di `docs/Workflow.md`. Dokumen ini sengaja ringkas (target <= 12 KB): satu baris per task, hanya Pertanyaan Terbuka yang belum selesai, dan 5 entri log terakhir. Riwayat lengkap ada di `docs/archive/` (lihat bagian 7); baca hanya bila perlu menelusuri keputusan lama.
@@ -12,11 +12,11 @@ Dibaca pertama setiap sesi (RULE-P001); prosedur kerja ada di `docs/Workflow.md`
 |---|---|
 | Tahap | Fase 1 dibangun (TASK-P062 persiapan rilis tersisa, paling akhir). Fase 2 dibangun. Fase 3 (Catatan, Tracker belajar, Lampiran) dibangun; estimasi untuk Bagi dengan AI (P126 s.d. P129) selesai. **Fase 4 (Eisenhower dan Kanban) dimajukan sebelum rilis** (keputusan founder 2026-12-19; P105 dan P130 s.d. P135). **Rilis satu kali setelah semua fitur** (OQ-P28). |
 | Redesign UI | TASK-P083 (selaras mockup; mode di `Workflow.md` bagian 4) dikerjakan per kelompok. Semua kelompok yang diserahkan sampai 2026-12-18 selaras dan lolos uji founder; dibuka lagi bila mockup baru diserahkan. Rincian lama: `archive/task-board-2026-12-19.md`. |
-| Berikutnya | **TASK-P141 `Doing`** (Tema terhubung dibangun; menunggu uji founder). `Next` sesudahnya: **TASK-P142**, lalu P143, uji akhir P082, rilis P062. |
+| Berikutnya | **TASK-P141 `Done`** (lolos uji founder 2026-12-19). **TASK-P142a `Doing`** (area 1 dibangun; menunggu uji founder). `Next` sesudahnya: **TASK-P142b**, lalu P142c, P143, uji akhir P082, rilis P062. |
 | Pemblokir | Tidak ada yang menunggu founder. OQ-P104 s.d. P106 dijawab bertahap oleh P131 s.d. P135 (bagian 4). |
 | Keputusan terbaru | 2026-12-13: navigasi bawah mengikuti desain Stitch (Beranda, Jadwal, "+", Fokus, Catatan; OQ-DP2). 2026-12-12: rilis menunggu semua fitur, tanpa rilis bertahap (OQ-P28; Fase 3 dan 4 dikerjakan sebelum rilis); teks tugas tidak melewati `CrisisDetector` (OQ-P5; RULE-P047 tidak berlaku); kontak asli Healing119.id dipakai (OQ-P27; nomor dicoba ditelepon sebelum rilis); halaman web `/privasi` dan `/ketentuan` tidak diubah (OQ-P21); teks Privasi dan toko tidak boleh mengklaim enkripsi data tugas (OQ-P14 ditunda). |
 | Identitas | Paket Dart `relaxplan`; ID aplikasi `id.my.relaxboss.relaxplan`; nama "Relaxplan" dipakai (OQ-P9); Android dulu. |
-| Versi dokumen | PRD 0.99, Architecture 1.32, Schema 0.29, Design 0.75, Rules 0.10, Workflow 1.1, progress 5.55, TODO-LATER 0.25. Web: Architecture 1.98, Schema 1.29, progress 2.12. |
+| Versi dokumen | PRD 0.99, Architecture 1.32, Schema 0.29, Design 0.75, Rules 0.10, Workflow 1.1, progress 5.56, TODO-LATER 0.25. Web: Architecture 1.98, Schema 1.29, progress 2.12. |
 
 > Task yang butuh uji manual atau konfirmasi founder tidak dianggap terverifikasi hanya karena catatannya sudah ditulis.
 
@@ -50,8 +50,10 @@ Fase 1: TASK-P001 s.d. P061 dan P063 **Done** (kecuali P062 di bawah).
 | TASK-P107 | Fitur Tema (FR-P036) | Dipecah menjadi P136 s.d. P143 (OQ-P95 diputuskan founder 2026-12-19) |
 | TASK-P137 | Mobile token: `RbThemeId` dan `RbColors.of(id)` dengan tujuh peran per enam tema (Design 2, Tema warna); Lavender sama dengan nilai sekarang; tes kontras (putih di atas `primary` >= 5,8; `ink` di atas `soft` >= 11); belum dipakai layar. Tes: `test/core/theme` | **Done** (lolos uji; di-push founder 2026-12-19) |
 | TASK-P140 | Mobile: provider tema aktif dari `user_settings`, `RbTheme.light(id)` dipasang di akar aplikasi; Lavender bila kosong, di Onboarding, Masuk, Daftar, dan setelah keluar akun; di perangkat baru tema berganti saat sinkron pertama selesai | **Done** (`analyze`, `test` lolos; di-push founder 2026-12-19) |
-| TASK-P141 | Mobile UI: Tema (SCR-P48) terhubung: pilihan hanya mengubah kartu pratinjau, \"Terapkan tema\" menyimpan dan menyinkron lalu seluruh aplikasi berganti; baris Tema di Pengaturan menampilkan tema aktif; `RbThemeSwatch` diganti `RbColors.of`; tes `test/features/settings` | **Next** (P140 Done) |
-| TASK-P142 | Mobile UI: audit warna lepas dan `RbColors.light` langsung; `brandSoft` pindah ke `soft` tema (Lavender `#C3B1FF` menjadi `#DED4FF`; periksa tampilan), `hairline` dan `border` dipakai menurut definisi peran (`border` tetap `#D5DCE8`), `softLavender` tetap pastel kategori (OQ-P136); tes widget layar utama pada tema non-Lavender (Beranda, Jadwal, Fokus, Catatan, bilah bawah); dipecah per area bila besar | Todo (setelah P140) |
+| TASK-P141 | Mobile UI: Tema (SCR-P48) terhubung: pilihan hanya mengubah kartu pratinjau, \"Terapkan tema\" menyimpan dan menyinkron lalu seluruh aplikasi berganti; baris Tema di Pengaturan menampilkan tema aktif; `RbThemeSwatch` diganti `RbColors.of`; tes `test/features/settings` | **Done** (lolos uji; di-push founder 2026-12-19) |
+| TASK-P142a | Mobile UI: audit warna P142, area 1: komponen bersama (`AppChip`, `EmptyState`, `SettingsTile`, minggu dan bulan, bilah bawah), Beranda, Jadwal (Tampilan Jadwal), Fokus, Catatan; pemakaian peran `soft` pindah dari `softLavender`, `brandSoft` Lavender menjadi `#DED4FF`, latar Fokus memakai `tint`; tes `test/shared/widgets/theme_roles_test.dart` | **Doing** (menunggu uji) |
+| TASK-P142b | Mobile UI: audit warna area 2: Tugas, Bagi dengan AI (planner), Eisenhower, Kanban, Lampiran, Pencarian | Todo (**Next**) |
+| TASK-P142c | Mobile UI: audit warna area 3: Pengaturan, Statistik dan Rekap, Tidur, Pengingat, Inbox, Masuk dan Daftar, Legal, Galat; keputusan OQ-P138 diterapkan di sini dan di P142b | Todo (setelah P142b) |
 | TASK-P082 | Uji akhir semua fase (satu kali, setelah semua fitur selesai, melibatkan beberapa penguji): `flutter test` penuh, pengingat tidur dan Pomodoro di perangkat nyata, `privacy_audit`, aksesibilitas semua layar | Todo (setelah P143; paling akhir sebelum P062) |
 
 Urutan: P096 sampai P098 (jam AI) dan P099 sampai P101 (lampiran) berurutan di dalam kelompoknya; kelompok mana yang lebih dulu mengikuti prioritas founder. P082 (uji akhir semua fase) dikerjakan sekali setelah semua fitur selesai dan sebelum P062; tidak dipakai sebagai `Next` selama masih ada fitur. P062 butuh P017 (Done); di hosting isi `RELAXPLAN_MIN_APP_VERSION` dan jalankan `config:cache` ulang setelah deploy. Fitur Tema: P136 (web), P137 `Next`; P140 setelah P137; P141 dan P142 setelah P140; P143 berdiri sendiri.
@@ -121,6 +123,7 @@ Hanya yang masih butuh keputusan. Baris panjang dipersingkat menjadi pokoknya; t
 | OQ-P86 | Penampil Dokumen (rinci di arsip) | P102 | Open |
 | OQ-P44 | Dialog tidur: "geser ke besok pagi" (tanggal berikutnya) dan pencarian slot kosong otomatis belum dibangun | Perilaku SCR-P32 | Open |
 | OQ-P42e, OQ-P55c | Arti bentrok di pratinjau AI (rencana AI tanpa jam) | TASK-P074b | Open |
+| OQ-P138 | Audit P142: (a) apakah `border` kartu dan chip pindah ke `hairline` (Lavender berubah `#D5DCE8` menjadi `#E3E7F0`); saat ini semua `border` dibiarkan. (b) kartu info bergaya pastel (`ai_hint_card`, petunjuk jeda Fokus, kartu semangat Catatan) tetap `softLavender` atau pindah ke `tint`. (c) titik tugas di strip minggu dan kisi bulan kini `soft` (lebih pucat dari `#C3B1FF`); cukup terlihat atau perlu `primary` | P142b, P142c | Open |
 | OQ-P135a | Sheet Tampilan Jadwal tidak menawarkan Daftar sebagai tampilan awal, padahal Daftar ada di "Pilih tampilan". `[Assumption]`: dibangun sesuai mockup (tanpa Daftar); `list` lama dibaca `schedule` | P135 | Open |
 | OQ-P135b | Teks P135 menyebut `default_view` dipakai "saat membuka aplikasi", mockup menyebut "saat membuka Jadwal". `[Assumption]`: dipakai saat tab Jadwal dibuka tanpa pilihan; aplikasi tetap dibuka di Beranda | P135 | Open |
 | OQ-P59c | Arti ikon bulan sabit dan bendera di kisi Jadwal bulan | Tidak memblokir | Open |
@@ -160,11 +163,11 @@ Simpan 5 entri terakhir, satu baris pendek tiap entri. Entri lama dipindah ke `a
 
 | Tanggal | Ringkasan |
 |---|---|
+| 2026-12-19 | P141 lolos uji dan di-push (founder); Done. P142 dipecah jadi a, b, c; P142a dibangun (peran `soft`, `tint` Fokus, `brandSoft` Lavender `#DED4FF`); menunggu uji. OQ-P138 dicatat. Next: P142b. |
 | 2026-12-19 | P140 lolos uji dan di-push (founder); Done. Tidak lanjut ke P141 atas permintaan founder. |
 | 2026-12-19 | P137 lolos uji dan di-push (founder); Done. P140 dibangun (`activeThemeProvider`, `RbTheme.light(id)` di akar aplikasi); menunggu uji. Next: P141. |
 | 2026-12-19 | P137 dibangun (`RbThemeId`, `RbColors.of`, tujuh peran enam tema, `ink`, `soft`, `tint`, `hairline`, `navHoverFor`); belum dipakai layar; menunggu uji. Next: P140. |
 | 2026-12-19 | `progress.md` dirapikan (hanya pemindahan ke arsip, isi tidak diubah): task Done, selisih mockup, dan OQ diputuskan diarsipkan. Next: P137. |
-| 2026-12-19 | OQ-P136 dan OQ-P137 diputuskan founder (hanya dokumen: Design 0.74, Architecture 1.30); P137 jadi Next. |
 
 ---
 

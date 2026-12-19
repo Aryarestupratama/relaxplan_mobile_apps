@@ -85,12 +85,9 @@ class FocusScreen extends ConsumerWidget {
         !state.result.isBreak &&
         !state.result.completed;
     // Siap mulai, timer berjalan, istirahat, dan sesi dihentikan berlatar
-    // lavender muda (mockup 22, 23, 26, 27).
+    // `tint` tema (mockup 22, 23, 26, 27).
     final Color? background = (ready || focusing != null || onBreak || stopped)
-        ? Color.alphaBlend(
-            context.rbColors.softLavender.withValues(alpha: 0.35),
-            context.rbColors.card,
-          )
+        ? context.rbColors.tint
         : null;
 
     return PopScope(

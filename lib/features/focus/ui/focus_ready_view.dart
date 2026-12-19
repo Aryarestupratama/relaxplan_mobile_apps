@@ -138,7 +138,7 @@ class _FocusReadyViewState extends ConsumerState<FocusReadyView> {
                     : _kind == FocusKind.shortBreak
                     ? AppTexts.focusKindShort
                     : AppTexts.focusKindLong,
-                track: colors.softLavender,
+                track: colors.soft,
               ),
             ),
             SizedBox(height: space.md),

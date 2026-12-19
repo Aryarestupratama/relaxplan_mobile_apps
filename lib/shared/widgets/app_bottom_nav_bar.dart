@@ -10,7 +10,7 @@ import 'package:relaxplan/shared/widgets/app_nav_item.dart';
 ///
 /// [items] berisi tepat empat item; dua pertama di kiri tombol "+", dua
 /// berikutnya di kanan. Item aktif: ikon dan label tebal `primary` dengan
-/// pil tint `brandSoft`; tidak aktif `textSecondary`; label selalu tampil
+/// pil tint `soft`; tidak aktif `textSecondary`; label selalu tampil
 /// (makna tidak hanya lewat warna, RULE-P052). Label menyusut agar utuh
 /// pada teks 200% (RULE-P055).
 class AppBottomNavBar extends StatelessWidget {
@@ -117,7 +117,7 @@ class _NavItemButton extends StatelessWidget {
                   decoration: BoxDecoration(
                     // Tint hanya pada item aktif; yang lain tanpa latar.
                     color: selected
-                        ? colors.brandSoft.withValues(alpha: 0.3)
+                        ? colors.soft.withValues(alpha: 0.5)
                         : null,
                     borderRadius: RbRadius.pill,
                   ),

@@ -33,7 +33,7 @@ class WeekStripDay {
 
 /// Baris tujuh tanggal (CMP-P19, mockup 13): tiap hari satu kolom berisi
 /// nama hari, angka, dan titik penanda (maks. 3). Seluruh kolom berlatar
-/// `softLavender` untuk hari ini dan `primary` untuk hari terpilih. Makna
+/// `soft` untuk hari ini dan `primary` untuk hari terpilih. Makna
 /// tidak bergantung pada warna: tebal, label pembaca layar, dan jumlah titik.
 ///
 /// Geser mendatar memanggil [onPrevious] atau [onNext]; keduanya juga
@@ -117,7 +117,7 @@ class _DayCell extends StatelessWidget {
     final bool selected = day.isSelected;
     final Color? fill = selected
         ? colors.primary
-        : (day.isToday ? colors.softLavender : null);
+        : (day.isToday ? colors.soft : null);
     final Color ink = selected ? colors.onPrimary : colors.primary;
     final FontWeight weight = (selected || day.isToday)
         ? FontWeight.w700

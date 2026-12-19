@@ -34,7 +34,7 @@ class HomeEmptyView extends StatelessWidget {
               width: RbSize.homeEmptyIconCircle,
               height: RbSize.homeEmptyIconCircle,
               decoration: BoxDecoration(
-                color: colors.softLavender,
+                color: colors.soft,
                 shape: BoxShape.circle,
               ),
               child: Icon(
