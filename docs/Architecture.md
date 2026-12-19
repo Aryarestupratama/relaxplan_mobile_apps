@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Architecture
-Version: 1.20 | Status: Draft | Last updated: 2026-12-18
+Version: 1.21 | Status: Draft | Last updated: 2026-12-18
 Depends on: PRD Relaxplan Mobile, Architecture RelaxMate Mobile, Architecture RelaxBoss (web), Schema Relaxplan Mobile, Rules Relaxplan Mobile | Owner: Founder (solo developer)
 
 Label: `[Verified]` ada sumber (untuk bagian yang disalin dari RelaxMate: Architecture RelaxMate Mobile), `[Inference]` kesimpulan, `[Assumption]` bisa diubah. **Belum ada kode Relaxplan**; semua yang tidak berlabel `[Verified]` adalah rencana dan harus diperbarui mengikuti kode begitu ada (bila berbeda dari kode, kode yang benar). Kedalaman: **Lite**. Dokumen ini hanya mengatur sisi mobile dan tambahan di backend. Subsistem AI (rotasi key, `ChatCompletionClient`, `CrisisDetector`), enkripsi, dan admin tetap di Architecture web dan tidak diulang.
@@ -871,6 +871,13 @@ Tanpa layar baru dan tanpa perubahan skema. `SleepStatsScreen` (`/statistics/sle
 - **Kebiasaan:** jam tidur dan bangun rata-rata (`SleepLogValues.clockOfMinute`, tampil `HH.mm`). "Bentrok jam tidur" tetap "–" (OQ-P117).
 - **Belum ada pengisi data** sampai P124 (kartu catat tidur, menunggu mockup).
 
+### 6.63 Kartu catat tidur (TASK-P124; FR-P035, mockup Kartu catat tidur) `[Unverified: kode dan tes ditulis 2026-12-18; `analyze` dan `test` belum dijalankan founder]`
+
+`SleepLogCard` (`features/sleep/ui`) di bagian atas `/statistics/sleep`, di bawah judul. Tanpa skema baru. Chip memuat 7 hari terakhir (hari ini diberi label "Semalam"); yang dipilih adalah tanggal bangun. Jam bawaan: jam tidur Pengaturan dan jam bangun = jam tidur + target (dibatasi ke 1..16 jam, `SleepLogValues.defaultWake`). Kolom jam membuka pemilih jam sistem (`BedtimePicker`). Aturan murni di `SleepLogValues.issue` (`sameTime`, `durationOutOfRange`): peringatan menggantikan kotak Durasi dan Simpan nonaktif. Catatan yang sudah ada tampil sebagai ringkasan (Tidur, Bangun, Durasi) dengan Ubah dan Hapus (konfirmasi `AppConfirmDialog`). Menulis lewat `SleepLogRepository` (antrean dan sinkron dari P122).
+
+- **`[Assumption]`:** judul untuk tanggal selain hari ini ("Tidur sebelum Min, 13 Des"), jumlah chip, dan teks privasi yang diluruskan (OQ-P118).
+- **Privasi:** `assets/texts/privacy.md` menyebut catatan tidur disalin ke server dan tidak dikirim ke AI.
+
 ## 7. Autentikasi (Sanctum Personal Access Token)
 
 | Hal | Keputusan |
@@ -1195,6 +1202,7 @@ Alat pengembangan di luar aplikasi: Node.js untuk `tool/mock_api.mjs` dan `tool/
 | 1.18 | 2026-12-17 | TASK-P100: Drift skema 8 (`attachments`, `attachment_links`), entitas sinkron `link` dan `attachment`, `AttachmentUploader`, repository lampiran dan tautan, dependency `path_provider` (6.60). Belum dijalankan. |
 | 1.19 | 2026-12-18 | TASK-P122: Drift skema 9 (`sleep_logs`), entitas sinkron `sleep_log`, `SleepLogRepository`, `SleepStats` (6.61). Belum dijalankan. |
 | 1.20 | 2026-12-18 | TASK-P123: statistik tidur, ringkasan, dan Rekap memakai `SleepStats` (6.62). Belum dijalankan. |
+| 1.21 | 2026-12-18 | TASK-P124: kartu catat tidur (6.63) dan teks Privasi. Belum dijalankan. |
 | 1.19 | 2026-12-17 | TASK-P101: dependency `file_picker` (pemilih sistem, tanpa izin; RULE-P041), `AttachmentPicker`, sheet Lampiran di formulir tugas; berkas ditampung lalu diantre setelah tugas tersimpan. Belum dijalankan. |
 | 1.20 | 2026-12-17 | TASK-P101b: dependency `open_filex`, rute `/attachment/:id` (Penampil Dokumen), `AttachmentOpener`, manifest membuang izin penyimpanan ikutan. Belum dijalankan. |
 | 1.21 | 2026-12-17 | TASK-P101c: `attachmentsOfOwnerProvider` (tugas dan catatan), `AttachmentsListSection`, `AttachmentFormActions`; formulir Catatan memakai sheet Lampiran. Belum dijalankan. |

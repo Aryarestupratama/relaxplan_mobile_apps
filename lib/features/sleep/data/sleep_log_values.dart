@@ -1,3 +1,8 @@
+import 'package:relaxplan/core/time/floating_time.dart';
+
+/// Alasan sepasang jam tidak bisa disimpan sebagai catatan tidur.
+enum SleepTimeIssue { sameTime, durationOutOfRange }
+
 /// Aturan murni catatan tidur (FR-P035). Tanpa akses basis data.
 abstract final class SleepLogValues {
   /// Batas durasi yang diterima (menit): 1 sampai 16 jam. Angka ini asumsi
@@ -55,5 +60,43 @@ abstract final class SleepLogValues {
   static bool isValidDuration(String bedtime, String wakeTime) {
     final int? minutes = durationMinutes(bedtime, wakeTime);
     return minutes != null && minutes >= minMinutes && minutes <= maxMinutes;
+  }
+
+  /// Masalah pada pasangan jam, atau `null` bila bisa disimpan. Jam yang
+  /// bukan jam dianggap di luar batas (UI tidak pernah menghasilkannya).
+  static SleepTimeIssue? issue(String bedtime, String wakeTime) {
+    final int? bed = minutesOfDay(bedtime);
+    final int? wake = minutesOfDay(wakeTime);
+    if (bed != null && bed == wake) {
+      return SleepTimeIssue.sameTime;
+    }
+    return isValidDuration(bedtime, wakeTime)
+        ? null
+        : SleepTimeIssue.durationOutOfRange;
+  }
+
+  /// Jam bangun bawaan: jam tidur ditambah target tidur (dibatasi ke batas
+  /// durasi), agar durasi bawaan selalu sah.
+  static String defaultWake(String bedtime, int targetMinutes) {
+    final int bed = minutesOfDay(bedtime) ?? 21 * 60;
+    final int target = targetMinutes < minMinutes
+        ? minMinutes
+        : (targetMinutes > maxMinutes ? maxMinutes : targetMinutes);
+    return clockOfMinute((bed + target) % _day);
+  }
+
+  /// [count] tanggal bangun berurutan mundur dari [today] (`YYYY-MM-DD`),
+  /// hari ini lebih dulu.
+  static List<String> recentDates(String today, {int count = 7}) {
+    final DateTime? start = FloatingTime.parseDate(today);
+    if (start == null) {
+      return <String>[today];
+    }
+    return <String>[
+      for (int i = 0; i < count; i++)
+        FloatingTime.formatDate(
+          DateTime(start.year, start.month, start.day - i),
+        ),
+    ];
   }
 }

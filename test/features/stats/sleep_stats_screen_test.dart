@@ -142,8 +142,12 @@ void main() {
     expect(find.byKey(const Key('sleep_stats_bar_0')), findsNothing);
     expect(find.byKey(const Key('sleep_stats_bar_1')), findsOneWidget);
     expect(find.byKey(const Key('sleep_stats_bar_2')), findsOneWidget);
-    expect(find.text('22.30'), findsOneWidget);
-    expect(find.text('06.15'), findsOneWidget);
+    Finder inHabits(String value) => find.descendant(
+      of: find.byKey(const Key('sleep_stats_habits')),
+      matching: find.text(value),
+    );
+    expect(inHabits('22.30'), findsOneWidget);
+    expect(inHabits('06.15'), findsOneWidget);
     // Hanya Bentrok jam tidur yang tetap kosong (OQ-P117).
     expect(find.text('–'), findsOneWidget);
 

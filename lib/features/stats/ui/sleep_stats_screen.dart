@@ -17,6 +17,7 @@ import 'package:relaxplan/features/settings/ui/sleep_reminder_card.dart';
 import 'package:relaxplan/features/sleep/data/sleep_log_values.dart';
 import 'package:relaxplan/features/sleep/data/sleep_stats.dart';
 import 'package:relaxplan/features/sleep/state/sleep_log_providers.dart';
+import 'package:relaxplan/features/sleep/ui/sleep_log_card.dart';
 import 'package:relaxplan/features/stats/state/week_stats.dart';
 import 'package:relaxplan/shared/widgets/app_segmented_control.dart';
 import 'package:relaxplan/shared/widgets/snack.dart';
@@ -28,7 +29,8 @@ import 'package:relaxplan/shared/widgets/surface_card.dart';
 /// catatan di periode itu, nilai tampil "–", bukan nol, dan malam yang tidak
 /// dicatat tidak ditandai (RULE-P046). "Bentrok jam tidur" tetap "–": belum
 /// ada riwayat bentrok yang disimpan (OQ-P117). Target, jam tidur, dan saklar
-/// pengingat berasal dari Pengaturan.
+/// pengingat berasal dari Pengaturan. Kartu catat tidur ([SleepLogCard])
+/// ada di bagian atas (TASK-P124).
 class SleepStatsScreen extends ConsumerStatefulWidget {
   const SleepStatsScreen({
     this.initialMonth = false,
@@ -100,6 +102,8 @@ class _SleepStatsScreenState extends ConsumerState<SleepStatsScreen> {
               child: Text(AppTexts.sleepStatsTitle, style: text.h1),
             ),
             SizedBox(height: space.md),
+            const SleepLogCard(),
+            SizedBox(height: space.lg),
             _rangeRow(monday, monthDate),
             SizedBox(height: space.sm),
             AppSegmentedControl<bool>(

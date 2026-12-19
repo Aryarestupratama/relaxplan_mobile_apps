@@ -1724,6 +1724,34 @@ abstract final class AppTexts {
   static const String sleepStatsReminder = 'Pengingat tidur';
   static const String sleepStatsReminderCaption = 'Atur di Pengaturan';
 
+  // Kartu catat tidur (TASK-P124; mockup Kartu catat tidur, FR-P035).
+  static const String sleepCardTitle = 'Semalam tidur jam berapa?';
+  static const String sleepCardRecordedTitle = 'Tidurmu semalam';
+  static String sleepCardTitleFor(String dateLabel) =>
+      'Tidur sebelum $dateLabel';
+  static String sleepCardRecordedTitleFor(String dateLabel) =>
+      'Tidurmu sebelum $dateLabel';
+  static const String sleepCardLastNight = 'Semalam';
+  static const String sleepCardBed = 'Tidur';
+  static const String sleepCardWake = 'Bangun';
+  static const String sleepCardDurationLabel = 'Durasi';
+  static String sleepCardDuration(int minutes) =>
+      '${minutes ~/ 60} j ${minutes % 60} m';
+  static const String sleepCardSave = 'Simpan';
+  static const String sleepCardEdit = 'Ubah';
+  static const String sleepCardDelete = 'Hapus';
+  static const String sleepCardIssueRange = 'Durasi harus antara 1 dan 16 jam.';
+  static const String sleepCardIssueSame =
+      'Jam bangun tidak boleh sama dengan jam tidur.';
+  static const String sleepCardPrivacy =
+      'Disimpan di HP-mu dan akunmu, tidak dikirim ke AI.';
+  static const String sleepCardDeleteTitle = 'Hapus catatan tidur?';
+  static String sleepCardDeleteMessage(String dateLabel) =>
+      'Catatan tidur untuk $dateLabel akan dihapus.';
+  static String sleepCardDay(DateTime date) =>
+      '${statsDays[date.weekday - 1]}, ${date.day} '
+      '${statsMonths[date.month - 1]}';
+
   // Rekap minggu (SCR-P42, mockup 44, FR-P033).
   static const String recapTitle = 'Minggu ini, kamu sudah luar biasa';
   static const String recapTitleQuiet = 'Minggu ini boleh berjalan pelan';
