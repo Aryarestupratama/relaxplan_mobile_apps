@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
+import 'package:relaxplan/core/theme/rb_motion.dart';
 import 'package:relaxplan/core/theme/rb_radius.dart';
 import 'package:relaxplan/core/theme/rb_shadow.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
@@ -143,14 +144,23 @@ class _NavItemButton extends StatelessWidget {
   }
 }
 
-class _AddButton extends StatelessWidget {
+class _AddButton extends StatefulWidget {
   const _AddButton({required this.label, required this.onTap});
 
   final String label;
   final VoidCallback onTap;
 
   @override
+  State<_AddButton> createState() => _AddButtonState();
+}
+
+class _AddButtonState extends State<_AddButton> {
+  bool _pressed = false;
+
+  @override
   Widget build(BuildContext context) {
+    final String label = widget.label;
+    final VoidCallback onTap = widget.onTap;
     final colors = context.rbColors;
     final space = context.rbSpace;
 
@@ -168,13 +178,21 @@ class _AddButton extends StatelessWidget {
             key: const Key('nav_add_button'),
             customBorder: const CircleBorder(),
             onTap: onTap,
-            child: SizedBox(
-              width: RbSize.navAddButton,
-              height: RbSize.navAddButton,
-              child: Icon(
-                RbIcons.add,
-                size: RbSize.icon,
-                color: colors.onPrimary,
+            onHighlightChanged: (bool pressed) =>
+                setState(() => _pressed = pressed),
+            // Mengecil sedikit saat ditekan (P150).
+            child: AnimatedScale(
+              scale: _pressed ? 0.92 : 1,
+              duration: RbMotion.resolve(context, RbMotion.feedback),
+              curve: RbMotion.curve,
+              child: SizedBox(
+                width: RbSize.navAddButton,
+                height: RbSize.navAddButton,
+                child: Icon(
+                  RbIcons.add,
+                  size: RbSize.icon,
+                  color: colors.onPrimary,
+                ),
               ),
             ),
           ),

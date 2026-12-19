@@ -9,6 +9,7 @@ import 'package:relaxplan/core/router/app_routes.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
+import 'package:relaxplan/core/theme/rb_motion.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/features/categories/state/category_providers.dart';
 import 'package:relaxplan/features/kanban/ui/move_task_sheet.dart';
@@ -268,7 +269,9 @@ class _KanbanScreenState extends ConsumerState<KanbanScreen> {
                             details.data.status != _columns[i],
                         onAcceptWithDetails: (details) =>
                             unawaited(_changeStatus(details.data, _columns[i])),
-                        builder: (context, candidates, rejected) => DecoratedBox(
+                        builder: (context, candidates, rejected) => AnimatedContainer(
+                          duration: RbMotion.resolve(context, RbMotion.feedback),
+                          curve: RbMotion.curve,
                           decoration: ShapeDecoration(
                             shape: StadiumBorder(
                               side: BorderSide(

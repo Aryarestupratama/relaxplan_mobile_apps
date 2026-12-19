@@ -9,6 +9,7 @@ import 'package:relaxplan/shared/widgets/count_up.dart';
 import 'package:relaxplan/shared/widgets/drawn_check.dart';
 import 'package:relaxplan/shared/widgets/floating.dart';
 import 'package:relaxplan/shared/widgets/land_in.dart';
+import 'package:relaxplan/shared/widgets/progress_bar.dart';
 import 'package:relaxplan/shared/widgets/soft_ring.dart';
 import 'package:relaxplan/shared/widgets/staggered.dart';
 
@@ -303,6 +304,48 @@ void main() {
       );
       expect(opacity(tester), 1);
       expect(tester.hasRunningAnimations, isFalse);
+    });
+  });
+
+  group('ProgressBar (P150)', () {
+    double value(WidgetTester tester) =>
+        tester.widget<LinearProgressIndicator>(
+          find.byType(LinearProgressIndicator),
+        ).value!;
+
+    testWidgets('tampilan pertama langsung di nilainya; perubahan bergerak', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _wrap(const SizedBox(width: 200, child: ProgressBar(value: 0.2, semanticsLabel: 'a'))),
+      );
+      expect(value(tester), closeTo(0.2, 0.001));
+
+      await tester.pumpWidget(
+        _wrap(const SizedBox(width: 200, child: ProgressBar(value: 0.8, semanticsLabel: 'a'))),
+      );
+      await tester.pump(const Duration(milliseconds: 120));
+      expect(value(tester), inExclusiveRange(0.2, 0.8));
+
+      await tester.pumpAndSettle();
+      expect(value(tester), closeTo(0.8, 0.001));
+    });
+
+    testWidgets('pengurangan gerak: langsung', (tester) async {
+      await tester.pumpWidget(
+        _wrap(
+          const SizedBox(width: 200, child: ProgressBar(value: 0.2, semanticsLabel: 'a')),
+          reduced: true,
+        ),
+      );
+      await tester.pumpWidget(
+        _wrap(
+          const SizedBox(width: 200, child: ProgressBar(value: 0.8, semanticsLabel: 'a')),
+          reduced: true,
+        ),
+      );
+      await tester.pump();
+      expect(value(tester), closeTo(0.8, 0.001));
     });
   });
 }

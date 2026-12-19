@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
+import 'package:relaxplan/core/theme/rb_motion.dart';
 import 'package:relaxplan/core/theme/rb_radius.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 
@@ -47,7 +48,11 @@ class AppChip extends StatelessWidget {
     final IconData? leading = selected ? RbIcons.check : icon;
     final VoidCallback? tap = onTap;
 
-    final Widget pill = Container(
+    // Latar dan tepi berganti halus saat dipilih (P150); pengurangan gerak:
+    // langsung.
+    final Widget pill = AnimatedContainer(
+      duration: RbMotion.resolve(context, RbMotion.feedback),
+      curve: RbMotion.curve,
       constraints: BoxConstraints(
         minHeight: dense ? RbSize.chipHeightDense : RbSize.chipHeight,
       ),

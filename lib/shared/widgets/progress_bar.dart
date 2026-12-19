@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
+import 'package:relaxplan/core/theme/rb_motion.dart';
 import 'package:relaxplan/core/theme/rb_radius.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 
@@ -26,11 +27,19 @@ class ProgressBar extends StatelessWidget {
       excludeSemantics: true,
       child: ClipRRect(
         borderRadius: RbRadius.pill,
-        child: LinearProgressIndicator(
-          value: value.clamp(0.0, 1.0).toDouble(),
-          minHeight: RbSize.progressBarHeight,
-          backgroundColor: colors.surfaceAlt,
-          color: colors.primary,
+        // Tanpa `begin`: tampilan pertama langsung di nilainya; hanya
+        // perubahan berikutnya yang bergerak (P150).
+        child: TweenAnimationBuilder<double>(
+          tween: Tween<double>(end: value.clamp(0.0, 1.0).toDouble()),
+          duration: RbMotion.resolve(context, RbMotion.fill),
+          curve: RbMotion.curve,
+          builder: (BuildContext context, double animated, Widget? _) =>
+              LinearProgressIndicator(
+                value: animated,
+                minHeight: RbSize.progressBarHeight,
+                backgroundColor: colors.surfaceAlt,
+                color: colors.primary,
+              ),
         ),
       ),
     );
