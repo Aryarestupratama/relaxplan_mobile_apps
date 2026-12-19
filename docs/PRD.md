@@ -1,5 +1,5 @@
 # Relaxplan Mobile - PRD
-Version: 0.98 | Status: Draft | Last updated: 2026-12-19
+Version: 0.99 | Status: Draft | Last updated: 2026-12-19
 Depends on: PRD RelaxBoss (web), PRD RelaxMate Mobile, Architecture RelaxBoss (web), Rules RelaxBoss (web) | Owner: Founder (solo developer)
 
 Label klaim: `[Verified]` = ada sumber yang dicek, `[Inference]` = kesimpulan dari konteks, `[Assumption]` = asumsi yang bisa diubah. Kedalaman: **Lite**.
@@ -180,6 +180,7 @@ Dokumen ini adalah PRD aplikasi To-Do + Pomodoro yang disebut di PRD RelaxMate M
 | FR-P033 | Statistik mingguan (tugas selesai, waktu fokus, rata-rata tidur) dan rekap akhir minggu MUST dihitung di klien dari data lokal, dengan nada apresiasi; perbandingan hanya dengan minggu lalu milik pengguna sendiri; hari yang belum lewat tampil kosong, bukan nol. | Should |
 | FR-P034 | Pengguna MUST dapat menambah, mengubah, mengurutkan, dan menghapus kategori kustom (warna dari token, ikon dari set tetap). Kategori bawaan tidak dapat dihapus. | Could |
 | FR-P035 | Pengguna MUST dapat mencatat tidurnya secara manual (tanggal bangun, jam tidur, jam bangun; satu catatan per tanggal, dapat diubah dan dihapus). Catatan disimpan di perangkat dan disinkron ke server milik pengguna sendiri; tidak dikirim ke AI. Rata-rata tidur, grafik, dan kebiasaan di Statistik dan Rekap dihitung dari catatan ini (FR-P033); tanpa catatan, tampil "–", bukan nol. Tanpa streak, tanpa tanda untuk malam yang tidak dicatat, tanpa perbandingan dengan orang lain (RULE-P046). | Should |
+| FR-P036 | Pengguna MUST dapat memilih satu dari enam tema warna (Lavender bawaan, Ungu, Mawar, Mint, Langit, Persik) di Pengaturan > Tema. Halaman menampilkan kartu pratinjau yang berubah mengikuti pilihan; tema baru berlaku ke seluruh aplikasi hanya setelah "Terapkan tema". Pilihan disimpan di server dan disinkron (`theme`, bawaan `lavender`). Tema hanya mengganti peran warna (primary, soft, tint, ink, inkSecondary, inkMuted, hairline); warna status, titik kategori, bendera prioritas, dan pastel kotak ikon tetap sama di semua tema. Kontras tiap tema mengikuti Design bagian 2 (Tema warna). | Should |
 
 **Tampilan lain dan tautan (Fase 4 dan seterusnya)**
 
@@ -305,3 +306,4 @@ Rincian dan alasan per paket di Architecture bagian 12.
 | 0.96 | 2026-12-19 | FR-P012a: estimasi tugas menjadi masukan opsional Bagi dengan AI (keputusan founder, menutup P104 sebagai TASK-P126 s.d. P128); FR-P018 menyebut estimasi. Cara pakai diputuskan founder 2026-12-19: isi awal waktu per hari dan peringatan kekurangan (OQ-P121). |
 | 0.97 | 2026-12-19 | Fase 4 dimajukan sebelum rilis (keputusan founder, OQ-P74 diputuskan): FR-P040 diperinci, FR-P040a (cara menilai prioritas disimpan, penilaian di tugas) dan FR-P040b (pindah kuadran) baru, FR-P041 diperinci (seret dan status). Asumsi di OQ-P130 (progress). Hanya docs. |
 | 0.98 | 2026-12-19 | OQ-P130 diputuskan (founder memilih rekomendasi asisten): label `[Assumption]` pada FR-P040 dan FR-P040a dihapus; turunan prioritas, perilaku saat cara = `level`, dan yang tidak dibangun dipastikan. Hanya docs. |
+| 0.99 | 2026-12-19 | FR-P036 (Tema warna): enam tema, pilihan disimpan di server, pratinjau berupa kartu, berlaku setelah "Terapkan tema" (OQ-P95 diputuskan founder). |

@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Rules (Aturan Proyek)
-Version: 0.9 | Status: Draft | Last updated: 2026-12-19
+Version: 0.10 | Status: Draft | Last updated: 2026-12-19
 Depends on: PRD Relaxplan Mobile, Architecture Relaxplan Mobile, Schema Relaxplan Mobile, Design Relaxplan Mobile, Rules RelaxMate Mobile, Rules RelaxBoss (web) | Owner: Founder (solo developer)
 
 Dokumen ini adalah panduan kerja founder sebagai pengembang tunggal untuk **repo mobile Relaxplan (Flutter)**; bantuan AI boleh dipakai dengan tetap mengikuti seluruh aturan, melakukan verifikasi manual, dan tidak menganggap keluaran otomatis sebagai bukti kebenaran. Untuk pekerjaan di **repo web** (task backend `TASK-P01x` dan sejenisnya), `Rules.md` web tetap berlaku penuh; aturan di sini hanya menambah. Kata MUST, MUST NOT, SHOULD dipakai secara tegas. Kedalaman: **Lite**. Prinsip: sederhana, fungsi dulu, aman dulu.
@@ -87,9 +87,9 @@ Dokumen ini sengaja pendek: **catatan pemeriksaan per task dan log sesi ditulis 
 
 | ID | Aturan |
 |---|---|
-| RULE-P050 | Warna, ukuran teks, radius, dan bayangan hanya dari token di `core/theme` (`RbColors`, `RbText`, `RbSpace` sebagai ThemeExtension; `RbRadius`, `RbSize`, `RbShadow`, `RbMotion` sebagai kelas konstanta). Dilarang nilai heksadesimal, `Color(0x...)`, `Colors.*`, dan angka ukuran atau jarak lepas di widget; warna transparan diturunkan dari token. **Nilai token mengikuti kode website (`app.css`) lewat Design RelaxMate**, bukan mockup Stitch. Widget mengakses token lewat `context.rbColors`, `context.rbText`, dan `context.rbSpace`. Pemetaan `color_key` kategori ke token lewat satu fungsi. |
+| RULE-P050 | Warna, ukuran teks, radius, dan bayangan hanya dari token di `core/theme` (`RbColors`, `RbText`, `RbSpace` sebagai ThemeExtension; `RbRadius`, `RbSize`, `RbShadow`, `RbMotion` sebagai kelas konstanta). Dilarang nilai heksadesimal, `Color(0x...)`, `Colors.*`, dan angka ukuran atau jarak lepas di widget; warna transparan diturunkan dari token. **Nilai token mengikuti kode website (`app.css`) lewat Design RelaxMate**, bukan mockup Stitch. Widget mengakses token lewat `context.rbColors`, `context.rbText`, dan `context.rbSpace`. Pemetaan `color_key` kategori ke token lewat satu fungsi. Nilai tujuh peran warna tema (primary, soft, tint, ink, inkSecondary, inkMuted, hairline) mengikuti tema pilihan pengguna (FR-P036); akses tetap lewat `context.rbColors`. |
 | RULE-P051 | Satu set ikon (Lucide untuk Flutter), satu cara animasi komponen (`flutter_animate`, Dart murni; Lottie, Rive, konfeti, dan `BackdropFilter` di dalam daftar dilarang). Menambah library lain dicatat di Architecture bagian 12. |
-| RULE-P052 | Teks pada permukaan pastel MUST memakai token teks navy; jangan mengandalkan warna saja untuk kategori, prioritas, status, atau makna lain (selalu ada ikon atau teks). Tugas terlambat dan bentrok MUST tidak memakai `danger` atau warna merah. |
+| RULE-P052 | Teks pada permukaan pastel MUST memakai token teks navy; jangan mengandalkan warna saja untuk kategori, prioritas, status, atau makna lain (selalu ada ikon atau teks). Tugas terlambat dan bentrok MUST tidak memakai `danger` atau warna merah. Satu pengecualian (keputusan founder 2026-12-19): di Pratinjau Bagi dengan AI (SCR-P15) bentrok dan tenggat memakai `#D92D20`, tetap disertai ikon atau teks. |
 | RULE-P053 | Setiap layar punya status memuat, kosong, galat, sukses, dan offline (Design bagian 4). |
 | RULE-P054 | Teks UI pendek diambil dari bank teks Design yang diwujudkan di `core/texts/app_texts.dart` (`AppTexts`); teks panjang (privasi, ketentuan) dari `assets/texts`; teks baru mengikuti nada yang sama ("kamu", hangat, tidak menghakimi). |
 | RULE-P055 | Setiap layar: `Semantics` untuk kontrol, target sentuh >= 48dp, teks tetap utuh pada skala 200%, hormati pengurangan gerak (`MediaQuery.disableAnimations`), padanan teks untuk grafik dan cincin; diperiksa dengan TalkBack saat mengerjakan UI. |
@@ -167,3 +167,4 @@ Jangan: menambah fitur di luar PRD, memanggil Groq atau layanan AI langsung dari
 | 0.5 | 2026-12-17 | RULE-P031: pengecualian lampiran (cache privat dan membuka berkas atas ketukan pengguna). RULE-P041: `file_picker` boleh, `image_picker` tetap dilarang. Audit dan dependency menyusul di TASK-P101. |
 | 0.6 | 2026-12-17 | RULE-P031: Unduh satu berkas lampiran lewat dialog simpan sistem diizinkan (keputusan founder). Dikerjakan di TASK-P102. |
 | 0.9 | 2026-12-19 | RULE-P082: estimasi tugas (FR-P012a) boleh dikirim ke AI sebagai isian formulir; keputusan founder. Lampiran, catatan belajar, dan data tidur tetap dilarang. |
+| 0.10 | 2026-12-19 | RULE-P050: warna peran mengikuti tema (FR-P036). RULE-P052: pengecualian merah di Pratinjau Bagi dengan AI. |

@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Design System dan Spesifikasi Layar
-Version: 0.71 | Status: Draft | Last updated: 2026-12-19
+Version: 0.72 | Status: Draft | Last updated: 2026-12-19
 Depends on: PRD Relaxplan Mobile, Architecture Relaxplan Mobile, Design RelaxMate Mobile, Design RelaxBoss (web) | Owner: Founder (solo developer)
 
 Label: `[Verified]` ada sumber, `[Assumption]` bisa diubah. Kedalaman: **Lite**. Platform: Android (phone) dulu, mode terang, portrait saja. Tata letak layar yang tidak tertulis dibangun sederhana (fungsi dulu) memakai token dan komponen di dokumen ini (RULE-P007). **Layar yang sudah dibangun: SCR-P18 (Pengaturan, Fase 1), SCR-P09 (Beranda), SCR-P10 (Tambah dan ubah tugas), SCR-P11 (Detail tugas), dan SCR-P12 (Tugas, tampilan Daftar), dan SCR-P03 s.d. SCR-P06 (Daftar, Masuk, Lupa kata sandi, Cek email), SCR-P20 (Hapus akun), SCR-P47 (teks Ketentuan dan Privasi), SCR-P22 (Perbarui aplikasi), SCR-P07 (Penyiapan, notifikasi dan jam tidur), SCR-P31 (Pengaturan tidur dan istirahat), SCR-P21 (Kontak bantuan), dan SCR-P02 (Onboarding); lihat bagian 4.**
@@ -45,6 +45,27 @@ Nilai token **mengikuti kode** (sama dengan Design RelaxMate, yang mengikuti `ap
 Warna mood (`mood1..5`) **tidak dipakai** di Relaxplan.
 
 **Aturan:** teks di atas pastel selalu `primary`/navy; teks putih dilarang di atas pastel. `textMuted` dan `primary` sebagai teks dilarang di atas `softLavender` bila kontras tidak terpenuhi (periksa dengan tabel kontras Design RelaxMate bagian 8 sebelum memakai pasangan baru). Keadaan terpilih = tepi 2dp `primary` + latar `softLavender` + ikon centang atau teks tebal. Tanpa gradien di komponen; satu pengecualian: latar gradien tenang untuk Onboarding dan layar tamu seperti RelaxMate (`SoftGradientBackground`).
+
+### Tema warna (FR-P036) `[Verified: nilai dari founder 2026-12-19; kontras dihitung asisten]`
+
+Tabel Warna di atas adalah tema **Lavender** (bawaan). Lima tema lain hanya mengganti tujuh peran di bawah; selebihnya tetap.
+
+| Tema | primary | soft | tint | ink | inkSecondary | inkMuted | hairline |
+|---|---|---|---|---|---|---|---|
+| Lavender (bawaan) | `#0A2244` | `#DED4FF` | `#F4F1FF` | `#0A2244` | `#42506A` | `#555B72` | `#E3E7F0` |
+| Ungu | `#5B3FC4` | `#E4DBFF` | `#F6F3FF` | `#1E1540` | `#4A4466` | `#5C5778` | `#E8E3F5` |
+| Mawar | `#B02A62` | `#FFDCE8` | `#FFF4F8` | `#3B1024` | `#6B3A52` | `#7A4C62` | `#F3E3EA` |
+| Mint | `#1F6B54` | `#CFEFE2` | `#F0FAF5` | `#0E2A22` | `#3F5F54` | `#51685F` | `#DCEBE3` |
+| Langit | `#1D5FA8` | `#D2E6FA` | `#EFF6FD` | `#0C2540` | `#3F5B7A` | `#52687F` | `#DEE9F4` |
+| Persik | `#A2441A` | `#FFE0D1` | `#FFF6F0` | `#3A1C0E` | `#6A4A3A` | `#7A5C4D` | `#F2E5DC` |
+
+**Peran.** `primary`: tombol utama, tombol "+" di bilah bawah, ikon dan label tab aktif, isi progres, border pilihan terpilih; teks di atasnya selalu `#FFFFFF`. `soft`: latar chip terpilih, pil tab aktif, avatar, lintasan progres, kotak ikon. `tint`: latar halus layar Fokus, keadaan kosong, kartu info, banner; tidak di belakang teks panjang. `ink`: judul dan teks utama. `inkSecondary`: teks pendukung. `inkMuted`: keterangan kecil dan metadata, hanya di atas putih atau `tint`, tidak di atas `soft`. `hairline`: garis pemisah 1dp dan border chip atau kartu.
+
+**Tetap di semua tema.** Status: peringatan (terlambat, bentrok) `#B45309`, berhasil `#047857`, hapus `#DC2626`. Titik kategori: Kuliah `#6C8EBF`, Organisasi `#9A86C9`, Pribadi `#6FAF95`, Istirahat & Kesehatan `#D99A7B`. Bendera prioritas: Tinggi `#D92D20`, Sedang `#B7791F`, Rendah `#15803D`. Latar halaman dan sheet `#FFFFFF`. Pastel kotak ikon kategori: Sky `#C9E2F8`, Lavender `#DED4FF`, Mint `#CDEEDD`, Peach `#FBDCCD` (token sendiri; menutup OQ-DP1, TASK-P138). Pengecualian: di Pratinjau Bagi dengan AI (SCR-P15) bentrok dan tenggat memakai `#D92D20` (Rules RULE-P052).
+
+**Kontras (dihitung asisten, WCAG).** Putih di atas `primary`: 6,26 (Mawar, terendah) s.d. 15,85 (Lavender); batas desain 5,8 terpenuhi. `ink` di atas `soft`: minimum 11,29 (Lavender); batas 11 terpenuhi. `primary` sebagai teks di atas `soft` (label tab aktif): minimum 4,97 (Mawar). `inkMuted` di atas putih minimum 5,76 dan di atas `tint` minimum 5,29 (Langit). Catatan: bendera Sedang `#B7791F` di atas putih hanya 3,64, jadi dipakai sebagai ikon dan selalu bersama teks, bukan sebagai teks (RULE-P052).
+
+**Pratinjau dan penyimpanan.** Layar Tema (SCR-P48) menampilkan kartu pratinjau (tugas contoh, chip, tombol utama) yang berubah saat memilih; aplikasi berganti hanya setelah "Terapkan tema", yang menyimpan ke server. Peta peran ke token kode: OQ-P136.
 
 ### Selisih antara mockup Stitch dan kode (penting)
 
@@ -221,6 +242,7 @@ Kolom "Mockup" merujuk ke kelompok prompt Stitch (O: Onboarding, B: Beranda, A: 
 | SCR-P43 | Kategori saya dan Kategori baru | Login | FR-P034 | 3 | K2-3 |
 | SCR-P44 | Eisenhower dan penilaian Penting dan Mendesak | Login | FR-P040 | 4 | E1-2 |
 | SCR-P45 | Kanban dan Pindahkan tugas | Login | FR-P041 | 4 | E3-4 |
+| SCR-P48 | Tema (`/settings/theme`, mockup 37; sebelumnya tertulis SCR-P38 di progress, bentrok dengan Tracker belajar): kartu pratinjau, enam pilihan, Terapkan tema | Login | FR-P036 | 3 | 37 |
 
 ---
 
@@ -468,3 +490,4 @@ Jangan memakai: "gagal", "malas", "buruk", "terlambat!", hitungan streak, atau k
 | 0.68 | 2026-12-17 | SCR-P25 (mockup 19) dikonfirmasi founder. SCR-P26 selaras mockup 20: kotak ikon lavender seragam (putih bila terpilih), keterangan kartu diubah; Eisenhower dan Kanban tetap "Segera hadir". SCR-P32 (mockup 21) sudah selaras; selisih di OQ-P44. Belum dijalankan. |
 | 0.69 | 2026-12-17 | SCR-P27 dan P28 selaras mockup 22 dan 23, Detail tugas (mockup 24) dan dialog keluar (mockup 25) dibangun; latar lavender muda; X saat berjalan membuka dialog keluar. Selisih di OQ-P91. Belum dijalankan. |
 | 0.71 | 2026-12-19 | TASK-P135: SCR-P26 Eisenhower dapat dipilih; sheet "Tampilan Jadwal" di Pengaturan; baris "Tampilan awal" menjadi "Tampilan jadwal"; bawaan `schedule`. Belum diuji. |
+| 0.72 | 2026-12-19 | Bagian 2 "Tema warna" (enam palet, peran, warna tetap, kontras); SCR-P48 Tema (FR-P036). Hanya dokumen; belum ada kode. |

@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Schema
-Version: 0.27 | Status: Draft | Last updated: 2026-12-19
+Version: 0.28 | Status: Draft | Last updated: 2026-12-19
 Depends on: PRD Relaxplan Mobile, Architecture Relaxplan Mobile, Schema RelaxBoss (web) | Owner: Founder (solo developer)
 
 Label: `[Assumption]` bisa diubah. Migration server Fase 1 ditulis di TASK-P010 (repo web, `2026_12_06_000018` sampai `000024`); tabel lokal (bagian 3) sudah ada di kode sejak TASK-P030. Dokumen ini harus diperbarui mengikuti kode (RULE-P005). Kedalaman: **Lite**. Skema ini menambah tabel di database RelaxBoss yang sama (MySQL, Laravel); tabel pengguna, token, consent, dan lainnya tidak diubah kecuali dicatat di bawah. Dokumen ini juga memuat tabel **lokal** di perangkat (Drift).
@@ -115,6 +115,7 @@ Indeks tambahan: `(user_id, due_date)`, `(user_id, plan_id)`, `(user_id, status)
 | pomodoro_short_break_minutes | tinyint | 5 | **F2**, 1..30 |
 | pomodoro_long_break_minutes | tinyint | 15 | **F2**, 5..60 |
 | pomodoro_cycles | tinyint | 4 | **F2**, 2..8 |
+| theme | varchar(12) | `lavender` | `lavender`, `ungu`, `mawar`, `mint`, `langit`, `persik` (FR-P036). **Direncanakan:** migration web di TASK-P136 |
 
 Kolom Pomodoro ada di server sejak TASK-P070 dan ikut `settings` pada push dan pull; baris pengaturan lama mendapat bawaan tanpa mengubah `updated_at`, dan klien memakai bawaan yang sama.
 | created_at, updated_at | | | Tanpa `deleted_at` |
@@ -239,6 +240,7 @@ Tabel lokal untuk entitas yang disinkron mencerminkan kolom server (nama `camelC
 - `created_at` tidak ikut di data pull server; baris yang pertama kali datang dari server memakai `updated_at` sebagai `created_at` lokal (OQ-P20).
 - Kategori bawaan tidak diisi lokal; datang dari pull pertama (ADR-P11).
 - **Skema versi 4 (TASK-P071) `[Unverified: belum dijalankan founder]`:** `tasks` mendapat `start_time` dan `end_time` (teks `HH:mm` nullable); `user_settings` mendapat `pomodoro_focus_minutes` (25), `pomodoro_short_break_minutes` (5), `pomodoro_long_break_minutes` (15), dan `pomodoro_cycles` (4), bawaan sama dengan server dan baris lama mendapat bawaan tanpa mengubah `updated_at`; tabel baru `focus_sessions` mencerminkan ENT-P07 (`id`, `task_id` nullable, `kind`, `planned_seconds`, `actual_seconds`, `started_at`, `ended_at` teks UTC, `completed`, `created_at`, `updated_at`, `is_deleted`). `focus_sessions.task_id` tidak memakai kunci asing: sesi tetap menjadi riwayat walau tugasnya dihapus, sama dengan server (menghapus tugas tidak menghapus sesinya). Kolom tidur di `user_settings` sudah ada sejak versi 1. Hanya angka dan cap waktu; tanpa judul atau isi (RULE-P040).
+- **Skema versi 12 (direncanakan, TASK-P139):** `user_settings.theme` (teks, bawaan `lavender`); ikut push dan pull entitas `settings`. Belum dibuat.
 
 Tambahan khusus lokal:
 
@@ -371,3 +373,4 @@ Objek di balasan `pull` menambah `updated_at` (ISO UTC 6 digit) di tingkat perub
 | 0.25 | 2026-12-19 | ENT-P03 `is_important`, `is_urgent` ditugaskan (P130 server, P131 Drift skema 11); `priority_method` dipakai di P132. Hanya docs. |
 | 0.26 | 2026-12-19 | TASK-P131: ENT-P03 `is_important`, `is_urgent` di Drift (skema lokal 11, kursor pull direset); ikut push dan pull. |
 | 0.27 | 2026-12-19 | TASK-P135: bawaan `default_view` menjadi `schedule` (migration web `000035`, Drift); `list` tidak ditawarkan lagi. |
+| 0.28 | 2026-12-19 | ENT-P05 `theme` (FR-P036) dan Drift skema 12 direncanakan; belum ada migration atau kode. |
