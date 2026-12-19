@@ -9,6 +9,7 @@ import 'package:relaxplan/core/router/app_routes.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
+import 'package:relaxplan/core/theme/rb_theme_id.dart';
 import 'package:relaxplan/features/auth/state/session_controller.dart';
 import 'package:relaxplan/features/auth/state/session_state.dart';
 import 'package:relaxplan/features/auth/ui/sign_out_flow.dart';
@@ -17,6 +18,7 @@ import 'package:relaxplan/features/schedule/state/view_option.dart';
 import 'package:relaxplan/features/settings/state/pomodoro_values.dart';
 import 'package:relaxplan/features/settings/state/settings_choices.dart';
 import 'package:relaxplan/features/settings/state/settings_providers.dart';
+import 'package:relaxplan/features/settings/state/theme_labels.dart';
 import 'package:relaxplan/features/settings/ui/day_start_sheet.dart';
 import 'package:relaxplan/features/settings/ui/default_view_sheet.dart';
 import 'package:relaxplan/features/settings/ui/pomodoro_sheet.dart';
@@ -210,7 +212,7 @@ class SettingsScreen extends ConsumerWidget {
                   SettingsTile(
                     icon: RbIcons.theme,
                     title: AppTexts.settingsThemeRow,
-                    value: AppTexts.settingsThemeValue,
+                    value: themeLabel(RbThemeId.fromId(row.theme)),
                     onTap: () =>
                         unawaited(context.push(AppRoutes.themeSettings)),
                   ),

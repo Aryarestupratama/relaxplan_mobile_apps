@@ -939,7 +939,6 @@ abstract final class AppTexts {
   static const String settingsHealthRow = 'Kebiasaan sehat';
   static const String settingsHealthValue = 'Segera hadir';
   static const String settingsThemeRow = 'Tema';
-  static const String settingsThemeValue = themeLavender;
   static const String settingsPriorityRow = 'Cara menilai prioritas';
   static const String settingsPriorityValue = 'Prioritas biasa';
   static const String settingsCategoriesRow = 'Kategori saya';

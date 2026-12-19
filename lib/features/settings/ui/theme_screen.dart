@@ -1,41 +1,50 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_colors.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
 import 'package:relaxplan/core/theme/rb_radius.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
+import 'package:relaxplan/core/theme/rb_theme_id.dart';
+import 'package:relaxplan/features/settings/state/settings_providers.dart';
+import 'package:relaxplan/features/settings/state/theme_labels.dart';
+import 'package:relaxplan/features/settings/state/theme_providers.dart';
 import 'package:relaxplan/shared/widgets/app_chip.dart';
 import 'package:relaxplan/shared/widgets/snack.dart';
 import 'package:relaxplan/shared/widgets/surface_card.dart';
 
-/// Tema (SCR-P38, mockup 37): pratinjau dan enam pilihan warna. Baru
-/// halamannya (TASK-P106): pilihan hanya mengubah pratinjau, dan "Terapkan
-/// tema" belum menyimpan atau mengubah tampilan aplikasi (TASK-P107, OQ-P95).
-class ThemeScreen extends StatefulWidget {
+/// Tema (SCR-P48, mockup 37): pratinjau dan enam pilihan warna. Memilih hanya
+/// mengubah kartu pratinjau; "Terapkan tema" menyimpan dan menyinkronkan
+/// pilihan, lalu seluruh aplikasi berganti (TASK-P141, FR-P036).
+class ThemeScreen extends ConsumerStatefulWidget {
   const ThemeScreen({super.key});
 
   @override
-  State<ThemeScreen> createState() => _ThemeScreenState();
+  ConsumerState<ThemeScreen> createState() => _ThemeScreenState();
 }
 
-class _ThemeScreenState extends State<ThemeScreen> {
-  RbThemeSwatch _selected = RbThemeSwatch.lavender;
+class _ThemeScreenState extends ConsumerState<ThemeScreen> {
+  /// Pilihan pengguna; null selama belum menyentuh, lalu mengikuti tema aktif.
+  RbThemeId? _choice;
+  bool _saving = false;
 
-  static String _label(RbThemeSwatch swatch) {
-    switch (swatch.id) {
-      case 'ungu':
-        return AppTexts.themePurple;
-      case 'mawar':
-        return AppTexts.themeRose;
-      case 'mint':
-        return AppTexts.themeMint;
-      case 'langit':
-        return AppTexts.themeSky;
-      case 'persik':
-        return AppTexts.themePeach;
-      default:
-        return AppTexts.themeLavender;
+  Future<void> _apply(RbThemeId selected) async {
+    if (_saving) {
+      return;
+    }
+    setState(() => _saving = true);
+    final bool ok = await ref
+        .read(settingsActionsProvider)
+        .setTheme(selected.id);
+    if (!mounted) {
+      return;
+    }
+    setState(() => _saving = false);
+    if (!ok) {
+      Snack.show(context, AppTexts.settingsSaveFailed);
     }
   }
 
@@ -43,6 +52,8 @@ class _ThemeScreenState extends State<ThemeScreen> {
   Widget build(BuildContext context) {
     final space = context.rbSpace;
     final text = context.rbText;
+    final RbThemeId active = ref.watch(activeThemeProvider);
+    final RbThemeId selected = _choice ?? active;
 
     return Scaffold(
       appBar: AppBar(),
@@ -58,15 +69,14 @@ class _ThemeScreenState extends State<ThemeScreen> {
                     child: Text(AppTexts.themeTitle, style: text.h1),
                   ),
                   SizedBox(height: space.lg),
-                  _Preview(swatch: _selected),
+                  _Preview(theme: selected),
                   SizedBox(height: space.lg),
-                  for (final RbThemeSwatch option
-                      in RbThemeSwatch.all) ...<Widget>[
+                  for (final RbThemeId option in RbThemeId.values) ...<Widget>[
                     _ThemeOption(
-                      swatch: option,
-                      label: _label(option),
-                      selected: option.id == _selected.id,
-                      onTap: () => setState(() => _selected = option),
+                      theme: option,
+                      label: themeLabel(option),
+                      selected: option == selected,
+                      onTap: () => setState(() => _choice = option),
                     ),
                     SizedBox(height: space.sm),
                   ],
@@ -84,7 +94,7 @@ class _ThemeScreenState extends State<ThemeScreen> {
                 width: double.infinity,
                 child: FilledButton(
                   key: const Key('theme_apply'),
-                  onPressed: () => Snack.show(context, AppTexts.settingsSoon),
+                  onPressed: _saving ? null : () => unawaited(_apply(selected)),
                   child: const Text(AppTexts.themeApply),
                 ),
               ),
@@ -98,13 +108,14 @@ class _ThemeScreenState extends State<ThemeScreen> {
 
 /// Kartu pratinjau: satu tugas contoh dan tombol utama dalam warna pilihan.
 class _Preview extends StatelessWidget {
-  const _Preview({required this.swatch});
+  const _Preview({required this.theme});
 
-  final RbThemeSwatch swatch;
+  final RbThemeId theme;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.rbColors;
+    final RbColors palette = RbColors.of(theme);
     final text = context.rbText;
     final space = context.rbSpace;
 
@@ -112,7 +123,7 @@ class _Preview extends StatelessWidget {
       key: const Key('theme_preview'),
       padding: EdgeInsets.all(space.lg),
       decoration: BoxDecoration(
-        color: swatch.soft,
+        color: palette.soft,
         borderRadius: RbRadius.panel,
       ),
       child: Column(
@@ -134,7 +145,7 @@ class _Preview extends StatelessWidget {
                         width: 24,
                         height: 24,
                         decoration: BoxDecoration(
-                          color: swatch.primary,
+                          color: palette.primary,
                           shape: BoxShape.circle,
                         ),
                         child: Icon(
@@ -153,7 +164,7 @@ class _Preview extends StatelessWidget {
                 SizedBox(height: space.sm),
                 AppChip(
                   label: AppTexts.themePreviewChip,
-                  background: swatch.soft,
+                  background: palette.soft,
                   dense: true,
                 ),
               ],
@@ -165,8 +176,8 @@ class _Preview extends StatelessWidget {
             child: FilledButton(
               key: const Key('theme_preview_button'),
               style: FilledButton.styleFrom(
-                backgroundColor: swatch.primary,
-                foregroundColor: colors.onPrimary,
+                backgroundColor: palette.primary,
+                foregroundColor: palette.onPrimary,
               ),
               onPressed: () {},
               child: const Text(AppTexts.themePreviewButton),
@@ -181,13 +192,13 @@ class _Preview extends StatelessWidget {
 /// Satu pilihan tema: titik warna, nama, dan centang bila terpilih.
 class _ThemeOption extends StatelessWidget {
   const _ThemeOption({
-    required this.swatch,
+    required this.theme,
     required this.label,
     required this.selected,
     required this.onTap,
   });
 
-  final RbThemeSwatch swatch;
+  final RbThemeId theme;
   final String label;
   final bool selected;
   final VoidCallback onTap;
@@ -206,7 +217,7 @@ class _ThemeOption extends StatelessWidget {
       excludeSemantics: true,
       onTap: onTap,
       child: InkWell(
-        key: Key('theme_option_${swatch.id}'),
+        key: Key('theme_option_${theme.id}'),
         onTap: onTap,
         borderRadius: RbRadius.card,
         child: Container(
@@ -231,7 +242,7 @@ class _ThemeOption extends StatelessWidget {
                 width: 24,
                 height: 24,
                 decoration: BoxDecoration(
-                  color: swatch.primary,
+                  color: RbColors.of(theme).primary,
                   shape: BoxShape.circle,
                 ),
               ),

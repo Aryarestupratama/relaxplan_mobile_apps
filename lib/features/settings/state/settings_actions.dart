@@ -89,7 +89,7 @@ class SettingsActions {
   }
 
   /// Menyimpan tema warna (FR-P036, `theme`). Hanya enam tema yang dikenal;
-  /// nilai lain ditolak. Belum dipakai layar (TASK-P141).
+  /// nilai lain ditolak. Dipakai layar Tema (TASK-P141).
   Future<bool> setTheme(String theme) async {
     if (!SettingsChoices.themes.contains(theme)) {
       return false;

@@ -114,6 +114,7 @@ SettingsRow _row({
   int dayStart = 4,
   bool sleepReminder = true,
   bool midsleep = true,
+  String theme = AppConstants.defaultTheme,
 }) {
   return SettingsRow(
     id: 'me',
@@ -131,7 +132,7 @@ SettingsRow _row({
     pomodoroShortBreakMinutes: AppConstants.defaultPomodoroShortBreakMinutes,
     pomodoroLongBreakMinutes: AppConstants.defaultPomodoroLongBreakMinutes,
     pomodoroCycles: AppConstants.defaultPomodoroCycles,
-    theme: AppConstants.defaultTheme,
+    theme: theme,
   );
 }
 
@@ -505,6 +506,20 @@ void main() {
     await tester.tap(find.text(AppTexts.settingsNotificationsRow));
     await tester.pumpAndSettle();
     expect(find.text('layar:${AppRoutes.reminders}'), findsOneWidget);
+  });
+
+  testWidgets('baris Tema menampilkan nama tema aktif', (tester) async {
+    _useTallScreen(tester);
+    await tester.pumpWidget(
+      _app(
+        _FakeActions(),
+        settings: Stream<SettingsRow>.value(_row(theme: 'mint')),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text(AppTexts.themeMint), findsOneWidget);
+    expect(find.text(AppTexts.themeLavender), findsNothing);
   });
 
   testWidgets('baris Tema membuka halaman Tema', (tester) async {
