@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:relaxplan/core/theme/rb_theme_id.dart';
 
 // Pastel kotak ikon kategori (FR-P036): tetap sama di semua tema. Teks di
 // atasnya selalu navy (RULE-P052).
@@ -22,6 +23,84 @@ const Color _dotSky = Color(0xFF6C8EBF);
 const Color _dotLavender = Color(0xFF9A86C9);
 const Color _dotMint = Color(0xFF6FAF95);
 const Color _dotPeach = Color(0xFFD99A7B);
+
+/// Tujuh peran warna yang berganti per tema (Design bagian 2, Tema warna).
+class _ThemeRoles {
+  const _ThemeRoles({
+    required this.primary,
+    required this.soft,
+    required this.tint,
+    required this.ink,
+    required this.inkSecondary,
+    required this.inkMuted,
+    required this.hairline,
+  });
+
+  final Color primary;
+  final Color soft;
+  final Color tint;
+  final Color ink;
+  final Color inkSecondary;
+  final Color inkMuted;
+  final Color hairline;
+}
+
+const Map<RbThemeId, _ThemeRoles> _themeRoles = <RbThemeId, _ThemeRoles>{
+  RbThemeId.lavender: _ThemeRoles(
+    primary: Color(0xFF0A2244),
+    soft: Color(0xFFDED4FF),
+    tint: Color(0xFFF4F1FF),
+    ink: Color(0xFF0A2244),
+    inkSecondary: Color(0xFF42506A),
+    inkMuted: Color(0xFF555B72),
+    hairline: Color(0xFFE3E7F0),
+  ),
+  RbThemeId.ungu: _ThemeRoles(
+    primary: Color(0xFF5B3FC4),
+    soft: Color(0xFFE4DBFF),
+    tint: Color(0xFFF6F3FF),
+    ink: Color(0xFF1E1540),
+    inkSecondary: Color(0xFF4A4466),
+    inkMuted: Color(0xFF5C5778),
+    hairline: Color(0xFFE8E3F5),
+  ),
+  RbThemeId.mawar: _ThemeRoles(
+    primary: Color(0xFFB02A62),
+    soft: Color(0xFFFFDCE8),
+    tint: Color(0xFFFFF4F8),
+    ink: Color(0xFF3B1024),
+    inkSecondary: Color(0xFF6B3A52),
+    inkMuted: Color(0xFF7A4C62),
+    hairline: Color(0xFFF3E3EA),
+  ),
+  RbThemeId.mint: _ThemeRoles(
+    primary: Color(0xFF1F6B54),
+    soft: Color(0xFFCFEFE2),
+    tint: Color(0xFFF0FAF5),
+    ink: Color(0xFF0E2A22),
+    inkSecondary: Color(0xFF3F5F54),
+    inkMuted: Color(0xFF51685F),
+    hairline: Color(0xFFDCEBE3),
+  ),
+  RbThemeId.langit: _ThemeRoles(
+    primary: Color(0xFF1D5FA8),
+    soft: Color(0xFFD2E6FA),
+    tint: Color(0xFFEFF6FD),
+    ink: Color(0xFF0C2540),
+    inkSecondary: Color(0xFF3F5B7A),
+    inkMuted: Color(0xFF52687F),
+    hairline: Color(0xFFDEE9F4),
+  ),
+  RbThemeId.persik: _ThemeRoles(
+    primary: Color(0xFFA2441A),
+    soft: Color(0xFFFFE0D1),
+    tint: Color(0xFFFFF6F0),
+    ink: Color(0xFF3A1C0E),
+    inkSecondary: Color(0xFF6A4A3A),
+    inkMuted: Color(0xFF7A5C4D),
+    hairline: Color(0xFFF2E5DC),
+  ),
+};
 
 /// Pilihan tema warna (mockup 37, OQ-P95): warna utama dan pastel pendampingnya.
 /// Hanya dipakai untuk pratinjau; belum mengubah tema aplikasi (TASK-P107).
@@ -108,6 +187,10 @@ class RbColors extends ThemeExtension<RbColors> {
     required this.priorityMedium,
     required this.priorityLow,
     required this.previewAlert,
+    required this.ink,
+    required this.soft,
+    required this.tint,
+    required this.hairline,
   });
 
   static const RbColors light = RbColors(
@@ -135,7 +218,69 @@ class RbColors extends ThemeExtension<RbColors> {
     priorityMedium: _priorityMedium,
     priorityLow: _priorityLow,
     previewAlert: _previewAlert,
+    ink: Color(0xFF0A2244),
+    soft: Color(0xFFDED4FF),
+    tint: Color(0xFFF4F1FF),
+    hairline: Color(0xFFE3E7F0),
   );
+
+  static final Map<RbThemeId, RbColors> _byTheme = <RbThemeId, RbColors>{};
+
+  /// Palet satu tema (OQ-P136). Lavender sama dengan [light]. Peran yang
+  /// berganti: `primary`, `soft`, `tint`, `ink`, `inkSecondary`
+  /// (`textSecondary`), `inkMuted` (`textMuted`), `hairline`; `brandSoft`
+  /// mengikuti `soft` dan `navHover` diturunkan dari `primary`. Selebihnya
+  /// (border, pastel kategori, status, bendera prioritas) tetap.
+  static RbColors of(RbThemeId id) {
+    if (id == RbThemeId.lavender) {
+      return light;
+    }
+    return _byTheme.putIfAbsent(id, () => _build(_themeRoles[id]!));
+  }
+
+  static RbColors _build(_ThemeRoles r) {
+    return RbColors(
+      primary: r.primary,
+      onPrimary: light.onPrimary,
+      pageBg: light.pageBg,
+      card: light.card,
+      textSecondary: r.inkSecondary,
+      textMuted: r.inkMuted,
+      border: light.border,
+      inputBorder: light.inputBorder,
+      surfaceAlt: light.surfaceAlt,
+      softLavender: light.softLavender,
+      softSky: light.softSky,
+      softMint: light.softMint,
+      softPeach: light.softPeach,
+      brandSoft: r.soft,
+      success: light.success,
+      warning: light.warning,
+      danger: light.danger,
+      crisisBg: light.crisisBg,
+      crisisText: light.crisisText,
+      navHover: navHoverFor(r.primary),
+      priorityHigh: light.priorityHigh,
+      priorityMedium: light.priorityMedium,
+      priorityLow: light.priorityLow,
+      previewAlert: light.previewAlert,
+      ink: r.ink,
+      soft: r.soft,
+      tint: r.tint,
+      hairline: r.hairline,
+    );
+  }
+
+  /// Warna tekan tombol utama dari `primary` (OQ-P136d): primary sangat gelap
+  /// (lightness < 0,2) dicerahkan 0,10; selainnya digelapkan 0,08 supaya teks
+  /// putih tetap terbaca. Lavender memakai konstanta `#163A6B` di [light].
+  static Color navHoverFor(Color primary) {
+    final HSLColor hsl = HSLColor.fromColor(primary);
+    final double lightness = hsl.lightness < 0.2
+        ? hsl.lightness + 0.10
+        : hsl.lightness - 0.08;
+    return hsl.withLightness(lightness.clamp(0.0, 1.0).toDouble()).toColor();
+  }
 
   final Color primary;
   final Color onPrimary;
@@ -164,8 +309,16 @@ class RbColors extends ThemeExtension<RbColors> {
   /// Merah bentrok dan tenggat di Pratinjau Bagi dengan AI saja (RULE-P052).
   final Color previewAlert;
 
-  /// Teks utama memakai warna `primary` (navy).
-  Color get text => primary;
+  /// Peran tema (Design bagian 2). `ink` = teks utama; `soft` = latar chip
+  /// terpilih, pil tab aktif, avatar, lintasan progres, kotak ikon; `tint` =
+  /// latar halus; `hairline` = garis pemisah 1dp. Belum dipakai layar (P142).
+  final Color ink;
+  final Color soft;
+  final Color tint;
+  final Color hairline;
+
+  /// Teks utama memakai warna `ink` (sama dengan `primary` di Lavender).
+  Color get text => ink;
 
   /// Memetakan `color_key` kategori (Schema ENT-P01) ke warna latar pastel.
   /// Kunci tak dikenal jatuh ke lavender. Keempat pastel berbeda.
@@ -211,7 +364,7 @@ class RbColors extends ThemeExtension<RbColors> {
     }
   }
 
-  // Token bersifat tetap dan hanya ada satu tema (terang), sehingga
+  // Satu instans per tema (terang), tanpa animasi antar tema, sehingga
   // copyWith dan lerp sengaja sederhana.
   @override
   RbColors copyWith() => this;

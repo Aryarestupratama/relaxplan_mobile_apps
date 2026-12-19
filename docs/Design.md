@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Design System dan Spesifikasi Layar
-Version: 0.74 | Status: Draft | Last updated: 2026-12-19
+Version: 0.75 | Status: Draft | Last updated: 2026-12-19
 Depends on: PRD Relaxplan Mobile, Architecture Relaxplan Mobile, Design RelaxMate Mobile, Design RelaxBoss (web) | Owner: Founder (solo developer)
 
 Label: `[Verified]` ada sumber, `[Assumption]` bisa diubah. Kedalaman: **Lite**. Platform: Android (phone) dulu, mode terang, portrait saja. Tata letak layar yang tidak tertulis dibangun sederhana (fungsi dulu) memakai token dan komponen di dokumen ini (RULE-P007). **Layar yang sudah dibangun: SCR-P18 (Pengaturan, Fase 1), SCR-P09 (Beranda), SCR-P10 (Tambah dan ubah tugas), SCR-P11 (Detail tugas), dan SCR-P12 (Tugas, tampilan Daftar), dan SCR-P03 s.d. SCR-P06 (Daftar, Masuk, Lupa kata sandi, Cek email), SCR-P20 (Hapus akun), SCR-P47 (teks Ketentuan dan Privasi), SCR-P22 (Perbarui aplikasi), SCR-P07 (Penyiapan, notifikasi dan jam tidur), SCR-P31 (Pengaturan tidur dan istirahat), SCR-P21 (Kontak bantuan), dan SCR-P02 (Onboarding); lihat bagian 4.**
@@ -40,7 +40,7 @@ Nilai token **mengikuti kode** (sama dengan Design RelaxMate, yang mengikuti `ap
 | `warning` | `#B45309` | Teks atau ikon peringatan kecil (terlambat, bentrok) |
 | `danger` | `#DC2626` | Aksi merusak dan galat kolom; bukan untuk urgensi tugas |
 | `crisisBg` / `crisisText` | `#FEF2F2` / `#991B1B` | Hanya banner bantuan (bila ada) |
-| `navHover` | `#163A6B` | Keadaan tekan tombol navy; saat Tema dibangun, diturunkan dari `primary` lewat satu fungsi (Lavender tetap `#163A6B`) |
+| `navHover` | `#163A6B` | Keadaan tekan tombol navy; saat Tema dibangun, diturunkan dari `primary` lewat `RbColors.navHoverFor` (lightness primary < 0,2 dicerahkan 0,10, selainnya digelapkan 0,08; Lavender konstanta `#163A6B`; putih di atasnya >= 4,5 di semua tema) |
 
 Warna mood (`mood1..5`) **tidak dipakai** di Relaxplan.
 
@@ -495,3 +495,4 @@ Jangan memakai: "gagal", "malas", "buruk", "terlambat!", hitungan streak, atau k
 | 0.72 | 2026-12-19 | Bagian 2 "Tema warna" (enam palet, peran, warna tetap, kontras); SCR-P48 Tema (FR-P036). Hanya dokumen; belum ada kode. |
 | 0.73 | 2026-12-19 | TASK-P138: pastel Sky, Mint, Peach bukan alias lagi; token bendera prioritas; OQ-DP1 diputuskan. Belum dijalankan. |
 | 0.74 | 2026-12-19 | OQ-P136 dan OQ-P137 diputuskan: peta peran tema ke token (`border` tetap, `hairline` token terpisah, pastel kategori dipisah dari `soft`), tema sebelum masuk dan offline. Hanya dokumen. |
+| 0.75 | 2026-12-19 | TASK-P137: aturan turunan `navHover` per tema. |
