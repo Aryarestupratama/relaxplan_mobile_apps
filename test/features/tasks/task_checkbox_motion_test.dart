@@ -12,7 +12,11 @@ Widget _app({required bool checked, bool reduced = false}) {
     ),
     home: Scaffold(
       body: Center(
-        child: TaskCheckbox(checked: checked, label: 'Tandai', onChanged: () {}),
+        child: TaskCheckbox(
+          checked: checked,
+          label: 'Tandai',
+          onChanged: () {},
+        ),
       ),
     ),
   );

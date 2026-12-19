@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Architecture
-Version: 1.35 | Status: Draft | Last updated: 2026-12-19
+Version: 1.36 | Status: Draft | Last updated: 2026-12-19
 Depends on: PRD Relaxplan Mobile, Architecture RelaxMate Mobile, Architecture RelaxBoss (web), Schema Relaxplan Mobile, Rules Relaxplan Mobile | Owner: Founder (solo developer)
 
 Label: `[Verified]` ada sumber (untuk bagian yang disalin dari RelaxMate: Architecture RelaxMate Mobile), `[Inference]` kesimpulan, `[Assumption]` bisa diubah. **Belum ada kode Relaxplan**; semua yang tidak berlabel `[Verified]` adalah rencana dan harus diperbarui mengikuti kode begitu ada (bila berbeda dari kode, kode yang benar). Kedalaman: **Lite**. Dokumen ini hanya mengatur sisi mobile dan tambahan di backend. Subsistem AI (rotasi key, `ChatCompletionClient`, `CrisisDetector`), enkripsi, dan admin tetap di Architecture web dan tidak diulang.
@@ -443,6 +443,7 @@ Tinjauan statis seluruh `lib/` terhadap RULE-P055 dan NFR-P03 (Flutter tidak ada
 | `RECEIVE_BOOT_COMPLETED` | Jadwal ulang pengingat setelah boot | Dipakai penerima boot plugin |
 | `VIBRATE` | Notifikasi | Juga ditambahkan plugin |
 | `SCHEDULE_EXACT_ALARM` | Pengingat tepat waktu, opsional bagi pengguna | ADR-P15; di Android 14+ ditolak bawaan (6.12); `USE_EXACT_ALARM` tidak dipakai |
+| `WRITE_EXTERNAL_STORAGE` (`maxSdkVersion` 28) | Simpan kartu rekap ke galeri di Android 8 dan 9 (FR-P054) | OQ-P152c; diminta hanya saat \"Simpan ke galeri\"; `privacy_audit` hanya meloloskannya dengan batas 28 |
 
 Manifest debug dan profile hanya menambah `INTERNET`; cleartext hanya di debug. Semua komponen sesuai: `MainActivity` (satu-satunya yang diekspor, peluncur) dan dua penerima notifikasi (`exported=false`); tanpa layanan, penyedia konten, atau `AccessibilityService`.
 
@@ -1043,7 +1044,7 @@ Setiap layar punya status memuat, kosong, galat, sukses, dan offline (RULE-P053)
 | `flutter_svg` (`^2.2.0`) | Menggambar ilustrasi SVG yang warnanya mengikuti tema (`ThemedSvg`, `assets/illustrations/`); tanpa Lottie atau Rive | Ditambahkan (TASK-P151; belum diresolusi, jalankan `flutter pub get` dan commit `pubspec.lock`) |
 | `wakelock_plus` (`^1.3.0`) | Layar tetap menyala selama timer Fokus berjalan (FR-P053); dipakai lewat `FocusWakelock` dan `focusWakelockProvider` (`features/focus/state/focus_wakelock.dart`), kegagalan plugin diabaikan | Ditambahkan (TASK-P147; belum diresolusi, jalankan `flutter pub get` dan commit `pubspec.lock`) |
 | `share_plus` (`^11.0.0`) | Sheet bagikan sistem untuk gambar kartu rekap (FR-P054), lewat `RecapImageService` (`features/stats/data/recap_image_service.dart`); gambar dari memori, tanpa berkas buatan aplikasi | Ditambahkan (TASK-P148; belum diresolusi, jalankan `flutter pub get`) |
-| `gal` (`^2.3.1`) | Simpan gambar kartu rekap ke galeri (FR-P054), lewat `RecapImageService` | Ditambahkan (TASK-P148; belum diresolusi; Android 8 dan 9 mungkin menolak karena izin penyimpanan dihapus di manifest, OQ-P152c) |
+| `gal` (`^2.3.1`) | Simpan gambar kartu rekap ke galeri (FR-P054), lewat `RecapImageService` | Ditambahkan (TASK-P148; belum diresolusi; izin `WRITE_EXTERNAL_STORAGE` `maxSdkVersion` 28 dideklarasikan, OQ-P152c) |
 | `flutter_lints` (dev) | Aturan lint dasar | Terpasang (TASK-P004; aturan di `analysis_options.yaml`) |
 | `drift` + `drift_flutter` + `drift_dev` dan `build_runner` (dev) | Basis data lokal bertipe dengan migrasi dan aliran reaktif (ADR-P01) | Terpasang (TASK-P030) |
 | `flutter_local_notifications` | Pengingat lokal terjadwal tanpa server (ADR-P06). Versi terbaru saat riset: 23.0.4 (pub.dev, 2026-11-23); syaratnya di 6.12 | Terpasang (TASK-P040; API diperiksa terhadap sumber v23.0.4) |
@@ -1245,3 +1246,4 @@ Alat pengembangan di luar aplikasi: Node.js untuk `tool/mock_api.mjs` dan `tool/
 | 1.33 | 2026-12-19 | TASK-P151: dependency `flutter_svg` dan `ThemedSvg` (bagian 12). Belum dijalankan. |
 | 1.34 | 2026-12-19 | TASK-P147: dependency `wakelock_plus`, `focusWakelockProvider`, `FocusWakelockGuard`, widget `Breathing` (bagian 12). Belum dijalankan. |
 | 1.35 | 2026-12-19 | TASK-P148: dependency `share_plus` dan `gal`, `RecapImageService` (bagian 12). Belum dijalankan. |
+| 1.36 | 2026-12-19 | TASK-P152: izin `WRITE_EXTERNAL_STORAGE` `maxSdkVersion` 28 (bagian 10), `RecapSaveResult`, `openAppSettings`. Belum dijalankan. |

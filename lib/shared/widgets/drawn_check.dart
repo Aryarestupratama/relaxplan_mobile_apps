@@ -41,8 +41,10 @@ class DrawnCheck extends StatefulWidget {
 
 class _DrawnCheckState extends State<DrawnCheck>
     with SingleTickerProviderStateMixin {
-  late final AnimationController _controller =
-      AnimationController(vsync: this, duration: widget.duration);
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: widget.duration,
+  );
   Timer? _delayTimer;
   bool _started = false;
 

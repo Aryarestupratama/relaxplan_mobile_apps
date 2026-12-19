@@ -81,10 +81,7 @@ void main() {
 
       testWidgets('SettingsTile: kotak ikon', (tester) async {
         await tester.pumpWidget(
-          _wrap(
-            id,
-            const SettingsTile(icon: RbIcons.theme, title: 'Tema'),
-          ),
+          _wrap(id, const SettingsTile(icon: RbIcons.theme, title: 'Tema')),
         );
         expect(_hasFill(tester, find.byType(SettingsTile), c.soft), isTrue);
       });

@@ -112,6 +112,13 @@ test('manifest-main: izin yang dicabut lewat tools:node="remove" tidak dihitung'
   assert.notEqual(status(run({ 'android/app/src/main/AndroidManifest.xml': xml }), 'manifest-main'), 'FAIL');
 });
 
+test('manifest-main: WRITE_EXTERNAL_STORAGE hanya lolos dengan maxSdkVersion 28 atau kurang', () => {
+  const add = (attrs) => MAIN_MANIFEST.replace('<application', `<uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"${attrs}/><application`);
+  assert.notEqual(status(run({ 'android/app/src/main/AndroidManifest.xml': add(' android:maxSdkVersion="28"') }), 'manifest-main'), 'FAIL');
+  assert.equal(status(run({ 'android/app/src/main/AndroidManifest.xml': add('') }), 'manifest-main'), 'FAIL');
+  assert.equal(status(run({ 'android/app/src/main/AndroidManifest.xml': add(' android:maxSdkVersion="30"') }), 'manifest-main'), 'FAIL');
+});
+
 test('manifest-overlay: debug yang menambah izin lain gagal', () => {
   const r = run({ 'android/app/src/debug/AndroidManifest.xml': '<manifest xmlns:android="http://schemas.android.com/apk/res/android"><uses-permission android:name="android.permission.CAMERA"/></manifest>' });
   assert.equal(status(r, 'manifest-overlay'), 'FAIL');

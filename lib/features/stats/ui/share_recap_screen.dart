@@ -15,13 +15,14 @@ import 'package:relaxplan/core/theme/rb_icons.dart';
 import 'package:relaxplan/core/theme/rb_radius.dart';
 import 'package:relaxplan/features/auth/state/session_controller.dart';
 import 'package:relaxplan/features/auth/state/session_state.dart';
+import 'package:relaxplan/features/categories/state/category_providers.dart';
 import 'package:relaxplan/features/sleep/data/sleep_stats.dart';
 import 'package:relaxplan/features/sleep/state/sleep_log_providers.dart';
 import 'package:relaxplan/features/stats/data/recap_image_service.dart';
 import 'package:relaxplan/features/stats/state/stats_providers.dart';
 import 'package:relaxplan/features/stats/state/week_stats.dart';
 import 'package:relaxplan/features/stats/ui/donut_painter.dart';
-import 'package:relaxplan/features/stats/ui/share_target_sheet.dart';
+import 'package:relaxplan/features/stats/ui/share_permission_dialog.dart';
 import 'package:relaxplan/features/tasks/data/task_values.dart';
 import 'package:relaxplan/features/tasks/state/task_providers.dart';
 import 'package:relaxplan/shared/widgets/app_chip.dart';
@@ -32,7 +33,9 @@ import 'package:relaxplan/shared/widgets/surface_card.dart';
 /// FR-P054). Pratinjau adalah gambar yang dibagikan: kartu yang sama direkam
 /// di perangkat setelah pengguna memilih tujuan (RULE-P031). Tiga sakelar
 /// (Nama tugas, Data tidur, Namaku) selalu OFF saat layar dibuka dan tidak
-/// diingat antar sesi (OQ-P151b); gaya belum mengubah kartu (OQ-P100d).
+/// diingat antar sesi (OQ-P151b). Gaya mengubah isi kartu (OQ-P152b):
+/// Ringkas = donat + statistik, Kategori = donat besar + legenda, Fokus =
+/// cincin waktu fokus + sesi + hari terbaik.
 class ShareRecapScreen extends ConsumerStatefulWidget {
   const ShareRecapScreen({super.key});
 
@@ -71,37 +74,57 @@ class _ShareRecapScreenState extends ConsumerState<ShareRecapScreen> {
     }
     setState(() => _busy = true);
     final RecapImageService service = ref.read(recapImageServiceProvider);
+    final bool gallery = action == RecapShareAction.gallery;
     bool ok = false;
+    RecapSaveResult? saved;
     try {
       final Uint8List? png = await _capture();
       if (png != null) {
-        ok = action == RecapShareAction.gallery
-            ? await service.saveToGallery(png)
-            : await service.share(png, fileName: AppTexts.shareFileName);
+        if (gallery) {
+          saved = await service.saveToGallery(png);
+          ok = saved == RecapSaveResult.saved;
+        } else {
+          ok = await service.share(png, fileName: AppTexts.shareFileName);
+        }
       }
     } on Object {
       ok = false;
+      saved = null;
     }
     if (!mounted) {
       return;
     }
     setState(() => _busy = false);
-    if (!ok) {
+    if (ok) {
+      if (gallery) {
+        Snack.show(context, AppTexts.shareSaved);
+      }
+    } else if (saved == RecapSaveResult.denied) {
+      await _askPermission(service);
+    } else {
       Snack.show(
         context,
-        action == RecapShareAction.gallery
-            ? AppTexts.shareSaveFailed
-            : AppTexts.shareFailed,
+        gallery ? AppTexts.shareSaveFailed : AppTexts.shareFailed,
       );
-    } else if (action == RecapShareAction.gallery) {
-      Snack.show(context, AppTexts.shareSaved);
     }
   }
 
-  Future<void> _openTargets() async {
-    final RecapShareAction? picked = await showShareTargetSheet(context);
-    if (picked != null && mounted) {
-      await _run(picked);
+  /// Izin simpan ditolak: pesan tenang dengan "Buka pengaturan" dan
+  /// "Bagikan saja" (OQ-P152c).
+  Future<void> _askPermission(RecapImageService service) async {
+    final SharePermissionChoice? choice = await showSharePermissionDialog(
+      context,
+    );
+    if (!mounted) {
+      return;
+    }
+    switch (choice) {
+      case SharePermissionChoice.openSettings:
+        await service.openAppSettings();
+      case SharePermissionChoice.shareInstead:
+        await _run(RecapShareAction.system);
+      case null:
+        break;
     }
   }
 
@@ -178,6 +201,19 @@ class _ShareRecapScreenState extends ConsumerState<ShareRecapScreen> {
               ],
             ),
           ),
+          SizedBox(height: space.md),
+          Container(
+            key: const Key('share_privacy_note'),
+            padding: EdgeInsets.all(space.cardPadding),
+            decoration: BoxDecoration(
+              color: colors.surfaceAlt,
+              borderRadius: RbRadius.card,
+            ),
+            child: Text(
+              AppTexts.sharePrivacyNote,
+              style: text.caption.copyWith(color: colors.textSecondary),
+            ),
+          ),
         ],
       ),
       bottomNavigationBar: Material(
@@ -196,7 +232,9 @@ class _ShareRecapScreenState extends ConsumerState<ShareRecapScreen> {
               children: <Widget>[
                 FilledButton.icon(
                   key: const Key('share_send'),
-                  onPressed: _busy ? null : () => unawaited(_openTargets()),
+                  onPressed: _busy
+                      ? null
+                      : () => unawaited(_run(RecapShareAction.system)),
                   icon: const Icon(RbIcons.share),
                   label: const Text(AppTexts.shareAction),
                 ),
@@ -288,82 +326,11 @@ class _ShareRecapScreenState extends ConsumerState<ShareRecapScreen> {
               style: text.caption.copyWith(fontWeight: FontWeight.w700),
             ),
           ],
-          SizedBox(height: space.md),
-          SizedBox(
-            width: 128,
-            height: 128,
-            child: Stack(
-              alignment: Alignment.center,
-              clipBehavior: Clip.none,
-              children: <Widget>[
-                // Hiasan lavender di belakang donat (mockup).
-                Positioned(
-                  right: -36,
-                  top: 4,
-                  child: Container(
-                    width: 80,
-                    height: 80,
-                    decoration: BoxDecoration(
-                      color: colors.soft,
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-                ),
-                CustomPaint(
-                  size: const Size.square(128),
-                  painter: DonutPainter(
-                    values: <int>[
-                      for (final entry in stats.byCategory) entry.value,
-                    ],
-                    fills: <Color>[
-                      colors.primary,
-                      colors.soft,
-                      colors.border,
-                    ],
-                    track: colors.surfaceAlt,
-                    stroke: 12,
-                  ),
-                ),
-                // Mengecil bila skala teks besar agar tetap di dalam donat.
-                SizedBox(
-                  width: 92,
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Column(
-                      children: <Widget>[
-                        Text('${stats.done}', style: text.h1),
-                        Text(AppTexts.recapDoneLabel, style: text.caption),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          SizedBox(height: space.md),
-          Text(
-            stats.done > 0 ? AppTexts.shareHeadline : AppTexts.recapTitleQuiet,
-            textAlign: TextAlign.center,
-            style: text.h3,
-          ),
-          SizedBox(height: space.md),
-          IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: space.xs,
-              children: <Widget>[
-                _stat(
-                  AppTexts.statsDuration(stats.focusSeconds),
-                  AppTexts.shareFocusUnit,
-                ),
-                _stat(
-                  AppTexts.shareSessions(sessions),
-                  AppTexts.shareSessionUnit,
-                ),
-                _stat(bestDay, AppTexts.shareBestUnit),
-              ],
-            ),
-          ),
+          ...switch (_style) {
+            1 => _categoryBody(stats),
+            2 => _focusBody(stats, sessions, bestDay),
+            _ => _summaryBody(stats, sessions, bestDay),
+          },
           if (sleepAverage != null) ...<Widget>[
             SizedBox(height: space.xs),
             Row(
@@ -426,6 +393,233 @@ class _ShareRecapScreenState extends ConsumerState<ShareRecapScreen> {
         ),
       ),
     );
+  }
+
+  Widget _headline(bool active) => Text(
+    active ? AppTexts.shareHeadline : AppTexts.recapTitleQuiet,
+    textAlign: TextAlign.center,
+    style: context.rbText.h3,
+  );
+
+  /// Angka dan label di tengah cincin; mengecil bila skala teks besar agar
+  /// tetap di dalam cincin.
+  Widget _ringCenter(String value, String label, TextStyle valueStyle) {
+    return SizedBox(
+      width: 92,
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Column(
+          children: <Widget>[
+            Text(value, style: valueStyle),
+            Text(label, style: context.rbText.caption),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// Ringkas: donat per kategori, kalimat, dan tiga statistik.
+  List<Widget> _summaryBody(WeekStats stats, int sessions, String bestDay) {
+    final colors = context.rbColors;
+    final text = context.rbText;
+    final space = context.rbSpace;
+    return <Widget>[
+      SizedBox(height: space.md),
+      SizedBox(
+        width: 128,
+        height: 128,
+        child: Stack(
+          alignment: Alignment.center,
+          clipBehavior: Clip.none,
+          children: <Widget>[
+            // Hiasan lavender di belakang donat (mockup).
+            Positioned(
+              right: -36,
+              top: 4,
+              child: Container(
+                width: 80,
+                height: 80,
+                decoration: BoxDecoration(
+                  color: colors.soft,
+                  shape: BoxShape.circle,
+                ),
+              ),
+            ),
+            CustomPaint(
+              size: const Size.square(128),
+              painter: DonutPainter(
+                values: <int>[for (final entry in stats.byCategory) entry.value],
+                fills: <Color>[colors.primary, colors.soft, colors.border],
+                track: colors.surfaceAlt,
+                stroke: 12,
+              ),
+            ),
+            _ringCenter('${stats.done}', AppTexts.recapDoneLabel, text.h1),
+          ],
+        ),
+      ),
+      SizedBox(height: space.md),
+      _headline(stats.done > 0),
+      SizedBox(height: space.md),
+      IntrinsicHeight(
+        key: const Key('share_card_summary'),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: space.xs,
+          children: <Widget>[
+            _stat(
+              AppTexts.statsDuration(stats.focusSeconds),
+              AppTexts.shareFocusUnit,
+            ),
+            _stat(AppTexts.shareSessions(sessions), AppTexts.shareSessionUnit),
+            _stat(bestDay, AppTexts.shareBestUnit),
+          ],
+        ),
+      ),
+    ];
+  }
+
+  /// Kategori: donat besar dan legenda (tiga baris; sisanya "Lainnya").
+  List<Widget> _categoryBody(WeekStats stats) {
+    final colors = context.rbColors;
+    final text = context.rbText;
+    final space = context.rbSpace;
+    final Map<String, Category> map = ref.watch(categoryMapProvider);
+    final List<Color> fills = <Color>[
+      colors.primary,
+      colors.soft,
+      colors.border,
+    ];
+    final List<MapEntry<String, int>> rows = <MapEntry<String, int>>[];
+    for (int i = 0; i < stats.byCategory.length; i++) {
+      final MapEntry<String?, int> e = stats.byCategory[i];
+      if (stats.byCategory.length > 3 && i >= 2) {
+        final int rest = stats.byCategory
+            .skip(2)
+            .fold(0, (int a, MapEntry<String?, int> x) => a + x.value);
+        rows.add(MapEntry<String, int>(AppTexts.shareOthers, rest));
+        break;
+      }
+      rows.add(
+        MapEntry<String, int>(
+          map[e.key]?.name ?? AppTexts.statsNoCategory,
+          e.value,
+        ),
+      );
+    }
+    return <Widget>[
+      SizedBox(height: space.md),
+      SizedBox(
+        key: const Key('share_card_donut_big'),
+        width: 160,
+        height: 160,
+        child: Stack(
+          alignment: Alignment.center,
+          children: <Widget>[
+            CustomPaint(
+              size: const Size.square(160),
+              painter: DonutPainter(
+                values: <int>[for (final entry in stats.byCategory) entry.value],
+                fills: fills,
+                track: colors.surfaceAlt,
+                stroke: 18,
+              ),
+            ),
+            _ringCenter('${stats.done}', AppTexts.recapDoneLabel, text.h1),
+          ],
+        ),
+      ),
+      SizedBox(height: space.md),
+      _headline(stats.done > 0),
+      if (rows.isNotEmpty) ...<Widget>[
+        SizedBox(height: space.md),
+        Column(
+          key: const Key('share_card_legend'),
+          children: <Widget>[
+            for (int i = 0; i < rows.length; i++)
+              Padding(
+                padding: EdgeInsets.only(bottom: space.xs),
+                child: Row(
+                  children: <Widget>[
+                    Container(
+                      width: 10,
+                      height: 10,
+                      decoration: BoxDecoration(
+                        color: fills[i],
+                        shape: BoxShape.circle,
+                        border: Border.all(color: colors.border),
+                      ),
+                    ),
+                    SizedBox(width: space.xs),
+                    Expanded(
+                      child: Text(
+                        rows[i].key,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: text.caption,
+                      ),
+                    ),
+                    Text(
+                      '${rows[i].value}',
+                      style: text.caption.copyWith(fontWeight: FontWeight.w700),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      ],
+    ];
+  }
+
+  /// Fokus: cincin waktu fokus, sesi, dan hari terbaik. Cincin penuh bila
+  /// ada waktu fokus minggu ini (belum ada target; tanpa angka karangan).
+  List<Widget> _focusBody(WeekStats stats, int sessions, String bestDay) {
+    final colors = context.rbColors;
+    final text = context.rbText;
+    final space = context.rbSpace;
+    final bool any = stats.focusSeconds > 0;
+    return <Widget>[
+      SizedBox(height: space.md),
+      SizedBox(
+        key: const Key('share_card_focus_ring'),
+        width: 128,
+        height: 128,
+        child: Stack(
+          alignment: Alignment.center,
+          children: <Widget>[
+            CustomPaint(
+              size: const Size.square(128),
+              painter: DonutPainter(
+                values: <int>[if (any) 1],
+                fills: <Color>[colors.primary],
+                track: colors.surfaceAlt,
+                stroke: 12,
+              ),
+            ),
+            _ringCenter(
+              AppTexts.statsDuration(stats.focusSeconds),
+              AppTexts.shareFocusUnit,
+              text.h3,
+            ),
+          ],
+        ),
+      ),
+      SizedBox(height: space.md),
+      _headline(any),
+      SizedBox(height: space.md),
+      IntrinsicHeight(
+        key: const Key('share_card_focus_stats'),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: space.xs,
+          children: <Widget>[
+            _stat(AppTexts.shareSessions(sessions), AppTexts.shareSessionUnit),
+            _stat(bestDay, AppTexts.shareBestUnit),
+          ],
+        ),
+      ),
+    ];
   }
 
   /// Sampai tiga judul tugas selesai minggu ini, yang terbaru dulu.

@@ -114,8 +114,7 @@ class _SplitSuccessMarkState extends State<SplitSuccessMark>
                   final double distance =
                       radius +
                       RbSize.splitSuccessDotNear +
-                      (RbSize.splitSuccessDotFar -
-                              RbSize.splitSuccessDotNear) *
+                      (RbSize.splitSuccessDotFar - RbSize.splitSuccessDotNear) *
                           t;
                   // Memudar sepanjang penyebaran.
                   final double opacity = (1 - t).clamp(0.0, 1.0).toDouble();
@@ -132,12 +131,18 @@ class _SplitSuccessMarkState extends State<SplitSuccessMark>
                             distance *
                                 math.cos(
                                   math.pi / 6 +
-                                      i * 2 * math.pi / SplitSuccessMark.dotCount,
+                                      i *
+                                          2 *
+                                          math.pi /
+                                          SplitSuccessMark.dotCount,
                                 ),
                             distance *
                                 math.sin(
                                   math.pi / 6 +
-                                      i * 2 * math.pi / SplitSuccessMark.dotCount,
+                                      i *
+                                          2 *
+                                          math.pi /
+                                          SplitSuccessMark.dotCount,
                                 ),
                           ),
                           child: Opacity(

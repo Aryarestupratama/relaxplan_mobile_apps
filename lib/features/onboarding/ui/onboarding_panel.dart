@@ -78,8 +78,10 @@ class _OnboardingPanelState extends State<OnboardingPanel>
       _twinkle?.stop();
       return;
     }
-    final AnimationController controller =
-        _twinkle ??= AnimationController(vsync: this, duration: _twinklePeriod);
+    final AnimationController controller = _twinkle ??= AnimationController(
+      vsync: this,
+      duration: _twinklePeriod,
+    );
     if (!controller.isAnimating) {
       controller.repeat();
     }
@@ -127,9 +129,7 @@ class _OnboardingPanelState extends State<OnboardingPanel>
           ),
           child: FadeTransition(
             opacity: _enter.drive(
-              CurveTween(
-                curve: const Interval(0, 0.6, curve: Curves.easeOut),
-              ),
+              CurveTween(curve: const Interval(0, 0.6, curve: Curves.easeOut)),
             ),
             child: Stack(
               children: <Widget>[

@@ -39,10 +39,7 @@ List<Color?> _dotColors(WidgetTester tester) {
 }
 
 void main() {
-  for (final RbThemeId id in <RbThemeId>[
-    RbThemeId.lavender,
-    RbThemeId.mawar,
-  ]) {
+  for (final RbThemeId id in <RbThemeId>[RbThemeId.lavender, RbThemeId.mawar]) {
     final RbColors c = RbColors.of(id);
 
     group('OQ-P138 pada tema ${id.id}', () {

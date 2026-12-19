@@ -50,14 +50,10 @@ class SplitSummaryPanel extends StatelessWidget {
           key: const Key('split_summary'),
           padding: EdgeInsets.all(space.md),
           decoration: BoxDecoration(
-            color: dense
-                ? colors.danger.withValues(alpha: 0.08)
-                : colors.tint,
+            color: dense ? colors.danger.withValues(alpha: 0.08) : colors.tint,
             borderRadius: RbRadius.card,
             border: Border.all(
-              color: dense
-                  ? colors.danger.withValues(alpha: 0.3)
-                  : colors.tint,
+              color: dense ? colors.danger.withValues(alpha: 0.3) : colors.tint,
               width: RbSize.borderWidth,
             ),
           ),

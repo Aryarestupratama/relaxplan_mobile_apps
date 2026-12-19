@@ -49,8 +49,7 @@ class _ViewOptions extends StatefulWidget {
 }
 
 class _ViewOptionsState extends State<_ViewOptions> {
-  late ViewOption _selected =
-      widget.highlight ?? ViewOption.of(widget.current);
+  late ViewOption _selected = widget.highlight ?? ViewOption.of(widget.current);
 
   @override
   Widget build(BuildContext context) {

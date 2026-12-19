@@ -969,10 +969,7 @@ void main() {
       await submitAndWait(tester);
 
       expect(find.text(AppTexts.splitLoadingTitle), findsOneWidget);
-      expect(
-        find.text(AppTexts.splitLoadingSteps.first),
-        findsOneWidget,
-      );
+      expect(find.text(AppTexts.splitLoadingSteps.first), findsOneWidget);
       for (int i = 1; i <= 3; i++) {
         expect(find.byKey(Key('split_skeleton_$i')), findsOneWidget);
       }

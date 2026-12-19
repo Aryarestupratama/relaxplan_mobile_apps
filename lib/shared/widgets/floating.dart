@@ -31,8 +31,10 @@ class Floating extends StatefulWidget {
 
 class _FloatingState extends State<Floating>
     with SingleTickerProviderStateMixin {
-  late final AnimationController _controller =
-      AnimationController(vsync: this, duration: widget.period);
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: widget.period,
+  );
 
   @override
   void didChangeDependencies() {

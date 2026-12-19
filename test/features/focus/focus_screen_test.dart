@@ -154,9 +154,7 @@ Widget _app(
         (ref) => Stream<List<Subtask>>.value(const <Subtask>[]),
       ),
       taskByIdProvider.overrideWith((ref, id) => Stream<Task?>.value(task)),
-      focusWakelockProvider.overrideWithValue(
-        wakelock ?? _RecordingWakelock(),
-      ),
+      focusWakelockProvider.overrideWithValue(wakelock ?? _RecordingWakelock()),
     ],
     child: MaterialApp.router(
       // Pengurangan gerak: napas cincin (loop tak hingga) dan pergantian fase
@@ -216,23 +214,24 @@ void main() {
     await _dispose(tester);
   });
 
-  testWidgets('layar menyala selama sesi berjalan, dilepas saat layar ditutup', (
-    tester,
-  ) async {
-    final _RecordingWakelock wakelock = _RecordingWakelock();
-    await tester.pumpWidget(
-      _app(_FakeFocusController(const FocusIdle()), wakelock: wakelock),
-    );
-    await tester.pumpAndSettle();
-    expect(wakelock.calls, isEmpty);
+  testWidgets(
+    'layar menyala selama sesi berjalan, dilepas saat layar ditutup',
+    (tester) async {
+      final _RecordingWakelock wakelock = _RecordingWakelock();
+      await tester.pumpWidget(
+        _app(_FakeFocusController(const FocusIdle()), wakelock: wakelock),
+      );
+      await tester.pumpAndSettle();
+      expect(wakelock.calls, isEmpty);
 
-    await _tapVisible(tester, find.byKey(const Key('focus_start_button')));
-    await tester.pumpAndSettle();
-    expect(wakelock.calls, <bool>[true]);
+      await _tapVisible(tester, find.byKey(const Key('focus_start_button')));
+      await tester.pumpAndSettle();
+      expect(wakelock.calls, <bool>[true]);
 
-    await _dispose(tester);
-    expect(wakelock.calls, <bool>[true, false]);
-  });
+      await _dispose(tester);
+      expect(wakelock.calls, <bool>[true, false]);
+    },
+  );
 
   testWidgets('layar dilepas begitu sesi dihentikan (ringkasan)', (
     tester,

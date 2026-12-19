@@ -58,11 +58,7 @@ SettingsRow _row({String view = 'schedule', String method = 'level'}) {
 }
 
 void main() {
-  Future<void> pump(
-    WidgetTester tester,
-    _Actions actions,
-    _Repo repo,
-  ) async {
+  Future<void> pump(WidgetTester tester, _Actions actions, _Repo repo) async {
     tester.view.physicalSize = const Size(800, 2400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);

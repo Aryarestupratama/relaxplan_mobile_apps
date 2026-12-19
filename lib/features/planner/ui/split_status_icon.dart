@@ -20,10 +20,7 @@ class SplitStatusIcon extends StatelessWidget {
       child: Container(
         width: RbSize.splitStatusIcon,
         height: RbSize.splitStatusIcon,
-        decoration: BoxDecoration(
-          color: colors.soft,
-          shape: BoxShape.circle,
-        ),
+        decoration: BoxDecoration(color: colors.soft, shape: BoxShape.circle),
         child: Icon(icon, size: RbSize.icon, color: colors.primary),
       ),
     );

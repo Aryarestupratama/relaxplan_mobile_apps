@@ -18,7 +18,6 @@ import 'package:relaxplan/shared/widgets/land_in.dart';
 import 'package:relaxplan/shared/widgets/snack.dart';
 import 'package:relaxplan/shared/widgets/surface_card.dart';
 
-
 /// Cek email (SCR-P06). Pengguna membuka tautan verifikasi di emailnya,
 /// lalu kembali dan menekan "Saya sudah verifikasi"; aplikasi memeriksanya
 /// ke server. Selama belum terverifikasi, hanya layar ini yang tersedia.

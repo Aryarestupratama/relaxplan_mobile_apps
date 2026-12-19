@@ -15,10 +15,7 @@ Widget _wrap({bool reduced = false}) {
     home: const Scaffold(
       body: Align(
         alignment: Alignment.topLeft,
-        child: Padding(
-          padding: EdgeInsets.all(60),
-          child: SplitSuccessMark(),
-        ),
+        child: Padding(padding: EdgeInsets.all(60), child: SplitSuccessMark()),
       ),
     ),
   );

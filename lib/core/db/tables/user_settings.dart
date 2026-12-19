@@ -49,6 +49,7 @@ class UserSettings extends Table {
   IntColumn get pomodoroCycles => integer().withDefault(
     const Constant(AppConstants.defaultPomodoroCycles),
   )();
+
   /// Tema warna (FR-P036, TASK-P139): `lavender` (bawaan), `ungu`, `mawar`,
   /// `mint`, `langit`, atau `persik`. Disimpan di server dan disinkron.
   TextColumn get theme =>

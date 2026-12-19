@@ -116,9 +116,7 @@ void main() {
     expect(find.byKey(const Key('server_error_cloud')), findsOneWidget);
     expect(tester.hasRunningAnimations, isTrue);
 
-    final Offset before = tester.getTopLeft(
-      find.byIcon(RbIcons.cloudOff),
-    );
+    final Offset before = tester.getTopLeft(find.byIcon(RbIcons.cloudOff));
     await tester.pump(const Duration(milliseconds: 800));
     expect(tester.getTopLeft(find.byIcon(RbIcons.cloudOff)), isNot(before));
   });

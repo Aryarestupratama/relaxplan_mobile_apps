@@ -344,7 +344,10 @@ class _FocusTimeScreenState extends ConsumerState<FocusTimeScreen> {
                     // tumbuh dari tinggi yang sedang tampil. Pengurangan
                     // gerak: langsung tinggi akhir (RULE-P055).
                     : TweenAnimationBuilder<double>(
-                        tween: Tween<double>(begin: 0, end: _barArea * fraction),
+                        tween: Tween<double>(
+                          begin: 0,
+                          end: _barArea * fraction,
+                        ),
                         duration: RbMotion.resolve(context, RbMotion.fill),
                         curve: RbMotion.appear,
                         builder: (BuildContext context, double h, Widget? _) =>

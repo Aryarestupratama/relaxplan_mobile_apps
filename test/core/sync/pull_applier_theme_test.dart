@@ -24,9 +24,7 @@ void main() {
     db = AppDatabase(NativeDatabase.memory());
     applier = PullApplier(db);
     // Baris `me` dibuat saat basis data dibuat; cap waktu lama agar pull menang.
-    await (db.update(
-      db.userSettings,
-    )..where((s) => s.id.equals('me'))).write(
+    await (db.update(db.userSettings)..where((s) => s.id.equals('me'))).write(
       const UserSettingsCompanion(updatedAt: Value('2026-12-01T00:00:00.000Z')),
     );
   });

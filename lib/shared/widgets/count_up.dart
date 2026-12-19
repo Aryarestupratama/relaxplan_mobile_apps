@@ -24,8 +24,8 @@ class CountUp extends StatelessWidget {
   Widget build(BuildContext context) {
     final TextStyle base = (style ?? DefaultTextStyle.of(context).style)
         .copyWith(
-      fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
-    );
+          fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
+        );
     String label(int v) => format?.call(v) ?? '$v';
     if (RbMotion.reduced(context)) {
       return Text(label(value), style: base);

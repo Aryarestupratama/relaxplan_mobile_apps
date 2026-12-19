@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Rules (Aturan Proyek)
-Version: 0.12 | Status: Draft | Last updated: 2026-12-19
+Version: 0.13 | Status: Draft | Last updated: 2026-12-19
 Depends on: PRD Relaxplan Mobile, Architecture Relaxplan Mobile, Schema Relaxplan Mobile, Design Relaxplan Mobile, Rules RelaxMate Mobile, Rules RelaxBoss (web) | Owner: Founder (solo developer)
 
 Dokumen ini adalah panduan kerja founder sebagai pengembang tunggal untuk **repo mobile Relaxplan (Flutter)**; bantuan AI boleh dipakai dengan tetap mengikuti seluruh aturan, melakukan verifikasi manual, dan tidak menganggap keluaran otomatis sebagai bukti kebenaran. Untuk pekerjaan di **repo web** (task backend `TASK-P01x` dan sejenisnya), `Rules.md` web tetap berlaku penuh; aturan di sini hanya menambah. Kata MUST, MUST NOT, SHOULD dipakai secara tegas. Kedalaman: **Lite**. Prinsip: sederhana, fungsi dulu, aman dulu.
@@ -72,7 +72,7 @@ Dokumen ini sengaja pendek: **catatan pemeriksaan per task dan log sesi ditulis 
 | ID | Aturan |
 |---|---|
 | RULE-P040 | Dilarang mencatat di log perangkat (`logcat`, konsol, pelaporan): judul atau deskripsi tugas, isi catatan, data tidur, token, email, sandi. Log hanya kode, ID, rute, dan durasi. Tidak ada SDK analitik atau pelaporan crash pihak ketiga. |
-| RULE-P041 | **Izin minimum.** Hanya yang tercantum di Architecture 10 (internet, notifikasi, alarm tepat waktu, boot, getar, layar penuh untuk pengingat tugas). Dilarang mikrofon, kamera, lokasi, kontak, overlay, `AccessibilityService`, dan penyimpanan luas. **Pemilih berkas sistem (2026-12-17):** `file_picker` boleh dipakai untuk memilih lampiran karena tidak memerlukan izin penyimpanan; `image_picker` tetap dilarang. Izin ikutan di manifest hasil gabungan tidak boleh ada (dibuang bila perlu). Izin diminta hanya setelah penjelasan dan atas aksi pengguna. |
+| RULE-P041 | **Izin minimum.** Hanya yang tercantum di Architecture 10 (internet, notifikasi, alarm tepat waktu, boot, getar, layar penuh untuk pengingat tugas). Dilarang mikrofon, kamera, lokasi, kontak, overlay, `AccessibilityService`, dan penyimpanan luas. **Pengecualian simpan ke galeri (founder, 2026-12-19, OQ-P152c):** `WRITE_EXTERNAL_STORAGE` boleh dengan `android:maxSdkVersion="28"` (Android 8 dan 9), diminta hanya saat pengguna mengetuk \"Simpan ke galeri\"; tanpa batas itu tetap dilarang. **Pemilih berkas sistem (2026-12-17):** `file_picker` boleh dipakai untuk memilih lampiran karena tidak memerlukan izin penyimpanan; `image_picker` tetap dilarang. Izin ikutan di manifest hasil gabungan tidak boleh ada (dibuang bila perlu). Izin diminta hanya setelah penjelasan dan atas aksi pengguna. |
 | RULE-P043 | Secret hanya di berkas lokal yang di-ignore (`key.properties`); dilarang di kode, commit, tangkapan layar, atau pesan error. Salinan keystore disimpan terpisah; kehilangannya berarti tidak bisa memperbarui aplikasi. |
 | RULE-P044 | Rate limit dan penanganan 429 ditampilkan ramah; klien tidak mencoba ulang otomatis tanpa batas (maks. satu percobaan ulang manual oleh pengguna). |
 | RULE-P045 | Judul tugas selalu tampil di notifikasi (keputusan founder 2026-12-18, OQ-P11; saklar "sembunyikan judul" dihapus); payload notifikasi hanya berisi ID. Riwayat notifikasi lokal dibuang setelah 30 hari dan saat keluar akun. |
@@ -170,3 +170,4 @@ Jangan: menambah fitur di luar PRD, memanggil Groq atau layanan AI langsung dari
 | 0.10 | 2026-12-19 | RULE-P050: warna peran mengikuti tema (FR-P036). RULE-P052: pengecualian merah di Pratinjau Bagi dengan AI. |
 | 0.11 | 2026-12-19 | RULE-P051: animasi memakai Flutter bawaan (`flutter_animate` opsional); tiga loop tak hingga diizinkan (OQ-P144, keputusan founder). |
 | 0.12 | 2026-12-19 | RULE-P031: pengecualian kartu rekap (bagikan atau simpan ke galeri atas ketukan pengguna; FR-P054). |
+| 0.13 | 2026-12-19 | RULE-P041: pengecualian `WRITE_EXTERNAL_STORAGE` dengan `maxSdkVersion` 28 untuk simpan ke galeri (OQ-P152c). |

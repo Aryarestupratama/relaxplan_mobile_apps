@@ -117,9 +117,7 @@ class _NavItemButton extends StatelessWidget {
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     // Tint hanya pada item aktif; yang lain tanpa latar.
-                    color: selected
-                        ? colors.soft.withValues(alpha: 0.5)
-                        : null,
+                    color: selected ? colors.soft.withValues(alpha: 0.5) : null,
                     borderRadius: RbRadius.pill,
                   ),
                   child: Icon(item.icon, size: RbSize.icon, color: ink),

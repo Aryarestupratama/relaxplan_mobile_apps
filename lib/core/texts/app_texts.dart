@@ -1840,7 +1840,14 @@ abstract final class AppTexts {
   static const String shareFailed =
       'Kartu belum bisa dibagikan. Coba lagi, ya.';
   static const String shareSaveFailed =
-      'Kartu belum bisa disimpan ke galeri. Coba lagi, ya.';
+      'Gambar belum bisa disimpan. Coba lagi ya.';
+  static const String sharePermissionTitle = 'Izin simpan belum diberikan';
+  static const String sharePermissionBody =
+      'Tanpa izin ini, kartu belum bisa disimpan ke galeri. Kamu bisa '
+      'membukanya di pengaturan, atau bagikan saja.';
+  static const String sharePermissionSettings = 'Buka pengaturan';
+  static const String sharePermissionShareInstead = 'Bagikan saja';
+  static const String shareOthers = 'Lainnya';
   static const String shareAppName = 'Relaxplan';
   static const String shareTagline = 'Atur tugas, tetap tenang.';
   static const String shareStyleTitle = 'Gaya kartu';
@@ -1859,13 +1866,7 @@ abstract final class AppTexts {
       'Kartu tetap bersih tanpa detail pribadi';
   static const String shareAction = 'Bagikan';
   static const String shareSave = 'Simpan ke galeri';
-  static const String shareSheetTitle = 'Bagikan ke';
   static const String shareFileName = 'Rekap minggu ini.png';
-  static const String shareStory = 'Story';
-  static const String shareWhatsApp = 'WhatsApp';
-  static const String shareMessage = 'Pesan';
-  static const String shareCopyImage = 'Salin gambar';
-  static const String shareOther = 'Lainnya';
   static const String sharePrivacyNote =
       'Kartu dibuat di perangkat sebagai gambar dan dibagikan hanya jika '
       'kamu memilihnya—tidak ada yang diposting otomatis. Gambar bebas dari '

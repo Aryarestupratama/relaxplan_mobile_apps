@@ -14,7 +14,11 @@
 
     <!-- Izin ikutan paket pembuka lampiran tidak dipakai (RULE-P041, OQ-P83). -->
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" tools:node="remove"/>
-    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" tools:node="remove"/>
+    <!-- Hanya untuk "Simpan ke galeri" di Android 8 dan 9 (FR-P054, OQ-P152c);
+         Android 10+ tidak membutuhkannya. Diminta saat pengguna mengetuk
+         simpan, bukan saat aplikasi dibuka. `replace` mengalahkan deklarasi
+         plugin. -->
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" tools:node="replace"/>
     <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" tools:node="remove"/>
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" tools:node="remove"/>
 

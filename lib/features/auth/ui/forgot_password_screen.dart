@@ -14,7 +14,6 @@ import 'package:relaxplan/shared/widgets/input_field.dart';
 import 'package:relaxplan/shared/widgets/land_in.dart';
 import 'package:relaxplan/shared/widgets/surface_card.dart';
 
-
 /// Lupa kata sandi (SCR-P05, FR-P001). Aplikasi hanya meminta tautan;
 /// kata sandi baru dibuat di halaman web yang dibuka dari email.
 class ForgotPasswordScreen extends ConsumerStatefulWidget {

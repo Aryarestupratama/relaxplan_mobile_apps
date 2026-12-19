@@ -20,7 +20,9 @@ Widget _wrap(Widget child, {bool reduced = false}) {
       data: MediaQuery.of(context).copyWith(disableAnimations: reduced),
       child: app!,
     ),
-    home: Scaffold(body: Align(alignment: Alignment.topLeft, child: child)),
+    home: Scaffold(
+      body: Align(alignment: Alignment.topLeft, child: child),
+    ),
   );
 }
 
@@ -62,17 +64,23 @@ void main() {
       late bool normal;
       late bool reduced;
       await tester.pumpWidget(
-        _wrap(Builder(builder: (BuildContext c) {
-          normal = RbMotion.reduced(c);
-          return const SizedBox();
-        })),
+        _wrap(
+          Builder(
+            builder: (BuildContext c) {
+              normal = RbMotion.reduced(c);
+              return const SizedBox();
+            },
+          ),
+        ),
       );
       await tester.pumpWidget(
         _wrap(
-          Builder(builder: (BuildContext c) {
-            reduced = RbMotion.reduced(c);
-            return const SizedBox();
-          }),
+          Builder(
+            builder: (BuildContext c) {
+              reduced = RbMotion.reduced(c);
+              return const SizedBox();
+            },
+          ),
           reduced: true,
         ),
       );
@@ -90,8 +98,9 @@ void main() {
   });
 
   group('DrawnCheck', () {
-    testWidgets('tergambar bertahap lalu haptic dan onCompleted',
-        (tester) async {
+    testWidgets('tergambar bertahap lalu haptic dan onCompleted', (
+      tester,
+    ) async {
       final List<MethodCall> calls = <MethodCall>[];
       tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
         SystemChannels.platform,
@@ -100,8 +109,12 @@ void main() {
           return null;
         },
       );
-      addTearDown(() => tester.binding.defaultBinaryMessenger
-          .setMockMethodCallHandler(SystemChannels.platform, null));
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        ),
+      );
       int done = 0;
 
       await tester.pumpWidget(
@@ -129,8 +142,9 @@ void main() {
       );
     });
 
-    testWidgets('pengurangan gerak: utuh seketika, tanpa haptic',
-        (tester) async {
+    testWidgets('pengurangan gerak: utuh seketika, tanpa haptic', (
+      tester,
+    ) async {
       final List<MethodCall> calls = <MethodCall>[];
       tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
         SystemChannels.platform,
@@ -139,8 +153,12 @@ void main() {
           return null;
         },
       );
-      addTearDown(() => tester.binding.defaultBinaryMessenger
-          .setMockMethodCallHandler(SystemChannels.platform, null));
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        ),
+      );
       int done = 0;
 
       await tester.pumpWidget(
@@ -200,8 +218,9 @@ void main() {
   });
 
   group('SoftRing', () {
-    testWidgets('warna dari token tema dan progres dibatasi 0..1',
-        (tester) async {
+    testWidgets('warna dari token tema dan progres dibatasi 0..1', (
+      tester,
+    ) async {
       final RbColors colors = RbColors.of(RbThemeId.lavender);
       await tester.pumpWidget(
         _wrap(const SoftRing(progress: 1.5, child: Text('16'))),
@@ -216,9 +235,7 @@ void main() {
     testWidgets('label teks dan progres negatif jadi 0', (tester) async {
       final SemanticsHandle handle = tester.ensureSemantics();
       await tester.pumpWidget(
-        _wrap(
-          const SoftRing(progress: -1, semanticsLabel: '16 menit tersisa'),
-        ),
+        _wrap(const SoftRing(progress: -1, semanticsLabel: '16 menit tersisa')),
       );
       expect(_ringPainter(tester).progress, 0);
       expect(find.bySemanticsLabel('16 menit tersisa'), findsOneWidget);
@@ -244,8 +261,9 @@ void main() {
       expect(find.text('c'), findsOneWidget);
     });
 
-    testWidgets('pengurangan gerak: tanpa fade, anak langsung tampil',
-        (tester) async {
+    testWidgets('pengurangan gerak: tanpa fade, anak langsung tampil', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         _wrap(const Staggered(children: items), reduced: true),
       );
@@ -264,10 +282,7 @@ void main() {
 
     testWidgets('format dan pengurangan gerak', (tester) async {
       await tester.pumpWidget(
-        _wrap(
-          CountUp(value: 40, format: (int v) => '$v%'),
-          reduced: true,
-        ),
+        _wrap(CountUp(value: 40, format: (int v) => '$v%'), reduced: true),
       );
       expect(find.text('40%'), findsOneWidget);
     });
@@ -308,21 +323,30 @@ void main() {
   });
 
   group('ProgressBar (P150)', () {
-    double value(WidgetTester tester) =>
-        tester.widget<LinearProgressIndicator>(
-          find.byType(LinearProgressIndicator),
-        ).value!;
+    double value(WidgetTester tester) => tester
+        .widget<LinearProgressIndicator>(find.byType(LinearProgressIndicator))
+        .value!;
 
     testWidgets('tampilan pertama langsung di nilainya; perubahan bergerak', (
       tester,
     ) async {
       await tester.pumpWidget(
-        _wrap(const SizedBox(width: 200, child: ProgressBar(value: 0.2, semanticsLabel: 'a'))),
+        _wrap(
+          const SizedBox(
+            width: 200,
+            child: ProgressBar(value: 0.2, semanticsLabel: 'a'),
+          ),
+        ),
       );
       expect(value(tester), closeTo(0.2, 0.001));
 
       await tester.pumpWidget(
-        _wrap(const SizedBox(width: 200, child: ProgressBar(value: 0.8, semanticsLabel: 'a'))),
+        _wrap(
+          const SizedBox(
+            width: 200,
+            child: ProgressBar(value: 0.8, semanticsLabel: 'a'),
+          ),
+        ),
       );
       await tester.pump(const Duration(milliseconds: 120));
       expect(value(tester), inExclusiveRange(0.2, 0.8));
@@ -334,13 +358,19 @@ void main() {
     testWidgets('pengurangan gerak: langsung', (tester) async {
       await tester.pumpWidget(
         _wrap(
-          const SizedBox(width: 200, child: ProgressBar(value: 0.2, semanticsLabel: 'a')),
+          const SizedBox(
+            width: 200,
+            child: ProgressBar(value: 0.2, semanticsLabel: 'a'),
+          ),
           reduced: true,
         ),
       );
       await tester.pumpWidget(
         _wrap(
-          const SizedBox(width: 200, child: ProgressBar(value: 0.8, semanticsLabel: 'a')),
+          const SizedBox(
+            width: 200,
+            child: ProgressBar(value: 0.8, semanticsLabel: 'a'),
+          ),
           reduced: true,
         ),
       );

@@ -80,10 +80,7 @@ class _SplitScreenState extends ConsumerState<SplitScreen> {
 
     final Widget body;
     if (state.submitting ||
-        (_finishing &&
-            result != null &&
-            preview != null &&
-            applied == null)) {
+        (_finishing && result != null && preview != null && applied == null)) {
       body = SplitLoadingView(
         onCancel: controller.cancel,
         ready: !state.submitting,

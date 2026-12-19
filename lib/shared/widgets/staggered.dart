@@ -35,8 +35,10 @@ class Staggered extends StatefulWidget {
 
 class _StaggeredState extends State<Staggered>
     with SingleTickerProviderStateMixin {
-  late final AnimationController _controller =
-      AnimationController(vsync: this, duration: widget.duration);
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: widget.duration,
+  );
   bool _started = false;
 
   @override

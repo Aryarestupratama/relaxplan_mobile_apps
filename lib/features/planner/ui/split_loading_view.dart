@@ -66,7 +66,8 @@ class SplitLoadingView extends StatefulWidget {
 class _SplitLoadingViewState extends State<SplitLoadingView>
     with TickerProviderStateMixin {
   static final Duration _growTotal =
-      SplitLoadingView.blockStagger * (SplitLoadingView.blockWidths.length - 1) +
+      SplitLoadingView.blockStagger *
+          (SplitLoadingView.blockWidths.length - 1) +
       SplitLoadingView.blockGrow;
 
   late final AnimationController _grow = AnimationController(
@@ -315,7 +316,10 @@ class _Panel extends StatelessWidget {
 
     return Container(
       height: RbSize.splitLoadingPanelHeight,
-      decoration: BoxDecoration(color: colors.tint, borderRadius: RbRadius.panel),
+      decoration: BoxDecoration(
+        color: colors.tint,
+        borderRadius: RbRadius.panel,
+      ),
       child: LayoutBuilder(
         builder: (BuildContext context, BoxConstraints box) {
           final double inner = box.maxWidth - space.lg * 2;
@@ -449,8 +453,7 @@ class _Blocks extends StatelessWidget {
     final double total = _growTotalMs;
     final double maxWidth = inner * factors.reduce(math.max);
     final double gap =
-        RbSize.splitLoadingBlockGap +
-        (2 - RbSize.splitLoadingBlockGap) * merge;
+        RbSize.splitLoadingBlockGap + (2 - RbSize.splitLoadingBlockGap) * merge;
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -479,7 +482,10 @@ class _Blocks extends StatelessWidget {
                 merge,
               ),
               height: RbSize.splitLoadingBlockHeight,
-              decoration: BoxDecoration(color: color, borderRadius: RbRadius.pill),
+              decoration: BoxDecoration(
+                color: color,
+                borderRadius: RbRadius.pill,
+              ),
             ),
           ),
         ],
@@ -489,8 +495,8 @@ class _Blocks extends StatelessWidget {
 
   static double get _growTotalMs =>
       (SplitLoadingView.blockStagger.inMilliseconds *
-              (SplitLoadingView.blockWidths.length - 1) +
-          SplitLoadingView.blockGrow.inMilliseconds)
+                  (SplitLoadingView.blockWidths.length - 1) +
+              SplitLoadingView.blockGrow.inMilliseconds)
           .toDouble();
 
   static double _lerp(double a, double b, double t) => a + (b - a) * t;

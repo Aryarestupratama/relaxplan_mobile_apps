@@ -66,9 +66,7 @@ class SettingsTile extends StatelessWidget {
               width: RbSize.settingsIconBox,
               height: RbSize.settingsIconBox,
               decoration: BoxDecoration(
-                color: danger
-                    ? colors.surfaceAlt
-                    : (tone ?? colors.soft),
+                color: danger ? colors.surfaceAlt : (tone ?? colors.soft),
                 borderRadius: RbRadius.card,
               ),
               child: Icon(icon, size: RbSize.iconSmall, color: accent),

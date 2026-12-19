@@ -328,6 +328,11 @@ function manifestIssues(path, kind, debugVariant = false, textOverride = null) {
     if (node.attrs['tools:node'] === 'remove') continue;
     const name = node.attrs['android:name'] ?? '';
     granted.push(name.replace(/^android\.permission\./, ''));
+    // Simpan ke galeri di Android 8 dan 9 (FR-P054, OQ-P152c): hanya dengan
+    // batas maxSdkVersion 28; tanpa batas itu tetap penyimpanan luas.
+    if (!overlay && name === P('WRITE_EXTERNAL_STORAGE')
+      && /^\d+$/.test(node.attrs['android:maxSdkVersion'] ?? '')
+      && Number(node.attrs['android:maxSdkVersion']) <= 28) continue;
     const allowed = overlay ? ALLOWED_OVERLAY_PERMISSIONS : ALLOWED_PERMISSIONS;
     if (allowed.has(name) || (kind === 'merged' && OWN_SIGNATURE_PERMISSION.test(name))) continue;
     const short = name.replace(/^android\.permission\./, '');

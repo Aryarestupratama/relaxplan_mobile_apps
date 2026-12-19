@@ -111,9 +111,9 @@ Color _previewButtonColor(WidgetTester tester) {
 }
 
 Color _applyButtonColor(WidgetTester tester) {
-  return Theme.of(
-    tester.element(find.byKey(const Key('theme_apply'))),
-  ).colorScheme.primary;
+  return Theme.of(tester.element(find.byKey(const Key('theme_apply'))))
+      .colorScheme
+      .primary;
 }
 
 void _tall(WidgetTester tester) {
@@ -184,10 +184,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(actions.calls, <String>['langit']);
-    expect(
-      _applyButtonColor(tester),
-      RbColors.of(RbThemeId.langit).primary,
-    );
+    expect(_applyButtonColor(tester), RbColors.of(RbThemeId.langit).primary);
     expect(find.text(AppTexts.settingsSaveFailed), findsNothing);
   });
 

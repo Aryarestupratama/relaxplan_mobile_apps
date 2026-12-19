@@ -269,32 +269,36 @@ class _KanbanScreenState extends ConsumerState<KanbanScreen> {
                             details.data.status != _columns[i],
                         onAcceptWithDetails: (details) =>
                             unawaited(_changeStatus(details.data, _columns[i])),
-                        builder: (context, candidates, rejected) => AnimatedContainer(
-                          duration: RbMotion.resolve(context, RbMotion.feedback),
-                          curve: RbMotion.curve,
-                          decoration: ShapeDecoration(
-                            shape: StadiumBorder(
-                              side: BorderSide(
-                                width: 2,
-                                color: candidates.isEmpty
-                                    ? Colors.transparent
-                                    : colors.primary,
+                        builder: (context, candidates, rejected) =>
+                            AnimatedContainer(
+                              duration: RbMotion.resolve(
+                                context,
+                                RbMotion.feedback,
+                              ),
+                              curve: RbMotion.curve,
+                              decoration: ShapeDecoration(
+                                shape: StadiumBorder(
+                                  side: BorderSide(
+                                    width: 2,
+                                    color: candidates.isEmpty
+                                        ? Colors.transparent
+                                        : colors.primary,
+                                  ),
+                                ),
+                              ),
+                              child: ChoiceChip(
+                                key: Key('kanban_chip_${_columns[i]}'),
+                                label: Text(
+                                  '${_label(_columns[i])} ${of(_columns[i]).length}',
+                                ),
+                                selected: _index == i,
+                                onSelected: (_) => _pages.animateToPage(
+                                  i,
+                                  duration: const Duration(milliseconds: 250),
+                                  curve: Curves.easeOut,
+                                ),
                               ),
                             ),
-                          ),
-                          child: ChoiceChip(
-                            key: Key('kanban_chip_${_columns[i]}'),
-                            label: Text(
-                              '${_label(_columns[i])} ${of(_columns[i]).length}',
-                            ),
-                            selected: _index == i,
-                            onSelected: (_) => _pages.animateToPage(
-                              i,
-                              duration: const Duration(milliseconds: 250),
-                              curve: Curves.easeOut,
-                            ),
-                          ),
-                        ),
                       ),
                     ),
                 ],

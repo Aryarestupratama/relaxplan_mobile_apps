@@ -49,10 +49,7 @@ SettingsRow _row(String theme) => SettingsRow(
   theme: theme,
 );
 
-ProviderContainer _container(
-  _Session session,
-  Stream<SettingsRow> settings,
-) {
+ProviderContainer _container(_Session session, Stream<SettingsRow> settings) {
   final ProviderContainer container = ProviderContainer(
     overrides: [
       sessionControllerProvider.overrideWith(() => session),
@@ -63,10 +60,7 @@ ProviderContainer _container(
   return container;
 }
 
-Future<RbThemeId> _resolve(
-  SessionState state,
-  SettingsRow row,
-) async {
+Future<RbThemeId> _resolve(SessionState state, SettingsRow row) async {
   final ProviderContainer container = _container(
     _Session(state),
     Stream<SettingsRow>.value(row),
@@ -120,8 +114,7 @@ void main() {
   });
 
   test('sinkron pertama menulis tema dari server: tema berganti', () async {
-    final StreamController<SettingsRow> rows =
-        StreamController<SettingsRow>();
+    final StreamController<SettingsRow> rows = StreamController<SettingsRow>();
     addTearDown(rows.close);
     final ProviderContainer container = _container(
       _Session(_signedIn),
@@ -162,8 +155,7 @@ void main() {
 
   testWidgets('MaterialApp memakai palet tema aktif', (tester) async {
     final _Session session = _Session(_signedIn);
-    final StreamController<SettingsRow> rows =
-        StreamController<SettingsRow>();
+    final StreamController<SettingsRow> rows = StreamController<SettingsRow>();
     addTearDown(rows.close);
     late RbColors colors;
 

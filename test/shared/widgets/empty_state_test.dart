@@ -69,9 +69,7 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      _wrap(
-        const EmptyState(icon: Icons.search, title: 'J', message: 'P'),
-      ),
+      _wrap(const EmptyState(icon: Icons.search, title: 'J', message: 'P')),
     );
     expect(find.byType(LandIn), findsNothing);
 
