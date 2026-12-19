@@ -60,7 +60,7 @@ class TaskDetailNotes extends ConsumerWidget {
           Divider(
             height: RbSize.borderWidth,
             thickness: RbSize.borderWidth,
-            color: colors.border,
+            color: colors.hairline,
           ),
         ],
         Align(

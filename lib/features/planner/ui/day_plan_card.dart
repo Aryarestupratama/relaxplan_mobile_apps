@@ -203,7 +203,7 @@ class DayPlanCard extends StatelessWidget {
       width: double.infinity,
       padding: EdgeInsets.all(space.md),
       decoration: BoxDecoration(
-        color: colors.softLavender,
+        color: colors.tint,
         borderRadius: RbRadius.card,
       ),
       child: Column(

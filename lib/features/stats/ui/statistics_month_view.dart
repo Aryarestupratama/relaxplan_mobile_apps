@@ -106,7 +106,7 @@ class StatisticsMonthView extends StatelessWidget {
 
     return SurfaceCard(
       key: const Key('stats_month_summary'),
-      color: colors.softLavender,
+      color: colors.tint,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
@@ -213,7 +213,7 @@ class StatisticsMonthView extends StatelessWidget {
                         child: Container(
                           padding: EdgeInsets.symmetric(vertical: space.xs),
                           decoration: BoxDecoration(
-                            color: current ? colors.softLavender : null,
+                            color: current ? colors.soft : null,
                             borderRadius: RbRadius.card,
                           ),
                           child: Column(
@@ -312,7 +312,7 @@ class StatisticsMonthView extends StatelessWidget {
               width: 34,
               height: 34,
               decoration: BoxDecoration(
-                color: done ? colors.softLavender : null,
+                color: done ? colors.soft : null,
                 shape: BoxShape.circle,
                 border: today
                     ? Border.all(color: colors.primary, width: 1.5)

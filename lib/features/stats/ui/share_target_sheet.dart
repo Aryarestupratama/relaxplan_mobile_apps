@@ -102,7 +102,7 @@ class _ShareTargetSheet extends StatelessWidget {
               ],
             ),
             SizedBox(height: space.md),
-            Divider(height: 1, color: colors.border),
+            Divider(height: 1, color: colors.hairline),
             ListTile(
               key: const Key('share_to_gallery'),
               contentPadding: EdgeInsets.zero,
@@ -110,7 +110,7 @@ class _ShareTargetSheet extends StatelessWidget {
               title: Text(AppTexts.shareSave, style: text.body),
               onTap: pick,
             ),
-            Divider(height: 1, color: colors.border),
+            Divider(height: 1, color: colors.hairline),
             ListTile(
               key: const Key('share_to_other'),
               contentPadding: EdgeInsets.zero,
@@ -168,7 +168,7 @@ class _Target extends StatelessWidget {
                 width: RbSize.touchTarget,
                 height: RbSize.touchTarget,
                 decoration: BoxDecoration(
-                  color: colors.softLavender,
+                  color: colors.soft,
                   shape: BoxShape.circle,
                 ),
                 child: Icon(icon, color: colors.primary),

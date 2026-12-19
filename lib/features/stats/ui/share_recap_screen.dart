@@ -101,7 +101,7 @@ class _ShareRecapScreenState extends ConsumerState<ShareRecapScreen> {
                   i < AppTexts.shareOptions.length;
                   i++
                 ) ...<Widget>[
-                  if (i > 0) Divider(height: 1, color: colors.border),
+                  if (i > 0) Divider(height: 1, color: colors.hairline),
                   SwitchListTile(
                     key: Key('share_option_$i'),
                     title: Text(AppTexts.shareOptions[i], style: text.body),
@@ -215,7 +215,7 @@ class _ShareRecapScreenState extends ConsumerState<ShareRecapScreen> {
                     width: 80,
                     height: 80,
                     decoration: BoxDecoration(
-                      color: colors.softLavender,
+                      color: colors.soft,
                       shape: BoxShape.circle,
                     ),
                   ),
@@ -228,7 +228,7 @@ class _ShareRecapScreenState extends ConsumerState<ShareRecapScreen> {
                     ],
                     fills: <Color>[
                       colors.primary,
-                      colors.softLavender,
+                      colors.soft,
                       colors.border,
                     ],
                     track: colors.surfaceAlt,

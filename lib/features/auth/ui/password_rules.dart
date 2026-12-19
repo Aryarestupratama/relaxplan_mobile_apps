@@ -25,7 +25,7 @@ class PasswordRules extends StatelessWidget {
       key: const Key('password_rules'),
       padding: EdgeInsets.all(space.md),
       decoration: BoxDecoration(
-        color: colors.softLavender,
+        color: colors.tint,
         borderRadius: RbRadius.card,
       ),
       child: Column(

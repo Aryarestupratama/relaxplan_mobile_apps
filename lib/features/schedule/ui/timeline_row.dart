@@ -20,7 +20,7 @@ class TimelineRow extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        Divider(height: RbSize.borderWidth, color: colors.border),
+        Divider(height: RbSize.borderWidth, color: colors.hairline),
         Padding(
           padding: EdgeInsets.symmetric(vertical: space.sm),
           child: Row(

@@ -48,7 +48,7 @@ class ProfileCard extends StatelessWidget {
                 width: RbSize.touchTarget,
                 height: RbSize.touchTarget,
                 decoration: BoxDecoration(
-                  color: colors.softLavender,
+                  color: colors.soft,
                   shape: BoxShape.circle,
                 ),
                 alignment: Alignment.center,

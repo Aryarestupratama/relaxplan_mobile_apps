@@ -73,7 +73,7 @@ class PermissionStatusCard extends StatelessWidget {
                 width: RbSize.categoryIconCircle,
                 height: RbSize.categoryIconCircle,
                 decoration: BoxDecoration(
-                  color: colors.softLavender,
+                  color: colors.soft,
                   shape: BoxShape.circle,
                 ),
                 child: Icon(

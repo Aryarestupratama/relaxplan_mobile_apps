@@ -110,7 +110,7 @@ class _MoveBodyState extends ConsumerState<_MoveBody> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           SurfaceCard(
-            color: colors.softLavender,
+            color: colors.tint,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[

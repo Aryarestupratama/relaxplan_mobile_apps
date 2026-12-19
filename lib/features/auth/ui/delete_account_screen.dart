@@ -100,7 +100,7 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
                   width: RbSize.sleepDialogIconTile,
                   height: RbSize.sleepDialogIconTile,
                   decoration: BoxDecoration(
-                    color: colors.softLavender,
+                    color: colors.soft,
                     shape: BoxShape.circle,
                   ),
                   child: Icon(RbIcons.warning, color: colors.primary),

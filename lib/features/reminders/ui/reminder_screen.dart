@@ -118,7 +118,7 @@ class _ReminderScreenState extends ConsumerState<ReminderScreen> {
                             width: RbSize.setupIconCircle,
                             height: RbSize.setupIconCircle,
                             decoration: BoxDecoration(
-                              color: colors.softLavender,
+                              color: colors.soft,
                               shape: BoxShape.circle,
                             ),
                             child: Icon(

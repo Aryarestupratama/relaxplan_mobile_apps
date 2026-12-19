@@ -178,7 +178,7 @@ class _LinkFormSheetState extends State<_LinkFormSheet> {
                   SizedBox(height: space.sm),
                   DecoratedBox(
                     decoration: BoxDecoration(
-                      color: colors.softLavender,
+                      color: colors.tint,
                       borderRadius: RbRadius.input,
                     ),
                     child: Padding(

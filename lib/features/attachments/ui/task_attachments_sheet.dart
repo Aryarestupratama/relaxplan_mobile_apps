@@ -251,7 +251,7 @@ class _TaskAttachmentsSheetState extends ConsumerState<_TaskAttachmentsSheet> {
                   SizedBox(height: space.md),
                   SurfaceCard(
                     key: const Key('task_attachments_zone'),
-                    color: colors.softLavender,
+                    color: colors.tint,
                     onTap: (full || _picking) ? null : _pick,
                     child: Semantics(
                       button: true,
@@ -538,7 +538,7 @@ class _StorageCard extends StatelessWidget {
     return DecoratedBox(
       key: const Key('task_attachments_storage'),
       decoration: BoxDecoration(
-        color: colors.softLavender,
+        color: colors.tint,
         borderRadius: RbRadius.input,
       ),
       child: Padding(
@@ -643,7 +643,7 @@ class _LinkLimitBanner extends StatelessWidget {
       container: true,
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: colors.softLavender,
+          color: colors.tint,
           borderRadius: RbRadius.input,
         ),
         child: Padding(

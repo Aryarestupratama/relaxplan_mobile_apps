@@ -80,7 +80,7 @@ class _PriorityMethodScreenState extends ConsumerState<PriorityMethodScreen> {
         selected: selected,
         child: SurfaceCard(
           key: key,
-          color: selected ? colors.softLavender : null,
+          color: selected ? colors.soft : null,
           borderColor: selected ? colors.primary : null,
           onTap: () => setState(() => _choice = value),
           child: Column(

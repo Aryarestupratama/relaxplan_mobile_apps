@@ -215,7 +215,7 @@ class _DetailBody extends ConsumerWidget {
             key: const Key('note_detail_encourage'),
             padding: EdgeInsets.all(space.lg),
             decoration: BoxDecoration(
-              color: colors.softLavender.withValues(alpha: 0.4),
+              color: colors.tint,
               borderRadius: RbRadius.card,
             ),
             child: Text(AppTexts.noteDetailEncourage, style: text.small),

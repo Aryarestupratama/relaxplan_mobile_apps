@@ -258,7 +258,7 @@ class _ColorOption extends StatelessWidget {
         button: true,
         selected: selected,
         child: Material(
-          color: selected ? colors.softLavender : colors.card,
+          color: selected ? colors.soft : colors.card,
           shape: RoundedRectangleBorder(
             borderRadius: RbRadius.input,
             side: BorderSide(color: selected ? colors.primary : colors.border),
@@ -327,7 +327,7 @@ class _IconOption extends StatelessWidget {
         selected: selected,
         label: AppTexts.categoryIconNames[iconKey],
         child: Material(
-          color: selected ? colors.softLavender : colors.card,
+          color: selected ? colors.soft : colors.card,
           shape: RoundedRectangleBorder(
             borderRadius: RbRadius.input,
             side: BorderSide(color: selected ? colors.primary : colors.border),

@@ -42,7 +42,7 @@ class _HelpScreenState extends State<HelpScreen> {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          if (i > 0) Divider(height: 1, color: colors.border),
+          if (i > 0) Divider(height: 1, color: colors.hairline),
           Semantics(
             button: true,
             expanded: open,
@@ -95,7 +95,7 @@ class _HelpScreenState extends State<HelpScreen> {
             Container(
               padding: EdgeInsets.all(space.sm),
               decoration: BoxDecoration(
-                color: colors.softLavender,
+                color: colors.soft,
                 borderRadius: BorderRadius.circular(space.sm),
               ),
               child: Icon(icon, size: RbSize.iconSmall),

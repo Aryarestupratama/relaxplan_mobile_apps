@@ -104,7 +104,7 @@ class _SleepConflictDialogState extends State<_SleepConflictDialog> {
                 width: RbSize.sleepDialogIconTile,
                 height: RbSize.sleepDialogIconTile,
                 decoration: BoxDecoration(
-                  color: colors.softLavender,
+                  color: colors.soft,
                   borderRadius: RbRadius.bubble,
                 ),
                 child: Icon(

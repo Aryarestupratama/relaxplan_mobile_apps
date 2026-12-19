@@ -37,7 +37,7 @@ abstract final class SignOutDialog {
                 width: 48,
                 height: 48,
                 decoration: BoxDecoration(
-                  color: colors.softLavender,
+                  color: colors.soft,
                   shape: BoxShape.circle,
                 ),
                 child: ExcludeSemantics(

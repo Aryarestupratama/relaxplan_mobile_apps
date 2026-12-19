@@ -176,7 +176,7 @@ class _DayCell extends StatelessWidget {
                               horizontal: space.xs / 4,
                             ),
                             decoration: BoxDecoration(
-                              color: colors.brandSoft,
+                              color: selected ? colors.onPrimary : colors.primary,
                               shape: BoxShape.circle,
                             ),
                           ),

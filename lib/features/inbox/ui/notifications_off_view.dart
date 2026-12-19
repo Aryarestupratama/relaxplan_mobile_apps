@@ -33,7 +33,7 @@ class NotificationsOffView extends StatelessWidget {
       ),
       children: <Widget>[
         SurfaceCard(
-          color: colors.softLavender,
+          color: colors.tint,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[

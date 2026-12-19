@@ -219,7 +219,7 @@ class _KanbanScreenState extends ConsumerState<KanbanScreen> {
             ),
             SizedBox(height: space.sm),
             SurfaceCard(
-              color: colors.softLavender,
+              color: colors.tint,
               child: Text(AppTexts.kanbanSoftNote, style: text.small),
             ),
             SizedBox(height: space.md),

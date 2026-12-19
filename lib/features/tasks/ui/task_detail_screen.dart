@@ -260,7 +260,7 @@ class _SubtasksSection extends ConsumerWidget {
                 Divider(
                   height: RbSize.borderWidth,
                   thickness: RbSize.borderWidth,
-                  color: context.rbColors.border,
+                  color: context.rbColors.hairline,
                 ),
                 SubtaskRow(
                   key: ValueKey<String>(subtask.id),

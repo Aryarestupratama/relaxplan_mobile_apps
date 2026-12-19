@@ -208,7 +208,7 @@ class _EisenhowerScreenState extends ConsumerState<EisenhowerScreen> {
             Padding(
               padding: EdgeInsets.only(bottom: space.md),
               child: SurfaceCard(
-                color: colors.softLavender,
+                color: colors.tint,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[

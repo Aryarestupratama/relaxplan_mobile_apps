@@ -892,7 +892,7 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
           SizedBox(height: space.lg),
           _ChipGrid(chips: mainChips, gap: space.sm),
           SizedBox(height: space.lg),
-          Divider(height: 1, color: colors.border),
+          Divider(height: 1, color: colors.hairline),
           _MoreToggle(
             open: _moreOpen,
             onTap: () => setState(() => _moreOpen = !_moreOpen),
@@ -991,7 +991,7 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
             ),
           ],
           SizedBox(height: space.lg),
-          Divider(height: 1, color: colors.border),
+          Divider(height: 1, color: colors.hairline),
           SizedBox(height: space.lg),
           // Tidak ditawarkan bila formulir ini dibuka dari Bagi dengan AI.
           if (showSplit) ...<Widget>[

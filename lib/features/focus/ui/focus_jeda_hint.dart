@@ -18,7 +18,7 @@ class FocusJedaHint extends StatelessWidget {
       key: const Key('focus_jeda_hint'),
       padding: EdgeInsets.all(space.md),
       decoration: BoxDecoration(
-        color: colors.softLavender,
+        color: colors.tint,
         borderRadius: RbRadius.card,
       ),
       child: Row(

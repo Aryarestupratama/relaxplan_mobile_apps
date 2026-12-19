@@ -45,7 +45,7 @@ class AboutScreen extends ConsumerWidget {
               ),
             ),
           ),
-          if (!last) Divider(height: 1, color: colors.border),
+          if (!last) Divider(height: 1, color: colors.hairline),
         ],
       );
     }
@@ -61,7 +61,7 @@ class AboutScreen extends ConsumerWidget {
                 child: Container(
                   padding: EdgeInsets.all(space.lg),
                   decoration: BoxDecoration(
-                    color: colors.softLavender,
+                    color: colors.soft,
                     borderRadius: BorderRadius.circular(space.lg),
                   ),
                   child: Icon(

@@ -137,7 +137,7 @@ class _NotificationSwipeState extends State<NotificationSwipe> {
                           icon: widget.primaryIcon,
                           label: widget.primaryLabel,
                           semanticsLabel: widget.snoozeSemantics,
-                          background: context.rbColors.softLavender,
+                          background: context.rbColors.soft,
                           color: context.rbColors.primary,
                           onTap: _snooze,
                         ),

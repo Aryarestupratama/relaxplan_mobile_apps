@@ -55,7 +55,7 @@ class AiHintCard extends StatelessWidget {
     );
 
     return SurfaceCard(
-      color: colors.softLavender,
+      color: colors.tint,
       child: stacked
           ? Column(
               crossAxisAlignment: CrossAxisAlignment.start,

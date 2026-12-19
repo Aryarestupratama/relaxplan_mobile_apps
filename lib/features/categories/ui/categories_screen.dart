@@ -245,7 +245,7 @@ class _CategoryCard extends StatelessWidget {
                       Container(
                         padding: EdgeInsets.symmetric(horizontal: space.sm),
                         decoration: BoxDecoration(
-                          color: colors.softLavender,
+                          color: colors.soft,
                           borderRadius: RbRadius.pill,
                         ),
                         child: Text(

@@ -181,7 +181,7 @@ class _AvatarBlock extends StatelessWidget {
                 children: <Widget>[
                   Container(
                     decoration: BoxDecoration(
-                      color: colors.softLavender,
+                      color: colors.soft,
                       shape: BoxShape.circle,
                     ),
                     alignment: Alignment.center,
@@ -273,7 +273,7 @@ class _ReadOnlyEmail extends StatelessWidget {
                 vertical: space.md,
               ),
               decoration: BoxDecoration(
-                color: colors.softLavender,
+                color: colors.tint,
                 borderRadius: RbRadius.input,
               ),
               child: Row(

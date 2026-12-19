@@ -110,7 +110,7 @@ class _MoveQuadrantBodyState extends State<_MoveQuadrantBody> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           SurfaceCard(
-            color: colors.softLavender,
+            color: colors.tint,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[

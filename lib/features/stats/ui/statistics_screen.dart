@@ -214,7 +214,7 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
               )
             else ...<Widget>[
               SurfaceCard(
-                color: colors.softLavender,
+                color: colors.tint,
                 child: Text(
                   stats.done > 0
                       ? AppTexts.statsPraise(stats.done)
@@ -309,7 +309,7 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
                     child: Container(
                       padding: EdgeInsets.symmetric(vertical: space.xs),
                       decoration: BoxDecoration(
-                        color: i == today ? colors.softLavender : null,
+                        color: i == today ? colors.soft : null,
                         borderRadius: RbRadius.card,
                       ),
                       child: Column(

@@ -63,7 +63,7 @@ class ServerErrorScreen extends StatelessWidget {
                       width: RbSize.illustration,
                       height: RbSize.illustration,
                       decoration: BoxDecoration(
-                        color: colors.softLavender,
+                        color: colors.soft,
                         shape: BoxShape.circle,
                       ),
                       child: ExcludeSemantics(

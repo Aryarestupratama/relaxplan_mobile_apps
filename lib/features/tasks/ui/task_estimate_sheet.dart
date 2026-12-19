@@ -223,7 +223,7 @@ class _AiEstimateCard extends StatelessWidget {
     final space = context.rbSpace;
     return SurfaceCard(
       key: const Key('task_estimate_ai_card'),
-      color: colors.softLavender,
+      color: colors.tint,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[

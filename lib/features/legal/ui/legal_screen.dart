@@ -130,7 +130,7 @@ class _LegalBody extends StatelessWidget {
             padding: EdgeInsets.only(top: space.lg),
             child: SurfaceCard(
               key: const Key('legal_summary'),
-              color: colors.softLavender,
+              color: colors.tint,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[

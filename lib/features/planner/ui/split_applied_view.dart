@@ -229,7 +229,7 @@ class _AppliedList extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         for (int i = 0; i < shown.length; i++) ...<Widget>[
-          if (i > 0) Divider(height: 1, color: colors.border),
+          if (i > 0) Divider(height: 1, color: colors.hairline),
           MergeSemantics(
             child: Padding(
               key: Key('split_applied_item_$i'),
@@ -252,7 +252,7 @@ class _AppliedList extends StatelessWidget {
           ),
         ],
         if (more > 0) ...<Widget>[
-          Divider(height: 1, color: colors.border),
+          Divider(height: 1, color: colors.hairline),
           Padding(
             padding: EdgeInsets.only(top: space.sm),
             child: Text(

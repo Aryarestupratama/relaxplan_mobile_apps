@@ -116,7 +116,7 @@ class _LinkOpenDialogState extends ConsumerState<_LinkOpenDialog> {
             SizedBox(height: space.md),
             DecoratedBox(
               decoration: BoxDecoration(
-                color: colors.softLavender,
+                color: colors.tint,
                 borderRadius: RbRadius.input,
               ),
               child: Padding(

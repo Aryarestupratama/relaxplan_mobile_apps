@@ -241,7 +241,7 @@ class _SleepLogCardState extends ConsumerState<SleepLogCard> {
             key: const Key('sleep_card_duration'),
             padding: EdgeInsets.all(space.md),
             decoration: BoxDecoration(
-              color: rc.softLavender.withValues(alpha: 0.5),
+              color: rc.tint,
               borderRadius: RbRadius.input,
             ),
             child: Row(
@@ -350,7 +350,7 @@ class _SleepLogCardState extends ConsumerState<SleepLogCard> {
         Container(
           padding: EdgeInsets.all(space.md),
           decoration: BoxDecoration(
-            color: colors.softLavender.withValues(alpha: 0.5),
+            color: colors.tint,
             borderRadius: RbRadius.input,
           ),
           child: Row(

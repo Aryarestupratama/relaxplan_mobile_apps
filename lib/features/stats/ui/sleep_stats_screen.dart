@@ -265,7 +265,7 @@ class _SleepStatsScreenState extends ConsumerState<SleepStatsScreen> {
                   vertical: space.xs,
                 ),
                 decoration: BoxDecoration(
-                  color: colors.softLavender,
+                  color: colors.soft,
                   borderRadius: RbRadius.pill,
                 ),
                 child: Text(

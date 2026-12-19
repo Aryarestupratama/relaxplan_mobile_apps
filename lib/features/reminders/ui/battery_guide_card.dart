@@ -75,7 +75,7 @@ class _BatteryGuideCardState extends State<BatteryGuideCard> {
                 width: RbSize.categoryIconCircle,
                 height: RbSize.categoryIconCircle,
                 decoration: BoxDecoration(
-                  color: colors.softLavender,
+                  color: colors.soft,
                   shape: BoxShape.circle,
                 ),
                 child: Icon(

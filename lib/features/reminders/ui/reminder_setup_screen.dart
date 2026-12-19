@@ -180,7 +180,7 @@ class _ReminderSetupScreenState extends ConsumerState<ReminderSetupScreen>
                         MergeSemantics(
                           child: SetupRow(
                             icon: RbIcons.bell,
-                            iconBackground: colors.softLavender,
+                            iconBackground: colors.soft,
                             title: AppTexts.notifRowTitle,
                             hint: AppTexts.notifRowHint,
                             trailing: Switch(

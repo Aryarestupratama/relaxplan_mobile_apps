@@ -86,7 +86,7 @@ class SleepSettingsScreen extends ConsumerWidget {
                     padding: EdgeInsets.all(space.screenPadding),
                     children: <Widget>[
                       SurfaceCard(
-                        color: colors.softLavender,
+                        color: colors.tint,
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: <Widget>[

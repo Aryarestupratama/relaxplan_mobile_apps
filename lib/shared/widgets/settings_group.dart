@@ -23,7 +23,7 @@ class SettingsGroup extends StatelessWidget {
           Divider(
             height: RbSize.borderWidth,
             thickness: RbSize.borderWidth,
-            color: colors.border,
+            color: colors.hairline,
           ),
         );
       }

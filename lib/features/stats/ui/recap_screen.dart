@@ -135,7 +135,7 @@ class _RecapScreenState extends ConsumerState<RecapScreen> {
                       width: RbSize.settingsIconBox,
                       height: RbSize.settingsIconBox,
                       decoration: BoxDecoration(
-                        color: colors.softLavender,
+                        color: colors.soft,
                         borderRadius: RbRadius.card,
                       ),
                       child: Icon(
@@ -253,7 +253,7 @@ class _RecapScreenState extends ConsumerState<RecapScreen> {
   /// teks di legenda, RULE-P052).
   List<Color> _fills() {
     final colors = context.rbColors;
-    return <Color>[colors.primary, colors.softLavender, colors.card];
+    return <Color>[colors.primary, colors.soft, colors.card];
   }
 
   Widget _donutCard(WeekStats stats) {

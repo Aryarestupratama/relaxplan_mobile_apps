@@ -42,7 +42,7 @@ class SplitLoadingView extends StatelessWidget {
                   child: Container(
                     height: RbSize.splitLoadingPanelHeight,
                     decoration: BoxDecoration(
-                      color: colors.softLavender,
+                      color: colors.tint,
                       borderRadius: RbRadius.panel,
                     ),
                     alignment: Alignment.center,

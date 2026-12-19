@@ -176,7 +176,7 @@ class _TaskDueSheetState extends ConsumerState<_TaskDueSheet> {
                         : TaskLabels.shortFormDate(date, now: now),
                     onTap: _pickDate,
                   ),
-                  Divider(height: 1, color: colors.border),
+                  Divider(height: 1, color: colors.hairline),
                   _DueRow(
                     key: const Key('task_due_sheet_time'),
                     icon: RbIcons.clock,
@@ -187,7 +187,7 @@ class _TaskDueSheetState extends ConsumerState<_TaskDueSheet> {
                     // Jam hanya berarti bila tanggal ada (Schema ENT-P03).
                     onTap: hasDate ? _pickTime : null,
                   ),
-                  Divider(height: 1, color: colors.border),
+                  Divider(height: 1, color: colors.hairline),
                   if (hasDate)
                     Align(
                       alignment: AlignmentDirectional.centerStart,

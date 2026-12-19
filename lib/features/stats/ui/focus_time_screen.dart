@@ -314,7 +314,7 @@ class _FocusTimeScreenState extends ConsumerState<FocusTimeScreen> {
       child: Container(
         padding: EdgeInsets.symmetric(vertical: space.xs),
         decoration: BoxDecoration(
-          color: current ? rb.softLavender : null,
+          color: current ? rb.soft : null,
           borderRadius: RbRadius.card,
         ),
         child: Column(

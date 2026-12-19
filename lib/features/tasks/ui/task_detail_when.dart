@@ -147,7 +147,7 @@ class TaskDetailInfo extends StatelessWidget {
     final Widget divider = Divider(
       height: RbSize.borderWidth,
       thickness: RbSize.borderWidth,
-      color: colors.border,
+      color: colors.hairline,
     );
 
     return Column(

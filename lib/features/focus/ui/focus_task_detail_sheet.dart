@@ -74,7 +74,7 @@ class _Body extends ConsumerWidget {
           Divider(
             height: RbSize.borderWidth,
             thickness: RbSize.borderWidth,
-            color: colors.border,
+            color: colors.hairline,
           ),
           Padding(
             padding: EdgeInsets.symmetric(vertical: space.xs),
