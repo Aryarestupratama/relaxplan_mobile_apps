@@ -14,8 +14,10 @@ import 'package:relaxplan/features/auth/ui/auth_errors.dart';
 import 'package:relaxplan/features/auth/ui/auth_page.dart';
 import 'package:relaxplan/features/auth/ui/sign_out_flow.dart';
 import 'package:relaxplan/shared/widgets/error_alert.dart';
+import 'package:relaxplan/shared/widgets/land_in.dart';
 import 'package:relaxplan/shared/widgets/snack.dart';
 import 'package:relaxplan/shared/widgets/surface_card.dart';
+
 
 /// Cek email (SCR-P06). Pengguna membuka tautan verifikasi di emailnya,
 /// lalu kembali dan menekan "Saya sudah verifikasi"; aplikasi memeriksanya
@@ -106,7 +108,13 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen> {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              Icon(RbIcons.mail, size: RbSize.icon, color: colors.primary),
+              LandIn(
+                child: Icon(
+                  RbIcons.mail,
+                  size: RbSize.icon,
+                  color: colors.primary,
+                ),
+              ),
               SizedBox(width: space.md),
               Expanded(
                 child: Text(

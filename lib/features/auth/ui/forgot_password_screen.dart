@@ -11,7 +11,9 @@ import 'package:relaxplan/features/auth/ui/auth_errors.dart';
 import 'package:relaxplan/features/auth/ui/auth_page.dart';
 import 'package:relaxplan/shared/widgets/error_alert.dart';
 import 'package:relaxplan/shared/widgets/input_field.dart';
+import 'package:relaxplan/shared/widgets/land_in.dart';
 import 'package:relaxplan/shared/widgets/surface_card.dart';
+
 
 /// Lupa kata sandi (SCR-P05, FR-P001). Aplikasi hanya meminta tautan;
 /// kata sandi baru dibuat di halaman web yang dibuka dari email.
@@ -85,10 +87,12 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                Icon(
-                  RbIcons.mailCheck,
-                  size: RbSize.icon,
-                  color: colors.primary,
+                LandIn(
+                  child: Icon(
+                    RbIcons.mailCheck,
+                    size: RbSize.icon,
+                    color: colors.primary,
+                  ),
                 ),
                 SizedBox(width: space.md),
                 Expanded(

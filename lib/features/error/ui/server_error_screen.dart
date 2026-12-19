@@ -5,6 +5,8 @@ import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
+import 'package:relaxplan/shared/widgets/floating.dart';
+import 'package:relaxplan/shared/widgets/land_in.dart';
 
 /// Galat umum layar penuh (mockup 47): "Ada yang belum berjalan". Baru
 /// halaman; belum ada alur yang membukanya otomatis. [code] (mis. ERR-502)
@@ -59,18 +61,25 @@ class ServerErrorScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    Container(
-                      width: RbSize.illustration,
-                      height: RbSize.illustration,
-                      decoration: BoxDecoration(
-                        color: colors.soft,
-                        shape: BoxShape.circle,
-                      ),
-                      child: ExcludeSemantics(
-                        child: Icon(
-                          RbIcons.cloudOff,
-                          size: RbSize.icon,
-                          color: colors.primary,
+                    // Awan melayang pelan: loop tak hingga ke-3 (Design 9,
+                    // OQ-P144), berhenti saat pengurangan gerak (P149).
+                    LandIn(
+                      child: Floating(
+                        key: const Key('server_error_cloud'),
+                        child: Container(
+                          width: RbSize.illustration,
+                          height: RbSize.illustration,
+                          decoration: BoxDecoration(
+                            color: colors.soft,
+                            shape: BoxShape.circle,
+                          ),
+                          child: ExcludeSemantics(
+                            child: Icon(
+                              RbIcons.cloudOff,
+                              size: RbSize.icon,
+                              color: colors.primary,
+                            ),
+                          ),
                         ),
                       ),
                     ),

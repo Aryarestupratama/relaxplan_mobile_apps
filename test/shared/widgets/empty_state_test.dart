@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:relaxplan/core/theme/rb_theme.dart';
 import 'package:relaxplan/shared/widgets/empty_state.dart';
 import 'package:relaxplan/shared/widgets/error_alert.dart';
+import 'package:relaxplan/shared/widgets/land_in.dart';
 
 Widget _wrap(Widget child) {
   return MaterialApp(
@@ -62,5 +63,30 @@ void main() {
 
     await tester.tap(find.text('Coba lagi'));
     expect(retries, 1);
+  });
+
+  testWidgets('animateIcon: ikon mendarat; bawaan tanpa animasi', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _wrap(
+        const EmptyState(icon: Icons.search, title: 'J', message: 'P'),
+      ),
+    );
+    expect(find.byType(LandIn), findsNothing);
+
+    await tester.pumpWidget(
+      _wrap(
+        const EmptyState(
+          icon: Icons.search,
+          title: 'J',
+          message: 'P',
+          animateIcon: true,
+        ),
+      ),
+    );
+    expect(find.byType(LandIn), findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.search), findsOneWidget);
   });
 }

@@ -2,10 +2,22 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:relaxplan/core/theme/rb_icons.dart';
 import 'package:relaxplan/core/theme/rb_theme.dart';
 import 'package:relaxplan/features/error/ui/server_error_screen.dart';
 
-Widget _app({String? code, String initial = '/error'}) {
+/// Awan di layar ini melayang tanpa henti (loop ke-3, P149), jadi
+/// `pumpAndSettle` tidak pernah selesai; putar waktu dengan `pump`.
+Future<void> _settle(WidgetTester tester) async {
+  await tester.pump();
+  await tester.pump(const Duration(seconds: 1));
+}
+
+Widget _app({
+  String? code,
+  String initial = '/error',
+  bool reduceMotion = false,
+}) {
   final GoRouter router = GoRouter(
     initialLocation: initial,
     routes: <RouteBase>[
@@ -30,14 +42,21 @@ Widget _app({String? code, String initial = '/error'}) {
     ],
   );
   return ProviderScope(
-    child: MaterialApp.router(theme: RbTheme.light(), routerConfig: router),
+    child: MaterialApp.router(
+      theme: RbTheme.light(),
+      routerConfig: router,
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(disableAnimations: reduceMotion),
+        child: child ?? const SizedBox.shrink(),
+      ),
+    ),
   );
 }
 
 void main() {
   testWidgets('menampilkan judul, pesan, tombol, dan kode', (tester) async {
     await tester.pumpWidget(_app(code: 'ERR-502'));
-    await tester.pumpAndSettle();
+    await _settle(tester);
 
     expect(find.text('Ada yang belum berjalan'), findsOneWidget);
     expect(
@@ -53,27 +72,27 @@ void main() {
 
   testWidgets('tanpa kode: baris kode tidak tampil', (tester) async {
     await tester.pumpWidget(_app());
-    await tester.pumpAndSettle();
+    await _settle(tester);
     expect(find.textContaining('Kode:'), findsNothing);
   });
 
   testWidgets('Kembali ke Beranda menuju Beranda', (tester) async {
     await tester.pumpWidget(_app());
-    await tester.pumpAndSettle();
+    await _settle(tester);
     await tester.tap(find.byKey(const Key('server_error_home')));
-    await tester.pumpAndSettle();
+    await _settle(tester);
     expect(find.text('beranda'), findsOneWidget);
   });
 
   testWidgets('Coba lagi kembali ke layar sebelumnya', (tester) async {
     await tester.pumpWidget(_app(initial: '/'));
-    await tester.pumpAndSettle();
+    await _settle(tester);
     await tester.tap(find.text('buka galat'));
-    await tester.pumpAndSettle();
+    await _settle(tester);
     expect(find.text('Ada yang belum berjalan'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('server_error_retry')));
-    await tester.pumpAndSettle();
+    await _settle(tester);
     expect(find.text('beranda'), findsOneWidget);
   });
 
@@ -87,7 +106,27 @@ void main() {
         child: _app(code: 'ERR-502'),
       ),
     );
-    await tester.pumpAndSettle();
+    await _settle(tester);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('awan melayang tanpa henti (loop ke-3)', (tester) async {
+    await tester.pumpWidget(_app(code: 'ERR-502'));
+    await _settle(tester);
+    expect(find.byKey(const Key('server_error_cloud')), findsOneWidget);
+    expect(tester.hasRunningAnimations, isTrue);
+
+    final Offset before = tester.getTopLeft(
+      find.byIcon(RbIcons.cloudOff),
+    );
+    await tester.pump(const Duration(milliseconds: 800));
+    expect(tester.getTopLeft(find.byIcon(RbIcons.cloudOff)), isNot(before));
+  });
+
+  testWidgets('pengurangan gerak: awan diam dan loop mati', (tester) async {
+    await tester.pumpWidget(_app(reduceMotion: true));
+    await tester.pumpAndSettle();
+    expect(find.byIcon(RbIcons.cloudOff), findsOneWidget);
+    expect(tester.hasRunningAnimations, isFalse);
   });
 }

@@ -253,6 +253,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             children: <Widget>[
               EmptyState(
                 icon: RbIcons.search,
+                animateIcon: true,
                 title: AppTexts.searchEmptyTitle,
                 message: AppTexts.searchEmptyMessage,
                 actionLabel: AppTexts.searchAddTask,

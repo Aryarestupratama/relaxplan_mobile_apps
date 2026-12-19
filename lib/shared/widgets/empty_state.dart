@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
+import 'package:relaxplan/shared/widgets/land_in.dart';
 
 /// Keadaan kosong: ikon di lingkaran pastel, pesan hangat, dan satu aksi
 /// opsional (Design bagian 4). [icon] diberikan pemanggil.
@@ -12,6 +13,7 @@ class EmptyState extends StatelessWidget {
     required this.message,
     this.actionLabel,
     this.onAction,
+    this.animateIcon = false,
   });
 
   final IconData icon;
@@ -19,6 +21,10 @@ class EmptyState extends StatelessWidget {
   final String message;
   final String? actionLabel;
   final VoidCallback? onAction;
+
+  /// Ikon mendarat satu kali saat tampil (`LandIn`, P149). Bawaan mati agar
+  /// layar lain tidak berubah.
+  final bool animateIcon;
 
   @override
   Widget build(BuildContext context) {
@@ -28,20 +34,19 @@ class EmptyState extends StatelessWidget {
     final String? label = actionLabel;
     final VoidCallback? onTap = onAction;
 
+    final Widget iconCircle = Container(
+      width: RbSize.illustration,
+      height: RbSize.illustration,
+      decoration: BoxDecoration(color: colors.soft, shape: BoxShape.circle),
+      child: Icon(icon, size: RbSize.icon, color: colors.primary),
+    );
+
     return Padding(
       padding: EdgeInsets.all(space.screenPadding),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          Container(
-            width: RbSize.illustration,
-            height: RbSize.illustration,
-            decoration: BoxDecoration(
-              color: colors.soft,
-              shape: BoxShape.circle,
-            ),
-            child: Icon(icon, size: RbSize.icon, color: colors.primary),
-          ),
+          animateIcon ? LandIn(child: iconCircle) : iconCircle,
           SizedBox(height: space.lg),
           Semantics(
             header: true,

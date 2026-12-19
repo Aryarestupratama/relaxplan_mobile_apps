@@ -17,6 +17,7 @@ import 'package:relaxplan/features/reminders/ui/reminder_sheet_labels.dart';
 import 'package:relaxplan/features/settings/state/settings_providers.dart';
 import 'package:relaxplan/features/tasks/data/task_values.dart';
 import 'package:relaxplan/features/tasks/state/task_providers.dart';
+import 'package:relaxplan/shared/widgets/land_in.dart';
 
 /// Pengingat layar penuh di atas layar kunci (mockup 29). "Selesai" dan
 /// "Tunda" berjalan tanpa membuka kunci; "Mulai fokus" dan "Buka tugas"
@@ -114,17 +115,19 @@ class _ReminderScreenState extends ConsumerState<ReminderScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
                           SizedBox(height: space.sectionGap),
-                          Container(
-                            width: RbSize.setupIconCircle,
-                            height: RbSize.setupIconCircle,
-                            decoration: BoxDecoration(
-                              color: colors.soft,
-                              shape: BoxShape.circle,
-                            ),
-                            child: Icon(
-                              RbIcons.bell,
-                              size: RbSize.icon,
-                              color: colors.primary,
+                          LandIn(
+                            child: Container(
+                              width: RbSize.setupIconCircle,
+                              height: RbSize.setupIconCircle,
+                              decoration: BoxDecoration(
+                                color: colors.soft,
+                                shape: BoxShape.circle,
+                              ),
+                              child: Icon(
+                                RbIcons.bell,
+                                size: RbSize.icon,
+                                color: colors.primary,
+                              ),
                             ),
                           ),
                           SizedBox(height: space.md),

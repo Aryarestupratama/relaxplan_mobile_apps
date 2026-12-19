@@ -8,6 +8,7 @@ import 'package:relaxplan/core/theme/rb_theme_id.dart';
 import 'package:relaxplan/shared/widgets/count_up.dart';
 import 'package:relaxplan/shared/widgets/drawn_check.dart';
 import 'package:relaxplan/shared/widgets/floating.dart';
+import 'package:relaxplan/shared/widgets/land_in.dart';
 import 'package:relaxplan/shared/widgets/soft_ring.dart';
 import 'package:relaxplan/shared/widgets/staggered.dart';
 
@@ -268,6 +269,40 @@ void main() {
         ),
       );
       expect(find.text('40%'), findsOneWidget);
+    });
+  });
+
+  group('LandIn', () {
+    double opacity(WidgetTester tester) => tester
+        .widget<FadeTransition>(
+          find.descendant(
+            of: find.byType(LandIn),
+            matching: find.byType(FadeTransition),
+          ),
+        )
+        .opacity
+        .value;
+
+    testWidgets('memudar masuk lalu berhenti', (tester) async {
+      await tester.pumpWidget(
+        _wrap(const LandIn(child: SizedBox(width: 40, height: 40))),
+      );
+      expect(opacity(tester), 0);
+
+      await tester.pumpAndSettle();
+      expect(opacity(tester), 1);
+      expect(tester.hasRunningAnimations, isFalse);
+    });
+
+    testWidgets('pengurangan gerak: langsung utuh', (tester) async {
+      await tester.pumpWidget(
+        _wrap(
+          const LandIn(child: SizedBox(width: 40, height: 40)),
+          reduced: true,
+        ),
+      );
+      expect(opacity(tester), 1);
+      expect(tester.hasRunningAnimations, isFalse);
     });
   });
 }
