@@ -105,6 +105,24 @@ class SplitController extends Notifier<SplitState> {
     );
   }
 
+  /// Keadaan estimasi untuk keterangan di formulir; `null` tanpa estimasi.
+  SplitEstimateStatus? estimateStatus() =>
+      SplitMinutesSuggestion.statusOf(state.draft, today: _today());
+
+  /// "Kembalikan ke saran" dan "Pakai ...": waktu per hari kembali ke usulan
+  /// dari estimasi dan dihitung ulang lagi saat tanggal berubah (FR-P012a).
+  void useSuggestedMinutes() {
+    final int? suggested = estimateStatus()?.suggestedMinutes;
+    if (suggested == null || state.submitting) {
+      return;
+    }
+    state = SplitState(
+      draft: state.draft.copyWith(minutes: suggested, minutesEdited: false),
+      errors: state.errors,
+      notice: state.notice,
+    );
+  }
+
   SplitDraft _withSuggestion(SplitDraft before, SplitDraft after) {
     if (after.estimateMinutes == null || after.minutesEdited) {
       return after;

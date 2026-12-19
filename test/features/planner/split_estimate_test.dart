@@ -276,6 +276,27 @@ void main() {
       expect(container.read(splitControllerProvider(none)).draft.minutes, 60);
     });
 
+    test('useSuggestedMinutes mengembalikan usulan dan membuka hitung ulang', () {
+      final ProviderContainer container = _container(prefill);
+      final SplitController controller = container.read(
+        splitControllerProvider(prefill).notifier,
+      );
+      SplitDraft draft() => container.read(splitControllerProvider(prefill)).draft;
+
+      controller.edit(draft().copyWith(minutes: 30));
+      expect(draft().minutesEdited, isTrue);
+      expect(controller.estimateStatus()?.short, isTrue);
+
+      controller.useSuggestedMinutes();
+      expect(draft().minutes, 120);
+      expect(draft().minutesEdited, isFalse);
+      expect(controller.estimateStatus()?.enough, isTrue);
+
+      // Hitung ulang berjalan lagi setelah kembali ke saran.
+      controller.edit(draft().copyWith(deadline: '2026-12-11'));
+      expect(draft().minutes, 100);
+    });
+
     test('tenggat baru mengisi usulan bila awalnya kosong', () {
       const SplitPrefill noDeadline = SplitPrefill(estimateMinutes: 600);
       final ProviderContainer container = _container(noDeadline);

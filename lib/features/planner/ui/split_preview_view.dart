@@ -9,6 +9,7 @@ import 'package:relaxplan/features/planner/state/split_conflicts.dart';
 import 'package:relaxplan/features/planner/state/split_preview.dart';
 import 'package:relaxplan/features/planner/ui/day_plan_card.dart';
 import 'package:relaxplan/features/planner/ui/split_rest_day_card.dart';
+import 'package:relaxplan/features/planner/ui/split_shortfall_card.dart';
 import 'package:relaxplan/features/planner/ui/split_summary_panel.dart';
 import 'package:relaxplan/features/planner/ui/split_timeline_row.dart';
 import 'package:relaxplan/shared/widgets/error_alert.dart';
@@ -144,6 +145,7 @@ class _SplitPreviewViewState extends State<SplitPreviewView> {
     final List<SplitItem> items = preview.items;
     final List<_Entry> entries = _entries();
     final String? error = widget.applyError;
+    final int? shortfall = widget.result.estimateShortfallMinutes;
     int minutesSum = 0;
     for (final SplitItem item in items) {
       minutesSum += item.minutes;
@@ -161,6 +163,20 @@ class _SplitPreviewViewState extends State<SplitPreviewView> {
                 perDayMinutes: perDay,
                 aiText: widget.result.aiText,
               ),
+              // Jumlah menit rencana tetap selama pratinjau disunting
+              // (porsi hanya membagi ulang `totalMinutes`), jadi kekurangan
+              // dari server tetap benar.
+              if (shortfall != null) ...<Widget>[
+                SizedBox(height: space.md),
+                SplitShortfallCard(
+                  key: const Key('split_preview_shortfall'),
+                  planMinutes: preview.totalMinutes,
+                  estimateMinutes: preview.totalMinutes + shortfall,
+                  actionKey: const Key('split_preview_add_time'),
+                  actionLabel: AppTexts.splitShortfallAddTime,
+                  onAction: widget.applying ? null : widget.onEdit,
+                ),
+              ],
               SizedBox(height: space.md),
               Text(AppTexts.splitPreviewIntro, style: text.body),
               SizedBox(height: space.md),

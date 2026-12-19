@@ -13,8 +13,10 @@ import 'package:relaxplan/features/categories/state/category_providers.dart';
 import 'package:relaxplan/features/planner/data/study_period.dart';
 import 'package:relaxplan/features/planner/state/split_controller.dart';
 import 'package:relaxplan/features/planner/state/split_draft.dart';
+import 'package:relaxplan/features/planner/state/split_minutes_suggestion.dart';
 import 'package:relaxplan/features/planner/state/split_prefill.dart';
 import 'package:relaxplan/features/planner/state/split_state.dart';
+import 'package:relaxplan/features/planner/ui/split_estimate_hint.dart';
 import 'package:relaxplan/features/planner/ui/split_minutes_stepper.dart';
 import 'package:relaxplan/features/planner/ui/split_options.dart';
 import 'package:relaxplan/features/planner/ui/split_weekday_row.dart';
@@ -123,6 +125,7 @@ class _SplitFormState extends ConsumerState<SplitForm> {
     final DateTime now = ref.read(clockProvider)();
     final String? deadline = draft.deadline;
     final String? notice = state.notice;
+    final SplitEstimateStatus? estimate = _controller.estimateStatus();
     final EdgeInsets inset = EdgeInsets.symmetric(
       horizontal: space.screenPadding,
     );
@@ -219,6 +222,12 @@ class _SplitFormState extends ConsumerState<SplitForm> {
                             _controller.edit(_draft.copyWith(minutes: v)),
                       ),
                       _FieldError(state.errors.minutes),
+                      if (estimate != null)
+                        SplitEstimateHint(
+                          status: estimate,
+                          minutes: draft.minutes,
+                          onUseSuggested: _controller.useSuggestedMinutes,
+                        ),
                       SizedBox(height: space.lg),
                       const _Label(AppTexts.splitSkipLabel),
                     ],
