@@ -415,7 +415,7 @@ class _FileBody extends StatelessWidget {
           Center(
             child: DecoratedBox(
               decoration: BoxDecoration(
-                color: colors.softLavender,
+                color: colors.soft,
                 borderRadius: RbRadius.bubble,
               ),
               child: SizedBox(

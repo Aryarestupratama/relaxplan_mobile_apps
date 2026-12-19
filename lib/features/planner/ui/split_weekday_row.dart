@@ -79,7 +79,7 @@ class _DayCell extends StatelessWidget {
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: selected ? colors.softLavender : null,
+                color: selected ? colors.soft : null,
                 border: Border.all(
                   color: selected ? colors.primary : colors.border,
                   width: selected

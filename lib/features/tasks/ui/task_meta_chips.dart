@@ -76,7 +76,7 @@ class TaskMetaChips extends StatelessWidget {
           AppChip(
             label: TaskLabels.status(task.status),
             icon: RbIcons.doing,
-            background: colors.softLavender,
+            background: colors.soft,
           ),
         if (dueDate != null && !overdue)
           AppChip(label: _dueLabel(dueDate, dueTime), icon: RbIcons.clock),

@@ -40,7 +40,7 @@ class TaskFormChip extends StatelessWidget {
       excludeSemantics: true,
       onTap: onTap,
       child: Material(
-        color: selected ? colors.softLavender : colors.card,
+        color: selected ? colors.soft : colors.card,
         shape: StadiumBorder(
           side: BorderSide(color: selected ? colors.primary : colors.border),
         ),

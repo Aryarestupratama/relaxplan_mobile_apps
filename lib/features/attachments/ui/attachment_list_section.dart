@@ -102,7 +102,7 @@ class _AttachmentRow extends StatelessWidget {
             children: <Widget>[
               DecoratedBox(
                 decoration: BoxDecoration(
-                  color: colors.softLavender,
+                  color: colors.soft,
                   borderRadius: RbRadius.input,
                 ),
                 child: SizedBox(
@@ -174,7 +174,7 @@ class _LinkListRow extends StatelessWidget {
             children: <Widget>[
               DecoratedBox(
                 decoration: BoxDecoration(
-                  color: colors.softLavender,
+                  color: colors.soft,
                   borderRadius: RbRadius.input,
                 ),
                 child: SizedBox(

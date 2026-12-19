@@ -96,7 +96,7 @@ class _LinkOpenDialogState extends ConsumerState<_LinkOpenDialog> {
               alignment: Alignment.centerLeft,
               child: DecoratedBox(
                 decoration: BoxDecoration(
-                  color: colors.softLavender,
+                  color: colors.soft,
                   shape: BoxShape.circle,
                 ),
                 child: SizedBox(

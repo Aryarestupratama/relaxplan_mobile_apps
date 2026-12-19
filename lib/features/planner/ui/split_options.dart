@@ -99,7 +99,7 @@ class _PeriodCard extends StatelessWidget {
       excludeSemantics: true,
       onTap: onTap,
       child: Material(
-        color: selected ? colors.softLavender : colors.card,
+        color: selected ? colors.soft : colors.card,
         shape: RoundedRectangleBorder(
           borderRadius: RbRadius.card,
           side: BorderSide(
@@ -212,7 +212,7 @@ class _ReminderRow extends StatelessWidget {
       excludeSemantics: true,
       onTap: onTap,
       child: Material(
-        color: selected ? colors.softLavender : colors.card,
+        color: selected ? colors.soft : colors.card,
         shape: RoundedRectangleBorder(
           borderRadius: RbRadius.card,
           side: BorderSide(

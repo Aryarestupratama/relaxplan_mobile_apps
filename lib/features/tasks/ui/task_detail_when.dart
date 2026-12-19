@@ -113,7 +113,7 @@ class TaskDetailInfo extends StatelessWidget {
                 AppChip(
                   label: AppTexts.fromAi,
                   icon: RbIcons.ai,
-                  background: colors.softLavender,
+                  background: colors.soft,
                   dense: true,
                 ),
             ],
@@ -164,7 +164,7 @@ class TaskDetailInfo extends StatelessWidget {
               child: AppChip(
                 label: AppTexts.fromAi,
                 icon: RbIcons.ai,
-                background: colors.softLavender,
+                background: colors.soft,
               ),
             ),
           ),

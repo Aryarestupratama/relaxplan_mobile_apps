@@ -60,7 +60,7 @@ class _MoveQuadrantBodyState extends State<_MoveQuadrantBody> {
           selected: selected,
           child: SurfaceCard(
             key: Key('move_quadrant_${q.name}'),
-            color: selected ? colors.softLavender : null,
+            color: selected ? colors.soft : null,
             borderColor: selected ? colors.primary : null,
             onTap: () => setState(() => _selected = q),
             child: Row(
@@ -68,7 +68,7 @@ class _MoveQuadrantBodyState extends State<_MoveQuadrantBody> {
                 Container(
                   padding: EdgeInsets.all(space.sm),
                   decoration: BoxDecoration(
-                    color: selected ? colors.card : colors.softLavender,
+                    color: selected ? colors.card : colors.soft,
                     borderRadius: BorderRadius.circular(space.sm),
                   ),
                   child: Icon(quadrantIcon(q), size: RbSize.iconSmall),

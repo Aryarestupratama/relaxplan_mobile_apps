@@ -64,7 +64,7 @@ class _MoveBodyState extends ConsumerState<_MoveBody> {
           selected: selected,
           child: SurfaceCard(
             key: Key('move_option_$status'),
-            color: selected ? colors.softLavender : null,
+            color: selected ? colors.soft : null,
             borderColor: selected ? colors.primary : null,
             onTap: () => setState(() => _status = status),
             child: Row(
@@ -72,7 +72,7 @@ class _MoveBodyState extends ConsumerState<_MoveBody> {
                 Container(
                   padding: EdgeInsets.all(space.sm),
                   decoration: BoxDecoration(
-                    color: selected ? colors.card : colors.softLavender,
+                    color: selected ? colors.card : colors.soft,
                     borderRadius: BorderRadius.circular(space.sm),
                   ),
                   child: Icon(icon, size: RbSize.iconSmall),

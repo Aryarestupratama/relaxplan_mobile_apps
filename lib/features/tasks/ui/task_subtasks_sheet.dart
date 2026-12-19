@@ -194,7 +194,7 @@ class _TaskSubtasksSheetState extends State<_TaskSubtasksSheet> {
                   minHeight: RbSize.touchTarget,
                 ),
                 style: IconButton.styleFrom(
-                  backgroundColor: colors.softLavender,
+                  backgroundColor: colors.soft,
                   foregroundColor: colors.primary,
                 ),
                 onPressed: _stage,

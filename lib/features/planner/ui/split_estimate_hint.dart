@@ -59,7 +59,7 @@ class SplitEstimateHint extends StatelessWidget {
                 label: AppTexts.splitEstimateChip(
                   TaskLabels.estimate(status.estimateMinutes),
                 ),
-                background: colors.softLavender,
+                background: colors.soft,
                 dense: true,
               ),
             ],

@@ -325,7 +325,7 @@ class _ReminderOption extends StatelessWidget {
       excludeSemantics: true,
       onTap: onTap,
       child: Material(
-        color: selected ? colors.softLavender : colors.card,
+        color: selected ? colors.soft : colors.card,
         shape: RoundedRectangleBorder(
           borderRadius: RbRadius.card,
           side: BorderSide(color: selected ? colors.primary : colors.border),

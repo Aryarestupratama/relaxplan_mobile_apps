@@ -80,7 +80,7 @@ class _ImportanceBodyState extends State<_ImportanceBody> {
         selected: selected,
         child: SurfaceCard(
           key: key,
-          color: selected ? colors.softLavender : null,
+          color: selected ? colors.soft : null,
           borderColor: selected ? colors.primary : null,
           onTap: onTap,
           child: Column(

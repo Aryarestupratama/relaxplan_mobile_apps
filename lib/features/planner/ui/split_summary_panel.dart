@@ -42,7 +42,7 @@ class SplitSummaryPanel extends StatelessWidget {
           AppChip(
             label: AppTexts.splitAiLabel,
             icon: RbIcons.ai,
-            background: colors.softLavender,
+            background: colors.soft,
           ),
           SizedBox(height: space.sm),
         ],

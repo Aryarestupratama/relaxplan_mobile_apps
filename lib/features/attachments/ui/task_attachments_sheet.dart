@@ -467,7 +467,7 @@ class _FileRow extends StatelessWidget {
           children: <Widget>[
             DecoratedBox(
               decoration: BoxDecoration(
-                color: colors.softLavender,
+                color: colors.soft,
                 borderRadius: RbRadius.input,
               ),
               child: SizedBox(
@@ -708,7 +708,7 @@ class _LinkRow extends ConsumerWidget {
           children: <Widget>[
             DecoratedBox(
               decoration: BoxDecoration(
-                color: colors.softLavender,
+                color: colors.soft,
                 borderRadius: RbRadius.input,
               ),
               child: SizedBox(
