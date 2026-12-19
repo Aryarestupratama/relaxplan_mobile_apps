@@ -16,3 +16,13 @@ Teks asli baris:
 Entri Log Sesi yang dipindahkan:
 
 | 2026-12-19 | P146 dibangun (panel Onboarding masuk dengan skala dan pudar, judul `Staggered`, bintang slide 4 berkedip = loop ke-1); OQ-P147 dicatat; menunggu uji. Next: P149. |
+
+OQ-P151 (diputuskan 2026-12-19): (a) asumsi gerak Fokus disetujui; (b) kartu berbagi hanya data umum, switch Nama tugas, Data tidur, Namaku OFF tiap layar Bagikan dibuka dan tidak diingat, pratinjau sama dengan gambar, dibuat di perangkat.
+
+Teks asli:
+
+| OQ-P151 | Asumsi P147 (spesifikasi gerak tidak ada di repo; mohon dikonfirmasi): (a) busur timer bergerak linear 1 dtk antar ketukan detik; cincin fokus "bernapas" skala 1 ke 1,025, 4 dtk = loop tak hingga ke-2 (hanya timer fokus, bukan istirahat); (b) pergantian fase (siap, fokus, istirahat, dihentikan, ringkasan) memudar 300 ms; (c) istirahat: judul dan tiga kartu `Staggered`; dihentikan: ikon `LandIn` lalu teks `Staggered`; ringkasan: kotak `LandIn`, `DrawnCheck` tanpa haptic, teks dan kartu `Staggered`, angka statistik tanpa `CountUp`; (d) wakelock aktif untuk fokus dan istirahat, dilepas saat sesi berhenti atau layar ditutup. **(b) FR-P054:** "privasi bawaan mati" ambigu: apakah mode privasi (sembunyikan angka dan nama tugas) mati sehingga kartu menampilkan semuanya, atau data pribadi tidak tampil kecuali dinyalakan? Mohon dipastikan sebelum P148 membangun kartu berbagi | P147 (a, c, d), P148 (b) | Open |
+
+Log Sesi dipindah:
+
+| 2026-12-19 | P146 di-push founder; Done. P149 dibangun (`LandIn` baru; awan Galat umum melayang = loop ke-3; ikon mendarat di Pencarian kosong, Lupa sandi, Cek email, Pengingat layar penuh); OQ-P148 dicatat; menunggu uji. Next: P150. |
