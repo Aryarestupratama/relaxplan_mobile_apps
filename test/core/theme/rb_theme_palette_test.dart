@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:relaxplan/core/theme/rb_colors.dart';
+import 'package:relaxplan/core/theme/rb_theme.dart';
 import 'package:relaxplan/core/theme/rb_theme_id.dart';
 import 'package:relaxplan/features/settings/state/settings_choices.dart';
 
@@ -143,6 +144,19 @@ void main() {
       HSLColor.fromColor(mawar.navHover).lightness,
       lessThan(HSLColor.fromColor(mawar.primary).lightness),
     );
+  });
+
+  test('RbTheme.light(id): ThemeData dan ekstensi mengikuti tema', () {
+    final ThemeData def = RbTheme.light();
+    expect(def.colorScheme.primary, RbColors.light.primary);
+    for (final RbThemeId id in RbThemeId.values) {
+      final ThemeData data = RbTheme.light(id: id);
+      final RbColors c = RbColors.of(id);
+      expect(data.extension<RbColors>(), same(c));
+      expect(data.colorScheme.primary, c.primary);
+      expect(data.colorScheme.secondary, c.soft);
+      expect(data.colorScheme.onSurface, c.ink);
+    }
   });
 
   test('of memakai instans yang sama untuk tema yang sama', () {

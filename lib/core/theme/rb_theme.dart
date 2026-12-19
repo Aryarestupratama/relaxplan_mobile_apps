@@ -4,23 +4,24 @@ import 'package:relaxplan/core/theme/rb_radius.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/core/theme/rb_space.dart';
 import 'package:relaxplan/core/theme/rb_text.dart';
+import 'package:relaxplan/core/theme/rb_theme_id.dart';
 
-/// Tema aplikasi. Hanya tema terang.
+/// Tema aplikasi: terang, dengan palet warna per [RbThemeId] (FR-P036).
 abstract final class RbTheme {
-  static ThemeData light() {
-    const RbColors c = RbColors.light;
+  static ThemeData light({RbThemeId id = RbThemeId.lavender}) {
+    final RbColors c = RbColors.of(id);
     final RbText t = RbText.fromColors(c);
     const RbSpace s = RbSpace.standard;
 
     final ColorScheme scheme = ColorScheme.light(
       primary: c.primary,
       onPrimary: c.onPrimary,
-      secondary: c.softLavender,
-      onSecondary: c.primary,
+      secondary: c.soft,
+      onSecondary: c.ink,
       error: c.danger,
       onError: c.onPrimary,
       surface: c.card,
-      onSurface: c.primary,
+      onSurface: c.ink,
       outline: c.inputBorder,
       outlineVariant: c.border,
     );
@@ -105,7 +106,7 @@ abstract final class RbTheme {
         behavior: SnackBarBehavior.floating,
         backgroundColor: c.primary,
         contentTextStyle: t.body.copyWith(color: c.onPrimary),
-        actionTextColor: c.softLavender,
+        actionTextColor: c.soft,
         shape: const RoundedRectangleBorder(borderRadius: RbRadius.card),
       ),
       appBarTheme: AppBarTheme(
@@ -133,7 +134,8 @@ abstract final class RbTheme {
         extendedTextStyle: t.button,
         shape: const StadiumBorder(),
       ),
-      // Satu tema; ThemeExtension<dynamic> dipaksa oleh API Flutter.
+      // Satu set token per tema; ThemeExtension<dynamic> dipaksa oleh API
+      // Flutter.
       extensions: <ThemeExtension<dynamic>>[c, t, s],
     );
   }
