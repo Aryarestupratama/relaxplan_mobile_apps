@@ -10,6 +10,7 @@ import 'package:relaxplan/core/db/tables/notes.dart';
 import 'package:relaxplan/core/db/tables/outbox_entries.dart';
 import 'package:relaxplan/core/db/tables/plans.dart';
 import 'package:relaxplan/core/db/tables/scheduled_reminders.dart';
+import 'package:relaxplan/core/db/tables/sleep_logs.dart';
 import 'package:relaxplan/core/db/tables/subtasks.dart';
 import 'package:relaxplan/core/db/tables/sync_state_entries.dart';
 import 'package:relaxplan/core/db/tables/tasks.dart';
@@ -34,6 +35,7 @@ part 'app_database.g.dart';
     Notes,
     Attachments,
     AttachmentLinks,
+    SleepLogs,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -42,7 +44,7 @@ class AppDatabase extends _$AppDatabase {
   /// Naikkan setiap perubahan skema dan tambah langkah di [migration]
   /// (RULE-P037). Berkas `app_database.g.dart` di-commit (TASK-P005).
   @override
-  int get schemaVersion => 8;
+  int get schemaVersion => 9;
 
   /// Menghapus seluruh data lokal akun lalu membuat ulang baris pengaturan
   /// bawaan, dalam satu transaksi. Hanya untuk keluar akun dan sesi yang
@@ -157,6 +159,17 @@ class AppDatabase extends _$AppDatabase {
         await migrator.createIndex(idxAttachmentsOwner);
         await migrator.createTable(attachmentLinks);
         await migrator.createIndex(idxAttachmentLinksOwner);
+        await (delete(
+          syncStateEntries,
+        )..where((s) => s.key.equals(SyncStateStore.cursorKey))).go();
+      }
+      if (from < 9) {
+        // TASK-P122 (Fase 3): catatan tidur manual (ENT-P12). Kursor dibuang
+        // karena versi lama melewati entitas `sleep_log`; pull berikutnya
+        // menarik semuanya lagi. Antrean dan baris lokal tidak disentuh
+        // (RULE-P037).
+        await migrator.createTable(sleepLogs);
+        await migrator.createIndex(idxSleepLogsSleepDate);
         await (delete(
           syncStateEntries,
         )..where((s) => s.key.equals(SyncStateStore.cursorKey))).go();

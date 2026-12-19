@@ -122,6 +122,8 @@ class PullApplier {
         await (_db.delete(
           _db.attachmentLinks,
         )..where((l) => l.id.equals(id))).go();
+      case SyncEntity.sleepLog:
+        await (_db.delete(_db.sleepLogs)..where((s) => s.id.equals(id))).go();
       case SyncEntity.attachment:
         // Berkas lokalnya (cache atau salinan) dibersihkan oleh
         // `AttachmentUploader` setelah putaran sinkron.
@@ -159,6 +161,8 @@ class PullApplier {
         return _upsertNote(id, updatedAt, rawData, force);
       case SyncEntity.link:
         return _upsertLink(id, updatedAt, rawData, force);
+      case SyncEntity.sleepLog:
+        return _upsertSleepLog(id, updatedAt, rawData, force);
       case SyncEntity.attachment:
         return _upsertAttachment(id, updatedAt, rawData, force);
     }
@@ -634,6 +638,48 @@ class PullApplier {
     return true;
   }
 
+  Future<bool> _upsertSleepLog(
+    String id,
+    String updatedAt,
+    JsonMap d,
+    bool force,
+  ) async {
+    final SleepLog? existing = await (_db.select(
+      _db.sleepLogs,
+    )..where((s) => s.id.equals(id))).getSingleOrNull();
+    if (existing != null && _stale(existing.updatedAt, updatedAt, force)) {
+      return false;
+    }
+    final String sleepDate = _requireString(d, 'sleep_date');
+    final String bedtime = _requireClock(d, 'bedtime');
+    final String wakeTime = _requireClock(d, 'wake_time');
+    if (existing == null) {
+      await _db
+          .into(_db.sleepLogs)
+          .insert(
+            SleepLogsCompanion.insert(
+              id: id,
+              sleepDate: sleepDate,
+              bedtime: bedtime,
+              wakeTime: wakeTime,
+              createdAt: updatedAt,
+              updatedAt: updatedAt,
+            ),
+          );
+    } else {
+      await (_db.update(_db.sleepLogs)..where((s) => s.id.equals(id))).write(
+        SleepLogsCompanion(
+          sleepDate: Value(sleepDate),
+          bedtime: Value(bedtime),
+          wakeTime: Value(wakeTime),
+          updatedAt: Value(updatedAt),
+          isDeleted: const Value(false),
+        ),
+      );
+    }
+    return true;
+  }
+
   static String? _string(Object? value) => value is String ? value : null;
 
   static String _requireString(JsonMap d, String key) {
@@ -642,6 +688,17 @@ class PullApplier {
       return value;
     }
     throw FormatException(key);
+  }
+
+  /// Jam `HH:mm` atau `HH:mm:ss` dari server, disimpan sebagai `HH:mm`.
+  static String _requireClock(JsonMap d, String key) {
+    final String value = _requireString(d, key);
+    final RegExpMatch? match = RegExp(r'^([01]\d|2[0-3]):([0-5]\d)(:[0-5]\d)?$')
+        .firstMatch(value);
+    if (match == null) {
+      throw FormatException(key);
+    }
+    return '${match[1]}:${match[2]}';
   }
 
   static int _requireInt(JsonMap d, String key) {

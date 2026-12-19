@@ -89,7 +89,8 @@ abstract final class AppTexts {
   static const String changePasswordRepeat = 'Ulangi kata sandi baru';
   static const String changePasswordCurrentEmpty =
       'Isi kata sandi saat ini dulu, ya.';
-  static const String changePasswordMismatch = 'Kata sandi belum sama. Coba lagi ya.';
+  static const String changePasswordMismatch =
+      'Kata sandi belum sama. Coba lagi ya.';
   static const String changePasswordSave = 'Simpan kata sandi';
 
   // Pindahkan tugas (alternatif seret kartu).
@@ -128,7 +129,8 @@ abstract final class AppTexts {
       'Jawab dua pertanyaan singkat, nanti kami tempatkan di kuadran yang pas.';
   static const String importanceQ1 = 'Apakah tugas ini penting?';
   static const String importanceYes = 'Penting';
-  static const String importanceYesHint = 'Berpengaruh pada nilai atau tujuanmu.';
+  static const String importanceYesHint =
+      'Berpengaruh pada nilai atau tujuanmu.';
   static const String importanceNo = 'Tidak terlalu';
   static const String importanceNoHint = 'Boleh ditunda atau dilewati.';
   static const String importanceQ2 = 'Apakah tugas ini mendesak?';
@@ -673,8 +675,7 @@ abstract final class AppTexts {
       'sekitar $sessions sesi Pomodoro';
   static const String noteSheetTitle = 'Catatan';
   static const String noteLinkTitle = 'Hubungkan ke catatan belajar';
-  static const String noteLinkPickerHint =
-      'Pilih satu atau beberapa catatan.';
+  static const String noteLinkPickerHint = 'Pilih satu atau beberapa catatan.';
   static const String noteLinkEmpty = 'Belum ada catatan belajar.';
   static const String noteMoveTitle = 'Pindahkan catatan?';
   static const String noteMoveBody =
@@ -1558,31 +1559,61 @@ abstract final class AppTexts {
   static String statsTaskCount(int n) => '$n tugas';
   static String statsDuration(int seconds) {
     final int minutes = seconds ~/ 60;
-    return minutes < 60
-        ? '${minutes}m'
-        : '${minutes ~/ 60}j ${minutes % 60}m';
+    return minutes < 60 ? '${minutes}m' : '${minutes ~/ 60}j ${minutes % 60}m';
   }
 
   static const List<String> statsDays = <String>[
-    'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min',
+    'Sen',
+    'Sel',
+    'Rab',
+    'Kam',
+    'Jum',
+    'Sab',
+    'Min',
   ];
   static const List<String> statsMonths = <String>[
-    'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
-    'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des',
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'Mei',
+    'Jun',
+    'Jul',
+    'Agu',
+    'Sep',
+    'Okt',
+    'Nov',
+    'Des',
   ];
   static String statsRange(DateTime from, DateTime to) =>
       '${from.day} ${statsMonths[from.month - 1]} - '
       '${to.day} ${statsMonths[to.month - 1]}';
   static const List<String> statsDayNames = <String>[
-    'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu',
+    'Senin',
+    'Selasa',
+    'Rabu',
+    'Kamis',
+    'Jumat',
+    'Sabtu',
+    'Minggu',
   ];
   static String statsSummary(int n, List<String> days) =>
       '$n tugas selesai, terbanyak di ${days.join(' dan ')}.';
 
   // Statistik, tab Bulan ini.
   static const List<String> statsMonthNames = <String>[
-    'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
-    'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember',
+    'Januari',
+    'Februari',
+    'Maret',
+    'April',
+    'Mei',
+    'Juni',
+    'Juli',
+    'Agustus',
+    'September',
+    'Oktober',
+    'November',
+    'Desember',
   ];
   static String statsMonthTitle(DateTime month) =>
       '${statsMonthNames[month.month - 1]} ${month.year}';
@@ -1651,7 +1682,12 @@ abstract final class AppTexts {
       'Kamu paling fokus di $part hari. Coba jadwalkan tugas berat di jam '
       'itu.';
   static const List<String> focusTimeDayParts = <String>[
-    'pagi', 'pagi', 'siang', 'sore', 'malam', 'malam',
+    'pagi',
+    'pagi',
+    'siang',
+    'sore',
+    'malam',
+    'malam',
   ];
   static String focusTimeWindowTotal(String range, int seconds) => seconds == 0
       ? 'Belum ada sesi fokus di jam $range.'
@@ -1676,7 +1712,8 @@ abstract final class AppTexts {
   static const String sleepStatsAvgBed = 'Jam tidur rata-rata';
   static const String sleepStatsAvgWake = 'Bangun rata-rata';
   static const String sleepStatsConflicts = 'Bentrok jam tidur';
-  static const String sleepStatsStepTitle = 'Satu langkah kecil untuk malam ini';
+  static const String sleepStatsStepTitle =
+      'Satu langkah kecil untuk malam ini';
   static String sleepStatsStepBody(String bedtime) =>
       'Geser tugas yang melewati jam ${clockText(bedtime)} ke besok pagi. '
       'Tidurmu juga penting.';
@@ -1704,7 +1741,9 @@ abstract final class AppTexts {
   static const String recapBestLabel = 'Bagian terbaik';
   static const String recapMoodTitle = 'Bagaimana perasaanmu minggu ini?';
   static const List<String> recapMoods = <String>[
-    'Capek', 'Biasa saja', 'Senang',
+    'Capek',
+    'Biasa saja',
+    'Senang',
   ];
   static const String recapMoodNote =
       'Hanya untuk refleksi. Tidak pernah dinilai atau dibagikan.';
@@ -1725,11 +1764,15 @@ abstract final class AppTexts {
   static const String shareTagline = 'Atur tugas, tetap tenang.';
   static const String shareStyleTitle = 'Gaya kartu';
   static const List<String> shareStyles = <String>[
-    'Ringkas', 'Kategori', 'Fokus',
+    'Ringkas',
+    'Kategori',
+    'Fokus',
   ];
   static const String shareShowTitle = 'Tampilkan di kartu';
   static const List<String> shareOptions = <String>[
-    'Nama tugas', 'Data tidur', 'Namaku',
+    'Nama tugas',
+    'Data tidur',
+    'Namaku',
   ];
   static const String shareOptionNote =
       'Kartu tetap bersih tanpa detail pribadi';

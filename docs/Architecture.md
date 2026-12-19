@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Architecture
-Version: 1.18 | Status: Draft | Last updated: 2026-12-17
+Version: 1.19 | Status: Draft | Last updated: 2026-12-18
 Depends on: PRD Relaxplan Mobile, Architecture RelaxMate Mobile, Architecture RelaxBoss (web), Schema Relaxplan Mobile, Rules Relaxplan Mobile | Owner: Founder (solo developer)
 
 Label: `[Verified]` ada sumber (untuk bagian yang disalin dari RelaxMate: Architecture RelaxMate Mobile), `[Inference]` kesimpulan, `[Assumption]` bisa diubah. **Belum ada kode Relaxplan**; semua yang tidak berlabel `[Verified]` adalah rencana dan harus diperbarui mengikuti kode begitu ada (bila berbeda dari kode, kode yang benar). Kedalaman: **Lite**. Dokumen ini hanya mengatur sisi mobile dan tambahan di backend. Subsistem AI (rotasi key, `ChatCompletionClient`, `CrisisDetector`), enkripsi, dan admin tetap di Architecture web dan tidak diulang.
@@ -854,6 +854,15 @@ Tanpa tampilan (UI di TASK-P101). Drift skema 8: tabel `attachments` (metadata; 
 - **Catatan audit:** `tool/privacy_audit.mjs` memberi WARN pada akses `File(...)` dan `writeAsBytes` (RULE-P031 ditinjau: hanya folder privat aplikasi). Pemilih berkas belum ada: OQ-P83.
 - **`[Assumption]`:** tipe diperiksa dari ekstensi sebelum unggah (server memeriksa isi); `mime` lokal diganti jawaban server.
 
+### 6.61 Catatan tidur, sisi data (TASK-P122; FR-P035, OQ-P99a, OQ-P115a) `[Unverified: kode dan tes ditulis 2026-12-18; `build_runner`, `analyze`, `test` belum dijalankan founder]`
+
+Tanpa tampilan (UI di TASK-P123). Drift skema 9: tabel `sleep_logs` (ENT-L07); kursor pull dibuang saat naik skema. `SyncEntity` bertambah `sleepLog` (`sleep_log`), dua arah lewat `outbox`; `PullApplier` menyimpan jam server `HH:mm:ss` sebagai `HH:mm` dan menghitung jam yang bukan jam sebagai tidak valid.
+
+- **Repository:** `SleepLogRepository.save` (satu catatan per tanggal bangun: tanggal yang sudah ada diubah, bukan ditambah; jam dan durasi 1..16 jam diperiksa, nilai salah dilempar `ArgumentError`), `deleteByDate` (menghapus juga baris kembar), `watchAll`, `watchByDate`. Provider di `features/sleep/state/sleep_log_providers.dart`.
+- **Hitungan murni:** `SleepLogValues` (durasi, validasi) dan `SleepStats` (`collapseByDate`, `minutesByDate`, `summarize`: rata-rata durasi, jam tidur, dan jam bangun; tanpa catatan nilainya `null`, bukan nol).
+- **`[Assumption]`:** jam tidur sebelum tengah hari dihitung setelah tengah malam saat dirata-rata (23:30 dan 00:30 menjadi 00:00); batas durasi 1 sampai 16 jam (OQ-P116).
+- **Privasi:** data tidur tidak masuk log (RULE-P040) dan tidak ke AI (RULE-P082).
+
 ## 7. Autentikasi (Sanctum Personal Access Token)
 
 | Hal | Keputusan |
@@ -1176,6 +1185,7 @@ Alat pengembangan di luar aplikasi: Node.js untuk `tool/mock_api.mjs` dan `tool/
 | 1.16 | 2026-12-16 | TASK-P098 (SCR-P13): jam belajar favorit dan Ingatkan saya di formulir Bagi dengan AI (6.23). Belum diuji. |
 | 1.17 | 2026-12-17 | TASK-P099 (server): API-P004 sampai P006 dan P011, entitas sinkron `link` dan `attachment`, batas lampiran di `GET /config`. Klien menyusul di TASK-P100. Belum diuji. |
 | 1.18 | 2026-12-17 | TASK-P100: Drift skema 8 (`attachments`, `attachment_links`), entitas sinkron `link` dan `attachment`, `AttachmentUploader`, repository lampiran dan tautan, dependency `path_provider` (6.60). Belum dijalankan. |
+| 1.19 | 2026-12-18 | TASK-P122: Drift skema 9 (`sleep_logs`), entitas sinkron `sleep_log`, `SleepLogRepository`, `SleepStats` (6.61). Belum dijalankan. |
 | 1.19 | 2026-12-17 | TASK-P101: dependency `file_picker` (pemilih sistem, tanpa izin; RULE-P041), `AttachmentPicker`, sheet Lampiran di formulir tugas; berkas ditampung lalu diantre setelah tugas tersimpan. Belum dijalankan. |
 | 1.20 | 2026-12-17 | TASK-P101b: dependency `open_filex`, rute `/attachment/:id` (Penampil Dokumen), `AttachmentOpener`, manifest membuang izin penyimpanan ikutan. Belum dijalankan. |
 | 1.21 | 2026-12-17 | TASK-P101c: `attachmentsOfOwnerProvider` (tugas dan catatan), `AttachmentsListSection`, `AttachmentFormActions`; formulir Catatan memakai sheet Lampiran. Belum dijalankan. |

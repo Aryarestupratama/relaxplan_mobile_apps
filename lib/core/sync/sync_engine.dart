@@ -315,6 +315,10 @@ class SyncEngine {
       case SyncEntity.link:
         await (_db.update(_db.attachmentLinks)..where((l) => l.id.equals(id)))
             .write(AttachmentLinksCompanion(updatedAt: Value(updatedAt)));
+      case SyncEntity.sleepLog:
+        await (_db.update(_db.sleepLogs)..where((s) => s.id.equals(id))).write(
+          SleepLogsCompanion(updatedAt: Value(updatedAt)),
+        );
       case SyncEntity.attachment:
         // Hanya baca: tidak pernah ada mutasi `attachment` di antrean.
         break;

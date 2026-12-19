@@ -16,12 +16,18 @@ void main() {
       'note',
       'link',
       'attachment',
+      'sleep_log',
     ]);
   });
 
   test('link dan attachment dikenal (Fase 3, TASK-P100)', () {
     expect(SyncEntity.fromWire('link'), SyncEntity.link);
     expect(SyncEntity.fromWire('attachment'), SyncEntity.attachment);
+  });
+
+  test('sleep_log dikenal (Fase 3, TASK-P122)', () {
+    expect(SyncEntity.fromWire('sleep_log'), SyncEntity.sleepLog);
+    expect(SyncEntity.fromWire('sleepLog'), isNull);
   });
 
   test('fromWire mengenali nama kontrak, bukan nama Dart', () {

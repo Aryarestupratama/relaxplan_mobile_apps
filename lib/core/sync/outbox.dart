@@ -21,7 +21,10 @@ enum SyncEntity {
 
   /// Metadata lampiran berkas: hanya dibaca lewat pull. Berkasnya naik dan
   /// turun lewat API-P004 sampai P006, jadi tidak pernah masuk antrean.
-  attachment('attachment');
+  attachment('attachment'),
+
+  /// Catatan tidur manual (TASK-P122, FR-P035).
+  sleepLog('sleep_log');
 
   const SyncEntity(this.wireName);
 
