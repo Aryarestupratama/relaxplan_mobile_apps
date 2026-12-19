@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:relaxplan/core/router/app_routes.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
 import 'package:relaxplan/features/shell/state/nav_tab.dart';
@@ -10,7 +11,8 @@ import 'package:relaxplan/shared/widgets/app_bottom_nav_bar.dart';
 import 'package:relaxplan/shared/widgets/app_nav_item.dart';
 
 /// Kerangka layar utama dengan navigasi bawah (CMP-P06, OQ-DP2): Beranda,
-/// Jadwal, "+" (Tambah tugas), Fokus, dan Catatan. Hanya rute tab yang
+/// Jadwal, "+" (Tambah tugas; di tab Catatan menjadi Tambah catatan), Fokus,
+/// dan Catatan. Hanya rute tab yang
 /// berada di dalam kerangka ini; layar lain (Detail tugas, Pengaturan,
 /// Pencarian, Bagi dengan AI, dan seterusnya) dibuka di atasnya sehingga
 /// bar tertutup.
@@ -45,6 +47,7 @@ class MainShell extends StatelessWidget {
   Widget build(BuildContext context) {
     final NavTab? current = NavTab.fromPath(location);
     final int? selected = current == null ? null : _tabs.indexOf(current);
+    final bool onNotes = current == NavTab.notes;
 
     return Scaffold(
       // Layar di dalamnya mengatur sendiri ruang papan ketik.
@@ -54,8 +57,11 @@ class MainShell extends StatelessWidget {
         items: _items,
         selectedIndex: selected,
         onSelected: (int index) => context.go(_tabs[index].path),
-        onAdd: () => unawaited(openTaskForm(context)),
-        addLabel: AppTexts.addTask,
+        // Di tab Catatan, "+" menambah catatan; tab lain menambah tugas.
+        onAdd: onNotes
+            ? () => unawaited(context.push(AppRoutes.noteNew))
+            : () => unawaited(openTaskForm(context)),
+        addLabel: onNotes ? AppTexts.noteAdd : AppTexts.addTask,
       ),
     );
   }

@@ -73,12 +73,6 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
                     ),
                   ),
                 ),
-                if (!_tracker)
-                  _headerButton(
-                    AppTexts.noteAdd,
-                    RbIcons.add,
-                    AppRoutes.noteNew,
-                  ),
                 _headerButton(
                   AppTexts.noteSearchOpen,
                   RbIcons.search,

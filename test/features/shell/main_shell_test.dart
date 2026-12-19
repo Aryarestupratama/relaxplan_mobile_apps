@@ -46,6 +46,10 @@ GoRouter _router({String initial = AppRoutes.home}) {
         ],
       ),
       GoRoute(
+        path: AppRoutes.noteNew,
+        builder: (context, state) => page('catatan-baru'),
+      ),
+      GoRoute(
         path: AppRoutes.taskDetail,
         builder: (context, state) =>
             page('detail:${state.pathParameters['id']}'),
@@ -144,6 +148,18 @@ void main() {
 
     expect(find.text('Nama tugas'), findsOneWidget);
     expect(find.byKey(const Key('task_save_button')), findsOneWidget);
+  });
+
+  testWidgets('di tab Catatan tombol + membuka formulir catatan baru', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_app(_router(initial: AppRoutes.notes)));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('nav_add_button')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('layar:catatan-baru'), findsOneWidget);
   });
 
   testWidgets('layar di luar tab menutup bar', (tester) async {
