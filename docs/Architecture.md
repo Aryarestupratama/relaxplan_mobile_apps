@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Architecture
-Version: 1.25 | Status: Draft | Last updated: 2026-12-19
+Version: 1.26 | Status: Draft | Last updated: 2026-12-19
 Depends on: PRD Relaxplan Mobile, Architecture RelaxMate Mobile, Architecture RelaxBoss (web), Schema Relaxplan Mobile, Rules Relaxplan Mobile | Owner: Founder (solo developer)
 
 Label: `[Verified]` ada sumber (untuk bagian yang disalin dari RelaxMate: Architecture RelaxMate Mobile), `[Inference]` kesimpulan, `[Assumption]` bisa diubah. **Belum ada kode Relaxplan**; semua yang tidak berlabel `[Verified]` adalah rencana dan harus diperbarui mengikuti kode begitu ada (bila berbeda dari kode, kode yang benar). Kedalaman: **Lite**. Dokumen ini hanya mengatur sisi mobile dan tambahan di backend. Subsistem AI (rotasi key, `ChatCompletionClient`, `CrisisDetector`), enkripsi, dan admin tetap di Architecture web dan tidak diulang.
@@ -890,6 +890,10 @@ Drift skema 11: `tasks.is_important` dan `is_urgent` (boolean nullable; kosong =
 
 `PriorityMethodScreen` (`/settings/priority`) kini `ConsumerStatefulWidget`: pilihan awal dari `settings.priority_method` (`matrix` = Penting & mendesak, selain itu Prioritas biasa), diikuti pengguna sampai ia menyentuh pilihan. Simpan memanggil `SettingsActions.setPriorityMethod` (hanya `level` atau `matrix`, lewat `SettingsChanges.priorityMethod`; tertulis ke antrean `settings` dan ikut sinkron). Gagal: Snack `settingsSaveFailed` dan tetap di layar. Berhasil: `level` kembali; `matrix` masih membuka Eisenhower seperti sebelumnya, sementara sampai P135 (Eisenhower belum ada di Pilih tampilan). Mengganti cara tidak mengubah penilaian atau prioritas tugas. Tanpa teks atau tata letak baru.
 
+### 6.67 Kanban: seret kartu antar kolom (TASK-P134; FR-P041) `[Unverified: kode dan tes ditulis 2026-12-19; `analyze` dan `test` belum dijalankan founder]`
+
+Ikon pegangan kartu di `KanbanScreen` kini `Draggable<Task>`; chip kolom (Belum, Dikerjakan, Selesai) adalah `DragTarget<Task>` yang menolak kolom asal dan menyorot tepi saat dilewati. Jatuh ke chip memanggil `TaskActions.setStatus` (status 0, 1, 2; `completed_at` diisi atau dikosongkan oleh `TaskRepository.setStatus`, tidak ada aturan baru). Pindah ke Selesai menampilkan Snack dengan Batalkan (kembali ke status sebelumnya); pindah lain tanpa Snack. Mengetuk pegangan tetap membuka sheet "Pindahkan tugas" (alternatif, termasuk menyelesaikan subtugas); keduanya lewat satu fungsi `_changeStatus`. Batas 3 Dikerjakan hanya saran. `[Assumption]` sasaran jatuh berupa chip karena satu kolom per halaman; tidak ada geser halaman otomatis saat menyeret (OQ-P106). Tanpa teks atau tata letak baru selain tepi sorot dan kartu seret berisi judul.
+
 ## 7. Autentikasi (Sanctum Personal Access Token)
 
 | Hal | Keputusan |
@@ -1223,3 +1227,4 @@ Alat pengembangan di luar aplikasi: Node.js untuk `tool/mock_api.mjs` dan `tool/
 | 1.23 | 2026-12-19 | TASK-P127: `split_minutes_suggestion.dart` (usulan waktu per hari dari estimasi, murni); `SplitPrefill`, `SplitDraft`, `SplitRequest`, `SplitResult` membawa estimasi dan kekurangan (FR-P012a). Tanpa paket, skema Drift, atau tampilan baru. Belum dijalankan. |
 | 1.24 | 2026-12-19 | TASK-P131: Drift skema 11 (`tasks.is_important`, `is_urgent`), sinkron penilaian, `TaskRepository.setAssessment`, `quadrantOf` memakai penilaian (6.65). Belum dijalankan. |
 | 1.25 | 2026-12-19 | TASK-P132: `SettingsActions.setPriorityMethod`, layar Cara menilai prioritas menyimpan `priority_method` (6.66). Belum dijalankan. |
+| 1.26 | 2026-12-19 | TASK-P134: seret kartu Kanban ke chip kolom (6.67). Belum dijalankan. |

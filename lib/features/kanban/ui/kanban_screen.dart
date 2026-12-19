@@ -26,9 +26,11 @@ import 'package:relaxplan/shared/widgets/surface_card.dart';
 /// Batas saran tugas yang dikerjakan bersamaan; hanya saran lembut (OQ-P106).
 const int kKanbanSoftLimit = 3;
 
-/// Tampilan Kanban (mockup): satu kolom status per halaman. Memindahkan kartu
-/// lewat ikon pegangan memakai status tugas yang sudah ada (belum, dikerjakan,
-/// selesai); seret langsung belum ada.
+/// Tampilan Kanban (mockup): satu kolom status per halaman. Kartu dipindah
+/// dengan menyeret ikon pegangan ke chip kolom tujuan di atas (FR-P041,
+/// TASK-P134), atau mengetuk pegangan untuk membuka sheet "Pindahkan tugas"
+/// sebagai alternatif. Keduanya memakai status tugas yang sudah ada (belum,
+/// dikerjakan, selesai).
 class KanbanScreen extends ConsumerStatefulWidget {
   const KanbanScreen({super.key});
 
@@ -47,6 +49,8 @@ class _KanbanScreenState extends ConsumerState<KanbanScreen> {
     viewportFraction: 0.94,
   );
   int _index = 1;
+
+  static const double _feedbackWidth = 220;
 
   @override
   void dispose() {
@@ -75,9 +79,19 @@ class _KanbanScreenState extends ConsumerState<KanbanScreen> {
     if (choice == null || !mounted) {
       return;
     }
+    await _changeStatus(task, choice.status, finishSubtasks: choice.finishSubtasks);
+  }
+
+  /// Mengubah status tugas (sheet maupun seret). Selesai mengisi
+  /// `completed_at`, kolom lain mengosongkannya (aturan di repository).
+  Future<void> _changeStatus(
+    Task task,
+    int status, {
+    bool finishSubtasks = false,
+  }) async {
     final actions = ref.read(taskActionsProvider);
     final int previous = task.status;
-    final bool ok = await actions.setStatus(task.id, choice.status);
+    final bool ok = await actions.setStatus(task.id, status);
     if (!mounted) {
       return;
     }
@@ -85,7 +99,7 @@ class _KanbanScreenState extends ConsumerState<KanbanScreen> {
       Snack.show(context, AppTexts.errorGeneric);
       return;
     }
-    if (choice.finishSubtasks) {
+    if (finishSubtasks) {
       final subActions = ref.read(subtaskActionsProvider);
       final List<Subtask> subs =
           ref.read(subtasksOfTaskProvider(task.id)).value ?? <Subtask>[];
@@ -93,7 +107,7 @@ class _KanbanScreenState extends ConsumerState<KanbanScreen> {
         await subActions.setDone(sub.id, done: true);
       }
     }
-    if (choice.status == TaskStatus.done && mounted) {
+    if (status == TaskStatus.done && mounted) {
       Snack.show(
         context,
         AppTexts.taskDoneSnack,
@@ -147,11 +161,19 @@ class _KanbanScreenState extends ConsumerState<KanbanScreen> {
               ],
               Align(
                 alignment: Alignment.centerRight,
-                child: IconButton(
-                  key: Key('kanban_handle_${t.id}'),
-                  tooltip: AppTexts.kanbanMove(t.title),
-                  onPressed: () => _move(t, categories[t.categoryId]),
-                  icon: const Icon(RbIcons.dragHandle, size: RbSize.iconSmall),
+                child: Draggable<Task>(
+                  data: t,
+                  dragAnchorStrategy: (_, _, _) => Offset(_feedbackWidth / 2, 24),
+                  feedback: _DragFeedback(title: t.title),
+                  child: IconButton(
+                    key: Key('kanban_handle_${t.id}'),
+                    tooltip: AppTexts.kanbanMove(t.title),
+                    onPressed: () => _move(t, categories[t.categoryId]),
+                    icon: const Icon(
+                      RbIcons.dragHandle,
+                      size: RbSize.iconSmall,
+                    ),
+                  ),
                 ),
               ),
             ],
@@ -225,16 +247,35 @@ class _KanbanScreenState extends ConsumerState<KanbanScreen> {
                   for (int i = 0; i < _columns.length; i++)
                     Padding(
                       padding: EdgeInsets.only(right: space.sm),
-                      child: ChoiceChip(
-                        key: Key('kanban_chip_${_columns[i]}'),
-                        label: Text(
-                          '${_label(_columns[i])} ${of(_columns[i]).length}',
+                      child: DragTarget<Task>(
+                        onWillAcceptWithDetails: (details) =>
+                            details.data.status != _columns[i],
+                        onAcceptWithDetails: (details) => unawaited(
+                          _changeStatus(details.data, _columns[i]),
                         ),
-                        selected: _index == i,
-                        onSelected: (_) => _pages.animateToPage(
-                          i,
-                          duration: const Duration(milliseconds: 250),
-                          curve: Curves.easeOut,
+                        builder: (context, candidates, rejected) => DecoratedBox(
+                          decoration: ShapeDecoration(
+                            shape: StadiumBorder(
+                              side: BorderSide(
+                                width: 2,
+                                color: candidates.isEmpty
+                                    ? Colors.transparent
+                                    : colors.primary,
+                              ),
+                            ),
+                          ),
+                          child: ChoiceChip(
+                            key: Key('kanban_chip_${_columns[i]}'),
+                            label: Text(
+                              '${_label(_columns[i])} ${of(_columns[i]).length}',
+                            ),
+                            selected: _index == i,
+                            onSelected: (_) => _pages.animateToPage(
+                              i,
+                              duration: const Duration(milliseconds: 250),
+                              curve: Curves.easeOut,
+                            ),
+                          ),
                         ),
                       ),
                     ),
@@ -260,6 +301,31 @@ class _KanbanScreenState extends ConsumerState<KanbanScreen> {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Kartu kecil yang mengikuti jari saat seret (hanya judul tugas).
+class _DragFeedback extends StatelessWidget {
+  const _DragFeedback({required this.title});
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.transparent,
+      child: SizedBox(
+        width: _KanbanScreenState._feedbackWidth,
+        child: SurfaceCard(
+          child: Text(
+            title,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: context.rbText.h3,
+          ),
         ),
       ),
     );
