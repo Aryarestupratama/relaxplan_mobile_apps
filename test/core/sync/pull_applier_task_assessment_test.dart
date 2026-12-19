@@ -35,7 +35,9 @@ void main() {
 
   test('pull menyimpan penilaian dan dapat mengosongkannya lagi', () async {
     await applier.apply(
-      <JsonMap>[_task('2026-12-19T09:00:00.000000Z', important: true, urgent: false)],
+      <JsonMap>[
+        _task('2026-12-19T09:00:00.000000Z', important: true, urgent: false),
+      ],
       pendingKeys: none,
       forceKeys: none,
     );

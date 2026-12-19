@@ -98,10 +98,7 @@ void main() {
       expect(_suggest(estimate: 0, deadline: '2026-12-10'), isNull);
       expect(_suggest(estimate: 1441, deadline: '2026-12-10'), isNull);
       expect(_suggest(estimate: 600, deadline: '2026-12-05'), isNull);
-      expect(
-        _suggest(estimate: 600, deadline: _today, skip: <int>{7}),
-        isNull,
-      );
+      expect(_suggest(estimate: 600, deadline: _today, skip: <int>{7}), isNull);
     });
   });
 
@@ -131,18 +128,21 @@ void main() {
       expect(withEstimate.toJson()['estimate_minutes'], 300);
     });
 
-    test('estimate_shortfall_minutes dibaca; hilang atau bukan positif null', () {
-      int? read(Object? shortfall) =>
-          SplitResult.tryParse(_data(shortfall: shortfall))
-              ?.estimateShortfallMinutes;
+    test(
+      'estimate_shortfall_minutes dibaca; hilang atau bukan positif null',
+      () {
+        int? read(Object? shortfall) =>
+            SplitResult.tryParse(_data(shortfall: shortfall))
+                ?.estimateShortfallMinutes;
 
-      expect(read(375), 375);
-      expect(SplitResult.tryParse(_data())?.estimateShortfallMinutes, isNull);
-      expect(SplitResult.tryParse(_data()), isNotNull);
-      expect(read(null), isNull);
-      expect(read(0), isNull);
-      expect(read('x'), isNull);
-    });
+        expect(read(375), 375);
+        expect(SplitResult.tryParse(_data())?.estimateShortfallMinutes, isNull);
+        expect(SplitResult.tryParse(_data()), isNotNull);
+        expect(read(null), isNull);
+        expect(read(0), isNull);
+        expect(read('x'), isNull);
+      },
+    );
   });
 
   group('validasi estimasi', () {
@@ -231,7 +231,8 @@ void main() {
       final SplitController controller = container.read(
         splitControllerProvider(prefill).notifier,
       );
-      SplitDraft draft() => container.read(splitControllerProvider(prefill)).draft;
+      SplitDraft draft() =>
+          container.read(splitControllerProvider(prefill)).draft;
 
       controller.edit(draft().copyWith(deadline: '2026-12-11'));
       expect(draft().minutes, 100); // 6 hari
@@ -249,7 +250,8 @@ void main() {
       final SplitController controller = container.read(
         splitControllerProvider(prefill).notifier,
       );
-      SplitDraft draft() => container.read(splitControllerProvider(prefill)).draft;
+      SplitDraft draft() =>
+          container.read(splitControllerProvider(prefill)).draft;
 
       controller.edit(draft().copyWith(minutes: 90));
       expect(draft().minutes, 90);
@@ -276,26 +278,30 @@ void main() {
       expect(container.read(splitControllerProvider(none)).draft.minutes, 60);
     });
 
-    test('useSuggestedMinutes mengembalikan usulan dan membuka hitung ulang', () {
-      final ProviderContainer container = _container(prefill);
-      final SplitController controller = container.read(
-        splitControllerProvider(prefill).notifier,
-      );
-      SplitDraft draft() => container.read(splitControllerProvider(prefill)).draft;
+    test(
+      'useSuggestedMinutes mengembalikan usulan dan membuka hitung ulang',
+      () {
+        final ProviderContainer container = _container(prefill);
+        final SplitController controller = container.read(
+          splitControllerProvider(prefill).notifier,
+        );
+        SplitDraft draft() =>
+            container.read(splitControllerProvider(prefill)).draft;
 
-      controller.edit(draft().copyWith(minutes: 30));
-      expect(draft().minutesEdited, isTrue);
-      expect(controller.estimateStatus()?.short, isTrue);
+        controller.edit(draft().copyWith(minutes: 30));
+        expect(draft().minutesEdited, isTrue);
+        expect(controller.estimateStatus()?.short, isTrue);
 
-      controller.useSuggestedMinutes();
-      expect(draft().minutes, 120);
-      expect(draft().minutesEdited, isFalse);
-      expect(controller.estimateStatus()?.enough, isTrue);
+        controller.useSuggestedMinutes();
+        expect(draft().minutes, 120);
+        expect(draft().minutesEdited, isFalse);
+        expect(controller.estimateStatus()?.enough, isTrue);
 
-      // Hitung ulang berjalan lagi setelah kembali ke saran.
-      controller.edit(draft().copyWith(deadline: '2026-12-11'));
-      expect(draft().minutes, 100);
-    });
+        // Hitung ulang berjalan lagi setelah kembali ke saran.
+        controller.edit(draft().copyWith(deadline: '2026-12-11'));
+        expect(draft().minutes, 100);
+      },
+    );
 
     test('tenggat baru mengisi usulan bila awalnya kosong', () {
       const SplitPrefill noDeadline = SplitPrefill(estimateMinutes: 600);

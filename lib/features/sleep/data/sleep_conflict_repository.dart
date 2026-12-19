@@ -79,9 +79,7 @@ abstract final class SleepConflictStats {
     return count(
       records,
       fromDate: FloatingTime.formatDate(DateTime(month.year, month.month, 1)),
-      toDate: FloatingTime.formatDate(
-        DateTime(month.year, month.month + 1, 0),
-      ),
+      toDate: FloatingTime.formatDate(DateTime(month.year, month.month + 1, 0)),
     );
   }
 }

@@ -79,7 +79,10 @@ abstract final class SplitMinutesSuggestion {
 
   /// Keadaan estimasi untuk keterangan di formulir (FR-P012a); `null` bila
   /// tugas tanpa estimasi yang sah. Murni dan dihitung di perangkat.
-  static SplitEstimateStatus? statusOf(SplitDraft draft, {required String today}) {
+  static SplitEstimateStatus? statusOf(
+    SplitDraft draft, {
+    required String today,
+  }) {
     final int? estimate = draft.estimateMinutes;
     if (estimate == null ||
         estimate < AppConstants.estimateMinMinutes ||

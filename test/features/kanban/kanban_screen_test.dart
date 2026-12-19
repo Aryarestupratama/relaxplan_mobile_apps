@@ -79,12 +79,16 @@ Widget _app(_FakeActions actions) {
 
 /// Menyeret pegangan kartu [taskId] ke chip kolom [status].
 Future<void> _dragToChip(WidgetTester tester, String taskId, int status) async {
-  final Offset start = tester.getCenter(find.byKey(Key('kanban_handle_$taskId')));
+  final Offset start = tester.getCenter(
+    find.byKey(Key('kanban_handle_$taskId')),
+  );
   final TestGesture gesture = await tester.startGesture(start);
   await tester.pump();
   await gesture.moveBy(const Offset(0, -40));
   await tester.pump();
-  await gesture.moveTo(tester.getCenter(find.byKey(Key('kanban_chip_$status'))));
+  await gesture.moveTo(
+    tester.getCenter(find.byKey(Key('kanban_chip_$status'))),
+  );
   await tester.pump();
   await gesture.up();
   await tester.pumpAndSettle();

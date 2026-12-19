@@ -125,10 +125,7 @@ void main() {
       );
 
       expect(find.byKey(const Key('split_shortfall_card')), findsOneWidget);
-      expect(
-        find.text(AppTexts.splitShortfallTitle(150, 600)),
-        findsOneWidget,
-      );
+      expect(find.text(AppTexts.splitShortfallTitle(150, 600)), findsOneWidget);
       expect(find.text(AppTexts.splitShortfallHint), findsOneWidget);
       expect(find.text(AppTexts.splitPlanEnough(150)), findsNothing);
       expect(find.text('Pakai 2 jam'), findsOneWidget);
@@ -138,33 +135,36 @@ void main() {
   });
 
   group('Pratinjau', () {
-    SplitResult result({Object? shortfall}) => SplitResult.tryParse(
-      <String, Object?>{
-        'method': 'even_spread',
-        'ai_text': true,
-        'items': <Object?>[
-          <String, Object?>{
-            'date': '2026-12-15',
-            'portion_percent': 50,
-            'minutes': 75,
-            'title': 'Kerangka',
-            'description': '',
-          },
-          <String, Object?>{
-            'date': '2026-12-16',
-            'portion_percent': 50,
-            'minutes': 75,
-            'title': 'Olah data',
-            'description': '',
-          },
-        ],
-        'skipped': <Object?>[],
-        'remaining_today': 9,
-        'estimate_shortfall_minutes': shortfall,
-      },
-    )!;
+    SplitResult result({Object? shortfall}) =>
+        SplitResult.tryParse(<String, Object?>{
+          'method': 'even_spread',
+          'ai_text': true,
+          'items': <Object?>[
+            <String, Object?>{
+              'date': '2026-12-15',
+              'portion_percent': 50,
+              'minutes': 75,
+              'title': 'Kerangka',
+              'description': '',
+            },
+            <String, Object?>{
+              'date': '2026-12-16',
+              'portion_percent': 50,
+              'minutes': 75,
+              'title': 'Olah data',
+              'description': '',
+            },
+          ],
+          'skipped': <Object?>[],
+          'remaining_today': 9,
+          'estimate_shortfall_minutes': shortfall,
+        })!;
 
-    Future<void> pump(WidgetTester tester, SplitResult r, VoidCallback onEdit) async {
+    Future<void> pump(
+      WidgetTester tester,
+      SplitResult r,
+      VoidCallback onEdit,
+    ) async {
       await initializeDateFormatting('id');
       tester.view.physicalSize = const Size(800, 2600);
       tester.view.devicePixelRatio = 1;
@@ -201,10 +201,7 @@ void main() {
       await pump(tester, result(shortfall: 210), () => back++);
 
       expect(find.byKey(const Key('split_preview_shortfall')), findsOneWidget);
-      expect(
-        find.text(AppTexts.splitShortfallTitle(150, 360)),
-        findsOneWidget,
-      );
+      expect(find.text(AppTexts.splitShortfallTitle(150, 360)), findsOneWidget);
       await tester.tap(find.byKey(const Key('split_preview_add_time')));
       expect(back, 1);
     });

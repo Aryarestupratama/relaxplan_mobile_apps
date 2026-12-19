@@ -329,11 +329,7 @@ class SplitController extends Notifier<SplitState> {
     );
     final SplitRequest? request = SplitFormValidator.toRequest(draft);
     if (errors.hasAny || request == null) {
-      state = SplitState(
-        draft: draft,
-        errors: errors,
-        notice: errors.estimate,
-      );
+      state = SplitState(draft: draft, errors: errors, notice: errors.estimate);
       return;
     }
     state = SplitState(draft: draft, submitting: true);

@@ -32,20 +32,23 @@ void main() {
     return jsonDecode(last.payloadJson) as Map<String, Object?>;
   }
 
-  test('tugas baru tanpa penilaian: kolom kosong, prioritas dari draf', () async {
-    await tasks.create(
-      const TaskDraft(title: 'A', priority: TaskPriority.high),
-    );
+  test(
+    'tugas baru tanpa penilaian: kolom kosong, prioritas dari draf',
+    () async {
+      await tasks.create(
+        const TaskDraft(title: 'A', priority: TaskPriority.high),
+      );
 
-    final Task task = await only();
-    expect(task.isImportant, isNull);
-    expect(task.isUrgent, isNull);
-    expect(task.priority, TaskPriority.high);
-    final Map<String, Object?> payload = await lastPayload();
-    expect(payload.containsKey('is_important'), isTrue);
-    expect(payload['is_important'], isNull);
-    expect(payload['is_urgent'], isNull);
-  });
+      final Task task = await only();
+      expect(task.isImportant, isNull);
+      expect(task.isUrgent, isNull);
+      expect(task.priority, TaskPriority.high);
+      final Map<String, Object?> payload = await lastPayload();
+      expect(payload.containsKey('is_important'), isTrue);
+      expect(payload['is_important'], isNull);
+      expect(payload['is_urgent'], isNull);
+    },
+  );
 
   test('tugas baru yang dinilai menurunkan prioritas dari kuadran', () async {
     await tasks.create(
@@ -69,7 +72,11 @@ void main() {
 
   test('penilaian setengah terisi pada tugas baru tidak disimpan', () async {
     await tasks.create(
-      const TaskDraft(title: 'A', priority: TaskPriority.high, isImportant: true),
+      const TaskDraft(
+        title: 'A',
+        priority: TaskPriority.high,
+        isImportant: true,
+      ),
     );
 
     final Task task = await only();
@@ -87,19 +94,22 @@ void main() {
     ];
 
     for (final (bool important, bool urgent, int priority) in cases) {
-      test('penting=$important mendesak=$urgent menjadi prioritas $priority', () async {
-        final String id = await tasks.create(
-          const TaskDraft(title: 'A', dueDate: '2026-12-30'),
-        );
+      test(
+        'penting=$important mendesak=$urgent menjadi prioritas $priority',
+        () async {
+          final String id = await tasks.create(
+            const TaskDraft(title: 'A', dueDate: '2026-12-30'),
+          );
 
-        await tasks.setAssessment(id, important: important, urgent: urgent);
+          await tasks.setAssessment(id, important: important, urgent: urgent);
 
-        final Task task = await only();
-        expect(task.isImportant, important);
-        expect(task.isUrgent, urgent);
-        expect(task.priority, priority);
-        expect(task.dueDate, '2026-12-30');
-      });
+          final Task task = await only();
+          expect(task.isImportant, important);
+          expect(task.isUrgent, urgent);
+          expect(task.priority, priority);
+          expect(task.dueDate, '2026-12-30');
+        },
+      );
     }
 
     test('mengantre mutasi upsert dengan penilaian dan prioritas', () async {

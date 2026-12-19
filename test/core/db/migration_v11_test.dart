@@ -5,7 +5,6 @@ import 'package:relaxplan/core/sync/sync_state_store.dart';
 
 import 'legacy_tasks_table.dart';
 
-
 void main() {
   test('migrasi 10 ke 11 menambah penilaian kosong dan membuang kursor', () async {
     final AppDatabase db = AppDatabase(

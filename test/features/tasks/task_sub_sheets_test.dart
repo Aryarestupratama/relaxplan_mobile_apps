@@ -80,7 +80,9 @@ void main() {
     expect(find.byKey(const Key('task_estimate_pomodoro')), findsNothing);
   });
 
-  testWidgets('Estimasi: kartu penjelasan Bagi dengan AI tampil', (tester) async {
+  testWidgets('Estimasi: kartu penjelasan Bagi dengan AI tampil', (
+    tester,
+  ) async {
     await _pump(
       tester,
       (context) => TextButton(

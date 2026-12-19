@@ -79,7 +79,11 @@ class _KanbanScreenState extends ConsumerState<KanbanScreen> {
     if (choice == null || !mounted) {
       return;
     }
-    await _changeStatus(task, choice.status, finishSubtasks: choice.finishSubtasks);
+    await _changeStatus(
+      task,
+      choice.status,
+      finishSubtasks: choice.finishSubtasks,
+    );
   }
 
   /// Mengubah status tugas (sheet maupun seret). Selesai mengisi
@@ -163,7 +167,8 @@ class _KanbanScreenState extends ConsumerState<KanbanScreen> {
                 alignment: Alignment.centerRight,
                 child: Draggable<Task>(
                   data: t,
-                  dragAnchorStrategy: (_, _, _) => Offset(_feedbackWidth / 2, 24),
+                  dragAnchorStrategy: (_, _, _) =>
+                      Offset(_feedbackWidth / 2, 24),
                   feedback: _DragFeedback(title: t.title),
                   child: IconButton(
                     key: Key('kanban_handle_${t.id}'),
@@ -250,9 +255,8 @@ class _KanbanScreenState extends ConsumerState<KanbanScreen> {
                       child: DragTarget<Task>(
                         onWillAcceptWithDetails: (details) =>
                             details.data.status != _columns[i],
-                        onAcceptWithDetails: (details) => unawaited(
-                          _changeStatus(details.data, _columns[i]),
-                        ),
+                        onAcceptWithDetails: (details) =>
+                            unawaited(_changeStatus(details.data, _columns[i])),
                         builder: (context, candidates, rejected) => DecoratedBox(
                           decoration: ShapeDecoration(
                             shape: StadiumBorder(
