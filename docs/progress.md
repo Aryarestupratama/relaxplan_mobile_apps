@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Progress
-Version: 5.26 | Status: Living document | Last updated: 2026-12-18
+Version: 5.27 | Status: Living document | Last updated: 2026-12-18
 Owner: Founder (solo developer)
 
 Dibaca pertama setiap sesi (RULE-P001); prosedur kerja ada di `docs/Workflow.md`. Dokumen ini sengaja ringkas (target <= 12 KB): satu baris per task, hanya Pertanyaan Terbuka yang belum selesai, dan 5 entri log terakhir. Riwayat lengkap ada di `docs/archive/` (lihat bagian 7); baca hanya bila perlu menelusuri keputusan lama.
@@ -97,7 +97,7 @@ Fase 1: TASK-P001 s.d. P061 dan P063 **Done** (kecuali P062 di bawah).
 | TASK-P120 | Web: batas waktu AI server 20 detik total (P33); `/split` `minutes_per_day` 15..720 (P34). Lolos uji (founder 2026-12-18) | Done |
 | TASK-P121 | Backend (repo web): catatan tidur manual (FR-P035): tabel `relaxplan_sleep_logs` (ENT-P12), entitas sinkron `sleep_log` (`sleep_date`, `bedtime`, `wake_time`), pembersihan tombstone, skrip `p121-check.php`; Schema, Architecture | Done (lolos uji founder 2026-12-18) |
 | TASK-P122 | Mobile data: tabel Drift `sleep_logs` (skema 9), `SyncEntity.sleepLog` (push, pull, stamp), `SleepLogRepository` (satu catatan per tanggal), `SleepStats` (rata-rata durasi, jam tidur, jam bangun); tanpa tampilan | Done (lolos uji founder 2026-12-18) |
-| TASK-P123 | Mobile UI: hubungkan Statistik tidur (`/statistics/sleep`), Statistik ringkasan, dan Rekap minggu ke `sleepLogsProvider` dan `SleepStats` (angka nyata, "–" bila kosong); tanpa layar baru | Doing (menunggu uji: `analyze`, `test`, cek manual dengan data contoh) |
+| TASK-P123 | Mobile UI: hubungkan Statistik tidur (`/statistics/sleep`), Statistik ringkasan, dan Rekap minggu ke `sleepLogsProvider` dan `SleepStats` (angka nyata, "–" bila kosong); tanpa layar baru | Done (lolos uji founder 2026-12-18) |
 | TASK-P124 | Mobile UI: kartu "Semalam tidur jam berapa?" di atas `/statistics/sleep` (catat, ubah, hapus); teks Privasi (OQ-P116) | Blocked (menunggu mockup kartu dari founder) |
 | TASK-P082 | Uji Fase 2: pengingat tidur dan Pomodoro di perangkat nyata, `privacy_audit`, aksesibilitas layar baru (setelah P123; layar kartu P124 diuji saat dibangun) | Next |
 
@@ -219,6 +219,7 @@ Simpan 5 entri terakhir, satu baris pendek tiap entri. Entri lama dipindah ke `a
 
 | Tanggal | Ringkasan |
 |---|---|
+| 2026-12-18 | P123 lolos uji (founder); Done. Next: P082 (P124 menunggu mockup kartu). |
 | 2026-12-18 | P123 dibangun: Statistik tidur, baris Rata-rata tidur (minggu dan bulan), dan Rekap membaca `SleepStats` (angka nyata, "–" bila kosong); Bentrok jam tidur tetap "–" (OQ-P117). Menunggu uji. Next: P082. |
 | 2026-12-18 | P122 lolos uji (founder); Done. P123 dipersempit ke penyambungan statistik; kartu catat tidur jadi P124 (Blocked, menunggu mockup). Next: P123. |
 | 2026-12-18 | P121 lolos uji (founder); Done. P122 dibangun (skema 9, `sleep_log`, repository, `SleepStats`), menunggu uji. Next: P123. |
