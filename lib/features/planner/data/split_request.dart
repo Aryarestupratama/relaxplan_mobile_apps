@@ -14,6 +14,7 @@ class SplitRequest {
     required this.skipWeekdays,
     required this.note,
     this.preferredPeriod,
+    this.estimateMinutes,
   });
 
   final String title;
@@ -31,6 +32,9 @@ class SplitRequest {
   /// Jam belajar favorit; `null` berarti tanpa jam (seperti sebelum P096).
   final StudyPeriod? preferredPeriod;
 
+  /// Estimasi total tugas (FR-P012a); dikirim hanya bila terisi.
+  final int? estimateMinutes;
+
   JsonMap toJson() => <String, Object?>{
     'title': title,
     'category_id': categoryId,
@@ -39,6 +43,7 @@ class SplitRequest {
     'minutes_per_day': minutesPerDay,
     'skip_weekdays': skipWeekdays,
     'note': note,
+    if (estimateMinutes != null) 'estimate_minutes': estimateMinutes,
     if (preferredPeriod != null) 'preferred_period': preferredPeriod!.key,
   };
 }

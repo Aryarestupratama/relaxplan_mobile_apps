@@ -15,6 +15,7 @@ class SplitFormErrors {
     this.minutes,
     this.skipWeekdays,
     this.note,
+    this.estimate,
   });
 
   /// Dari `errors` pada 422 server. Kolom yang tidak dikenal diabaikan;
@@ -38,6 +39,7 @@ class SplitFormErrors {
       minutes: first('minutes_per_day'),
       skipWeekdays: first('skip_weekdays'),
       note: first('note'),
+      estimate: first('estimate_minutes'),
     );
   }
 
@@ -49,6 +51,10 @@ class SplitFormErrors {
   final String? skipWeekdays;
   final String? note;
 
+  /// Estimasi tugas (tidak punya kolom di formulir; tampil sebagai pesan di
+  /// atas formulir).
+  final String? estimate;
+
   bool get hasAny =>
       title != null ||
       category != null ||
@@ -56,7 +62,8 @@ class SplitFormErrors {
       deadline != null ||
       minutes != null ||
       skipWeekdays != null ||
-      note != null;
+      note != null ||
+      estimate != null;
 }
 
 /// Validasi formulir (FR-P012). Hanya untuk kemudahan; server tetap
@@ -103,6 +110,12 @@ abstract final class SplitFormValidator {
         minutes >= AppConstants.estimateMinMinutes &&
         minutes <= AppConstants.estimateMaxMinutes;
 
+    final int? estimate = draft.estimateMinutes;
+    final bool estimateValid =
+        estimate == null ||
+        (estimate >= AppConstants.estimateMinMinutes &&
+            estimate <= AppConstants.estimateMaxMinutes);
+
     return SplitFormErrors(
       title: titleError,
       deadline: deadlineError,
@@ -111,6 +124,7 @@ abstract final class SplitFormValidator {
       note: draft.note.trim().runes.length > limits.noteMaxChars
           ? AppTexts.splitErrorNoteTooLong(limits.noteMaxChars)
           : null,
+      estimate: estimateValid ? null : AppTexts.errorEstimateInvalid,
     );
   }
 
@@ -131,6 +145,7 @@ abstract final class SplitFormValidator {
       skipWeekdays: draft.skipWeekdays.toList()..sort(),
       note: note.isEmpty ? null : note,
       preferredPeriod: draft.preferredPeriod,
+      estimateMinutes: draft.estimateMinutes,
     );
   }
 

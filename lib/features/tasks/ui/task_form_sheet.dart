@@ -610,6 +610,7 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
       title: _title.text.trim(),
       categoryId: _categoryId,
       deadline: _dueDate,
+      estimateMinutes: TaskFormValidator.parseEstimate(_estimate.text),
     );
     Navigator.of(context).pop();
     unawaited(router.push(AppRoutes.split, extra: prefill));

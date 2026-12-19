@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:relaxplan/core/api/api_providers.dart';
+import 'package:relaxplan/core/config/app_constants.dart';
 import 'package:relaxplan/core/db/db_providers.dart';
 import 'package:relaxplan/core/error/api_error_kind.dart';
 import 'package:relaxplan/core/error/api_exception.dart';
@@ -16,6 +17,7 @@ import 'package:relaxplan/features/planner/data/study_period.dart';
 import 'package:relaxplan/features/planner/state/plan_draft_builder.dart';
 import 'package:relaxplan/features/planner/state/split_draft.dart';
 import 'package:relaxplan/features/planner/state/split_form_validation.dart';
+import 'package:relaxplan/features/planner/state/split_minutes_suggestion.dart';
 import 'package:relaxplan/features/planner/state/split_prefill.dart';
 import 'package:relaxplan/features/planner/state/split_preview.dart';
 import 'package:relaxplan/features/planner/state/split_state.dart';
@@ -67,6 +69,15 @@ class SplitController extends Notifier<SplitState> {
     // `read`, bukan `watch`: isian tidak boleh terulang dari awal.
     final String today = _today();
     final String? deadline = prefill.deadline;
+    final String? validDeadline =
+        deadline != null && deadline.compareTo(today) >= 0 ? deadline : null;
+    final int? suggested = SplitMinutesSuggestion.suggest(
+      estimateMinutes: prefill.estimateMinutes,
+      startDate: today,
+      deadline: validDeadline,
+      skipWeekdays: const <int>{},
+      today: today,
+    );
     return SplitState(
       draft: SplitDraft(
         title: prefill.title,
@@ -74,21 +85,52 @@ class SplitController extends Notifier<SplitState> {
         startDate: today,
         // Bawaan Pagi seperti mockup 13; pengguna boleh melepasnya (OQ-P80).
         preferredPeriod: StudyPeriod.morning,
-        deadline: deadline != null && deadline.compareTo(today) >= 0
-            ? deadline
-            : null,
+        deadline: validDeadline,
+        // Usulan dari estimasi (FR-P012a); tanpa usulan, bawaan stepper.
+        minutes: suggested ?? AppConstants.splitMinutesDefault,
+        estimateMinutes: prefill.estimateMinutes,
       ),
     );
   }
 
   /// Menyimpan perubahan isian. Galat lama tetap tampil sampai dikirim lagi.
+  /// Bila tugas punya estimasi, waktu per hari dihitung ulang saat tanggal
+  /// mulai, tenggat, atau hari dilewati berubah, sampai pengguna mengubah
+  /// waktu per hari sendiri (FR-P012a).
   void edit(SplitDraft draft) {
     state = SplitState(
-      draft: draft,
+      draft: _withSuggestion(state.draft, draft),
       errors: state.errors,
       notice: state.notice,
     );
   }
+
+  SplitDraft _withSuggestion(SplitDraft before, SplitDraft after) {
+    if (after.estimateMinutes == null || after.minutesEdited) {
+      return after;
+    }
+    if (after.minutes != before.minutes) {
+      return after.copyWith(minutesEdited: true);
+    }
+    final bool changed =
+        after.startDate != before.startDate ||
+        after.deadline != before.deadline ||
+        !_sameDays(after.skipWeekdays, before.skipWeekdays);
+    if (!changed) {
+      return after;
+    }
+    final int? suggested = SplitMinutesSuggestion.suggest(
+      estimateMinutes: after.estimateMinutes,
+      startDate: after.startDate,
+      deadline: after.deadline,
+      skipWeekdays: after.skipWeekdays,
+      today: _today(),
+    );
+    return suggested == null ? after : after.copyWith(minutes: suggested);
+  }
+
+  static bool _sameDays(Set<int> a, Set<int> b) =>
+      a.length == b.length && a.containsAll(b);
 
   /// Kembali ke formulir dengan isian utuh.
   void backToForm() {
@@ -269,7 +311,11 @@ class SplitController extends Notifier<SplitState> {
     );
     final SplitRequest? request = SplitFormValidator.toRequest(draft);
     if (errors.hasAny || request == null) {
-      state = SplitState(draft: draft, errors: errors);
+      state = SplitState(
+        draft: draft,
+        errors: errors,
+        notice: errors.estimate,
+      );
       return;
     }
     state = SplitState(draft: draft, submitting: true);
@@ -315,7 +361,7 @@ class SplitController extends Notifier<SplitState> {
         return SplitState(
           draft: draft,
           errors: fields,
-          notice: fields.hasAny ? null : error.message,
+          notice: fields.hasAny ? fields.estimate : error.message,
         );
       case ApiErrorKind.consentRequired:
         // Versi consent naik saat layar terbuka: gerbang membaca ulang.

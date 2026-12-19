@@ -106,6 +106,7 @@ class SplitResult {
     required this.skippedDates,
     required this.remainingToday,
     this.preferredPeriod,
+    this.estimateShortfallMinutes,
   });
 
   /// `null` bila bentuknya tidak sesuai kontrak.
@@ -115,6 +116,9 @@ class SplitResult {
     final Object? rawItems = data['items'];
     final Object? rawSkipped = data['skipped'];
     final Object? remaining = data['remaining_today'];
+    // Server lama tidak mengirim kolom ini; nilai selain bilangan positif
+    // dianggap tanpa peringatan.
+    final Object? shortfall = data['estimate_shortfall_minutes'];
     if (method is! String ||
         aiText is! bool ||
         rawItems is! List<Object?> ||
@@ -146,6 +150,9 @@ class SplitResult {
       skippedDates: skipped,
       remainingToday: remaining,
       preferredPeriod: StudyPeriod.fromKey(data['preferred_period']),
+      estimateShortfallMinutes: shortfall is int && shortfall > 0
+          ? shortfall
+          : null,
     );
   }
 
@@ -162,4 +169,8 @@ class SplitResult {
 
   /// Periode yang dipakai server; `null` bila tanpa jam.
   final StudyPeriod? preferredPeriod;
+
+  /// Kekurangan menit bila estimasi tugas lebih besar dari total hasil
+  /// pembagian (FR-P012a); `null` bila tidak ada estimasi atau sudah cukup.
+  final int? estimateShortfallMinutes;
 }

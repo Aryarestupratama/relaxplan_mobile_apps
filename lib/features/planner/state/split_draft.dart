@@ -14,6 +14,8 @@ class SplitDraft {
     this.note = '',
     this.preferredPeriod,
     this.reminderOffsets = const <int>{},
+    this.estimateMinutes,
+    this.minutesEdited = false,
   });
 
   final String title;
@@ -38,6 +40,14 @@ class SplitDraft {
   /// hasil mengikuti pengingat tenggat global (OQ-P80).
   final Set<int> reminderOffsets;
 
+  /// Estimasi total tugas (FR-P012a), tetap selama layar terbuka; `null`
+  /// bila tugas tanpa estimasi.
+  final int? estimateMinutes;
+
+  /// `true` setelah pengguna mengubah waktu per hari sendiri; usulan dari
+  /// estimasi tidak menimpanya lagi.
+  final bool minutesEdited;
+
   SplitDraft copyWith({
     String? title,
     String? startDate,
@@ -46,6 +56,7 @@ class SplitDraft {
     Set<int>? skipWeekdays,
     String? note,
     Set<int>? reminderOffsets,
+    bool? minutesEdited,
   }) {
     return SplitDraft(
       title: title ?? this.title,
@@ -57,6 +68,8 @@ class SplitDraft {
       note: note ?? this.note,
       preferredPeriod: preferredPeriod,
       reminderOffsets: reminderOffsets ?? this.reminderOffsets,
+      estimateMinutes: estimateMinutes,
+      minutesEdited: minutesEdited ?? this.minutesEdited,
     );
   }
 
@@ -72,6 +85,8 @@ class SplitDraft {
       note: note,
       preferredPeriod: preferredPeriod,
       reminderOffsets: reminderOffsets,
+      estimateMinutes: estimateMinutes,
+      minutesEdited: minutesEdited,
     );
   }
 
@@ -87,6 +102,8 @@ class SplitDraft {
       note: note,
       preferredPeriod: period,
       reminderOffsets: reminderOffsets,
+      estimateMinutes: estimateMinutes,
+      minutesEdited: minutesEdited,
     );
   }
 }
