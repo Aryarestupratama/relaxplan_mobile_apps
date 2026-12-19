@@ -1,5 +1,5 @@
 # Relaxplan Mobile - PRD
-Version: 0.97 | Status: Draft | Last updated: 2026-12-19
+Version: 0.98 | Status: Draft | Last updated: 2026-12-19
 Depends on: PRD RelaxBoss (web), PRD RelaxMate Mobile, Architecture RelaxBoss (web), Rules RelaxBoss (web) | Owner: Founder (solo developer)
 
 Label klaim: `[Verified]` = ada sumber yang dicek, `[Inference]` = kesimpulan dari konteks, `[Assumption]` = asumsi yang bisa diubah. Kedalaman: **Lite**.
@@ -185,9 +185,9 @@ Dokumen ini adalah PRD aplikasi To-Do + Pomodoro yang disebut di PRD RelaxMate M
 
 | ID | Requirement | Prioritas |
 |---|---|---|
-| FR-P040 | Tampilan Eisenhower MUST menampilkan satu kuadran per halaman dengan mini-map. Empat kuadran: Kerjakan sekarang (penting, mendesak), Jadwalkan (penting, tidak mendesak), Delegasikan atau singkat (tidak penting, mendesak), Kurangi (tidak penting, tidak mendesak). Tugas yang belum dinilai ditempatkan dengan aturan turunan: penting = prioritas bukan Rendah, mendesak = tenggat paling lambat besok `[Assumption]` (OQ-P130b). | Could |
-| FR-P040a | Pengguna memilih **satu** cara menilai prioritas di Pengaturan: `level` (Tinggi, Sedang, Rendah) atau `matrix` (dua pertanyaan Penting dan Mendesak); pilihan disimpan dan disinkron (`priority_method`). Pada cara `matrix`, formulir tugas menyimpan penilaian (`is_important`, `is_urgent`, kosong = belum dinilai) dan prioritas level diturunkan otomatis dari kuadran `[Assumption]` (OQ-P130a). Mengubah cara tidak menghapus penilaian yang sudah ada. | Could |
-| FR-P040b | Pengguna MUST dapat memindahkan tugas antar kuadran dengan seret dan lewat sheet "Pindahkan tugas" sebagai alternatif; memindah mengubah penilaian, bukan tenggat. "Hari berat?" bukan bagian FR ini (TL-P03). | Could |
+| FR-P040 | Tampilan Eisenhower MUST menampilkan satu kuadran per halaman dengan mini-map. Empat kuadran: Kerjakan sekarang (penting, mendesak), Jadwalkan (penting, tidak mendesak), Delegasikan atau singkat (tidak penting, mendesak), Kurangi (tidak penting, tidak mendesak). Tugas yang belum dinilai ditempatkan dengan aturan turunan: penting = prioritas bukan Rendah, mendesak = tenggat paling lambat besok; tanpa migrasi massal dan tanpa penanda tambahan. | Could |
+| FR-P040a | Pengguna memilih **satu** cara menilai prioritas di Pengaturan: `level` (Tinggi, Sedang, Rendah) atau `matrix` (dua pertanyaan Penting dan Mendesak); pilihan disimpan dan disinkron (`priority_method`). Pada cara `matrix`, formulir tugas menyimpan penilaian (`is_important`, `is_urgent`, kosong = belum dinilai) dan prioritas level diturunkan otomatis dari kuadran saat penilaian disimpan atau tugas dipindah kuadran (Kerjakan sekarang = Tinggi, Jadwalkan dan Delegasikan atau singkat = Sedang, Kurangi = Rendah); tidak dihitung ulang saat tenggat berubah. Mengubah cara tidak menghapus penilaian maupun mengubah prioritas yang sudah ada. Memilih Eisenhower di Pilih tampilan saat cara = `level` membuka Cara menilai prioritas lebih dulu. | Could |
+| FR-P040b | Pengguna MUST dapat memindahkan tugas antar kuadran dengan seret dan lewat sheet "Pindahkan tugas" sebagai alternatif; memindah mengubah penilaian (dan prioritas turunan), bukan tenggat. "Hari berat?" (TL-P03), tombol "Bagi dengan AI" di layar Eisenhower, dan kontrol empat tab bukan bagian FR ini. | Could |
 | FR-P041 | Tampilan Kanban MUST menampilkan satu kolom per halaman dengan tiga kolom sesuai status tugas (Belum, Dikerjakan, Selesai), menyediakan seret kartu antar kolom dan sheet "Pindahkan tugas" sebagai alternatif. Pindah ke Selesai mengisi `completed_at`; kembali ke kolom lain mengosongkannya (aturan Schema ENT-P03). Batas jumlah kolom Dikerjakan (3) hanya saran. Avatar kolaborator tidak dibangun (TL-P07). | Could |
 
 **Lintas fitur**
@@ -304,3 +304,4 @@ Rincian dan alasan per paket di Architecture bagian 12.
 | 0.95 | 2026-12-18 | FR-P035: catatan tidur manual, disinkron ke server (OQ-P99a, OQ-P115a diputuskan founder). |
 | 0.96 | 2026-12-19 | FR-P012a: estimasi tugas menjadi masukan opsional Bagi dengan AI (keputusan founder, menutup P104 sebagai TASK-P126 s.d. P128); FR-P018 menyebut estimasi. Cara pakai diputuskan founder 2026-12-19: isi awal waktu per hari dan peringatan kekurangan (OQ-P121). |
 | 0.97 | 2026-12-19 | Fase 4 dimajukan sebelum rilis (keputusan founder, OQ-P74 diputuskan): FR-P040 diperinci, FR-P040a (cara menilai prioritas disimpan, penilaian di tugas) dan FR-P040b (pindah kuadran) baru, FR-P041 diperinci (seret dan status). Asumsi di OQ-P130 (progress). Hanya docs. |
+| 0.98 | 2026-12-19 | OQ-P130 diputuskan (founder memilih rekomendasi asisten): label `[Assumption]` pada FR-P040 dan FR-P040a dihapus; turunan prioritas, perilaku saat cara = `level`, dan yang tidak dibangun dipastikan. Hanya docs. |
