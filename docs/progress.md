@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Progress
-Version: 5.29 | Status: Living document | Last updated: 2026-12-19
+Version: 5.30 | Status: Living document | Last updated: 2026-12-19
 Owner: Founder (solo developer)
 
 Dibaca pertama setiap sesi (RULE-P001); prosedur kerja ada di `docs/Workflow.md`. Dokumen ini sengaja ringkas (target <= 12 KB): satu baris per task, hanya Pertanyaan Terbuka yang belum selesai, dan 5 entri log terakhir. Riwayat lengkap ada di `docs/archive/` (lihat bagian 7); baca hanya bila perlu menelusuri keputusan lama.
@@ -12,8 +12,8 @@ Dibaca pertama setiap sesi (RULE-P001); prosedur kerja ada di `docs/Workflow.md`
 |---|---|
 | Tahap | Fase 1 dibangun (TASK-P062 persiapan rilis tersisa, paling akhir). Fase 2 dibangun. Fase 3 (Catatan) dibangun kecuali lampiran (P094 Blocked). **Rilis satu kali setelah semua fitur** (OQ-P28). |
 | Redesign UI | TASK-P083 (selaras mockup) dikerjakan per kelompok. Semua kelompok yang diserahkan sampai 2026-12-15 sudah selaras dan dikonfirmasi founder: Onboarding (diulang 2x), Penyiapan, Masuk, Daftar, Beranda (isi dan kosong), Tambah tugas, Bagi dengan AI (input, memuat, pratinjau, sukses), Jadwal (minggu, bulan), Detail tugas, Pilih tampilan, Fokus (siap mulai, berjalan, istirahat, ringkasan), Pengaturan, Tidur dan istirahat, Notifikasi, Dialog bentrok jam tidur, Catatan (baru dan ubah, Tracker). Beranda (mockup 8, 8b, 9) dan Tambah tugas serta Tenggat dan pengingat (mockup 10 dan 11, termasuk pengingat per tugas: kolom `reminder_offsets`, Drift skema 7, migration web `000031`) dikonfirmasi lolos uji oleh founder 2026-12-16. Detail tugas (ulang, mockup 12) dikonfirmasi lolos uji founder 2026-12-16. Bagi dengan AI, input (ulang, mockup 13; sisi tampilan) dikonfirmasi lolos uji founder 2026-12-16. Tidak ada kelompok Doing. Bagi dengan AI penuh (mockup 13 s.d. 17; TASK-P096 s.d. P098) lolos uji founder 2026-12-16; **hold TASK-P083 dicabut**, dilanjutkan saat mockup berikutnya diserahkan. Rincian per layar di `archive/selisih-mockup-2026-12-15.md`. |
-| Berikutnya | **TASK-P082** (uji Fase 2 di perangkat nyata), setelah P125 (riwayat bentrok jam tidur, sedang menunggu uji) lolos uji. P104 menunggu OQ-P87; P105 menunggu OQ-P104 dan OQ-P105. |
-| Pemblokir | Tidak ada yang menahan P082. Keputusan founder yang masih menunggu: lihat bagian 4. |
+| Berikutnya | **Belum ada** yang bisa dikerjakan: sisa kandidat semuanya Blocked (P104 OQ-P87; P105 OQ-P74, OQ-P104, OQ-P105; P107 OQ-P95; sambungan fungsi Kanban OQ-P106). Menunggu keputusan founder. Uji akhir P082 lalu rilis P062 menyusul setelah semua fitur selesai. |
+| Pemblokir | Keputusan founder atas OQ-P74, OQ-P87, OQ-P95, OQ-P104, OQ-P105, OQ-P106 (bagian 4). |
 | Keputusan terbaru | 2026-12-13: navigasi bawah mengikuti desain Stitch (Beranda, Jadwal, "+", Fokus, Catatan; OQ-DP2). 2026-12-12: rilis menunggu semua fitur, tanpa rilis bertahap (OQ-P28; Fase 3 dan 4 dikerjakan sebelum rilis); teks tugas tidak melewati `CrisisDetector` (OQ-P5; RULE-P047 tidak berlaku); kontak asli Healing119.id dipakai (OQ-P27; nomor dicoba ditelepon sebelum rilis); halaman web `/privasi` dan `/ketentuan` tidak diubah (OQ-P21); teks Privasi dan toko tidak boleh mengklaim enkripsi data tugas (OQ-P14 ditunda). |
 | Identitas | Paket Dart `relaxplan`; ID aplikasi `id.my.relaxboss.relaxplan`; nama "Relaxplan" dipakai (OQ-P9); Android dulu. |
 | Versi dokumen | PRD 0.94, Architecture 1.22, Schema 0.22, Design 0.69, Rules 0.6, Workflow 1.0, progress 5.13, TODO-LATER 0.25. Web: Architecture 1.95, Schema 1.27, progress 2.09. |
@@ -29,9 +29,10 @@ Tanggal belum ditetapkan. Rilis hanya sekali, setelah semua fitur selesai.
 | Milestone | Isi | Task |
 |---|---|---|
 | P0 s.d. P1f | Fase 1: persiapan, backend, akun, tugas, pengingat, Bagi dengan AI, Pengaturan, audit | P001 s.d. P061, P063 (Done) |
-| P2 | Fase 2: Jadwal, Pomodoro, tidur, Notifikasi, pencarian, selaras mockup, uji | P070 s.d. P083 |
+| P2 | Fase 2: Jadwal, Pomodoro, tidur, Notifikasi, pencarian, selaras mockup | P070 s.d. P083, P125 |
 | P3 | Fase 3: Catatan, tracker belajar (lampiran menyusul) | P090 s.d. P095 |
 | Fase 4 | Eisenhower, Kanban | Disusun saat Fase 2 dan 3 mendekati selesai |
+| Uji akhir | Uji semua fase sekali, ke beberapa penguji (tidak ada uji per fase) | P082 |
 | Rilis | Persiapan rilis (satu kali, semua fitur) | P062 |
 
 ---
@@ -99,10 +100,10 @@ Fase 1: TASK-P001 s.d. P061 dan P063 **Done** (kecuali P062 di bawah).
 | TASK-P122 | Mobile data: tabel Drift `sleep_logs` (skema 9), `SyncEntity.sleepLog` (push, pull, stamp), `SleepLogRepository` (satu catatan per tanggal), `SleepStats` (rata-rata durasi, jam tidur, jam bangun); tanpa tampilan | Done (lolos uji founder 2026-12-18) |
 | TASK-P123 | Mobile UI: hubungkan Statistik tidur (`/statistics/sleep`), Statistik ringkasan, dan Rekap minggu ke `sleepLogsProvider` dan `SleepStats` (angka nyata, "–" bila kosong); tanpa layar baru | Done (lolos uji founder 2026-12-18) |
 | TASK-P124 | Mobile UI: kartu catat tidur (mockup Kartu catat tidur) di atas `/statistics/sleep`: chip 7 hari tanggal bangun, kolom Tidur dan Bangun (pemilih jam sistem), kotak Durasi, Simpan, ringkasan Ubah dan Hapus (dengan konfirmasi), peringatan jam sama dan durasi di luar 1 sampai 16 jam; teks Privasi diperbarui (OQ-P116) | Done (lolos uji founder 2026-12-19) |
-| TASK-P125 | Mobile data dan UI: riwayat bentrok jam tidur (OQ-P117 diputuskan): tabel lokal baru (Drift skema 10, tanpa sinkron), dicatat saat pengguna memilih di dialog SCR-P32, dan baris "Bentrok jam tidur" di Statistik tidur memakainya | Doing (menunggu uji: `build_runner`, `analyze`, `test`, cek manual) |
-| TASK-P082 | Uji Fase 2: pengingat tidur dan Pomodoro di perangkat nyata, `privacy_audit`, aksesibilitas layar baru (setelah P125) | Next |
+| TASK-P125 | Mobile data dan UI: riwayat bentrok jam tidur (OQ-P117 diputuskan): tabel lokal baru (Drift skema 10, tanpa sinkron), dicatat saat pengguna memilih di dialog SCR-P32, dan baris "Bentrok jam tidur" di Statistik tidur memakainya | Done (lolos uji founder 2026-12-19) |
+| TASK-P082 | Uji akhir semua fase (satu kali, setelah semua fitur selesai, melibatkan beberapa penguji): `flutter test` penuh, pengingat tidur dan Pomodoro di perangkat nyata, `privacy_audit`, aksesibilitas semua layar | Todo (paling akhir, sebelum P062) |
 
-Urutan: P096 sampai P098 (jam AI) dan P099 sampai P101 (lampiran) berurutan di dalam kelompoknya; kelompok mana yang lebih dulu mengikuti prioritas founder. P082 paling akhir di Fase 2 dan butuh P083. P062 butuh P017 (Done); di hosting isi `RELAXPLAN_MIN_APP_VERSION` dan jalankan `config:cache` ulang setelah deploy.
+Urutan: P096 sampai P098 (jam AI) dan P099 sampai P101 (lampiran) berurutan di dalam kelompoknya; kelompok mana yang lebih dulu mengikuti prioritas founder. P082 (uji akhir semua fase) dikerjakan sekali setelah semua fitur selesai dan sebelum P062; tidak dipakai sebagai `Next` selama masih ada fitur. P062 butuh P017 (Done); di hosting isi `RELAXPLAN_MIN_APP_VERSION` dan jalankan `config:cache` ulang setelah deploy.
 
 ### Daftar Selisih Mockup (RULE-P056)
 
@@ -223,6 +224,7 @@ Simpan 5 entri terakhir, satu baris pendek tiap entri. Entri lama dipindah ke `a
 
 | Tanggal | Ringkasan |
 |---|---|
+| 2026-12-19 | P125 lolos uji (founder); Done. Founder memutuskan uji tidak per fase: P082 dipindah ke akhir (uji semua fase sekali, beberapa penguji). Semua kandidat lain Blocked; menunggu keputusan founder. |
 | 2026-12-19 | P124 lolos uji (founder); Done. P125 dibangun (skema 10 `sleep_conflicts`, catat pilihan Geser dan Tetap, baris Bentrok jam tidur nyata), menunggu uji. OQ-P120 baru. Next: P082. |
 | 2026-12-18 | Founder memutuskan OQ-P117 (riwayat bentrok dicatat) dan mengirim mockup kartu. P124 dibangun (kartu catat tidur, teks Privasi), menunggu uji; P125 dibuat. OQ-P118 dan OQ-P119 baru. Next: P125. |
 | 2026-12-18 | P123 lolos uji (founder); Done. Next: P082 (P124 menunggu mockup kartu). |

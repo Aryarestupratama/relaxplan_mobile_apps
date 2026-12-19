@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Workflow Sesi
-Version: 1.0 | Status: Living document | Last updated: 2026-12-15
+Version: 1.1 | Status: Living document | Last updated: 2026-12-19
 Depends on: Rules Relaxplan Mobile, progress.md | Owner: Founder (solo developer)
 
 Prosedur kerja asisten pada setiap sesi. Dibaca sekali per sesi; prompt harian cukup menunjuk ke berkas ini. Aturan proyek tetap di `Rules.md` (RULE-P...), berkas ini hanya mengatur urutan kerja dan format serah-terima.
@@ -34,7 +34,7 @@ Dipakai saat sebuah task selesai atau `Next` kosong. Pilih satu task dari Task B
 2. Lanjutan langsung dari fitur yang baru selesai, mengikuti urutan milestone.
 3. Task kecil yang tidak mengubah perilaku (rapikan, dokumen) bila tidak ada yang mendesak.
 
-Lewati task `Blocked` atau yang bergantung pada OQ yang belum diputuskan; catat alasannya. Tulis di `progress.md`: baris "Berikutnya" di Status Proyek dan status `Next` di Task Board, beserta alasan satu sampai dua kalimat. Pilihan tidak diserahkan ke founder; founder hanya mengoreksi bila tidak setuju.
+Tidak ada uji per fase: TASK-P082 (uji akhir semua fase, beberapa penguji) hanya menjadi `Next` setelah semua fitur selesai, dan tidak dipakai sebagai pengisi saat `Next` kosong. Lewati task `Blocked` atau yang bergantung pada OQ yang belum diputuskan; catat alasannya. Tulis di `progress.md`: baris "Berikutnya" di Status Proyek dan status `Next` di Task Board, beserta alasan satu sampai dua kalimat. Pilihan tidak diserahkan ke founder; founder hanya mengoreksi bila tidak setuju.
 
 Task berstatus `Doing` karena menunggu uji founder belum `Done`. Tetap tetapkan `Next` berikutnya sebagai antrean, dan kerjakan hanya setelah founder mengonfirmasi hasil uji.
 
