@@ -12,7 +12,7 @@ Dibaca pertama setiap sesi (RULE-P001); prosedur kerja ada di `docs/Workflow.md`
 |---|---|
 | Tahap | Fase 1 dibangun (TASK-P062 persiapan rilis tersisa, paling akhir). Fase 2 dibangun. Fase 3 (Catatan, Tracker belajar, Lampiran) dibangun; estimasi untuk Bagi dengan AI (P126 s.d. P129) selesai. **Fase 4 (Eisenhower dan Kanban) dimajukan sebelum rilis** (keputusan founder 2026-12-19; P105 dan P130 s.d. P135). **Rilis satu kali setelah semua fitur** (OQ-P28). |
 | Redesign UI | TASK-P083 (selaras mockup; mode di `Workflow.md` bagian 4) dikerjakan per kelompok. Semua kelompok yang diserahkan sampai 2026-12-18 selaras dan lolos uji founder; dibuka lagi bila mockup baru diserahkan. Rincian lama: `archive/task-board-2026-12-19.md`. |
-| Berikutnya | TASK-P153 (logo aplikasi: ikon peluncur dan `AppLogo` di Tentang dan Splash) `Doing`, menunggu uji founder. P152 `Done`. `Next` setelah itu: **TASK-P082**, lalu P062. |
+| Berikutnya | TASK-P155 (animasi ilustrasi Onboarding sesuai mockup O1 s.d. O4) dan TASK-P153 (logo aplikasi) `Doing`, menunggu uji founder. P152 `Done`. `Next` setelah itu: **TASK-P082**, lalu P062. |
 | Pemblokir | Tidak ada yang menunggu founder. OQ-P104 s.d. P106 dijawab bertahap oleh P131 s.d. P135 (bagian 4). |
 | Keputusan terbaru | 2026-12-13: navigasi bawah mengikuti desain Stitch (Beranda, Jadwal, "+", Fokus, Catatan; OQ-DP2). 2026-12-12: rilis menunggu semua fitur, tanpa rilis bertahap (OQ-P28; Fase 3 dan 4 dikerjakan sebelum rilis); teks tugas tidak melewati `CrisisDetector` (OQ-P5; RULE-P047 tidak berlaku); kontak asli Healing119.id dipakai (OQ-P27; nomor dicoba ditelepon sebelum rilis); halaman web `/privasi` dan `/ketentuan` tidak diubah (OQ-P21); teks Privasi dan toko tidak boleh mengklaim enkripsi data tugas (OQ-P14 ditunda). |
 | Identitas | Paket Dart `relaxplan`; ID aplikasi `id.my.relaxboss.relaxplan`; nama "Relaxplan" dipakai (OQ-P9); Android dulu. |
@@ -56,6 +56,7 @@ Fase 1: TASK-P001 s.d. P061 dan P063 **Done** (kecuali P062 di bawah).
 | TASK-P142c | Mobile UI: audit warna area 3 (Pengaturan, Statistik dan Rekap, Tidur, Pengingat, Inbox, Masuk dan Daftar, Legal, Galat, Kategori, Sync) dan keputusan OQ-P138 di semua area: kartu info ke `tint`, pemisah baris ke `hairline`, titik tugas `primary`; tes `test/shared/widgets/theme_roles_area3_test.dart` | **Done** (lolos uji; di-push founder 2026-12-19) |
 | TASK-P152 | Tindak lanjut OQ-P152 pada kartu berbagi (FR-P054): satu tombol \"Bagikan\" (sheet tujuan dihapus), gaya Ringkas, Kategori, Fokus mengubah kartu, izin `WRITE_EXTERNAL_STORAGE` (`maxSdkVersion` 28) hanya saat \"Simpan ke galeri\" dengan dialog Buka pengaturan atau Bagikan saja. Tes: `test/features/stats`, `node --test tool/` | **Done** (lolos uji; di-push founder 2026-12-19) |
 | TASK-P153 | Logo aplikasi (founder 2026-12-19): ikon peluncur adaptif Android dari PNG founder (`mipmap-*`, `mipmap-anydpi-v26`), `assets/brand/logo.png`, widget `AppLogo` di Tentang dan Splash. Tes: `test/shared/widgets/app_logo_test.dart`, `test/features/settings/about_screen_test.dart` | **Doing** (menunggu uji founder) |
+| TASK-P155 | Ilustrasi Onboarding digambar dengan kode sesuai mockup O1 s.d. O4 (panel lavender, langit, mint, persik) dan dianimasikan satu kali per slide (tanpa loop baru; bintang slide 4 tetap loop ke-1). Menjawab OQ-P75. Tes: `test/features/onboarding` | **Doing** (menunggu uji founder) |
 | TASK-P082 | Uji akhir semua fase (satu kali, setelah semua fitur selesai, melibatkan beberapa penguji): `flutter test` penuh, pengingat tidur dan Pomodoro di perangkat nyata, `privacy_audit`, aksesibilitas semua layar | **Next** (semua fitur selesai; jalankan `flutter test` penuh dulu) |
 | TASK-P144 | Animasi 1: widget bersama di `lib/shared/widgets` (`DrawnCheck`, `Floating`, `SoftRing`, `Staggered`, `CountUp`; `reduced(context)` dan kurva baru melengkapi `RbMotion` yang sudah ada, bukan menggantinya). Warna hanya token tema; Flutter bawaan. Tes: `test/shared` | **Done** (lolos uji; di-push founder 2026-12-19) |
 | TASK-P145 | Animasi 2: Bagi dengan AI: memuat (blok pil, sparkle, titik, langkah tiap 2,5 dtk, penutup lalu Pratinjau), sukses (lingkaran, centang, enam titik, Staggered), kerangka berdenyut. Tes: `test/features/planner` | **Done** (diuji founder dan di-push 2026-12-19; asumsi OQ-P146 dikonfirmasi 2026-12-19) |
@@ -138,7 +139,7 @@ Hanya yang masih butuh keputusan. Baris panjang dipersingkat menjadi pokoknya; t
 | OQ-P135a | Sheet Tampilan Jadwal tidak menawarkan Daftar sebagai tampilan awal, padahal Daftar ada di "Pilih tampilan". `[Assumption]`: dibangun sesuai mockup (tanpa Daftar); `list` lama dibaca `schedule` | P135 | Open |
 | OQ-P135b | Teks P135 menyebut `default_view` dipakai "saat membuka aplikasi", mockup menyebut "saat membuka Jadwal". `[Assumption]`: dipakai saat tab Jadwal dibuka tanpa pilihan; aplikasi tetap dibuka di Beranda | P135 | Open |
 | OQ-P59c | Arti ikon bulan sabit dan bendera di kisi Jadwal bulan | Tidak memblokir | Open |
-| OQ-P75 | Gambar akhir tiap slide Onboarding (ikon sementara dipakai) | Tidak memblokir | Diputuskan sementara; gambar akhir Open |
+| OQ-P75 | Gambar akhir tiap slide Onboarding | Tidak memblokir | Dijawab founder 2026-12-19 lewat mockup O1 s.d. O4 (dibangun di P155); Closed setelah lolos uji |
 | OQ-P14 | Enkripsi disk atau cadangan hosting | TASK-P062 | Ditunda |
 | OQ-P21 | Teks Ketentuan dan Privasi adalah draf asisten; ditinjau di P062 | TASK-P062 | Diputuskan sementara |
 | OQ-P16 | 401 menghapus data lokal; antrean belum terkirim hilang | Tidak memblokir | Open |
@@ -174,6 +175,7 @@ Simpan 5 entri terakhir, satu baris pendek tiap entri. Entri lama dipindah ke `a
 
 | Tanggal | Ringkasan |
 |---|---|
+| 2026-12-19 | Founder minta animasi Onboarding seperti mockup; P155 dibangun (ilustrasi berkode dan adegan satu kali per slide); menunggu uji. Next: P082 setelah P153 dan P155 diuji. |
 | 2026-12-19 | P152 di-push founder; Done. Founder menyerahkan logo; P153 dibangun (ikon adaptif, `AppLogo` di Tentang dan Splash); OQ-P154 dicatat; menunggu uji. Next: P082 setelah P153 diuji. |
 | 2026-12-19 | OQ-P152 diputuskan founder; P152 dibangun (satu tombol Bagikan, tiga gaya, izin simpan Android 8 dan 9); OQ-P153 dicatat; menunggu uji. Next: P082 setelah P152 diuji. |
 | 2026-12-19 | P148 lolos uji founder; Done. Next: P082. |

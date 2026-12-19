@@ -10,7 +10,11 @@ import 'package:relaxplan/core/theme/rb_theme.dart';
 import 'package:relaxplan/features/onboarding/data/onboarding_preferences.dart';
 import 'package:relaxplan/features/onboarding/state/onboarding_providers.dart';
 import 'package:relaxplan/features/onboarding/state/onboarding_slides.dart';
+import 'package:relaxplan/features/onboarding/ui/onboarding_focus_illustration.dart';
+import 'package:relaxplan/features/onboarding/ui/onboarding_rest_illustration.dart';
 import 'package:relaxplan/features/onboarding/ui/onboarding_screen.dart';
+import 'package:relaxplan/features/onboarding/ui/onboarding_split_illustration.dart';
+import 'package:relaxplan/features/onboarding/ui/onboarding_tasks_illustration.dart';
 
 import '../../a11y/a11y_helpers.dart';
 
@@ -118,26 +122,30 @@ void main() {
     expect(find.text(AppTexts.appName), findsOneWidget);
   });
 
-  testWidgets('tiap slide punya panel lavender dengan ikon penanda', (
-    tester,
-  ) async {
+  testWidgets('tiap slide punya panel dengan ilustrasinya', (tester) async {
     await tester.pumpWidget(_app(_FakeOnboardingPreferences()));
     await tester.pumpAndSettle();
-    expect(find.byIcon(RbIcons.onboardingTasks), findsOneWidget);
+    expect(find.byType(OnboardingTasksIllustration), findsOneWidget);
+    expect(find.text(AppTexts.onboardingDemoTask1), findsOneWidget);
+    expect(find.text(AppTexts.onboardingDemoDone), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('onboarding_next')));
     await tester.pumpAndSettle();
-    expect(find.byIcon(RbIcons.onboardingSplit), findsOneWidget);
+    expect(find.byType(OnboardingSplitIllustration), findsOneWidget);
+    expect(find.text(AppTexts.splitApply), findsOneWidget);
+    expect(find.text(AppTexts.onboardingDemoPercent), findsNWidgets(5));
 
     await tester.tap(find.byKey(const Key('onboarding_next')));
     await tester.pumpAndSettle();
-    expect(find.byIcon(RbIcons.focus), findsOneWidget);
+    expect(find.byType(OnboardingFocusIllustration), findsOneWidget);
+    expect(find.text(AppTexts.onboardingDemoTimer), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('onboarding_next')));
     await tester.pump();
     await tester.pump(RbMotion.screen);
-    await tester.pump(const Duration(seconds: 1));
-    expect(find.byIcon(RbIcons.onboardingRest), findsOneWidget);
+    await tester.pump(const Duration(seconds: 2));
+    expect(find.byType(OnboardingRestIllustration), findsOneWidget);
+    expect(find.text(AppTexts.onboardingDemoKind), findsOneWidget);
   });
 
   testWidgets('panel tanpa keterangan placeholder "[ilustrasi: ...]"', (
@@ -149,7 +157,7 @@ void main() {
     expect(find.textContaining('[ilustrasi', findRichText: true), findsNothing);
   });
 
-  testWidgets('panel dekoratif: judul terbaca, ikon penanda tidak', (
+  testWidgets('panel dekoratif: judul terbaca, ilustrasi tidak', (
     tester,
   ) async {
     final SemanticsHandle handle = tester.ensureSemantics();
@@ -160,14 +168,61 @@ void main() {
       find.bySemanticsLabel(AppTexts.onboardingTasksTitle),
       findsAtLeastNWidgets(1),
     );
+    expect(find.bySemanticsLabel(AppTexts.onboardingDemoTask1), findsNothing);
     expect(
       find.ancestor(
-        of: find.byIcon(RbIcons.onboardingTasks),
+        of: find.byType(OnboardingTasksIllustration),
         matching: find.byType(ExcludeSemantics),
       ),
       findsWidgets,
     );
     handle.dispose();
+  });
+
+  testWidgets('adegan slide 1 diputar sekali lalu berhenti', (tester) async {
+    await tester.pumpWidget(_app(_FakeOnboardingPreferences()));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(tester.hasRunningAnimations, isTrue);
+
+    await tester.pumpAndSettle();
+    expect(tester.hasRunningAnimations, isFalse);
+    expect(find.text(AppTexts.onboardingDemoDone), findsOneWidget);
+  });
+
+  testWidgets('slide fokus: cincin tersapu dari kosong sampai terisi', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_app(_FakeOnboardingPreferences()));
+    await tester.pumpAndSettle();
+    for (int i = 0; i < 2; i++) {
+      await tester.tap(find.byKey(const Key('onboarding_next')));
+      await tester.pump();
+      await tester.pump(RbMotion.screen);
+    }
+
+    double? ring() {
+      final Finder finder = find.byType(CircularProgressIndicator);
+      return tester.widget<CircularProgressIndicator>(finder).value;
+    }
+
+    expect(ring(), lessThan(OnboardingFocusIllustration.filled));
+
+    await tester.pumpAndSettle();
+    expect(ring(), OnboardingFocusIllustration.filled);
+  });
+
+  testWidgets('pengurangan gerak: ilustrasi langsung utuh dan diam', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _app(_FakeOnboardingPreferences(), reduceMotion: true),
+    );
+    await tester.pump();
+
+    expect(tester.hasRunningAnimations, isFalse);
+    expect(find.text(AppTexts.onboardingDemoDone), findsOneWidget);
+    expect(find.text(AppTexts.onboardingDemoTask3), findsOneWidget);
   });
 
   testWidgets('geser berpindah slide', (tester) async {

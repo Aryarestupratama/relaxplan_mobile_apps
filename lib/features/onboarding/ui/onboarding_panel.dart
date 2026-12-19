@@ -1,24 +1,30 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:relaxplan/core/theme/rb_colors.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
-import 'package:relaxplan/core/theme/rb_motion.dart';
 import 'package:relaxplan/core/theme/rb_radius.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/features/onboarding/state/onboarding_slides.dart';
+import 'package:relaxplan/features/onboarding/ui/onboarding_focus_illustration.dart';
+import 'package:relaxplan/features/onboarding/ui/onboarding_rest_illustration.dart';
+import 'package:relaxplan/features/onboarding/ui/onboarding_split_illustration.dart';
+import 'package:relaxplan/features/onboarding/ui/onboarding_tasks_illustration.dart';
 
-/// Panel lavender berisi penanda satu slide Onboarding (SCR-P02, mockup
-/// Onboarding ulang): lingkaran putih berikon di tengah. Ikon ini
-/// **sementara** menggantikan ilustrasi sampai founder memutuskan gambarnya
-/// (OQ-P75). Dekoratif, jadi disembunyikan dari pembaca layar.
+/// Panel berwarna berisi ilustrasi satu slide Onboarding (SCR-P02, mockup
+/// O1 s.d. O4): lavender (tugas), langit (porsi AI), mint (fokus), persik
+/// (istirahat). Ilustrasi digambar dengan kode dari bank teks, dekoratif,
+/// jadi disembunyikan dari pembaca layar. Teks di dalam gambar tidak ikut
+/// skala teks sistem (ia gambar, bukan isi); isi di bawah panel tetap ikut.
 ///
-/// TASK-P146: tiap kali slide dibangun (muncul di layar), lingkaran
-/// membesar dan memudar masuk. Slide terakhir (`rest`) menambah tiga bintang
-/// yang berkedip tanpa henti: loop tak hingga ke-1 yang diizinkan (Design
-/// bagian 9, OQ-P144), dibungkus `RepaintBoundary`. Ticker berhenti sendiri
-/// saat halaman tidak terlihat (`TickerMode`). Pengurangan gerak: semua
-/// langsung tampil diam.
+/// TASK-P155: tiap kali slide dibangun (muncul di layar), satu adegan
+/// 1,6 detik diputar sekali (bukan loop) dan tiap ilustrasi membaginya jadi
+/// gerak berurutan. Slide terakhir (`rest`) menambah tiga bintang yang
+/// berkedip tanpa henti: loop tak hingga ke-1 yang diizinkan (Design bagian
+/// 9, OQ-P144), dibungkus `RepaintBoundary`. Ticker berhenti sendiri saat
+/// halaman tidak terlihat (`TickerMode`). Pengurangan gerak: semua langsung
+/// tampil utuh dan diam.
 class OnboardingPanel extends StatefulWidget {
   const OnboardingPanel({required this.kind, super.key});
 
@@ -38,16 +44,17 @@ class _Star {
 
 class _OnboardingPanelState extends State<OnboardingPanel>
     with TickerProviderStateMixin {
+  static const Duration _sceneDuration = Duration(milliseconds: 1600);
   static const Duration _twinklePeriod = Duration(milliseconds: 2800);
   static const List<_Star> _stars = <_Star>[
-    _Star(Alignment(-0.34, -0.38), 14, 0),
-    _Star(Alignment(0.40, -0.18), 10, 0.33),
-    _Star(Alignment(-0.20, 0.36), 12, 0.66),
+    _Star(Alignment(-0.50, -0.72), 14, 0),
+    _Star(Alignment(0.58, -0.62), 10, 0.33),
+    _Star(Alignment(0.20, -0.92), 12, 0.66),
   ];
 
-  late final AnimationController _enter = AnimationController(
+  late final AnimationController _scene = AnimationController(
     vsync: this,
-    duration: RbMotion.appearLong,
+    duration: _sceneDuration,
   );
   AnimationController? _twinkle;
   bool _started = false;
@@ -57,11 +64,11 @@ class _OnboardingPanelState extends State<OnboardingPanel>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final bool reduced = RbMotion.reduced(context);
+    final bool reduced = MediaQuery.disableAnimationsOf(context);
     if (reduced) {
-      _enter.value = 1;
+      _scene.value = 1;
     } else if (!_started) {
-      _enter.forward();
+      _scene.forward();
     }
     _started = true;
     _syncTwinkle(reduced);
@@ -70,7 +77,7 @@ class _OnboardingPanelState extends State<OnboardingPanel>
   @override
   void didUpdateWidget(OnboardingPanel oldWidget) {
     super.didUpdateWidget(oldWidget);
-    _syncTwinkle(RbMotion.reduced(context));
+    _syncTwinkle(MediaQuery.disableAnimationsOf(context));
   }
 
   void _syncTwinkle(bool reduced) {
@@ -89,70 +96,92 @@ class _OnboardingPanelState extends State<OnboardingPanel>
 
   @override
   void dispose() {
-    _enter.dispose();
+    _scene.dispose();
     _twinkle?.dispose();
     super.dispose();
   }
 
-  IconData _icon() {
+  Color _background(RbColors colors) {
     switch (widget.kind) {
       case OnboardingSlideKind.tasks:
-        return RbIcons.onboardingTasks;
+        return colors.softLavender;
       case OnboardingSlideKind.split:
-        return RbIcons.onboardingSplit;
+        return colors.softSky;
       case OnboardingSlideKind.focus:
-        return RbIcons.focus;
+        return colors.softMint;
       case OnboardingSlideKind.rest:
-        return RbIcons.onboardingRest;
+        return colors.softPeach;
+    }
+  }
+
+  Widget _illustration() {
+    switch (widget.kind) {
+      case OnboardingSlideKind.tasks:
+        return OnboardingTasksIllustration(progress: _scene);
+      case OnboardingSlideKind.split:
+        return OnboardingSplitIllustration(progress: _scene);
+      case OnboardingSlideKind.focus:
+        return OnboardingFocusIllustration(progress: _scene);
+      case OnboardingSlideKind.rest:
+        return OnboardingRestIllustration(progress: _scene);
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final colors = context.rbColors;
-    final bool reduced = RbMotion.reduced(context);
-
-    final Widget circle = Container(
-      width: RbSize.onboardingPlaceholderCircle,
-      height: RbSize.onboardingPlaceholderCircle,
-      decoration: BoxDecoration(shape: BoxShape.circle, color: colors.card),
-      child: Icon(_icon(), size: RbSize.icon, color: colors.primary),
-    );
+    final bool reduced = MediaQuery.disableAnimationsOf(context);
 
     return ExcludeSemantics(
       child: AspectRatio(
         aspectRatio: RbSize.onboardingPanelAspect,
         child: DecoratedBox(
           decoration: BoxDecoration(
-            color: colors.softLavender,
+            color: _background(colors),
             borderRadius: RbRadius.panel,
           ),
-          child: FadeTransition(
-            opacity: _enter.drive(
-              CurveTween(curve: const Interval(0, 0.6, curve: Curves.easeOut)),
-            ),
-            child: Stack(
-              children: <Widget>[
-                if (_hasStars)
-                  Positioned.fill(
+          child: Stack(
+            children: <Widget>[
+              if (_hasStars)
+                Positioned.fill(
+                  child: FadeTransition(
+                    opacity: _scene.drive(
+                      CurveTween(
+                        curve: const Interval(
+                          0.4,
+                          0.8,
+                          curve: Curves.easeOut,
+                        ),
+                      ),
+                    ),
                     child: RepaintBoundary(
                       key: const Key('onboarding_stars'),
                       child: _buildStars(colors.primary, reduced),
                     ),
                   ),
-                Center(
-                  child: ScaleTransition(
-                    scale: _enter.drive(
-                      Tween<double>(
-                        begin: 0.7,
-                        end: 1,
-                      ).chain(CurveTween(curve: RbMotion.land)),
-                    ),
-                    child: circle,
+                ),
+              Padding(
+                padding: const EdgeInsets.all(RbSize.onboardingPanelInset),
+                child: Center(
+                  child: LayoutBuilder(
+                    builder: (BuildContext context, BoxConstraints box) {
+                      // Gambar yang lebih tinggi dari panel (layar pendek)
+                      // mengecil, bukan terpotong.
+                      return MediaQuery.withClampedTextScaling(
+                        maxScaleFactor: 1,
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: SizedBox(
+                            width: box.maxWidth,
+                            child: _illustration(),
+                          ),
+                        ),
+                      );
+                    },
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
