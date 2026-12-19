@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Design System dan Spesifikasi Layar
-Version: 0.78 | Status: Draft | Last updated: 2026-12-19
+Version: 0.79 | Status: Draft | Last updated: 2026-12-19
 Depends on: PRD Relaxplan Mobile, Architecture Relaxplan Mobile, Design RelaxMate Mobile, Design RelaxBoss (web) | Owner: Founder (solo developer)
 
 Label: `[Verified]` ada sumber, `[Assumption]` bisa diubah. Kedalaman: **Lite**. Platform: Android (phone) dulu, mode terang, portrait saja. Tata letak layar yang tidak tertulis dibangun sederhana (fungsi dulu) memakai token dan komponen di dokumen ini (RULE-P007). **Layar yang sudah dibangun: SCR-P18 (Pengaturan, Fase 1), SCR-P09 (Beranda), SCR-P10 (Tambah dan ubah tugas), SCR-P11 (Detail tugas), dan SCR-P12 (Tugas, tampilan Daftar), dan SCR-P03 s.d. SCR-P06 (Daftar, Masuk, Lupa kata sandi, Cek email), SCR-P20 (Hapus akun), SCR-P47 (teks Ketentuan dan Privasi), SCR-P22 (Perbarui aplikasi), SCR-P07 (Penyiapan, notifikasi dan jam tidur), SCR-P31 (Pengaturan tidur dan istirahat), SCR-P21 (Kontak bantuan), dan SCR-P02 (Onboarding); lihat bagian 4.**
@@ -398,7 +398,7 @@ Jangan memakai: "gagal", "malas", "buruk", "terlambat!", hitungan streak, atau k
 ## 10. Aset dan Ilustrasi
 
 - Font Plus Jakarta Sans dibundel; ikon Lucide; ilustrasi sementara berupa **placeholder** (wadah pastel dengan ikon dan keterangan dalam kurung siku). Ilustrasi akhir: datar, bulat, palet sama dengan token, tanpa foto dan tanpa render 3D; tidak meniru karakter atau aset pihak lain (RULE-P049).
-- Logo Relaxplan: placeholder persegi bulat dengan ikon garis sampai logo akhir ada (TASK-P002).
+- Logo Relaxplan: **logo akhir ada** (jam berdaun, kotak bulat biru `#0A2244`; founder 2026-12-19). Berkas `assets/brand/logo.png` dan ikon peluncur adaptif Android; widget `AppLogo` dipakai di Tentang dan layar tunggu (Splash). Onboarding, Masuk, dan Daftar tetap memakai nama sebagai teks sesuai mockup (OQ-P154).
 - Latar gradien tenang dipakai ulang dari RelaxMate (`bg-gradient.png`) untuk Onboarding dan layar tamu.
 
 ---
@@ -499,3 +499,4 @@ Jangan memakai: "gagal", "malas", "buruk", "terlambat!", hitungan streak, atau k
 | 0.76 | 2026-12-19 | OQ-P138 diputuskan: `hairline` hanya pemisah baris, kartu info memakai `tint`, titik tugas `primary` (putih di tanggal terpilih). |
 | 0.77 | 2026-12-19 | OQ-P144 diputuskan: tiga loop tak hingga diizinkan (bagian Gerak). |
 | 0.78 | 2026-12-19 | TASK-P145: SCR-P14 (memuat) dan SCR-P16 (sukses) beranimasi; usulan yang tiba tertahan sekitar 850 ms di layar memuat sebelum Pratinjau (tanpa penundaan bila pengurangan gerak aktif). |
+| 0.79 | 2026-12-19 | Logo akhir terpasang (`AppLogo`, ikon adaptif) di Tentang dan Splash; Onboarding, Masuk, Daftar tetap teks (OQ-P154). Belum dijalankan. |

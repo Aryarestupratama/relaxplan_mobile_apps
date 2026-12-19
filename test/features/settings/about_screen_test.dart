@@ -34,6 +34,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Versi 0.1.0'), findsOneWidget);
+    expect(find.byKey(const Key('app_logo')), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('about_terms')));
     await tester.pumpAndSettle();

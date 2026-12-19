@@ -7,6 +7,7 @@ import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
+import 'package:relaxplan/shared/widgets/app_logo.dart';
 import 'package:relaxplan/shared/widgets/snack.dart';
 import 'package:relaxplan/shared/widgets/surface_card.dart';
 
@@ -56,22 +57,7 @@ class AboutScreen extends ConsumerWidget {
         child: ListView(
           padding: EdgeInsets.all(space.screenPadding),
           children: <Widget>[
-            Center(
-              child: ExcludeSemantics(
-                child: Container(
-                  padding: EdgeInsets.all(space.lg),
-                  decoration: BoxDecoration(
-                    color: colors.soft,
-                    borderRadius: BorderRadius.circular(space.lg),
-                  ),
-                  child: Icon(
-                    RbIcons.calendar,
-                    size: RbSize.iconSmall * 2,
-                    color: colors.primary,
-                  ),
-                ),
-              ),
-            ),
+            const Center(child: AppLogo(size: 88)),
             SizedBox(height: space.md),
             Semantics(
               header: true,

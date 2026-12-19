@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Architecture
-Version: 1.36 | Status: Draft | Last updated: 2026-12-19
+Version: 1.37 | Status: Draft | Last updated: 2026-12-19
 Depends on: PRD Relaxplan Mobile, Architecture RelaxMate Mobile, Architecture RelaxBoss (web), Schema Relaxplan Mobile, Rules Relaxplan Mobile | Owner: Founder (solo developer)
 
 Label: `[Verified]` ada sumber (untuk bagian yang disalin dari RelaxMate: Architecture RelaxMate Mobile), `[Inference]` kesimpulan, `[Assumption]` bisa diubah. **Belum ada kode Relaxplan**; semua yang tidak berlabel `[Verified]` adalah rencana dan harus diperbarui mengikuti kode begitu ada (bila berbeda dari kode, kode yang benar). Kedalaman: **Lite**. Dokumen ini hanya mengatur sisi mobile dan tambahan di backend. Subsistem AI (rotasi key, `ChatCompletionClient`, `CrisisDetector`), enkripsi, dan admin tetap di Architecture web dan tidak diulang.
@@ -1247,3 +1247,4 @@ Alat pengembangan di luar aplikasi: Node.js untuk `tool/mock_api.mjs` dan `tool/
 | 1.34 | 2026-12-19 | TASK-P147: dependency `wakelock_plus`, `focusWakelockProvider`, `FocusWakelockGuard`, widget `Breathing` (bagian 12). Belum dijalankan. |
 | 1.35 | 2026-12-19 | TASK-P148: dependency `share_plus` dan `gal`, `RecapImageService` (bagian 12). Belum dijalankan. |
 | 1.36 | 2026-12-19 | TASK-P152: izin `WRITE_EXTERNAL_STORAGE` `maxSdkVersion` 28 (bagian 10), `RecapSaveResult`, `openAppSettings`. Belum dijalankan. |
+| 1.37 | 2026-12-19 | TASK-P153: aset `assets/brand/` dan widget `AppLogo` (`shared/widgets`); ikon peluncur adaptif (`mipmap-anydpi-v26`, `ic_launcher_foreground`, warna `ic_launcher_background`). Tanpa dependency baru. Belum dijalankan. |
