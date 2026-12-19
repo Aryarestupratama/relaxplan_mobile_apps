@@ -3173,7 +3173,7 @@ class $UserSettingsTable extends UserSettings
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultValue: const Constant('list'),
+    defaultValue: const Constant('schedule'),
   );
   static const VerificationMeta _priorityMethodMeta = const VerificationMeta(
     'priorityMethod',

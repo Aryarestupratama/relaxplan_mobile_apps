@@ -188,6 +188,20 @@ void main() {
 
     expect((await repository.read()).priorityMethod, 'level');
   });
+
+  test('tampilan jadwal tersimpan dan masuk antrean', () async {
+    expect(await actions.setDefaultView('kanban'), isTrue);
+
+    expect((await repository.read()).defaultView, 'kanban');
+    expect((await lastPayload())['default_view'], 'kanban');
+  });
+
+  test('tampilan jadwal selain schedule, matrix, kanban ditolak', () async {
+    expect(await actions.setDefaultView('list'), isFalse);
+    expect(await actions.setDefaultView('lain'), isFalse);
+
+    expect((await repository.read()).defaultView, 'schedule');
+  });
 }
 
 /// Repository yang selalu gagal menulis.

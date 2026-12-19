@@ -17,6 +17,12 @@ void main() {
     expect(ScheduleView.list.query, AppRoutes.viewList);
   });
 
+  test('fromQueryOrNull: kosong null, selain itu sama dengan fromQuery', () {
+    expect(ScheduleView.fromQueryOrNull(null), isNull);
+    expect(ScheduleView.fromQueryOrNull('month'), ScheduleView.month);
+    expect(ScheduleView.fromQueryOrNull('asing'), ScheduleView.week);
+  });
+
   test('tasksPath menyusun kueri kategori dan tampilan', () {
     expect(AppRoutes.tasksPath(), '/tasks');
     expect(AppRoutes.tasksPath(view: 'list'), '/tasks?view=list');

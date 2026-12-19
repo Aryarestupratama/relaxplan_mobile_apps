@@ -15,6 +15,9 @@ import 'package:relaxplan/features/eisenhower/state/assessment_actions.dart';
 import 'package:relaxplan/features/eisenhower/state/quadrant.dart';
 import 'package:relaxplan/features/eisenhower/ui/move_quadrant_sheet.dart';
 import 'package:relaxplan/features/eisenhower/ui/importance_sheet.dart';
+import 'package:relaxplan/features/schedule/state/schedule_view.dart';
+import 'package:relaxplan/features/schedule/state/view_option.dart';
+import 'package:relaxplan/features/schedule/ui/view_picker_button.dart';
 import 'package:relaxplan/features/settings/state/settings_providers.dart';
 import 'package:relaxplan/features/tasks/data/task_draft.dart';
 import 'package:relaxplan/features/tasks/data/task_values.dart';
@@ -251,7 +254,15 @@ class _EisenhowerScreenState extends ConsumerState<EisenhowerScreen> {
     }
 
     return Scaffold(
-      appBar: AppBar(title: const Text(AppTexts.eisenhowerTitle)),
+      appBar: AppBar(
+        title: const Text(AppTexts.eisenhowerTitle),
+        actions: const <Widget>[
+          ViewPickerButton(
+            current: ScheduleView.week,
+            highlight: ViewOption.eisenhower,
+          ),
+        ],
+      ),
       body: SafeArea(
         child: Column(
           children: <Widget>[

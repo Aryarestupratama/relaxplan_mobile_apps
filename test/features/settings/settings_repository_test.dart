@@ -25,7 +25,7 @@ void main() {
     final SettingsRow row = await settings.watch().first;
     expect(row.bedtime, '21:00');
     expect(row.sleepTargetMinutes, 480);
-    expect(row.defaultView, 'list');
+    expect(row.defaultView, 'schedule');
     expect(row.hideTitleOnLockscreen, isFalse);
   });
 

@@ -2,6 +2,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:relaxplan/features/settings/state/settings_choices.dart';
 
 void main() {
+  test('normalizeDefaultView: list, kosong, dan asing menjadi schedule', () {
+    expect(SettingsChoices.normalizeDefaultView('matrix'), 'matrix');
+    expect(SettingsChoices.normalizeDefaultView('kanban'), 'kanban');
+    expect(SettingsChoices.normalizeDefaultView('schedule'), 'schedule');
+    expect(SettingsChoices.normalizeDefaultView('list'), 'schedule');
+    expect(SettingsChoices.normalizeDefaultView(null), 'schedule');
+    expect(SettingsChoices.normalizeDefaultView('lain'), 'schedule');
+  });
+
   group('Pomodoro', () {
     test('stepped bergeser dan dibatasi', () {
       expect(SettingsChoices.stepped(25, 5, min: 5, max: 90), 30);

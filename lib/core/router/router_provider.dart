@@ -261,7 +261,7 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: AppRoutes.tasks,
             builder: (context, state) => ScheduleScreen(
-              view: ScheduleView.fromQuery(
+              view: ScheduleView.fromQueryOrNull(
                 state.uri.queryParameters[AppRoutes.viewQuery],
               ),
               categoryId: state.uri.queryParameters[AppRoutes.categoryQuery],

@@ -2,9 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:relaxplan/core/db/app_database.dart';
-import 'package:relaxplan/core/router/app_routes.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
@@ -57,12 +55,9 @@ class _PriorityMethodScreenState extends ConsumerState<PriorityMethodScreen> {
       Snack.show(context, AppTexts.settingsSaveFailed);
       return;
     }
-    if (matrix) {
-      // Sementara sampai P135: Eisenhower belum ada di Pilih tampilan.
-      unawaited(context.push(AppRoutes.eisenhower));
-    } else {
-      unawaited(Navigator.of(context).maybePop());
-    }
+    // Eisenhower dibuka oleh pemanggil (Pilih tampilan atau Tampilan Jadwal,
+    // lewat `ensureMatrixMethod`), bukan oleh layar ini.
+    unawaited(Navigator.of(context).maybePop());
   }
 
   @override

@@ -27,8 +27,9 @@ class UserSettings extends Table {
   IntColumn get dayStartHour =>
       integer().withDefault(const Constant(AppConstants.defaultDayStartHour))();
 
-  /// `list`, `schedule`, `matrix`, atau `kanban`.
-  TextColumn get defaultView => text().withDefault(const Constant('list'))();
+  /// `schedule` (bawaan), `matrix`, atau `kanban`; `list` hanya nilai lama.
+  TextColumn get defaultView =>
+      text().withDefault(const Constant('schedule'))();
 
   /// `level` atau `matrix`.
   TextColumn get priorityMethod =>

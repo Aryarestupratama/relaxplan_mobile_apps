@@ -87,7 +87,7 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('Simpan Penting & mendesak menyimpan lalu membuka Eisenhower', (
+  testWidgets('Simpan Penting & mendesak menyimpan lalu kembali ke pemanggil', (
     tester,
   ) async {
     final _Actions actions = _Actions();
@@ -100,7 +100,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(actions.calls, <String>['matrix']);
-    expect(find.text('layar:eisenhower'), findsOneWidget);
+    // Eisenhower dibuka pemanggil (ensureMatrixMethod), bukan layar ini.
+    expect(find.text('layar:awal'), findsOneWidget);
+    expect(find.text('layar:eisenhower'), findsNothing);
   });
 
   testWidgets('pilihan awal mengikuti pengaturan; Simpan Biasa kembali', (

@@ -12,6 +12,9 @@ import 'package:relaxplan/core/theme/rb_icons.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/features/categories/state/category_providers.dart';
 import 'package:relaxplan/features/kanban/ui/move_task_sheet.dart';
+import 'package:relaxplan/features/schedule/state/schedule_view.dart';
+import 'package:relaxplan/features/schedule/state/view_option.dart';
+import 'package:relaxplan/features/schedule/ui/view_picker_button.dart';
 import 'package:relaxplan/features/settings/state/settings_providers.dart';
 import 'package:relaxplan/features/tasks/data/subtask_progress.dart';
 import 'package:relaxplan/features/tasks/data/task_draft.dart';
@@ -240,7 +243,15 @@ class _KanbanScreenState extends ConsumerState<KanbanScreen> {
     }
 
     return Scaffold(
-      appBar: AppBar(title: const Text(AppTexts.viewKanbanLabel)),
+      appBar: AppBar(
+        title: const Text(AppTexts.viewKanbanLabel),
+        actions: const <Widget>[
+          ViewPickerButton(
+            current: ScheduleView.week,
+            highlight: ViewOption.kanban,
+          ),
+        ],
+      ),
       body: SafeArea(
         child: Column(
           children: <Widget>[

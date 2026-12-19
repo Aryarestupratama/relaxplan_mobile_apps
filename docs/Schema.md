@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Schema
-Version: 0.26 | Status: Draft | Last updated: 2026-12-19
+Version: 0.27 | Status: Draft | Last updated: 2026-12-19
 Depends on: PRD Relaxplan Mobile, Architecture Relaxplan Mobile, Schema RelaxBoss (web) | Owner: Founder (solo developer)
 
 Label: `[Assumption]` bisa diubah. Migration server Fase 1 ditulis di TASK-P010 (repo web, `2026_12_06_000018` sampai `000024`); tabel lokal (bagian 3) sudah ada di kode sejak TASK-P030. Dokumen ini harus diperbarui mengikuti kode (RULE-P005). Kedalaman: **Lite**. Skema ini menambah tabel di database RelaxBoss yang sama (MySQL, Laravel); tabel pengguna, token, consent, dan lainnya tidak diubah kecuali dicatat di bawah. Dokumen ini juga memuat tabel **lokal** di perangkat (Drift).
@@ -109,7 +109,7 @@ Indeks tambahan: `(user_id, due_date)`, `(user_id, plan_id)`, `(user_id, status)
 | reminder_offsets | varchar(40) | `1440,60,0` | Menit sebelum tenggat, dipisah koma |
 | hide_title_on_lockscreen | boolean | false | OQ-P11 |
 | day_start_hour | tinyint | 4 | 0..6 |
-| default_view | varchar(12) | `list` | `list`, `schedule`, `matrix`, `kanban` |
+| default_view | varchar(12) | `schedule` | `schedule`, `matrix`, `kanban`; `list` hanya nilai lama (dibaca sebagai `schedule`) |
 | priority_method | varchar(8) | `level` | `level` atau `matrix` (F4) |
 | pomodoro_focus_minutes | tinyint | 25 | **F2**, 5..90 |
 | pomodoro_short_break_minutes | tinyint | 5 | **F2**, 1..30 |
@@ -370,3 +370,4 @@ Objek di balasan `pull` menambah `updated_at` (ISO UTC 6 digit) di tingkat perub
 | 0.24 | 2026-12-19 | TASK-P125: ENT-L08 `sleep_conflicts` (skema lokal 10, tanpa sinkron). |
 | 0.25 | 2026-12-19 | ENT-P03 `is_important`, `is_urgent` ditugaskan (P130 server, P131 Drift skema 11); `priority_method` dipakai di P132. Hanya docs. |
 | 0.26 | 2026-12-19 | TASK-P131: ENT-P03 `is_important`, `is_urgent` di Drift (skema lokal 11, kursor pull direset); ikut push dan pull. |
+| 0.27 | 2026-12-19 | TASK-P135: bawaan `default_view` menjadi `schedule` (migration web `000035`, Drift); `list` tidak ditawarkan lagi. |

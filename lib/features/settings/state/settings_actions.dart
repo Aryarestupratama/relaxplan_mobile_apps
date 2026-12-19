@@ -88,6 +88,18 @@ class SettingsActions {
     return _guard(SettingsChanges(priorityMethod: method));
   }
 
+  /// Menyimpan tampilan awal tab Jadwal (`default_view`): `schedule`,
+  /// `matrix`, atau `kanban`. Nilai lain ditolak (termasuk `list`, yang
+  /// tidak ada lagi di sheet).
+  Future<bool> setDefaultView(String view) async {
+    if (view != SettingsChoices.viewSchedule &&
+        view != SettingsChoices.viewMatrix &&
+        view != SettingsChoices.viewKanban) {
+      return false;
+    }
+    return _guard(SettingsChanges(defaultView: view));
+  }
+
   Future<bool> _guard(SettingsChanges changes) async {
     try {
       await _settings.update(changes);

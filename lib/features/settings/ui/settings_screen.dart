@@ -13,10 +13,12 @@ import 'package:relaxplan/features/auth/state/session_controller.dart';
 import 'package:relaxplan/features/auth/state/session_state.dart';
 import 'package:relaxplan/features/auth/ui/sign_out_flow.dart';
 import 'package:relaxplan/features/reminders/state/lock_screen.dart';
+import 'package:relaxplan/features/schedule/state/view_option.dart';
 import 'package:relaxplan/features/settings/state/pomodoro_values.dart';
 import 'package:relaxplan/features/settings/state/settings_choices.dart';
 import 'package:relaxplan/features/settings/state/settings_providers.dart';
 import 'package:relaxplan/features/settings/ui/day_start_sheet.dart';
+import 'package:relaxplan/features/settings/ui/default_view_sheet.dart';
 import 'package:relaxplan/features/settings/ui/pomodoro_sheet.dart';
 import 'package:relaxplan/features/settings/ui/profile_card.dart';
 import 'package:relaxplan/features/settings/ui/reminder_offsets_sheet.dart';
@@ -215,7 +217,10 @@ class SettingsScreen extends ConsumerWidget {
                   SettingsTile(
                     icon: RbIcons.viewPicker,
                     title: AppTexts.settingsDefaultViewRow,
-                    value: AppTexts.settingsDefaultViewList,
+                    value: defaultViewLabel(
+                      ViewOption.fromDefaultView(row.defaultView),
+                    ),
+                    onTap: () => unawaited(showDefaultViewSheet(context)),
                   ),
                   SettingsTile(
                     icon: RbIcons.flag,

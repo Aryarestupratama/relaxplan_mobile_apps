@@ -21,12 +21,31 @@ void main() {
     }
   });
 
-  test('Eisenhower belum tersedia; Kanban membuka layar sendiri', () {
-    expect(ViewOption.eisenhower.available, isFalse);
-    expect(ViewOption.kanban.available, isTrue);
+  test('Semua pilihan tersedia; Eisenhower dan Kanban layar sendiri', () {
+    for (final ViewOption option in ViewOption.values) {
+      expect(option.available, isTrue);
+    }
     expect(ViewOption.eisenhower.resolve(ScheduleView.week), isNull);
     expect(ViewOption.kanban.resolve(ScheduleView.list), isNull);
-    expect(ViewOption.list.available, isTrue);
-    expect(ViewOption.schedule.available, isTrue);
+  });
+
+  test('pilihan Tampilan Jadwal tanpa Daftar; nilai default_view', () {
+    expect(ViewOption.defaultChoices, <ViewOption>[
+      ViewOption.schedule,
+      ViewOption.eisenhower,
+      ViewOption.kanban,
+    ]);
+    expect(ViewOption.schedule.defaultViewValue, 'schedule');
+    expect(ViewOption.eisenhower.defaultViewValue, 'matrix');
+    expect(ViewOption.kanban.defaultViewValue, 'kanban');
+    expect(ViewOption.list.defaultViewValue, isNull);
+  });
+
+  test('fromDefaultView: list, kosong, dan asing menjadi Jadwal', () {
+    expect(ViewOption.fromDefaultView('matrix'), ViewOption.eisenhower);
+    expect(ViewOption.fromDefaultView('kanban'), ViewOption.kanban);
+    expect(ViewOption.fromDefaultView('schedule'), ViewOption.schedule);
+    expect(ViewOption.fromDefaultView('list'), ViewOption.schedule);
+    expect(ViewOption.fromDefaultView(null), ViewOption.schedule);
   });
 }

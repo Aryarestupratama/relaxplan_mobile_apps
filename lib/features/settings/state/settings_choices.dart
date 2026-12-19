@@ -38,6 +38,24 @@ abstract final class SettingsChoices {
   static const String priorityLevel = 'level';
   static const String priorityMatrix = 'matrix';
 
+  /// Nilai `default_view` (Schema ENT-P05): tampilan yang terbuka pertama kali
+  /// saat tab Jadwal dibuka. Bawaan `schedule` (Minggu). `list` hanya nilai
+  /// lama: tidak ada di sheet Tampilan Jadwal dan diperlakukan sebagai
+  /// `schedule`.
+  static const String viewList = 'list';
+  static const String viewSchedule = 'schedule';
+  static const String viewMatrix = 'matrix';
+  static const String viewKanban = 'kanban';
+
+  /// Nilai `default_view` yang dipakai tampilan: `list`, kosong, atau tak
+  /// dikenal menjadi `schedule`.
+  static String normalizeDefaultView(String? value) {
+    if (value == viewMatrix || value == viewKanban) {
+      return value!;
+    }
+    return viewSchedule;
+  }
+
   /// [value] digeser [delta], dibatasi [min]..[max].
   static int stepped(
     int value,

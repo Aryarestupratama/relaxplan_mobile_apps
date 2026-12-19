@@ -22,4 +22,10 @@ enum ScheduleView {
     }
     return ScheduleView.week;
   }
+
+  /// Seperti [fromQuery], tetapi parameter yang kosong memberi null: tab
+  /// Jadwal lalu mengikuti "Tampilan jadwal" di Pengaturan (TASK-P135).
+  static ScheduleView? fromQueryOrNull(String? value) {
+    return value == null ? null : fromQuery(value);
+  }
 }

@@ -45,6 +45,12 @@ class _FakeActions implements SettingsActions {
   }
 
   @override
+  Future<bool> setDefaultView(String view) async {
+    calls.add('view:$view');
+    return ok;
+  }
+
+  @override
   Future<bool> setSleepConflictHintEnabled({required bool enabled}) async {
     calls.add('hint:$enabled');
     return ok;
@@ -189,7 +195,7 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('04.00'), findsOneWidget);
-    expect(find.text(AppTexts.settingsDefaultViewList), findsOneWidget);
+    expect(find.text(AppTexts.settingsDefaultViewRow), findsOneWidget);
     expect(find.text(AppTexts.deleteAccountAction), findsOneWidget);
     expect(find.text(AppTexts.crisisTitle), findsOneWidget);
     expect(find.text('D'), findsOneWidget);
@@ -216,6 +222,26 @@ void main() {
       await tester.pumpAndSettle();
     }
     expect(actions.calls, isEmpty);
+  });
+
+  testWidgets('baris Tampilan jadwal membuka sheet dan menyimpan pilihan', (
+    tester,
+  ) async {
+    _useTallScreen(tester);
+    final _FakeActions actions = _FakeActions();
+    await tester.pumpWidget(_app(actions));
+    await tester.pumpAndSettle();
+
+    // Nilai lama `list` tampil sebagai Jadwal.
+    await tester.tap(find.text(AppTexts.settingsDefaultViewRow));
+    await tester.pumpAndSettle();
+    expect(find.text(AppTexts.settingsScheduleViewTitle), findsOneWidget);
+    await tester.tap(find.byKey(const Key('default_view_kanban')));
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('default_view_save')));
+    await tester.pumpAndSettle();
+
+    expect(actions.calls, <String>['view:kanban']);
   });
 
   testWidgets('baris Prioritas membuka layar Cara menilai prioritas', (

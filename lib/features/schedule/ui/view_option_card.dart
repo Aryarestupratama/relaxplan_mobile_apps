@@ -21,6 +21,7 @@ class ViewOptionCard extends StatelessWidget {
     required this.hint,
     required this.selected,
     this.onTap,
+    this.badge,
   });
 
   final IconData icon;
@@ -31,6 +32,9 @@ class ViewOptionCard extends StatelessWidget {
   final String hint;
   final bool selected;
   final VoidCallback? onTap;
+
+  /// Chip kecil di samping judul, mis. "Bawaan" (sheet Tampilan Jadwal).
+  final String? badge;
 
   @override
   Widget build(BuildContext context) {
@@ -44,7 +48,9 @@ class ViewOptionCard extends StatelessWidget {
       button: true,
       enabled: enabled,
       selected: selected,
-      label: enabled ? '$title. $hint' : '$title. $hint ${AppTexts.viewSoon}.',
+      label: enabled
+          ? '$title${badge == null ? '' : ' ($badge)'}. $hint'
+          : '$title. $hint ${AppTexts.viewSoon}.',
       excludeSemantics: true,
       onTap: tap,
       child: InkWell(
@@ -77,7 +83,17 @@ class ViewOptionCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    Text(title, style: text.h3),
+                    if (badge == null)
+                      Text(title, style: text.h3)
+                    else
+                      Wrap(
+                        spacing: space.sm,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: <Widget>[
+                          Text(title, style: text.h3),
+                          AppChip(label: badge!, dense: true),
+                        ],
+                      ),
                     Text(hint, style: text.small),
                     if (!enabled) ...<Widget>[
                       SizedBox(height: space.xs),

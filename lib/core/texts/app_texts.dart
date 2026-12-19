@@ -977,8 +977,16 @@ abstract final class AppTexts {
       'Berguna kalau kamu sering begadang.';
   static String settingsDayStartValue(int hour) =>
       '${hour.toString().padLeft(2, '0')}.00';
-  static const String settingsDefaultViewRow = 'Tampilan awal';
-  static const String settingsDefaultViewList = 'Daftar';
+  // Baris dan sheet "Tampilan Jadwal" (TASK-P135): hanya mengatur tab Jadwal,
+  // bukan Beranda, jadi namanya "Tampilan jadwal".
+  static const String settingsDefaultViewRow = 'Tampilan jadwal';
+  static const String settingsScheduleViewTitle = 'Tampilan Jadwal';
+  static const String settingsScheduleViewIntro =
+      'Pilih tampilan yang terbuka pertama kali saat kamu membuka Jadwal.';
+  static const String settingsScheduleViewBadge = 'Bawaan';
+  static const String settingsScheduleViewInfo =
+      'Kamu tetap bisa mengganti tampilan kapan saja lewat ikon di Jadwal.';
+  static const String settingsScheduleViewSave = 'Simpan';
   static const String settingsAboutRow = 'Tentang $appName';
   static const String settingsAboutBody = 'Satu akun dengan Relaxboss.';
   static String settingsAboutVersion(String version) => 'Versi $version';

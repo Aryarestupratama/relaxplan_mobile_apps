@@ -674,7 +674,7 @@ void main() {
     await expectAccessibleTargets(tester);
   });
 
-  testWidgets('pemilih tampilan memuat empat pilihan; dua belum tersedia', (
+  testWidgets('pemilih tampilan memuat empat pilihan, semuanya tersedia', (
     tester,
   ) async {
     _tallScreen(tester);
@@ -688,11 +688,9 @@ void main() {
     expect(find.byKey(const Key('view_option_eisenhower')), findsOneWidget);
     expect(find.byKey(const Key('view_option_kanban')), findsOneWidget);
     expect(find.text('Terapkan tampilan'), findsOneWidget);
-    expect(find.text('Segera hadir'), findsNWidgets(1));
+    expect(find.text('Segera hadir'), findsNothing);
 
-    // Eisenhower tidak dapat dipilih (Fase 4).
-    await tester.tap(find.byKey(const Key('view_option_eisenhower')));
-    await tester.pumpAndSettle();
+    // Jadwal tetap di Minggu bila diterapkan dari Minggu.
     await tester.tap(find.byKey(const Key('view_apply')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('week_day_0')), findsOneWidget);
