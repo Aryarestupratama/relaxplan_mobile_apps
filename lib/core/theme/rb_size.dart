@@ -73,10 +73,14 @@ abstract final class RbSize {
   static const double homeEmptyIconCircle = 96;
   static const double homeEmptyIcon = 36;
 
-  /// Layar memuat Bagi dengan AI (mockup 10): panel ilustrasi dan lingkaran
-  /// ikonnya, serta baris kerangka (kartu, dua batang teks, dan pil).
-  static const double splitLoadingPanelHeight = 144;
-  static const double splitLoadingIconCircle = 56;
+  /// Layar memuat Bagi dengan AI (mockup 10, TASK-P145): panel `tint` 200 dp
+  /// berisi empat blok pil, satu sparkle, dan dua titik; serta baris
+  /// kerangka (kartu, dua batang teks, dan pil).
+  static const double splitLoadingPanelHeight = 200;
+  static const double splitLoadingBlockHeight = 20;
+  static const double splitLoadingBlockGap = 12;
+  static const double splitLoadingSparkle = 28;
+  static const double splitLoadingDot = 8;
   static const double skeletonRowHeight = 64;
   static const double skeletonBarHeight = 10;
   static const double skeletonAvatar = 32;
@@ -148,6 +152,14 @@ abstract final class RbSize {
   /// Lingkaran ikon di layar sukses dan gagal Bagi dengan AI (mockup 16
   /// dan 17).
   static const double splitStatusIcon = 64;
+
+  /// Lingkaran sukses Terapkan (TASK-P145) dengan centang dan enam titik
+  /// yang menyebar dari 12 ke 28 dp di luar tepinya.
+  static const double splitSuccessCircle = 72;
+  static const double splitSuccessCheck = 36;
+  static const double splitSuccessDot = 6;
+  static const double splitSuccessDotNear = 12;
+  static const double splitSuccessDotFar = 28;
   static const double trackerDayCircle = 36;
   static const double trackerTaskIcon = 40;
   static const double trackerStatIcon = 20;

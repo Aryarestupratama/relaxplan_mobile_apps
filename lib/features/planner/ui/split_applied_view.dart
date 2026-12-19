@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:relaxplan/core/config/app_constants.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
-import 'package:relaxplan/core/theme/rb_icons.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/features/planner/data/applied_plan.dart';
-import 'package:relaxplan/features/planner/ui/split_status_icon.dart';
+import 'package:relaxplan/features/planner/ui/split_success_mark.dart';
 import 'package:relaxplan/features/tasks/ui/task_labels.dart';
 import 'package:relaxplan/shared/widgets/countdown_builder.dart';
+import 'package:relaxplan/shared/widgets/staggered.dart';
 
 /// Sukses Terapkan (SCR-P16, mockup 16): tugas sudah dibuat. Ikon centang,
 /// judul, keterangan (rata kiri), daftar ringkasan judul dengan tanggal dan
@@ -66,39 +66,54 @@ class SplitAppliedView extends StatelessWidget {
               children: <Widget>[
                 const Align(
                   alignment: AlignmentDirectional.centerStart,
-                  child: SplitStatusIcon(
-                    key: Key('split_success_mark'),
-                    icon: RbIcons.check,
-                  ),
+                  child: SplitSuccessMark(key: Key('split_success_mark')),
                 ),
                 SizedBox(height: space.md),
-                Semantics(
-                  liveRegion: true,
-                  container: true,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Semantics(
-                        header: true,
-                        child: Text(AppTexts.splitAppliedTitle, style: text.h2),
+                // Judul, keterangan, daftar, dan sisa jatah muncul
+                // bergantian 100 ms (TASK-P145).
+                Staggered(
+                  duration: const Duration(milliseconds: 833),
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    Semantics(
+                      liveRegion: true,
+                      container: true,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Semantics(
+                            header: true,
+                            child: Text(
+                              AppTexts.splitAppliedTitle,
+                              style: text.h2,
+                            ),
+                          ),
+                          SizedBox(height: space.xs),
+                          Text(
+                            AppTexts.splitAppliedMessage(applied.taskCount),
+                            style: text.small.copyWith(
+                              color: colors.textSecondary,
+                            ),
+                          ),
+                        ],
                       ),
-                      SizedBox(height: space.xs),
-                      Text(
-                        AppTexts.splitAppliedMessage(applied.taskCount),
-                        style: text.small.copyWith(color: colors.textSecondary),
+                    ),
+                    if (applied.parts.isNotEmpty)
+                      Padding(
+                        padding: EdgeInsets.only(top: space.lg),
+                        child: _AppliedList(parts: applied.parts, now: now()),
                       ),
-                    ],
-                  ),
-                ),
-                if (applied.parts.isNotEmpty) ...<Widget>[
-                  SizedBox(height: space.lg),
-                  _AppliedList(parts: applied.parts, now: now()),
-                ],
-                SizedBox(height: space.md),
-                Text(
-                  AppTexts.splitQuotaLeft(remainingToday),
-                  key: const Key('split_applied_quota'),
-                  style: text.caption.copyWith(color: colors.textSecondary),
+                    Padding(
+                      padding: EdgeInsets.only(top: space.md),
+                      child: Text(
+                        AppTexts.splitQuotaLeft(remainingToday),
+                        key: const Key('split_applied_quota'),
+                        style: text.caption.copyWith(
+                          color: colors.textSecondary,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),

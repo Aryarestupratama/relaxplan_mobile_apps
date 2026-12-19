@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:relaxplan/core/db/db_providers.dart';
 import 'package:relaxplan/core/router/app_routes.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
+import 'package:relaxplan/core/theme/rb_motion.dart';
 import 'package:relaxplan/core/time/floating_time.dart';
 import 'package:relaxplan/features/consent/ui/ai_consent_gate.dart';
 import 'package:relaxplan/features/planner/data/applied_plan.dart';
@@ -30,13 +31,40 @@ import 'package:relaxplan/shared/widgets/snack.dart';
 /// Alur Bagi dengan AI (SCR-P13, P14, P17) di balik gerbang consent
 /// (ADR-P12). Kembali dari hasil atau galat membawa pengguna ke formulir
 /// dengan isian utuh.
-class SplitScreen extends ConsumerWidget {
+class SplitScreen extends ConsumerStatefulWidget {
   const SplitScreen({this.prefill = const SplitPrefill(), super.key});
 
   final SplitPrefill prefill;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<SplitScreen> createState() => _SplitScreenState();
+}
+
+class _SplitScreenState extends ConsumerState<SplitScreen> {
+  /// Usulan sudah tiba tetapi penutup animasi memuat (blok merapat, centang,
+  /// tahan 300 ms) masih berjalan; Pratinjau menunggu (TASK-P145).
+  bool _finishing = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final SplitPrefill prefill = widget.prefill;
+    ref.listen<SplitState>(splitControllerProvider(prefill), (
+      SplitState? previous,
+      SplitState next,
+    ) {
+      final bool arrived =
+          previous != null &&
+          previous.submitting &&
+          !next.submitting &&
+          next.result != null &&
+          next.preview != null &&
+          next.applied == null;
+      if (arrived && !RbMotion.reduced(context)) {
+        setState(() => _finishing = true);
+      } else if (_finishing && (next.result == null || next.preview == null)) {
+        setState(() => _finishing = false);
+      }
+    });
     final SplitState state = ref.watch(splitControllerProvider(prefill));
     final SplitController controller = ref.read(
       splitControllerProvider(prefill).notifier,
@@ -51,8 +79,16 @@ class SplitScreen extends ConsumerWidget {
     final DateTime Function() now = ref.read(clockProvider);
 
     final Widget body;
-    if (state.submitting) {
-      body = SplitLoadingView(onCancel: controller.cancel);
+    if (state.submitting ||
+        (_finishing &&
+            result != null &&
+            preview != null &&
+            applied == null)) {
+      body = SplitLoadingView(
+        onCancel: controller.cancel,
+        ready: !state.submitting,
+        onFinished: () => setState(() => _finishing = false),
+      );
     } else if (applied != null && result != null) {
       body = SplitAppliedView(
         applied: applied,
@@ -116,6 +152,8 @@ class SplitScreen extends ConsumerWidget {
                 // tanpa judul kepala, sukses juga tanpa tombol kembali.
                 step: body is SplitFailureView
                     ? 2
+                    : body is SplitLoadingView
+                    ? 1
                     : _step(applied, result, preview),
                 title: body is SplitPreviewView
                     ? AppTexts.splitPreviewTitle

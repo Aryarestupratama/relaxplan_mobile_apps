@@ -1187,8 +1187,20 @@ abstract final class AppTexts {
   static String splitErrorNoteTooLong(int max) =>
       'Catatan maksimal $max karakter.';
   static const String splitLoadingTitle = 'Sedang menyusun jadwalmu';
-  static const String splitLoadingMessage =
-      'Sebentar ya, kami membagi tugas dengan porsi yang nyaman.';
+
+  /// Langkah yang berganti tiap 2,5 detik saat menunggu usulan (TASK-P145).
+  /// Netral dan sesuai proses nyata: AI tidak menerima data tidur
+  /// (RULE-P082), jadi tidak ada langkah "menghindari jam tidur".
+  static const List<String> splitLoadingSteps = <String>[
+    'Membaca deadline-mu',
+    'Mencari jam yang pas',
+    'Menyesuaikan porsi tiap hari',
+    'Hampir selesai',
+  ];
+
+  /// Muncul setelah sekitar 10 detik menunggu.
+  static const String splitLoadingPatience = 'Sebentar lagi ya';
+
   static const String splitFailedTitle = 'AI belum bisa menyusun jadwal';
   static const String splitFailedMessage =
       'Sepertinya sedang sibuk. Tugasmu belum hilang, kok.';

@@ -969,7 +969,10 @@ void main() {
       await submitAndWait(tester);
 
       expect(find.text(AppTexts.splitLoadingTitle), findsOneWidget);
-      expect(find.text(AppTexts.splitLoadingMessage), findsOneWidget);
+      expect(
+        find.text(AppTexts.splitLoadingSteps.first),
+        findsOneWidget,
+      );
       for (int i = 1; i <= 3; i++) {
         expect(find.byKey(Key('split_skeleton_$i')), findsOneWidget);
       }
@@ -985,6 +988,23 @@ void main() {
       expect(find.byType(CircularProgressIndicator), findsNothing);
       expect(find.text('Langkah 1 dari 3'), findsOneWidget);
       expect(find.byKey(const Key('split_submit')), findsNothing);
+    });
+
+    testWidgets('usulan tiba: penutup memuat tampil dulu, lalu pratinjau', (
+      tester,
+    ) async {
+      await _pump(tester, _Planner(), _Consent());
+      await tester.tap(find.byKey(const Key('split_submit')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+
+      // Penutup 850 ms belum selesai: pratinjau belum tampil.
+      expect(find.text(AppTexts.splitLoadingTitle), findsOneWidget);
+      expect(find.text('Laporan: susun kerangka'), findsNothing);
+
+      await tester.pumpAndSettle();
+      expect(find.text(AppTexts.splitLoadingTitle), findsNothing);
+      expect(find.text('Laporan: susun kerangka'), findsOneWidget);
     });
 
     testWidgets('Batal kembali ke formulir; jawaban yang terlambat dibuang', (
