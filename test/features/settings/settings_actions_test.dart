@@ -175,6 +175,19 @@ void main() {
     expect(await failing.setSleepReminderEnabled(enabled: false), isFalse);
     expect(await failing.setSleepConflictHintEnabled(enabled: false), isFalse);
   });
+
+  test('cara menilai prioritas tersimpan dan masuk antrean', () async {
+    expect(await actions.setPriorityMethod('matrix'), isTrue);
+
+    expect((await repository.read()).priorityMethod, 'matrix');
+    expect((await lastPayload())['priority_method'], 'matrix');
+  });
+
+  test('cara menilai prioritas selain level dan matrix ditolak', () async {
+    expect(await actions.setPriorityMethod('lain'), isFalse);
+
+    expect((await repository.read()).priorityMethod, 'level');
+  });
 }
 
 /// Repository yang selalu gagal menulis.

@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Architecture
-Version: 1.24 | Status: Draft | Last updated: 2026-12-19
+Version: 1.25 | Status: Draft | Last updated: 2026-12-19
 Depends on: PRD Relaxplan Mobile, Architecture RelaxMate Mobile, Architecture RelaxBoss (web), Schema Relaxplan Mobile, Rules Relaxplan Mobile | Owner: Founder (solo developer)
 
 Label: `[Verified]` ada sumber (untuk bagian yang disalin dari RelaxMate: Architecture RelaxMate Mobile), `[Inference]` kesimpulan, `[Assumption]` bisa diubah. **Belum ada kode Relaxplan**; semua yang tidak berlabel `[Verified]` adalah rencana dan harus diperbarui mengikuti kode begitu ada (bila berbeda dari kode, kode yang benar). Kedalaman: **Lite**. Dokumen ini hanya mengatur sisi mobile dan tambahan di backend. Subsistem AI (rotasi key, `ChatCompletionClient`, `CrisisDetector`), enkripsi, dan admin tetap di Architecture web dan tidak diulang.
@@ -886,6 +886,10 @@ Drift skema 10: tabel lokal `sleep_conflicts` (ENT-L08), tanpa sinkron dan tanpa
 
 Drift skema 11: `tasks.is_important` dan `is_urgent` (boolean nullable; kosong = belum dinilai); migrasi menambah kolom dan membuang kursor pull agar tugas yang ada menarik kolom ini. Kolom ikut `taskSyncData` (selalu dikirim, `null` mengosongkan) dan `PullApplier` (nilai server menimpa, `null` mengosongkan). `TaskRepository.setAssessment(id, important:, urgent:)` menulis penilaian dan prioritas turunan lewat `priorityFromQuadrant` (Kerjakan sekarang = Tinggi; Jadwalkan dan Delegasikan atau singkat = Sedang; Kurangi = Rendah) dalam satu transaksi bersama antrean; tenggat tidak disentuh. `TaskDraft.isImportant` dan `isUrgent` hanya dipakai `create` (keduanya terisi: disimpan dan prioritas diturunkan; salah satu kosong: diabaikan); `update` mengabaikannya supaya menyimpan formulir tidak menghapus penilaian. `quadrantOf` memakai penilaian tersimpan per sumbu; sumbu kosong memakai aturan turunan FR-P040. Tidak ada tampilan baru.
 
+### 6.66 Cara menilai prioritas disimpan (TASK-P132; FR-P040a) `[Unverified: kode dan tes ditulis 2026-12-19; `analyze` dan `test` belum dijalankan founder]`
+
+`PriorityMethodScreen` (`/settings/priority`) kini `ConsumerStatefulWidget`: pilihan awal dari `settings.priority_method` (`matrix` = Penting & mendesak, selain itu Prioritas biasa), diikuti pengguna sampai ia menyentuh pilihan. Simpan memanggil `SettingsActions.setPriorityMethod` (hanya `level` atau `matrix`, lewat `SettingsChanges.priorityMethod`; tertulis ke antrean `settings` dan ikut sinkron). Gagal: Snack `settingsSaveFailed` dan tetap di layar. Berhasil: `level` kembali; `matrix` masih membuka Eisenhower seperti sebelumnya, sementara sampai P135 (Eisenhower belum ada di Pilih tampilan). Mengganti cara tidak mengubah penilaian atau prioritas tugas. Tanpa teks atau tata letak baru.
+
 ## 7. Autentikasi (Sanctum Personal Access Token)
 
 | Hal | Keputusan |
@@ -1218,3 +1222,4 @@ Alat pengembangan di luar aplikasi: Node.js untuk `tool/mock_api.mjs` dan `tool/
 | 1.22 | 2026-12-17 | TASK-P102: `AttachmentSaver` (dialog simpan sistem via `file_picker`), Unduh dan Mulai fokus di Penampil Dokumen. Belum dijalankan. |
 | 1.23 | 2026-12-19 | TASK-P127: `split_minutes_suggestion.dart` (usulan waktu per hari dari estimasi, murni); `SplitPrefill`, `SplitDraft`, `SplitRequest`, `SplitResult` membawa estimasi dan kekurangan (FR-P012a). Tanpa paket, skema Drift, atau tampilan baru. Belum dijalankan. |
 | 1.24 | 2026-12-19 | TASK-P131: Drift skema 11 (`tasks.is_important`, `is_urgent`), sinkron penilaian, `TaskRepository.setAssessment`, `quadrantOf` memakai penilaian (6.65). Belum dijalankan. |
+| 1.25 | 2026-12-19 | TASK-P132: `SettingsActions.setPriorityMethod`, layar Cara menilai prioritas menyimpan `priority_method` (6.66). Belum dijalankan. |

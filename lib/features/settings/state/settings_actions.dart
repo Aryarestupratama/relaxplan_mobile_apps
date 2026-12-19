@@ -78,6 +78,16 @@ class SettingsActions {
     return _guard(SettingsChanges(sleepConflictHintEnabled: enabled));
   }
 
+  /// Menyimpan cara menilai prioritas (FR-P040a): `level` atau `matrix`.
+  /// Nilai lain ditolak. Tidak menyentuh penilaian atau prioritas tugas.
+  Future<bool> setPriorityMethod(String method) async {
+    if (method != SettingsChoices.priorityLevel &&
+        method != SettingsChoices.priorityMatrix) {
+      return false;
+    }
+    return _guard(SettingsChanges(priorityMethod: method));
+  }
+
   Future<bool> _guard(SettingsChanges changes) async {
     try {
       await _settings.update(changes);

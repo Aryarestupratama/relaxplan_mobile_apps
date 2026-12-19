@@ -1,31 +1,67 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:relaxplan/core/db/app_database.dart';
 import 'package:relaxplan/core/router/app_routes.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
+import 'package:relaxplan/features/settings/state/settings_choices.dart';
+import 'package:relaxplan/features/settings/state/settings_providers.dart';
+import 'package:relaxplan/shared/widgets/snack.dart';
 import 'package:relaxplan/shared/widgets/surface_card.dart';
 
-/// Cara menilai prioritas (FR-P040). Hanya tampilan: Eisenhower adalah fitur
-/// Fase 4 (OQ-P74), jadi pilihan tidak disimpan.
-class PriorityMethodScreen extends StatefulWidget {
+/// Cara menilai prioritas (FR-P040a, TASK-P132). Pilihan awal dari
+/// `settings.priority_method`; Simpan menyimpannya dan menyinkronkannya.
+/// Mengganti cara tidak menghapus penilaian maupun mengubah prioritas tugas.
+class PriorityMethodScreen extends ConsumerStatefulWidget {
   const PriorityMethodScreen({super.key});
 
   @override
-  State<PriorityMethodScreen> createState() => _PriorityMethodScreenState();
+  ConsumerState<PriorityMethodScreen> createState() =>
+      _PriorityMethodScreenState();
 }
 
-class _PriorityMethodScreenState extends State<PriorityMethodScreen> {
-  bool _matrix = false;
+class _PriorityMethodScreenState extends ConsumerState<PriorityMethodScreen> {
+  /// Pilihan pengguna; null selama belum menyentuh, lalu mengikuti pengaturan
+  /// (yang bisa terbaca belakangan dari basis data).
+  bool? _choice;
+  bool _saving = false;
 
-  void _save() {
-    // "Biasa" adalah perilaku saat ini, jadi cukup kembali.
-    if (_matrix) {
-      // Pilihan belum disimpan (OQ-P74); hanya membuka pratinjau tampilan.
-      context.push(AppRoutes.eisenhower);
+  bool _isMatrix(SettingsRow? settings) {
+    return _choice ??
+        (settings?.priorityMethod == SettingsChoices.priorityMatrix);
+  }
+
+  Future<void> _save() async {
+    if (_saving) {
+      return;
+    }
+    final bool matrix = _isMatrix(ref.read(settingsProvider).value);
+    setState(() => _saving = true);
+    final bool ok = await ref
+        .read(settingsActionsProvider)
+        .setPriorityMethod(
+          matrix
+              ? SettingsChoices.priorityMatrix
+              : SettingsChoices.priorityLevel,
+        );
+    if (!mounted) {
+      return;
+    }
+    setState(() => _saving = false);
+    if (!ok) {
+      Snack.show(context, AppTexts.settingsSaveFailed);
+      return;
+    }
+    if (matrix) {
+      // Sementara sampai P135: Eisenhower belum ada di Pilih tampilan.
+      unawaited(context.push(AppRoutes.eisenhower));
     } else {
-      Navigator.of(context).maybePop();
+      unawaited(Navigator.of(context).maybePop());
     }
   }
 
@@ -34,6 +70,7 @@ class _PriorityMethodScreenState extends State<PriorityMethodScreen> {
     final colors = context.rbColors;
     final space = context.rbSpace;
     final text = context.rbText;
+    final bool matrix = _isMatrix(ref.watch(settingsProvider).value);
 
     Widget option({
       required Key key,
@@ -42,7 +79,7 @@ class _PriorityMethodScreenState extends State<PriorityMethodScreen> {
       required String hint,
       required Widget preview,
     }) {
-      final bool selected = _matrix == value;
+      final bool selected = matrix == value;
       return Semantics(
         inMutuallyExclusiveGroup: true,
         selected: selected,
@@ -50,7 +87,7 @@ class _PriorityMethodScreenState extends State<PriorityMethodScreen> {
           key: key,
           color: selected ? colors.softLavender : null,
           borderColor: selected ? colors.primary : null,
-          onTap: () => setState(() => _matrix = value),
+          onTap: () => setState(() => _choice = value),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
@@ -215,7 +252,7 @@ class _PriorityMethodScreenState extends State<PriorityMethodScreen> {
               padding: EdgeInsets.all(space.screenPadding),
               child: FilledButton(
                 key: const Key('priority_method_save'),
-                onPressed: _save,
+                onPressed: _saving ? null : _save,
                 child: const Text(AppTexts.priorityMethodSave),
               ),
             ),

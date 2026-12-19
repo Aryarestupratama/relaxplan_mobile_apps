@@ -34,6 +34,10 @@ abstract final class SettingsChoices {
   static const int sleepTargetMax = 720;
   static const int sleepTargetStep = 30;
 
+  /// Nilai `priority_method` (FR-P040a; Schema ENT-P05).
+  static const String priorityLevel = 'level';
+  static const String priorityMatrix = 'matrix';
+
   /// [value] digeser [delta], dibatasi [min]..[max].
   static int stepped(
     int value,

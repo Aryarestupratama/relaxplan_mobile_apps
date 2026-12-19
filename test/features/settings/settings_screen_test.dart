@@ -66,6 +66,12 @@ class _FakeActions implements SettingsActions {
   }
 
   @override
+  Future<bool> setPriorityMethod(String method) async {
+    calls.add('priorityMethod:$method');
+    return ok;
+  }
+
+  @override
   Future<bool> setBedtime(String bedtime) async {
     calls.add('bedtime:$bedtime');
     return ok;
