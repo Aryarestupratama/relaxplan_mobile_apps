@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:relaxplan/core/db/app_database.dart';
+import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
 import 'package:relaxplan/core/theme/rb_theme.dart';
 import 'package:relaxplan/features/notes/state/note_providers.dart';
@@ -77,6 +78,25 @@ void main() {
     await tester.tap(find.byKey(const Key('task_estimate_quick_120')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('task_estimate_pomodoro')), findsNothing);
+  });
+
+  testWidgets('Estimasi: kartu penjelasan Bagi dengan AI tampil', (tester) async {
+    await _pump(
+      tester,
+      (context) => TextButton(
+        onPressed: () => showTaskEstimateSheet(context, initialMinutes: null),
+        child: const Text('buka'),
+      ),
+    );
+    await tester.tap(find.text('buka'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.byKey(const Key('task_estimate_ai_card'), skipOffstage: false),
+      findsOneWidget,
+    );
+    expect(find.text(AppTexts.estimateAiCardTitle), findsOneWidget);
+    expect(find.text(AppTexts.estimateAiCardBody), findsOneWidget);
   });
 
   testWidgets('Estimasi: mengetuk pilihan aktif melepas estimasi', (

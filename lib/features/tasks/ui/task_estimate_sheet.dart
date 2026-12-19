@@ -7,6 +7,7 @@ import 'package:relaxplan/core/theme/rb_radius.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/features/tasks/ui/task_labels.dart';
 import 'package:relaxplan/features/tasks/ui/task_sub_sheet.dart';
+import 'package:relaxplan/shared/widgets/surface_card.dart';
 
 /// Hasil sub-sheet Estimasi; [minutes] null berarti tanpa estimasi.
 class TaskEstimateResult {
@@ -28,9 +29,9 @@ abstract final class TaskEstimateOptions {
       : TaskLabels.estimate(minutes);
 }
 
-/// Sub-sheet Estimasi (mockup 10): stepper, pilihan cepat, dan perkiraan sesi
-/// Pomodoro (FR-P023a). Kartu "Estimasi membantu Bagi dengan AI" belum di PRD
-/// (TASK-P104, OQ-P87).
+/// Sub-sheet Estimasi (mockup 10): stepper, pilihan cepat, perkiraan sesi
+/// Pomodoro (FR-P023a), dan kartu "Untuk apa estimasi ini?" (FR-P012a,
+/// TASK-P128).
 Future<TaskEstimateResult?> showTaskEstimateSheet(
   BuildContext context, {
   required int? initialMinutes,
@@ -200,6 +201,53 @@ class _TaskEstimateSheetState extends State<_TaskEstimateSheet> {
                   ),
                 ),
             ],
+          ),
+          SizedBox(height: space.md),
+          const _AiEstimateCard(),
+        ],
+      ),
+    );
+  }
+}
+
+/// Kartu penjelasan di bawah pilihan cepat (mockup 10): estimasi dipakai
+/// Bagi dengan AI untuk menyarankan waktu per hari (FR-P012a). Hanya
+/// keterangan; tanpa klaim ilmiah (FR-P017).
+class _AiEstimateCard extends StatelessWidget {
+  const _AiEstimateCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.rbColors;
+    final text = context.rbText;
+    final space = context.rbSpace;
+    return SurfaceCard(
+      key: const Key('task_estimate_ai_card'),
+      color: colors.softLavender,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          ExcludeSemantics(
+            child: Container(
+              width: RbSize.categoryIconCircle,
+              height: RbSize.categoryIconCircle,
+              decoration: BoxDecoration(
+                color: colors.card.withValues(alpha: 0.6),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(RbIcons.ai, size: RbSize.icon, color: colors.primary),
+            ),
+          ),
+          SizedBox(width: space.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(AppTexts.estimateAiCardTitle, style: text.h3),
+                SizedBox(height: space.xs),
+                Text(AppTexts.estimateAiCardBody, style: text.small),
+              ],
+            ),
           ),
         ],
       ),

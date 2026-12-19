@@ -671,6 +671,11 @@ abstract final class AppTexts {
   static const String estimateLess = 'Kurangi estimasi';
   static const String estimateQuickTitle = 'Pilihan cepat';
   static const String estimateAllDay = 'Seharian';
+  // Kartu di sheet Estimasi (mockup 10, FR-P012a, FR-P017: tanpa klaim ilmiah).
+  // Kalimat isi terpotong di mockup; sambungannya naskah awal asisten (OQ-P122).
+  static const String estimateAiCardTitle = 'Untuk apa estimasi ini?';
+  static const String estimateAiCardBody =
+      'Bagi dengan AI memakai estimasi untuk menyarankan waktu per hari.';
   static String estimatePomodoro(int sessions) =>
       'sekitar $sessions sesi Pomodoro';
   static const String noteSheetTitle = 'Catatan';
