@@ -156,6 +156,10 @@ abstract final class AppTexts {
       'Fokus ke $n tugas ini dulu, sisanya bisa digeser.';
   static const String heavyDayAction = 'Bagi dengan AI';
   static String quadrantAdd(String name) => 'Tambah ke $name';
+  static String quadrantMove(String title) => 'Pindahkan tugas: $title';
+  static String quadrantMoved(String name) => 'Dipindah ke $name.';
+  static const String quadrantMoveNote =
+      'Memindahkan mengubah penilaian dan prioritas tugas, bukan tenggatnya.';
 
   // Cara menilai prioritas (FR-P040).
   static const String priorityMethodTitle = 'Cara menilai prioritas';

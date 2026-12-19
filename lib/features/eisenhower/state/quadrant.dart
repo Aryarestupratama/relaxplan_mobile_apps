@@ -45,6 +45,15 @@ Quadrant quadrantFrom({required bool important, required bool urgent}) {
   return urgent ? Quadrant.quick : Quadrant.reduce;
 }
 
+/// Penilaian (penting, mendesak) yang disimpan saat tugas dipindah ke kuadran
+/// [q] (FR-P040b). Kebalikan dari [quadrantFrom].
+({bool important, bool urgent}) assessmentOf(Quadrant q) => switch (q) {
+  Quadrant.doNow => (important: true, urgent: true),
+  Quadrant.schedule => (important: true, urgent: false),
+  Quadrant.quick => (important: false, urgent: true),
+  Quadrant.reduce => (important: false, urgent: false),
+};
+
 String quadrantName(Quadrant q) => switch (q) {
   Quadrant.doNow => AppTexts.quadrantDoNowName,
   Quadrant.schedule => AppTexts.quadrantSchedule,

@@ -36,7 +36,11 @@ void main() {
         Quadrant.quick,
       );
       expect(
-        quadrantOf(makeTask(priority: TaskPriority.low), clock: clock, now: now),
+        quadrantOf(
+          makeTask(priority: TaskPriority.low),
+          clock: clock,
+          now: now,
+        ),
         Quadrant.reduce,
       );
     });
@@ -68,5 +72,12 @@ void main() {
     expect(priorityFromQuadrant(Quadrant.schedule), TaskPriority.medium);
     expect(priorityFromQuadrant(Quadrant.quick), TaskPriority.medium);
     expect(priorityFromQuadrant(Quadrant.reduce), TaskPriority.low);
+  });
+
+  test('assessmentOf kebalikan quadrantFrom', () {
+    for (final Quadrant q in Quadrant.values) {
+      final ({bool important, bool urgent}) a = assessmentOf(q);
+      expect(quadrantFrom(important: a.important, urgent: a.urgent), q);
+    }
   });
 }

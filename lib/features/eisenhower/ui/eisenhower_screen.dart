@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -9,7 +11,9 @@ import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/features/categories/state/category_providers.dart';
+import 'package:relaxplan/features/eisenhower/state/assessment_actions.dart';
 import 'package:relaxplan/features/eisenhower/state/quadrant.dart';
+import 'package:relaxplan/features/eisenhower/ui/move_quadrant_sheet.dart';
 import 'package:relaxplan/features/eisenhower/ui/importance_sheet.dart';
 import 'package:relaxplan/features/settings/state/settings_providers.dart';
 import 'package:relaxplan/features/tasks/data/task_draft.dart';
@@ -22,7 +26,10 @@ import 'package:relaxplan/shared/widgets/snack.dart';
 import 'package:relaxplan/shared/widgets/surface_card.dart';
 
 /// Tampilan Eisenhower (mockup 29): peta mini empat kuadran dan satu kuadran
-/// per halaman. Hanya tampilan: pindah kuadran dengan seret belum ada.
+/// per halaman. Kartu dipindah dengan menyeret ikon pegangan ke kartu kuadran
+/// tujuan di peta mini, atau mengetuk pegangan untuk sheet "Pindahkan tugas"
+/// sebagai alternatif (FR-P040b, TASK-P133). Memindah menyimpan penilaian dan
+/// prioritas turunan, bukan tenggat.
 class EisenhowerScreen extends ConsumerStatefulWidget {
   const EisenhowerScreen({super.key});
 
@@ -34,6 +41,8 @@ class _EisenhowerScreenState extends ConsumerState<EisenhowerScreen> {
   final PageController _pages = PageController(viewportFraction: 0.94);
   int _index = 0;
 
+  static const double _feedbackWidth = 220;
+
   @override
   void dispose() {
     _pages.dispose();
@@ -43,6 +52,33 @@ class _EisenhowerScreenState extends ConsumerState<EisenhowerScreen> {
   static String _name(Quadrant q) => quadrantName(q);
   static String _hint(Quadrant q) => quadrantHint(q);
   static IconData _icon(Quadrant q) => quadrantIcon(q);
+
+  Future<void> _move(Task task, Quadrant current, Category? category) async {
+    final Quadrant? target = await showMoveQuadrantSheet(
+      context,
+      task: task,
+      current: current,
+      category: category,
+    );
+    if (target == null || !mounted) {
+      return;
+    }
+    await _moveTo(task, target);
+  }
+
+  /// Menyimpan penilaian kuadran tujuan (sheet maupun seret).
+  Future<void> _moveTo(Task task, Quadrant target) async {
+    final bool ok = await ref
+        .read(assessmentActionsProvider)
+        .moveToQuadrant(task.id, target);
+    if (!mounted) {
+      return;
+    }
+    Snack.show(
+      context,
+      ok ? AppTexts.quadrantMoved(quadrantName(target)) : AppTexts.errorGeneric,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -72,34 +108,43 @@ class _EisenhowerScreenState extends ConsumerState<EisenhowerScreen> {
     Widget mini(Quadrant q) => Expanded(
       child: Padding(
         padding: EdgeInsets.all(space.sm / 2),
-        child: Semantics(
-          button: true,
-          selected: q == current,
-          child: SurfaceCard(
-            key: Key('quadrant_${q.name}'),
-            color: tint[q],
-            borderColor: q == current ? colors.primary : null,
-            onTap: () => _pages.animateToPage(
-              q.index,
-              duration: const Duration(milliseconds: 250),
-              curve: Curves.easeOut,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Row(
-                  children: <Widget>[
-                    Icon(_icon(q), size: RbSize.iconSmall),
-                    const Spacer(),
-                    if (q == current)
-                      const Icon(RbIcons.ruleMet, size: RbSize.iconSmall),
-                  ],
+        child: DragTarget<Task>(
+          onWillAcceptWithDetails: (DragTargetDetails<Task> d) =>
+              quadrantOf(d.data, clock: clock, now: now) != q,
+          onAcceptWithDetails: (DragTargetDetails<Task> d) =>
+              unawaited(_moveTo(d.data, q)),
+          builder: (BuildContext context, List<Task?> candidates, _) =>
+              Semantics(
+                button: true,
+                selected: q == current,
+                child: SurfaceCard(
+                  key: Key('quadrant_${q.name}'),
+                  color: tint[q],
+                  borderColor: candidates.isNotEmpty || q == current
+                      ? colors.primary
+                      : null,
+                  onTap: () => _pages.animateToPage(
+                    q.index,
+                    duration: const Duration(milliseconds: 250),
+                    curve: Curves.easeOut,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Row(
+                        children: <Widget>[
+                          Icon(_icon(q), size: RbSize.iconSmall),
+                          const Spacer(),
+                          if (q == current)
+                            const Icon(RbIcons.ruleMet, size: RbSize.iconSmall),
+                        ],
+                      ),
+                      Text(_name(q), style: text.h3),
+                      Text('${groups[q]!.length}', style: text.small),
+                    ],
+                  ),
                 ),
-                Text(_name(q), style: text.h3),
-                Text('${groups[q]!.length}', style: text.small),
-              ],
-            ),
-          ),
+              ),
         ),
       ),
     );
@@ -130,7 +175,21 @@ class _EisenhowerScreenState extends ConsumerState<EisenhowerScreen> {
                 ],
               ),
             ),
-            const Icon(RbIcons.dragHandle, size: RbSize.iconSmall),
+            Draggable<Task>(
+              data: t,
+              dragAnchorStrategy: (_, _, _) => Offset(_feedbackWidth / 2, 24),
+              feedback: _DragFeedback(title: t.title),
+              child: IconButton(
+                key: Key('eisenhower_handle_${t.id}'),
+                tooltip: AppTexts.quadrantMove(t.title),
+                onPressed: () => _move(
+                  t,
+                  quadrantOf(t, clock: clock, now: now),
+                  categories[t.categoryId],
+                ),
+                icon: const Icon(RbIcons.dragHandle, size: RbSize.iconSmall),
+              ),
+            ),
           ],
         ),
       ),
@@ -262,6 +321,31 @@ class _EisenhowerScreenState extends ConsumerState<EisenhowerScreen> {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Kartu kecil yang mengikuti jari saat seret (hanya judul tugas).
+class _DragFeedback extends StatelessWidget {
+  const _DragFeedback({required this.title});
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.transparent,
+      child: SizedBox(
+        width: _EisenhowerScreenState._feedbackWidth,
+        child: SurfaceCard(
+          child: Text(
+            title,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: context.rbText.h3,
+          ),
         ),
       ),
     );
