@@ -162,7 +162,7 @@ Simpan 5 entri terakhir, satu baris pendek tiap entri. Entri lama dipindah ke `a
 
 | Tanggal | Ringkasan |
 |---|---|
-| 2026-12-19 | P083 (permintaan founder): di tab Catatan tombol "+" bawah menjadi Tambah catatan (tab lain tetap Tambah tugas); tombol "+" di header Catatan dihapus (duplikat); menunggu uji. Next: P082. |
+| 2026-12-19 | P083 (permintaan founder): di tab Catatan tombol "+" bawah menjadi Tambah catatan (tab lain tetap Tambah tugas); tombol "+" di header Catatan dihapus (duplikat); lolos uji (founder); Done. Next: P082. |
 | 2026-12-19 | P142c lolos uji dan di-push (founder); Done. Fitur Tema selesai. Next: P082. |
 | 2026-12-19 | P142b lolos uji dan di-push (founder); Done. OQ-P138 diputuskan (Design 0.76); P142c dibangun (sisa area, `tint` kartu info, `hairline` pemisah, titik tugas `primary`); menunggu uji. Next: P082. |
 | 2026-12-19 | P142a lolos uji dan di-push (founder); Done. P142b dibangun (peran `soft` di Tugas, Bagi dengan AI, Eisenhower, Kanban, Lampiran); menunggu uji. Next: P142c. |
