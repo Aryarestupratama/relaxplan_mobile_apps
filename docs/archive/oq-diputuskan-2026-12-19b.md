@@ -30,3 +30,7 @@ Log Sesi dipindah:
 Log Sesi dipindah (P148):
 
 | 2026-12-19 | P149 di-push founder; Done. P150 dibangun (centang tugas pop, tombol "+" tekan, `AppChip`, target seret Kanban, `ProgressBar` animatif); OQ-P149 dicatat; menunggu uji. Next: P151 (butuh SVG). |
+
+Log Sesi dipindah (P148 Done):
+
+| 2026-12-19 | P150 di-push founder; Done. P151 dibangun (`meja_belajar.svg` dari PNG founder, `ThemedSvg`, `flutter_svg`, Beranda kosong); OQ-P150 dicatat; menunggu uji. Next: P147 tanpa wakelock. |
