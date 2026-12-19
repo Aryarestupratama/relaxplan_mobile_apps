@@ -1707,7 +1707,10 @@ abstract final class AppTexts {
   static const String sleepStatsPerNight = 'Tidur per malam';
   static const String sleepStatsPerWeek = 'Tidur per minggu';
   static const String sleepStatsNoData =
-      'Catatan tidur belum tersedia, jadi grafik ini masih kosong.';
+      'Belum ada tidur yang dicatat di periode ini, jadi grafik ini masih '
+      'kosong.';
+  static String sleepStatsChartSummary(int nights, String average) =>
+      '$nights malam dicatat, rata-rata $average.';
   static const String sleepStatsHabits = 'Kebiasaan tidurmu';
   static const String sleepStatsAvgBed = 'Jam tidur rata-rata';
   static const String sleepStatsAvgWake = 'Bangun rata-rata';

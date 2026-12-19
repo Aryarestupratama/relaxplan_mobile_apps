@@ -31,6 +31,12 @@ void main() {
     });
   });
 
+  test('clockOfMinute', () {
+    expect(SleepLogValues.clockOfMinute(0), '00:00');
+    expect(SleepLogValues.clockOfMinute(375), '06:15');
+    expect(SleepLogValues.clockOfMinute(1350), '22:30');
+  });
+
   group('format', () {
     test('normalizeTime', () {
       expect(SleepLogValues.normalizeTime('06:05:00'), '06:05');

@@ -74,7 +74,7 @@ abstract final class AppRoutes {
   ).toString();
 
   /// Rincian Tidur & istirahat (mockup Tidur & istirahat); kueri periode
-  /// sama dengan [statsFocus]. Belum ada data tidur (OQ-P99a).
+  /// sama dengan [statsFocus]. Angka tidur dari catatan manual (P123).
   static const String statsSleep = '/statistics/sleep';
 
   static String statsSleepPath({bool month = false, int offset = 0}) => Uri(

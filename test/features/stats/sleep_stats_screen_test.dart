@@ -10,6 +10,7 @@ import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_theme.dart';
 import 'package:relaxplan/features/settings/state/settings_actions.dart';
 import 'package:relaxplan/features/settings/state/settings_providers.dart';
+import 'package:relaxplan/features/sleep/state/sleep_log_providers.dart';
 import 'package:relaxplan/features/stats/ui/sleep_stats_screen.dart';
 
 import '../../a11y/a11y_helpers.dart';
@@ -46,7 +47,21 @@ SettingsRow _row({bool reminder = true}) => SettingsRow(
 // Kamis 3 Des 2026; minggu 30 Nov sampai 6 Des.
 final DateTime _now = DateTime(2026, 12, 3, 10);
 
-Widget _app(_Actions actions, {bool reminder = true}) {
+SleepLog _log(String id, String date, String bed, String wake) => SleepLog(
+  id: id,
+  sleepDate: date,
+  bedtime: bed,
+  wakeTime: wake,
+  createdAt: '2026-12-03T00:00:00.000Z',
+  updatedAt: '2026-12-03T00:00:00.000Z',
+  isDeleted: false,
+);
+
+Widget _app(
+  _Actions actions, {
+  bool reminder = true,
+  List<SleepLog> logs = const <SleepLog>[],
+}) {
   final GoRouter router = GoRouter(
     routes: <RouteBase>[
       GoRoute(path: '/', builder: (context, state) => const SleepStatsScreen()),
@@ -63,6 +78,9 @@ Widget _app(_Actions actions, {bool reminder = true}) {
         (ref) => Stream<SettingsRow>.value(_row(reminder: reminder)),
       ),
       settingsActionsProvider.overrideWithValue(actions),
+      sleepLogsProvider.overrideWith(
+        (ref) => Stream<List<SleepLog>>.value(logs),
+      ),
     ],
     child: MaterialApp.router(theme: RbTheme.light(), routerConfig: router),
   );
@@ -99,6 +117,41 @@ void main() {
     // Satu "–" untuk rata-rata dan tiga untuk kebiasaan.
     expect(find.text('–'), findsNWidgets(4));
     expect(find.text(AppTexts.sleepStatsStepBody('22:30')), findsOneWidget);
+  });
+
+  testWidgets('dengan catatan: rata-rata, batang, dan kebiasaan nyata', (
+    tester,
+  ) async {
+    _tall(tester);
+    await tester.pumpWidget(
+      _app(
+        _Actions(),
+        logs: <SleepLog>[
+          _log('a', '2026-12-01', '22:00', '06:00'),
+          _log('b', '2026-12-02', '23:00', '06:30'),
+        ],
+      ),
+    );
+    await tester.pump();
+
+    String average() => tester
+        .widget<Text>(find.byKey(const Key('sleep_stats_average_value')))
+        .data!;
+    expect(average(), '7j 45m');
+    expect(find.text(AppTexts.sleepStatsNoData), findsNothing);
+    expect(find.byKey(const Key('sleep_stats_bar_0')), findsNothing);
+    expect(find.byKey(const Key('sleep_stats_bar_1')), findsOneWidget);
+    expect(find.byKey(const Key('sleep_stats_bar_2')), findsOneWidget);
+    expect(find.text('22.30'), findsOneWidget);
+    expect(find.text('06.15'), findsOneWidget);
+    // Hanya Bentrok jam tidur yang tetap kosong (OQ-P117).
+    expect(find.text('–'), findsOneWidget);
+
+    await tester.tap(find.text(AppTexts.statsThisMonth));
+    await tester.pump();
+    expect(average(), '7j 45m');
+    expect(find.byKey(const Key('sleep_stats_bar_0')), findsOneWidget);
+    expect(find.byKey(const Key('sleep_stats_bar_1')), findsNothing);
   });
 
   testWidgets('tab Bulan ini dan minggu sebelumnya mengganti rentang', (

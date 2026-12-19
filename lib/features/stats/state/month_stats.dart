@@ -20,7 +20,7 @@ class MonthWeek {
 }
 
 /// Ringkasan satu bulan kalender dari data lokal (mockup Statistik, Bulan
-/// ini). Murni perhitungan; tanpa angka tidur (OQ-P99a).
+/// ini). Murni perhitungan; angka tidur dihitung `SleepStats`.
 class MonthStats {
   const MonthStats({
     required this.month,

@@ -12,12 +12,14 @@ import 'package:relaxplan/shared/widgets/surface_card.dart';
 
 /// Isi Statistik tab "Bulan ini" (mockup Statistik, Bulan ini): ringkasan,
 /// angka, tugas per minggu, kalender hari selesai, kategori, dan sorotan.
-/// Hanya tampilan dari data lokal; rata-rata tidur tetap "–" (OQ-P99a).
+/// Hanya tampilan dari data lokal; rata-rata tidur diberikan pemanggil
+/// ([sleepValue], "–" bila belum ada catatan).
 class StatisticsMonthView extends StatelessWidget {
   const StatisticsMonthView({
     required this.stats,
     required this.now,
     required this.onSoon,
+    this.sleepValue = '–',
     this.onFocus,
     this.onSleep,
     super.key,
@@ -26,6 +28,9 @@ class StatisticsMonthView extends StatelessWidget {
   final MonthStats stats;
   final DateTime now;
   final VoidCallback onSoon;
+
+  /// Teks rata-rata tidur bulan yang tampil.
+  final String sleepValue;
 
   /// Membuka rincian Waktu fokus; bawaan "segera hadir" ([onSoon]).
   final VoidCallback? onFocus;
@@ -59,12 +64,11 @@ class StatisticsMonthView extends StatelessWidget {
           value: AppTexts.statsDuration(stats.focusSeconds),
           onTap: onFocus ?? onSoon,
         ),
-        // Belum ada data tidur yang dicatat; jangan tampilkan angka palsu.
         StatsMetricTile(
           icon: RbIcons.sleep,
           tint: colors.softPeach,
           label: AppTexts.statsSleep,
-          value: '–',
+          value: sleepValue,
           onTap: onSleep ?? onSoon,
         ),
         SizedBox(height: space.sm),

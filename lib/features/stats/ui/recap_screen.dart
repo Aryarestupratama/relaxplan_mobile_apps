@@ -15,6 +15,8 @@ import 'package:relaxplan/core/theme/rb_radius.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/features/categories/state/category_providers.dart';
 import 'package:relaxplan/features/settings/state/settings_providers.dart';
+import 'package:relaxplan/features/sleep/data/sleep_stats.dart';
+import 'package:relaxplan/features/sleep/state/sleep_log_providers.dart';
 import 'package:relaxplan/features/stats/state/stats_providers.dart';
 import 'package:relaxplan/features/stats/state/week_stats.dart';
 import 'package:relaxplan/features/stats/ui/donut_painter.dart';
@@ -49,6 +51,10 @@ class _RecapScreenState extends ConsumerState<RecapScreen> {
       tasks: ref.watch(tasksProvider).value ?? const <Task>[],
       focus: ref.watch(statsFocusProvider).value ?? const <FocusSession>[],
     );
+    final int? sleepAverage = SleepStats.summarizeWeek(
+      ref.watch(sleepLogsProvider).value ?? const <SleepLog>[],
+      monday,
+    ).averageMinutes;
     final int? sleepTarget = ref
         .watch(settingsProvider)
         .value
@@ -109,9 +115,9 @@ class _RecapScreenState extends ConsumerState<RecapScreen> {
                 Expanded(
                   child: _ringCard(
                     icon: RbIcons.sleep,
-                    // Belum ada data tidur; jangan tampilkan angka palsu
-                    // (OQ-P99a).
-                    value: '–',
+                    value: sleepAverage == null
+                        ? '–'
+                        : AppTexts.statsDuration(sleepAverage * 60),
                     caption: AppTexts.recapSleepCaption(
                       AppTexts.recapTarget(sleepTarget ?? 480),
                     ),

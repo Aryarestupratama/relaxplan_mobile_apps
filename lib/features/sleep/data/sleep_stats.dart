@@ -1,4 +1,5 @@
 import 'package:relaxplan/core/db/app_database.dart';
+import 'package:relaxplan/core/time/floating_time.dart';
 import 'package:relaxplan/features/sleep/data/sleep_log_values.dart';
 
 /// Ringkasan catatan tidur untuk Statistik dan Rekap (FR-P033, FR-P035).
@@ -103,6 +104,75 @@ abstract final class SleepStats {
       averageBedtimeMinute: _averageBedtime(bedtimes),
       averageWakeMinute: _average(wakes) % 1440,
     );
+  }
+
+  /// Ringkasan minggu yang dimulai [monday] (Senin sampai Minggu).
+  static SleepSummary summarizeWeek(Iterable<SleepLog> logs, DateTime monday) {
+    return summarize(
+      logs,
+      fromDate: FloatingTime.formatDate(monday),
+      toDate: FloatingTime.formatDate(
+        DateTime(monday.year, monday.month, monday.day + 6),
+      ),
+    );
+  }
+
+  /// Ringkasan bulan dari [month] (hanya tahun dan bulannya dipakai).
+  static SleepSummary summarizeMonth(Iterable<SleepLog> logs, DateTime month) {
+    return summarize(
+      logs,
+      fromDate: FloatingTime.formatDate(DateTime(month.year, month.month, 1)),
+      toDate: FloatingTime.formatDate(DateTime(month.year, month.month + 1, 0)),
+    );
+  }
+
+  /// Durasi (menit) tujuh hari dari [monday]; `null` untuk hari tanpa catatan.
+  static List<int?> dailyMinutes(Iterable<SleepLog> logs, DateTime monday) {
+    final Map<String, int> byDate = minutesByDate(logs);
+    return <int?>[
+      for (int i = 0; i < 7; i++)
+        byDate[FloatingTime.formatDate(
+          DateTime(monday.year, monday.month, monday.day + i),
+        )],
+    ];
+  }
+
+  /// Rata-rata durasi (menit) per minggu Senin sampai Minggu yang menyentuh
+  /// bulan [month]; hanya tanggal di dalam bulan itu yang dihitung, dan
+  /// `null` untuk minggu tanpa catatan.
+  static List<int?> weeklyAverages(Iterable<SleepLog> logs, DateTime month) {
+    final DateTime first = DateTime(month.year, month.month, 1);
+    final DateTime last = DateTime(month.year, month.month + 1, 0);
+    final DateTime start = DateTime.utc(
+      first.year,
+      first.month,
+      first.day - (first.weekday - 1),
+    );
+    final int weeks =
+        DateTime.utc(
+              last.year,
+              last.month,
+              last.day,
+            ).difference(start).inDays ~/
+            7 +
+        1;
+    final List<int> totals = List<int>.filled(weeks, 0);
+    final List<int> counts = List<int>.filled(weeks, 0);
+    minutesByDate(logs).forEach((String date, int minutes) {
+      final DateTime? day = FloatingTime.parseDate(date);
+      if (day == null || day.year != month.year || day.month != month.month) {
+        return;
+      }
+      final int index =
+          DateTime.utc(day.year, day.month, day.day).difference(start).inDays ~/
+          7;
+      totals[index] += minutes;
+      counts[index]++;
+    });
+    return <int?>[
+      for (int i = 0; i < weeks; i++)
+        counts[i] == 0 ? null : (totals[i] / counts[i]).round(),
+    ];
   }
 
   static int _average(List<int> values) =>

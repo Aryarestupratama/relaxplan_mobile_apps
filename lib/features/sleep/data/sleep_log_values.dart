@@ -33,6 +33,14 @@ abstract final class SleepLogValues {
     return int.parse(time.substring(0, 2)) * 60 + int.parse(time.substring(3));
   }
 
+  /// `HH:mm` dari menit sejak 00:00 (0..1439).
+  static String clockOfMinute(int minute) {
+    final int hour = minute ~/ 60;
+    final int rest = minute % 60;
+    return '${hour.toString().padLeft(2, '0')}:'
+        '${rest.toString().padLeft(2, '0')}';
+  }
+
   /// Durasi tidur dalam menit. Bangun lebih awal dari tidur berarti lewat
   /// tengah malam. `null` bila jam tidak valid atau sama (tidak ada tidur).
   static int? durationMinutes(String bedtime, String wakeTime) {

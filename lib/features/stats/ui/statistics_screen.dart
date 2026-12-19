@@ -17,6 +17,8 @@ import 'package:relaxplan/features/stats/state/stats_providers.dart';
 import 'package:relaxplan/features/stats/state/week_stats.dart';
 import 'package:relaxplan/features/stats/ui/statistics_month_view.dart';
 import 'package:relaxplan/features/stats/ui/stats_tiles.dart';
+import 'package:relaxplan/features/sleep/data/sleep_stats.dart';
+import 'package:relaxplan/features/sleep/state/sleep_log_providers.dart';
 import 'package:relaxplan/features/tasks/state/task_providers.dart';
 import 'package:relaxplan/shared/widgets/snack.dart';
 import 'package:relaxplan/shared/widgets/surface_card.dart';
@@ -39,6 +41,10 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
 
   void _soon() => Snack.show(context, AppTexts.settingsSoon);
 
+  /// Rata-rata tidur, atau "–" bila periode itu belum ada catatan.
+  static String _sleepValue(int? minutes) =>
+      minutes == null ? '–' : AppTexts.statsDuration(minutes * 60);
+
   @override
   Widget build(BuildContext context) {
     final colors = context.rbColors;
@@ -57,6 +63,16 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
       focus: ref.watch(statsFocusProvider).value ?? const <FocusSession>[],
     );
     final DateTime monthDate = DateTime(now.year, now.month + _monthOffset, 1);
+    final List<SleepLog> sleepLogs =
+        ref.watch(sleepLogsProvider).value ?? const <SleepLog>[];
+    final int? weekSleep = SleepStats.summarizeWeek(
+      sleepLogs,
+      monday,
+    ).averageMinutes;
+    final int? monthSleep = SleepStats.summarizeMonth(
+      sleepLogs,
+      monthDate,
+    ).averageMinutes;
     // Indeks hari ini di minggu yang tampil; 7 bila minggu sudah lewat.
     final int today = _offset == 0 ? now.weekday - 1 : 7;
 
@@ -183,6 +199,7 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
                       const <FocusSession>[],
                 ),
                 now: now,
+                sleepValue: _sleepValue(monthSleep),
                 onSoon: _soon,
                 onSleep: () => unawaited(
                   context.push(
@@ -222,12 +239,11 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
                   context.push(AppRoutes.statsFocusPath(offset: _offset)),
                 ),
               ),
-              // Belum ada data tidur yang dicatat; jangan tampilkan angka palsu.
               StatsMetricTile(
                 icon: RbIcons.sleep,
                 tint: colors.softPeach,
                 label: AppTexts.statsSleep,
-                value: '–',
+                value: _sleepValue(weekSleep),
                 onTap: () => unawaited(
                   context.push(AppRoutes.statsSleepPath(offset: _offset)),
                 ),

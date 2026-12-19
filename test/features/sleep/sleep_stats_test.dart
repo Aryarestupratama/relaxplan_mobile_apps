@@ -95,6 +95,53 @@ void main() {
     });
   });
 
+  group('rentang', () {
+    // Senin 30 Nov 2026; Desember 2026 mulai hari Selasa.
+    final DateTime monday = DateTime(2026, 11, 30);
+    final List<SleepLog> logs = <SleepLog>[
+      _log('a', '2026-11-30', '22:00', '06:00'),
+      _log('b', '2026-12-02', '23:00', '06:30'),
+      _log('c', '2026-12-08', '22:00', '04:00'),
+    ];
+
+    test('summarizeWeek memakai Senin sampai Minggu', () {
+      final SleepSummary summary = SleepStats.summarizeWeek(logs, monday);
+      expect(summary.nights, 2);
+      expect(summary.averageMinutes, 465);
+    });
+
+    test('summarizeMonth hanya tanggal di bulan itu', () {
+      final SleepSummary summary = SleepStats.summarizeMonth(
+        logs,
+        DateTime(2026, 12, 1),
+      );
+      expect(summary.nights, 2);
+      expect(summary.averageMinutes, 405);
+    });
+
+    test('dailyMinutes: tujuh hari, null untuk hari tanpa catatan', () {
+      expect(SleepStats.dailyMinutes(logs, monday), <int?>[
+        480,
+        null,
+        450,
+        null,
+        null,
+        null,
+        null,
+      ]);
+    });
+
+    test('weeklyAverages: tanggal di luar bulan tidak dihitung', () {
+      expect(SleepStats.weeklyAverages(logs, DateTime(2026, 12, 1)), <int?>[
+        450,
+        360,
+        null,
+        null,
+        null,
+      ]);
+    });
+  });
+
   test('minutesByDate melewati jam yang tidak valid', () {
     final Map<String, int> result = SleepStats.minutesByDate(<SleepLog>[
       _log('a', '2026-12-14', '22:00', '06:00'),
