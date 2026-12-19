@@ -1459,6 +1459,34 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, Task> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _isImportantMeta = const VerificationMeta(
+    'isImportant',
+  );
+  @override
+  late final GeneratedColumn<bool> isImportant = GeneratedColumn<bool>(
+    'is_important',
+    aliasedName,
+    true,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_important" IN (0, 1))',
+    ),
+  );
+  static const VerificationMeta _isUrgentMeta = const VerificationMeta(
+    'isUrgent',
+  );
+  @override
+  late final GeneratedColumn<bool> isUrgent = GeneratedColumn<bool>(
+    'is_urgent',
+    aliasedName,
+    true,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_urgent" IN (0, 1))',
+    ),
+  );
   static const VerificationMeta _completedAtMeta = const VerificationMeta(
     'completedAt',
   );
@@ -1525,6 +1553,8 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, Task> {
     endTime,
     estimateMinutes,
     reminderOffsets,
+    isImportant,
+    isUrgent,
     completedAt,
     createdAt,
     updatedAt,
@@ -1651,6 +1681,21 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, Task> {
         ),
       );
     }
+    if (data.containsKey('is_important')) {
+      context.handle(
+        _isImportantMeta,
+        isImportant.isAcceptableOrUnknown(
+          data['is_important']!,
+          _isImportantMeta,
+        ),
+      );
+    }
+    if (data.containsKey('is_urgent')) {
+      context.handle(
+        _isUrgentMeta,
+        isUrgent.isAcceptableOrUnknown(data['is_urgent']!, _isUrgentMeta),
+      );
+    }
     if (data.containsKey('completed_at')) {
       context.handle(
         _completedAtMeta,
@@ -1755,6 +1800,14 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, Task> {
         DriftSqlType.string,
         data['${effectivePrefix}reminder_offsets'],
       ),
+      isImportant: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_important'],
+      ),
+      isUrgent: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_urgent'],
+      ),
       completedAt: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}completed_at'],
@@ -1816,6 +1869,11 @@ class Task extends DataClass implements Insertable<Task> {
   /// [dueDate].
   final String? reminderOffsets;
 
+  /// Penilaian Eisenhower (Fase 4, FR-P040a, TASK-P131). Kosong pada keduanya
+  /// berarti belum dinilai; kuadran lalu memakai aturan turunan.
+  final bool? isImportant;
+  final bool? isUrgent;
+
   /// UTC ISO-8601; terisi saat status Selesai.
   final String? completedAt;
   final String createdAt;
@@ -1838,6 +1896,8 @@ class Task extends DataClass implements Insertable<Task> {
     this.endTime,
     this.estimateMinutes,
     this.reminderOffsets,
+    this.isImportant,
+    this.isUrgent,
     this.completedAt,
     required this.createdAt,
     required this.updatedAt,
@@ -1883,6 +1943,12 @@ class Task extends DataClass implements Insertable<Task> {
     }
     if (!nullToAbsent || reminderOffsets != null) {
       map['reminder_offsets'] = Variable<String>(reminderOffsets);
+    }
+    if (!nullToAbsent || isImportant != null) {
+      map['is_important'] = Variable<bool>(isImportant);
+    }
+    if (!nullToAbsent || isUrgent != null) {
+      map['is_urgent'] = Variable<bool>(isUrgent);
     }
     if (!nullToAbsent || completedAt != null) {
       map['completed_at'] = Variable<String>(completedAt);
@@ -1933,6 +1999,12 @@ class Task extends DataClass implements Insertable<Task> {
       reminderOffsets: reminderOffsets == null && nullToAbsent
           ? const Value.absent()
           : Value(reminderOffsets),
+      isImportant: isImportant == null && nullToAbsent
+          ? const Value.absent()
+          : Value(isImportant),
+      isUrgent: isUrgent == null && nullToAbsent
+          ? const Value.absent()
+          : Value(isUrgent),
       completedAt: completedAt == null && nullToAbsent
           ? const Value.absent()
           : Value(completedAt),
@@ -1964,6 +2036,8 @@ class Task extends DataClass implements Insertable<Task> {
       endTime: serializer.fromJson<String?>(json['endTime']),
       estimateMinutes: serializer.fromJson<int?>(json['estimateMinutes']),
       reminderOffsets: serializer.fromJson<String?>(json['reminderOffsets']),
+      isImportant: serializer.fromJson<bool?>(json['isImportant']),
+      isUrgent: serializer.fromJson<bool?>(json['isUrgent']),
       completedAt: serializer.fromJson<String?>(json['completedAt']),
       createdAt: serializer.fromJson<String>(json['createdAt']),
       updatedAt: serializer.fromJson<String>(json['updatedAt']),
@@ -1990,6 +2064,8 @@ class Task extends DataClass implements Insertable<Task> {
       'endTime': serializer.toJson<String?>(endTime),
       'estimateMinutes': serializer.toJson<int?>(estimateMinutes),
       'reminderOffsets': serializer.toJson<String?>(reminderOffsets),
+      'isImportant': serializer.toJson<bool?>(isImportant),
+      'isUrgent': serializer.toJson<bool?>(isUrgent),
       'completedAt': serializer.toJson<String?>(completedAt),
       'createdAt': serializer.toJson<String>(createdAt),
       'updatedAt': serializer.toJson<String>(updatedAt),
@@ -2014,6 +2090,8 @@ class Task extends DataClass implements Insertable<Task> {
     Value<String?> endTime = const Value.absent(),
     Value<int?> estimateMinutes = const Value.absent(),
     Value<String?> reminderOffsets = const Value.absent(),
+    Value<bool?> isImportant = const Value.absent(),
+    Value<bool?> isUrgent = const Value.absent(),
     Value<String?> completedAt = const Value.absent(),
     String? createdAt,
     String? updatedAt,
@@ -2041,6 +2119,8 @@ class Task extends DataClass implements Insertable<Task> {
     reminderOffsets: reminderOffsets.present
         ? reminderOffsets.value
         : this.reminderOffsets,
+    isImportant: isImportant.present ? isImportant.value : this.isImportant,
+    isUrgent: isUrgent.present ? isUrgent.value : this.isUrgent,
     completedAt: completedAt.present ? completedAt.value : this.completedAt,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
@@ -2074,6 +2154,10 @@ class Task extends DataClass implements Insertable<Task> {
       reminderOffsets: data.reminderOffsets.present
           ? data.reminderOffsets.value
           : this.reminderOffsets,
+      isImportant: data.isImportant.present
+          ? data.isImportant.value
+          : this.isImportant,
+      isUrgent: data.isUrgent.present ? data.isUrgent.value : this.isUrgent,
       completedAt: data.completedAt.present
           ? data.completedAt.value
           : this.completedAt,
@@ -2102,6 +2186,8 @@ class Task extends DataClass implements Insertable<Task> {
           ..write('endTime: $endTime, ')
           ..write('estimateMinutes: $estimateMinutes, ')
           ..write('reminderOffsets: $reminderOffsets, ')
+          ..write('isImportant: $isImportant, ')
+          ..write('isUrgent: $isUrgent, ')
           ..write('completedAt: $completedAt, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
@@ -2111,7 +2197,7 @@ class Task extends DataClass implements Insertable<Task> {
   }
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     id,
     categoryId,
     planId,
@@ -2128,11 +2214,13 @@ class Task extends DataClass implements Insertable<Task> {
     endTime,
     estimateMinutes,
     reminderOffsets,
+    isImportant,
+    isUrgent,
     completedAt,
     createdAt,
     updatedAt,
     isDeleted,
-  );
+  ]);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -2153,6 +2241,8 @@ class Task extends DataClass implements Insertable<Task> {
           other.endTime == this.endTime &&
           other.estimateMinutes == this.estimateMinutes &&
           other.reminderOffsets == this.reminderOffsets &&
+          other.isImportant == this.isImportant &&
+          other.isUrgent == this.isUrgent &&
           other.completedAt == this.completedAt &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt &&
@@ -2176,6 +2266,8 @@ class TasksCompanion extends UpdateCompanion<Task> {
   final Value<String?> endTime;
   final Value<int?> estimateMinutes;
   final Value<String?> reminderOffsets;
+  final Value<bool?> isImportant;
+  final Value<bool?> isUrgent;
   final Value<String?> completedAt;
   final Value<String> createdAt;
   final Value<String> updatedAt;
@@ -2198,6 +2290,8 @@ class TasksCompanion extends UpdateCompanion<Task> {
     this.endTime = const Value.absent(),
     this.estimateMinutes = const Value.absent(),
     this.reminderOffsets = const Value.absent(),
+    this.isImportant = const Value.absent(),
+    this.isUrgent = const Value.absent(),
     this.completedAt = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
@@ -2221,6 +2315,8 @@ class TasksCompanion extends UpdateCompanion<Task> {
     this.endTime = const Value.absent(),
     this.estimateMinutes = const Value.absent(),
     this.reminderOffsets = const Value.absent(),
+    this.isImportant = const Value.absent(),
+    this.isUrgent = const Value.absent(),
     this.completedAt = const Value.absent(),
     required String createdAt,
     required String updatedAt,
@@ -2247,6 +2343,8 @@ class TasksCompanion extends UpdateCompanion<Task> {
     Expression<String>? endTime,
     Expression<int>? estimateMinutes,
     Expression<String>? reminderOffsets,
+    Expression<bool>? isImportant,
+    Expression<bool>? isUrgent,
     Expression<String>? completedAt,
     Expression<String>? createdAt,
     Expression<String>? updatedAt,
@@ -2270,6 +2368,8 @@ class TasksCompanion extends UpdateCompanion<Task> {
       if (endTime != null) 'end_time': endTime,
       if (estimateMinutes != null) 'estimate_minutes': estimateMinutes,
       if (reminderOffsets != null) 'reminder_offsets': reminderOffsets,
+      if (isImportant != null) 'is_important': isImportant,
+      if (isUrgent != null) 'is_urgent': isUrgent,
       if (completedAt != null) 'completed_at': completedAt,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
@@ -2295,6 +2395,8 @@ class TasksCompanion extends UpdateCompanion<Task> {
     Value<String?>? endTime,
     Value<int?>? estimateMinutes,
     Value<String?>? reminderOffsets,
+    Value<bool?>? isImportant,
+    Value<bool?>? isUrgent,
     Value<String?>? completedAt,
     Value<String>? createdAt,
     Value<String>? updatedAt,
@@ -2318,6 +2420,8 @@ class TasksCompanion extends UpdateCompanion<Task> {
       endTime: endTime ?? this.endTime,
       estimateMinutes: estimateMinutes ?? this.estimateMinutes,
       reminderOffsets: reminderOffsets ?? this.reminderOffsets,
+      isImportant: isImportant ?? this.isImportant,
+      isUrgent: isUrgent ?? this.isUrgent,
       completedAt: completedAt ?? this.completedAt,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
@@ -2377,6 +2481,12 @@ class TasksCompanion extends UpdateCompanion<Task> {
     if (reminderOffsets.present) {
       map['reminder_offsets'] = Variable<String>(reminderOffsets.value);
     }
+    if (isImportant.present) {
+      map['is_important'] = Variable<bool>(isImportant.value);
+    }
+    if (isUrgent.present) {
+      map['is_urgent'] = Variable<bool>(isUrgent.value);
+    }
     if (completedAt.present) {
       map['completed_at'] = Variable<String>(completedAt.value);
     }
@@ -2414,6 +2524,8 @@ class TasksCompanion extends UpdateCompanion<Task> {
           ..write('endTime: $endTime, ')
           ..write('estimateMinutes: $estimateMinutes, ')
           ..write('reminderOffsets: $reminderOffsets, ')
+          ..write('isImportant: $isImportant, ')
+          ..write('isUrgent: $isUrgent, ')
           ..write('completedAt: $completedAt, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
@@ -9795,6 +9907,8 @@ typedef $$TasksTableCreateCompanionBuilder =
       Value<String?> endTime,
       Value<int?> estimateMinutes,
       Value<String?> reminderOffsets,
+      Value<bool?> isImportant,
+      Value<bool?> isUrgent,
       Value<String?> completedAt,
       required String createdAt,
       required String updatedAt,
@@ -9819,6 +9933,8 @@ typedef $$TasksTableUpdateCompanionBuilder =
       Value<String?> endTime,
       Value<int?> estimateMinutes,
       Value<String?> reminderOffsets,
+      Value<bool?> isImportant,
+      Value<bool?> isUrgent,
       Value<String?> completedAt,
       Value<String> createdAt,
       Value<String> updatedAt,
@@ -9911,6 +10027,16 @@ class $$TasksTableFilterComposer extends Composer<_$AppDatabase, $TasksTable> {
 
   ColumnFilters<String> get reminderOffsets => $composableBuilder(
     column: $table.reminderOffsets,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isImportant => $composableBuilder(
+    column: $table.isImportant,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isUrgent => $composableBuilder(
+    column: $table.isUrgent,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -10024,6 +10150,16 @@ class $$TasksTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get isImportant => $composableBuilder(
+    column: $table.isImportant,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isUrgent => $composableBuilder(
+    column: $table.isUrgent,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get completedAt => $composableBuilder(
     column: $table.completedAt,
     builder: (column) => ColumnOrderings(column),
@@ -10112,6 +10248,14 @@ class $$TasksTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<bool> get isImportant => $composableBuilder(
+    column: $table.isImportant,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get isUrgent =>
+      $composableBuilder(column: $table.isUrgent, builder: (column) => column);
+
   GeneratedColumn<String> get completedAt => $composableBuilder(
     column: $table.completedAt,
     builder: (column) => column,
@@ -10171,6 +10315,8 @@ class $$TasksTableTableManager
                 Value<String?> endTime = const Value.absent(),
                 Value<int?> estimateMinutes = const Value.absent(),
                 Value<String?> reminderOffsets = const Value.absent(),
+                Value<bool?> isImportant = const Value.absent(),
+                Value<bool?> isUrgent = const Value.absent(),
                 Value<String?> completedAt = const Value.absent(),
                 Value<String> createdAt = const Value.absent(),
                 Value<String> updatedAt = const Value.absent(),
@@ -10193,6 +10339,8 @@ class $$TasksTableTableManager
                 endTime: endTime,
                 estimateMinutes: estimateMinutes,
                 reminderOffsets: reminderOffsets,
+                isImportant: isImportant,
+                isUrgent: isUrgent,
                 completedAt: completedAt,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
@@ -10217,6 +10365,8 @@ class $$TasksTableTableManager
                 Value<String?> endTime = const Value.absent(),
                 Value<int?> estimateMinutes = const Value.absent(),
                 Value<String?> reminderOffsets = const Value.absent(),
+                Value<bool?> isImportant = const Value.absent(),
+                Value<bool?> isUrgent = const Value.absent(),
                 Value<String?> completedAt = const Value.absent(),
                 required String createdAt,
                 required String updatedAt,
@@ -10239,6 +10389,8 @@ class $$TasksTableTableManager
                 endTime: endTime,
                 estimateMinutes: estimateMinutes,
                 reminderOffsets: reminderOffsets,
+                isImportant: isImportant,
+                isUrgent: isUrgent,
                 completedAt: completedAt,
                 createdAt: createdAt,
                 updatedAt: updatedAt,

@@ -14,6 +14,8 @@ class TaskDraft {
     this.endTime,
     this.estimateMinutes,
     this.reminderOffsets,
+    this.isImportant,
+    this.isUrgent,
     this.subtasks = const <String>[],
   });
 
@@ -38,6 +40,13 @@ class TaskDraft {
   /// Selisih pengingat tugas ini (menit sebelum tenggat, dipisah koma); null
   /// mengikuti pengaturan global. Diabaikan bila [dueDate] kosong.
   final String? reminderOffsets;
+
+  /// Penilaian Eisenhower tugas baru (FR-P040a); kosong = belum dinilai.
+  /// Hanya dipakai oleh `TaskRepository.create`; `update` mengabaikannya agar
+  /// menyimpan formulir tidak menghapus penilaian. Penilaian tugas yang ada
+  /// diubah lewat `TaskRepository.setAssessment`.
+  final bool? isImportant;
+  final bool? isUrgent;
 
   /// Nama subtugas yang dibuat bersama tugas baru (mockup 8). Hanya dipakai
   /// oleh `TaskRepository.create`; `update` mengabaikannya (subtugas tugas

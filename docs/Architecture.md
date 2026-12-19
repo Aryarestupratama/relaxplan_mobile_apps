@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Architecture
-Version: 1.23 | Status: Draft | Last updated: 2026-12-19
+Version: 1.24 | Status: Draft | Last updated: 2026-12-19
 Depends on: PRD Relaxplan Mobile, Architecture RelaxMate Mobile, Architecture RelaxBoss (web), Schema Relaxplan Mobile, Rules Relaxplan Mobile | Owner: Founder (solo developer)
 
 Label: `[Verified]` ada sumber (untuk bagian yang disalin dari RelaxMate: Architecture RelaxMate Mobile), `[Inference]` kesimpulan, `[Assumption]` bisa diubah. **Belum ada kode Relaxplan**; semua yang tidak berlabel `[Verified]` adalah rencana dan harus diperbarui mengikuti kode begitu ada (bila berbeda dari kode, kode yang benar). Kedalaman: **Lite**. Dokumen ini hanya mengatur sisi mobile dan tambahan di backend. Subsistem AI (rotasi key, `ChatCompletionClient`, `CrisisDetector`), enkripsi, dan admin tetap di Architecture web dan tidak diulang.
@@ -882,6 +882,10 @@ Tanpa layar baru dan tanpa perubahan skema. `SleepStatsScreen` (`/statistics/sle
 
 Drift skema 10: tabel lokal `sleep_conflicts` (ENT-L08), tanpa sinkron dan tanpa `outbox`; dibuang oleh `clearAllData`. `SleepConflictRepository.record` menulis satu baris (tanggal lokal dan `shifted` atau `kept`) saat pengguna memilih Geser atau Tetap di dialog SCR-P32 pada formulir tugas; "Pilih jam lain" dan menutup dialog tidak dicatat. Gagal mencatat tidak menggagalkan simpan tugas. Tanpa ID atau judul tugas (RULE-P040). `SleepConflictStats.countWeek` dan `countMonth` menghitung baris per periode untuk baris "Bentrok jam tidur" di Statistik tidur (`sleepConflictsProvider`); 0 tampil "–".
 
+### 6.65 Penilaian Eisenhower di data (TASK-P131; FR-P040, FR-P040a, FR-P040b) `[Unverified: kode dan tes ditulis 2026-12-19; `build_runner`, `analyze`, `test` belum dijalankan founder]`
+
+Drift skema 11: `tasks.is_important` dan `is_urgent` (boolean nullable; kosong = belum dinilai); migrasi menambah kolom dan membuang kursor pull agar tugas yang ada menarik kolom ini. Kolom ikut `taskSyncData` (selalu dikirim, `null` mengosongkan) dan `PullApplier` (nilai server menimpa, `null` mengosongkan). `TaskRepository.setAssessment(id, important:, urgent:)` menulis penilaian dan prioritas turunan lewat `priorityFromQuadrant` (Kerjakan sekarang = Tinggi; Jadwalkan dan Delegasikan atau singkat = Sedang; Kurangi = Rendah) dalam satu transaksi bersama antrean; tenggat tidak disentuh. `TaskDraft.isImportant` dan `isUrgent` hanya dipakai `create` (keduanya terisi: disimpan dan prioritas diturunkan; salah satu kosong: diabaikan); `update` mengabaikannya supaya menyimpan formulir tidak menghapus penilaian. `quadrantOf` memakai penilaian tersimpan per sumbu; sumbu kosong memakai aturan turunan FR-P040. Tidak ada tampilan baru.
+
 ## 7. Autentikasi (Sanctum Personal Access Token)
 
 | Hal | Keputusan |
@@ -1213,3 +1217,4 @@ Alat pengembangan di luar aplikasi: Node.js untuk `tool/mock_api.mjs` dan `tool/
 | 1.21 | 2026-12-17 | TASK-P101c: `attachmentsOfOwnerProvider` (tugas dan catatan), `AttachmentsListSection`, `AttachmentFormActions`; formulir Catatan memakai sheet Lampiran. Belum dijalankan. |
 | 1.22 | 2026-12-17 | TASK-P102: `AttachmentSaver` (dialog simpan sistem via `file_picker`), Unduh dan Mulai fokus di Penampil Dokumen. Belum dijalankan. |
 | 1.23 | 2026-12-19 | TASK-P127: `split_minutes_suggestion.dart` (usulan waktu per hari dari estimasi, murni); `SplitPrefill`, `SplitDraft`, `SplitRequest`, `SplitResult` membawa estimasi dan kekurangan (FR-P012a). Tanpa paket, skema Drift, atau tampilan baru. Belum dijalankan. |
+| 1.24 | 2026-12-19 | TASK-P131: Drift skema 11 (`tasks.is_important`, `is_urgent`), sinkron penilaian, `TaskRepository.setAssessment`, `quadrantOf` memakai penilaian (6.65). Belum dijalankan. |

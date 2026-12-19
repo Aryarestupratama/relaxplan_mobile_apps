@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:relaxplan/core/db/app_database.dart';
 import 'package:relaxplan/core/sync/sync_state_store.dart';
 
+import 'legacy_tasks_table.dart';
+
 /// Skema versi 7 untuk tabel catatan (RULE-P037).
 const String _notesV7 =
     'CREATE TABLE notes ('
@@ -19,6 +21,7 @@ void main() {
     final AppDatabase db = AppDatabase(
       NativeDatabase.memory(
         setup: (rawDb) {
+          rawDb.execute(tasksTableV10);
           rawDb.execute(_notesV7);
           rawDb.execute(
             'INSERT INTO notes (id, note_date, topic, created_at, updated_at) '

@@ -3,6 +3,7 @@ import 'package:relaxplan/core/db/app_database.dart';
 import 'package:relaxplan/core/sync/outbox.dart';
 import 'package:relaxplan/features/attachments/data/attachment_repository.dart';
 import 'package:relaxplan/features/attachments/data/attachment_values.dart';
+import 'package:relaxplan/features/eisenhower/state/quadrant.dart';
 import 'package:relaxplan/features/tasks/data/task_draft.dart';
 import 'package:relaxplan/features/tasks/data/task_sync_mapper.dart';
 import 'package:relaxplan/features/tasks/data/task_values.dart';
@@ -66,6 +67,20 @@ class TaskRepository {
       final String id = _newId();
       final String now = _now();
       final String? dueDate = draft.dueDate;
+      // Penilaian hanya berarti bila lengkap; tugas yang dinilai saat dibuat
+      // mendapat prioritas turunan dari kuadran (FR-P040a).
+      bool? important;
+      bool? urgent;
+      int priority = draft.priority;
+      final bool? draftImportant = draft.isImportant;
+      final bool? draftUrgent = draft.isUrgent;
+      if (draftImportant != null && draftUrgent != null) {
+        important = draftImportant;
+        urgent = draftUrgent;
+        priority = priorityFromQuadrant(
+          quadrantFrom(important: draftImportant, urgent: draftUrgent),
+        );
+      }
       await _db
           .into(_db.tasks)
           .insert(
@@ -76,13 +91,15 @@ class TaskRepository {
               updatedAt: now,
               description: Value(_blankToNull(draft.description)),
               categoryId: Value(draft.categoryId),
-              priority: Value(draft.priority),
+              priority: Value(priority),
               dueDate: Value(dueDate),
               dueTime: Value(dueDate == null ? null : draft.dueTime),
               startTime: Value(_blockStart(draft)),
               endTime: Value(_blockEnd(draft)),
               estimateMinutes: Value(draft.estimateMinutes),
               reminderOffsets: Value(_reminderFor(draft)),
+              isImportant: Value(important),
+              isUrgent: Value(urgent),
             ),
           );
       await _enqueueUpsert(id);
@@ -140,6 +157,32 @@ class TaskRepository {
           endTime: Value(_blockEnd(draft)),
           estimateMinutes: Value(draft.estimateMinutes),
           reminderOffsets: Value(_reminderFor(draft)),
+          updatedAt: Value(_now()),
+        ),
+      );
+      await _enqueueUpsert(id);
+    });
+  }
+
+  /// Menyimpan penilaian Penting dan Mendesak dan menurunkan prioritas level
+  /// dari kuadrannya (FR-P040a, FR-P040b). Tenggat tidak disentuh. Satu
+  /// transaksi bersama antrean (RULE-P034).
+  Future<void> setAssessment(
+    String id, {
+    required bool important,
+    required bool urgent,
+  }) {
+    return _db.transaction(() async {
+      await _requireLive(id);
+      final Quadrant quadrant = quadrantFrom(
+        important: important,
+        urgent: urgent,
+      );
+      await (_db.update(_db.tasks)..where((t) => t.id.equals(id))).write(
+        TasksCompanion(
+          isImportant: Value(important),
+          isUrgent: Value(urgent),
+          priority: Value(priorityFromQuadrant(quadrant)),
           updatedAt: Value(_now()),
         ),
       );

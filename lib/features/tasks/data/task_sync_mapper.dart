@@ -21,6 +21,9 @@ JsonMap taskSyncData(Task task) {
     'end_time': task.endTime,
     'estimate_minutes': task.estimateMinutes,
     'reminder_offsets': task.reminderOffsets,
+    // Null = belum dinilai (kunci tetap dikirim agar penilaian dapat dikosongkan).
+    'is_important': task.isImportant,
+    'is_urgent': task.isUrgent,
     'completed_at': task.completedAt,
     'client_updated_at': task.updatedAt,
   };

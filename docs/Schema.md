@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Schema
-Version: 0.25 | Status: Draft | Last updated: 2026-12-19
+Version: 0.26 | Status: Draft | Last updated: 2026-12-19
 Depends on: PRD Relaxplan Mobile, Architecture Relaxplan Mobile, Schema RelaxBoss (web) | Owner: Founder (solo developer)
 
 Label: `[Assumption]` bisa diubah. Migration server Fase 1 ditulis di TASK-P010 (repo web, `2026_12_06_000018` sampai `000024`); tabel lokal (bagian 3) sudah ada di kode sejak TASK-P030. Dokumen ini harus diperbarui mengikuti kode (RULE-P005). Kedalaman: **Lite**. Skema ini menambah tabel di database RelaxBoss yang sama (MySQL, Laravel); tabel pengguna, token, consent, dan lainnya tidak diubah kecuali dicatat di bawah. Dokumen ini juga memuat tabel **lokal** di perangkat (Drift).
@@ -79,7 +79,7 @@ Rencana dihapus (tombstone) bila semua tugasnya dihapus atau dibatalkan lewat "B
 | estimate_minutes | smallint nullable | 1..1440 |
 | completed_at | timestamp nullable | UTC; diisi saat status 2 |
 | start_time, end_time | time nullable | **F2 (server sejak TASK-P070):** blok pada timeline Jadwal (hari = `due_date`). Aturan server: `start_time` butuh `due_date`; `end_time` butuh `start_time` dan harus setelah `start_time` pada hari yang sama (tidak melewati tengah malam) `[Assumption, OQ-P36]`; nilai yang tidak dikirim memakai nilai lama. Pull selalu `H:i`. **Klien (TASK-P072):** formulir tugas mengisi keduanya; klien selalu mengirim berpasangan, mengosongkan keduanya bila `due_date` kosong, dan membuang `end_time` bila `start_time` kosong |
-| is_important, is_urgent | boolean nullable | **F4 (FR-P040a):** penilaian Eisenhower; kosong = belum dinilai. Kolom server menyusul di TASK-P130, Drift (skema 11) di TASK-P131 |
+| is_important, is_urgent | boolean nullable | **F4 (FR-P040a):** penilaian Eisenhower; kosong = belum dinilai. Kolom server ada sejak TASK-P130; Drift skema 11 (TASK-P131) menambah kolom lokal nullable, kursor pull direset |
 | created_at, updated_at, deleted_at | | |
 
 Indeks tambahan: `(user_id, due_date)`, `(user_id, plan_id)`, `(user_id, status)`. Aturan: `due_time` tanpa `due_date` ditolak (422); `status = 2` mengisi `completed_at`, kembali ke 0 atau 1 mengosongkannya.
@@ -369,3 +369,4 @@ Objek di balasan `pull` menambah `updated_at` (ISO UTC 6 digit) di tingkat perub
 | 0.23 | 2026-12-18 | TASK-P122: ENT-L07 `sleep_logs` (skema lokal 9, kursor pull direset). |
 | 0.24 | 2026-12-19 | TASK-P125: ENT-L08 `sleep_conflicts` (skema lokal 10, tanpa sinkron). |
 | 0.25 | 2026-12-19 | ENT-P03 `is_important`, `is_urgent` ditugaskan (P130 server, P131 Drift skema 11); `priority_method` dipakai di P132. Hanya docs. |
+| 0.26 | 2026-12-19 | TASK-P131: ENT-P03 `is_important`, `is_urgent` di Drift (skema lokal 11, kursor pull direset); ikut push dan pull. |

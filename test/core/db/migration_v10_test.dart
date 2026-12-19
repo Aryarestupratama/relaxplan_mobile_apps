@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:relaxplan/core/db/app_database.dart';
 import 'package:relaxplan/core/sync/sync_state_store.dart';
 
+import 'legacy_tasks_table.dart';
+
 const String _sleepLogsV9 =
     'CREATE TABLE sleep_logs ('
     'id TEXT NOT NULL, sleep_date TEXT NOT NULL, bedtime TEXT NOT NULL, '
@@ -16,6 +18,7 @@ void main() {
     final AppDatabase db = AppDatabase(
       NativeDatabase.memory(
         setup: (rawDb) {
+          rawDb.execute(tasksTableV10);
           rawDb.execute(_sleepLogsV9);
           rawDb.execute(
             'INSERT INTO sleep_logs (id, sleep_date, bedtime, wake_time, '
@@ -40,7 +43,9 @@ void main() {
     final SleepLog old = await db.select(db.sleepLogs).getSingle();
     expect(old.bedtime, '22:30');
     expect(await db.select(db.sleepConflicts).get(), isEmpty);
-    // Tabel lokal saja: kursor sinkron tidak dibuang.
-    expect(await db.select(db.syncStateEntries).get(), hasLength(1));
+    // Langkah 9 ke 10 tidak menyentuh kursor sinkron. Pembukaan database
+    // berlanjut ke langkah 10 ke 11 (TASK-P131) yang membuang kursor, jadi
+    // hasil akhirnya kosong; pengujian langkah itu ada di migration_v11_test.
+    expect(await db.select(db.syncStateEntries).get(), isEmpty);
   });
 }

@@ -46,7 +46,7 @@ class AppDatabase extends _$AppDatabase {
   /// Naikkan setiap perubahan skema dan tambah langkah di [migration]
   /// (RULE-P037). Berkas `app_database.g.dart` di-commit (TASK-P005).
   @override
-  int get schemaVersion => 10;
+  int get schemaVersion => 11;
 
   /// Menghapus seluruh data lokal akun lalu membuat ulang baris pengaturan
   /// bawaan, dalam satu transaksi. Hanya untuk keluar akun dan sesi yang
@@ -181,6 +181,17 @@ class AppDatabase extends _$AppDatabase {
         // tabel; kursor sinkron dan data lain tidak disentuh (RULE-P037).
         await migrator.createTable(sleepConflicts);
         await migrator.createIndex(idxSleepConflictsDate);
+      }
+      if (from < 11) {
+        // TASK-P131 (Fase 4): penilaian Penting dan Mendesak pada tugas;
+        // kosong = belum dinilai. Kursor dibuang agar pull berikutnya
+        // membawa kolom ini untuk tugas yang sudah ada; antrean dan baris
+        // lokal tidak disentuh (RULE-P037).
+        await migrator.addColumn(tasks, tasks.isImportant);
+        await migrator.addColumn(tasks, tasks.isUrgent);
+        await (delete(
+          syncStateEntries,
+        )..where((s) => s.key.equals(SyncStateStore.cursorKey))).go();
       }
     },
   );

@@ -305,6 +305,8 @@ class PullApplier {
     final String? endTime = _stringOrNull(d, 'end_time');
     final int? estimateMinutes = _intOrNull(d, 'estimate_minutes');
     final String? reminderOffsets = _stringOrNull(d, 'reminder_offsets');
+    final bool? isImportant = _boolOrNull(d, 'is_important');
+    final bool? isUrgent = _boolOrNull(d, 'is_urgent');
     final String? completedAt = _stringOrNull(d, 'completed_at');
     if (existing == null) {
       await _db
@@ -327,6 +329,8 @@ class PullApplier {
               endTime: Value(endTime),
               estimateMinutes: Value(estimateMinutes),
               reminderOffsets: Value(reminderOffsets),
+              isImportant: Value(isImportant),
+              isUrgent: Value(isUrgent),
               completedAt: Value(completedAt),
               createdAt: updatedAt,
               updatedAt: updatedAt,
@@ -350,6 +354,8 @@ class PullApplier {
           endTime: Value(endTime),
           estimateMinutes: Value(estimateMinutes),
           reminderOffsets: Value(reminderOffsets),
+          isImportant: Value(isImportant),
+          isUrgent: Value(isUrgent),
           completedAt: Value(completedAt),
           updatedAt: Value(updatedAt),
           isDeleted: const Value(false),

@@ -8,9 +8,11 @@ import 'package:relaxplan/features/tasks/data/task_values.dart';
 /// Empat kuadran Eisenhower (FR-P040, Fase 4).
 enum Quadrant { doNow, schedule, quick, reduce }
 
-/// Aturan SEMENTARA untuk pratinjau UI (OQ-P104): belum ada penilaian
-/// Penting dan Mendesak di data. Penting = prioritas bukan Rendah;
-/// mendesak = tenggat paling lambat besok. Diganti setelah FR-nya ada.
+/// Kuadran tugas (FR-P040). Penilaian tersimpan (`isImportant`, `isUrgent`)
+/// dipakai bila ada; sumbu yang kosong memakai aturan turunan: penting =
+/// prioritas bukan Rendah, mendesak = tenggat paling lambat besok. Tugas yang
+/// belum dinilai sama sekali tetap jatuh ke aturan turunan, tanpa migrasi
+/// massal (TASK-P131).
 Quadrant quadrantOf(
   Task task, {
   required DayClock clock,
@@ -18,10 +20,23 @@ Quadrant quadrantOf(
 }) {
   final String? due = task.dueDate;
   final String tomorrow = clock.displayDate(now.add(const Duration(days: 1)));
-  final bool urgent = due != null && due.compareTo(tomorrow) <= 0;
-  final bool important = task.priority != TaskPriority.low;
+  final bool urgent =
+      task.isUrgent ?? (due != null && due.compareTo(tomorrow) <= 0);
+  final bool important =
+      task.isImportant ?? (task.priority != TaskPriority.low);
   return quadrantFrom(important: important, urgent: urgent);
 }
+
+/// Prioritas level turunan dari kuadran (FR-P040a): Kerjakan sekarang =
+/// Tinggi; Jadwalkan dan Delegasikan atau singkat = Sedang; Kurangi = Rendah.
+/// Hanya dipanggil saat penilaian disimpan atau tugas dipindah kuadran; tidak
+/// dihitung ulang saat tenggat berubah.
+int priorityFromQuadrant(Quadrant q) => switch (q) {
+  Quadrant.doNow => TaskPriority.high,
+  Quadrant.schedule => TaskPriority.medium,
+  Quadrant.quick => TaskPriority.medium,
+  Quadrant.reduce => TaskPriority.low,
+};
 
 Quadrant quadrantFrom({required bool important, required bool urgent}) {
   if (important) {

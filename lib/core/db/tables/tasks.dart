@@ -41,6 +41,11 @@ class Tasks extends Table {
   /// [dueDate].
   TextColumn get reminderOffsets => text().nullable()();
 
+  /// Penilaian Eisenhower (Fase 4, FR-P040a, TASK-P131). Kosong pada keduanya
+  /// berarti belum dinilai; kuadran lalu memakai aturan turunan.
+  BoolColumn get isImportant => boolean().nullable()();
+  BoolColumn get isUrgent => boolean().nullable()();
+
   /// UTC ISO-8601; terisi saat status Selesai.
   TextColumn get completedAt => text().nullable()();
   TextColumn get createdAt => text()();
