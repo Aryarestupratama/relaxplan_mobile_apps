@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Progress
-Version: 5.45 | Status: Living document | Last updated: 2026-12-19
+Version: 5.46 | Status: Living document | Last updated: 2026-12-19
 Owner: Founder (solo developer)
 
 Dibaca pertama setiap sesi (RULE-P001); prosedur kerja ada di `docs/Workflow.md`. Dokumen ini sengaja ringkas (target <= 12 KB): satu baris per task, hanya Pertanyaan Terbuka yang belum selesai, dan 5 entri log terakhir. Riwayat lengkap ada di `docs/archive/` (lihat bagian 7); baca hanya bila perlu menelusuri keputusan lama.
@@ -12,11 +12,11 @@ Dibaca pertama setiap sesi (RULE-P001); prosedur kerja ada di `docs/Workflow.md`
 |---|---|
 | Tahap | Fase 1 dibangun (TASK-P062 persiapan rilis tersisa, paling akhir). Fase 2 dibangun. Fase 3 (Catatan, Tracker belajar, Lampiran) dibangun; estimasi untuk Bagi dengan AI (P126 s.d. P129) selesai. **Fase 4 (Eisenhower dan Kanban) dimajukan sebelum rilis** (keputusan founder 2026-12-19; P105 dan P130 s.d. P135). **Rilis satu kali setelah semua fitur** (OQ-P28). |
 | Redesign UI | TASK-P083 (selaras mockup) dikerjakan per kelompok. Semua kelompok yang diserahkan sampai 2026-12-15 sudah selaras dan dikonfirmasi founder: Onboarding (diulang 2x), Penyiapan, Masuk, Daftar, Beranda (isi dan kosong), Tambah tugas, Bagi dengan AI (input, memuat, pratinjau, sukses), Jadwal (minggu, bulan), Detail tugas, Pilih tampilan, Fokus (siap mulai, berjalan, istirahat, ringkasan), Pengaturan, Tidur dan istirahat, Notifikasi, Dialog bentrok jam tidur, Catatan (baru dan ubah, Tracker). Beranda (mockup 8, 8b, 9) dan Tambah tugas serta Tenggat dan pengingat (mockup 10 dan 11, termasuk pengingat per tugas: kolom `reminder_offsets`, Drift skema 7, migration web `000031`) dikonfirmasi lolos uji oleh founder 2026-12-16. Detail tugas (ulang, mockup 12) dikonfirmasi lolos uji founder 2026-12-16. Bagi dengan AI, input (ulang, mockup 13; sisi tampilan) dikonfirmasi lolos uji founder 2026-12-16. Tidak ada kelompok Doing. Bagi dengan AI penuh (mockup 13 s.d. 17; TASK-P096 s.d. P098) lolos uji founder 2026-12-16; **hold TASK-P083 dicabut**, dilanjutkan saat mockup berikutnya diserahkan. Rincian per layar di `archive/selisih-mockup-2026-12-15.md`. |
-| Berikutnya | **TASK-P135 `Doing`**: kode dan tes dibangun (sheet Tampilan Jadwal di Pengaturan, Eisenhower di Pilih tampilan, tampilan awal tab Jadwal, bawaan `schedule`), menunggu `analyze`, `flutter test` penuh, dan uji founder; web: migration `000035` menunggu `migrate`. P105 `Done` (founder 2026-12-19). Antrean `Next`: **uji akhir P082**, lalu rilis P062; keduanya hanya setelah P135 dikonfirmasi. P107 tetap **Blocked** (OQ-P95). |
+| Berikutnya | **TASK-P135 `Done`** (lolos uji founder 2026-12-19); P105 `Done`; Fase 4 selesai. Antrean `Next`: **uji akhir P082**, lalu rilis P062. P107 tetap **Blocked** (OQ-P95). |
 | Pemblokir | Menunggu founder: OQ-P95 (Tema, memblokir P107). OQ-P130 sudah diputuskan. OQ-P104 s.d. P106 dijawab bertahap oleh P131 s.d. P135 (bagian 4). |
 | Keputusan terbaru | 2026-12-13: navigasi bawah mengikuti desain Stitch (Beranda, Jadwal, "+", Fokus, Catatan; OQ-DP2). 2026-12-12: rilis menunggu semua fitur, tanpa rilis bertahap (OQ-P28; Fase 3 dan 4 dikerjakan sebelum rilis); teks tugas tidak melewati `CrisisDetector` (OQ-P5; RULE-P047 tidak berlaku); kontak asli Healing119.id dipakai (OQ-P27; nomor dicoba ditelepon sebelum rilis); halaman web `/privasi` dan `/ketentuan` tidak diubah (OQ-P21); teks Privasi dan toko tidak boleh mengklaim enkripsi data tugas (OQ-P14 ditunda). |
 | Identitas | Paket Dart `relaxplan`; ID aplikasi `id.my.relaxboss.relaxplan`; nama "Relaxplan" dipakai (OQ-P9); Android dulu. |
-| Versi dokumen | PRD 0.98, Architecture 1.26, Schema 0.27, Design 0.71, Rules 0.9, Workflow 1.1, progress 5.45, TODO-LATER 0.25. Web: Architecture 1.98, Schema 1.29, progress 2.12. |
+| Versi dokumen | PRD 0.98, Architecture 1.26, Schema 0.27, Design 0.71, Rules 0.9, Workflow 1.1, progress 5.46, TODO-LATER 0.25. Web: Architecture 1.98, Schema 1.29, progress 2.12. |
 
 > Task yang butuh uji manual atau konfirmasi founder tidak dianggap terverifikasi hanya karena catatannya sudah ditulis.
 
@@ -110,8 +110,8 @@ Fase 1: TASK-P001 s.d. P061 dan P063 **Done** (kecuali P062 di bawah).
 | TASK-P132 | Mobile UI: Pengaturan "Cara menilai prioritas" (`priority_method_screen.dart`) menyimpan `priority_method` (`level` atau `matrix`) lewat `SettingsChanges` dan sinkron; catatan "pilihan tidak disimpan" dihapus; mengubah cara tidak menghapus penilaian; tes `test/features/settings` | **Done** (`analyze`, `test`, uji manual lolos; founder 2026-12-19) |
 | TASK-P133 | Mobile UI: Eisenhower memakai penilaian tersimpan; seret kartu antar kuadran dan sheet "Pindahkan tugas" sebagai alternatif menyimpan penilaian (tenggat tidak berubah, FR-P040b); tanpa "Hari berat?" (TL-P03); tes `test/features/eisenhower` | **Done** (`analyze`, `test`, uji manual lolos; founder 2026-12-19) |
 | TASK-P134 | Mobile UI: Kanban, seret kartu antar kolom Belum, Dikerjakan, Selesai (status 0, 1, 2; `completed_at` mengikuti aturan server); `MoveTaskSheet` tetap sebagai alternatif; batas 3 Dikerjakan hanya saran; urungkan dipertahankan; tes `test/features/kanban` | **Done** (`analyze`, `test`, uji manual lolos; founder 2026-12-19) |
-| TASK-P135 | Mobile UI: Eisenhower dapat dipilih di Pilih tampilan; bila cara = `level`, membuka Cara menilai prioritas lebih dulu dan setelah tersimpan langsung menerapkan Eisenhower; `default_view` `matrix` dan `kanban` dipakai di "Tampilan awal" dan saat membuka aplikasi (cek dulu apa Pengaturan sudah punya Tampilan awal); Design (SCR-P26, P44, P45); `flutter test` penuh menutup rangkaian Fase 4 | **Doing** (kode dan tes dibangun 2026-12-19; menunggu `flutter analyze`, `flutter test` penuh, dan uji manual founder; web: `php artisan migrate`). Mockup baru: sheet "Tampilan Jadwal" di Pengaturan; baris Pengaturan dinamai "Tampilan jadwal"; bawaan `schedule` (keputusan founder 2026-12-19) |
-| TASK-P082 | Uji akhir semua fase (satu kali, setelah semua fitur selesai, melibatkan beberapa penguji): `flutter test` penuh, pengingat tidur dan Pomodoro di perangkat nyata, `privacy_audit`, aksesibilitas semua layar | **Next** (antrean; dikerjakan setelah P135 dikonfirmasi founder) |
+| TASK-P135 | Mobile UI: Eisenhower dapat dipilih di Pilih tampilan; bila cara = `level`, membuka Cara menilai prioritas lebih dulu dan setelah tersimpan langsung menerapkan Eisenhower; `default_view` `matrix` dan `kanban` dipakai di "Tampilan awal" dan saat membuka aplikasi (cek dulu apa Pengaturan sudah punya Tampilan awal); Design (SCR-P26, P44, P45); `flutter test` penuh menutup rangkaian Fase 4 | **Done** (lolos uji founder 2026-12-19) |
+| TASK-P082 | Uji akhir semua fase (satu kali, setelah semua fitur selesai, melibatkan beberapa penguji): `flutter test` penuh, pengingat tidur dan Pomodoro di perangkat nyata, `privacy_audit`, aksesibilitas semua layar | **Next** |
 
 Urutan: P096 sampai P098 (jam AI) dan P099 sampai P101 (lampiran) berurutan di dalam kelompoknya; kelompok mana yang lebih dulu mengikuti prioritas founder. P082 (uji akhir semua fase) dikerjakan sekali setelah semua fitur selesai dan sebelum P062; tidak dipakai sebagai `Next` selama masih ada fitur. P062 butuh P017 (Done); di hosting isi `RELAXPLAN_MIN_APP_VERSION` dan jalankan `config:cache` ulang setelah deploy.
 
@@ -238,11 +238,11 @@ Simpan 5 entri terakhir, satu baris pendek tiap entri. Entri lama dipindah ke `a
 
 | Tanggal | Ringkasan |
 |---|---|
+| 2026-12-19 | P135 lolos uji dan sudah di-push (founder); Done. Fase 4 selesai. Next: uji akhir P082. |
 | 2026-12-19 | P105 lolos uji (founder); Done. P135 dibangun (sheet Tampilan Jadwal, Eisenhower di Pilih tampilan, `default_view` dipakai tab Jadwal, bawaan `schedule`; web migration `000035`); menunggu uji. Next: uji akhir P082. |
 | 2026-12-19 | P133 lolos uji (founder); Done. P105 dibangun (chip Prioritas membuka sheet penilaian bila cara = `matrix`, simpan penilaian dan prioritas turunan; Pakai prioritas biasa membuka level); menunggu uji. Next: P135. |
 | 2026-12-19 | P134 lolos uji (founder); Done. P133 dibangun (seret pegangan ke kartu peta mini, sheet Pindahkan tugas, `AssessmentActions` menyimpan penilaian); menunggu uji. Next: P105. |
 | 2026-12-19 | P132 lolos uji (founder); Done. P134 dibangun (seret pegangan kartu ke chip kolom, status lewat `setStatus`, sheet tetap alternatif); menunggu uji. Next: P133. |
-| 2026-12-19 | P131 lolos uji (founder); Done. P132 dibangun (`setPriorityMethod`, layar Cara menilai prioritas menyimpan dan menyinkron `priority_method`, pilihan awal dari pengaturan); menunggu uji. Next: P134. |
 
 ---
 
