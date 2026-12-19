@@ -10,6 +10,7 @@ import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_theme.dart';
 import 'package:relaxplan/features/settings/state/settings_actions.dart';
 import 'package:relaxplan/features/settings/state/settings_providers.dart';
+import 'package:relaxplan/features/sleep/state/sleep_conflict_providers.dart';
 import 'package:relaxplan/features/sleep/state/sleep_log_providers.dart';
 import 'package:relaxplan/features/stats/ui/sleep_stats_screen.dart';
 
@@ -61,6 +62,7 @@ Widget _app(
   _Actions actions, {
   bool reminder = true,
   List<SleepLog> logs = const <SleepLog>[],
+  List<SleepConflictRecord> conflicts = const <SleepConflictRecord>[],
 }) {
   final GoRouter router = GoRouter(
     routes: <RouteBase>[
@@ -81,6 +83,9 @@ Widget _app(
       sleepLogsProvider.overrideWith(
         (ref) => Stream<List<SleepLog>>.value(logs),
       ),
+      sleepConflictsProvider.overrideWith(
+        (ref) => Stream<List<SleepConflictRecord>>.value(conflicts),
+      ),
     ],
     child: MaterialApp.router(theme: RbTheme.light(), routerConfig: router),
   );
@@ -92,7 +97,42 @@ void _tall(WidgetTester tester) {
   addTearDown(tester.view.reset);
 }
 
+SleepConflictRecord _conflict(String id, String date) => SleepConflictRecord(
+  id: id,
+  conflictDate: date,
+  action: 'shifted',
+  createdAt: '2026-12-03T00:00:00.000Z',
+);
+
 void main() {
+  testWidgets('Bentrok jam tidur menghitung riwayat periode yang dipilih', (
+    tester,
+  ) async {
+    _tall(tester);
+    await tester.pumpWidget(
+      _app(
+        _Actions(),
+        conflicts: <SleepConflictRecord>[
+          _conflict('a', '2026-12-01'),
+          _conflict('b', '2026-12-02'),
+          _conflict('c', '2026-12-20'),
+        ],
+      ),
+    );
+    await tester.pump();
+
+    Finder inHabits(String value) => find.descendant(
+      of: find.byKey(const Key('sleep_stats_habits')),
+      matching: find.text(value),
+    );
+    // Minggu 30 Nov sampai 6 Des memuat dua catatan.
+    expect(inHabits(AppTexts.sleepStatsConflictCount(2)), findsOneWidget);
+
+    await tester.tap(find.text(AppTexts.statsThisMonth));
+    await tester.pump();
+    expect(inHabits(AppTexts.sleepStatsConflictCount(3)), findsOneWidget);
+  });
+
   testWidgets('tanpa data tidur: tanda strip, target dan jam dari Pengaturan', (
     tester,
   ) async {
@@ -148,7 +188,7 @@ void main() {
     );
     expect(inHabits('22.30'), findsOneWidget);
     expect(inHabits('06.15'), findsOneWidget);
-    // Hanya Bentrok jam tidur yang tetap kosong (OQ-P117).
+    // Tanpa riwayat bentrok, barisnya tetap "–" (OQ-P117).
     expect(find.text('–'), findsOneWidget);
 
     await tester.tap(find.text(AppTexts.statsThisMonth));

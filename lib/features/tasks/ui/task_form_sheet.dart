@@ -24,7 +24,9 @@ import 'package:relaxplan/features/focus/state/focus_providers.dart';
 import 'package:relaxplan/features/notes/state/note_providers.dart';
 import 'package:relaxplan/features/planner/state/split_prefill.dart';
 import 'package:relaxplan/features/settings/state/settings_providers.dart';
+import 'package:relaxplan/features/sleep/data/sleep_conflict_repository.dart';
 import 'package:relaxplan/features/sleep/state/sleep_conflict.dart';
+import 'package:relaxplan/features/sleep/state/sleep_conflict_providers.dart';
 import 'package:relaxplan/features/sleep/state/sleep_providers.dart';
 import 'package:relaxplan/features/sleep/ui/sleep_conflict_dialog.dart';
 import 'package:relaxplan/features/tasks/data/task_draft.dart';
@@ -457,8 +459,13 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
     }
     switch (choice) {
       case SleepChoice.keep:
+        await _recordConflict(SleepConflictAction.kept);
         return true;
       case SleepChoice.shift:
+        await _recordConflict(SleepConflictAction.shifted);
+        if (!mounted) {
+          return false;
+        }
         setState(() {
           _startTime = conflict.shiftedStart;
           _endTime = conflict.shiftedEnd;
@@ -467,6 +474,16 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
       case SleepChoice.pickAnother:
       case null:
         return false;
+    }
+  }
+
+  /// Mencatat pilihan geser atau tetap ke riwayat bentrok (OQ-P117). Gagal
+  /// mencatat tidak boleh menggagalkan penyimpanan tugas.
+  Future<void> _recordConflict(SleepConflictAction action) async {
+    try {
+      await ref.read(sleepConflictRepositoryProvider).record(action);
+    } on Object {
+      // Paling buruk hitungan di Statistik tidur kurang satu.
     }
   }
 

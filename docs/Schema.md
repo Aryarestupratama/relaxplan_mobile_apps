@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Schema
-Version: 0.23 | Status: Draft | Last updated: 2026-12-18
+Version: 0.24 | Status: Draft | Last updated: 2026-12-19
 Depends on: PRD Relaxplan Mobile, Architecture Relaxplan Mobile, Schema RelaxBoss (web) | Owner: Founder (solo developer)
 
 Label: `[Assumption]` bisa diubah. Migration server Fase 1 ditulis di TASK-P010 (repo web, `2026_12_06_000018` sampai `000024`); tabel lokal (bagian 3) sudah ada di kode sejak TASK-P030. Dokumen ini harus diperbarui mengikuti kode (RULE-P005). Kedalaman: **Lite**. Skema ini menambah tabel di database RelaxBoss yang sama (MySQL, Laravel); tabel pengguna, token, consent, dan lainnya tidak diubah kecuali dicatat di bawah. Dokumen ini juga memuat tabel **lokal** di perangkat (Drift).
@@ -182,6 +182,10 @@ Penyimpanan di hosting bersama: OQ-P8 (dijawab sebagian OQ-P81). Backend: TASK-P
 
 Cermin ENT-P12 server (FR-P035). Kolom: `id`, `sleep_date` (tanggal bangun, `YYYY-MM-DD`), `bedtime`, `wake_time` (`HH:mm`; bangun lebih awal dari tidur berarti lewat tengah malam), `created_at`, `updated_at`, `is_deleted`. Indeks `idx_sleep_logs_sleep_date`. Satu catatan per tanggal dijaga repository; bila dua baris hidup memiliki tanggal sama (dua perangkat), tampilan memakai yang `updated_at`-nya terbaru. Durasi tidak disimpan: dihitung (batas 1 sampai 16 jam, OQ-P116). Tanpa kunci asing.
 
+### ENT-L08 `sleep_conflicts` (lokal, Fase 3, TASK-P125)
+
+Riwayat pilihan pada dialog bentrok jam tidur (OQ-P117); tidak ada padanan server dan tidak disinkron. Kolom: `id`, `conflict_date` (tanggal lokal pilihan, `YYYY-MM-DD`), `action` (`shifted` atau `kept`), `created_at`. Indeks `idx_sleep_conflicts_date`. Tanpa ID atau judul tugas (RULE-P040).
+
 ### ENT-P11 `relaxplan_links` (Fase 3)
 
 Tautan lampiran, dipakai saat kuota berkas penuh atau tautan lebih praktis (OQ-P81).
@@ -363,3 +367,4 @@ Objek di balasan `pull` menambah `updated_at` (ISO UTC 6 digit) di tingkat perub
 | 0.21 | 2026-12-17 | TASK-P099: ENT-P09 (xlsx dan docx, kuota 50 MB, tombstone, ikut pull) dan ENT-P11 `relaxplan_links` (server). Skema Drift menyusul di TASK-P100. |
 | 0.22 | 2026-12-17 | TASK-P100: ENT-L05 `attachments` dan ENT-L06 `attachment_links` (skema lokal 8, kursor pull direset). |
 | 0.23 | 2026-12-18 | TASK-P122: ENT-L07 `sleep_logs` (skema lokal 9, kursor pull direset). |
+| 0.24 | 2026-12-19 | TASK-P125: ENT-L08 `sleep_conflicts` (skema lokal 10, tanpa sinkron). |

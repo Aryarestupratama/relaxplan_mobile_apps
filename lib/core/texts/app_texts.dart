@@ -1715,6 +1715,7 @@ abstract final class AppTexts {
   static const String sleepStatsAvgBed = 'Jam tidur rata-rata';
   static const String sleepStatsAvgWake = 'Bangun rata-rata';
   static const String sleepStatsConflicts = 'Bentrok jam tidur';
+  static String sleepStatsConflictCount(int count) => '$count kali';
   static const String sleepStatsStepTitle =
       'Satu langkah kecil untuk malam ini';
   static String sleepStatsStepBody(String bedtime) =>

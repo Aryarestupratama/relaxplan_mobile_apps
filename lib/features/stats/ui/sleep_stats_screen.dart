@@ -14,8 +14,10 @@ import 'package:relaxplan/core/theme/rb_radius.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/features/settings/state/settings_providers.dart';
 import 'package:relaxplan/features/settings/ui/sleep_reminder_card.dart';
+import 'package:relaxplan/features/sleep/data/sleep_conflict_repository.dart';
 import 'package:relaxplan/features/sleep/data/sleep_log_values.dart';
 import 'package:relaxplan/features/sleep/data/sleep_stats.dart';
+import 'package:relaxplan/features/sleep/state/sleep_conflict_providers.dart';
 import 'package:relaxplan/features/sleep/state/sleep_log_providers.dart';
 import 'package:relaxplan/features/sleep/ui/sleep_log_card.dart';
 import 'package:relaxplan/features/stats/state/week_stats.dart';
@@ -27,8 +29,9 @@ import 'package:relaxplan/shared/widgets/surface_card.dart';
 ///
 /// Angka dihitung dari catatan tidur manual (FR-P035, `SleepStats`). Tanpa
 /// catatan di periode itu, nilai tampil "–", bukan nol, dan malam yang tidak
-/// dicatat tidak ditandai (RULE-P046). "Bentrok jam tidur" tetap "–": belum
-/// ada riwayat bentrok yang disimpan (OQ-P117). Target, jam tidur, dan saklar
+/// dicatat tidak ditandai (RULE-P046). "Bentrok jam tidur" memakai riwayat
+/// pilihan pada dialog SCR-P32 (TASK-P125, OQ-P117); "–" bila belum ada.
+/// Target, jam tidur, dan saklar
 /// pengingat berasal dari Pengaturan. Kartu catat tidur ([SleepLogCard])
 /// ada di bagian atas (TASK-P124).
 class SleepStatsScreen extends ConsumerStatefulWidget {
@@ -86,6 +89,12 @@ class _SleepStatsScreenState extends ConsumerState<SleepStatsScreen> {
       thisMonday.day + 7 * _offset,
     );
     final DateTime monthDate = DateTime(now.year, now.month + _offset, 1);
+    final List<SleepConflictRecord> conflicts =
+        ref.watch(sleepConflictsProvider).value ??
+        const <SleepConflictRecord>[];
+    final int conflictCount = _month
+        ? SleepConflictStats.countMonth(conflicts, monthDate)
+        : SleepConflictStats.countWeek(conflicts, monday);
     final SleepSummary summary = _month
         ? SleepStats.summarizeMonth(logs, monthDate)
         : SleepStats.summarizeWeek(logs, monday);
@@ -122,7 +131,7 @@ class _SleepStatsScreenState extends ConsumerState<SleepStatsScreen> {
             SizedBox(height: space.lg),
             _chartCard(target, monthDate, monday, logs, summary),
             SizedBox(height: space.lg),
-            _habitsCard(summary),
+            _habitsCard(summary, conflictCount),
             SizedBox(height: space.lg),
             SurfaceCard(
               key: const Key('sleep_stats_step'),
@@ -410,7 +419,7 @@ class _SleepStatsScreenState extends ConsumerState<SleepStatsScreen> {
     );
   }
 
-  Widget _habitsCard(SleepSummary summary) {
+  Widget _habitsCard(SleepSummary summary, int conflictCount) {
     final text = context.rbText;
     final space = context.rbSpace;
     Widget row(IconData icon, String label, String value) => Padding(
@@ -441,7 +450,13 @@ class _SleepStatsScreenState extends ConsumerState<SleepStatsScreen> {
             AppTexts.sleepStatsAvgWake,
             _clock(summary.averageWakeMinute),
           ),
-          row(RbIcons.clock, AppTexts.sleepStatsConflicts, '–'),
+          row(
+            RbIcons.clock,
+            AppTexts.sleepStatsConflicts,
+            conflictCount == 0
+                ? '–'
+                : AppTexts.sleepStatsConflictCount(conflictCount),
+          ),
         ],
       ),
     );

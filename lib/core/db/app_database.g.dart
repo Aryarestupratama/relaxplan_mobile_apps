@@ -8740,6 +8740,324 @@ class SleepLogsCompanion extends UpdateCompanion<SleepLog> {
   }
 }
 
+class $SleepConflictsTable extends SleepConflicts
+    with TableInfo<$SleepConflictsTable, SleepConflictRecord> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SleepConflictsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _conflictDateMeta = const VerificationMeta(
+    'conflictDate',
+  );
+  @override
+  late final GeneratedColumn<String> conflictDate = GeneratedColumn<String>(
+    'conflict_date',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _actionMeta = const VerificationMeta('action');
+  @override
+  late final GeneratedColumn<String> action = GeneratedColumn<String>(
+    'action',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<String> createdAt = GeneratedColumn<String>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, conflictDate, action, createdAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'sleep_conflicts';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SleepConflictRecord> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('conflict_date')) {
+      context.handle(
+        _conflictDateMeta,
+        conflictDate.isAcceptableOrUnknown(
+          data['conflict_date']!,
+          _conflictDateMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_conflictDateMeta);
+    }
+    if (data.containsKey('action')) {
+      context.handle(
+        _actionMeta,
+        action.isAcceptableOrUnknown(data['action']!, _actionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_actionMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  SleepConflictRecord map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SleepConflictRecord(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      conflictDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}conflict_date'],
+      )!,
+      action: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}action'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $SleepConflictsTable createAlias(String alias) {
+    return $SleepConflictsTable(attachedDatabase, alias);
+  }
+}
+
+class SleepConflictRecord extends DataClass
+    implements Insertable<SleepConflictRecord> {
+  final String id;
+
+  /// Tanggal lokal saat pengguna memilih, `YYYY-MM-DD`.
+  final String conflictDate;
+
+  /// `shifted` atau `kept`.
+  final String action;
+  final String createdAt;
+  const SleepConflictRecord({
+    required this.id,
+    required this.conflictDate,
+    required this.action,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['conflict_date'] = Variable<String>(conflictDate);
+    map['action'] = Variable<String>(action);
+    map['created_at'] = Variable<String>(createdAt);
+    return map;
+  }
+
+  SleepConflictsCompanion toCompanion(bool nullToAbsent) {
+    return SleepConflictsCompanion(
+      id: Value(id),
+      conflictDate: Value(conflictDate),
+      action: Value(action),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory SleepConflictRecord.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SleepConflictRecord(
+      id: serializer.fromJson<String>(json['id']),
+      conflictDate: serializer.fromJson<String>(json['conflictDate']),
+      action: serializer.fromJson<String>(json['action']),
+      createdAt: serializer.fromJson<String>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'conflictDate': serializer.toJson<String>(conflictDate),
+      'action': serializer.toJson<String>(action),
+      'createdAt': serializer.toJson<String>(createdAt),
+    };
+  }
+
+  SleepConflictRecord copyWith({
+    String? id,
+    String? conflictDate,
+    String? action,
+    String? createdAt,
+  }) => SleepConflictRecord(
+    id: id ?? this.id,
+    conflictDate: conflictDate ?? this.conflictDate,
+    action: action ?? this.action,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  SleepConflictRecord copyWithCompanion(SleepConflictsCompanion data) {
+    return SleepConflictRecord(
+      id: data.id.present ? data.id.value : this.id,
+      conflictDate: data.conflictDate.present
+          ? data.conflictDate.value
+          : this.conflictDate,
+      action: data.action.present ? data.action.value : this.action,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SleepConflictRecord(')
+          ..write('id: $id, ')
+          ..write('conflictDate: $conflictDate, ')
+          ..write('action: $action, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, conflictDate, action, createdAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SleepConflictRecord &&
+          other.id == this.id &&
+          other.conflictDate == this.conflictDate &&
+          other.action == this.action &&
+          other.createdAt == this.createdAt);
+}
+
+class SleepConflictsCompanion extends UpdateCompanion<SleepConflictRecord> {
+  final Value<String> id;
+  final Value<String> conflictDate;
+  final Value<String> action;
+  final Value<String> createdAt;
+  final Value<int> rowid;
+  const SleepConflictsCompanion({
+    this.id = const Value.absent(),
+    this.conflictDate = const Value.absent(),
+    this.action = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SleepConflictsCompanion.insert({
+    required String id,
+    required String conflictDate,
+    required String action,
+    required String createdAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       conflictDate = Value(conflictDate),
+       action = Value(action),
+       createdAt = Value(createdAt);
+  static Insertable<SleepConflictRecord> custom({
+    Expression<String>? id,
+    Expression<String>? conflictDate,
+    Expression<String>? action,
+    Expression<String>? createdAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (conflictDate != null) 'conflict_date': conflictDate,
+      if (action != null) 'action': action,
+      if (createdAt != null) 'created_at': createdAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SleepConflictsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? conflictDate,
+    Value<String>? action,
+    Value<String>? createdAt,
+    Value<int>? rowid,
+  }) {
+    return SleepConflictsCompanion(
+      id: id ?? this.id,
+      conflictDate: conflictDate ?? this.conflictDate,
+      action: action ?? this.action,
+      createdAt: createdAt ?? this.createdAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (conflictDate.present) {
+      map['conflict_date'] = Variable<String>(conflictDate.value);
+    }
+    if (action.present) {
+      map['action'] = Variable<String>(action.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<String>(createdAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SleepConflictsCompanion(')
+          ..write('id: $id, ')
+          ..write('conflictDate: $conflictDate, ')
+          ..write('action: $action, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -8763,6 +9081,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     this,
   );
   late final $SleepLogsTable sleepLogs = $SleepLogsTable(this);
+  late final $SleepConflictsTable sleepConflicts = $SleepConflictsTable(this);
   late final Index idxTasksDueDate = Index(
     'idx_tasks_due_date',
     'CREATE INDEX idx_tasks_due_date ON tasks (due_date)',
@@ -8815,6 +9134,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'idx_sleep_logs_sleep_date',
     'CREATE INDEX idx_sleep_logs_sleep_date ON sleep_logs (sleep_date)',
   );
+  late final Index idxSleepConflictsDate = Index(
+    'idx_sleep_conflicts_date',
+    'CREATE INDEX idx_sleep_conflicts_date ON sleep_conflicts (conflict_date)',
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -8834,6 +9157,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     attachments,
     attachmentLinks,
     sleepLogs,
+    sleepConflicts,
     idxTasksDueDate,
     idxTasksPlanId,
     idxTasksStatus,
@@ -8847,33 +9171,36 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     idxAttachmentsOwner,
     idxAttachmentLinksOwner,
     idxSleepLogsSleepDate,
+    idxSleepConflictsDate,
   ];
 }
 
-typedef $$CategoriesTableCreateCompanionBuilder = CategoriesCompanion Function({
-  required String id,
-  required String name,
-  required String colorKey,
-  required String iconKey,
-  Value<int> sortOrder,
-  Value<bool> isDefault,
-  required String createdAt,
-  required String updatedAt,
-  Value<bool> isDeleted,
-  Value<int> rowid,
-});
-typedef $$CategoriesTableUpdateCompanionBuilder = CategoriesCompanion Function({
-  Value<String> id,
-  Value<String> name,
-  Value<String> colorKey,
-  Value<String> iconKey,
-  Value<int> sortOrder,
-  Value<bool> isDefault,
-  Value<String> createdAt,
-  Value<String> updatedAt,
-  Value<bool> isDeleted,
-  Value<int> rowid,
-});
+typedef $$CategoriesTableCreateCompanionBuilder =
+    CategoriesCompanion Function({
+      required String id,
+      required String name,
+      required String colorKey,
+      required String iconKey,
+      Value<int> sortOrder,
+      Value<bool> isDefault,
+      required String createdAt,
+      required String updatedAt,
+      Value<bool> isDeleted,
+      Value<int> rowid,
+    });
+typedef $$CategoriesTableUpdateCompanionBuilder =
+    CategoriesCompanion Function({
+      Value<String> id,
+      Value<String> name,
+      Value<String> colorKey,
+      Value<String> iconKey,
+      Value<int> sortOrder,
+      Value<bool> isDefault,
+      Value<String> createdAt,
+      Value<String> updatedAt,
+      Value<bool> isDeleted,
+      Value<int> rowid,
+    });
 
 class $$CategoriesTableFilterComposer
     extends Composer<_$AppDatabase, $CategoriesTable> {
@@ -9118,36 +9445,38 @@ typedef $$CategoriesTableProcessedTableManager =
       Category,
       PrefetchHooks Function()
     >;
-typedef $$PlansTableCreateCompanionBuilder = PlansCompanion Function({
-  required String id,
-  required String title,
-  Value<String?> categoryId,
-  required String startDate,
-  required String endDate,
-  required int minutesPerDay,
-  Value<String?> skipWeekdays,
-  required String methodKey,
-  Value<bool> aiText,
-  required String createdAt,
-  required String updatedAt,
-  Value<bool> isDeleted,
-  Value<int> rowid,
-});
-typedef $$PlansTableUpdateCompanionBuilder = PlansCompanion Function({
-  Value<String> id,
-  Value<String> title,
-  Value<String?> categoryId,
-  Value<String> startDate,
-  Value<String> endDate,
-  Value<int> minutesPerDay,
-  Value<String?> skipWeekdays,
-  Value<String> methodKey,
-  Value<bool> aiText,
-  Value<String> createdAt,
-  Value<String> updatedAt,
-  Value<bool> isDeleted,
-  Value<int> rowid,
-});
+typedef $$PlansTableCreateCompanionBuilder =
+    PlansCompanion Function({
+      required String id,
+      required String title,
+      Value<String?> categoryId,
+      required String startDate,
+      required String endDate,
+      required int minutesPerDay,
+      Value<String?> skipWeekdays,
+      required String methodKey,
+      Value<bool> aiText,
+      required String createdAt,
+      required String updatedAt,
+      Value<bool> isDeleted,
+      Value<int> rowid,
+    });
+typedef $$PlansTableUpdateCompanionBuilder =
+    PlansCompanion Function({
+      Value<String> id,
+      Value<String> title,
+      Value<String?> categoryId,
+      Value<String> startDate,
+      Value<String> endDate,
+      Value<int> minutesPerDay,
+      Value<String?> skipWeekdays,
+      Value<String> methodKey,
+      Value<bool> aiText,
+      Value<String> createdAt,
+      Value<String> updatedAt,
+      Value<bool> isDeleted,
+      Value<int> rowid,
+    });
 
 class $$PlansTableFilterComposer extends Composer<_$AppDatabase, $PlansTable> {
   $$PlansTableFilterComposer({
@@ -9448,52 +9777,54 @@ typedef $$PlansTableProcessedTableManager =
       Plan,
       PrefetchHooks Function()
     >;
-typedef $$TasksTableCreateCompanionBuilder = TasksCompanion Function({
-  required String id,
-  Value<String?> categoryId,
-  Value<String?> planId,
-  Value<int?> planPart,
-  Value<int?> portionPercent,
-  Value<String> source,
-  required String title,
-  Value<String?> description,
-  Value<int> priority,
-  Value<int> status,
-  Value<String?> dueDate,
-  Value<String?> dueTime,
-  Value<String?> startTime,
-  Value<String?> endTime,
-  Value<int?> estimateMinutes,
-  Value<String?> reminderOffsets,
-  Value<String?> completedAt,
-  required String createdAt,
-  required String updatedAt,
-  Value<bool> isDeleted,
-  Value<int> rowid,
-});
-typedef $$TasksTableUpdateCompanionBuilder = TasksCompanion Function({
-  Value<String> id,
-  Value<String?> categoryId,
-  Value<String?> planId,
-  Value<int?> planPart,
-  Value<int?> portionPercent,
-  Value<String> source,
-  Value<String> title,
-  Value<String?> description,
-  Value<int> priority,
-  Value<int> status,
-  Value<String?> dueDate,
-  Value<String?> dueTime,
-  Value<String?> startTime,
-  Value<String?> endTime,
-  Value<int?> estimateMinutes,
-  Value<String?> reminderOffsets,
-  Value<String?> completedAt,
-  Value<String> createdAt,
-  Value<String> updatedAt,
-  Value<bool> isDeleted,
-  Value<int> rowid,
-});
+typedef $$TasksTableCreateCompanionBuilder =
+    TasksCompanion Function({
+      required String id,
+      Value<String?> categoryId,
+      Value<String?> planId,
+      Value<int?> planPart,
+      Value<int?> portionPercent,
+      Value<String> source,
+      required String title,
+      Value<String?> description,
+      Value<int> priority,
+      Value<int> status,
+      Value<String?> dueDate,
+      Value<String?> dueTime,
+      Value<String?> startTime,
+      Value<String?> endTime,
+      Value<int?> estimateMinutes,
+      Value<String?> reminderOffsets,
+      Value<String?> completedAt,
+      required String createdAt,
+      required String updatedAt,
+      Value<bool> isDeleted,
+      Value<int> rowid,
+    });
+typedef $$TasksTableUpdateCompanionBuilder =
+    TasksCompanion Function({
+      Value<String> id,
+      Value<String?> categoryId,
+      Value<String?> planId,
+      Value<int?> planPart,
+      Value<int?> portionPercent,
+      Value<String> source,
+      Value<String> title,
+      Value<String?> description,
+      Value<int> priority,
+      Value<int> status,
+      Value<String?> dueDate,
+      Value<String?> dueTime,
+      Value<String?> startTime,
+      Value<String?> endTime,
+      Value<int?> estimateMinutes,
+      Value<String?> reminderOffsets,
+      Value<String?> completedAt,
+      Value<String> createdAt,
+      Value<String> updatedAt,
+      Value<bool> isDeleted,
+      Value<int> rowid,
+    });
 
 class $$TasksTableFilterComposer extends Composer<_$AppDatabase, $TasksTable> {
   $$TasksTableFilterComposer({
@@ -9936,28 +10267,30 @@ typedef $$TasksTableProcessedTableManager =
       Task,
       PrefetchHooks Function()
     >;
-typedef $$SubtasksTableCreateCompanionBuilder = SubtasksCompanion Function({
-  required String id,
-  required String taskId,
-  required String title,
-  Value<bool> done,
-  Value<int> sortOrder,
-  required String createdAt,
-  required String updatedAt,
-  Value<bool> isDeleted,
-  Value<int> rowid,
-});
-typedef $$SubtasksTableUpdateCompanionBuilder = SubtasksCompanion Function({
-  Value<String> id,
-  Value<String> taskId,
-  Value<String> title,
-  Value<bool> done,
-  Value<int> sortOrder,
-  Value<String> createdAt,
-  Value<String> updatedAt,
-  Value<bool> isDeleted,
-  Value<int> rowid,
-});
+typedef $$SubtasksTableCreateCompanionBuilder =
+    SubtasksCompanion Function({
+      required String id,
+      required String taskId,
+      required String title,
+      Value<bool> done,
+      Value<int> sortOrder,
+      required String createdAt,
+      required String updatedAt,
+      Value<bool> isDeleted,
+      Value<int> rowid,
+    });
+typedef $$SubtasksTableUpdateCompanionBuilder =
+    SubtasksCompanion Function({
+      Value<String> id,
+      Value<String> taskId,
+      Value<String> title,
+      Value<bool> done,
+      Value<int> sortOrder,
+      Value<String> createdAt,
+      Value<String> updatedAt,
+      Value<bool> isDeleted,
+      Value<int> rowid,
+    });
 
 class $$SubtasksTableFilterComposer
     extends Composer<_$AppDatabase, $SubtasksTable> {
@@ -11025,11 +11358,16 @@ class $$SyncStateEntriesTableTableManager
               $$SyncStateEntriesTableOrderingComposer($db: db, $table: table),
           createComputedFieldComposer: () =>
               $$SyncStateEntriesTableAnnotationComposer($db: db, $table: table),
-          updateCompanionCallback: ({
-            Value<String> key = const Value.absent(),
-            Value<String> value = const Value.absent(),
-            Value<int> rowid = const Value.absent(),
-          }) => SyncStateEntriesCompanion(key: key, value: value, rowid: rowid),
+          updateCompanionCallback:
+              ({
+                Value<String> key = const Value.absent(),
+                Value<String> value = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SyncStateEntriesCompanion(
+                key: key,
+                value: value,
+                rowid: rowid,
+              ),
           createCompanionCallback:
               ({
                 required String key,
@@ -11910,34 +12248,36 @@ typedef $$InboxNotificationsTableProcessedTableManager =
       InboxNotificationRow,
       PrefetchHooks Function()
     >;
-typedef $$NotesTableCreateCompanionBuilder = NotesCompanion Function({
-  required String id,
-  Value<String?> taskId,
-  Value<String?> categoryId,
-  required String noteDate,
-  required String topic,
-  Value<String?> body,
-  Value<int?> understanding,
-  Value<bool> isPinned,
-  required String createdAt,
-  required String updatedAt,
-  Value<bool> isDeleted,
-  Value<int> rowid,
-});
-typedef $$NotesTableUpdateCompanionBuilder = NotesCompanion Function({
-  Value<String> id,
-  Value<String?> taskId,
-  Value<String?> categoryId,
-  Value<String> noteDate,
-  Value<String> topic,
-  Value<String?> body,
-  Value<int?> understanding,
-  Value<bool> isPinned,
-  Value<String> createdAt,
-  Value<String> updatedAt,
-  Value<bool> isDeleted,
-  Value<int> rowid,
-});
+typedef $$NotesTableCreateCompanionBuilder =
+    NotesCompanion Function({
+      required String id,
+      Value<String?> taskId,
+      Value<String?> categoryId,
+      required String noteDate,
+      required String topic,
+      Value<String?> body,
+      Value<int?> understanding,
+      Value<bool> isPinned,
+      required String createdAt,
+      required String updatedAt,
+      Value<bool> isDeleted,
+      Value<int> rowid,
+    });
+typedef $$NotesTableUpdateCompanionBuilder =
+    NotesCompanion Function({
+      Value<String> id,
+      Value<String?> taskId,
+      Value<String?> categoryId,
+      Value<String> noteDate,
+      Value<String> topic,
+      Value<String?> body,
+      Value<int?> understanding,
+      Value<bool> isPinned,
+      Value<String> createdAt,
+      Value<String> updatedAt,
+      Value<bool> isDeleted,
+      Value<int> rowid,
+    });
 
 class $$NotesTableFilterComposer extends Composer<_$AppDatabase, $NotesTable> {
   $$NotesTableFilterComposer({
@@ -12785,26 +13125,28 @@ typedef $$AttachmentLinksTableProcessedTableManager =
       AttachmentLink,
       PrefetchHooks Function()
     >;
-typedef $$SleepLogsTableCreateCompanionBuilder = SleepLogsCompanion Function({
-  required String id,
-  required String sleepDate,
-  required String bedtime,
-  required String wakeTime,
-  required String createdAt,
-  required String updatedAt,
-  Value<bool> isDeleted,
-  Value<int> rowid,
-});
-typedef $$SleepLogsTableUpdateCompanionBuilder = SleepLogsCompanion Function({
-  Value<String> id,
-  Value<String> sleepDate,
-  Value<String> bedtime,
-  Value<String> wakeTime,
-  Value<String> createdAt,
-  Value<String> updatedAt,
-  Value<bool> isDeleted,
-  Value<int> rowid,
-});
+typedef $$SleepLogsTableCreateCompanionBuilder =
+    SleepLogsCompanion Function({
+      required String id,
+      required String sleepDate,
+      required String bedtime,
+      required String wakeTime,
+      required String createdAt,
+      required String updatedAt,
+      Value<bool> isDeleted,
+      Value<int> rowid,
+    });
+typedef $$SleepLogsTableUpdateCompanionBuilder =
+    SleepLogsCompanion Function({
+      Value<String> id,
+      Value<String> sleepDate,
+      Value<String> bedtime,
+      Value<String> wakeTime,
+      Value<String> createdAt,
+      Value<String> updatedAt,
+      Value<bool> isDeleted,
+      Value<int> rowid,
+    });
 
 class $$SleepLogsTableFilterComposer
     extends Composer<_$AppDatabase, $SleepLogsTable> {
@@ -13015,6 +13357,199 @@ typedef $$SleepLogsTableProcessedTableManager =
       SleepLog,
       PrefetchHooks Function()
     >;
+typedef $$SleepConflictsTableCreateCompanionBuilder =
+    SleepConflictsCompanion Function({
+      required String id,
+      required String conflictDate,
+      required String action,
+      required String createdAt,
+      Value<int> rowid,
+    });
+typedef $$SleepConflictsTableUpdateCompanionBuilder =
+    SleepConflictsCompanion Function({
+      Value<String> id,
+      Value<String> conflictDate,
+      Value<String> action,
+      Value<String> createdAt,
+      Value<int> rowid,
+    });
+
+class $$SleepConflictsTableFilterComposer
+    extends Composer<_$AppDatabase, $SleepConflictsTable> {
+  $$SleepConflictsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get conflictDate => $composableBuilder(
+    column: $table.conflictDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get action => $composableBuilder(
+    column: $table.action,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$SleepConflictsTableOrderingComposer
+    extends Composer<_$AppDatabase, $SleepConflictsTable> {
+  $$SleepConflictsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get conflictDate => $composableBuilder(
+    column: $table.conflictDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get action => $composableBuilder(
+    column: $table.action,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SleepConflictsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SleepConflictsTable> {
+  $$SleepConflictsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get conflictDate => $composableBuilder(
+    column: $table.conflictDate,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get action =>
+      $composableBuilder(column: $table.action, builder: (column) => column);
+
+  GeneratedColumn<String> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+}
+
+class $$SleepConflictsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $SleepConflictsTable,
+          SleepConflictRecord,
+          $$SleepConflictsTableFilterComposer,
+          $$SleepConflictsTableOrderingComposer,
+          $$SleepConflictsTableAnnotationComposer,
+          $$SleepConflictsTableCreateCompanionBuilder,
+          $$SleepConflictsTableUpdateCompanionBuilder,
+          (
+            SleepConflictRecord,
+            BaseReferences<
+              _$AppDatabase,
+              $SleepConflictsTable,
+              SleepConflictRecord
+            >,
+          ),
+          SleepConflictRecord,
+          PrefetchHooks Function()
+        > {
+  $$SleepConflictsTableTableManager(
+    _$AppDatabase db,
+    $SleepConflictsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SleepConflictsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SleepConflictsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SleepConflictsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> conflictDate = const Value.absent(),
+                Value<String> action = const Value.absent(),
+                Value<String> createdAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SleepConflictsCompanion(
+                id: id,
+                conflictDate: conflictDate,
+                action: action,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String conflictDate,
+                required String action,
+                required String createdAt,
+                Value<int> rowid = const Value.absent(),
+              }) => SleepConflictsCompanion.insert(
+                id: id,
+                conflictDate: conflictDate,
+                action: action,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SleepConflictsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $SleepConflictsTable,
+      SleepConflictRecord,
+      $$SleepConflictsTableFilterComposer,
+      $$SleepConflictsTableOrderingComposer,
+      $$SleepConflictsTableAnnotationComposer,
+      $$SleepConflictsTableCreateCompanionBuilder,
+      $$SleepConflictsTableUpdateCompanionBuilder,
+      (
+        SleepConflictRecord,
+        BaseReferences<
+          _$AppDatabase,
+          $SleepConflictsTable,
+          SleepConflictRecord
+        >,
+      ),
+      SleepConflictRecord,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -13047,4 +13582,6 @@ class $AppDatabaseManager {
       $$AttachmentLinksTableTableManager(_db, _db.attachmentLinks);
   $$SleepLogsTableTableManager get sleepLogs =>
       $$SleepLogsTableTableManager(_db, _db.sleepLogs);
+  $$SleepConflictsTableTableManager get sleepConflicts =>
+      $$SleepConflictsTableTableManager(_db, _db.sleepConflicts);
 }

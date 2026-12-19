@@ -10,6 +10,7 @@ import 'package:relaxplan/core/db/tables/notes.dart';
 import 'package:relaxplan/core/db/tables/outbox_entries.dart';
 import 'package:relaxplan/core/db/tables/plans.dart';
 import 'package:relaxplan/core/db/tables/scheduled_reminders.dart';
+import 'package:relaxplan/core/db/tables/sleep_conflicts.dart';
 import 'package:relaxplan/core/db/tables/sleep_logs.dart';
 import 'package:relaxplan/core/db/tables/subtasks.dart';
 import 'package:relaxplan/core/db/tables/sync_state_entries.dart';
@@ -36,6 +37,7 @@ part 'app_database.g.dart';
     Attachments,
     AttachmentLinks,
     SleepLogs,
+    SleepConflicts,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -44,7 +46,7 @@ class AppDatabase extends _$AppDatabase {
   /// Naikkan setiap perubahan skema dan tambah langkah di [migration]
   /// (RULE-P037). Berkas `app_database.g.dart` di-commit (TASK-P005).
   @override
-  int get schemaVersion => 9;
+  int get schemaVersion => 10;
 
   /// Menghapus seluruh data lokal akun lalu membuat ulang baris pengaturan
   /// bawaan, dalam satu transaksi. Hanya untuk keluar akun dan sesi yang
@@ -173,6 +175,12 @@ class AppDatabase extends _$AppDatabase {
         await (delete(
           syncStateEntries,
         )..where((s) => s.key.equals(SyncStateStore.cursorKey))).go();
+      }
+      if (from < 10) {
+        // TASK-P125: riwayat bentrok jam tidur, hanya lokal. Hanya menambah
+        // tabel; kursor sinkron dan data lain tidak disentuh (RULE-P037).
+        await migrator.createTable(sleepConflicts);
+        await migrator.createIndex(idxSleepConflictsDate);
       }
     },
   );

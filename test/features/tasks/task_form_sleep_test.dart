@@ -14,7 +14,9 @@ import 'package:relaxplan/core/theme/rb_theme.dart';
 import 'package:relaxplan/core/time/day_clock.dart';
 import 'package:relaxplan/features/categories/state/category_providers.dart';
 import 'package:relaxplan/features/settings/state/settings_providers.dart';
+import 'package:relaxplan/features/sleep/data/sleep_conflict_repository.dart';
 import 'package:relaxplan/features/sleep/data/sleep_prompt_store.dart';
+import 'package:relaxplan/features/sleep/state/sleep_conflict_providers.dart';
 import 'package:relaxplan/features/sleep/state/sleep_providers.dart';
 import 'package:relaxplan/features/tasks/data/subtask_progress.dart';
 import 'package:relaxplan/features/tasks/data/task_draft.dart';
@@ -57,6 +59,18 @@ class _FakeActions implements TaskActions {
   @override
   Future<bool> delete(String id) async => true;
 }
+
+/// Pencatat riwayat bentrok yang hanya menyimpan pilihan di memori.
+class _FakeConflicts extends Fake implements SleepConflictRepository {
+  final List<SleepConflictAction> recorded = <SleepConflictAction>[];
+
+  @override
+  Future<void> record(SleepConflictAction action) async {
+    recorded.add(action);
+  }
+}
+
+_FakeConflicts _conflicts = _FakeConflicts();
 
 /// Penyimpanan penanda dialog di memori.
 class _MemoryStore implements SleepPromptStore {
@@ -128,6 +142,7 @@ Widget _app(
       clockProvider.overrideWithValue(() => DateTime(2026, 12, 6, 10)),
       taskActionsProvider.overrideWithValue(actions),
       sleepPromptStoreProvider.overrideWithValue(store),
+      sleepConflictRepositoryProvider.overrideWithValue(_conflicts),
     ],
     child: MaterialApp.router(
       theme: RbTheme.light(),
@@ -181,6 +196,8 @@ TaskDraft _night({String start = '22:00', String? end = '23:00'}) => TaskDraft(
 );
 
 void main() {
+  setUp(() => _conflicts = _FakeConflicts());
+
   setUpAll(() async {
     await initializeDateFormatting('id');
   });
@@ -207,6 +224,9 @@ void main() {
       expect(actions.lastDraft?.startTime, '22:00');
       expect(actions.lastDraft?.endTime, '23:00');
       expect(store.ids, <String>{'new-id'});
+      expect(_conflicts.recorded, <SleepConflictAction>[
+        SleepConflictAction.kept,
+      ]);
     });
 
     testWidgets('Geser ke pagi menyimpan jam bangun dengan lama yang sama', (
@@ -231,6 +251,9 @@ void main() {
       expect(actions.lastDraft?.endTime, '06:30');
       expect(actions.lastDraft?.dueDate, '2026-12-09');
       expect(store.ids, <String>{'new-id'});
+      expect(_conflicts.recorded, <SleepConflictAction>[
+        SleepConflictAction.shifted,
+      ]);
     });
 
     testWidgets(
@@ -246,6 +269,7 @@ void main() {
         await _chooseSleep(tester, 'sleep_pick_option');
 
         expect(actions.calls, isEmpty);
+        expect(_conflicts.recorded, isEmpty);
         expect(store.ids, isEmpty);
         expect(find.byKey(const Key('task_save_button')), findsOneWidget);
         expect(find.byKey(const Key('task_start_time_pill')), findsOneWidget);
@@ -286,6 +310,7 @@ void main() {
 
       expect(find.byKey(const Key('sleep_conflict_dialog')), findsNothing);
       expect(actions.calls, isEmpty);
+      expect(_conflicts.recorded, isEmpty);
       expect(find.byKey(const Key('task_save_button')), findsOneWidget);
     });
 
