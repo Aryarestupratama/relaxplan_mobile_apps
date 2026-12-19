@@ -242,8 +242,7 @@ class SettingsScreen extends ConsumerWidget {
                     key: const Key('settings_statistics'),
                     icon: RbIcons.check,
                     title: AppTexts.statsTitle,
-                    onTap: () =>
-                        unawaited(context.push(AppRoutes.statistics)),
+                    onTap: () => unawaited(context.push(AppRoutes.statistics)),
                   ),
                   SettingsTile(
                     icon: RbIcons.alarm,

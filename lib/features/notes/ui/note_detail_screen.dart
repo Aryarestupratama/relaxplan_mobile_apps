@@ -251,9 +251,8 @@ class _FocusBar extends StatelessWidget {
             width: double.infinity,
             child: FilledButton.icon(
               key: const Key('note_detail_focus_button'),
-              onPressed: () => unawaited(
-                context.push(AppRoutes.focusPath(taskId: taskId)),
-              ),
+              onPressed: () =>
+                  unawaited(context.push(AppRoutes.focusPath(taskId: taskId))),
               icon: const Icon(RbIcons.focus),
               label: const Text(AppTexts.focusOpen),
             ),

@@ -157,10 +157,7 @@ class _EisenhowerScreenState extends ConsumerState<EisenhowerScreen> {
                         Text(AppTexts.heavyDayTitle, style: text.h3),
                       ],
                     ),
-                    Text(
-                      AppTexts.heavyDayBody(2),
-                      style: text.small,
-                    ),
+                    Text(AppTexts.heavyDayBody(2), style: text.small),
                     SizedBox(height: space.sm),
                     OutlinedButton(
                       onPressed: () =>
@@ -203,8 +200,18 @@ class _EisenhowerScreenState extends ConsumerState<EisenhowerScreen> {
               padding: EdgeInsets.symmetric(horizontal: space.screenPadding),
               child: Column(
                 children: <Widget>[
-                  Row(children: <Widget>[mini(Quadrant.doNow), mini(Quadrant.schedule)]),
-                  Row(children: <Widget>[mini(Quadrant.quick), mini(Quadrant.reduce)]),
+                  Row(
+                    children: <Widget>[
+                      mini(Quadrant.doNow),
+                      mini(Quadrant.schedule),
+                    ],
+                  ),
+                  Row(
+                    children: <Widget>[
+                      mini(Quadrant.quick),
+                      mini(Quadrant.reduce),
+                    ],
+                  ),
                   SizedBox(height: space.md),
                   Row(
                     children: <Widget>[

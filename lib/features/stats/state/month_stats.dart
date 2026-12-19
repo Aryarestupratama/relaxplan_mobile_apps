@@ -57,7 +57,11 @@ class MonthStats {
     int weekOf(DateTime day) =>
         DateTime.utc(day.year, day.month, day.day)
             .difference(
-              DateTime.utc(firstMonday.year, firstMonday.month, firstMonday.day),
+              DateTime.utc(
+                firstMonday.year,
+                firstMonday.month,
+                firstMonday.day,
+              ),
             )
             .inDays ~/
         7;

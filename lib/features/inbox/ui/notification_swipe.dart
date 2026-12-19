@@ -168,13 +168,12 @@ class _NotificationSwipeState extends State<NotificationSwipe> {
               child: MergeSemantics(
                 child: Semantics(
                   hint: widget.hint,
-                  customSemanticsActions:
-                      <CustomSemanticsAction, VoidCallback>{
-                        CustomSemanticsAction(label: widget.snoozeSemantics):
-                            widget.onSnooze,
-                        CustomSemanticsAction(label: widget.deleteSemantics):
-                            widget.onDelete,
-                      },
+                  customSemanticsActions: <CustomSemanticsAction, VoidCallback>{
+                    CustomSemanticsAction(label: widget.snoozeSemantics):
+                        widget.onSnooze,
+                    CustomSemanticsAction(label: widget.deleteSemantics):
+                        widget.onDelete,
+                  },
                   child: widget.child,
                 ),
               ),

@@ -96,7 +96,11 @@ class _ShareRecapScreenState extends ConsumerState<ShareRecapScreen> {
             padding: EdgeInsets.zero,
             child: Column(
               children: <Widget>[
-                for (int i = 0; i < AppTexts.shareOptions.length; i++) ...<Widget>[
+                for (
+                  int i = 0;
+                  i < AppTexts.shareOptions.length;
+                  i++
+                ) ...<Widget>[
                   if (i > 0) Divider(height: 1, color: colors.border),
                   SwitchListTile(
                     key: Key('share_option_$i'),
@@ -249,9 +253,7 @@ class _ShareRecapScreenState extends ConsumerState<ShareRecapScreen> {
           ),
           SizedBox(height: space.md),
           Text(
-            stats.done > 0
-                ? AppTexts.shareHeadline
-                : AppTexts.recapTitleQuiet,
+            stats.done > 0 ? AppTexts.shareHeadline : AppTexts.recapTitleQuiet,
             textAlign: TextAlign.center,
             style: text.h3,
           ),

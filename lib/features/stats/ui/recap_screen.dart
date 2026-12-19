@@ -49,7 +49,10 @@ class _RecapScreenState extends ConsumerState<RecapScreen> {
       tasks: ref.watch(tasksProvider).value ?? const <Task>[],
       focus: ref.watch(statsFocusProvider).value ?? const <FocusSession>[],
     );
-    final int? sleepTarget = ref.watch(settingsProvider).value?.sleepTargetMinutes;
+    final int? sleepTarget = ref
+        .watch(settingsProvider)
+        .value
+        ?.sleepTargetMinutes;
     final List<int> best = stats.bestDays;
 
     return Scaffold(
@@ -282,8 +285,7 @@ class _RecapScreenState extends ConsumerState<RecapScreen> {
                     tween: Tween<double>(begin: 0, end: 1),
                     duration: RbMotion.resolve(context, RbMotion.fill),
                     curve: RbMotion.curve,
-                    builder: (_, double t, _) =>
-                        CustomPaint(
+                    builder: (_, double t, _) => CustomPaint(
                       size: const Size.square(176),
                       painter: DonutPainter(
                         values: <int>[
@@ -315,7 +317,9 @@ class _RecapScreenState extends ConsumerState<RecapScreen> {
                   Icon(
                     map[stats.byCategory[i].key] == null
                         ? RbIcons.uncategorized
-                        : RbIcons.category(map[stats.byCategory[i].key]!.iconKey),
+                        : RbIcons.category(
+                            map[stats.byCategory[i].key]!.iconKey,
+                          ),
                     size: RbSize.iconSmall,
                   ),
                   SizedBox(width: space.sm),

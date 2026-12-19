@@ -112,10 +112,7 @@ void main() {
     expect(find.text('21.00'), findsOneWidget);
     expect(find.text('8 jam'), findsOneWidget);
     // 21.00 + setengah dari 8 jam = 01.00 (FR-P025).
-    expect(
-      find.text('Sekitar pukul 01.00, tanpa suara'),
-      findsOneWidget,
-    );
+    expect(find.text('Sekitar pukul 01.00, tanpa suara'), findsOneWidget);
     expect(find.byKey(const Key('sleep_reminder_switch')), findsOneWidget);
     expect(find.byKey(const Key('sleep_affirmation_switch')), findsOneWidget);
     expect(find.byKey(const Key('sleep_conflict_hint_switch')), findsOneWidget);
@@ -243,10 +240,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('7 jam 30 menit'), findsOneWidget);
-    expect(
-      find.text('Sekitar pukul 00.45, tanpa suara'),
-      findsOneWidget,
-    );
+    expect(find.text('Sekitar pukul 00.45, tanpa suara'), findsOneWidget);
   });
 
   testWidgets('pil jam tidur membuka pemilih jam; ditutup tanpa menyimpan', (

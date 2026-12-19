@@ -76,10 +76,7 @@ class StudyTrackerView extends ConsumerWidget {
           )
         else
           for (final StudyTaskProgress t in tracker.tasks) ...<Widget>[
-            StudyTaskRow(
-              key: ValueKey<String>(t.taskId),
-              progress: t,
-            ),
+            StudyTaskRow(key: ValueKey<String>(t.taskId), progress: t),
             SizedBox(height: space.sm),
           ],
         if (tracker.recentTopics.isNotEmpty) ...<Widget>[
@@ -104,10 +101,7 @@ class StudyTrackerView extends ConsumerWidget {
 }
 
 class _StatTile extends StatelessWidget {
-  const _StatTile({
-    required this.value,
-    required this.label,
-  });
+  const _StatTile({required this.value, required this.label});
 
   final String value;
   final String label;
@@ -154,17 +148,11 @@ class _TopicChip extends StatelessWidget {
       excludeSemantics: true,
       child: Container(
         constraints: const BoxConstraints(minHeight: RbSize.chipHeight),
-        padding: EdgeInsets.symmetric(
-          horizontal: space.md,
-          vertical: space.xs,
-        ),
+        padding: EdgeInsets.symmetric(horizontal: space.md, vertical: space.xs),
         decoration: BoxDecoration(
           color: colors.card,
           borderRadius: RbRadius.pill,
-          border: Border.all(
-            color: colors.border,
-            width: RbSize.borderWidth,
-          ),
+          border: Border.all(color: colors.border, width: RbSize.borderWidth),
         ),
         child: Text(
           label,

@@ -32,11 +32,7 @@ class WeekStats {
     }
     final List<MapEntry<String?, int>> sorted = counts.entries.toList()
       ..sort((a, b) => b.value.compareTo(a.value));
-    return WeekStats(
-      perDay: perDay,
-      byCategory: sorted,
-      focusSeconds: seconds,
-    );
+    return WeekStats(perDay: perDay, byCategory: sorted, focusSeconds: seconds);
   }
 
   /// Jumlah tugas selesai, indeks 0 = Senin.
@@ -71,9 +67,11 @@ class WeekStats {
       return null;
     }
     // Dibandingkan dalam UTC agar pergantian jam musim tidak menggeser hari.
-    final int diff = DateTime.utc(local.year, local.month, local.day)
-        .difference(DateTime.utc(monday.year, monday.month, monday.day))
-        .inDays;
+    final int diff = DateTime.utc(
+      local.year,
+      local.month,
+      local.day,
+    ).difference(DateTime.utc(monday.year, monday.month, monday.day)).inDays;
     return (diff >= 0 && diff < 7) ? diff : null;
   }
 }

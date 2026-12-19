@@ -25,11 +25,8 @@ Future<TaskNoteResult?> showTaskNoteSheet(
 }) {
   return showTaskSubSheet<TaskNoteResult>(
     context,
-    builder: (_) => _TaskNoteSheet(
-      initial: initial,
-      taskId: taskId,
-      noteLinks: noteLinks,
-    ),
+    builder: (_) =>
+        _TaskNoteSheet(initial: initial, taskId: taskId, noteLinks: noteLinks),
   );
 }
 
@@ -61,9 +58,8 @@ class _TaskNoteSheetState extends State<_TaskNoteSheet> {
     super.dispose();
   }
 
-  void _done() => Navigator.of(
-    context,
-  ).pop(TaskNoteResult(_controller.text, _noteLinks));
+  void _done() =>
+      Navigator.of(context).pop(TaskNoteResult(_controller.text, _noteLinks));
 
   Future<void> _openLinks() async {
     final Map<String, bool>? result = await showTaskNoteLinksSheet(

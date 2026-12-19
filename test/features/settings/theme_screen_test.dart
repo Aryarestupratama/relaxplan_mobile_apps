@@ -7,10 +7,7 @@ import 'package:relaxplan/features/settings/ui/theme_screen.dart';
 
 import '../../a11y/a11y_helpers.dart';
 
-Widget _app() => MaterialApp(
-  theme: RbTheme.light(),
-  home: const ThemeScreen(),
-);
+Widget _app() => MaterialApp(theme: RbTheme.light(), home: const ThemeScreen());
 
 Color _previewButtonColor(WidgetTester tester) {
   final FilledButton button = tester.widget<FilledButton>(

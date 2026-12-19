@@ -355,17 +355,20 @@ void main() {
     await _dispose(tester);
   });
 
-  testWidgets('berjalan tanpa tugas: judul tugas dan Detail tugas tersembunyi', (tester) async {
-    await tester.pumpWidget(
-      _app(_FakeFocusController(FocusRunning(_running()))),
-    );
-    await tester.pump();
+  testWidgets(
+    'berjalan tanpa tugas: judul tugas dan Detail tugas tersembunyi',
+    (tester) async {
+      await tester.pumpWidget(
+        _app(_FakeFocusController(FocusRunning(_running()))),
+      );
+      await tester.pump();
 
-    expect(find.byKey(const Key('focus_detail_button')), findsNothing);
-    expect(find.byKey(const Key('focus_running_task_title')), findsNothing);
-    expect(find.byKey(const Key('focus_close_button')), findsOneWidget);
-    await _dispose(tester);
-  });
+      expect(find.byKey(const Key('focus_detail_button')), findsNothing);
+      expect(find.byKey(const Key('focus_running_task_title')), findsNothing);
+      expect(find.byKey(const Key('focus_close_button')), findsOneWidget);
+      await _dispose(tester);
+    },
+  );
 
   testWidgets('istirahat (mockup 27): pil jenis, cincin, tanpa X dan gerigi', (
     tester,
@@ -431,10 +434,7 @@ void main() {
     expect(find.text(AppTexts.focusStoppedTitle), findsOneWidget);
     // Mockup 26: kalimat menyebut menit yang sudah terpakai, tanpa X/gerigi,
     // tanpa statistik, kartu tugas, atau tawaran istirahat.
-    expect(
-      find.text(AppTexts.focusStoppedBodyMinutes(10)),
-      findsOneWidget,
-    );
+    expect(find.text(AppTexts.focusStoppedBodyMinutes(10)), findsOneWidget);
     expect(find.text(AppTexts.focusAgain), findsOneWidget);
     expect(find.text(AppTexts.focusBackHome), findsOneWidget);
     expect(find.byKey(const Key('focus_close_button')), findsNothing);

@@ -56,10 +56,7 @@ void main() {
     );
 
     expect(find.text(AppTexts.statsMonthWarm), findsOneWidget);
-    expect(
-      find.text(AppTexts.statsMonthPraiseNow(3, 15)),
-      findsOneWidget,
-    );
+    expect(find.text(AppTexts.statsMonthPraiseNow(3, 15)), findsOneWidget);
     expect(find.byKey(const Key('stats_month_up')), findsOneWidget);
     expect(find.text('Naik 2 dari November'), findsOneWidget);
     expect(find.text(AppTexts.statsMonthDaysCount(2, 15)), findsOneWidget);

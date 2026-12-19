@@ -45,10 +45,7 @@ Widget _app({
 }) {
   final GoRouter router = GoRouter(
     routes: <RouteBase>[
-      GoRoute(
-        path: '/',
-        builder: (context, state) => const FocusTimeScreen(),
-      ),
+      GoRoute(path: '/', builder: (context, state) => const FocusTimeScreen()),
       GoRoute(
         path: AppRoutes.focus,
         builder: (context, state) => const Scaffold(body: Text('layar-fokus')),
@@ -84,20 +81,14 @@ void main() {
     expect(find.text('30 Nov - 6 Des'), findsOneWidget);
     expect(find.text('2j 25m'), findsOneWidget);
     expect(find.text(AppTexts.focusTimeTotal(false)), findsOneWidget);
-    expect(
-      find.text(AppTexts.focusTimeSessions(4, 36)),
-      findsOneWidget,
-    );
+    expect(find.text(AppTexts.focusTimeSessions(4, 36)), findsOneWidget);
     expect(find.text(AppTexts.focusTimePerDay), findsOneWidget);
     expect(
       find.text(AppTexts.focusTimeSummary(8700, 'Selasa')),
       findsOneWidget,
     );
     expect(find.text('09–12'), findsOneWidget);
-    expect(
-      find.text(AppTexts.focusTimeBestWindow('pagi')),
-      findsOneWidget,
-    );
+    expect(find.text(AppTexts.focusTimeBestWindow('pagi')), findsOneWidget);
     expect(find.text(AppTexts.focusTimePerTask), findsOneWidget);
     expect(find.text('Olah data – 1j 45m'), findsOneWidget);
     expect(find.text('Proposal – 30m'), findsOneWidget);

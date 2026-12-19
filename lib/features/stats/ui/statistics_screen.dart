@@ -196,59 +196,59 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
                 ),
               )
             else ...<Widget>[
-            SurfaceCard(
-              color: colors.softLavender,
-              child: Text(
-                stats.done > 0
-                    ? AppTexts.statsPraise(stats.done)
-                    : AppTexts.statsEncourage,
-                style: text.body,
+              SurfaceCard(
+                color: colors.softLavender,
+                child: Text(
+                  stats.done > 0
+                      ? AppTexts.statsPraise(stats.done)
+                      : AppTexts.statsEncourage,
+                  style: text.body,
+                ),
               ),
-            ),
-            SizedBox(height: space.lg),
-            StatsMetricTile(
-              icon: RbIcons.check,
-              tint: colors.softMint,
-              label: AppTexts.statsDone,
-              value: '${stats.done}',
-              onTap: _soon,
-            ),
-            StatsMetricTile(
-              icon: RbIcons.focus,
-              tint: colors.softSky,
-              label: AppTexts.statsFocus,
-              value: AppTexts.statsDuration(stats.focusSeconds),
-              onTap: () => unawaited(
-                context.push(AppRoutes.statsFocusPath(offset: _offset)),
-              ),
-            ),
-            // Belum ada data tidur yang dicatat; jangan tampilkan angka palsu.
-            StatsMetricTile(
-              icon: RbIcons.sleep,
-              tint: colors.softPeach,
-              label: AppTexts.statsSleep,
-              value: '–',
-              onTap: () => unawaited(
-                context.push(AppRoutes.statsSleepPath(offset: _offset)),
-              ),
-            ),
-            SizedBox(height: space.sm),
-            _chart(stats, today),
-            if (stats.byCategory.isNotEmpty) ...<Widget>[
               SizedBox(height: space.lg),
-              StatsCategoryCard(entries: stats.byCategory),
-            ],
-            SizedBox(height: space.lg),
-            SurfaceCard(
-              key: const Key('stats_recap'),
-              onTap: () => unawaited(context.push(AppRoutes.statsRecap)),
-              child: Row(
-                children: <Widget>[
-                  Expanded(child: Text(AppTexts.statsRecap, style: text.h3)),
-                  const Icon(RbIcons.chevronRight),
-                ],
+              StatsMetricTile(
+                icon: RbIcons.check,
+                tint: colors.softMint,
+                label: AppTexts.statsDone,
+                value: '${stats.done}',
+                onTap: _soon,
               ),
-            ),
+              StatsMetricTile(
+                icon: RbIcons.focus,
+                tint: colors.softSky,
+                label: AppTexts.statsFocus,
+                value: AppTexts.statsDuration(stats.focusSeconds),
+                onTap: () => unawaited(
+                  context.push(AppRoutes.statsFocusPath(offset: _offset)),
+                ),
+              ),
+              // Belum ada data tidur yang dicatat; jangan tampilkan angka palsu.
+              StatsMetricTile(
+                icon: RbIcons.sleep,
+                tint: colors.softPeach,
+                label: AppTexts.statsSleep,
+                value: '–',
+                onTap: () => unawaited(
+                  context.push(AppRoutes.statsSleepPath(offset: _offset)),
+                ),
+              ),
+              SizedBox(height: space.sm),
+              _chart(stats, today),
+              if (stats.byCategory.isNotEmpty) ...<Widget>[
+                SizedBox(height: space.lg),
+                StatsCategoryCard(entries: stats.byCategory),
+              ],
+              SizedBox(height: space.lg),
+              SurfaceCard(
+                key: const Key('stats_recap'),
+                onTap: () => unawaited(context.push(AppRoutes.statsRecap)),
+                child: Row(
+                  children: <Widget>[
+                    Expanded(child: Text(AppTexts.statsRecap, style: text.h3)),
+                    const Icon(RbIcons.chevronRight),
+                  ],
+                ),
+              ),
             ],
           ],
         ),

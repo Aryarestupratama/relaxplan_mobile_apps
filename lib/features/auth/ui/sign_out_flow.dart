@@ -22,10 +22,7 @@ Future<void> confirmAndSignOut(BuildContext context, WidgetRef ref) async {
   if (!context.mounted) {
     return;
   }
-  final bool confirmed = await SignOutDialog.show(
-    context,
-    unsynced: unsynced,
-  );
+  final bool confirmed = await SignOutDialog.show(context, unsynced: unsynced);
   if (!confirmed || !context.mounted) {
     return;
   }

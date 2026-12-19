@@ -305,9 +305,7 @@ class _InboxScreenState extends ConsumerState<InboxScreen>
             header: true,
             child: Text(
               InboxLabels.groupTitle(group),
-              style: text.small.copyWith(
-                color: context.rbColors.textSecondary,
-              ),
+              style: text.small.copyWith(color: context.rbColors.textSecondary),
             ),
           ),
         ),

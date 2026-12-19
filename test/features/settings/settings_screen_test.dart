@@ -200,16 +200,13 @@ void main() {
     await tester.pumpWidget(_app(actions));
     await tester.pumpAndSettle();
 
-    for (final String label in <String>[
-      AppTexts.settingsHealthRow,
-    ]) {
+    for (final String label in <String>[AppTexts.settingsHealthRow]) {
       await tester.ensureVisible(find.text(label));
       await tester.tap(find.text(label));
       await tester.pump();
       expect(find.text(AppTexts.settingsSoon), findsOneWidget, reason: label);
-      ScaffoldMessenger.of(
-        tester.element(find.byType(Scaffold).first),
-      ).hideCurrentSnackBar();
+      ScaffoldMessenger.of(tester.element(find.byType(Scaffold).first))
+          .hideCurrentSnackBar();
       await tester.pumpAndSettle();
     }
     expect(actions.calls, isEmpty);
@@ -263,10 +260,7 @@ void main() {
     await tester.tap(find.text(AppTexts.settingsCategoriesRow));
     await tester.pumpAndSettle();
 
-    expect(
-      find.text('layar:${AppRoutes.categorySettings}'),
-      findsOneWidget,
-    );
+    expect(find.text('layar:${AppRoutes.categorySettings}'), findsOneWidget);
   });
 
   testWidgets('baris Tidur dan istirahat: nilai dan membuka layarnya', (

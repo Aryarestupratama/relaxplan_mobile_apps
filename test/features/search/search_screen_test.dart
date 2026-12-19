@@ -232,10 +232,10 @@ void main() {
     await tester.testTextInput.receiveAction(TextInputAction.search);
     await tester.pumpAndSettle();
 
-    expect(
-      prefs.getStringList(AppConstants.prefRecentSearches),
-      <String>['laporan', 'kimia'],
-    );
+    expect(prefs.getStringList(AppConstants.prefRecentSearches), <String>[
+      'laporan',
+      'kimia',
+    ]);
 
     await tester.tap(find.byKey(const Key('search_clear')));
     await tester.pumpAndSettle();

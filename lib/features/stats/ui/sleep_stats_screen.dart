@@ -133,10 +133,7 @@ class _SleepStatsScreenState extends ConsumerState<SleepStatsScreen> {
                     ],
                   ),
                   SizedBox(height: space.sm),
-                  Text(
-                    AppTexts.sleepStatsStepBody(bedtime),
-                    style: text.small,
-                  ),
+                  Text(AppTexts.sleepStatsStepBody(bedtime), style: text.small),
                   SizedBox(height: space.md),
                   SizedBox(
                     width: double.infinity,
@@ -262,14 +259,14 @@ class _SleepStatsScreenState extends ConsumerState<SleepStatsScreen> {
     final DateTime last = DateTime(monthDate.year, monthDate.month + 1, 0);
     final int weeks =
         DateTime.utc(last.year, last.month, last.day)
-            .difference(
-              DateTime.utc(
-                WeekStats.mondayOf(first).year,
-                WeekStats.mondayOf(first).month,
-                WeekStats.mondayOf(first).day,
-              ),
-            )
-            .inDays ~/
+                .difference(
+                  DateTime.utc(
+                    WeekStats.mondayOf(first).year,
+                    WeekStats.mondayOf(first).month,
+                    WeekStats.mondayOf(first).day,
+                  ),
+                )
+                .inDays ~/
             7 +
         1;
     final int count = _month ? weeks : 7;
@@ -284,9 +281,7 @@ class _SleepStatsScreenState extends ConsumerState<SleepStatsScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Text(
-            _month
-                ? AppTexts.sleepStatsPerWeek
-                : AppTexts.sleepStatsPerNight,
+            _month ? AppTexts.sleepStatsPerWeek : AppTexts.sleepStatsPerNight,
             style: text.h3,
           ),
           SizedBox(height: space.md),

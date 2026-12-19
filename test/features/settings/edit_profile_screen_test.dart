@@ -23,10 +23,7 @@ class _FakeSession extends SessionController {
 
 Widget _app() => ProviderScope(
   overrides: [sessionControllerProvider.overrideWith(_FakeSession.new)],
-  child: MaterialApp(
-    theme: RbTheme.light(),
-    home: const EditProfileScreen(),
-  ),
+  child: MaterialApp(theme: RbTheme.light(), home: const EditProfileScreen()),
 );
 
 void _tallScreen(WidgetTester tester) {
@@ -64,9 +61,7 @@ void main() {
     expect(find.byKey(const Key('profile_email')), findsOneWidget);
   });
 
-  testWidgets('Simpan dan Ganti foto memberi kabar ramah', (
-    tester,
-  ) async {
+  testWidgets('Simpan dan Ganti foto memberi kabar ramah', (tester) async {
     _tallScreen(tester);
     await tester.pumpWidget(_app());
 
@@ -79,9 +74,8 @@ void main() {
       await tester.tap(target);
       await tester.pump();
       expect(find.text(AppTexts.settingsSoon), findsOneWidget);
-      ScaffoldMessenger.of(
-        tester.element(find.byType(Scaffold).first),
-      ).hideCurrentSnackBar();
+      ScaffoldMessenger.of(tester.element(find.byType(Scaffold).first))
+          .hideCurrentSnackBar();
       await tester.pumpAndSettle();
     }
   });

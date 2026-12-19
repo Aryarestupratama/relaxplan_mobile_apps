@@ -205,9 +205,7 @@ void main() {
     expect(find.text('Coba lagi'), findsOneWidget);
   });
 
-  testWidgets('daftar dikelompokkan per hari dengan jam', (
-    tester,
-  ) async {
+  testWidgets('daftar dikelompokkan per hari dengan jam', (tester) async {
     _tall(tester);
     await tester.pumpWidget(
       _app(

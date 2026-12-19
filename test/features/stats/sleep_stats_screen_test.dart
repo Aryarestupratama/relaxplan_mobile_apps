@@ -49,10 +49,7 @@ final DateTime _now = DateTime(2026, 12, 3, 10);
 Widget _app(_Actions actions, {bool reminder = true}) {
   final GoRouter router = GoRouter(
     routes: <RouteBase>[
-      GoRoute(
-        path: '/',
-        builder: (context, state) => const SleepStatsScreen(),
-      ),
+      GoRoute(path: '/', builder: (context, state) => const SleepStatsScreen()),
       GoRoute(
         path: AppRoutes.tasks,
         builder: (context, state) => const Scaffold(body: Text('jadwal')),
@@ -122,7 +119,8 @@ void main() {
     expect(find.text(AppTexts.sleepStatsPerWeek), findsOneWidget);
     expect(find.text('M5'), findsOneWidget);
     expect(
-      tester.widget<IconButton>(find.byKey(const Key('sleep_stats_next')))
+      tester
+          .widget<IconButton>(find.byKey(const Key('sleep_stats_next')))
           .onPressed,
       isNull,
     );

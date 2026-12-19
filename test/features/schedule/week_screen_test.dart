@@ -616,54 +616,53 @@ void main() {
     await expectAccessibleTargets(tester);
   });
 
-  testWidgets('blok bertumpuk: ringkasan bentrok dan kartu ditumpuk di satu baris jam', (
-    tester,
-  ) async {
-    _tallScreen(tester);
-    await tester.pumpWidget(
-      _app(
-        _FakeActions(),
-        tasks: <Task>[
-          ..._overlapping(),
-          makeTask(
-            id: 'c',
-            title: 'Olahraga',
-            dueDate: '2026-12-07',
-            startTime: '10:30',
-            endTime: '11:30',
-          ),
-        ],
-      ),
-    );
-    await tester.pumpAndSettle();
+  testWidgets(
+    'blok bertumpuk: ringkasan bentrok dan kartu ditumpuk di satu baris jam',
+    (tester) async {
+      _tallScreen(tester);
+      await tester.pumpWidget(
+        _app(
+          _FakeActions(),
+          tasks: <Task>[
+            ..._overlapping(),
+            makeTask(
+              id: 'c',
+              title: 'Olahraga',
+              dueDate: '2026-12-07',
+              startTime: '10:30',
+              endTime: '11:30',
+            ),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
 
-    // Kuliah-Rapat bertumpuk; Rapat-Olahraga hanya bersentuhan.
-    expect(find.text('Bentrok'), findsNWidgets(2));
-    expect(find.text('1 jadwal bentrok di hari ini'), findsOneWidget);
-    final Offset first = tester.getTopLeft(find.byKey(const Key('block_a')));
-    final Offset second = tester.getTopLeft(find.byKey(const Key('block_b')));
-    expect(second.dx, first.dx);
-    expect(second.dy, greaterThan(first.dy));
-    // Kartu bentrok bertanda bendera prioritas, tanpa kotak centang; blok
-    // bersih tetap punya.
-    expect(find.byType(TaskCheckbox), findsOneWidget);
+      // Kuliah-Rapat bertumpuk; Rapat-Olahraga hanya bersentuhan.
+      expect(find.text('Bentrok'), findsNWidgets(2));
+      expect(find.text('1 jadwal bentrok di hari ini'), findsOneWidget);
+      final Offset first = tester.getTopLeft(find.byKey(const Key('block_a')));
+      final Offset second = tester.getTopLeft(find.byKey(const Key('block_b')));
+      expect(second.dx, first.dx);
+      expect(second.dy, greaterThan(first.dy));
+      // Kartu bentrok bertanda bendera prioritas, tanpa kotak centang; blok
+      // bersih tetap punya.
+      expect(find.byType(TaskCheckbox), findsOneWidget);
 
-    // "Atur ulang" membuka blok yang datang belakangan.
-    await tester.tap(find.byKey(const Key('conflict_reschedule')));
-    await tester.pumpAndSettle();
-    expect(find.byKey(const Key('task_title_field')), findsOneWidget);
-    expect(
-      find.descendant(
-        of: find.byKey(const Key('task_title_field')),
-        matching: find.text('Rapat'),
-      ),
-      findsOneWidget,
-    );
-  });
+      // "Atur ulang" membuka blok yang datang belakangan.
+      await tester.tap(find.byKey(const Key('conflict_reschedule')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('task_title_field')), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('task_title_field')),
+          matching: find.text('Rapat'),
+        ),
+        findsOneWidget,
+      );
+    },
+  );
 
-  testWidgets('teks 200%: blok bentrok tetap ditumpuk', (
-    tester,
-  ) async {
+  testWidgets('teks 200%: blok bentrok tetap ditumpuk', (tester) async {
     useNarrowScreenWithLargeText(tester);
     await tester.pumpWidget(_app(_FakeActions(), tasks: _overlapping()));
     await tester.pumpAndSettle();

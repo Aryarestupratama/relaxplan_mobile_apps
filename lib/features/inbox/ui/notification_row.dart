@@ -75,8 +75,7 @@ class NotificationRow extends StatelessWidget {
       onTap: onOpen,
       child: LayoutBuilder(
         builder: (BuildContext context, BoxConstraints constraints) {
-          final bool wide =
-              constraints.maxWidth >= RbSize.inboxRowTrailingMin;
+          final bool wide = constraints.maxWidth >= RbSize.inboxRowTrailingMin;
           return Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[

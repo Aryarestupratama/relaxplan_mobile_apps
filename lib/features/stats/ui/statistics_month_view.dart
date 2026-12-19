@@ -97,7 +97,8 @@ class StatisticsMonthView extends StatelessWidget {
               ? AppTexts.statsMonthPraiseNow(stats.done, now.day)
               : AppTexts.statsMonthPraisePast(stats.done, monthName));
     // Hanya kabar naik; penurunan tidak disorot agar tetap lembut.
-    final bool up = any && stats.previousDone > 0 && stats.done > stats.previousDone;
+    final bool up =
+        any && stats.previousDone > 0 && stats.done > stats.previousDone;
 
     return SurfaceCard(
       key: const Key('stats_month_summary'),
@@ -143,10 +144,7 @@ class StatisticsMonthView extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: <Widget>[
                         const ExcludeSemantics(
-                          child: Icon(
-                            RbIcons.chevronUp,
-                            size: RbSize.iconTiny,
-                          ),
+                          child: Icon(RbIcons.chevronUp, size: RbSize.iconTiny),
                         ),
                         SizedBox(width: space.xs),
                         Flexible(
@@ -175,7 +173,10 @@ class StatisticsMonthView extends StatelessWidget {
     final text = context.rbText;
     final space = context.rbSpace;
     final DateTime today = DateTime(now.year, now.month, now.day);
-    final int top = math.max(1, stats.weeks.map((w) => w.done).reduce(math.max));
+    final int top = math.max(
+      1,
+      stats.weeks.map((w) => w.done).reduce(math.max),
+    );
     final int best = stats.bestWeekIndex;
 
     return SurfaceCard(
@@ -195,8 +196,7 @@ class StatisticsMonthView extends StatelessWidget {
                   child: Builder(
                     builder: (BuildContext context) {
                       final bool future = w.monday.isAfter(today);
-                      final bool current =
-                          !future && !w.sunday.isBefore(today);
+                      final bool current = !future && !w.sunday.isBefore(today);
                       final String label = AppTexts.statsWeekLabel(
                         w.monday,
                         w.sunday,
@@ -279,11 +279,14 @@ class StatisticsMonthView extends StatelessWidget {
     final colors = context.rbColors;
     final text = context.rbText;
     final space = context.rbSpace;
-    final int lead = DateTime(stats.month.year, stats.month.month, 1).weekday - 1;
+    final int lead =
+        DateTime(stats.month.year, stats.month.month, 1).weekday - 1;
     final int total = stats.daysInMonth;
     final int rows = ((lead + total) / 7).ceil();
     final String monthName = AppTexts.statsMonthNames[stats.month.month - 1];
-    final int marked = stats.doneDays.where((d) => d <= stats.elapsedDays).length;
+    final int marked = stats.doneDays
+        .where((d) => d <= stats.elapsedDays)
+        .length;
 
     Widget dot() => Container(
       width: 4,

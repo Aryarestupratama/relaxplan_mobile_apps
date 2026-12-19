@@ -54,8 +54,7 @@ class _ReminderSheetBody extends StatelessWidget {
     final text = context.rbText;
     final space = context.rbSpace;
 
-    void pick(ReminderSheetAction action) =>
-        Navigator.of(context).pop(action);
+    void pick(ReminderSheetAction action) => Navigator.of(context).pop(action);
 
     return SingleChildScrollView(
       child: Padding(
@@ -69,10 +68,7 @@ class _ReminderSheetBody extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            Semantics(
-              header: true,
-              child: Text(title, style: text.h2),
-            ),
+            Semantics(header: true, child: Text(title, style: text.h2)),
             if (when.isNotEmpty) ...<Widget>[
               SizedBox(height: space.xs),
               Row(

@@ -13,10 +13,9 @@ Widget _app() {
     routes: <RouteBase>[
       GoRoute(path: '/', builder: (_, _) => const AboutScreen()),
       for (final String p in <String>[AppRoutes.terms, AppRoutes.privacy])
-        GoRoute(path: p, builder: (_, _) => Scaffold(
-            appBar: AppBar(),
-            body: Text('layar:$p'),
-          ),
+        GoRoute(
+          path: p,
+          builder: (_, _) => Scaffold(appBar: AppBar(), body: Text('layar:$p')),
         ),
     ],
   );

@@ -1,11 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:relaxplan/features/stats/state/week_stats.dart';
 
-WeekStats _stats(List<int> perDay) => WeekStats(
-      perDay: perDay,
-      byCategory: const [],
-      focusSeconds: 0,
-    );
+WeekStats _stats(List<int> perDay) =>
+    WeekStats(perDay: perDay, byCategory: const [], focusSeconds: 0);
 
 void main() {
   test('bestDays kosong bila belum ada tugas selesai', () {

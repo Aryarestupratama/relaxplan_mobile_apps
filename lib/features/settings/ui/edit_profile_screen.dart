@@ -123,8 +123,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                     child: SettingsTile(
                       icon: RbIcons.keyRound,
                       title: AppTexts.profileChangePassword,
-                      onTap: () =>
-                          context.push(AppRoutes.changePassword),
+                      onTap: () => context.push(AppRoutes.changePassword),
                     ),
                   ),
                 ],

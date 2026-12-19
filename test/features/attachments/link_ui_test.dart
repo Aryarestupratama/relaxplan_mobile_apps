@@ -152,10 +152,7 @@ void main() {
       find.text('Penyimpanan penuh. Kamu masih bisa menyimpan tautan.'),
       findsNothing,
     );
-    expect(
-      find.byKey(const Key('task_attachments_save_link')),
-      findsOneWidget,
-    );
+    expect(find.byKey(const Key('task_attachments_save_link')), findsOneWidget);
   });
 
   testWidgets('pemakaian belum diketahui: kartu disembunyikan', (tester) async {

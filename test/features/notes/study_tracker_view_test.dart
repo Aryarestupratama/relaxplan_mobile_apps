@@ -15,11 +15,7 @@ StudyTracker _tracker() {
     weekStart: start,
     days: <StudyDay>[
       for (int i = 0; i < 7; i++)
-        StudyDay(
-          date: '2026-12-${14 + i}',
-          studied: i < 2,
-          isToday: i == 1,
-        ),
+        StudyDay(date: '2026-12-${14 + i}', studied: i < 2, isToday: i == 1),
     ],
     noteCount: 6,
     focusSeconds: 7800,

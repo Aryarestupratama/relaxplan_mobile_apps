@@ -131,8 +131,7 @@ class _FocusTimeScreenState extends ConsumerState<FocusTimeScreen> {
                     width: double.infinity,
                     child: FilledButton(
                       key: const Key('focus_time_start'),
-                      onPressed: () =>
-                          unawaited(context.push(AppRoutes.focus)),
+                      onPressed: () => unawaited(context.push(AppRoutes.focus)),
                       child: const Text(AppTexts.focusStart),
                     ),
                   ),
@@ -322,9 +321,7 @@ class _FocusTimeScreenState extends ConsumerState<FocusTimeScreen> {
           children: <Widget>[
             FittedBox(
               child: Text(
-                future || seconds == 0
-                    ? '–'
-                    : AppTexts.statsDuration(seconds),
+                future || seconds == 0 ? '–' : AppTexts.statsDuration(seconds),
                 style: text.caption,
               ),
             ),
@@ -459,10 +456,7 @@ class _FocusTimeScreenState extends ConsumerState<FocusTimeScreen> {
                 SizedBox(height: space.xs),
                 ExcludeSemantics(
                   child: Text(
-                    AppTexts.focusTimeTaskCaption(
-                      titles[row.key]!,
-                      row.value,
-                    ),
+                    AppTexts.focusTimeTaskCaption(titles[row.key]!, row.value),
                     style: text.caption,
                   ),
                 ),

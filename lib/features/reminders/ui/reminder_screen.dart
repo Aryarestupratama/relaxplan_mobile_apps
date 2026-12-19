@@ -104,8 +104,7 @@ class _ReminderScreenState extends ConsumerState<ReminderScreen> {
                 padding: EdgeInsets.all(space.screenPadding),
                 child: ConstrainedBox(
                   constraints: BoxConstraints(
-                    minHeight:
-                        constraints.maxHeight - 2 * space.screenPadding,
+                    minHeight: constraints.maxHeight - 2 * space.screenPadding,
                   ),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -138,10 +137,7 @@ class _ReminderScreenState extends ConsumerState<ReminderScreen> {
                           SizedBox(height: space.xs),
                           Semantics(
                             header: true,
-                            child: Text(
-                              task?.title ?? '',
-                              style: text.h1,
-                            ),
+                            child: Text(task?.title ?? '', style: text.h1),
                           ),
                           if (when.isNotEmpty) ...<Widget>[
                             SizedBox(height: space.xs),

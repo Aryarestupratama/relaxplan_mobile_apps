@@ -42,10 +42,10 @@ void main() {
     expect(stats.bestBucket, 1);
     expect(stats.perWindow, <int>[0, 6300, 1800, 0, 0, 0]);
     expect(stats.bestWindow, 1);
-    expect(
-      stats.perTask.map((e) => '${e.key}:${e.value}').toList(),
-      <String>['a:6300', 'b:1800'],
-    );
+    expect(stats.perTask.map((e) => '${e.key}:${e.value}').toList(), <String>[
+      'a:6300',
+      'b:1800',
+    ]);
   });
 
   test('tanpa sesi: nol, tanpa hari atau jendela terbaik', () {

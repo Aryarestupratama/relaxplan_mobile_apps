@@ -130,7 +130,8 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
                         Switch(
                           key: const Key('feedback_device'),
                           value: _withDevice,
-                          onChanged: (bool v) => setState(() => _withDevice = v),
+                          onChanged: (bool v) =>
+                              setState(() => _withDevice = v),
                         ),
                       ],
                     ),

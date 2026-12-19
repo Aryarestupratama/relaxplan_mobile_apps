@@ -78,9 +78,8 @@ class NoteRepository {
   }) {
     return _db.transaction(() async {
       final Note? note =
-          await (_db.select(_db.notes)..where(
-                (n) => n.id.equals(noteId) & n.isDeleted.equals(false),
-              ))
+          await (_db.select(_db.notes)
+                ..where((n) => n.id.equals(noteId) & n.isDeleted.equals(false)))
               .getSingleOrNull();
       if (note == null || (!linked && note.taskId != taskId)) {
         return;

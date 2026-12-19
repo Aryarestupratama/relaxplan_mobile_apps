@@ -60,8 +60,8 @@ class _ThemeScreenState extends State<ThemeScreen> {
                   SizedBox(height: space.lg),
                   _Preview(swatch: _selected),
                   SizedBox(height: space.lg),
-                  for (final RbThemeSwatch option in RbThemeSwatch.all)
-                    ...<Widget>[
+                  for (final RbThemeSwatch option
+                      in RbThemeSwatch.all) ...<Widget>[
                     _ThemeOption(
                       swatch: option,
                       label: _label(option),
@@ -146,10 +146,7 @@ class _Preview extends StatelessWidget {
                     ),
                     SizedBox(width: space.sm),
                     Expanded(
-                      child: Text(
-                        AppTexts.themePreviewTask,
-                        style: text.body,
-                      ),
+                      child: Text(AppTexts.themePreviewTask, style: text.body),
                     ),
                   ],
                 ),

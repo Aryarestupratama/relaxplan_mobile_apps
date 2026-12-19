@@ -4,17 +4,12 @@ import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_theme.dart';
 import 'package:relaxplan/features/settings/ui/change_password_screen.dart';
 
-Widget _app() => MaterialApp(
-  theme: RbTheme.light(),
-  home: const ChangePasswordScreen(),
-);
+Widget _app() =>
+    MaterialApp(theme: RbTheme.light(), home: const ChangePasswordScreen());
 
 Future<void> _type(WidgetTester tester, String key, String value) async {
   await tester.enterText(
-    find.descendant(
-      of: find.byKey(Key(key)),
-      matching: find.byType(TextField),
-    ),
+    find.descendant(of: find.byKey(Key(key)), matching: find.byType(TextField)),
     value,
   );
 }

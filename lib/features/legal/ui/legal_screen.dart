@@ -105,9 +105,7 @@ class _LegalBody extends StatelessWidget {
         blocks.first.text.startsWith(_updatedPrefix)) {
       updated = blocks.first.text.substring(_updatedPrefix.length).trim();
     }
-    final Iterable<LegalBlock> rest = updated == null
-        ? blocks
-        : blocks.skip(1);
+    final Iterable<LegalBlock> rest = updated == null ? blocks : blocks.skip(1);
 
     return ListView(
       padding: EdgeInsets.fromLTRB(

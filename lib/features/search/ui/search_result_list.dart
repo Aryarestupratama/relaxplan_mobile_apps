@@ -77,10 +77,8 @@ class SearchResultList extends ConsumerWidget {
     final List<Note> notes = shows(SearchFilter.notes)
         ? allNotes
               .where(
-                (Note n) => TaskSearch.matches(terms, <String?>[
-                  n.topic,
-                  n.body,
-                ]),
+                (Note n) =>
+                    TaskSearch.matches(terms, <String?>[n.topic, n.body]),
               )
               .toList()
         : <Note>[];
@@ -129,8 +127,7 @@ class SearchResultList extends ConsumerWidget {
     ].join('  ');
 
     final List<Widget Function()> rows = <Widget Function()>[
-      if (tasks.isNotEmpty)
-        () => section(AppTexts.tasksTitle, tasks.length),
+      if (tasks.isNotEmpty) () => section(AppTexts.tasksTitle, tasks.length),
       for (final Task t in tasks)
         () => card(AppRoutes.taskDetailPath(t.id), <Widget>[
           Row(

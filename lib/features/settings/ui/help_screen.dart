@@ -72,12 +72,7 @@ class _HelpScreenState extends State<HelpScreen> {
           ),
           if (open)
             Padding(
-              padding: EdgeInsets.fromLTRB(
-                space.md,
-                0,
-                space.md,
-                space.md,
-              ),
+              padding: EdgeInsets.fromLTRB(space.md, 0, space.md, space.md),
               child: Text(_faq[i].$2, style: text.small),
             ),
         ],
@@ -90,37 +85,36 @@ class _HelpScreenState extends State<HelpScreen> {
       String title,
       String hint,
       VoidCallback onTap,
-    ) =>
-        Padding(
-          padding: EdgeInsets.only(bottom: space.sm),
-          child: SurfaceCard(
-            key: key,
-            onTap: onTap,
-            child: Row(
-              children: <Widget>[
-                Container(
-                  padding: EdgeInsets.all(space.sm),
-                  decoration: BoxDecoration(
-                    color: colors.softLavender,
-                    borderRadius: BorderRadius.circular(space.sm),
-                  ),
-                  child: Icon(icon, size: RbSize.iconSmall),
-                ),
-                SizedBox(width: space.md),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Text(title, style: text.h3),
-                      Text(hint, style: text.small),
-                    ],
-                  ),
-                ),
-                const Icon(RbIcons.chevronRight, size: RbSize.iconSmall),
-              ],
+    ) => Padding(
+      padding: EdgeInsets.only(bottom: space.sm),
+      child: SurfaceCard(
+        key: key,
+        onTap: onTap,
+        child: Row(
+          children: <Widget>[
+            Container(
+              padding: EdgeInsets.all(space.sm),
+              decoration: BoxDecoration(
+                color: colors.softLavender,
+                borderRadius: BorderRadius.circular(space.sm),
+              ),
+              child: Icon(icon, size: RbSize.iconSmall),
             ),
-          ),
-        );
+            SizedBox(width: space.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(title, style: text.h3),
+                  Text(hint, style: text.small),
+                ],
+              ),
+            ),
+            const Icon(RbIcons.chevronRight, size: RbSize.iconSmall),
+          ],
+        ),
+      ),
+    );
 
     return Scaffold(
       appBar: AppBar(),
@@ -143,7 +137,9 @@ class _HelpScreenState extends State<HelpScreen> {
             SurfaceCard(
               padding: EdgeInsets.zero,
               child: Column(
-                children: <Widget>[for (int i = 0; i < _faq.length; i++) faq(i)],
+                children: <Widget>[
+                  for (int i = 0; i < _faq.length; i++) faq(i),
+                ],
               ),
             ),
             SizedBox(height: space.lg),
