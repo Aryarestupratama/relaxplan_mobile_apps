@@ -104,6 +104,32 @@ void main() {
     expect(find.text('08.00 - 10.00'), findsOneWidget);
   });
 
+  testWidgets('bentrok dan tenggat memakai merah Pratinjau AI (#D92D20)', (
+    tester,
+  ) async {
+    const Color alert = Color(0xFFD92D20);
+    const SplitConflict clash = SplitConflict(
+      title: 'Rapat Himpunan',
+      startTime: '16:00',
+    );
+    await _pump(tester, conflict: clash, isDeadline: true);
+
+    final Text conflictText = tester.widget<Text>(
+      find.text('Bentrok dengan Rapat Himpunan 16.00'),
+    );
+    expect(conflictText.style?.color, alert);
+
+    final Container chip = tester.widget<Container>(
+      find
+          .ancestor(
+            of: find.text('Deadline · Sel, 15 Des'),
+            matching: find.byType(Container),
+          )
+          .first,
+    );
+    expect((chip.decoration as BoxDecoration).color, alert);
+  });
+
   testWidgets('bentrok tertutup: satu baris merah; terbuka: di panel', (
     tester,
   ) async {

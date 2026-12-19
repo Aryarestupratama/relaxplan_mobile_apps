@@ -83,7 +83,7 @@ class SplitTimelineRow extends StatelessWidget {
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
                           color: alert
-                              ? colors.danger
+                              ? colors.previewAlert
                               : muted
                               ? colors.textMuted
                               : colors.primary,

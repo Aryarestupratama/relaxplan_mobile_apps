@@ -73,6 +73,13 @@ void main() {
     expect(c.priorityStrip(9), c.priorityMedium);
   });
 
+  test('merah Pratinjau AI: D92D20, kontras putih >= 4,5', () {
+    const RbColors c = RbColors.light;
+    expect(c.previewAlert, const Color(0xFFD92D20));
+    expect(_contrast(c.onPrimary, c.previewAlert), greaterThanOrEqualTo(4.5));
+    expect(c.danger, const Color(0xFFDC2626));
+  });
+
   test('status dan titik kategori tetap sesuai palet founder', () {
     const RbColors c = RbColors.light;
     expect(c.warning, const Color(0xFFB45309));

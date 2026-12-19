@@ -322,7 +322,7 @@ class DayPlanCard extends StatelessWidget {
   }
 }
 
-/// Penanda hari tenggat: chip merah berikon bendera dan teks.
+/// Penanda hari tenggat: chip merah `previewAlert` berikon bendera dan teks.
 class _DeadlineChip extends StatelessWidget {
   const _DeadlineChip({required this.label});
 
@@ -340,7 +340,7 @@ class _DeadlineChip extends StatelessWidget {
         vertical: space.xs / 2,
       ),
       decoration: BoxDecoration(
-        color: colors.danger,
+        color: colors.previewAlert,
         borderRadius: RbRadius.pill,
       ),
       child: Row(
@@ -385,7 +385,11 @@ class _ConflictLine extends StatelessWidget {
       key: Key('split_conflict_$index'),
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Icon(RbIcons.clock, size: RbSize.splitRailIcon, color: colors.danger),
+        Icon(
+          RbIcons.clock,
+          size: RbSize.splitRailIcon,
+          color: colors.previewAlert,
+        ),
         SizedBox(width: space.xs),
         Expanded(
           child: Text(
@@ -394,7 +398,7 @@ class _ConflictLine extends StatelessWidget {
               at == null ? null : TaskLabels.time(at),
             ),
             style: text.small.copyWith(
-              color: colors.danger,
+              color: colors.previewAlert,
               fontWeight: FontWeight.w700,
             ),
           ),

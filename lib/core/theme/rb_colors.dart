@@ -12,6 +12,10 @@ const Color _priorityHigh = Color(0xFFD92D20);
 const Color _priorityMedium = Color(0xFFB7791F);
 const Color _priorityLow = Color(0xFF15803D);
 
+// Merah khusus Pratinjau Bagi dengan AI (SCR-P15): bentrok dan tenggat.
+// Pengecualian RULE-P052 (founder 2026-12-19); selalu disertai ikon atau teks.
+const Color _previewAlert = Color(0xFFD92D20);
+
 // Titik warna kategori pada kartu tugas dan chip filter Beranda (mockup 8).
 // Nilai dari palet founder; makna kategori tetap ada di teks nama (RULE-P052).
 const Color _dotSky = Color(0xFF6C8EBF);
@@ -103,6 +107,7 @@ class RbColors extends ThemeExtension<RbColors> {
     required this.priorityHigh,
     required this.priorityMedium,
     required this.priorityLow,
+    required this.previewAlert,
   });
 
   static const RbColors light = RbColors(
@@ -129,6 +134,7 @@ class RbColors extends ThemeExtension<RbColors> {
     priorityHigh: _priorityHigh,
     priorityMedium: _priorityMedium,
     priorityLow: _priorityLow,
+    previewAlert: _previewAlert,
   );
 
   final Color primary;
@@ -154,6 +160,9 @@ class RbColors extends ThemeExtension<RbColors> {
   final Color priorityHigh;
   final Color priorityMedium;
   final Color priorityLow;
+
+  /// Merah bentrok dan tenggat di Pratinjau Bagi dengan AI saja (RULE-P052).
+  final Color previewAlert;
 
   /// Teks utama memakai warna `primary` (navy).
   Color get text => primary;
