@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Design System dan Spesifikasi Layar
-Version: 0.72 | Status: Draft | Last updated: 2026-12-19
+Version: 0.73 | Status: Draft | Last updated: 2026-12-19
 Depends on: PRD Relaxplan Mobile, Architecture Relaxplan Mobile, Design RelaxMate Mobile, Design RelaxBoss (web) | Owner: Founder (solo developer)
 
 Label: `[Verified]` ada sumber, `[Assumption]` bisa diubah. Kedalaman: **Lite**. Platform: Android (phone) dulu, mode terang, portrait saja. Tata letak layar yang tidak tertulis dibangun sederhana (fungsi dulu) memakai token dan komponen di dokumen ini (RULE-P007). **Layar yang sudah dibangun: SCR-P18 (Pengaturan, Fase 1), SCR-P09 (Beranda), SCR-P10 (Tambah dan ubah tugas), SCR-P11 (Detail tugas), dan SCR-P12 (Tugas, tampilan Daftar), dan SCR-P03 s.d. SCR-P06 (Daftar, Masuk, Lupa kata sandi, Cek email), SCR-P20 (Hapus akun), SCR-P47 (teks Ketentuan dan Privasi), SCR-P22 (Perbarui aplikasi), SCR-P07 (Penyiapan, notifikasi dan jam tidur), SCR-P31 (Pengaturan tidur dan istirahat), SCR-P21 (Kontak bantuan), dan SCR-P02 (Onboarding); lihat bagian 4.**
@@ -34,7 +34,7 @@ Nilai token **mengikuti kode** (sama dengan Design RelaxMate, yang mengikuti `ap
 | `inputBorder` | `#76819A` | Batas input, kotak centang, saklar mati |
 | `surfaceAlt` | `#EEF2F8` | Panel sekunder, baris saklar, chip netral, kontrol segmen tidak aktif |
 | `softLavender` | `#DED4FF` | Kartu pastel, kotak ikon, latar keadaan terpilih |
-| `softSky` / `softMint` / `softPeach` | Alias ke `softLavender` (`#DED4FF`) di kode saat ini | Kartu pastel dan kotak ikon; lihat OQ-DP1 |
+| `softSky` / `softMint` / `softPeach` | `#C9E2F8` / `#CDEEDD` / `#FBDCCD` (token sendiri sejak TASK-P138; bukan alias lagi) | Kartu pastel dan kotak ikon; tetap di semua tema |
 | `brandSoft` | `#C3B1FF` | Hanya tint 30% di balik item navigasi aktif |
 | `success` | `#047857` | Teks atau ikon sukses kecil |
 | `warning` | `#B45309` | Teks atau ikon peringatan kecil (terlambat, bentrok) |
@@ -61,7 +61,7 @@ Tabel Warna di atas adalah tema **Lavender** (bawaan). Lima tema lain hanya meng
 
 **Peran.** `primary`: tombol utama, tombol "+" di bilah bawah, ikon dan label tab aktif, isi progres, border pilihan terpilih; teks di atasnya selalu `#FFFFFF`. `soft`: latar chip terpilih, pil tab aktif, avatar, lintasan progres, kotak ikon. `tint`: latar halus layar Fokus, keadaan kosong, kartu info, banner; tidak di belakang teks panjang. `ink`: judul dan teks utama. `inkSecondary`: teks pendukung. `inkMuted`: keterangan kecil dan metadata, hanya di atas putih atau `tint`, tidak di atas `soft`. `hairline`: garis pemisah 1dp dan border chip atau kartu.
 
-**Tetap di semua tema.** Status: peringatan (terlambat, bentrok) `#B45309`, berhasil `#047857`, hapus `#DC2626`. Titik kategori: Kuliah `#6C8EBF`, Organisasi `#9A86C9`, Pribadi `#6FAF95`, Istirahat & Kesehatan `#D99A7B`. Bendera prioritas: Tinggi `#D92D20`, Sedang `#B7791F`, Rendah `#15803D`. Latar halaman dan sheet `#FFFFFF`. Pastel kotak ikon kategori: Sky `#C9E2F8`, Lavender `#DED4FF`, Mint `#CDEEDD`, Peach `#FBDCCD` (token sendiri; menutup OQ-DP1, TASK-P138). Pengecualian: di Pratinjau Bagi dengan AI (SCR-P15) bentrok dan tenggat memakai `#D92D20` (Rules RULE-P052).
+**Tetap di semua tema.** Status: peringatan (terlambat, bentrok) `#B45309`, berhasil `#047857`, hapus `#DC2626`. Titik kategori: Kuliah `#6C8EBF`, Organisasi `#9A86C9`, Pribadi `#6FAF95`, Istirahat & Kesehatan `#D99A7B`. Bendera prioritas: Tinggi `#D92D20`, Sedang `#B7791F`, Rendah `#15803D`. Latar halaman dan sheet `#FFFFFF`. Pastel kotak ikon kategori: Sky `#C9E2F8`, Lavender `#DED4FF`, Mint `#CDEEDD`, Peach `#FBDCCD` (token sendiri; dibangun di TASK-P138, OQ-DP1 diputuskan; teks navy di atasnya minimal 11,29:1). Bendera prioritas lewat token `priorityHigh`, `priorityMedium`, `priorityLow`. Pengecualian: di Pratinjau Bagi dengan AI (SCR-P15) bentrok dan tenggat memakai `#D92D20` (Rules RULE-P052).
 
 **Kontras (dihitung asisten, WCAG).** Putih di atas `primary`: 6,26 (Mawar, terendah) s.d. 15,85 (Lavender); batas desain 5,8 terpenuhi. `ink` di atas `soft`: minimum 11,29 (Lavender); batas 11 terpenuhi. `primary` sebagai teks di atas `soft` (label tab aktif): minimum 4,97 (Mawar). `inkMuted` di atas putih minimum 5,76 dan di atas `tint` minimum 5,29 (Langit). Catatan: bendera Sedang `#B7791F` di atas putih hanya 3,64, jadi dipakai sebagai ikon dan selalu bersama teks, bukan sebagai teks (RULE-P052).
 
@@ -78,13 +78,13 @@ Mockup Stitch dibuat dari tabel Design web yang tidak sinkron dengan kode. Bangu
 | Teks utama | `#232524` (abu gelap) | `primary` (navy) |
 | Teks sekunder, muted | `#4D4F4C`, `#63655F` | `#42506A`, `#555B72` |
 | Garis kartu, garis input | `#D9D5CB`, `#797B75` | `#D5DCE8`, `#76819A` |
-| Pastel sky, mint, peach | `#C9E2F8`, `#CDEEDD`, `#FBDCCD` (berbeda) | Alias lavender `#DED4FF` (sama) |
+| Pastel sky, mint, peach | `#C9E2F8`, `#CDEEDD`, `#FBDCCD` (berbeda) | Sama dengan mockup sejak TASK-P138 (bukan alias lagi) |
 | Target sentuh | 44 px | 48dp |
 | Font | Plus Jakarta Sans, cadangan Poppins | Plus Jakarta Sans dibundel, tanpa `fontFamilyFallback` |
 | Berat font judul | H1 600 | H1 800 (tabel di bawah) |
 | Radius | 8, 12, 24, pil | 8, 12, 20 (gelembung), 24, pil |
 
-Akibat: **keempat kategori tidak akan terlihat berbeda warna** sampai website mendefinisikan pastel yang berbeda (OQ-DP1). Karena kategori selalu berikon dan bernama, aplikasi tetap benar. `color_key` di database (`lavender`, `sky`, `mint`, `peach`) dipetakan ke token lewat satu fungsi; begitu token berbeda tersedia, tampilan berubah tanpa migrasi data.
+Sejak TASK-P138 keempat pastel kategori berbeda warna (OQ-DP1 diputuskan founder 2026-12-19; website dan RelaxMate tidak diubah oleh task ini). Kategori tetap berikon dan bernama (RULE-P052). `color_key` di database (`lavender`, `sky`, `mint`, `peach`) dipetakan ke token lewat satu fungsi; begitu token berbeda tersedia, tampilan berubah tanpa migrasi data.
 
 ### Tipografi `[Verified: Design RelaxMate 0.49]`
 
@@ -261,7 +261,7 @@ Perubahan yang berlaku saat membangun dari mockup Stitch:
 **Dibangun (TASK-P021)** `[Assumption: tata letak sederhana, tanpa mockup X1-X5]`: `AuthPage` (nama aplikasi, judul H1, keterangan, isi yang dapat digulir; tombol kembali bila layar dibuka di atas layar lain). **Masuk (SCR-P04):** email, kata sandi (`PasswordField` dengan tombol tampilkan, 48dp), tautan "Lupa kata sandi?", tombol "Masuk", tautan "Daftar"; galat berupa kartu `ErrorAlert` netral (bukan merah, RULE-P052) atau teks di bawah kolom; pesan "Sesimu sudah berakhir..." atau pesan akun nonaktif tampil di atas formulir. **Daftar (SCR-P03):** nama, email, kata sandi, kotak persetujuan Ketentuan dan Privasi (wajib), "Buat akun". **Lupa kata sandi (SCR-P05):** email lalu "Kirim tautan"; sesudahnya kartu "Cek emailmu" dengan tombol "Kembali ke Masuk" (respons server selalu sama). **Cek email (SCR-P06):** kartu berisi email tujuan, "Saya sudah verifikasi", "Kirim ulang email", "Keluar"; peringatan bila email verifikasi gagal terkirim saat daftar. Selama belum terverifikasi hanya layar ini yang tersedia. Beranda mendapat sapaan "Halo, {nama}" dan menu akun sementara (TASK-P024; sebelumnya tombol ikon "Keluar") sampai Pengaturan (TASK-P053). Status layar: memuat = tombol "Memproses..." dan nonaktif; offline = pesan `errorOffline` pada kartu galat; kosong tidak berlaku.
 - **Tombol "Lanjutkan dengan Google"** dihapus (PRD Non-goals).
 - **Pratinjau Bagi dengan AI pada Fase 1** menampilkan porsi dan estimasi menit per hari tanpa jam dan tanpa chip "Bentrok" (A-DP2). Diwujudkan di TASK-P051: `DayPlanCard` dengan stepper porsi (langkah 5 titik), "Pindahkan ke hari lain", dan "Hapus hari"; status total 100% memakai ikon dan teks, bukan merah; hari dilewati semula hanya hitungan teks; kartu "Hari istirahat" dibuat di TASK-P083 kelompok A (mockup 11).
-- **Kategori** berwarna sama sementara (alias lavender); pembeda adalah ikon dan teks (OQ-DP1).
+- **Kategori** berwarna berbeda sejak TASK-P138; ikon dan teks tetap menjadi pembeda utama (OQ-DP1 diputuskan).
 - **Navigasi bawah** (diputuskan 2026-12-13, OQ-DP2): mengikuti desain Stitch, lima posisi: Beranda, Jadwal, "+", Fokus, Catatan. **Dibangun di TASK-P072** `[Assumption, OQ-P40]`: bar hanya tampil di empat layar tab (Beranda, Jadwal, Fokus, Catatan); layar lain (Detail tugas, Pengaturan, Pencarian, Bagi dengan AI, Notifikasi) dibuka di atasnya dan menutup bar. Sebelum layarnya ada: Jadwal membuka layar Tugas (sampai P073) dan Catatan menampilkan keadaan kosong "Segera hadir" (sampai Fase 3; rilis menunggu semua fitur, jadi pengguna tidak melihatnya). Pengaturan tidak masuk navigasi (tetap di bar atas Beranda). Tombol "Tambah tugas" mengambang di Beranda dan Tugas serta ikon timer di bar atas Beranda dihapus karena digantikan "+" dan tab Fokus. Layar Tugas tanpa panah kembali bila menjadi tab.
 - **Warna dan ukuran** mengikuti bagian 2, bukan nilai di mockup.
 - **Teks tugas tertaut ke Detail tugas** dan notifikasi membuka rute dalam aplikasi (Architecture 6.3).
@@ -412,7 +412,7 @@ Jangan memakai: "gagal", "malas", "buruk", "terlambat!", hitungan streak, atau k
 
 | ID | Pertanyaan | Status |
 |---|---|---|
-| OQ-DP1 | Apakah website (`app.css`), RelaxMate, dan Relaxplan memperbarui `softSky`, `softMint`, `softPeach` menjadi pastel yang berbeda (nilai mockup `#C9E2F8`, `#CDEEDD`, `#FBDCCD` memenuhi kontras dengan teks navy?) atau tetap alias lavender | Open; bila diubah, ubah di website dulu lalu salin ke kedua aplikasi |
+| OQ-DP1 | Apakah website (`app.css`), RelaxMate, dan Relaxplan memperbarui `softSky`, `softMint`, `softPeach` menjadi pastel yang berbeda (nilai mockup `#C9E2F8`, `#CDEEDD`, `#FBDCCD` memenuhi kontras dengan teks navy?) atau tetap alias lavender | **Diputuskan founder 2026-12-19:** Relaxplan memakai pastel berbeda (TASK-P138); website dan RelaxMate belum disalin (ADR-P09) |
 | OQ-DP2 | Isi navigasi bawah | **Diputuskan 2026-12-13 (founder):** mengikuti desain Stitch: Beranda, Jadwal, "+", Fokus, Catatan; Tugas menjadi tampilan di dalam Jadwal |
 | OQ-DP3 | Apakah berat font mockup (H1 600) atau kode (H1 800) yang dipakai untuk Relaxplan | Open, usulan: kode |
 | OQ-DP4 | Pasangan warna baru (jika ada) diperiksa dengan rumus kontras WCAG dan dicatat di tabel kontras Design RelaxMate bagian 8 | Open |
@@ -491,3 +491,4 @@ Jangan memakai: "gagal", "malas", "buruk", "terlambat!", hitungan streak, atau k
 | 0.69 | 2026-12-17 | SCR-P27 dan P28 selaras mockup 22 dan 23, Detail tugas (mockup 24) dan dialog keluar (mockup 25) dibangun; latar lavender muda; X saat berjalan membuka dialog keluar. Selisih di OQ-P91. Belum dijalankan. |
 | 0.71 | 2026-12-19 | TASK-P135: SCR-P26 Eisenhower dapat dipilih; sheet "Tampilan Jadwal" di Pengaturan; baris "Tampilan awal" menjadi "Tampilan jadwal"; bawaan `schedule`. Belum diuji. |
 | 0.72 | 2026-12-19 | Bagian 2 "Tema warna" (enam palet, peran, warna tetap, kontras); SCR-P48 Tema (FR-P036). Hanya dokumen; belum ada kode. |
+| 0.73 | 2026-12-19 | TASK-P138: pastel Sky, Mint, Peach bukan alias lagi; token bendera prioritas; OQ-DP1 diputuskan. Belum dijalankan. |

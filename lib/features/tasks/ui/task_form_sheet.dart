@@ -336,8 +336,8 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
   Color _priorityColor(int priority) {
     final colors = context.rbColors;
     return switch (priority) {
-      TaskPriority.high => colors.danger,
-      TaskPriority.medium => colors.warning,
+      TaskPriority.high => colors.priorityHigh,
+      TaskPriority.medium => colors.priorityMedium,
       _ => colors.primary,
     };
   }

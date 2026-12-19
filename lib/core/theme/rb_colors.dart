@@ -1,6 +1,16 @@
 import 'package:flutter/material.dart';
 
+// Pastel kotak ikon kategori (FR-P036): tetap sama di semua tema. Teks di
+// atasnya selalu navy (RULE-P052).
 const Color _softLavender = Color(0xFFDED4FF);
+const Color _softSky = Color(0xFFC9E2F8);
+const Color _softMint = Color(0xFFCDEEDD);
+const Color _softPeach = Color(0xFFFBDCCD);
+
+// Bendera prioritas (tetap di semua tema): Tinggi, Sedang, Rendah.
+const Color _priorityHigh = Color(0xFFD92D20);
+const Color _priorityMedium = Color(0xFFB7791F);
+const Color _priorityLow = Color(0xFF15803D);
 
 // Titik warna kategori pada kartu tugas dan chip filter Beranda (mockup 8).
 // Nilai dari palet founder; makna kategori tetap ada di teks nama (RULE-P052).
@@ -90,6 +100,9 @@ class RbColors extends ThemeExtension<RbColors> {
     required this.crisisBg,
     required this.crisisText,
     required this.navHover,
+    required this.priorityHigh,
+    required this.priorityMedium,
+    required this.priorityLow,
   });
 
   static const RbColors light = RbColors(
@@ -103,10 +116,9 @@ class RbColors extends ThemeExtension<RbColors> {
     inputBorder: Color(0xFF76819A),
     surfaceAlt: Color(0xFFEEF2F8),
     softLavender: _softLavender,
-    // Alias ke lavender di kode website saat ini (OQ-DP1, OQ-P7).
-    softSky: _softLavender,
-    softMint: _softLavender,
-    softPeach: _softLavender,
+    softSky: _softSky,
+    softMint: _softMint,
+    softPeach: _softPeach,
     brandSoft: Color(0xFFC3B1FF),
     success: Color(0xFF047857),
     warning: Color(0xFFB45309),
@@ -114,6 +126,9 @@ class RbColors extends ThemeExtension<RbColors> {
     crisisBg: Color(0xFFFEF2F2),
     crisisText: Color(0xFF991B1B),
     navHover: Color(0xFF163A6B),
+    priorityHigh: _priorityHigh,
+    priorityMedium: _priorityMedium,
+    priorityLow: _priorityLow,
   );
 
   final Color primary;
@@ -136,12 +151,15 @@ class RbColors extends ThemeExtension<RbColors> {
   final Color crisisBg;
   final Color crisisText;
   final Color navHover;
+  final Color priorityHigh;
+  final Color priorityMedium;
+  final Color priorityLow;
 
   /// Teks utama memakai warna `primary` (navy).
   Color get text => primary;
 
   /// Memetakan `color_key` kategori (Schema ENT-P01) ke warna latar pastel.
-  /// Kunci tak dikenal jatuh ke lavender.
+  /// Kunci tak dikenal jatuh ke lavender. Keempat pastel berbeda.
   Color categoryBackground(String colorKey) {
     switch (colorKey) {
       case 'sky':
@@ -170,17 +188,17 @@ class RbColors extends ThemeExtension<RbColors> {
     }
   }
 
-  /// Warna strip prioritas di kartu tugas Beranda: Tinggi `danger`, Sedang
-  /// `warning`, Rendah `success`. Maknanya juga dibaca lewat label
-  /// aksesibilitas (RULE-P052); strip bukan penanda terlambat.
+  /// Warna bendera prioritas (strip di kartu tugas): Tinggi `priorityHigh`,
+  /// Sedang `priorityMedium`, Rendah `priorityLow`. Maknanya juga dibaca
+  /// lewat label aksesibilitas (RULE-P052); strip bukan penanda terlambat.
   Color priorityStrip(int priority) {
     switch (priority) {
       case 1:
-        return danger;
+        return priorityHigh;
       case 3:
-        return success;
+        return priorityLow;
       default:
-        return warning;
+        return priorityMedium;
     }
   }
 
