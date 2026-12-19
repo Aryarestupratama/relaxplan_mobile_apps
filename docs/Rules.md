@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Rules (Aturan Proyek)
-Version: 0.8 | Status: Draft | Last updated: 2026-12-18
+Version: 0.9 | Status: Draft | Last updated: 2026-12-19
 Depends on: PRD Relaxplan Mobile, Architecture Relaxplan Mobile, Schema Relaxplan Mobile, Design Relaxplan Mobile, Rules RelaxMate Mobile, Rules RelaxBoss (web) | Owner: Founder (solo developer)
 
 Dokumen ini adalah panduan kerja founder sebagai pengembang tunggal untuk **repo mobile Relaxplan (Flutter)**; bantuan AI boleh dipakai dengan tetap mengikuti seluruh aturan, melakukan verifikasi manual, dan tidak menganggap keluaran otomatis sebagai bukti kebenaran. Untuk pekerjaan di **repo web** (task backend `TASK-P01x` dan sejenisnya), `Rules.md` web tetap berlaku penuh; aturan di sini hanya menambah. Kata MUST, MUST NOT, SHOULD dipakai secara tegas. Kedalaman: **Lite**. Prinsip: sederhana, fungsi dulu, aman dulu.
@@ -125,7 +125,7 @@ Dokumen ini sengaja pendek: **catatan pemeriksaan per task dan log sesi ditulis 
 |---|---|
 | RULE-P080 | **Porsi per hari dihitung deterministik di server**; AI hanya menyusun judul dan deskripsi. Fallback tanpa AI MUST selalu tersedia dan dapat diterapkan. |
 | RULE-P081 | Hasil AI MUST berlabel "Saran AI", dapat diedit, dan **tidak pernah diterapkan otomatis**; hanya aksi "Terapkan" yang membuat tugas. |
-| RULE-P082 | Hanya isian formulir yang dikirim ke AI (nama tugas, kategori, tanggal, waktu per hari, hari dilewati, catatan). Dilarang mengirim lampiran, daftar tugas lain, catatan belajar, atau data tidur. |
+| RULE-P082 | Hanya isian formulir yang dikirim ke AI (nama tugas, kategori, tanggal, waktu per hari, hari dilewati, catatan, dan estimasi tugas opsional, FR-P012a). Dilarang mengirim lampiran, daftar tugas lain, catatan belajar, atau data tidur. |
 | RULE-P083 | Server MUST NOT menyimpan isi permintaan atau keluaran AI (ADR-P10); hanya catatan penggunaan untuk kuota. |
 | RULE-P084 | Nama metode dan klaim keilmuan di antarmuka hanya setelah rujukan terverifikasi (OQ-P1); sebelum itu, teks netral tanpa klaim. |
 | RULE-P085 | Pembatalan 10 detik setelah "Terapkan" MUST menghapus seluruh tugas dari rencana itu dalam satu transaksi. |
@@ -166,3 +166,4 @@ Jangan: menambah fitur di luar PRD, memanggil Groq atau layanan AI langsung dari
 | 0.4 | 2026-12-15 | RULE-P001 dan RULE-P005 merujuk `docs/Workflow.md` (prosedur sesi, Doc Sync ringan, strategi tes). Tidak ada perubahan aturan lain. |
 | 0.5 | 2026-12-17 | RULE-P031: pengecualian lampiran (cache privat dan membuka berkas atas ketukan pengguna). RULE-P041: `file_picker` boleh, `image_picker` tetap dilarang. Audit dan dependency menyusul di TASK-P101. |
 | 0.6 | 2026-12-17 | RULE-P031: Unduh satu berkas lampiran lewat dialog simpan sistem diizinkan (keputusan founder). Dikerjakan di TASK-P102. |
+| 0.9 | 2026-12-19 | RULE-P082: estimasi tugas (FR-P012a) boleh dikirim ke AI sebagai isian formulir; keputusan founder. Lampiran, catatan belajar, dan data tidur tetap dilarang. |

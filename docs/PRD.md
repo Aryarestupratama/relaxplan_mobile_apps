@@ -1,5 +1,5 @@
 # Relaxplan Mobile - PRD
-Version: 0.95 | Status: Draft | Last updated: 2026-12-18
+Version: 0.96 | Status: Draft | Last updated: 2026-12-19
 Depends on: PRD RelaxBoss (web), PRD RelaxMate Mobile, Architecture RelaxBoss (web), Rules RelaxBoss (web) | Owner: Founder (solo developer)
 
 Label klaim: `[Verified]` = ada sumber yang dicek, `[Inference]` = kesimpulan dari konteks, `[Assumption]` = asumsi yang bisa diubah. Kedalaman: **Lite**.
@@ -142,12 +142,13 @@ Dokumen ini adalah PRD aplikasi To-Do + Pomodoro yang disebut di PRD RelaxMate M
 | ID | Requirement | Prioritas |
 |---|---|---|
 | FR-P012 | Pengguna MUST dapat mengisi: nama tugas, kategori, tanggal mulai, deadline, waktu per hari (menit), hari yang dilewati, jam belajar favorit opsional (Pagi, Siang, Sore, Malam), dan catatan opsional. Validasi di server: rentang maks. 31 hari (`[Assumption]`), deadline tidak di masa lalu, catatan maks. 500 karakter. | Must |
+| FR-P012a | Formulir Bagi dengan AI SHOULD menerima **estimasi tugas** opsional (menit total, 1 sampai 1440, sama dengan batas sheet Estimasi). Bila tugas dibuka dari formulir tugas yang sudah punya estimasi, estimasi itu terisi awal. Server memvalidasi (RULE-P023) dan meneruskannya ke AI hanya sebagai konteks judul dan deskripsi bagian; pembagian menit dan jam tetap dihitung server dari waktu per hari (FR-P013). `[Assumption: cara pakai di OQ-P121]` | Should |
 | FR-P013 | Server MUST menghitung **porsi per hari secara deterministik** (persentase dan menit, memperhatikan hari yang dilewati) dan, bila jam belajar favorit dipilih, jam mulai dan selesai tiap bagian (jam yang sama setiap hari; jendela tiap periode di Architecture web; blok yang tidak muat digeser lebih awal), dan memakai AI hanya untuk menyusun judul dan deskripsi tiap bagian (AI tidak menghitung jam). Bila AI gagal atau melewati 20 detik, server tetap mengembalikan pembagian dengan judul "Bagian n dari N" dan menandai `ai_text=false` (US-P06). | Must |
 | FR-P014 | Pratinjau MUST dapat diedit sebelum diterapkan: ubah porsi, pindah hari, hapus hari; total tetap 100% dan divalidasi di klien. AI selalu berlabel "Saran AI". | Must |
 | FR-P015 | **Terapkan** MUST membuat seluruh tugas hasil pembagian dalam satu operasi lokal (semua atau tidak sama sekali) dengan `plan_id`, lalu menyinkronkannya; "Batalkan" dalam 10 detik MUST menghapus semua tugas dari rencana itu. | Must |
 | FR-P016 | Batas beban AI MUST diatur server: permintaan per hari per pengguna (10, OQ-P3; satuannya permintaan pembagian, bukan pesan chat), 3 per menit, timeout 20 detik; kelebihan ditolak dengan pesan ramah dan sisa kuota tampil. Server tidak menyimpan isi permintaan. | Must |
 | FR-P017 | Teks metode pembagian di antarmuka MUST hanya menyebut metode dan klaim yang terverifikasi dengan rujukan (OQ-P1). Diputuskan 2026-12-10: metode adalah bagi rata per hari kerja tanpa nama teori; antarmuka hanya menjelaskan cara kerjanya dengan kata netral dan tidak memuat klaim ilmiah, efek kesehatan, atau nilai. | Must |
-| FR-P018 | Teks tugas dan catatan yang dikirim ke AI MUST dibatasi pada isian formulir; tidak ada lampiran, kontak, atau data lain. Teks tidak melewati `CrisisDetector` (OQ-P5 diputuskan tidak, 2026-12-12). | Must |
+| FR-P018 | Teks tugas, catatan, dan estimasi (FR-P012a) yang dikirim ke AI MUST dibatasi pada isian formulir; tidak ada lampiran, kontak, atau data lain. Teks tidak melewati `CrisisDetector` (OQ-P5 diputuskan tidak, 2026-12-12). | Must |
 
 **Sinkron**
 
@@ -299,3 +300,4 @@ Rincian dan alasan per paket di Architecture bagian 12.
 | 0.9 | 2026-12-15 | FR-P042 (Hubungkan Relaxmate) dihapus; tautan ke RelaxMate dihapus dari Fase 2 dan FR-P051; chat AI bukan lagi ide tertunda. Hanya docs. |
 | 0.92 | 2026-12-17 | FR-P032: tipe xlsx dan docx, kuota 50 MB per pengguna, tautan bila penuh (OQ-P81). |
 | 0.95 | 2026-12-18 | FR-P035: catatan tidur manual, disinkron ke server (OQ-P99a, OQ-P115a diputuskan founder). |
+| 0.96 | 2026-12-19 | FR-P012a: estimasi tugas menjadi masukan opsional Bagi dengan AI (keputusan founder, menutup P104 sebagai TASK-P126 s.d. P128); FR-P018 menyebut estimasi. Cara pakai belum final (OQ-P121). |
