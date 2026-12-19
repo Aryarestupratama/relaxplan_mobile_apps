@@ -10,6 +10,7 @@ import 'package:relaxplan/features/onboarding/state/onboarding_providers.dart';
 import 'package:relaxplan/features/onboarding/state/onboarding_slides.dart';
 import 'package:relaxplan/features/onboarding/ui/onboarding_panel.dart';
 import 'package:relaxplan/shared/widgets/page_indicator.dart';
+import 'package:relaxplan/shared/widgets/staggered.dart';
 
 /// Onboarding (SCR-P02): slide pengenalan untuk tamu, sekali per perangkat.
 /// Tata letak mengikuti mockup Onboarding ulang (TASK-P083): nama (teks,
@@ -192,16 +193,18 @@ class _SlideView extends StatelessWidget {
                   child: Center(
                     child: Padding(
                       padding: EdgeInsets.symmetric(vertical: space.lg),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                      // Judul lalu keterangan muncul bergantian tiap slide
+                      // dibangun (P146); pengurangan gerak: langsung tampil.
+                      child: Staggered(
                         children: <Widget>[
                           Semantics(
                             header: true,
                             child: Text(slide.title, style: text.h1),
                           ),
-                          SizedBox(height: space.sm),
-                          Text(slide.body, style: text.body),
+                          Padding(
+                            padding: EdgeInsets.only(top: space.sm),
+                            child: Text(slide.body, style: text.body),
+                          ),
                         ],
                       ),
                     ),

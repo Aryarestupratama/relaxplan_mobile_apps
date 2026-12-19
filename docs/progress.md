@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Progress
-Version: 5.63 | Status: Living document | Last updated: 2026-12-19
+Version: 5.64 | Status: Living document | Last updated: 2026-12-19
 Owner: Founder (solo developer)
 
 Dibaca pertama setiap sesi (RULE-P001); prosedur kerja ada di `docs/Workflow.md`. Dokumen ini sengaja ringkas (target <= 12 KB): satu baris per task, hanya Pertanyaan Terbuka yang belum selesai, dan 5 entri log terakhir. Riwayat lengkap ada di `docs/archive/` (lihat bagian 7); baca hanya bila perlu menelusuri keputusan lama.
@@ -12,11 +12,11 @@ Dibaca pertama setiap sesi (RULE-P001); prosedur kerja ada di `docs/Workflow.md`
 |---|---|
 | Tahap | Fase 1 dibangun (TASK-P062 persiapan rilis tersisa, paling akhir). Fase 2 dibangun. Fase 3 (Catatan, Tracker belajar, Lampiran) dibangun; estimasi untuk Bagi dengan AI (P126 s.d. P129) selesai. **Fase 4 (Eisenhower dan Kanban) dimajukan sebelum rilis** (keputusan founder 2026-12-19; P105 dan P130 s.d. P135). **Rilis satu kali setelah semua fitur** (OQ-P28). |
 | Redesign UI | TASK-P083 (selaras mockup; mode di `Workflow.md` bagian 4) dikerjakan per kelompok. Semua kelompok yang diserahkan sampai 2026-12-18 selaras dan lolos uji founder; dibuka lagi bila mockup baru diserahkan. Rincian lama: `archive/task-board-2026-12-19.md`. |
-| Berikutnya | Paket animasi P144 s.d. P151 (permintaan founder 2026-12-19). P144 dan P145 `Done`. Tidak ada task `Doing`. `Next`: **TASK-P146** (Onboarding); P082 setelah P151, lalu P062. Menunggu perintah founder. |
+| Berikutnya | Paket animasi P144 s.d. P151 (permintaan founder 2026-12-19). P144 dan P145 `Done`. `Doing`: P146 (menunggu uji founder). `Next`: **TASK-P149** (P147 dan P148 sebagian menunggu OQ-P145); P082 setelah P151, lalu P062. |
 | Pemblokir | Tidak ada yang menunggu founder. OQ-P104 s.d. P106 dijawab bertahap oleh P131 s.d. P135 (bagian 4). |
 | Keputusan terbaru | 2026-12-13: navigasi bawah mengikuti desain Stitch (Beranda, Jadwal, "+", Fokus, Catatan; OQ-DP2). 2026-12-12: rilis menunggu semua fitur, tanpa rilis bertahap (OQ-P28; Fase 3 dan 4 dikerjakan sebelum rilis); teks tugas tidak melewati `CrisisDetector` (OQ-P5; RULE-P047 tidak berlaku); kontak asli Healing119.id dipakai (OQ-P27; nomor dicoba ditelepon sebelum rilis); halaman web `/privasi` dan `/ketentuan` tidak diubah (OQ-P21); teks Privasi dan toko tidak boleh mengklaim enkripsi data tugas (OQ-P14 ditunda). |
 | Identitas | Paket Dart `relaxplan`; ID aplikasi `id.my.relaxboss.relaxplan`; nama "Relaxplan" dipakai (OQ-P9); Android dulu. |
-| Versi dokumen | PRD 0.99, Architecture 1.32, Schema 0.29, Design 0.78, Rules 0.11, Workflow 1.1, progress 5.63, TODO-LATER 0.25. Web: Architecture 1.98, Schema 1.29, progress 2.12. |
+| Versi dokumen | PRD 0.99, Architecture 1.32, Schema 0.29, Design 0.78, Rules 0.11, Workflow 1.1, progress 5.64, TODO-LATER 0.25. Web: Architecture 1.98, Schema 1.29, progress 2.12. |
 
 > Task yang butuh uji manual atau konfirmasi founder tidak dianggap terverifikasi hanya karena catatannya sudah ditulis.
 
@@ -57,10 +57,10 @@ Fase 1: TASK-P001 s.d. P061 dan P063 **Done** (kecuali P062 di bawah).
 | TASK-P082 | Uji akhir semua fase (satu kali, setelah semua fitur selesai, melibatkan beberapa penguji): `flutter test` penuh, pengingat tidur dan Pomodoro di perangkat nyata, `privacy_audit`, aksesibilitas semua layar | Todo (setelah P144 s.d. P151 selesai) |
 | TASK-P144 | Animasi 1: widget bersama di `lib/shared/widgets` (`DrawnCheck`, `Floating`, `SoftRing`, `Staggered`, `CountUp`; `reduced(context)` dan kurva baru melengkapi `RbMotion` yang sudah ada, bukan menggantinya). Warna hanya token tema; Flutter bawaan. Tes: `test/shared` | **Done** (lolos uji; di-push founder 2026-12-19) |
 | TASK-P145 | Animasi 2: Bagi dengan AI: memuat (blok pil, sparkle, titik, langkah tiap 2,5 dtk, penutup lalu Pratinjau), sukses (lingkaran, centang, enam titik, Staggered), kerangka berdenyut. Tes: `test/features/planner` | **Done** (diuji founder dan di-push 2026-12-19; asumsi di OQ-P146 masih menunggu konfirmasi) |
-| TASK-P146 | Animasi 3: Onboarding, empat slide (loop tak hingga ke-1: bintang) | **Next** |
+| TASK-P146 | Animasi 3: Onboarding, empat slide (loop tak hingga ke-1: bintang) | **Doing** (dibangun 2026-12-19, menunggu uji founder; asumsi di OQ-P147). Tes: `test/features/onboarding` |
 | TASK-P147 | Animasi 4: Fokus (timer dari `endAt - now`, napas ring, pergantian fase, istirahat, sesi dihentikan, ringkasan; `wakelock_plus`) | Todo (setelah P144; OQ-P145) |
 | TASK-P148 | Animasi 5: Rekap donat, grafik batang; kartu berbagi (`share_plus`, `gal`) | Todo (setelah P144; bagian kartu berbagi menunggu OQ-P145) |
-| TASK-P149 | Animasi 6: Akun dan status sistem (galat umum = loop ke-3, pencarian kosong, lupa sandi, cek email, pengingat layar penuh; ikon statis) | Todo (setelah P144) |
+| TASK-P149 | Animasi 6: Akun dan status sistem (galat umum = loop ke-3, pencarian kosong, lupa sandi, cek email, pengingat layar penuh; ikon statis) | **Next** (tidak tergantung OQ; P147 dan P148 memuat bagian yang menunggu OQ-P145) |
 | TASK-P150 | Gerak mikro seluruh app (centang tugas, tombol \"+\", toast, pindah kartu Kanban, penanda Tracker, chip) | Todo (setelah P144) |
 | TASK-P151 | Ilustrasi meja belajar: `assets/illustrations/meja_belajar.svg`, `ThemedSvg` (ganti `#0A2244` ke `ink`, `#DED4FF` ke `soft`, cache per tema), empty state Beranda; paket `flutter_svg` dicatat di Architecture 12 | Todo (setelah P144) |
 
@@ -108,6 +108,7 @@ Hanya yang masih butuh keputusan. Baris panjang dipersingkat menjadi pokoknya; t
 | OQ-P100 | Rekap (mockup 44) (rinci di arsip) | P112 | Open |
 | OQ-P145 | Di luar PRD dan belum ada di pubspec: kartu berbagi rekap (`share_plus`, `gal`; terkait OQ-P100), `wakelock_plus` saat timer fokus. Perlu FR atau masuk `TODO-LATER.md`; tiap paket dicatat di Architecture 12 | P147 (wakelock), P148 (kartu berbagi) | Open |
 | OQ-P146 | Asumsi P145 (bukan di dokumen tugas, mohon dikonfirmasi): (a) "Batal" tetap tampil sepanjang memuat (dokumen: tampil setelah ~10 dtk bersama "Sebentar lagi ya"); (b) langkah ke-3 "Menghindari jam tidur" diganti "Menyesuaikan porsi tiap hari" karena AI tidak menerima data tidur (RULE-P082); (c) lingkaran sukses `tint` 72 dp (mockup 16 memakai `soft` 64 dp) dan panel memuat 200 dp (mockup 10: 144 dp) mengikuti dokumen tugas; (d) usulan yang tiba tertahan sekitar 850 ms di layar memuat sebelum Pratinjau; (e) gerak berulang saat memuat (denyut kerangka, kedip titik, sparkle) hanya selama layar itu tampil, bukan loop tak hingga ke-4 | - | Open |
+| OQ-P147 | Asumsi P146 (spesifikasi gerak per slide dari dokumen animasi tidak ada di repo; mohon dikonfirmasi atau kirim ulang): (a) semua slide: lingkaran penanda membesar 0,7 ke 1 (`easeOutBack`) sambil memudar, 500 ms, lalu judul dan keterangan muncul bergantian (`Staggered`), diputar ulang tiap slide tampil; (b) slide 4: tiga bintang `primary` berkedip (opasitas 0,35 sampai 1, periode 2,8 dtk, fase berbeda) di sekitar lingkaran; (c) slide 1 s.d. 3 tanpa gerak khusus per ikon (ikon panel masih sementara, OQ-P75) | P146 | Open |
 | OQ-P101 | Notifikasi belum aktif (mockup 46) (rinci di arsip) | P116 | Open |
 | OQ-P102 | Galat umum (mockup 47): kapan layar penuh dipakai (mis. 5xx dari server) dibanding ErrorAlert di tempat, dan peta kode ERR-xxx; kini hanya halaman `/server-error?code=` | P116 | Open |
 | OQ-P104 | Eisenhower (mockup 29), dibangun hanya tampilan (rinci di arsip) | P131 s.d. P133 | Open |
@@ -172,11 +173,11 @@ Simpan 5 entri terakhir, satu baris pendek tiap entri. Entri lama dipindah ke `a
 
 | Tanggal | Ringkasan |
 |---|---|
+| 2026-12-19 | P146 dibangun (panel Onboarding masuk dengan skala dan pudar, judul `Staggered`, bintang slide 4 berkedip = loop ke-1); OQ-P147 dicatat; menunggu uji. Next: P149. |
 | 2026-12-19 | P145 diuji dan di-push (founder); Done. Next: P146. |
 | 2026-12-19 | P144 lolos uji dan di-push (founder); Done. P145 dibangun (memuat, sukses, kerangka Bagi dengan AI; `SplitScreen` menahan Pratinjau ~850 ms); OQ-P146 dicatat; menunggu uji. Next: P146. |
 | 2026-12-19 | P144 dibangun (`DrawnCheck`, `Floating`, `SoftRing`, `Staggered`, `CountUp`, perluasan `RbMotion`); OQ-P144 diputuskan (Design 0.78, Rules 0.11); menunggu uji. Next: P145. |
 | 2026-12-19 | Founder menambah dokumen animasi dan ilustrasi sebagai task baru P144 s.d. P151; OQ-P144, OQ-P145 dicatat; P082 digeser. Belum ada kode. Next: P144. |
-| 2026-12-19 | P083 (permintaan founder): di tab Catatan tombol "+" bawah menjadi Tambah catatan (tab lain tetap Tambah tugas); tombol "+" di header Catatan dihapus (duplikat); lolos uji (founder); Done. Next: P082. |
 
 ---
 

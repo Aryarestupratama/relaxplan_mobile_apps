@@ -128,6 +128,9 @@ abstract final class RbIcons {
   static const IconData onboardingSplit = LucideIcons.calendarClock;
   static const IconData onboardingRest = LucideIcons.moonStar;
 
+  /// Bintang kecil yang berkedip di panel slide terakhir Onboarding (P146).
+  static const IconData onboardingStar = LucideIcons.star;
+
   // Status sinkron dan offline (CMP-P15, CMP-P16).
   static const IconData syncSaved = LucideIcons.check;
   static const IconData syncPending = LucideIcons.refreshCw;
