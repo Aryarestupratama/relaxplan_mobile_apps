@@ -1834,6 +1834,13 @@ abstract final class AppTexts {
   static String shareSessions(int n) => '$n sesi';
   static const String shareFocusUnit = 'fokus';
   static const String shareBestUnit = 'hari terbaik';
+  static const String shareTasksLabel = 'Yang selesai';
+  static const String shareSleepUnit = 'rata-rata tidur';
+  static const String shareSaved = 'Kartu tersimpan di galeri.';
+  static const String shareFailed =
+      'Kartu belum bisa dibagikan. Coba lagi, ya.';
+  static const String shareSaveFailed =
+      'Kartu belum bisa disimpan ke galeri. Coba lagi, ya.';
   static const String shareAppName = 'Relaxplan';
   static const String shareTagline = 'Atur tugas, tetap tenang.';
   static const String shareStyleTitle = 'Gaya kartu';

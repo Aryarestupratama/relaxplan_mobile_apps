@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Progress
-Version: 5.70 | Status: Living document | Last updated: 2026-12-19
+Version: 5.71 | Status: Living document | Last updated: 2026-12-19
 Owner: Founder (solo developer)
 
 Dibaca pertama setiap sesi (RULE-P001); prosedur kerja ada di `docs/Workflow.md`. Dokumen ini sengaja ringkas (target <= 12 KB): satu baris per task, hanya Pertanyaan Terbuka yang belum selesai, dan 5 entri log terakhir. Riwayat lengkap ada di `docs/archive/` (lihat bagian 7); baca hanya bila perlu menelusuri keputusan lama.
@@ -12,11 +12,11 @@ Dibaca pertama setiap sesi (RULE-P001); prosedur kerja ada di `docs/Workflow.md`
 |---|---|
 | Tahap | Fase 1 dibangun (TASK-P062 persiapan rilis tersisa, paling akhir). Fase 2 dibangun. Fase 3 (Catatan, Tracker belajar, Lampiran) dibangun; estimasi untuk Bagi dengan AI (P126 s.d. P129) selesai. **Fase 4 (Eisenhower dan Kanban) dimajukan sebelum rilis** (keputusan founder 2026-12-19; P105 dan P130 s.d. P135). **Rilis satu kali setelah semua fitur** (OQ-P28). |
 | Redesign UI | TASK-P083 (selaras mockup; mode di `Workflow.md` bagian 4) dikerjakan per kelompok. Semua kelompok yang diserahkan sampai 2026-12-18 selaras dan lolos uji founder; dibuka lagi bila mockup baru diserahkan. Rincian lama: `archive/task-board-2026-12-19.md`. |
-| Berikutnya | Paket animasi P144 s.d. P151. P144 s.d. P147 dan P149 s.d. P151 `Done`. Tidak ada task `Doing`. `Next`: **TASK-P148** (rekap dan kartu berbagi; OQ-P151b sudah diputuskan); P082 setelah P148, lalu P062. |
+| Berikutnya | Paket animasi P144 s.d. P151. P144 s.d. P147 dan P149 s.d. P151 `Done`. **TASK-P148 `Doing`** (menunggu uji founder; asumsi di OQ-P152). Setelah itu P082, lalu P062. |
 | Pemblokir | Tidak ada yang menunggu founder. OQ-P104 s.d. P106 dijawab bertahap oleh P131 s.d. P135 (bagian 4). |
 | Keputusan terbaru | 2026-12-13: navigasi bawah mengikuti desain Stitch (Beranda, Jadwal, "+", Fokus, Catatan; OQ-DP2). 2026-12-12: rilis menunggu semua fitur, tanpa rilis bertahap (OQ-P28; Fase 3 dan 4 dikerjakan sebelum rilis); teks tugas tidak melewati `CrisisDetector` (OQ-P5; RULE-P047 tidak berlaku); kontak asli Healing119.id dipakai (OQ-P27; nomor dicoba ditelepon sebelum rilis); halaman web `/privasi` dan `/ketentuan` tidak diubah (OQ-P21); teks Privasi dan toko tidak boleh mengklaim enkripsi data tugas (OQ-P14 ditunda). |
 | Identitas | Paket Dart `relaxplan`; ID aplikasi `id.my.relaxboss.relaxplan`; nama "Relaxplan" dipakai (OQ-P9); Android dulu. |
-| Versi dokumen | PRD 0.101, Architecture 1.34, Schema 0.29, Design 0.78, Rules 0.11, Workflow 1.1, progress 5.70, TODO-LATER 0.25. Web: Architecture 1.98, Schema 1.29, progress 2.12. |
+| Versi dokumen | PRD 0.101, Architecture 1.35, Schema 0.29, Design 0.78, Rules 0.12, Workflow 1.1, progress 5.71, TODO-LATER 0.25. Web: Architecture 1.98, Schema 1.29, progress 2.12. |
 
 > Task yang butuh uji manual atau konfirmasi founder tidak dianggap terverifikasi hanya karena catatannya sudah ditulis.
 
@@ -59,7 +59,7 @@ Fase 1: TASK-P001 s.d. P061 dan P063 **Done** (kecuali P062 di bawah).
 | TASK-P145 | Animasi 2: Bagi dengan AI: memuat (blok pil, sparkle, titik, langkah tiap 2,5 dtk, penutup lalu Pratinjau), sukses (lingkaran, centang, enam titik, Staggered), kerangka berdenyut. Tes: `test/features/planner` | **Done** (diuji founder dan di-push 2026-12-19; asumsi OQ-P146 dikonfirmasi 2026-12-19) |
 | TASK-P146 | Animasi 3: Onboarding, empat slide (loop tak hingga ke-1: bintang) | **Done** (di-push founder 2026-12-19; asumsi OQ-P147 dikonfirmasi 2026-12-19) |
 | TASK-P147 | Animasi 4: Fokus (timer dari `endAt - now`, napas ring, pergantian fase, istirahat, sesi dihentikan, ringkasan; `wakelock_plus`, FR-P053) | **Done** (di-push founder 2026-12-19; asumsi OQ-P151a dikonfirmasi) |
-| TASK-P148 | Animasi 5: Rekap donat, grafik batang; kartu berbagi (`share_plus`, `gal`; FR-P054) | **Next** (kartu berbagi: FR-P054, switch privasi OFF tiap dibuka) |
+| TASK-P148 | Animasi 5: Rekap (angka naik, donat), batang Fokus dan Tidur tumbuh; kartu berbagi nyata (`share_plus`, `gal`; FR-P054, RULE-P031 pengecualian). Tes: `test/features/stats` | **Doing** (menunggu uji founder; asumsi di OQ-P152) |
 | TASK-P149 | Animasi 6: Akun dan status sistem (galat umum = loop ke-3, pencarian kosong, lupa sandi, cek email, pengingat layar penuh; ikon statis) | **Done** (di-push founder 2026-12-19; asumsi OQ-P148 dikonfirmasi 2026-12-19) |
 | TASK-P150 | Gerak mikro seluruh app (centang tugas, tombol \"+\", toast, pindah kartu Kanban, penanda Tracker, chip) | **Done** (di-push founder 2026-12-19; asumsi OQ-P149 dikonfirmasi 2026-12-19) |
 | TASK-P151 | Ilustrasi meja belajar: `assets/illustrations/meja_belajar.svg`, `ThemedSvg` (ganti `#0A2244` ke `ink`, `#DED4FF` ke `soft`, cache per tema), empty state Beranda; paket `flutter_svg` dicatat di Architecture 12 | **Done** (di-push founder 2026-12-19; asumsi OQ-P150 dikonfirmasi 2026-12-19) |
@@ -88,7 +88,7 @@ Hanya indeks layar yang masih punya selisih terbuka; uraian lengkapnya ada di `a
 | SCR-P18 Ubah profil | 39 (2026-12-17) | Open: OQ-P25, OQ-P97 |
 | SCR-P42 Rekap minggu | 44 (2026-12-17) | Open: OQ-P100 |
 | Bagikan rekap | Tanpa nomor (2026-12-17) | Open: OQ-P100 |
-| Sheet Bagikan ke | Tanpa nomor (2026-12-17) | Open: OQ-P100 |
+| Sheet Bagikan ke | Tanpa nomor (2026-12-17) | Open: OQ-P100, OQ-P152a |
 | SCR-P09 Beranda offline | 45 (2026-12-17) | Menunggu uji |
 | SCR-P33 Notifikasi belum aktif | 46 (2026-12-18) | Open: OQ-P101 |
 | Galat umum | 47 (2026-12-18) | Open: OQ-P102 |
@@ -106,6 +106,7 @@ Hanya yang masih butuh keputusan. Baris panjang dipersingkat menjadi pokoknya; t
 |---|---|---|---|
 | OQ-P99 | Statistik (mockup 43) (rinci di arsip) | P111 | Open |
 | OQ-P100 | Rekap (mockup 44) (rinci di arsip) | P112 | Open |
+| OQ-P152 | Asumsi P148 (mohon dikonfirmasi): (a) sheet "Bagikan ke": "Salin gambar" dihapus (gambar ke papan klip tidak didukung tanpa plugin tambahan dan RULE-P031 melarang papan klip otomatis); Story, WhatsApp, Pesan, dan Lainnya semuanya membuka sheet bagikan sistem karena `share_plus` tidak bisa menuju aplikasi tertentu (usul: satukan jadi satu tombol); (b) efek sakelar tanpa mockup: Nama tugas = sampai tiga judul tugas selesai minggu ini, Data tidur = rata-rata tidur minggu ini, Namaku = nama akun; gaya Ringkas, Kategori, Fokus belum mengubah kartu (OQ-P100d); (c) Android 8 dan 9 (minSdk 26) mungkin gagal simpan ke galeri karena izin penyimpanan dihapus di manifest; yang tampil Snack gagal; (d) animasi: angka tengah donat Rekap naik dari 0 (`CountUp`), batang Fokus dan Tidur tumbuh 350 ms, donat tetap menyapu 350 ms; Statistik tanpa `CountUp`; (e) RULE-P031 diberi pengecualian kartu rekap (Rules 0.12) | P148 | Open |
 | OQ-P101 | Notifikasi belum aktif (mockup 46) (rinci di arsip) | P116 | Open |
 | OQ-P102 | Galat umum (mockup 47): kapan layar penuh dipakai (mis. 5xx dari server) dibanding ErrorAlert di tempat, dan peta kode ERR-xxx; kini hanya halaman `/server-error?code=` | P116 | Open |
 | OQ-P104 | Eisenhower (mockup 29), dibangun hanya tampilan (rinci di arsip) | P131 s.d. P133 | Open |
@@ -170,11 +171,11 @@ Simpan 5 entri terakhir, satu baris pendek tiap entri. Entri lama dipindah ke `a
 
 | Tanggal | Ringkasan |
 |---|---|
+| 2026-12-19 | P148 dibangun (kartu berbagi nyata dengan tiga sakelar OFF, bagikan dan simpan ke galeri, animasi Rekap dan batang); OQ-P152 dicatat; menunggu uji. Next: P082 setelah P148 diuji. |
 | 2026-12-19 | P147 di-push founder; Done. OQ-P151 diputuskan (gerak disetujui; kartu berbagi: Nama tugas, Data tidur, Namaku OFF tiap Bagikan dibuka). Next: P148. |
 | 2026-12-19 | Founder menjawab OQ-P145 s.d. P150 (wakelock dan kartu berbagi jadi FR-P053, FR-P054; asumsi P145 s.d. P151 dikonfirmasi). P147 dibangun lengkap dengan wakelock; OQ-P151 dicatat; menunggu uji. Next: P148. |
 | 2026-12-19 | P151 di-push founder; Done. Founder meminta daftar OQ animasi dulu sebelum lanjut. Next: P147 tanpa wakelock. |
 | 2026-12-19 | P150 di-push founder; Done. P151 dibangun (`meja_belajar.svg` dari PNG founder, `ThemedSvg`, `flutter_svg`, Beranda kosong); OQ-P150 dicatat; menunggu uji. Next: P147 tanpa wakelock. |
-| 2026-12-19 | P149 di-push founder; Done. P150 dibangun (centang tugas pop, tombol "+" tekan, `AppChip`, target seret Kanban, `ProgressBar` animatif); OQ-P149 dicatat; menunggu uji. Next: P151 (butuh SVG). |
 
 ---
 

@@ -5,11 +5,15 @@ import 'package:relaxplan/core/theme/rb_icons.dart';
 import 'package:relaxplan/core/theme/rb_radius.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 
-/// Sheet "Bagikan ke" untuk kartu rekap. Baru tampilan: memilih tujuan hanya
-/// menutup sheet dan mengembalikan `true`; tidak ada gambar yang dibuat,
-/// disalin, disimpan, atau dikirim (RULE-P031, OQ-P100d).
-Future<bool?> showShareTargetSheet(BuildContext context) {
-  return showModalBottomSheet<bool>(
+/// Pilihan di sheet "Bagikan ke": sheet bagikan sistem (pengguna memilih
+/// aplikasinya di sana) atau simpan ke galeri (FR-P054, OQ-P152).
+enum RecapShareAction { system, gallery }
+
+/// Sheet "Bagikan ke" untuk kartu rekap; mengembalikan pilihan pengguna, atau
+/// `null` bila ditutup. Gambar baru dibuat setelah pengguna memilih
+/// (RULE-P031).
+Future<RecapShareAction?> showShareTargetSheet(BuildContext context) {
+  return showModalBottomSheet<RecapShareAction>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
@@ -30,7 +34,8 @@ class _ShareTargetSheet extends StatelessWidget {
     final colors = context.rbColors;
     final text = context.rbText;
     final space = context.rbSpace;
-    void pick() => Navigator.of(context).pop(true);
+    void pickSystem() => Navigator.of(context).pop(RecapShareAction.system);
+    void pickGallery() => Navigator.of(context).pop(RecapShareAction.gallery);
 
     return SafeArea(
       child: SingleChildScrollView(
@@ -79,25 +84,19 @@ class _ShareTargetSheet extends StatelessWidget {
                   key: const Key('share_to_story'),
                   icon: RbIcons.shareStory,
                   label: AppTexts.shareStory,
-                  onTap: pick,
+                  onTap: pickSystem,
                 ),
                 _Target(
                   key: const Key('share_to_whatsapp'),
                   icon: RbIcons.shareChat,
                   label: AppTexts.shareWhatsApp,
-                  onTap: pick,
+                  onTap: pickSystem,
                 ),
                 _Target(
                   key: const Key('share_to_message'),
                   icon: RbIcons.mail,
                   label: AppTexts.shareMessage,
-                  onTap: pick,
-                ),
-                _Target(
-                  key: const Key('share_to_copy'),
-                  icon: RbIcons.shareCopy,
-                  label: AppTexts.shareCopyImage,
-                  onTap: pick,
+                  onTap: pickSystem,
                 ),
               ],
             ),
@@ -108,7 +107,7 @@ class _ShareTargetSheet extends StatelessWidget {
               contentPadding: EdgeInsets.zero,
               leading: const Icon(RbIcons.download),
               title: Text(AppTexts.shareSave, style: text.body),
-              onTap: pick,
+              onTap: pickGallery,
             ),
             Divider(height: 1, color: colors.hairline),
             ListTile(
@@ -116,7 +115,7 @@ class _ShareTargetSheet extends StatelessWidget {
               contentPadding: EdgeInsets.zero,
               leading: const Icon(RbIcons.shareMore),
               title: Text(AppTexts.shareOther, style: text.body),
-              onTap: pick,
+              onTap: pickSystem,
             ),
             SizedBox(height: space.md),
             Container(

@@ -22,6 +22,7 @@ import 'package:relaxplan/features/stats/state/week_stats.dart';
 import 'package:relaxplan/features/stats/ui/donut_painter.dart';
 import 'package:relaxplan/features/tasks/state/task_providers.dart';
 import 'package:relaxplan/shared/widgets/app_chip.dart';
+import 'package:relaxplan/shared/widgets/count_up.dart';
 import 'package:relaxplan/shared/widgets/surface_card.dart';
 
 /// Rekap minggu (SCR-P42, mockup 44, FR-P033): ringkasan minggu berjalan
@@ -306,7 +307,8 @@ class _RecapScreenState extends ConsumerState<RecapScreen> {
                   Column(
                     mainAxisSize: MainAxisSize.min,
                     children: <Widget>[
-                      Text('${stats.done}', style: text.h1),
+                      // Angka naik dari 0 bersama donat (hanya di Rekap).
+                      CountUp(value: stats.done, style: text.h1),
                       Text(AppTexts.recapDoneLabel, style: text.caption),
                     ],
                   ),

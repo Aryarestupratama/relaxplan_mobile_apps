@@ -10,6 +10,7 @@ import 'package:relaxplan/core/router/app_routes.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
+import 'package:relaxplan/core/theme/rb_motion.dart';
 import 'package:relaxplan/core/theme/rb_radius.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/features/settings/state/settings_providers.dart';
@@ -372,17 +373,33 @@ class _SleepStatsScreenState extends ConsumerState<SleepStatsScreen> {
                                           borderRadius: RbRadius.pill,
                                         ),
                                       )
-                                    : Container(
+                                    : TweenAnimationBuilder<double>(
                                         key: Key('sleep_stats_bar_$i'),
-                                        width: space.md,
-                                        height: math.max(
-                                          values[i]! / scale * _barArea,
-                                          space.sm,
+                                        tween: Tween<double>(
+                                          begin: 0,
+                                          end: math.max(
+                                            values[i]! / scale * _barArea,
+                                            space.sm,
+                                          ),
                                         ),
-                                        decoration: BoxDecoration(
-                                          color: colors.primary,
-                                          borderRadius: RbRadius.pill,
+                                        duration: RbMotion.resolve(
+                                          context,
+                                          RbMotion.fill,
                                         ),
+                                        curve: RbMotion.appear,
+                                        builder:
+                                            (
+                                              BuildContext context,
+                                              double h,
+                                              Widget? _,
+                                            ) => Container(
+                                              width: space.md,
+                                              height: h,
+                                              decoration: BoxDecoration(
+                                                color: colors.primary,
+                                                borderRadius: RbRadius.pill,
+                                              ),
+                                            ),
                                       ),
                               ),
                             ),

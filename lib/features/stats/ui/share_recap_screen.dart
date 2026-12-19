@@ -1,6 +1,9 @@
 import 'dart:async';
+import 'dart:typed_data';
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:relaxplan/core/db/app_database.dart';
@@ -10,18 +13,26 @@ import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
 import 'package:relaxplan/core/theme/rb_radius.dart';
+import 'package:relaxplan/features/auth/state/session_controller.dart';
+import 'package:relaxplan/features/auth/state/session_state.dart';
+import 'package:relaxplan/features/sleep/data/sleep_stats.dart';
+import 'package:relaxplan/features/sleep/state/sleep_log_providers.dart';
+import 'package:relaxplan/features/stats/data/recap_image_service.dart';
 import 'package:relaxplan/features/stats/state/stats_providers.dart';
 import 'package:relaxplan/features/stats/state/week_stats.dart';
 import 'package:relaxplan/features/stats/ui/donut_painter.dart';
 import 'package:relaxplan/features/stats/ui/share_target_sheet.dart';
+import 'package:relaxplan/features/tasks/data/task_values.dart';
 import 'package:relaxplan/features/tasks/state/task_providers.dart';
 import 'package:relaxplan/shared/widgets/app_chip.dart';
 import 'package:relaxplan/shared/widgets/snack.dart';
 import 'package:relaxplan/shared/widgets/surface_card.dart';
 
-/// Bagikan rekap: pratinjau kartu rekap dan pilihannya (lanjutan SCR-P42).
-/// Baru tampilan: gaya dan sakelar belum mengubah kartu, dan tidak ada yang
-/// dibagikan atau disimpan (RULE-P031, OQ-P100d).
+/// Bagikan rekap: pratinjau kartu rekap dan pilihannya (lanjutan SCR-P42,
+/// FR-P054). Pratinjau adalah gambar yang dibagikan: kartu yang sama direkam
+/// di perangkat setelah pengguna memilih tujuan (RULE-P031). Tiga sakelar
+/// (Nama tugas, Data tidur, Namaku) selalu OFF saat layar dibuka dan tidak
+/// diingat antar sesi (OQ-P151b); gaya belum mengubah kartu (OQ-P100d).
 class ShareRecapScreen extends ConsumerStatefulWidget {
   const ShareRecapScreen({super.key});
 
@@ -31,15 +42,66 @@ class ShareRecapScreen extends ConsumerStatefulWidget {
 
 class _ShareRecapScreenState extends ConsumerState<ShareRecapScreen> {
   int _style = 0;
+
+  /// Nama tugas, Data tidur, Namaku; OFF setiap layar dibuka.
   final List<bool> _show = <bool>[false, false, false];
+  final GlobalKey _cardKey = GlobalKey();
+  bool _busy = false;
 
-  void _soon() => Snack.show(context, AppTexts.settingsSoon);
+  /// Merekam kartu (termasuk latar halaman) menjadi PNG sekitar 1050 px.
+  Future<Uint8List?> _capture() async {
+    final RenderObject? box = _cardKey.currentContext?.findRenderObject();
+    if (box is! RenderRepaintBoundary) {
+      return null;
+    }
+    final ui.Image image = await box.toImage(pixelRatio: 4);
+    try {
+      final ByteData? data = await image.toByteData(
+        format: ui.ImageByteFormat.png,
+      );
+      return data?.buffer.asUint8List();
+    } finally {
+      image.dispose();
+    }
+  }
 
-  // Snack ditampilkan setelah sheet tertutup agar tidak tertutup olehnya.
+  Future<void> _run(RecapShareAction action) async {
+    if (_busy) {
+      return;
+    }
+    setState(() => _busy = true);
+    final RecapImageService service = ref.read(recapImageServiceProvider);
+    bool ok = false;
+    try {
+      final Uint8List? png = await _capture();
+      if (png != null) {
+        ok = action == RecapShareAction.gallery
+            ? await service.saveToGallery(png)
+            : await service.share(png, fileName: AppTexts.shareFileName);
+      }
+    } on Object {
+      ok = false;
+    }
+    if (!mounted) {
+      return;
+    }
+    setState(() => _busy = false);
+    if (!ok) {
+      Snack.show(
+        context,
+        action == RecapShareAction.gallery
+            ? AppTexts.shareSaveFailed
+            : AppTexts.shareFailed,
+      );
+    } else if (action == RecapShareAction.gallery) {
+      Snack.show(context, AppTexts.shareSaved);
+    }
+  }
+
   Future<void> _openTargets() async {
-    final bool? picked = await showShareTargetSheet(context);
-    if (picked == true && mounted) {
-      _soon();
+    final RecapShareAction? picked = await showShareTargetSheet(context);
+    if (picked != null && mounted) {
+      await _run(picked);
     }
   }
 
@@ -134,14 +196,16 @@ class _ShareRecapScreenState extends ConsumerState<ShareRecapScreen> {
               children: <Widget>[
                 FilledButton.icon(
                   key: const Key('share_send'),
-                  onPressed: () => unawaited(_openTargets()),
+                  onPressed: _busy ? null : () => unawaited(_openTargets()),
                   icon: const Icon(RbIcons.share),
                   label: const Text(AppTexts.shareAction),
                 ),
                 SizedBox(height: space.xs),
                 TextButton(
                   key: const Key('share_save'),
-                  onPressed: _soon,
+                  onPressed: _busy
+                      ? null
+                      : () => unawaited(_run(RecapShareAction.gallery)),
                   child: const Text(AppTexts.shareSave),
                 ),
               ],
@@ -175,13 +239,27 @@ class _ShareRecapScreenState extends ConsumerState<ShareRecapScreen> {
         )
         .length;
     final List<int> best = stats.bestDays;
+    // Data pribadi hanya dihitung bila sakelarnya dinyalakan.
+    final List<String> taskTitles = !_show[0]
+        ? const <String>[]
+        : _doneTitles(monday);
+    final int? sleepAverage = !_show[1]
+        ? null
+        : SleepStats.summarizeWeek(
+            ref.watch(sleepLogsProvider).value ?? const <SleepLog>[],
+            monday,
+          ).averageMinutes;
+    final SessionState session = ref.watch(sessionControllerProvider);
+    final String name = _show[2] && session is SignedIn
+        ? session.profile.name.trim()
+        : '';
     final String bestDay = switch (best.length) {
       0 => '–',
       1 => AppTexts.statsDayNames[best.first],
       _ => <String>[for (final int i in best) AppTexts.statsDays[i]].join(', '),
     };
 
-    return SurfaceCard(
+    final Widget card = SurfaceCard(
       key: const Key('share_preview'),
       child: Column(
         children: <Widget>[
@@ -199,6 +277,17 @@ class _ShareRecapScreenState extends ConsumerState<ShareRecapScreen> {
               ),
             ],
           ),
+          if (name.isNotEmpty) ...<Widget>[
+            SizedBox(height: space.xs),
+            Text(
+              name,
+              key: const Key('share_card_name'),
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: text.caption.copyWith(fontWeight: FontWeight.w700),
+            ),
+          ],
           SizedBox(height: space.md),
           SizedBox(
             width: 128,
@@ -275,6 +364,43 @@ class _ShareRecapScreenState extends ConsumerState<ShareRecapScreen> {
               ],
             ),
           ),
+          if (sleepAverage != null) ...<Widget>[
+            SizedBox(height: space.xs),
+            Row(
+              key: const Key('share_card_sleep'),
+              children: <Widget>[
+                _stat(
+                  AppTexts.statsDuration(sleepAverage * 60),
+                  AppTexts.shareSleepUnit,
+                ),
+              ],
+            ),
+          ],
+          if (taskTitles.isNotEmpty) ...<Widget>[
+            SizedBox(height: space.md),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Column(
+                key: const Key('share_card_tasks'),
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(
+                    AppTexts.shareTasksLabel,
+                    style: text.caption.copyWith(fontWeight: FontWeight.w700),
+                  ),
+                  for (final String title in taskTitles)
+                    Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: text.caption.copyWith(
+                        color: colors.textSecondary,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ],
           SizedBox(height: space.md),
           Text(
             AppTexts.shareAppName,
@@ -288,6 +414,36 @@ class _ShareRecapScreenState extends ConsumerState<ShareRecapScreen> {
         ],
       ),
     );
+    // Gambar yang dibagikan tidak ikut skala teks sistem; pratinjau sama
+    // dengan gambar itu.
+    return RepaintBoundary(
+      key: _cardKey,
+      child: ColoredBox(
+        color: colors.pageBg,
+        child: Padding(
+          padding: EdgeInsets.all(space.md),
+          child: MediaQuery.withNoTextScaling(child: card),
+        ),
+      ),
+    );
+  }
+
+  /// Sampai tiga judul tugas selesai minggu ini, yang terbaru dulu.
+  List<String> _doneTitles(DateTime monday) {
+    final List<Task> done =
+        (ref.watch(tasksProvider).value ?? const <Task>[])
+            .where(
+              (Task t) =>
+                  t.status == TaskStatus.done &&
+                  !t.isDeleted &&
+                  WeekStats.dayIndex(monday, t.completedAt) != null,
+            )
+            .toList()
+          ..sort(
+            (Task a, Task b) =>
+                (b.completedAt ?? '').compareTo(a.completedAt ?? ''),
+          );
+    return <String>[for (final Task t in done.take(3)) t.title];
   }
 
   Widget _stat(String value, String unit) {

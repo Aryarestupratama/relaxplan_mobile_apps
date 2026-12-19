@@ -9,6 +9,7 @@ import 'package:relaxplan/core/router/app_routes.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
+import 'package:relaxplan/core/theme/rb_motion.dart';
 import 'package:relaxplan/core/theme/rb_radius.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/features/stats/state/focus_stats.dart';
@@ -330,19 +331,32 @@ class _FocusTimeScreenState extends ConsumerState<FocusTimeScreen> {
               height: _barArea,
               child: Align(
                 alignment: Alignment.bottomCenter,
-                child: Container(
-                  width: space.md,
-                  height: future || seconds == 0
-                      ? space.lg
-                      : _barArea * fraction,
-                  decoration: BoxDecoration(
-                    color: future || seconds == 0 ? null : rb.primary,
-                    border: future || seconds == 0
-                        ? Border.all(color: rb.border)
-                        : null,
-                    borderRadius: RbRadius.pill,
-                  ),
-                ),
+                child: future || seconds == 0
+                    ? Container(
+                        width: space.md,
+                        height: space.lg,
+                        decoration: BoxDecoration(
+                          border: Border.all(color: rb.border),
+                          borderRadius: RbRadius.pill,
+                        ),
+                      )
+                    // Batang tumbuh dari 0 (350 ms); bila datanya berganti,
+                    // tumbuh dari tinggi yang sedang tampil. Pengurangan
+                    // gerak: langsung tinggi akhir (RULE-P055).
+                    : TweenAnimationBuilder<double>(
+                        tween: Tween<double>(begin: 0, end: _barArea * fraction),
+                        duration: RbMotion.resolve(context, RbMotion.fill),
+                        curve: RbMotion.appear,
+                        builder: (BuildContext context, double h, Widget? _) =>
+                            Container(
+                              width: space.md,
+                              height: h,
+                              decoration: BoxDecoration(
+                                color: rb.primary,
+                                borderRadius: RbRadius.pill,
+                              ),
+                            ),
+                      ),
               ),
             ),
             SizedBox(height: space.xs),
