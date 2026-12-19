@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
-import 'package:relaxplan/core/theme/rb_icons.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
+import 'package:relaxplan/shared/widgets/themed_svg.dart';
 
-/// Keadaan kosong Beranda (SCR-P09, mockup 9): lingkaran ilustrasi lavender,
+/// Keadaan kosong Beranda (SCR-P09, mockup 9): ilustrasi meja belajar (P151),
 /// pesan hangat, tombol utama "Tambah tugas", dan tombol teks "Bagi dengan
 /// AI". Ilustrasi bersifat dekoratif; keterangan placeholder di mockup tidak
 /// ditampilkan.
@@ -20,7 +20,6 @@ class HomeEmptyView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.rbColors;
     final text = context.rbText;
     final space = context.rbSpace;
 
@@ -28,21 +27,11 @@ class HomeEmptyView extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         SizedBox(height: space.lg),
-        ExcludeSemantics(
-          child: Center(
-            child: Container(
-              width: RbSize.homeEmptyIconCircle,
-              height: RbSize.homeEmptyIconCircle,
-              decoration: BoxDecoration(
-                color: colors.soft,
-                shape: BoxShape.circle,
-              ),
-              child: Icon(
-                RbIcons.bookOpen,
-                size: RbSize.homeEmptyIcon,
-                color: colors.primary,
-              ),
-            ),
+        const Center(
+          child: ThemedSvg(
+            asset: 'assets/illustrations/meja_belajar.svg',
+            width: RbSize.homeEmptyIllustrationWidth,
+            height: RbSize.homeEmptyIllustrationHeight,
           ),
         ),
         SizedBox(height: space.xl),

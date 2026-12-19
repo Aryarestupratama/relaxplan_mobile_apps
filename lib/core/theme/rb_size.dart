@@ -73,6 +73,10 @@ abstract final class RbSize {
   static const double homeEmptyIconCircle = 96;
   static const double homeEmptyIcon = 36;
 
+  /// Ilustrasi meja belajar di Beranda kosong (P151; rasio 925:600).
+  static const double homeEmptyIllustrationWidth = 240;
+  static const double homeEmptyIllustrationHeight = 156;
+
   /// Layar memuat Bagi dengan AI (mockup 10, TASK-P145): panel `tint` 200 dp
   /// berisi empat blok pil, satu sparkle, dan dua titik; serta baris
   /// kerangka (kartu, dua batang teks, dan pil).
