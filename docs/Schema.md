@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Schema
-Version: 0.29 | Status: Draft | Last updated: 2026-12-19
+Version: 0.30 | Status: Draft | Last updated: 2026-12-21
 Depends on: PRD Relaxplan Mobile, Architecture Relaxplan Mobile, Schema RelaxBoss (web) | Owner: Founder (solo developer)
 
 Label: `[Assumption]` bisa diubah. Migration server Fase 1 ditulis di TASK-P010 (repo web, `2026_12_06_000018` sampai `000024`); tabel lokal (bagian 3) sudah ada di kode sejak TASK-P030. Dokumen ini harus diperbarui mengikuti kode (RULE-P005). Kedalaman: **Lite**. Skema ini menambah tabel di database RelaxBoss yang sama (MySQL, Laravel); tabel pengguna, token, consent, dan lainnya tidak diubah kecuali dicatat di bawah. Dokumen ini juga memuat tabel **lokal** di perangkat (Drift).
@@ -230,6 +230,25 @@ Terpisah dari `ai_consent_*` milik RelaxMate (ADR-P16); tanpa kolom pilihan pela
 
 ---
 
+### ENT-P13 `relaxplan_event_reminders` (direncanakan; belum ada migration atau kode)
+
+Pengingat acara (FR-P055), **terpisah dari `relaxplan_tasks`**. Kolom bersama entitas sinkron mengikuti bagian 1. `[Assumption]` Semua kolom di bawah bisa berubah; tiap butir yang belum pasti ada di OQ-P155.
+
+| Kolom | Tipe | Keterangan |
+|---|---|---|
+| id | uuid PK | Dibuat klien |
+| user_id | FK | |
+| title | string | Batas panjang sama dengan judul tugas (`title_max_chars`) |
+| note | text nullable | Catatan opsional |
+| starts_on | date | Tanggal acara (waktu mengambang, ADR-P05) |
+| starts_at | time nullable | Kosong = seharian (pengingat pukul 09.00 seperti OQ-P24) |
+| reminder_offsets | json nullable | Menit sebelum acara; kosong = bawaan acara (usulan di OQ-P155, belum diputuskan) |
+| repeat_rule | json nullable | Aturan pengulangan (FR-P056); bentuk diputuskan setelah TASK-P157 |
+
+Disinkron sebagai entitas `event_reminder` (outbox seperti tugas; ADR-P19). Pengulangan tugas (FR-P056) menambah kolom `repeat_rule` (json, nullable) di ENT-P03; belum ada migration. Cermin lokal (Drift) bernama `event_reminders`, sengaja berbeda dari ENT-L03 `scheduled_reminders` (cache alarm) agar tidak rancu.
+
+---
+
 ## 3. Entitas Lokal (Drift, di perangkat)
 
 Tabel lokal untuk entitas yang disinkron mencerminkan kolom server (nama `camelCase` di Dart, `snake_case` di SQLite) tanpa `user_id` (satu akun per instalasi). Tabel yang sudah ada di kode (TASK-P030; skema versi 2 sejak TASK-P031, versi 3 sejak TASK-P040, versi 4 sejak TASK-P071): `categories`, `plans`, `tasks`, `subtasks`, `user_settings`, `outbox`, `sync_state`, `scheduled_reminders`, `focus_sessions`. Kolom Fase 2 untuk tugas (`start_time`, `end_time`) dan pengaturan (empat kolom Pomodoro) sudah ada; kolom Fase 3 dan 4 belum. Aturan penyimpanan lokal:
@@ -375,3 +394,4 @@ Objek di balasan `pull` menambah `updated_at` (ISO UTC 6 digit) di tingkat perub
 | 0.27 | 2026-12-19 | TASK-P135: bawaan `default_view` menjadi `schedule` (migration web `000035`, Drift); `list` tidak ditawarkan lagi. |
 | 0.28 | 2026-12-19 | ENT-P05 `theme` (FR-P036) dan Drift skema 12 direncanakan; belum ada migration atau kode. |
 | 0.29 | 2026-12-19 | TASK-P139: Drift skema 12 (`user_settings.theme`). Belum dijalankan. |
+| 0.30 | 2026-12-21 | ENT-P13 `relaxplan_event_reminders` direncanakan (FR-P055, FR-P056), disinkron; `repeat_rule` direncanakan juga di ENT-P03. Belum ada migration atau kode. Hanya dokumen. |

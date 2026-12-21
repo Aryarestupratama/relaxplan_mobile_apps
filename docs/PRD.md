@@ -1,5 +1,5 @@
 # Relaxplan Mobile - PRD
-Version: 0.101 | Status: Draft | Last updated: 2026-12-19
+Version: 0.102 | Status: Draft | Last updated: 2026-12-21
 Depends on: PRD RelaxBoss (web), PRD RelaxMate Mobile, Architecture RelaxBoss (web), Rules RelaxBoss (web) | Owner: Founder (solo developer)
 
 Label klaim: `[Verified]` = ada sumber yang dicek, `[Inference]` = kesimpulan dari konteks, `[Assumption]` = asumsi yang bisa diubah. Kedalaman: **Lite**.
@@ -84,6 +84,7 @@ Dokumen ini adalah PRD aplikasi To-Do + Pomodoro yang disebut di PRD RelaxMate M
 | **2 - Waktu dan istirahat** | Jadwal (minggu, bulan, timeline, deteksi bentrok); Pomodoro dengan jeda pengingat; pengingat tidur dan dialog bentrok jam tidur; kotak Notifikasi; pencarian | Must (rilis berikutnya) |
 | **3 - Belajar dan ringkasan** | Catatan belajar per tanggal dan tracker; lampiran file; statistik mingguan dan rekap; kategori kustom | Should |
 | **4 - Tampilan lain** | Tampilan Eisenhower (termasuk penilaian Penting dan Mendesak) dan Kanban | Could (dikerjakan sebelum rilis, keputusan founder 2026-12-19) |
+| **5 - Pengingat acara dan pengulangan** | Pengingat acara (tabel sendiri, sinkron) dan pengulangan untuk acara dan tugas (FR-P055, FR-P056) | Should (dikerjakan sebelum rilis, keputusan founder 2026-12-21) |
 | **Won't** | Lihat Non-goals | - |
 
 `[Assumption]` urutan fase mengikuti prioritas rangkuman awal: tinggi = to-do, skala prioritas, AI pembagi tugas, notifikasi HP; sedang = Pomodoro, pengingat tidur, lampiran; pelengkap = catatan belajar. Jadwal dengan deteksi bentrok masuk Fase 2 karena butuh jam pada tugas dan jam tidur. Pada Fase 1, pembagian AI membuat tugas per **hari** (tanpa jam), dengan estimasi menit.
@@ -169,6 +170,13 @@ Dokumen ini adalah PRD aplikasi To-Do + Pomodoro yang disebut di PRD RelaxMate M
 | FR-P025 | Pengingat tidur MUST mengirim notifikasi pada jam tidur dan notifikasi afirmasi **tanpa suara** di titik tengah tidur (jam tidur + setengah target tidur), dapat dimatikan terpisah. Jam tidur bawaan 21.00 dan target 8 jam (`[Assumption]`). | Must |
 | FR-P026 | Saat tugas dijadwalkan melewati jam tidur, aplikasi MUST menawarkan pilihan (geser ke pagi, pindah ke slot lain, tetap) sebagai saran; keputusan tetap di pengguna dan dialog tampil sekali per tugas. | Must |
 | FR-P027 | Kotak Notifikasi MUST menampilkan riwayat pengingat lokal 30 hari terakhir (disimpan di perangkat, tidak disinkron) dengan aksi Tunda dan Hapus. Pencarian MUST mencakup tugas dan (Fase 3) catatan serta nama lampiran. | Should |
+
+**Pengingat acara dan pengulangan (dikerjakan sebelum rilis; keputusan founder 2026-12-21)**
+
+| ID | Requirement | Prioritas |
+|---|---|---|
+| FR-P055 | Pengguna MAY membuat **pengingat acara** (rapat, kuliah, janji, atau acara apa pun) dengan judul, tanggal, jam (atau seharian), catatan opsional, dan selisih pengingat. Pengingat muncul sebagai notifikasi lokal, tetap muncul saat offline dan setelah HP dihidupkan ulang, dan memakai jatah jendela alarm yang sama dengan pengingat tugas (Architecture 6.3). Disimpan di tabel sendiri (Schema ENT-P13) dan **disinkron ke server** seperti tugas (offline-first). Dicatat di Kotak Notifikasi sebagai jenis baru (FR-P027). Pengingat acara **bukan tugas**: tidak punya status selesai dan tidak masuk progres harian, statistik, Eisenhower, Kanban, atau Bagi dengan AI. Belum tampil di timeline Jadwal; tampilannya menyusul dari mockup founder (fungsinya dibangun dulu). Keputusan founder 2026-12-21; ADR-P19. | Should |
+| FR-P056 | Pengingat acara dan tugas MAY berulang: harian, mingguan (dengan pilihan hari), bulanan, atau tahunan, dengan akhir (tanpa akhir, tanggal, atau jumlah kali). Pengulangan disimpan sebagai **aturan**, bukan salinan, dan dihitung dari tanggal awal. Bulanan pada tanggal 29 s.d. 31 jatuh pada hari terakhir bulan yang lebih pendek; tahunan 29 Februari jatuh pada 28 Februari di tahun biasa. Ubah dan hapus: "semua kemunculan" dan "kemunculan ini dan seterusnya"; "hanya yang ini" ditunda (TL-P45). Tugas berulang: kemunculan berikutnya dibuat saat tugas diselesaikan. Dibangun setelah spike TASK-P157 dan mengikuti hasilnya; harian dan mingguan lebih dulu. Tampilan pengulangan menyusul dari mockup (fungsinya dulu). ADR-P20 `[Assumption]`. | Should |
 
 **Belajar dan ringkasan (Fase 3)**
 
@@ -311,3 +319,4 @@ Rincian dan alasan per paket di Architecture bagian 12.
 | 0.99 | 2026-12-19 | FR-P036 (Tema warna): enam tema, pilihan disimpan di server, pratinjau berupa kartu, berlaku setelah "Terapkan tema" (OQ-P95 diputuskan founder). |
 | 0.100 | 2026-12-19 | FR-P053 (layar menyala saat timer Fokus) dan FR-P054 (kartu berbagi rekap, privasi bawaan mati): OQ-P145 diputuskan founder. |
 | 0.101 | 2026-12-19 | FR-P054 diperinci: data pribadi tidak tampil kecuali dinyalakan; tiga switch OFF tiap layar Bagikan dibuka (OQ-P151b diputuskan). |
+| 0.102 | 2026-12-21 | FR-P055 (pengingat acara, tabel sendiri, disinkron, bukan tugas) dan FR-P056 (pengulangan acara dan tugas, setelah spike) ditambahkan; Fase 5 dikerjakan sebelum rilis (keputusan founder). Hanya dokumen. |

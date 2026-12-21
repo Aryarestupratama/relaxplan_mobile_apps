@@ -1,14 +1,14 @@
 # Relaxplan Mobile - TODO Later
-Version: 0.25 | Last updated: 2026-12-15
+Version: 0.26 | Last updated: 2026-12-21
 Depends on: PRD Relaxplan Mobile, Rules Relaxplan Mobile | Owner: Founder (solo developer)
 
 Tempat menaruh ide di luar PRD (RULE-P003). Item di sini **bukan komitmen**: tidak boleh dikerjakan sebelum masuk PRD dengan ID FR dan prioritas. Format: ide, alasan, dan catatan yang perlu diputuskan lebih dulu.
 
 | ID | Ide | Alasan | Catatan |
 |---|---|---|---|
-| TL-P02 | Tugas berulang (kuliah mingguan, rapat rutin) | Mahasiswa punya jadwal berulang; belum ada di PRD | Butuh model data pengulangan dan aturan pengingat; menyentuh Schema dan sinkron |
+| TL-P02 | Tugas berulang (kuliah mingguan, rapat rutin) | Mahasiswa punya jadwal berulang; belum ada di PRD | Butuh model data pengulangan dan aturan pengingat; menyentuh Schema dan sinkron. Pengulangan acara dan tugas sudah masuk PRD (FR-P056) |
 | TL-P03 | Mode "hari berat": AI menyarankan mana yang didahulukan dan mana yang digeser | Ada di mockup Eisenhower dan rangkuman awal | Butuh FR dan keputusan apakah dihitung di server (AI) atau klien (aturan); terkait OQ-P1 |
-| TL-P04 | Kebiasaan sehat di luar sesi Pomodoro (minum air tiap 2 jam) | Baris "Kebiasaan sehat" ada di mockup Pengaturan | Menambah beban jendela pengingat (200) dan izin; tidak ada FR |
+| TL-P04 | Kebiasaan sehat di luar sesi Pomodoro (minum air tiap 2 jam) | Baris "Kebiasaan sehat" ada di mockup Pengaturan | Menambah beban jendela pengingat (200) dan izin; tidak ada FR. Dapat memakai pengulangan FR-P056 bila pengingat acara dibangun |
 | TL-P05 | Sinkron Google Calendar | Mahasiswa memakai kalender yang sudah ada | Butuh OAuth, kebijakan data, dan penanganan konflik; Non-goal rilis ini |
 | TL-P06 | Widget layar HP (tugas hari ini, timer) | Akses cepat tanpa membuka aplikasi | Modul native; judul tugas di layar utama perlu aturan privasi (OQ-P11) |
 | TL-P07 | Kolaborasi tugas kelompok (undang orang, avatar, komentar) | Ada di mockup Kanban dan Detail tugas | Mengubah model privasi dan kepemilikan secara mendasar; Non-goal rilis ini |
@@ -49,5 +49,6 @@ Tempat menaruh ide di luar PRD (RULE-P003). Item di sini **bukan komitmen**: tid
 | TL-P42 | Seret kartu hari di pratinjau Bagi dengan AI (pegangan di mockup 11) untuk memindahkan atau menukar hari | TASK-P083 hanya menyediakan "Pindahkan ke hari lain" (pemilih tanggal); arti seret belum ditulis (OQ-P55b) | Perlu keputusan: tukar tanggal, pindah ke tanggal kosong, atau urutan bagian |
 | TL-P43 | Lokasi pada tugas (mis. "Gedung B, R.204" di kartu Jadwal, mockup 13) | TASK-P083 tidak membangunnya: tidak ada kolom lokasi di PRD, Schema, atau server | Butuh keputusan PRD, migration server, skema Drift, dan isian di formulir |
 | TL-P44 | Isi tambahan di Kotak Notifikasi (mockup 27): "Sesi fokus selesai" (tab Tugas), "Jadwal dari AI siap" (hasil Bagi dengan AI), dan pengingat "Minum air dulu" (tab Istirahat) | TASK-P083 kelompok N tidak membangunnya (RULE-P056): Kotak Notifikasi hanya mencatat pengingat terjadwal `deadline`, `sleep`, `sleep_affirmation` (Architecture 6.30, OQ-P38c); notifikasi akhir sesi Fokus tidak punya kait pencatatan; hasil Bagi dengan AI bukan pengingat; pengingat minum air tidak ada di PRD (FR-P024 hanya saran saat istirahat) | Butuh keputusan PRD (terutama minum air dan jadwal berulang), saluran notifikasi baru (tingkat penting saluran tidak bisa diubah), cara mencatat ke inbox tanpa proses latar belakang (RULE-P032), dan penempatan tab |
+| TL-P45 | Pengecualian per kemunculan pada pengulangan (ubah atau hapus "hanya yang ini") | Pengguna sering memindahkan satu rapat tanpa mengubah seri | Butuh data pengecualian yang ikut sinkron dan keputusan tampilan; ditunda dari FR-P056 (ADR-P20) |
 
 - Indeks `focus_sessions` tidak dibuat pada migrasi 3 ke 4 (hanya pada pemasangan baru). Perbaiki pada kenaikan skema berikutnya (ditemukan saat TASK-P091).
