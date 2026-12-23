@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Architecture
-Version: 1.40 | Status: Draft | Last updated: 2026-12-21
+Version: 1.42 | Status: Draft | Last updated: 2026-12-23
 Depends on: PRD Relaxplan Mobile, Architecture RelaxMate Mobile, Architecture RelaxBoss (web), Schema Relaxplan Mobile, Rules Relaxplan Mobile | Owner: Founder (solo developer)
 
 Label: `[Verified]` ada sumber (untuk bagian yang disalin dari RelaxMate: Architecture RelaxMate Mobile), `[Inference]` kesimpulan, `[Assumption]` bisa diubah. **Belum ada kode Relaxplan**; semua yang tidak berlabel `[Verified]` adalah rencana dan harus diperbarui mengikuti kode begitu ada (bila berbeda dari kode, kode yang benar). Kedalaman: **Lite**. Dokumen ini hanya mengatur sisi mobile dan tambahan di backend. Subsistem AI (rotasi key, `ChatCompletionClient`, `CrisisDetector`), enkripsi, dan admin tetap di Architecture web dan tidak diulang.
@@ -1027,6 +1027,10 @@ Setiap layar punya status memuat, kosong, galat, sukses, dan offline (RULE-P053)
 
 ---
 
+### 6.74 Mode pengulangan bawaan (TASK-P161c) `[belum diuji di perangkat]`
+
+Seri acara sederhana (ADR-P21 butir 1) memakai `matchDateTimeComponents`: satu alarm per selisih (mingguan: per hari), kunci `event:<id>:rep:<hari|0>:<offset|day>:<n>`. Plugin menghitung bunyi pertama dari waktu sekarang, bukan tanggal awal, jadi seri hanya memakai mode ini bila tidak ada waktu cocok sebelum kemunculan pertamanya; selain itu tetap diperluas, lalu beralih saat aplikasi dibuka setelah syarat terpenuhi. Alarm berulang dibatalkan walau waktu tercatatnya sudah lewat; bunyi yang terlewat (maksimal 30 hari) dicatat ke Kotak Notifikasi.
+
 ### 6.73 Tugas berulang (TASK-P161b) `[belum diuji di perangkat]`
 
 Kolom Drift `tasks.repeat_rule` (skema 14; kursor sinkron dibuang). `TaskRepository.setStatus` ke Selesai membuat tugas berikutnya dalam transaksi yang sama; batal Selesai membuang lanjutan yang belum disentuh. JSON membawa `start` (tanggal awal seri) dan `from` (ID tugas sebelumnya, mencegah ganda). Kemunculan yang sudah lewat dilompati; subtugas dan lampiran tidak disalin (OQ-P161).
@@ -1282,3 +1286,4 @@ Alat pengembangan di luar aplikasi: Node.js untuk `tool/mock_api.mjs` dan `tool/
 | 1.39 | 2026-12-21 | 6.69: temuan sumber plugin untuk pengulangan (mode bawaan tidak memenuhi ADR-P20); spike P157 untuk beban dan restart. Hanya dokumen. |
 | 1.40 | 2026-12-21 | 6.69: hasil ukur beban penjadwalan (200 alarm = 14,6 dtk di Redmi Note 10S), hasil uji mode bawaan (andal), dan dampaknya. Hanya dokumen. |
 | 1.41 | 2026-12-23 | 6.70 (TASK-P159) dan ADR-P21 (pengulangan gabungan). |
+| 1.42 | 2026-12-23 | 6.74 (TASK-P161c). |

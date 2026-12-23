@@ -1,4 +1,5 @@
 import 'package:relaxplan/core/notifications/reminder_channel.dart';
+import 'package:relaxplan/core/notifications/repeat_rule.dart';
 
 /// Tugas belum selesai yang punya tenggat; masukan [ReminderPlanner].
 class ReminderTask {
@@ -60,7 +61,12 @@ class PlannedReminder {
     required this.body,
     required this.payload,
     this.taskId,
+    this.repeat,
   });
+
+  /// Terisi: satu alarm yang diulang sistem (mode bawaan plugin, ADR-P21);
+  /// [fireAt] adalah bunyi berikutnya.
+  final RepeatFreq? repeat;
 
   /// Kunci stabil, mis. `task:<id>:offset:60` atau `sleep:bedtime:<tanggal>`
   /// (Schema ENT-L03).

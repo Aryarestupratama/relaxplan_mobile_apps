@@ -3,17 +3,24 @@ import 'package:relaxplan/core/notifications/planned_reminder.dart';
 import 'package:relaxplan/core/notifications/reminder_planner.dart';
 import 'package:relaxplan/core/notifications/repeat_rule.dart';
 
-List<String> _dates(String rule, DateTime start, [int take = 4]) => RepeatRule.parse(
-  rule,
-)!.occurrences(start).take(take).map((d) => d.toIso8601String().substring(0, 10)).toList();
+List<String> _dates(String rule, DateTime start, [int take = 4]) =>
+    RepeatRule.parse(rule)!
+        .occurrences(start)
+        .take(take)
+        .map((d) => d.toIso8601String().substring(0, 10))
+        .toList();
 
-List<PlannedReminder> _plan(String rule, {String? offsets}) => ReminderPlanner.build(
+List<PlannedReminder> _plan(
+  String rule, {
+  String? offsets,
+  String startsOn = '2026-12-23',
+}) => ReminderPlanner.build(
   tasks: const <ReminderTask>[],
   events: <ReminderEvent>[
     ReminderEvent(
       id: 'a',
       title: 'Kuliah',
-      startsOn: '2026-12-23',
+      startsOn: startsOn,
       startsAt: '10:00',
       reminderOffsets: offsets,
       repeatRule: rule,
@@ -46,20 +53,24 @@ void main() {
 
   test('akhir menurut tanggal dan jumlah; aturan rusak diabaikan', () {
     final DateTime start = DateTime(2026, 12, 23);
-    expect(_dates('{"freq":"daily","until":"2026-12-24"}', start), hasLength(2));
+    expect(
+      _dates('{"freq":"daily","until":"2026-12-24"}', start),
+      hasLength(2),
+    );
     expect(_dates('{"freq":"daily","count":3}', start), hasLength(3));
     expect(RepeatRule.parse('bukan json'), isNull);
     expect(RepeatRule.parse('{"freq":"hourly"}'), isNull);
   });
 
-  test('seri tanpa akhir: 7 hari ke depan, maksimal dua selisih', () {
+  test('seri tanpa akhir yang mulai nanti: 7 kemunculan, dua selisih', () {
     final List<PlannedReminder> list = _plan(
       '{"freq":"daily"}',
       offsets: '1440,60,0',
+      startsOn: '2026-12-30',
     );
     expect(list, hasLength(14));
-    expect(list.first.fireAt, DateTime(2026, 12, 23, 9));
-    expect(list.first.key, 'event:a:2026-12-23:offset:60');
+    expect(list.first.fireAt, DateTime(2026, 12, 30, 9));
+    expect(list.first.key, 'event:a:2026-12-30:offset:60');
   });
 
   test('seri berakhir dijadwalkan seluruhnya', () {

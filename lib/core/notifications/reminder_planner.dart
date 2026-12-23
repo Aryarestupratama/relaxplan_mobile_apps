@@ -16,7 +16,8 @@ import 'package:relaxplan/core/time/floating_time.dart';
 /// - Acara (FR-P055): selisih milik acara, atau bawaan acara. Acara tidak
 ///   dibatasi jendela hari; bila melewati batas jumlah, yang terdekat
 ///   didahulukan. Seri mengikuti [RepeatRule]
-///   (TASK-P161a).
+///   (TASK-P161a). Seri sederhana memakai satu alarm berulang per hari dan
+///   selisih (TASK-P161c, ADR-P21 butir 1).
 /// - Tugas dengan jam: satu pengingat per selisih menit pada
 ///   `reminder_offsets` tugas itu, atau pada pengaturan global bila kosong
 ///   (bawaan 1 hari sebelum, 1 jam sebelum, saat tenggat).
@@ -104,6 +105,21 @@ abstract final class ReminderPlanner {
           offsets.length - AppConstants.dailyRepeatMaxOffsets,
         );
       }
+      if (rule != null) {
+        final List<PlannedReminder>? native = _nativeSeries(
+          event,
+          rule,
+          start,
+          time,
+          offsets,
+          now: now,
+          hideTitle: hideTitle,
+        );
+        if (native != null) {
+          result.addAll(native);
+          continue;
+        }
+      }
       // Seri berakhir dijadwalkan seluruhnya (dibatasi jatah total); seri
       // tanpa akhir hanya beberapa kemunculan berikutnya (ADR-P21).
       final int? ahead = rule == null || rule.isBounded
@@ -137,6 +153,108 @@ abstract final class ReminderPlanner {
     return result;
   }
 
+  /// Kunci pengingat yang alarmnya diulang sistem. Alarm seperti ini tetap
+  /// terdaftar walau waktu tembak tercatatnya sudah lewat.
+  static bool isRepeatingKey(String key) =>
+      key.startsWith('event:') && key.contains(':rep:');
+
+  /// Waktu pada periode sebelum ([step] -1) atau sesudah ([step] 1) [at].
+  /// Aman untuk bulanan karena mode bawaan hanya dipakai sampai tanggal 28.
+  static DateTime shiftPeriod(DateTime at, RepeatFreq freq, int step) {
+    return DateTime(
+      at.year + (freq == RepeatFreq.yearly ? step : 0),
+      at.month + (freq == RepeatFreq.monthly ? step : 0),
+      at.day +
+          switch (freq) {
+            RepeatFreq.daily => step,
+            RepeatFreq.weekly => 7 * step,
+            RepeatFreq.monthly || RepeatFreq.yearly => 0,
+          },
+      at.hour,
+      at.minute,
+    );
+  }
+
+  /// Seri sebagai alarm berulang, atau null bila harus diperluas. Syarat
+  /// (ADR-P21 butir 1): tanpa akhir; bulanan tanggal 1 s.d. 28; bukan 29
+  /// Februari; selisih tidak menyeberang bulan (bulanan dan tahunan). Plugin
+  /// berbunyi pada waktu cocok pertama setelah sekarang, jadi bunyi pertama
+  /// setiap alarm tidak boleh punya waktu cocok yang lebih awal.
+  static List<PlannedReminder>? _nativeSeries(
+    ReminderEvent event,
+    RepeatRule rule,
+    DateTime start,
+    ({int hour, int minute})? time,
+    List<int> offsets, {
+    required DateTime now,
+    required bool hideTitle,
+  }) {
+    final RepeatFreq freq = rule.freq;
+    if (rule.isBounded ||
+        (freq == RepeatFreq.monthly && start.day > 28) ||
+        (freq == RepeatFreq.yearly && start.month == 2 && start.day == 29)) {
+      return null;
+    }
+    final Set<int> distinct = <int>{
+      for (final int offset in offsets)
+        time == null ? offset ~/ AppConstants.minutesPerDay : offset,
+    };
+    final bool weekly = freq == RepeatFreq.weekly;
+    final int days = weekly && rule.weekdays.isNotEmpty
+        ? rule.weekdays.length
+        : 1;
+    final int wanted = days * distinct.length;
+    final Map<String, PlannedReminder> slots = <String, PlannedReminder>{};
+    if (wanted == 0) {
+      return const <PlannedReminder>[];
+    }
+    // Beberapa kemunculan pertama cukup untuk mengisi semua slot.
+    for (final DateTime date in rule.occurrences(start).take(60)) {
+      for (final PlannedReminder r in _occurrence(
+        event,
+        date,
+        time,
+        offsets,
+        repeating: true,
+        now: now,
+        hideTitle: hideTitle,
+      )) {
+        // Akhiran kunci kemunculan: `offset:<menit>` atau `day:<hari>`.
+        final String suffix = r.key
+            .split(':')
+            .reversed
+            .take(2)
+            .toList()
+            .reversed
+            .join(':');
+        final String key =
+            'event:${event.id}:rep:${weekly ? date.weekday : 0}:$suffix';
+        if (slots.containsKey(key)) {
+          continue;
+        }
+        final bool crossesMonth =
+            (freq == RepeatFreq.monthly || freq == RepeatFreq.yearly) &&
+            r.fireAt.month != date.month;
+        if (crossesMonth || shiftPeriod(r.fireAt, freq, -1).isAfter(now)) {
+          return null;
+        }
+        slots[key] = PlannedReminder(
+          key: key,
+          fireAt: r.fireAt,
+          channel: r.channel,
+          title: r.title,
+          body: r.body,
+          payload: r.payload,
+          repeat: freq,
+        );
+      }
+      if (slots.length >= wanted) {
+        return slots.values.toList();
+      }
+    }
+    return null;
+  }
+
   static List<PlannedReminder> _occurrence(
     ReminderEvent event,
     DateTime date,
@@ -148,7 +266,9 @@ abstract final class ReminderPlanner {
   }) {
     final String day = FloatingTime.formatDate(date);
     // Kunci acara sekali tetap sama dengan sebelumnya.
-    final String base = repeating ? 'event:${event.id}:$day' : 'event:${event.id}';
+    final String base = repeating
+        ? 'event:${event.id}:$day'
+        : 'event:${event.id}';
     final Set<String> seen = <String>{};
     final List<PlannedReminder> result = <PlannedReminder>[];
     for (final int offset in offsets) {

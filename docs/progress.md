@@ -12,7 +12,7 @@ Dibaca pertama setiap sesi (RULE-P001); prosedur kerja ada di `docs/Workflow.md`
 |---|---|
 | Tahap | Fase 1 dibangun (TASK-P062 persiapan rilis tersisa, paling akhir). Fase 2 dibangun. Fase 3 (Catatan, Tracker belajar, Lampiran) dibangun; estimasi untuk Bagi dengan AI (P126 s.d. P129) selesai. **Fase 4 (Eisenhower dan Kanban) dimajukan sebelum rilis** (keputusan founder 2026-12-19; P105 dan P130 s.d. P135). **Pengingat acara dan pengulangan juga sebelum rilis** (2026-12-21; P156 s.d. P161). **Rilis satu kali setelah semua fitur** (OQ-P28). |
 | Redesign UI | TASK-P083 (selaras mockup; mode di `Workflow.md` bagian 4) dikerjakan per kelompok. Semua kelompok yang diserahkan sampai 2026-12-18 selaras dan lolos uji founder; dibuka lagi bila mockup baru diserahkan. Rincian lama: `archive/task-board-2026-12-19.md`. |
-| Berikutnya | TASK-P155 dan TASK-P153 `Doing`, menunggu uji founder. **P161a** `Done`. **P161b** (tugas berulang) `Doing`, menunggu uji founder. `Next`: **TASK-P161c** (mode pengulangan bawaan); P163 (desain) menunggu mockup; P082 dan P062 tetap paling akhir. |
+| Berikutnya | TASK-P155 dan TASK-P153 `Doing`, menunggu uji founder. **P161b** `Done`. **P161c** (mode pengulangan bawaan) `Doing`, menunggu uji founder. `Next`: **TASK-P163** (UI pengulangan acara; `Blocked` sampai mockup diserahkan, tidak ada kandidat lain yang layak); P082 dan P062 tetap paling akhir. |
 | Pemblokir | Tidak ada yang menunggu founder. OQ-P104 s.d. P106 dijawab bertahap oleh P131 s.d. P135 (bagian 4). |
 | Keputusan terbaru | 2026-12-21: pengingat acara (tabel sendiri, notifikasi lokal, disinkron) dan pengulangan untuk acara dan tugas dikerjakan sebelum rilis (ADR-P19, ADR-P20; FR-P055, FR-P056); belum tampil di Jadwal, tampilan menyusul dari mockup. 2026-12-13: navigasi bawah mengikuti desain Stitch (Beranda, Jadwal, "+", Fokus, Catatan; OQ-DP2). 2026-12-12: rilis menunggu semua fitur, tanpa rilis bertahap (OQ-P28; Fase 3 dan 4 dikerjakan sebelum rilis); teks tugas tidak melewati `CrisisDetector` (OQ-P5; RULE-P047 tidak berlaku); kontak asli Healing119.id dipakai (OQ-P27; nomor dicoba ditelepon sebelum rilis); halaman web `/privasi` dan `/ketentuan` tidak diubah (OQ-P21); teks Privasi dan toko tidak boleh mengklaim enkripsi data tugas (OQ-P14 ditunda). |
 | Identitas | Paket Dart `relaxplan`; ID aplikasi `id.my.relaxboss.relaxplan`; nama "Relaxplan" dipakai (OQ-P9); Android dulu. |
@@ -64,8 +64,8 @@ Fase 1: TASK-P001 s.d. P061 dan P063 **Done** (kecuali P062 di bawah).
 | TASK-P160 | UI fungsional acara dengan komponen yang ada; tampilan final menunggu mockup (lalu kelompok P083). Termasuk tujuan ketukan notifikasi acara | **Done** (lolos tes dan uji founder 2026-12-23) |
 | TASK-P162 | TL-P24: penyegaran penuh pengingat hanya bila perlu, tetap memulihkan alarm hilang (200 alarm = 14,6 dtk) | **Done** (lolos tes dan uji founder 2026-12-23) |
 | TASK-P161a | Pengulangan **acara**: `RepeatRule`, perluasan kemunculan di `ReminderPlanner`, daftar menampilkan kemunculan berikutnya. Belum ada isian di form | **Done** (lolos tes dan uji founder 2026-12-23) |
-| TASK-P161b | Tugas berulang: kolom `repeat_rule` lokal dan sinkron, kemunculan berikutnya saat diselesaikan (termasuk Batalkan) | **Doing** (menunggu uji founder) |
-| TASK-P161c | Mode pengulangan bawaan plugin untuk seri sederhana (ADR-P21 butir 1); uji perangkat termasuk geser dari daftar terbaru | `Next` |
+| TASK-P161b | Tugas berulang: kolom `repeat_rule` lokal dan sinkron, kemunculan berikutnya saat diselesaikan (termasuk Batalkan) | **Done** (lolos tes dan uji founder 2026-12-23) |
+| TASK-P161c | Mode pengulangan bawaan plugin untuk seri sederhana (ADR-P21 butir 1); uji perangkat termasuk geser dari daftar terbaru | **Doing** (menunggu uji founder) |
 | TASK-P163 | Selaraskan UI pengingat acara dengan mockup founder (form, daftar, pintu masuk), ditambah isian pengulangan dan ubah atau hapus seri (FR-P056) | Blocked (menunggu mockup; setelah P161b) |
 | TASK-P082 | Uji akhir semua fase (satu kali, setelah semua fitur selesai, melibatkan beberapa penguji): `flutter test` penuh, pengingat tidur dan Pomodoro di perangkat nyata, `privacy_audit`, aksesibilitas semua layar | Todo (setelah P161; jalankan `flutter test` penuh dulu) |
 | TASK-P144 | Animasi 1: widget bersama di `lib/shared/widgets` (`DrawnCheck`, `Floating`, `SoftRing`, `Staggered`, `CountUp`; `reduced(context)` dan kurva baru melengkapi `RbMotion` yang sudah ada, bukan menggantinya). Warna hanya token tema; Flutter bawaan. Tes: `test/shared` | **Done** (lolos uji; di-push founder 2026-12-19) |
@@ -188,11 +188,11 @@ Simpan 5 entri terakhir, satu baris pendek tiap entri. Entri lama dipindah ke `a
 
 | Tanggal | Ringkasan |
 |---|---|
+| 2026-12-23 | P161b dikonfirmasi Done; P161c ditulis, menunggu uji founder. Next: P163 (menunggu mockup). |
 | 2026-12-23 | P161a Done; P161b ditulis (skema 14), menunggu uji founder. Next: P161c. |
 | 2026-12-23 | P162 Done; P161 dipecah; P161a ditulis; P163 (desain) ditambahkan. Next: P161b. |
 | 2026-12-23 | P160 Done; P162 ditulis (alarm penanda, penyegaran penuh bila jatuh tempo), menunggu uji founder. Next: P161. |
 | 2026-12-23 | P159 Done; P160 ditulis (Pengaturan > Acara saya), menunggu uji founder. Next: P162. |
-| 2026-12-23 | P158 dikonfirmasi Done; OQ-P155 dan OQ-P156 diputuskan; P159 ditulis, menunggu `build_runner`, tes, dan uji founder. Next: P160. |
 
 ---
 

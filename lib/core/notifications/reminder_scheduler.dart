@@ -8,6 +8,7 @@ import 'package:relaxplan/core/notifications/reminder_planner.dart';
 import 'package:relaxplan/core/notifications/reminder_platform.dart';
 import 'package:relaxplan/core/notifications/reminder_refresh_gate.dart';
 import 'package:relaxplan/core/notifications/reminder_store.dart';
+import 'package:relaxplan/core/notifications/repeat_rule.dart';
 
 /// Mencocokkan jadwal yang diinginkan ([ReminderPlanner]) dengan yang sudah
 /// dijadwalkan ke sistem, lalu membatalkan yang tidak perlu dan menjadwalkan
@@ -37,6 +38,9 @@ class ReminderScheduler {
   final DateTime Function() _clock;
   final ReminderInbox? _inbox;
   final ReminderRefreshGate? _refreshGate;
+
+  /// Sama dengan retensi Kotak Notifikasi.
+  static const Duration _missedRetention = Duration(days: 30);
 
   Future<void>? _running;
   bool _again = false;
@@ -119,7 +123,8 @@ class ReminderScheduler {
       if (plannedKeys.contains(row.key)) {
         continue;
       }
-      if (_isPending(row, now)) {
+      // Alarm berulang tetap hidup walau bunyi tercatatnya sudah lewat.
+      if (_isPending(row, now) || ReminderPlanner.isRepeatingKey(row.key)) {
         try {
           await _platform.cancel(row.notifId);
         } on Exception {
@@ -153,6 +158,8 @@ class ReminderScheduler {
       if (!full && row != null && row.signature == signature) {
         continue;
       }
+      // Bunyi berulang yang terjadi selagi aplikasi tertutup.
+      inboxDrafts.addAll(_missedRepeats(p, row, now));
       final bool scheduled;
       try {
         scheduled = await _platform.schedule(
@@ -165,6 +172,7 @@ class ReminderScheduler {
             payload: p.payload,
             hideOnLockscreen: input.hideTitleOnLockscreen,
             exact: caps.exactAlarmsAllowed,
+            repeat: p.repeat,
           ),
         );
       } on Exception {
@@ -213,7 +221,9 @@ class ReminderScheduler {
         inbox,
         now: now,
         openTaskIds: <String>{for (final ReminderTask t in input.tasks) t.id},
-        openEventIds: <String>{for (final ReminderEvent e in input.events) e.id},
+        openEventIds: <String>{
+          for (final ReminderEvent e in input.events) e.id,
+        },
         full: full,
         hide: input.hideTitleOnLockscreen,
         exact: caps.exactAlarmsAllowed,
@@ -286,6 +296,40 @@ class ReminderScheduler {
     }
   }
 
+  /// Kemunculan alarm berulang di antara bunyi tercatat [row] dan bunyi
+  /// berikutnya, untuk Kotak Notifikasi (ADR-P21). Kosong bila jam atau hari
+  /// seri sudah berubah.
+  List<InboxEntryDraft> _missedRepeats(
+    PlannedReminder p,
+    StoredReminder? row,
+    DateTime now,
+  ) {
+    final RepeatFreq? freq = p.repeat;
+    final DateTime? last = row == null ? null : DateTime.tryParse(row.fireAt);
+    if (freq == null || last == null) {
+      return const <InboxEntryDraft>[];
+    }
+    final DateTime oldest = now.subtract(_missedRetention);
+    final List<InboxEntryDraft> missed = <InboxEntryDraft>[];
+    DateTime at = ReminderPlanner.shiftPeriod(last, freq, 1);
+    while (at.isBefore(p.fireAt)) {
+      if (!at.isAfter(now) && at.isAfter(oldest)) {
+        missed.add(
+          InboxEntryDraft(
+            reminderKey: p.key,
+            fireAt: at,
+            channel: p.channel,
+            title: p.title,
+            body: p.body,
+            payload: p.payload,
+          ),
+        );
+      }
+      at = ReminderPlanner.shiftPeriod(at, freq, 1);
+    }
+    return at == p.fireAt ? missed : const <InboxEntryDraft>[];
+  }
+
   bool _isPending(StoredReminder row, DateTime now) {
     final DateTime? fireAt = DateTime.tryParse(row.fireAt);
     return fireAt != null && fireAt.isAfter(now);
@@ -308,7 +352,8 @@ class ReminderScheduler {
   }) {
     return ReminderHash.fingerprint(
       '${p.fireAt.toIso8601String()}|${p.channel.id}|${p.title}|${p.body}|'
-      '${hide ? 1 : 0}|${exact ? 1 : 0}|$timezoneId',
+      '${hide ? 1 : 0}|${exact ? 1 : 0}|$timezoneId'
+      '${p.repeat == null ? '' : '|${p.repeat!.name}'}',
     );
   }
 }

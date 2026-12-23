@@ -1,4 +1,5 @@
 import 'package:relaxplan/core/notifications/reminder_channel.dart';
+import 'package:relaxplan/core/notifications/repeat_rule.dart';
 
 /// Kemampuan perangkat yang memengaruhi cara penjadwalan.
 class ReminderCapabilities {
@@ -26,7 +27,11 @@ class ReminderRequest {
     required this.payload,
     required this.hideOnLockscreen,
     required this.exact,
+    this.repeat,
   });
+
+  /// Terisi: diulang sistem pada jam (dan hari atau tanggal) yang sama.
+  final RepeatFreq? repeat;
 
   final int notifId;
 

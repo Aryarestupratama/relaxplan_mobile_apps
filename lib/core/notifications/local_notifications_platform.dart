@@ -7,6 +7,7 @@ import 'package:relaxplan/core/notifications/focus_alarm_platform.dart';
 import 'package:relaxplan/core/notifications/reminder_channel.dart';
 import 'package:relaxplan/core/notifications/reminder_payload.dart';
 import 'package:relaxplan/core/notifications/reminder_platform.dart';
+import 'package:relaxplan/core/notifications/repeat_rule.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:timezone/data/latest.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
@@ -164,6 +165,15 @@ class LocalNotificationsPlatform
       title: request.title,
       body: request.body,
       payload: request.payload,
+      // Plugin menghitung bunyi pertama dari "sekarang", bukan dari
+      // [when]; `ReminderPlanner` hanya mengisi `repeat` bila keduanya sama.
+      matchDateTimeComponents: switch (request.repeat) {
+        null => null,
+        RepeatFreq.daily => DateTimeComponents.time,
+        RepeatFreq.weekly => DateTimeComponents.dayOfWeekAndTime,
+        RepeatFreq.monthly => DateTimeComponents.dayOfMonthAndTime,
+        RepeatFreq.yearly => DateTimeComponents.dateAndTime,
+      },
     );
     return true;
   }
