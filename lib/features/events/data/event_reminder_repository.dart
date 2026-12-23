@@ -1,9 +1,11 @@
 import 'package:drift/drift.dart';
 import 'package:relaxplan/core/config/app_constants.dart';
 import 'package:relaxplan/core/db/app_database.dart';
+import 'package:relaxplan/core/notifications/repeat_rule.dart';
 import 'package:relaxplan/core/sync/outbox.dart';
 import 'package:relaxplan/core/time/floating_time.dart';
 import 'package:relaxplan/features/events/data/event_reminder_sync_mapper.dart';
+import 'package:relaxplan/features/events/data/event_series.dart';
 
 /// Pengingat acara (FR-P055). Tulis lokal dan antrean dalam satu transaksi
 /// (RULE-P034).
@@ -92,17 +94,73 @@ class EventReminderRepository {
           throw StateError('Acara tidak ditemukan');
         }
       }
-      final EventReminder saved = await (_db.select(
-        _db.eventReminders,
-      )..where((e) => e.id.equals(eventId))).getSingle();
-      await _outbox.enqueue(
-        entity: SyncEntity.eventReminder,
-        op: SyncOp.upsert,
-        entityId: eventId,
-        data: eventReminderSyncData(saved),
-      );
+      await _enqueueUpsert(eventId);
       return eventId;
     });
+  }
+
+  /// Hapus "ini dan seterusnya": seri berakhir sehari sebelum [occurrence].
+  /// Pada kemunculan pertama atau acara tunggal, acaranya dihapus.
+  Future<void> endBefore(EventReminder event, String occurrence) {
+    final String? rule = event.repeatRule;
+    if (rule == null ||
+        RepeatRule.parse(rule) == null ||
+        occurrence.compareTo(event.startsOn) <= 0) {
+      return delete(event.id);
+    }
+    return _db.transaction(() async {
+      final int changed =
+          await (_db.update(_db.eventReminders)..where(
+                (e) => e.id.equals(event.id) & e.isDeleted.equals(false),
+              ))
+              .write(
+                EventRemindersCompanion(
+                  repeatRule: Value(EventSeries.truncated(rule, occurrence)),
+                  updatedAt: Value(_clock().toUtc().toIso8601String()),
+                ),
+              );
+      if (changed == 0) {
+        throw StateError('Acara tidak ditemukan');
+      }
+      await _enqueueUpsert(event.id);
+    });
+  }
+
+  /// Ubah "ini dan seterusnya": seri lama dipotong, lalu dibuat acara baru.
+  /// Keduanya dalam satu transaksi.
+  Future<void> splitSeries(
+    EventReminder event,
+    String occurrence, {
+    required String title,
+    required String startsOn,
+    String? startsAt,
+    String? note,
+    String? reminderOffsets,
+    String? repeatRule,
+  }) {
+    return _db.transaction(() async {
+      await endBefore(event, occurrence);
+      await save(
+        title: title,
+        startsOn: startsOn,
+        startsAt: startsAt,
+        note: note,
+        reminderOffsets: reminderOffsets,
+        repeatRule: Value<String?>(repeatRule),
+      );
+    });
+  }
+
+  Future<void> _enqueueUpsert(String id) async {
+    final EventReminder saved = await (_db.select(
+      _db.eventReminders,
+    )..where((e) => e.id.equals(id))).getSingle();
+    await _outbox.enqueue(
+      entity: SyncEntity.eventReminder,
+      op: SyncOp.upsert,
+      entityId: id,
+      data: eventReminderSyncData(saved),
+    );
   }
 
   Future<void> delete(String id) {

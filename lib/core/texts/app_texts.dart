@@ -472,6 +472,15 @@ abstract final class AppTexts {
   }
 
   static const String repeatLabel = 'Ulangi';
+  static const String seriesEditTitle = 'Ubah acara berulang';
+  static const String seriesDeleteTitle = 'Hapus acara berulang';
+  static const String seriesFollowing = 'Ini dan seterusnya';
+  static const String seriesAll = 'Semua kemunculan';
+  static String seriesMessage(String date) =>
+      '"Ini" adalah kemunculan $date.';
+  static const String deleteRepeatingTaskBody =
+      'Tugas ini dihapus dan pengulangannya berhenti. Kemunculan yang sudah '
+      'selesai tetap ada.';
   static const String repeatNone = 'Tidak';
   static const String repeatDaily = 'Harian';
   static const String repeatWeekly = 'Mingguan';

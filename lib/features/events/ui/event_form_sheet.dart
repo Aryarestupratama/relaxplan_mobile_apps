@@ -11,7 +11,9 @@ import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
 import 'package:relaxplan/core/time/floating_time.dart';
+import 'package:relaxplan/features/events/data/event_series.dart';
 import 'package:relaxplan/features/events/state/event_reminder_providers.dart';
+import 'package:relaxplan/features/events/ui/series_scope_dialog.dart';
 import 'package:relaxplan/features/tasks/ui/repeat_field.dart';
 import 'package:relaxplan/features/tasks/ui/task_labels.dart';
 import 'package:relaxplan/shared/widgets/app_bottom_sheet.dart';
@@ -22,19 +24,25 @@ import 'package:relaxplan/shared/widgets/snack.dart';
 
 /// Sheet tambah atau ubah acara.
 abstract final class EventFormSheet {
-  static Future<void> show(BuildContext context, {EventReminder? event}) {
+  /// [occurrence] adalah kemunculan yang dibuka dari daftar (acara berulang).
+  static Future<void> show(
+    BuildContext context, {
+    EventReminder? event,
+    String? occurrence,
+  }) {
     return AppBottomSheet.show<void>(
       context,
       title: event == null ? AppTexts.eventNew : AppTexts.eventEdit,
-      builder: (_) => _EventForm(event: event),
+      builder: (_) => _EventForm(event: event, occurrence: occurrence),
     );
   }
 }
 
 class _EventForm extends ConsumerStatefulWidget {
-  const _EventForm({this.event});
+  const _EventForm({this.event, this.occurrence});
 
   final EventReminder? event;
+  final String? occurrence;
 
   @override
   ConsumerState<_EventForm> createState() => _EventFormState();
@@ -50,9 +58,11 @@ class _EventFormState extends ConsumerState<_EventForm> {
   late final TextEditingController _note = TextEditingController(
     text: widget.event?.note,
   );
-  late String _date =
+  late final String _initialDate =
+      widget.occurrence ??
       widget.event?.startsOn ??
       FloatingTime.formatDate(ref.read(clockProvider)());
+  late String _date = _initialDate;
   late String? _time = widget.event?.startsAt;
   late bool _allDay = widget.event != null && widget.event?.startsAt == null;
   late Set<int> _offsets = _initialOffsets();
@@ -64,6 +74,14 @@ class _EventFormState extends ConsumerState<_EventForm> {
   String? _titleError;
   String? _formError;
   bool _busy = false;
+
+  /// Acara berulang yang dibuka pada kemunculan setelah yang pertama.
+  bool get _midSeries {
+    final EventReminder? event = widget.event;
+    return event != null &&
+        RepeatRule.parse(event.repeatRule) != null &&
+        _initialDate.compareTo(event.startsOn) > 0;
+  }
 
   Set<int> _defaults() => <int>{
     ..._allDay
@@ -163,24 +181,79 @@ class _EventFormState extends ConsumerState<_EventForm> {
     final String? offsets = isDefault
         ? null
         : (_offsets.toList()..sort((a, b) => b.compareTo(a))).join(',');
-    final String? repeatRule = _repeatDirty
+    final EventReminder? event = widget.event;
+    final bool midSeries = _midSeries;
+    final bool moved = _date != _initialDate;
+    SeriesScope scope = SeriesScope.all;
+    if (event != null && midSeries) {
+      final bool changed =
+          moved ||
+          _repeatDirty ||
+          title != event.title ||
+          time != event.startsAt ||
+          offsets != event.reminderOffsets ||
+          _note.text.trim() != (event.note ?? '');
+      if (!changed) {
+        Navigator.of(context).pop();
+        return;
+      }
+      final SeriesScope? picked = await showSeriesScopeDialog(
+        context,
+        title: AppTexts.seriesEditTitle,
+        message: AppTexts.seriesMessage(
+          TaskLabels.formDate(_initialDate, now: ref.read(clockProvider)()),
+        ),
+        allowAll: !moved,
+      );
+      if (picked == null || !mounted) {
+        return;
+      }
+      scope = picked;
+    }
+    final bool split = midSeries && scope == SeriesScope.following;
+    // "Semua" tanpa memindah tanggal mempertahankan tanggal awal seri.
+    final String startsOn = event != null && midSeries && !split && !moved
+        ? event.startsOn
+        : _date;
+    final String? previous = event?.repeatRule;
+    final String? repeatRule = split && previous != null
+        ? EventSeries.following(
+            rule: _repeat,
+            previous: previous,
+            startsOn: event!.startsOn,
+            occurrence: _initialDate,
+            newStart: _date,
+          )
+        : _repeatDirty
         ? _repeat?.encode()
-        : widget.event?.repeatRule;
+        : previous;
     setState(() => _busy = true);
     try {
-      await ref
-          .read(eventReminderRepositoryProvider)
-          .save(
-            id: widget.event?.id,
-            title: title,
-            startsOn: _date,
-            startsAt: time,
-            note: _note.text,
-            reminderOffsets: offsets,
-            repeatRule: _repeatDirty
-                ? Value<String?>(repeatRule)
-                : const Value<String?>.absent(),
-          );
+      final repository = ref.read(eventReminderRepositoryProvider);
+      if (event != null && split) {
+        await repository.splitSeries(
+          event,
+          _initialDate,
+          title: title,
+          startsOn: startsOn,
+          startsAt: time,
+          note: _note.text,
+          reminderOffsets: offsets,
+          repeatRule: repeatRule,
+        );
+      } else {
+        await repository.save(
+          id: event?.id,
+          title: title,
+          startsOn: startsOn,
+          startsAt: time,
+          note: _note.text,
+          reminderOffsets: offsets,
+          repeatRule: _repeatDirty
+              ? Value<String?>(repeatRule)
+              : const Value<String?>.absent(),
+        );
+      }
     } on Object {
       if (mounted) {
         setState(() => _busy = false);
@@ -198,7 +271,7 @@ class _EventFormState extends ConsumerState<_EventForm> {
         ReminderEvent(
           id: 'cek',
           title: title,
-          startsOn: _date,
+          startsOn: startsOn,
           startsAt: time,
           reminderOffsets: offsets,
           repeatRule: repeatRule,
@@ -214,18 +287,42 @@ class _EventFormState extends ConsumerState<_EventForm> {
   }
 
   Future<void> _delete(EventReminder event) async {
-    final bool confirmed = await AppConfirmDialog.show(
-      context,
-      title: AppTexts.eventDeleteTitle,
-      message: AppTexts.eventDeleteMessage(event.title),
-      confirmLabel: AppTexts.delete,
-      destructive: true,
-    );
-    if (!confirmed || !mounted) {
+    SeriesScope scope = SeriesScope.all;
+    if (_midSeries) {
+      final SeriesScope? picked = await showSeriesScopeDialog(
+        context,
+        title: AppTexts.seriesDeleteTitle,
+        message: AppTexts.seriesMessage(
+          TaskLabels.formDate(_initialDate, now: ref.read(clockProvider)()),
+        ),
+        destructive: true,
+      );
+      if (picked == null) {
+        return;
+      }
+      scope = picked;
+    } else {
+      final bool confirmed = await AppConfirmDialog.show(
+        context,
+        title: AppTexts.eventDeleteTitle,
+        message: AppTexts.eventDeleteMessage(event.title),
+        confirmLabel: AppTexts.delete,
+        destructive: true,
+      );
+      if (!confirmed) {
+        return;
+      }
+    }
+    if (!mounted) {
       return;
     }
     try {
-      await ref.read(eventReminderRepositoryProvider).delete(event.id);
+      final repository = ref.read(eventReminderRepositoryProvider);
+      if (scope == SeriesScope.following) {
+        await repository.endBefore(event, _initialDate);
+      } else {
+        await repository.delete(event.id);
+      }
     } on Object {
       if (mounted) {
         Snack.show(context, AppTexts.eventSaveFailed);

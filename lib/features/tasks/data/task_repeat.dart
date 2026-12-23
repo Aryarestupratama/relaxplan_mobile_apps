@@ -5,7 +5,8 @@ import 'package:relaxplan/core/time/floating_time.dart';
 
 /// Kemunculan berikutnya tugas berulang (FR-P056, ADR-P20). `repeat_rule`
 /// membawa dua kunci tambahan: `start` (tanggal awal seri, agar dihitung
-/// dari sana dan `count` berlaku) dan `from` (ID tugas sebelumnya).
+/// dari sana dan `count` berlaku) dan `from` (ID tugas sebelumnya). `slot`
+/// adalah tanggal asli kemunculan yang tenggatnya dipindah pengguna.
 abstract final class TaskRepeat {
   /// Null bila tidak berulang, tanpa tenggat, atau seri sudah berakhir.
   /// Kemunculan yang sudah lewat sebelum [today] dilompati (OQ-P161).
@@ -27,16 +28,17 @@ abstract final class TaskRepeat {
     if (anchor == null) {
       return null;
     }
+    final Object? slot = json['slot'];
+    final String current = slot is String ? slot : dueDate;
     for (final DateTime date in rule.occurrences(anchor)) {
       final String day = FloatingTime.formatDate(date);
-      if (day.compareTo(dueDate) > 0 && day.compareTo(today) >= 0) {
+      if (day.compareTo(current) > 0 && day.compareTo(today) >= 0) {
         return (
           date: day,
-          rule: jsonEncode(<String, Object?>{
-            ...json,
-            'start': start,
-            'from': id,
-          }),
+          rule: jsonEncode(
+            <String, Object?>{...json, 'start': start, 'from': id}
+              ..remove('slot'),
+          ),
         );
       }
     }
@@ -66,10 +68,32 @@ abstract final class TaskRepeat {
         previousDueDate == dueDate;
     final Object? start = old['start'];
     final Object? from = old['from'];
+    final Object? slot = old['slot'];
     return jsonEncode(<String, Object?>{
       ...rule.toMap(),
       if (keepStart && start is String) 'start': start,
+      if (keepStart && slot is String) 'slot': slot,
       if (from is String) 'from': from,
+    });
+  }
+
+  /// `repeat_rule` saat hanya tenggat yang dipindah: yang bergeser cuma
+  /// kemunculan ini, seri tetap dihitung dari jadwal lama (OQ-P163).
+  static String? moved({
+    required String? previous,
+    required String? previousDueDate,
+  }) {
+    if (previous == null ||
+        previousDueDate == null ||
+        RepeatRule.parse(previous) == null) {
+      return previous;
+    }
+    final Map<String, Object?> json =
+        jsonDecode(previous) as Map<String, Object?>;
+    return jsonEncode(<String, Object?>{
+      ...json,
+      'start': json['start'] ?? previousDueDate,
+      'slot': json['slot'] ?? previousDueDate,
     });
   }
 

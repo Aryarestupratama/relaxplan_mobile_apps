@@ -722,7 +722,9 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
     final bool confirmed = await AppConfirmDialog.show(
       context,
       title: AppTexts.deleteTaskTitle,
-      message: AppTexts.deleteTaskBody,
+      message: RepeatRule.parse(task.repeatRule) == null
+          ? AppTexts.deleteTaskBody
+          : AppTexts.deleteRepeatingTaskBody,
       confirmLabel: AppTexts.delete,
       destructive: true,
     );

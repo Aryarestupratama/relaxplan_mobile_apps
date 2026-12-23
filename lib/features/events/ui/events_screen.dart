@@ -69,7 +69,13 @@ class EventsScreen extends ConsumerWidget {
         padding: EdgeInsets.only(bottom: space.cardGap),
         child: SurfaceCard(
           key: Key('event_${event.id}'),
-          onTap: () => unawaited(EventFormSheet.show(context, event: event)),
+          onTap: () => unawaited(
+            EventFormSheet.show(
+              context,
+              event: event,
+              occurrence: shown[event.id],
+            ),
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[

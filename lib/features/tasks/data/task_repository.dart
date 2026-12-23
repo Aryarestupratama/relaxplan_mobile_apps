@@ -154,7 +154,14 @@ class TaskRepository {
       final Value<String?> repeatRule = dueDate == null
           ? const Value<String?>(null)
           : repeat == null
-          ? const Value<String?>.absent()
+          ? old.dueDate == dueDate
+                ? const Value<String?>.absent()
+                : Value<String?>(
+                    TaskRepeat.moved(
+                      previous: old.repeatRule,
+                      previousDueDate: old.dueDate,
+                    ),
+                  )
           : Value<String?>(
               TaskRepeat.edited(
                 rule: repeat.rule,

@@ -11,6 +11,7 @@ class RepeatRule {
     this.weekdays = const <int>{},
     this.until,
     this.count,
+    this.monthDay,
   });
 
   final RepeatFreq freq;
@@ -21,6 +22,10 @@ class RepeatRule {
 
   /// Jumlah kemunculan, termasuk yang pertama.
   final int? count;
+
+  /// Tanggal dalam bulan (kunci `day`) bila berbeda dari tanggal awal; dipakai
+  /// seri pecahan agar jangkar 29 s.d. 31 tidak hilang.
+  final int? monthDay;
 
   bool get isBounded => until != null || count != null;
 
@@ -33,6 +38,9 @@ class RepeatRule {
         'weekdays': weekdays.toList()..sort(),
       if (end != null) 'until': end.toIso8601String().substring(0, 10),
       if (count != null) 'count': count,
+      if ((freq == RepeatFreq.monthly || freq == RepeatFreq.yearly) &&
+          monthDay != null)
+        'day': monthDay,
     };
   }
 
@@ -55,6 +63,7 @@ class RepeatRule {
       final Object? days = json['weekdays'];
       final Object? until = json['until'];
       final Object? count = json['count'];
+      final Object? day = json['day'];
       final DateTime? end = until is String
           ? DateTime.tryParse('${until}T00:00:00Z')
           : null;
@@ -67,6 +76,7 @@ class RepeatRule {
         },
         until: end,
         count: count is int && count > 0 ? count : null,
+        monthDay: day is int && day >= 1 && day <= 31 ? day : null,
       );
     } on FormatException {
       return null;
@@ -77,14 +87,15 @@ class RepeatRule {
   Iterable<DateTime> occurrences(DateTime start) sync* {
     final DateTime first = DateTime.utc(start.year, start.month, start.day);
     final Set<int> days = weekdays.isEmpty ? <int>{first.weekday} : weekdays;
+    final int dayOfMonth = monthDay ?? first.day;
     int emitted = 0;
     // Batas putaran: sekitar 50 tahun untuk harian.
     for (int i = 0; i < 20000; i++) {
       final DateTime date = switch (freq) {
         RepeatFreq.daily ||
         RepeatFreq.weekly => first.add(Duration(days: i)),
-        RepeatFreq.monthly => _clamped(first.year, first.month + i, first.day),
-        RepeatFreq.yearly => _clamped(first.year + i, first.month, first.day),
+        RepeatFreq.monthly => _clamped(first.year, first.month + i, dayOfMonth),
+        RepeatFreq.yearly => _clamped(first.year + i, first.month, dayOfMonth),
       };
       final DateTime? end = until;
       if ((end != null && date.isAfter(end)) || date.year > 9999) {
