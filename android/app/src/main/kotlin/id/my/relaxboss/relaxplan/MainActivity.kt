@@ -1,6 +1,8 @@
 package id.my.relaxboss.relaxplan
 
+import android.app.AlarmManager
 import android.app.KeyguardManager
+import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.os.Build
@@ -64,6 +66,45 @@ class MainActivity : FlutterActivity() {
                     else -> result.notImplemented()
                 }
             }
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "relaxplan/reminder_refresh")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "isDue" -> result.success(isRefreshDue())
+                    "mark" -> {
+                        markRefreshed()
+                        result.success(null)
+                    }
+                    else -> result.notImplemented()
+                }
+            }
+    }
+
+    /**
+     * Penanda penyegaran pengingat (TASK-P162): satu alarm jauh di depan
+     * tanpa penerima. Bila hilang, alarm aplikasi kemungkinan ikut terbuang.
+     */
+    private fun sentinel(flag: Int): PendingIntent? = PendingIntent.getBroadcast(
+        this,
+        0,
+        Intent("$packageName.REMINDER_SENTINEL").setPackage(packageName),
+        flag or PendingIntent.FLAG_IMMUTABLE,
+    )
+
+    private fun isRefreshDue(): Boolean {
+        val last = getSharedPreferences("reminder_refresh", Context.MODE_PRIVATE)
+            .getLong("last", 0L)
+        val age = System.currentTimeMillis() - last
+        return sentinel(PendingIntent.FLAG_NO_CREATE) == null ||
+            age < 0 || age >= AlarmManager.INTERVAL_DAY
+    }
+
+    private fun markRefreshed() {
+        val now = System.currentTimeMillis()
+        val pending = sentinel(PendingIntent.FLAG_UPDATE_CURRENT) ?: return
+        val alarms = getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        alarms.set(AlarmManager.RTC, now + 365 * AlarmManager.INTERVAL_DAY, pending)
+        getSharedPreferences("reminder_refresh", Context.MODE_PRIVATE)
+            .edit().putLong("last", now).apply()
     }
 
     private fun checkLaunch(intent: Intent?) {

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:relaxplan/core/notifications/planned_reminder.dart';
 import 'package:relaxplan/core/notifications/reminder_hash.dart';
 import 'package:relaxplan/core/notifications/reminder_inbox.dart';
@@ -5,6 +6,7 @@ import 'package:relaxplan/core/notifications/reminder_payload.dart';
 import 'package:relaxplan/core/notifications/reminder_plan_input.dart';
 import 'package:relaxplan/core/notifications/reminder_planner.dart';
 import 'package:relaxplan/core/notifications/reminder_platform.dart';
+import 'package:relaxplan/core/notifications/reminder_refresh_gate.dart';
 import 'package:relaxplan/core/notifications/reminder_store.dart';
 
 /// Mencocokkan jadwal yang diinginkan ([ReminderPlanner]) dengan yang sudah
@@ -26,6 +28,7 @@ class ReminderScheduler {
     required this._loadInput,
     required this._clock,
     this._inbox,
+    this._refreshGate,
   });
 
   final ReminderPlatform _platform;
@@ -33,6 +36,7 @@ class ReminderScheduler {
   final Future<ReminderPlanInput> Function() _loadInput;
   final DateTime Function() _clock;
   final ReminderInbox? _inbox;
+  final ReminderRefreshGate? _refreshGate;
 
   Future<void>? _running;
   bool _again = false;
@@ -43,8 +47,9 @@ class ReminderScheduler {
   /// Menghitung ulang jadwal. Panggilan saat putaran berjalan bergabung ke
   /// putaran itu dan memicu satu putaran lanjutan.
   ///
-  /// Putaran pertama setiap proses, perubahan zona waktu, dan [force]
-  /// menjadwalkan ulang SEMUA pengingat (idempoten, ID sama menggantikan):
+  /// Perubahan zona waktu, [force], dan putaran pertama proses yang menurut
+  /// [ReminderRefreshGate] sudah jatuh tempo menjadwalkan ulang SEMUA
+  /// pengingat (idempoten, ID sama menggantikan):
   /// ini memulihkan alarm yang hilang karena hentikan paksa, pembersih
   /// sistem, atau pencabutan izin alarm tepat waktu.
   Future<void> replan({bool force = false}) {
@@ -83,7 +88,13 @@ class ReminderScheduler {
     final bool timezoneChanged =
         _lastTimezone != null && _lastTimezone != caps.timezoneId;
     _lastTimezone = caps.timezoneId;
-    final bool full = force || timezoneChanged || !_refreshedOnce;
+    final ReminderRefreshGate? gate = _refreshGate;
+    final bool full =
+        force ||
+        timezoneChanged ||
+        (!_refreshedOnce && (gate == null || await gate.isDue()));
+    final Stopwatch watch = Stopwatch()..start();
+    bool failed = false;
 
     final ReminderPlanInput input = await _loadInput();
     final DateTime now = _clock();
@@ -137,6 +148,7 @@ class ReminderScheduler {
         p,
         hide: input.hideTitleOnLockscreen,
         exact: caps.exactAlarmsAllowed,
+        timezoneId: caps.timezoneId,
       );
       if (!full && row != null && row.signature == signature) {
         continue;
@@ -157,6 +169,7 @@ class ReminderScheduler {
         );
       } on Exception {
         // Tidak dicatat sebagai terjadwal, jadi dicoba lagi nanti.
+        failed = true;
         continue;
       }
       if (!scheduled) {
@@ -207,6 +220,16 @@ class ReminderScheduler {
       ),
     );
     _refreshedOnce = true;
+    if (full && !failed) {
+      await gate?.markRefreshed();
+    }
+    // Hanya jumlah dan durasi (RULE-P040).
+    if (kDebugMode) {
+      debugPrint(
+        'reminder replan: full=$full scheduled=${upserts.length} '
+        'ms=${watch.elapsedMilliseconds}',
+      );
+    }
   }
 
   /// Penundaan dari Kotak Notifikasi: yang tugasnya sudah selesai, dihapus,
@@ -281,10 +304,11 @@ class ReminderScheduler {
     PlannedReminder p, {
     required bool hide,
     required bool exact,
+    required String timezoneId,
   }) {
     return ReminderHash.fingerprint(
       '${p.fireAt.toIso8601String()}|${p.channel.id}|${p.title}|${p.body}|'
-      '${hide ? 1 : 0}|${exact ? 1 : 0}',
+      '${hide ? 1 : 0}|${exact ? 1 : 0}|$timezoneId',
     );
   }
 }

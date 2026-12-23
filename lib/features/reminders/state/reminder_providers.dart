@@ -6,6 +6,7 @@ import 'package:relaxplan/core/notifications/local_notifications_platform.dart';
 import 'package:relaxplan/core/notifications/planned_reminder.dart';
 import 'package:relaxplan/core/notifications/reminder_plan_input.dart';
 import 'package:relaxplan/core/notifications/reminder_platform.dart';
+import 'package:relaxplan/core/notifications/reminder_refresh_gate.dart';
 import 'package:relaxplan/core/notifications/reminder_scheduler.dart';
 import 'package:relaxplan/core/notifications/reminder_store.dart';
 import 'package:relaxplan/core/notifications/scheduled_reminder_repository.dart';
@@ -43,6 +44,7 @@ final Provider<ReminderScheduler> reminderSchedulerProvider =
         platform: ref.watch(reminderPlatformProvider),
         store: ref.watch(reminderStoreProvider),
         inbox: ref.watch(inboxRepositoryProvider),
+        refreshGate: const ChannelReminderRefreshGate(),
         clock: ref.watch(clockProvider),
         loadInput: () async {
           final List<Task> tasks = await ref
