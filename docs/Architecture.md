@@ -1027,6 +1027,10 @@ Setiap layar punya status memuat, kosong, galat, sukses, dan offline (RULE-P053)
 
 ---
 
+### 6.72 Pengulangan acara (TASK-P161a) `[belum diuji di perangkat]`
+
+`core/notifications/repeat_rule.dart`: `repeat_rule` = JSON `{"freq":"daily|weekly|monthly|yearly","weekdays":[1..7],"until":"YYYY-MM-DD","count":n}`, hanya `freq` wajib. Kemunculan dihitung dari tanggal awal (ADR-P20). `ReminderPlanner`: seri berakhir diperluas seluruhnya (dalam jatah 200), seri tanpa akhir N kemunculan berikutnya; kunci `event:<id>:<tanggal>:...`. Mode bawaan plugin belum dipakai (TASK-P161c).
+
 ### 6.71 Penyegaran penuh pengingat hanya bila perlu (TASK-P162) `[belum diuji di perangkat]`
 
 Menggantikan aturan 6.14 "penuh pada putaran pertama setiap proses". `MainActivity` (kanal `relaxplan/reminder_refresh`) memasang alarm penanda setelah penyegaran penuh berhasil. Putaran pertama proses penuh hanya bila penanda hilang atau umurnya >= 24 jam; `force` dan perubahan zona waktu tetap penuh, dan zona waktu kini ikut sidik jari pengingat (satu kali jadwal ulang semua setelah pembaruan). `[Assumption]` Hentikan paksa (termasuk oleh MIUI) membuang penanda bersama alarm lain. Alarm tepat yang dicabut lalu diberikan lagi tanpa aplikasi dibuka dapat baru pulih setelah 24 jam.

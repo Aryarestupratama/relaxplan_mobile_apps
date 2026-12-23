@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:relaxplan/core/db/app_database.dart';
 import 'package:relaxplan/core/db/db_providers.dart';
+import 'package:relaxplan/core/notifications/repeat_rule.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
@@ -19,6 +20,23 @@ import 'package:relaxplan/shared/widgets/surface_card.dart';
 class EventsScreen extends ConsumerWidget {
   const EventsScreen({super.key});
 
+  /// Kemunculan pertama pada atau sesudah [today]; bila tidak ada, tanggal
+  /// awal.
+  static String _shownDate(EventReminder event, String today) {
+    final RepeatRule? rule = RepeatRule.parse(event.repeatRule);
+    final DateTime? start = FloatingTime.parseDate(event.startsOn);
+    if (rule == null || start == null) {
+      return event.startsOn;
+    }
+    for (final DateTime date in rule.occurrences(start)) {
+      final String day = FloatingTime.formatDate(date);
+      if (day.compareTo(today) >= 0) {
+        return day;
+      }
+    }
+    return event.startsOn;
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final space = context.rbSpace;
@@ -29,19 +47,23 @@ class EventsScreen extends ConsumerWidget {
       eventRemindersProvider,
     );
     final List<EventReminder> all = events.value ?? <EventReminder>[];
+    // Seri ditampilkan pada kemunculan berikutnya, bukan tanggal awalnya.
+    final Map<String, String> shown = <String, String>{
+      for (final EventReminder e in all) e.id: _shownDate(e, today),
+    };
     final List<EventReminder> upcoming = <EventReminder>[
       for (final EventReminder e in all)
-        if (e.startsOn.compareTo(today) >= 0) e,
-    ];
+        if (shown[e.id]!.compareTo(today) >= 0) e,
+    ]..sort((a, b) => shown[a.id]!.compareTo(shown[b.id]!));
     final List<EventReminder> past = <EventReminder>[
       for (final EventReminder e in all.reversed)
-        if (e.startsOn.compareTo(today) < 0) e,
+        if (shown[e.id]!.compareTo(today) < 0) e,
     ];
 
     Widget card(EventReminder event) {
       final String? time = event.startsAt;
       final String when =
-          '${TaskLabels.formDate(event.startsOn, now: now)} \u00b7 '
+          '${TaskLabels.formDate(shown[event.id]!, now: now)} \u00b7 '
           '${time == null ? AppTexts.eventAllDay : TaskLabels.time(time)}';
       return Padding(
         padding: EdgeInsets.only(bottom: space.cardGap),

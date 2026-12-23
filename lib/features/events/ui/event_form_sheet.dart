@@ -184,6 +184,7 @@ class _EventFormState extends ConsumerState<_EventForm> {
           startsOn: _date,
           startsAt: time,
           reminderOffsets: offsets,
+          repeatRule: widget.event?.repeatRule,
         ),
       ],
       reminderOffsets: '',

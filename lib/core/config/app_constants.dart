@@ -64,6 +64,13 @@ abstract final class AppConstants {
   static const List<int> eventTimedOffsets = <int>[30, 0];
   static const List<int> eventAllDayOffsets = <int>[1440, 0];
 
+  /// Seri tanpa akhir: jumlah kemunculan berikutnya yang dijadwalkan
+  /// (ADR-P21, `[Assumption]`), urut harian, mingguan, bulanan, tahunan.
+  static const List<int> repeatAhead = <int>[7, 8, 6, 2];
+
+  /// Seri harian memakai paling banyak dua selisih (OQ-P155).
+  static const int dailyRepeatMaxOffsets = 2;
+
   /// Menit dalam sehari; selisih pengingat "sehari sebelum" memakai ini.
   static const int minutesPerDay = 24 * 60;
 

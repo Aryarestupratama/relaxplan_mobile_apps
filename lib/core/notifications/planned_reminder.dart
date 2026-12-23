@@ -31,6 +31,7 @@ class ReminderEvent {
     required this.startsOn,
     this.startsAt,
     this.reminderOffsets,
+    this.repeatRule,
   });
 
   final String id;
@@ -38,6 +39,9 @@ class ReminderEvent {
 
   /// `YYYY-MM-DD` mengambang.
   final String startsOn;
+
+  /// JSON aturan pengulangan ([RepeatRule]); null berarti sekali.
+  final String? repeatRule;
 
   /// `HH:mm` mengambang; null berarti seharian.
   final String? startsAt;

@@ -65,6 +65,7 @@ final Provider<ReminderScheduler> reminderSchedulerProvider =
                   startsOn: event.startsOn,
                   startsAt: event.startsAt,
                   reminderOffsets: event.reminderOffsets,
+                  repeatRule: event.repeatRule,
                 ),
             ],
             tasks: <ReminderTask>[

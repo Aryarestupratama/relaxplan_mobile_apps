@@ -3,6 +3,7 @@ import 'package:relaxplan/core/notifications/planned_reminder.dart';
 import 'package:relaxplan/core/notifications/reminder_channel.dart';
 import 'package:relaxplan/core/notifications/reminder_offsets.dart';
 import 'package:relaxplan/core/notifications/reminder_payload.dart';
+import 'package:relaxplan/core/notifications/repeat_rule.dart';
 import 'package:relaxplan/core/notifications/sleep_reminder_planner.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/time/floating_time.dart';
@@ -14,7 +15,8 @@ import 'package:relaxplan/core/time/floating_time.dart';
 /// Aturan:
 /// - Acara (FR-P055): selisih milik acara, atau bawaan acara. Acara tidak
 ///   dibatasi jendela hari; bila melewati batas jumlah, yang terdekat
-///   didahulukan. Pengulangan menyusul (TASK-P161).
+///   didahulukan. Seri mengikuti [RepeatRule]
+///   (TASK-P161a).
 /// - Tugas dengan jam: satu pengingat per selisih menit pada
 ///   `reminder_offsets` tugas itu, atau pada pengaturan global bila kosong
 ///   (bawaan 1 hari sebelum, 1 jam sebelum, saat tenggat).
@@ -81,72 +83,121 @@ abstract final class ReminderPlanner {
   }) {
     final List<PlannedReminder> result = <PlannedReminder>[];
     for (final ReminderEvent event in events) {
-      final DateTime? date = FloatingTime.parseDate(event.startsOn);
-      if (date == null) {
+      final DateTime? start = FloatingTime.parseDate(event.startsOn);
+      if (start == null) {
         continue;
       }
       final ({int hour, int minute})? time = FloatingTime.parseTime(
         event.startsAt,
       );
       final String? own = event.reminderOffsets;
-      final List<int> offsets = own != null
+      List<int> offsets = own != null
           ? ReminderOffsets.parse(own)
           : time == null
           ? AppConstants.eventAllDayOffsets
           : AppConstants.eventTimedOffsets;
-      final Set<String> seen = <String>{};
-      for (final int offset in offsets) {
-        final DateTime fireAt;
-        final String key;
-        if (time == null) {
-          final int days = offset ~/ AppConstants.minutesPerDay;
-          final DateTime day = DateTime.utc(
+      final RepeatRule? rule = RepeatRule.parse(event.repeatRule);
+      if (rule?.freq == RepeatFreq.daily &&
+          offsets.length > AppConstants.dailyRepeatMaxOffsets) {
+        // Urut dari terbesar: simpan yang paling dekat dengan acara.
+        offsets = offsets.sublist(
+          offsets.length - AppConstants.dailyRepeatMaxOffsets,
+        );
+      }
+      // Seri berakhir dijadwalkan seluruhnya (dibatasi jatah total); seri
+      // tanpa akhir hanya beberapa kemunculan berikutnya (ADR-P21).
+      final int? ahead = rule == null || rule.isBounded
+          ? null
+          : AppConstants.repeatAhead[rule.freq.index];
+      int taken = 0;
+      int added = 0;
+      for (final DateTime date
+          in rule?.occurrences(start) ?? <DateTime>[start]) {
+        final List<PlannedReminder> reminders = _occurrence(
+          event,
+          date,
+          time,
+          offsets,
+          repeating: rule != null,
+          now: now,
+          hideTitle: hideTitle,
+        );
+        if (reminders.isEmpty) {
+          continue;
+        }
+        result.addAll(reminders);
+        taken++;
+        added += reminders.length;
+        // Satu seri tidak pernah butuh lebih dari jatah total.
+        if (taken == ahead || added >= AppConstants.maxScheduledReminders) {
+          break;
+        }
+      }
+    }
+    return result;
+  }
+
+  static List<PlannedReminder> _occurrence(
+    ReminderEvent event,
+    DateTime date,
+    ({int hour, int minute})? time,
+    List<int> offsets, {
+    required bool repeating,
+    required DateTime now,
+    required bool hideTitle,
+  }) {
+    final String day = FloatingTime.formatDate(date);
+    // Kunci acara sekali tetap sama dengan sebelumnya.
+    final String base = repeating ? 'event:${event.id}:$day' : 'event:${event.id}';
+    final Set<String> seen = <String>{};
+    final List<PlannedReminder> result = <PlannedReminder>[];
+    for (final int offset in offsets) {
+      final DateTime fireAt;
+      final String key;
+      if (time == null) {
+        final int days = offset ~/ AppConstants.minutesPerDay;
+        final DateTime fireDay = DateTime.utc(
+          date.year,
+          date.month,
+          date.day,
+        ).subtract(Duration(days: days));
+        fireAt = DateTime(
+          fireDay.year,
+          fireDay.month,
+          fireDay.day,
+          AppConstants.reminderDateOnlyHour,
+        );
+        key = '$base:day:$days';
+      } else {
+        fireAt = _floating(
+          DateTime.utc(
             date.year,
             date.month,
             date.day,
-          ).subtract(Duration(days: days));
-          fireAt = DateTime(
-            day.year,
-            day.month,
-            day.day,
-            AppConstants.reminderDateOnlyHour,
-          );
-          key = 'event:${event.id}:day:$days';
-        } else {
-          fireAt = _floating(
-            DateTime.utc(
-              date.year,
-              date.month,
-              date.day,
-              time.hour,
-              time.minute,
-            ).subtract(Duration(minutes: offset)),
-          );
-          key = 'event:${event.id}:offset:$offset';
-        }
-        if (!fireAt.isAfter(now) || !seen.add(key)) {
-          continue;
-        }
-        final int daysLeft =
-            FloatingTime.daysBetween(
-              FloatingTime.formatDate(fireAt),
-              event.startsOn,
-            ) ??
-            0;
-        result.add(
-          PlannedReminder(
-            key: key,
-            fireAt: fireAt,
-            channel: ReminderChannel.event,
-            title: hideTitle ? AppTexts.reminderEventTitleHidden : event.title,
-            body: AppTexts.reminderBody(
-              when: _when(daysLeft),
-              time: time == null ? null : event.startsAt?.replaceAll(':', '.'),
-            ),
-            payload: ReminderPayload.forEvent(event.id),
-          ),
+            time.hour,
+            time.minute,
+          ).subtract(Duration(minutes: offset)),
         );
+        key = '$base:offset:$offset';
       }
+      if (!fireAt.isAfter(now) || !seen.add(key)) {
+        continue;
+      }
+      final int daysLeft =
+          FloatingTime.daysBetween(FloatingTime.formatDate(fireAt), day) ?? 0;
+      result.add(
+        PlannedReminder(
+          key: key,
+          fireAt: fireAt,
+          channel: ReminderChannel.event,
+          title: hideTitle ? AppTexts.reminderEventTitleHidden : event.title,
+          body: AppTexts.reminderBody(
+            when: _when(daysLeft),
+            time: time == null ? null : event.startsAt?.replaceAll(':', '.'),
+          ),
+          payload: ReminderPayload.forEvent(event.id),
+        ),
+      );
     }
     return result;
   }
