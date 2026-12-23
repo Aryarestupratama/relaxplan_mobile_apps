@@ -23,6 +23,29 @@ class ReminderTask {
   final String? reminderOffsets;
 }
 
+/// Acara (FR-P055); masukan [ReminderPlanner].
+class ReminderEvent {
+  const ReminderEvent({
+    required this.id,
+    required this.title,
+    required this.startsOn,
+    this.startsAt,
+    this.reminderOffsets,
+  });
+
+  final String id;
+  final String title;
+
+  /// `YYYY-MM-DD` mengambang.
+  final String startsOn;
+
+  /// `HH:mm` mengambang; null berarti seharian.
+  final String? startsAt;
+
+  /// Null memakai bawaan acara.
+  final String? reminderOffsets;
+}
+
 /// Satu pengingat yang harus ada di jadwal.
 class PlannedReminder {
   const PlannedReminder({

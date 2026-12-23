@@ -38,6 +38,7 @@ class NotificationRow extends StatelessWidget {
       case ReminderChannel.sleep:
       case ReminderChannel.sleepAffirmation:
         return colors.softSky;
+      case ReminderChannel.event:
       case null:
         return colors.softLavender;
     }

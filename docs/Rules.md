@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Rules (Aturan Proyek)
-Version: 0.13 | Status: Draft | Last updated: 2026-12-19
+Version: 0.14 | Status: Draft | Last updated: 2026-12-23
 Depends on: PRD Relaxplan Mobile, Architecture Relaxplan Mobile, Schema Relaxplan Mobile, Design Relaxplan Mobile, Rules RelaxMate Mobile, Rules RelaxBoss (web) | Owner: Founder (solo developer)
 
 Dokumen ini adalah panduan kerja founder sebagai pengembang tunggal untuk **repo mobile Relaxplan (Flutter)**; bantuan AI boleh dipakai dengan tetap mengikuti seluruh aturan, melakukan verifikasi manual, dan tidak menganggap keluaran otomatis sebagai bukti kebenaran. Untuk pekerjaan di **repo web** (task backend `TASK-P01x` dan sejenisnya), `Rules.md` web tetap berlaku penuh; aturan di sini hanya menambah. Kata MUST, MUST NOT, SHOULD dipakai secara tegas. Kedalaman: **Lite**. Prinsip: sederhana, fungsi dulu, aman dulu.
@@ -110,8 +110,8 @@ Dokumen ini sengaja pendek: **catatan pemeriksaan per task dan log sesi ditulis 
 | ID | Aturan |
 |---|---|
 | RULE-P070 | Pengingat hanya notifikasi lokal. Daftar pengingat dibangun dari data lokal oleh fungsi murni `ReminderPlanner`; `ReminderScheduler` hanya mencocokkan dan menjadwalkan. Tidak ada jadwal pengingat yang dihitung di server. |
-| RULE-P071 | Saluran notifikasi: `deadline`, `focus`, `sleep`, dan `sleep_affirmation` (tingkat penting rendah: tanpa suara, tanpa getar, tanpa heads-up). Afirmasi tengah tidur MUST memakai saluran `sleep_affirmation`. |
-| RULE-P072 | Jendela penjadwalan bergulir (maks. 30 hari dan 200 pengingat). `replan()` dipanggil setelah mutasi lokal, pull yang mengubah tugas atau pengaturan, pembukaan aplikasi, dan perubahan zona waktu. Keluar akun membatalkan semua pengingat. |
+| RULE-P071 | Saluran notifikasi: `deadline`, `focus`, `sleep`, `event`, dan `sleep_affirmation` (tingkat penting rendah: tanpa suara, tanpa getar, tanpa heads-up). Afirmasi tengah tidur MUST memakai saluran `sleep_affirmation`. |
+| RULE-P072 | Jendela penjadwalan bergulir (tugas maks. 30 hari; acara tanpa batas hari; total maks. 200 pengingat, terdekat didahulukan). `replan()` dipanggil setelah mutasi lokal, pull yang mengubah tugas atau pengaturan, pembukaan aplikasi, dan perubahan zona waktu. Keluar akun membatalkan semua pengingat. |
 | RULE-P073 | Pengingat tidur dan istirahat bernada saran, tidak menghakimi, tanpa klaim kesehatan; dapat dimatikan terpisah. Dialog bentrok jam tidur muncul sekali per tugas dan tidak memblokir. |
 | RULE-P074 | Izin notifikasi dan alarm tepat waktu dijelaskan sebelum diminta; penolakan ditangani dengan kartu penjelasan dan jalur pengaturan, bukan galat. |
 | RULE-P075 | Timer fokus dihitung dari cap waktu mulai dan jam sistem (ADR-P07); dilarang bergantung pada penghitung di dalam proses yang bisa mati. |
@@ -169,5 +169,6 @@ Jangan: menambah fitur di luar PRD, memanggil Groq atau layanan AI langsung dari
 | 0.9 | 2026-12-19 | RULE-P082: estimasi tugas (FR-P012a) boleh dikirim ke AI sebagai isian formulir; keputusan founder. Lampiran, catatan belajar, dan data tidur tetap dilarang. |
 | 0.10 | 2026-12-19 | RULE-P050: warna peran mengikuti tema (FR-P036). RULE-P052: pengecualian merah di Pratinjau Bagi dengan AI. |
 | 0.11 | 2026-12-19 | RULE-P051: animasi memakai Flutter bawaan (`flutter_animate` opsional); tiga loop tak hingga diizinkan (OQ-P144, keputusan founder). |
+| 0.14 | 2026-12-23 | RULE-P071: saluran `event`. RULE-P072: acara tanpa batas hari (TASK-P159). |
 | 0.12 | 2026-12-19 | RULE-P031: pengecualian kartu rekap (bagikan atau simpan ke galeri atas ketukan pengguna; FR-P054). |
 | 0.13 | 2026-12-19 | RULE-P041: pengecualian `WRITE_EXTERNAL_STORAGE` dengan `maxSdkVersion` 28 untuk simpan ke galeri (OQ-P152c). |

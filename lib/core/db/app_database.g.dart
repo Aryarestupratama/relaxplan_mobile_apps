@@ -9217,6 +9217,629 @@ class SleepConflictsCompanion extends UpdateCompanion<SleepConflictRecord> {
   }
 }
 
+class $EventRemindersTable extends EventReminders
+    with TableInfo<$EventRemindersTable, EventReminder> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $EventRemindersTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+    'title',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _noteMeta = const VerificationMeta('note');
+  @override
+  late final GeneratedColumn<String> note = GeneratedColumn<String>(
+    'note',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _startsOnMeta = const VerificationMeta(
+    'startsOn',
+  );
+  @override
+  late final GeneratedColumn<String> startsOn = GeneratedColumn<String>(
+    'starts_on',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _startsAtMeta = const VerificationMeta(
+    'startsAt',
+  );
+  @override
+  late final GeneratedColumn<String> startsAt = GeneratedColumn<String>(
+    'starts_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _reminderOffsetsMeta = const VerificationMeta(
+    'reminderOffsets',
+  );
+  @override
+  late final GeneratedColumn<String> reminderOffsets = GeneratedColumn<String>(
+    'reminder_offsets',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _repeatRuleMeta = const VerificationMeta(
+    'repeatRule',
+  );
+  @override
+  late final GeneratedColumn<String> repeatRule = GeneratedColumn<String>(
+    'repeat_rule',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<String> createdAt = GeneratedColumn<String>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<String> updatedAt = GeneratedColumn<String>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _isDeletedMeta = const VerificationMeta(
+    'isDeleted',
+  );
+  @override
+  late final GeneratedColumn<bool> isDeleted = GeneratedColumn<bool>(
+    'is_deleted',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_deleted" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    title,
+    note,
+    startsOn,
+    startsAt,
+    reminderOffsets,
+    repeatRule,
+    createdAt,
+    updatedAt,
+    isDeleted,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'event_reminders';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<EventReminder> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+        _titleMeta,
+        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_titleMeta);
+    }
+    if (data.containsKey('note')) {
+      context.handle(
+        _noteMeta,
+        note.isAcceptableOrUnknown(data['note']!, _noteMeta),
+      );
+    }
+    if (data.containsKey('starts_on')) {
+      context.handle(
+        _startsOnMeta,
+        startsOn.isAcceptableOrUnknown(data['starts_on']!, _startsOnMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_startsOnMeta);
+    }
+    if (data.containsKey('starts_at')) {
+      context.handle(
+        _startsAtMeta,
+        startsAt.isAcceptableOrUnknown(data['starts_at']!, _startsAtMeta),
+      );
+    }
+    if (data.containsKey('reminder_offsets')) {
+      context.handle(
+        _reminderOffsetsMeta,
+        reminderOffsets.isAcceptableOrUnknown(
+          data['reminder_offsets']!,
+          _reminderOffsetsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('repeat_rule')) {
+      context.handle(
+        _repeatRuleMeta,
+        repeatRule.isAcceptableOrUnknown(data['repeat_rule']!, _repeatRuleMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('is_deleted')) {
+      context.handle(
+        _isDeletedMeta,
+        isDeleted.isAcceptableOrUnknown(data['is_deleted']!, _isDeletedMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  EventReminder map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return EventReminder(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      title: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title'],
+      )!,
+      note: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}note'],
+      ),
+      startsOn: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}starts_on'],
+      )!,
+      startsAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}starts_at'],
+      ),
+      reminderOffsets: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}reminder_offsets'],
+      ),
+      repeatRule: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}repeat_rule'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      isDeleted: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_deleted'],
+      )!,
+    );
+  }
+
+  @override
+  $EventRemindersTable createAlias(String alias) {
+    return $EventRemindersTable(attachedDatabase, alias);
+  }
+}
+
+class EventReminder extends DataClass implements Insertable<EventReminder> {
+  final String id;
+  final String title;
+  final String? note;
+
+  /// Tanggal `YYYY-MM-DD` dan jam `HH:mm` mengambang (ADR-P05); jam kosong
+  /// berarti seharian.
+  final String startsOn;
+  final String? startsAt;
+
+  /// Menit sebelum acara dipisah koma; kosong berarti bawaan acara.
+  final String? reminderOffsets;
+
+  /// Aturan pengulangan (FR-P056) sebagai JSON; dipakai mulai TASK-P161.
+  final String? repeatRule;
+  final String createdAt;
+  final String updatedAt;
+  final bool isDeleted;
+  const EventReminder({
+    required this.id,
+    required this.title,
+    this.note,
+    required this.startsOn,
+    this.startsAt,
+    this.reminderOffsets,
+    this.repeatRule,
+    required this.createdAt,
+    required this.updatedAt,
+    required this.isDeleted,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['title'] = Variable<String>(title);
+    if (!nullToAbsent || note != null) {
+      map['note'] = Variable<String>(note);
+    }
+    map['starts_on'] = Variable<String>(startsOn);
+    if (!nullToAbsent || startsAt != null) {
+      map['starts_at'] = Variable<String>(startsAt);
+    }
+    if (!nullToAbsent || reminderOffsets != null) {
+      map['reminder_offsets'] = Variable<String>(reminderOffsets);
+    }
+    if (!nullToAbsent || repeatRule != null) {
+      map['repeat_rule'] = Variable<String>(repeatRule);
+    }
+    map['created_at'] = Variable<String>(createdAt);
+    map['updated_at'] = Variable<String>(updatedAt);
+    map['is_deleted'] = Variable<bool>(isDeleted);
+    return map;
+  }
+
+  EventRemindersCompanion toCompanion(bool nullToAbsent) {
+    return EventRemindersCompanion(
+      id: Value(id),
+      title: Value(title),
+      note: note == null && nullToAbsent ? const Value.absent() : Value(note),
+      startsOn: Value(startsOn),
+      startsAt: startsAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(startsAt),
+      reminderOffsets: reminderOffsets == null && nullToAbsent
+          ? const Value.absent()
+          : Value(reminderOffsets),
+      repeatRule: repeatRule == null && nullToAbsent
+          ? const Value.absent()
+          : Value(repeatRule),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      isDeleted: Value(isDeleted),
+    );
+  }
+
+  factory EventReminder.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return EventReminder(
+      id: serializer.fromJson<String>(json['id']),
+      title: serializer.fromJson<String>(json['title']),
+      note: serializer.fromJson<String?>(json['note']),
+      startsOn: serializer.fromJson<String>(json['startsOn']),
+      startsAt: serializer.fromJson<String?>(json['startsAt']),
+      reminderOffsets: serializer.fromJson<String?>(json['reminderOffsets']),
+      repeatRule: serializer.fromJson<String?>(json['repeatRule']),
+      createdAt: serializer.fromJson<String>(json['createdAt']),
+      updatedAt: serializer.fromJson<String>(json['updatedAt']),
+      isDeleted: serializer.fromJson<bool>(json['isDeleted']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'title': serializer.toJson<String>(title),
+      'note': serializer.toJson<String?>(note),
+      'startsOn': serializer.toJson<String>(startsOn),
+      'startsAt': serializer.toJson<String?>(startsAt),
+      'reminderOffsets': serializer.toJson<String?>(reminderOffsets),
+      'repeatRule': serializer.toJson<String?>(repeatRule),
+      'createdAt': serializer.toJson<String>(createdAt),
+      'updatedAt': serializer.toJson<String>(updatedAt),
+      'isDeleted': serializer.toJson<bool>(isDeleted),
+    };
+  }
+
+  EventReminder copyWith({
+    String? id,
+    String? title,
+    Value<String?> note = const Value.absent(),
+    String? startsOn,
+    Value<String?> startsAt = const Value.absent(),
+    Value<String?> reminderOffsets = const Value.absent(),
+    Value<String?> repeatRule = const Value.absent(),
+    String? createdAt,
+    String? updatedAt,
+    bool? isDeleted,
+  }) => EventReminder(
+    id: id ?? this.id,
+    title: title ?? this.title,
+    note: note.present ? note.value : this.note,
+    startsOn: startsOn ?? this.startsOn,
+    startsAt: startsAt.present ? startsAt.value : this.startsAt,
+    reminderOffsets: reminderOffsets.present
+        ? reminderOffsets.value
+        : this.reminderOffsets,
+    repeatRule: repeatRule.present ? repeatRule.value : this.repeatRule,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    isDeleted: isDeleted ?? this.isDeleted,
+  );
+  EventReminder copyWithCompanion(EventRemindersCompanion data) {
+    return EventReminder(
+      id: data.id.present ? data.id.value : this.id,
+      title: data.title.present ? data.title.value : this.title,
+      note: data.note.present ? data.note.value : this.note,
+      startsOn: data.startsOn.present ? data.startsOn.value : this.startsOn,
+      startsAt: data.startsAt.present ? data.startsAt.value : this.startsAt,
+      reminderOffsets: data.reminderOffsets.present
+          ? data.reminderOffsets.value
+          : this.reminderOffsets,
+      repeatRule: data.repeatRule.present
+          ? data.repeatRule.value
+          : this.repeatRule,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      isDeleted: data.isDeleted.present ? data.isDeleted.value : this.isDeleted,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('EventReminder(')
+          ..write('id: $id, ')
+          ..write('title: $title, ')
+          ..write('note: $note, ')
+          ..write('startsOn: $startsOn, ')
+          ..write('startsAt: $startsAt, ')
+          ..write('reminderOffsets: $reminderOffsets, ')
+          ..write('repeatRule: $repeatRule, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('isDeleted: $isDeleted')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    title,
+    note,
+    startsOn,
+    startsAt,
+    reminderOffsets,
+    repeatRule,
+    createdAt,
+    updatedAt,
+    isDeleted,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is EventReminder &&
+          other.id == this.id &&
+          other.title == this.title &&
+          other.note == this.note &&
+          other.startsOn == this.startsOn &&
+          other.startsAt == this.startsAt &&
+          other.reminderOffsets == this.reminderOffsets &&
+          other.repeatRule == this.repeatRule &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.isDeleted == this.isDeleted);
+}
+
+class EventRemindersCompanion extends UpdateCompanion<EventReminder> {
+  final Value<String> id;
+  final Value<String> title;
+  final Value<String?> note;
+  final Value<String> startsOn;
+  final Value<String?> startsAt;
+  final Value<String?> reminderOffsets;
+  final Value<String?> repeatRule;
+  final Value<String> createdAt;
+  final Value<String> updatedAt;
+  final Value<bool> isDeleted;
+  final Value<int> rowid;
+  const EventRemindersCompanion({
+    this.id = const Value.absent(),
+    this.title = const Value.absent(),
+    this.note = const Value.absent(),
+    this.startsOn = const Value.absent(),
+    this.startsAt = const Value.absent(),
+    this.reminderOffsets = const Value.absent(),
+    this.repeatRule = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.isDeleted = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  EventRemindersCompanion.insert({
+    required String id,
+    required String title,
+    this.note = const Value.absent(),
+    required String startsOn,
+    this.startsAt = const Value.absent(),
+    this.reminderOffsets = const Value.absent(),
+    this.repeatRule = const Value.absent(),
+    required String createdAt,
+    required String updatedAt,
+    this.isDeleted = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       title = Value(title),
+       startsOn = Value(startsOn),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<EventReminder> custom({
+    Expression<String>? id,
+    Expression<String>? title,
+    Expression<String>? note,
+    Expression<String>? startsOn,
+    Expression<String>? startsAt,
+    Expression<String>? reminderOffsets,
+    Expression<String>? repeatRule,
+    Expression<String>? createdAt,
+    Expression<String>? updatedAt,
+    Expression<bool>? isDeleted,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (title != null) 'title': title,
+      if (note != null) 'note': note,
+      if (startsOn != null) 'starts_on': startsOn,
+      if (startsAt != null) 'starts_at': startsAt,
+      if (reminderOffsets != null) 'reminder_offsets': reminderOffsets,
+      if (repeatRule != null) 'repeat_rule': repeatRule,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (isDeleted != null) 'is_deleted': isDeleted,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  EventRemindersCompanion copyWith({
+    Value<String>? id,
+    Value<String>? title,
+    Value<String?>? note,
+    Value<String>? startsOn,
+    Value<String?>? startsAt,
+    Value<String?>? reminderOffsets,
+    Value<String?>? repeatRule,
+    Value<String>? createdAt,
+    Value<String>? updatedAt,
+    Value<bool>? isDeleted,
+    Value<int>? rowid,
+  }) {
+    return EventRemindersCompanion(
+      id: id ?? this.id,
+      title: title ?? this.title,
+      note: note ?? this.note,
+      startsOn: startsOn ?? this.startsOn,
+      startsAt: startsAt ?? this.startsAt,
+      reminderOffsets: reminderOffsets ?? this.reminderOffsets,
+      repeatRule: repeatRule ?? this.repeatRule,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      isDeleted: isDeleted ?? this.isDeleted,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (note.present) {
+      map['note'] = Variable<String>(note.value);
+    }
+    if (startsOn.present) {
+      map['starts_on'] = Variable<String>(startsOn.value);
+    }
+    if (startsAt.present) {
+      map['starts_at'] = Variable<String>(startsAt.value);
+    }
+    if (reminderOffsets.present) {
+      map['reminder_offsets'] = Variable<String>(reminderOffsets.value);
+    }
+    if (repeatRule.present) {
+      map['repeat_rule'] = Variable<String>(repeatRule.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<String>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<String>(updatedAt.value);
+    }
+    if (isDeleted.present) {
+      map['is_deleted'] = Variable<bool>(isDeleted.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('EventRemindersCompanion(')
+          ..write('id: $id, ')
+          ..write('title: $title, ')
+          ..write('note: $note, ')
+          ..write('startsOn: $startsOn, ')
+          ..write('startsAt: $startsAt, ')
+          ..write('reminderOffsets: $reminderOffsets, ')
+          ..write('repeatRule: $repeatRule, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('isDeleted: $isDeleted, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -9241,6 +9864,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   );
   late final $SleepLogsTable sleepLogs = $SleepLogsTable(this);
   late final $SleepConflictsTable sleepConflicts = $SleepConflictsTable(this);
+  late final $EventRemindersTable eventReminders = $EventRemindersTable(this);
   late final Index idxTasksDueDate = Index(
     'idx_tasks_due_date',
     'CREATE INDEX idx_tasks_due_date ON tasks (due_date)',
@@ -9317,6 +9941,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     attachmentLinks,
     sleepLogs,
     sleepConflicts,
+    eventReminders,
     idxTasksDueDate,
     idxTasksPlanId,
     idxTasksStatus,
@@ -9334,30 +9959,32 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   ];
 }
 
-typedef $$CategoriesTableCreateCompanionBuilder = CategoriesCompanion Function({
-  required String id,
-  required String name,
-  required String colorKey,
-  required String iconKey,
-  Value<int> sortOrder,
-  Value<bool> isDefault,
-  required String createdAt,
-  required String updatedAt,
-  Value<bool> isDeleted,
-  Value<int> rowid,
-});
-typedef $$CategoriesTableUpdateCompanionBuilder = CategoriesCompanion Function({
-  Value<String> id,
-  Value<String> name,
-  Value<String> colorKey,
-  Value<String> iconKey,
-  Value<int> sortOrder,
-  Value<bool> isDefault,
-  Value<String> createdAt,
-  Value<String> updatedAt,
-  Value<bool> isDeleted,
-  Value<int> rowid,
-});
+typedef $$CategoriesTableCreateCompanionBuilder =
+    CategoriesCompanion Function({
+      required String id,
+      required String name,
+      required String colorKey,
+      required String iconKey,
+      Value<int> sortOrder,
+      Value<bool> isDefault,
+      required String createdAt,
+      required String updatedAt,
+      Value<bool> isDeleted,
+      Value<int> rowid,
+    });
+typedef $$CategoriesTableUpdateCompanionBuilder =
+    CategoriesCompanion Function({
+      Value<String> id,
+      Value<String> name,
+      Value<String> colorKey,
+      Value<String> iconKey,
+      Value<int> sortOrder,
+      Value<bool> isDefault,
+      Value<String> createdAt,
+      Value<String> updatedAt,
+      Value<bool> isDeleted,
+      Value<int> rowid,
+    });
 
 class $$CategoriesTableFilterComposer
     extends Composer<_$AppDatabase, $CategoriesTable> {
@@ -9602,36 +10229,38 @@ typedef $$CategoriesTableProcessedTableManager =
       Category,
       PrefetchHooks Function()
     >;
-typedef $$PlansTableCreateCompanionBuilder = PlansCompanion Function({
-  required String id,
-  required String title,
-  Value<String?> categoryId,
-  required String startDate,
-  required String endDate,
-  required int minutesPerDay,
-  Value<String?> skipWeekdays,
-  required String methodKey,
-  Value<bool> aiText,
-  required String createdAt,
-  required String updatedAt,
-  Value<bool> isDeleted,
-  Value<int> rowid,
-});
-typedef $$PlansTableUpdateCompanionBuilder = PlansCompanion Function({
-  Value<String> id,
-  Value<String> title,
-  Value<String?> categoryId,
-  Value<String> startDate,
-  Value<String> endDate,
-  Value<int> minutesPerDay,
-  Value<String?> skipWeekdays,
-  Value<String> methodKey,
-  Value<bool> aiText,
-  Value<String> createdAt,
-  Value<String> updatedAt,
-  Value<bool> isDeleted,
-  Value<int> rowid,
-});
+typedef $$PlansTableCreateCompanionBuilder =
+    PlansCompanion Function({
+      required String id,
+      required String title,
+      Value<String?> categoryId,
+      required String startDate,
+      required String endDate,
+      required int minutesPerDay,
+      Value<String?> skipWeekdays,
+      required String methodKey,
+      Value<bool> aiText,
+      required String createdAt,
+      required String updatedAt,
+      Value<bool> isDeleted,
+      Value<int> rowid,
+    });
+typedef $$PlansTableUpdateCompanionBuilder =
+    PlansCompanion Function({
+      Value<String> id,
+      Value<String> title,
+      Value<String?> categoryId,
+      Value<String> startDate,
+      Value<String> endDate,
+      Value<int> minutesPerDay,
+      Value<String?> skipWeekdays,
+      Value<String> methodKey,
+      Value<bool> aiText,
+      Value<String> createdAt,
+      Value<String> updatedAt,
+      Value<bool> isDeleted,
+      Value<int> rowid,
+    });
 
 class $$PlansTableFilterComposer extends Composer<_$AppDatabase, $PlansTable> {
   $$PlansTableFilterComposer({
@@ -9932,56 +10561,58 @@ typedef $$PlansTableProcessedTableManager =
       Plan,
       PrefetchHooks Function()
     >;
-typedef $$TasksTableCreateCompanionBuilder = TasksCompanion Function({
-  required String id,
-  Value<String?> categoryId,
-  Value<String?> planId,
-  Value<int?> planPart,
-  Value<int?> portionPercent,
-  Value<String> source,
-  required String title,
-  Value<String?> description,
-  Value<int> priority,
-  Value<int> status,
-  Value<String?> dueDate,
-  Value<String?> dueTime,
-  Value<String?> startTime,
-  Value<String?> endTime,
-  Value<int?> estimateMinutes,
-  Value<String?> reminderOffsets,
-  Value<bool?> isImportant,
-  Value<bool?> isUrgent,
-  Value<String?> completedAt,
-  required String createdAt,
-  required String updatedAt,
-  Value<bool> isDeleted,
-  Value<int> rowid,
-});
-typedef $$TasksTableUpdateCompanionBuilder = TasksCompanion Function({
-  Value<String> id,
-  Value<String?> categoryId,
-  Value<String?> planId,
-  Value<int?> planPart,
-  Value<int?> portionPercent,
-  Value<String> source,
-  Value<String> title,
-  Value<String?> description,
-  Value<int> priority,
-  Value<int> status,
-  Value<String?> dueDate,
-  Value<String?> dueTime,
-  Value<String?> startTime,
-  Value<String?> endTime,
-  Value<int?> estimateMinutes,
-  Value<String?> reminderOffsets,
-  Value<bool?> isImportant,
-  Value<bool?> isUrgent,
-  Value<String?> completedAt,
-  Value<String> createdAt,
-  Value<String> updatedAt,
-  Value<bool> isDeleted,
-  Value<int> rowid,
-});
+typedef $$TasksTableCreateCompanionBuilder =
+    TasksCompanion Function({
+      required String id,
+      Value<String?> categoryId,
+      Value<String?> planId,
+      Value<int?> planPart,
+      Value<int?> portionPercent,
+      Value<String> source,
+      required String title,
+      Value<String?> description,
+      Value<int> priority,
+      Value<int> status,
+      Value<String?> dueDate,
+      Value<String?> dueTime,
+      Value<String?> startTime,
+      Value<String?> endTime,
+      Value<int?> estimateMinutes,
+      Value<String?> reminderOffsets,
+      Value<bool?> isImportant,
+      Value<bool?> isUrgent,
+      Value<String?> completedAt,
+      required String createdAt,
+      required String updatedAt,
+      Value<bool> isDeleted,
+      Value<int> rowid,
+    });
+typedef $$TasksTableUpdateCompanionBuilder =
+    TasksCompanion Function({
+      Value<String> id,
+      Value<String?> categoryId,
+      Value<String?> planId,
+      Value<int?> planPart,
+      Value<int?> portionPercent,
+      Value<String> source,
+      Value<String> title,
+      Value<String?> description,
+      Value<int> priority,
+      Value<int> status,
+      Value<String?> dueDate,
+      Value<String?> dueTime,
+      Value<String?> startTime,
+      Value<String?> endTime,
+      Value<int?> estimateMinutes,
+      Value<String?> reminderOffsets,
+      Value<bool?> isImportant,
+      Value<bool?> isUrgent,
+      Value<String?> completedAt,
+      Value<String> createdAt,
+      Value<String> updatedAt,
+      Value<bool> isDeleted,
+      Value<int> rowid,
+    });
 
 class $$TasksTableFilterComposer extends Composer<_$AppDatabase, $TasksTable> {
   $$TasksTableFilterComposer({
@@ -10460,28 +11091,30 @@ typedef $$TasksTableProcessedTableManager =
       Task,
       PrefetchHooks Function()
     >;
-typedef $$SubtasksTableCreateCompanionBuilder = SubtasksCompanion Function({
-  required String id,
-  required String taskId,
-  required String title,
-  Value<bool> done,
-  Value<int> sortOrder,
-  required String createdAt,
-  required String updatedAt,
-  Value<bool> isDeleted,
-  Value<int> rowid,
-});
-typedef $$SubtasksTableUpdateCompanionBuilder = SubtasksCompanion Function({
-  Value<String> id,
-  Value<String> taskId,
-  Value<String> title,
-  Value<bool> done,
-  Value<int> sortOrder,
-  Value<String> createdAt,
-  Value<String> updatedAt,
-  Value<bool> isDeleted,
-  Value<int> rowid,
-});
+typedef $$SubtasksTableCreateCompanionBuilder =
+    SubtasksCompanion Function({
+      required String id,
+      required String taskId,
+      required String title,
+      Value<bool> done,
+      Value<int> sortOrder,
+      required String createdAt,
+      required String updatedAt,
+      Value<bool> isDeleted,
+      Value<int> rowid,
+    });
+typedef $$SubtasksTableUpdateCompanionBuilder =
+    SubtasksCompanion Function({
+      Value<String> id,
+      Value<String> taskId,
+      Value<String> title,
+      Value<bool> done,
+      Value<int> sortOrder,
+      Value<String> createdAt,
+      Value<String> updatedAt,
+      Value<bool> isDeleted,
+      Value<int> rowid,
+    });
 
 class $$SubtasksTableFilterComposer
     extends Composer<_$AppDatabase, $SubtasksTable> {
@@ -11568,11 +12201,16 @@ class $$SyncStateEntriesTableTableManager
               $$SyncStateEntriesTableOrderingComposer($db: db, $table: table),
           createComputedFieldComposer: () =>
               $$SyncStateEntriesTableAnnotationComposer($db: db, $table: table),
-          updateCompanionCallback: ({
-            Value<String> key = const Value.absent(),
-            Value<String> value = const Value.absent(),
-            Value<int> rowid = const Value.absent(),
-          }) => SyncStateEntriesCompanion(key: key, value: value, rowid: rowid),
+          updateCompanionCallback:
+              ({
+                Value<String> key = const Value.absent(),
+                Value<String> value = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SyncStateEntriesCompanion(
+                key: key,
+                value: value,
+                rowid: rowid,
+              ),
           createCompanionCallback:
               ({
                 required String key,
@@ -12453,34 +13091,36 @@ typedef $$InboxNotificationsTableProcessedTableManager =
       InboxNotificationRow,
       PrefetchHooks Function()
     >;
-typedef $$NotesTableCreateCompanionBuilder = NotesCompanion Function({
-  required String id,
-  Value<String?> taskId,
-  Value<String?> categoryId,
-  required String noteDate,
-  required String topic,
-  Value<String?> body,
-  Value<int?> understanding,
-  Value<bool> isPinned,
-  required String createdAt,
-  required String updatedAt,
-  Value<bool> isDeleted,
-  Value<int> rowid,
-});
-typedef $$NotesTableUpdateCompanionBuilder = NotesCompanion Function({
-  Value<String> id,
-  Value<String?> taskId,
-  Value<String?> categoryId,
-  Value<String> noteDate,
-  Value<String> topic,
-  Value<String?> body,
-  Value<int?> understanding,
-  Value<bool> isPinned,
-  Value<String> createdAt,
-  Value<String> updatedAt,
-  Value<bool> isDeleted,
-  Value<int> rowid,
-});
+typedef $$NotesTableCreateCompanionBuilder =
+    NotesCompanion Function({
+      required String id,
+      Value<String?> taskId,
+      Value<String?> categoryId,
+      required String noteDate,
+      required String topic,
+      Value<String?> body,
+      Value<int?> understanding,
+      Value<bool> isPinned,
+      required String createdAt,
+      required String updatedAt,
+      Value<bool> isDeleted,
+      Value<int> rowid,
+    });
+typedef $$NotesTableUpdateCompanionBuilder =
+    NotesCompanion Function({
+      Value<String> id,
+      Value<String?> taskId,
+      Value<String?> categoryId,
+      Value<String> noteDate,
+      Value<String> topic,
+      Value<String?> body,
+      Value<int?> understanding,
+      Value<bool> isPinned,
+      Value<String> createdAt,
+      Value<String> updatedAt,
+      Value<bool> isDeleted,
+      Value<int> rowid,
+    });
 
 class $$NotesTableFilterComposer extends Composer<_$AppDatabase, $NotesTable> {
   $$NotesTableFilterComposer({
@@ -13328,26 +13968,28 @@ typedef $$AttachmentLinksTableProcessedTableManager =
       AttachmentLink,
       PrefetchHooks Function()
     >;
-typedef $$SleepLogsTableCreateCompanionBuilder = SleepLogsCompanion Function({
-  required String id,
-  required String sleepDate,
-  required String bedtime,
-  required String wakeTime,
-  required String createdAt,
-  required String updatedAt,
-  Value<bool> isDeleted,
-  Value<int> rowid,
-});
-typedef $$SleepLogsTableUpdateCompanionBuilder = SleepLogsCompanion Function({
-  Value<String> id,
-  Value<String> sleepDate,
-  Value<String> bedtime,
-  Value<String> wakeTime,
-  Value<String> createdAt,
-  Value<String> updatedAt,
-  Value<bool> isDeleted,
-  Value<int> rowid,
-});
+typedef $$SleepLogsTableCreateCompanionBuilder =
+    SleepLogsCompanion Function({
+      required String id,
+      required String sleepDate,
+      required String bedtime,
+      required String wakeTime,
+      required String createdAt,
+      required String updatedAt,
+      Value<bool> isDeleted,
+      Value<int> rowid,
+    });
+typedef $$SleepLogsTableUpdateCompanionBuilder =
+    SleepLogsCompanion Function({
+      Value<String> id,
+      Value<String> sleepDate,
+      Value<String> bedtime,
+      Value<String> wakeTime,
+      Value<String> createdAt,
+      Value<String> updatedAt,
+      Value<bool> isDeleted,
+      Value<int> rowid,
+    });
 
 class $$SleepLogsTableFilterComposer
     extends Composer<_$AppDatabase, $SleepLogsTable> {
@@ -13751,6 +14393,307 @@ typedef $$SleepConflictsTableProcessedTableManager =
       SleepConflictRecord,
       PrefetchHooks Function()
     >;
+typedef $$EventRemindersTableCreateCompanionBuilder =
+    EventRemindersCompanion Function({
+      required String id,
+      required String title,
+      Value<String?> note,
+      required String startsOn,
+      Value<String?> startsAt,
+      Value<String?> reminderOffsets,
+      Value<String?> repeatRule,
+      required String createdAt,
+      required String updatedAt,
+      Value<bool> isDeleted,
+      Value<int> rowid,
+    });
+typedef $$EventRemindersTableUpdateCompanionBuilder =
+    EventRemindersCompanion Function({
+      Value<String> id,
+      Value<String> title,
+      Value<String?> note,
+      Value<String> startsOn,
+      Value<String?> startsAt,
+      Value<String?> reminderOffsets,
+      Value<String?> repeatRule,
+      Value<String> createdAt,
+      Value<String> updatedAt,
+      Value<bool> isDeleted,
+      Value<int> rowid,
+    });
+
+class $$EventRemindersTableFilterComposer
+    extends Composer<_$AppDatabase, $EventRemindersTable> {
+  $$EventRemindersTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get startsOn => $composableBuilder(
+    column: $table.startsOn,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get startsAt => $composableBuilder(
+    column: $table.startsAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get reminderOffsets => $composableBuilder(
+    column: $table.reminderOffsets,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get repeatRule => $composableBuilder(
+    column: $table.repeatRule,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isDeleted => $composableBuilder(
+    column: $table.isDeleted,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$EventRemindersTableOrderingComposer
+    extends Composer<_$AppDatabase, $EventRemindersTable> {
+  $$EventRemindersTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get startsOn => $composableBuilder(
+    column: $table.startsOn,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get startsAt => $composableBuilder(
+    column: $table.startsAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get reminderOffsets => $composableBuilder(
+    column: $table.reminderOffsets,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get repeatRule => $composableBuilder(
+    column: $table.repeatRule,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isDeleted => $composableBuilder(
+    column: $table.isDeleted,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$EventRemindersTableAnnotationComposer
+    extends Composer<_$AppDatabase, $EventRemindersTable> {
+  $$EventRemindersTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<String> get note =>
+      $composableBuilder(column: $table.note, builder: (column) => column);
+
+  GeneratedColumn<String> get startsOn =>
+      $composableBuilder(column: $table.startsOn, builder: (column) => column);
+
+  GeneratedColumn<String> get startsAt =>
+      $composableBuilder(column: $table.startsAt, builder: (column) => column);
+
+  GeneratedColumn<String> get reminderOffsets => $composableBuilder(
+    column: $table.reminderOffsets,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get repeatRule => $composableBuilder(
+    column: $table.repeatRule,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<String> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<bool> get isDeleted =>
+      $composableBuilder(column: $table.isDeleted, builder: (column) => column);
+}
+
+class $$EventRemindersTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $EventRemindersTable,
+          EventReminder,
+          $$EventRemindersTableFilterComposer,
+          $$EventRemindersTableOrderingComposer,
+          $$EventRemindersTableAnnotationComposer,
+          $$EventRemindersTableCreateCompanionBuilder,
+          $$EventRemindersTableUpdateCompanionBuilder,
+          (
+            EventReminder,
+            BaseReferences<_$AppDatabase, $EventRemindersTable, EventReminder>,
+          ),
+          EventReminder,
+          PrefetchHooks Function()
+        > {
+  $$EventRemindersTableTableManager(
+    _$AppDatabase db,
+    $EventRemindersTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$EventRemindersTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$EventRemindersTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$EventRemindersTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> title = const Value.absent(),
+                Value<String?> note = const Value.absent(),
+                Value<String> startsOn = const Value.absent(),
+                Value<String?> startsAt = const Value.absent(),
+                Value<String?> reminderOffsets = const Value.absent(),
+                Value<String?> repeatRule = const Value.absent(),
+                Value<String> createdAt = const Value.absent(),
+                Value<String> updatedAt = const Value.absent(),
+                Value<bool> isDeleted = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => EventRemindersCompanion(
+                id: id,
+                title: title,
+                note: note,
+                startsOn: startsOn,
+                startsAt: startsAt,
+                reminderOffsets: reminderOffsets,
+                repeatRule: repeatRule,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                isDeleted: isDeleted,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String title,
+                Value<String?> note = const Value.absent(),
+                required String startsOn,
+                Value<String?> startsAt = const Value.absent(),
+                Value<String?> reminderOffsets = const Value.absent(),
+                Value<String?> repeatRule = const Value.absent(),
+                required String createdAt,
+                required String updatedAt,
+                Value<bool> isDeleted = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => EventRemindersCompanion.insert(
+                id: id,
+                title: title,
+                note: note,
+                startsOn: startsOn,
+                startsAt: startsAt,
+                reminderOffsets: reminderOffsets,
+                repeatRule: repeatRule,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                isDeleted: isDeleted,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$EventRemindersTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $EventRemindersTable,
+      EventReminder,
+      $$EventRemindersTableFilterComposer,
+      $$EventRemindersTableOrderingComposer,
+      $$EventRemindersTableAnnotationComposer,
+      $$EventRemindersTableCreateCompanionBuilder,
+      $$EventRemindersTableUpdateCompanionBuilder,
+      (
+        EventReminder,
+        BaseReferences<_$AppDatabase, $EventRemindersTable, EventReminder>,
+      ),
+      EventReminder,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -13785,4 +14728,6 @@ class $AppDatabaseManager {
       $$SleepLogsTableTableManager(_db, _db.sleepLogs);
   $$SleepConflictsTableTableManager get sleepConflicts =>
       $$SleepConflictsTableTableManager(_db, _db.sleepConflicts);
+  $$EventRemindersTableTableManager get eventReminders =>
+      $$EventRemindersTableTableManager(_db, _db.eventReminders);
 }

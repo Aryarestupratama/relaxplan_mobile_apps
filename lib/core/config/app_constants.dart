@@ -59,6 +59,11 @@ abstract final class AppConstants {
   /// `[Assumption]` OQ-P24: pagi hari, bukan malam saat "hari" berakhir.
   static const int reminderDateOnlyHour = 9;
 
+  /// Selisih bawaan acara (OQ-P155): berjam 30 menit sebelum dan saat acara;
+  /// seharian H-1 dan hari H pada [reminderDateOnlyHour].
+  static const List<int> eventTimedOffsets = <int>[30, 0];
+  static const List<int> eventAllDayOffsets = <int>[1440, 0];
+
   /// Menit dalam sehari; selisih pengingat "sehari sebelum" memakai ini.
   static const int minutesPerDay = 24 * 60;
 

@@ -24,7 +24,10 @@ enum SyncEntity {
   attachment('attachment'),
 
   /// Catatan tidur manual (TASK-P122, FR-P035).
-  sleepLog('sleep_log');
+  sleepLog('sleep_log'),
+
+  /// Pengingat acara (TASK-P159, FR-P055).
+  eventReminder('event_reminder');
 
   const SyncEntity(this.wireName);
 

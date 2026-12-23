@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:relaxplan/core/config/app_constants.dart';
 import 'package:relaxplan/core/notifications/reminder_scheduler.dart';
+import 'package:relaxplan/features/events/state/event_reminder_providers.dart';
 import 'package:relaxplan/features/reminders/state/reminder_providers.dart';
 import 'package:relaxplan/features/settings/state/settings_providers.dart';
 import 'package:relaxplan/features/tasks/state/task_providers.dart';
@@ -43,6 +44,7 @@ final Provider<ReminderTriggers> reminderTriggersProvider =
         debounce: AppConstants.reminderReplanDebounce,
       );
       ref.listen(tasksProvider, (previous, next) => triggers.request());
+      ref.listen(eventRemindersProvider, (previous, next) => triggers.request());
       ref.listen(settingsProvider, (previous, next) => triggers.request());
       ref.onDispose(triggers.dispose);
       triggers.request();

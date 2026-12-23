@@ -34,6 +34,19 @@ abstract final class ReminderPayload {
     return (action: value.substring(0, at), payload: value.substring(at + 1));
   }
 
+  static const String _eventPrefix = 'event:';
+
+  static String forEvent(String eventId) => '$_eventPrefix$eventId';
+
+  /// ID acara dari [payload]; null bila bukan payload acara atau kosong.
+  static String? eventIdOf(String? payload) {
+    if (payload == null || !payload.startsWith(_eventPrefix)) {
+      return null;
+    }
+    final String id = payload.substring(_eventPrefix.length);
+    return id.isEmpty ? null : id;
+  }
+
   static String forTask(String taskId) => '$_taskPrefix$taskId';
 
   /// ID tugas dari [payload]; null bila bukan payload tugas atau kosong.

@@ -79,6 +79,8 @@ abstract final class InboxLabels {
         return RbIcons.heart;
       case ReminderChannel.focus:
         return RbIcons.focus;
+      case ReminderChannel.event:
+        return RbIcons.calendar;
       case null:
         return RbIcons.bell;
     }

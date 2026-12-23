@@ -1,6 +1,7 @@
 import 'package:relaxplan/core/notifications/planned_reminder.dart';
 import 'package:relaxplan/core/notifications/reminder_hash.dart';
 import 'package:relaxplan/core/notifications/reminder_inbox.dart';
+import 'package:relaxplan/core/notifications/reminder_payload.dart';
 import 'package:relaxplan/core/notifications/reminder_plan_input.dart';
 import 'package:relaxplan/core/notifications/reminder_planner.dart';
 import 'package:relaxplan/core/notifications/reminder_platform.dart';
@@ -92,6 +93,7 @@ class ReminderScheduler {
       now: now,
       hideTitle: input.hideTitleOnLockscreen,
       sleep: input.sleep,
+      events: input.events,
     );
     final Map<String, StoredReminder> existing = await _store.readAll();
     final Set<String> plannedKeys = <String>{
@@ -198,6 +200,7 @@ class ReminderScheduler {
         inbox,
         now: now,
         openTaskIds: <String>{for (final ReminderTask t in input.tasks) t.id},
+        openEventIds: <String>{for (final ReminderEvent e in input.events) e.id},
         full: full,
         hide: input.hideTitleOnLockscreen,
         exact: caps.exactAlarmsAllowed,
@@ -213,6 +216,7 @@ class ReminderScheduler {
     ReminderInbox inbox, {
     required DateTime now,
     required Set<String> openTaskIds,
+    required Set<String> openEventIds,
     required bool full,
     required bool hide,
     required bool exact,
@@ -221,7 +225,9 @@ class ReminderScheduler {
     final List<String> stale = <String>[];
     for (final PendingSnooze snooze in snoozes) {
       final String? taskId = snooze.taskId;
-      if (taskId != null && !openTaskIds.contains(taskId)) {
+      final String? eventId = ReminderPayload.eventIdOf(snooze.payload);
+      if ((taskId != null && !openTaskIds.contains(taskId)) ||
+          (eventId != null && !openEventIds.contains(eventId))) {
         try {
           await _platform.cancel(snooze.notifId);
         } on Exception {

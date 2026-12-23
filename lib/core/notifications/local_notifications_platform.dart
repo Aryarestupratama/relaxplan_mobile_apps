@@ -80,6 +80,14 @@ class LocalNotificationsPlatform
         importance: Importance.high,
       ),
     );
+    await _android?.createNotificationChannel(
+      AndroidNotificationChannel(
+        ReminderChannel.event.id,
+        AppTexts.eventChannelName,
+        description: AppTexts.eventChannelDescription,
+        importance: Importance.high,
+      ),
+    );
     // Pengingat tidur (TASK-P077): lembut, tanpa heads-up.
     await _android?.createNotificationChannel(
       AndroidNotificationChannel(
@@ -191,6 +199,17 @@ class LocalNotificationsPlatform
           playSound: false,
           enableVibration: false,
           silent: true,
+          category: AndroidNotificationCategory.reminder,
+          visibility: visibility,
+        );
+      case ReminderChannel.event:
+        return AndroidNotificationDetails(
+          ReminderChannel.event.id,
+          AppTexts.eventChannelName,
+          channelDescription: AppTexts.eventChannelDescription,
+          icon: _smallIcon,
+          importance: Importance.high,
+          priority: Priority.high,
           category: AndroidNotificationCategory.reminder,
           visibility: visibility,
         );

@@ -230,7 +230,7 @@ Terpisah dari `ai_consent_*` milik RelaxMate (ADR-P16); tanpa kolom pilihan pela
 
 ---
 
-### ENT-P13 `relaxplan_event_reminders` (server: migration `2026_12_21_000037`, TASK-P158; mobile belum ada kode)
+### ENT-P13 `relaxplan_event_reminders` (server: migration `2026_12_21_000037`, TASK-P158; mobile: Drift skema 13, TASK-P159)
 
 Pengingat acara (FR-P055), **terpisah dari `relaxplan_tasks`**. Kolom bersama entitas sinkron mengikuti bagian 1. `[Assumption]` Semua kolom di bawah bisa berubah; tiap butir yang belum pasti ada di OQ-P155.
 
@@ -242,7 +242,7 @@ Pengingat acara (FR-P055), **terpisah dari `relaxplan_tasks`**. Kolom bersama en
 | note | text nullable | Catatan opsional |
 | starts_on | date | Tanggal acara (waktu mengambang, ADR-P05) |
 | starts_at | time nullable | Kosong = seharian (pengingat pukul 09.00 seperti OQ-P24) |
-| reminder_offsets | string(40) nullable | Menit sebelum acara dipisah koma, format sama dengan tugas; kosong = bawaan acara (usulan di OQ-P155, belum diputuskan) |
+| reminder_offsets | string(40) nullable | Menit sebelum acara dipisah koma, format sama dengan tugas; kosong = bawaan acara: `30,0` bila berjam, `1440,0` bila seharian (OQ-P155) |
 | repeat_rule | string(255) nullable | Aturan pengulangan (FR-P056) sebagai teks JSON objek; server hanya memeriksa JSON objek sah, bentuk isinya diputuskan di TASK-P161 |
 
 Disinkron sebagai entitas `event_reminder` (outbox seperti tugas; ADR-P19). Pengulangan tugas (FR-P056) menambah kolom `repeat_rule` (json, nullable) di ENT-P03 (server: migration `2026_12_21_000038`, TASK-P158). Cermin lokal (Drift) bernama `event_reminders`, sengaja berbeda dari ENT-L03 `scheduled_reminders` (cache alarm) agar tidak rancu.
@@ -395,4 +395,5 @@ Objek di balasan `pull` menambah `updated_at` (ISO UTC 6 digit) di tingkat perub
 | 0.28 | 2026-12-19 | ENT-P05 `theme` (FR-P036) dan Drift skema 12 direncanakan; belum ada migration atau kode. |
 | 0.29 | 2026-12-19 | TASK-P139: Drift skema 12 (`user_settings.theme`). Belum dijalankan. |
 | 0.30 | 2026-12-21 | ENT-P13 `relaxplan_event_reminders` direncanakan (FR-P055, FR-P056), disinkron; `repeat_rule` direncanakan juga di ENT-P03. Belum ada migration atau kode. Hanya dokumen. |
+| 0.32 | 2026-12-23 | TASK-P159: tabel lokal `event_reminders`; bawaan selisih acara diputuskan. |
 | 0.31 | 2026-12-21 | TASK-P158: migration server ENT-P13 dan `relaxplan_tasks.repeat_rule` ditulis (belum dijalankan founder); `reminder_offsets` dan `repeat_rule` memakai kolom teks. |

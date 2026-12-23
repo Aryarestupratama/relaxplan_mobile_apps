@@ -11,7 +11,10 @@ enum ReminderChannel {
   deadline('deadline'),
   focus('focus'),
   sleep('sleep'),
-  sleepAffirmation('sleep_affirmation');
+  sleepAffirmation('sleep_affirmation'),
+
+  /// Pengingat acara (TASK-P159, FR-P055).
+  event('event');
 
   const ReminderChannel(this.id);
 

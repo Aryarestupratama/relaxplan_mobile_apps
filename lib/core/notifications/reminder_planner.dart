@@ -12,6 +12,9 @@ import 'package:relaxplan/core/time/floating_time.dart';
 /// platform; jam diberikan pemanggil.
 ///
 /// Aturan:
+/// - Acara (FR-P055): selisih milik acara, atau bawaan acara. Acara tidak
+///   dibatasi jendela hari; bila melewati batas jumlah, yang terdekat
+///   didahulukan. Pengulangan menyusul (TASK-P161).
 /// - Tugas dengan jam: satu pengingat per selisih menit pada
 ///   `reminder_offsets` tugas itu, atau pada pengaturan global bila kosong
 ///   (bawaan 1 hari sebelum, 1 jam sebelum, saat tenggat).
@@ -37,6 +40,7 @@ abstract final class ReminderPlanner {
     required DateTime now,
     bool hideTitle = false,
     SleepPlan? sleep,
+    Iterable<ReminderEvent> events = const <ReminderEvent>[],
     int windowDays = AppConstants.reminderWindowDays,
     int maxReminders = AppConstants.maxScheduledReminders,
   }) {
@@ -59,11 +63,92 @@ abstract final class ReminderPlanner {
       windowDays: windowDays,
       maxReminders: maxReminders - sleepReminders.length,
     );
-    if (sleepReminders.isEmpty) {
-      return taskReminders;
+    // Tugas dan acara berbagi sisa jatah menurut waktu terdekat.
+    final List<PlannedReminder> shared = <PlannedReminder>[
+      ...taskReminders,
+      ..._eventReminders(events: events, now: now, hideTitle: hideTitle),
+    ]..sort(_byTimeThenKey);
+    return <PlannedReminder>[
+      ..._first(shared, maxReminders - sleepReminders.length),
+      ...sleepReminders,
+    ]..sort(_byTimeThenKey);
+  }
+
+  static List<PlannedReminder> _eventReminders({
+    required Iterable<ReminderEvent> events,
+    required DateTime now,
+    required bool hideTitle,
+  }) {
+    final List<PlannedReminder> result = <PlannedReminder>[];
+    for (final ReminderEvent event in events) {
+      final DateTime? date = FloatingTime.parseDate(event.startsOn);
+      if (date == null) {
+        continue;
+      }
+      final ({int hour, int minute})? time = FloatingTime.parseTime(
+        event.startsAt,
+      );
+      final String? own = event.reminderOffsets;
+      final List<int> offsets = own != null
+          ? ReminderOffsets.parse(own)
+          : time == null
+          ? AppConstants.eventAllDayOffsets
+          : AppConstants.eventTimedOffsets;
+      final Set<String> seen = <String>{};
+      for (final int offset in offsets) {
+        final DateTime fireAt;
+        final String key;
+        if (time == null) {
+          final int days = offset ~/ AppConstants.minutesPerDay;
+          final DateTime day = DateTime.utc(
+            date.year,
+            date.month,
+            date.day,
+          ).subtract(Duration(days: days));
+          fireAt = DateTime(
+            day.year,
+            day.month,
+            day.day,
+            AppConstants.reminderDateOnlyHour,
+          );
+          key = 'event:${event.id}:day:$days';
+        } else {
+          fireAt = _floating(
+            DateTime.utc(
+              date.year,
+              date.month,
+              date.day,
+              time.hour,
+              time.minute,
+            ).subtract(Duration(minutes: offset)),
+          );
+          key = 'event:${event.id}:offset:$offset';
+        }
+        if (!fireAt.isAfter(now) || !seen.add(key)) {
+          continue;
+        }
+        final int daysLeft =
+            FloatingTime.daysBetween(
+              FloatingTime.formatDate(fireAt),
+              event.startsOn,
+            ) ??
+            0;
+        result.add(
+          PlannedReminder(
+            key: key,
+            fireAt: fireAt,
+            channel: ReminderChannel.event,
+            title: hideTitle ? AppTexts.reminderEventTitleHidden : event.title,
+            body: AppTexts.reminderBody(
+              when: _when(daysLeft),
+              time: time == null ? null : event.startsAt?.replaceAll(':', '.'),
+            ),
+            payload: ReminderPayload.forEvent(event.id),
+          ),
+        );
+      }
     }
-    return <PlannedReminder>[...taskReminders, ...sleepReminders]
-      ..sort(_byTimeThenKey);
+    return result;
   }
 
   static List<PlannedReminder> _first(List<PlannedReminder> list, int count) {

@@ -319,6 +319,9 @@ class SyncEngine {
         await (_db.update(_db.sleepLogs)..where((s) => s.id.equals(id))).write(
           SleepLogsCompanion(updatedAt: Value(updatedAt)),
         );
+      case SyncEntity.eventReminder:
+        await (_db.update(_db.eventReminders)..where((e) => e.id.equals(id)))
+            .write(EventRemindersCompanion(updatedAt: Value(updatedAt)));
       case SyncEntity.attachment:
         // Hanya baca: tidak pernah ada mutasi `attachment` di antrean.
         break;

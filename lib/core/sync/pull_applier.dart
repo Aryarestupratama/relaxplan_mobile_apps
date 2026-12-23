@@ -124,6 +124,10 @@ class PullApplier {
         )..where((l) => l.id.equals(id))).go();
       case SyncEntity.sleepLog:
         await (_db.delete(_db.sleepLogs)..where((s) => s.id.equals(id))).go();
+      case SyncEntity.eventReminder:
+        await (_db.delete(
+          _db.eventReminders,
+        )..where((e) => e.id.equals(id))).go();
       case SyncEntity.attachment:
         // Berkas lokalnya (cache atau salinan) dibersihkan oleh
         // `AttachmentUploader` setelah putaran sinkron.
@@ -163,6 +167,8 @@ class PullApplier {
         return _upsertLink(id, updatedAt, rawData, force);
       case SyncEntity.sleepLog:
         return _upsertSleepLog(id, updatedAt, rawData, force);
+      case SyncEntity.eventReminder:
+        return _upsertEventReminder(id, updatedAt, rawData, force);
       case SyncEntity.attachment:
         return _upsertAttachment(id, updatedAt, rawData, force);
     }
@@ -683,6 +689,43 @@ class PullApplier {
           isDeleted: const Value(false),
         ),
       );
+    }
+    return true;
+  }
+
+  Future<bool> _upsertEventReminder(
+    String id,
+    String updatedAt,
+    JsonMap d,
+    bool force,
+  ) async {
+    final EventReminder? existing = await (_db.select(
+      _db.eventReminders,
+    )..where((e) => e.id.equals(id))).getSingleOrNull();
+    if (existing != null && _stale(existing.updatedAt, updatedAt, force)) {
+      return false;
+    }
+    final EventRemindersCompanion row = EventRemindersCompanion(
+      id: Value(id),
+      title: Value(_requireString(d, 'title')),
+      note: Value(_stringOrNull(d, 'note')),
+      startsOn: Value(_requireString(d, 'starts_on')),
+      startsAt: Value(
+        d['starts_at'] == null ? null : _requireClock(d, 'starts_at'),
+      ),
+      reminderOffsets: Value(_stringOrNull(d, 'reminder_offsets')),
+      repeatRule: Value(_stringOrNull(d, 'repeat_rule')),
+      updatedAt: Value(updatedAt),
+      isDeleted: const Value(false),
+    );
+    if (existing == null) {
+      await _db
+          .into(_db.eventReminders)
+          .insert(row.copyWith(createdAt: Value(updatedAt)));
+    } else {
+      await (_db.update(
+        _db.eventReminders,
+      )..where((e) => e.id.equals(id))).write(row);
     }
     return true;
   }

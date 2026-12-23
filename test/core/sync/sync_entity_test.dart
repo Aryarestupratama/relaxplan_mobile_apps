@@ -17,6 +17,7 @@ void main() {
       'link',
       'attachment',
       'sleep_log',
+      'event_reminder',
     ]);
   });
 

@@ -431,6 +431,10 @@ abstract final class AppTexts {
   /// Judul notifikasi bila pengguna menyembunyikan judul tugas (RULE-P045,
   /// OQ-P30).
   static const String reminderTitleHidden = 'Ada tugas yang menunggu';
+  static const String reminderEventTitleHidden = 'Ada acara yang menunggu';
+  static const String eventChannelName = 'Pengingat acara';
+  static const String eventChannelDescription =
+      'Pengingat untuk rapat, kuliah, janji, dan acara lain.';
   static const String reminderDueToday = 'hari ini';
   static const String reminderDueTomorrow = 'besok';
 
