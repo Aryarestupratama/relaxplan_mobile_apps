@@ -1,3 +1,4 @@
+import 'package:relaxplan/core/notifications/repeat_rule.dart';
 import 'package:relaxplan/features/tasks/data/task_values.dart';
 
 /// Isian formulir tugas. Validasi tampilan ada di layar (TASK-P032); server
@@ -14,6 +15,7 @@ class TaskDraft {
     this.endTime,
     this.estimateMinutes,
     this.reminderOffsets,
+    this.repeat,
     this.isImportant,
     this.isUrgent,
     this.subtasks = const <String>[],
@@ -40,6 +42,10 @@ class TaskDraft {
   /// Selisih pengingat tugas ini (menit sebelum tenggat, dipisah koma); null
   /// mengikuti pengaturan global. Diabaikan bila [dueDate] kosong.
   final String? reminderOffsets;
+
+  /// Perubahan pengulangan (FR-P056); null = biarkan yang tersimpan, `rule`
+  /// null = tidak berulang. Diabaikan bila [dueDate] kosong.
+  final ({RepeatRule? rule})? repeat;
 
   /// Penilaian Eisenhower tugas baru (FR-P040a); kosong = belum dinilai.
   /// Hanya dipakai oleh `TaskRepository.create`; `update` mengabaikannya agar

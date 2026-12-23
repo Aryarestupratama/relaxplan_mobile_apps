@@ -12,8 +12,8 @@ Dibaca pertama setiap sesi (RULE-P001); prosedur kerja ada di `docs/Workflow.md`
 |---|---|
 | Tahap | Fase 1 s.d. 4 dibangun; pengingat acara dan pengulangan (P156 s.d. P162) selesai kecuali UI P163. Rilis satu kali setelah semua fitur (OQ-P28). |
 | Redesign UI | TASK-P083: kelompok yang diserahkan sampai 2026-12-18 selaras dan lolos uji; dibuka lagi bila ada mockup baru. |
-| Berikutnya | Tidak ada `Next`. **TASK-P163** menunggu mockup, atau persetujuan founder membangunnya dengan komponen yang ada. P082 lalu P062 sesudahnya. |
-| Pemblokir | Keputusan founder untuk P163. |
+| Berikutnya | **TASK-P163a** (isian Ulangi) `Doing`, menunggu uji founder. `Next`: **TASK-P163b** (ubah atau hapus seri "ini dan seterusnya"), melengkapi FR-P056. Desain ikut redesign. |
+| Pemblokir | Tidak ada. |
 | Keputusan terbaru | 2026-12-21: pengingat acara (notifikasi lokal, disinkron) dan pengulangan sebelum rilis (ADR-P19, P20). Lama: arsip. |
 | Identitas | Paket Dart `relaxplan`; ID aplikasi `id.my.relaxboss.relaxplan`; Android dulu. |
 | Versi dokumen | PRD 0.102, Architecture 1.42, Schema 0.32, Design 0.79, Rules 0.14, Workflow 1.1, progress 5.80, TODO-LATER 0.27. Web: Architecture 1.98, Schema 1.29, progress 2.12. |
@@ -43,7 +43,9 @@ Status: `Next`, `Todo`, `Doing`, `Done`, `Blocked`. Satu task `Doing` pada satu 
 
 | ID | Task | Status |
 |---|---|---|
-| TASK-P163 | UI pengingat acara sesuai mockup (form, daftar, pintu masuk), isian pengulangan, ubah atau hapus seri (FR-P056) | Blocked (menunggu mockup) |
+| TASK-P163a | Isian "Ulangi" di form acara dan tugas, komponen yang ada (FR-P056) | Doing (menunggu uji founder) |
+| TASK-P163b | Ubah atau hapus seri "ini dan seterusnya"; termasuk pindah tanggal tugas berulang (ADR-P20) | Next (lanjutan langsung P163a) |
+| TASK-P163 | Selaraskan UI acara dan pengulangan dengan mockup (form, daftar, pintu masuk) | Todo (ikut redesign, menunggu mockup) |
 | TASK-P082 | Uji akhir semua fase, beberapa penguji: `flutter test` penuh, pengingat di perangkat nyata, `privacy_audit`, aksesibilitas | Todo (setelah P163) |
 | TASK-P062 | Persiapan rilis: keystore di luar repo, keamanan data, kebijakan toko, ukuran unduhan, nomor bantuan ditelepon, `1.0.0`; tinjau OQ-P14 dan P21 | Todo (paling akhir; butuh P017 Done, isi `RELAXPLAN_MIN_APP_VERSION` di hosting lalu `config:cache`) |
 | TASK-P153, P155 | Logo aplikasi; ilustrasi Onboarding | Done (2026-12-23) |
@@ -91,7 +93,7 @@ Hanya yang masih butuh keputusan. Baris panjang dipersingkat menjadi pokoknya; t
 | OQ-P153 | Kartu berbagi: nama kategori di legenda tanpa sakelar; cincin Fokus penuh atau kosong (belum ada target) | P152 | Open |
 | OQ-P154 | Logo di Onboarding, Masuk, Daftar ditambahkan atau tidak (mockup: teks saja) | - | Open |
 | OQ-P161 | Tugas berulang (asumsi asisten, mohon koreksi): kemunculan terlewat dilompati ke hari ini atau sesudahnya; subtugas dan lampiran tidak disalin | Tidak memblokir | Open |
-| OQ-P163 | Belum ada isian pengulangan di form mana pun. P163 hanya menyebut acara; isian untuk tugas (FR-P056) belum punya task. Usul: masuk P163, pakai komponen yang ada bila tanpa mockup | P163 | Open |
+| OQ-P163 | Founder 2026-12-23: bangun fungsinya dulu (acara dan tugas), desain ikut redesign. Asumsi: jumlah kali 2 s.d. 99; memindah tanggal tugas berulang hanya menggeser kemunculan itu (dibahas di P163b) | P163b | Diputuskan |
 | OQ-P100 | Rekap (mockup 44) (rinci di arsip) | P112 | Open |
 | OQ-P101 | Notifikasi belum aktif (mockup 46) (rinci di arsip) | P116 | Open |
 | OQ-P102 | Galat umum (mockup 47): kapan layar penuh dipakai (mis. 5xx dari server) dibanding ErrorAlert di tempat, dan peta kode ERR-xxx; kini hanya halaman `/server-error?code=` | P116 | Open |
@@ -152,11 +154,11 @@ Simpan 5 entri terakhir, satu baris pendek tiap entri. Entri lama dipindah ke `a
 
 | Tanggal | Ringkasan |
 |---|---|
+| 2026-12-23 | P163 dipecah; P163a ditulis, menunggu uji founder. Next: P163b. |
 | 2026-12-23 | P153, P155, P161c dikonfirmasi Done; P164 (rapikan progress) selesai; P163 menunggu founder. |
 | 2026-12-23 | P161b dikonfirmasi Done; P161c ditulis, menunggu uji founder. Next: P163 (menunggu mockup). |
 | 2026-12-23 | P161a Done; P161b ditulis (skema 14), menunggu uji founder. Next: P161c. |
 | 2026-12-23 | P162 Done; P161 dipecah; P161a ditulis; P163 (desain) ditambahkan. Next: P161b. |
-| 2026-12-23 | P160 Done; P162 ditulis (alarm penanda, penyegaran penuh bila jatuh tempo), menunggu uji founder. Next: P161. |
 
 ---
 

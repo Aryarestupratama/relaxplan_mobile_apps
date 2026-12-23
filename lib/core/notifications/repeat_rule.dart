@@ -24,6 +24,20 @@ class RepeatRule {
 
   bool get isBounded => until != null || count != null;
 
+  /// Bentuk JSON yang dibaca [parse]; `weekdays` hanya untuk mingguan.
+  Map<String, Object?> toMap() {
+    final DateTime? end = until;
+    return <String, Object?>{
+      'freq': freq.name,
+      if (freq == RepeatFreq.weekly && weekdays.isNotEmpty)
+        'weekdays': weekdays.toList()..sort(),
+      if (end != null) 'until': end.toIso8601String().substring(0, 10),
+      if (count != null) 'count': count,
+    };
+  }
+
+  String encode() => jsonEncode(toMap());
+
   /// Null bila kosong atau tidak dikenal (diperlakukan tidak berulang).
   static RepeatRule? parse(String? text) {
     if (text == null) {

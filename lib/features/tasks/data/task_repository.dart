@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 import 'package:relaxplan/core/db/app_database.dart';
+import 'package:relaxplan/core/notifications/repeat_rule.dart';
 import 'package:relaxplan/core/sync/outbox.dart';
 import 'package:relaxplan/core/time/floating_time.dart';
 import 'package:relaxplan/features/attachments/data/attachment_repository.dart';
@@ -100,6 +101,9 @@ class TaskRepository {
               endTime: Value(_blockEnd(draft)),
               estimateMinutes: Value(draft.estimateMinutes),
               reminderOffsets: Value(_reminderFor(draft)),
+              repeatRule: Value(
+                dueDate == null ? null : draft.repeat?.rule?.encode(),
+              ),
               isImportant: Value(important),
               isUrgent: Value(urgent),
             ),
@@ -143,8 +147,22 @@ class TaskRepository {
   /// Mengganti isian tugas dengan [draft].
   Future<void> update(String id, TaskDraft draft) {
     return _db.transaction(() async {
-      await _requireLive(id);
+      final Task old = await _requireLive(id);
       final String? dueDate = draft.dueDate;
+      final ({RepeatRule? rule})? repeat = draft.repeat;
+      // Tanpa tanggal tidak ada pengulangan.
+      final Value<String?> repeatRule = dueDate == null
+          ? const Value<String?>(null)
+          : repeat == null
+          ? const Value<String?>.absent()
+          : Value<String?>(
+              TaskRepeat.edited(
+                rule: repeat.rule,
+                previous: old.repeatRule,
+                previousDueDate: old.dueDate,
+                dueDate: dueDate,
+              ),
+            );
       await (_db.update(_db.tasks)..where((t) => t.id.equals(id))).write(
         TasksCompanion(
           title: Value(draft.title.trim()),
@@ -159,6 +177,7 @@ class TaskRepository {
           endTime: Value(_blockEnd(draft)),
           estimateMinutes: Value(draft.estimateMinutes),
           reminderOffsets: Value(_reminderFor(draft)),
+          repeatRule: repeatRule,
           updatedAt: Value(_now()),
         ),
       );

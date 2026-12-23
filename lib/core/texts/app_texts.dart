@@ -471,6 +471,41 @@ abstract final class AppTexts {
     return '$minutes menit sebelum';
   }
 
+  static const String repeatLabel = 'Ulangi';
+  static const String repeatNone = 'Tidak';
+  static const String repeatDaily = 'Harian';
+  static const String repeatWeekly = 'Mingguan';
+  static const String repeatMonthly = 'Bulanan';
+  static const String repeatYearly = 'Tahunan';
+  static const String repeatDaysLabel = 'Pada hari';
+  static const String repeatEndLabel = 'Berakhir';
+  static const String repeatEndNever = 'Tanpa akhir';
+  static const String repeatEndDate = 'Pada tanggal';
+  static const String repeatEndCount = 'Jumlah kali';
+  static const String repeatCountLabel = 'Jumlah';
+  static const String repeatEndBeforeStart =
+      'Tanggal akhir tidak boleh sebelum tanggal mulai.';
+  static const List<String> repeatWeekdayShort = <String>[
+    'Sen',
+    'Sel',
+    'Rab',
+    'Kam',
+    'Jum',
+    'Sab',
+    'Min',
+  ];
+  static const List<String> repeatWeekdayFull = <String>[
+    'Senin',
+    'Selasa',
+    'Rabu',
+    'Kamis',
+    'Jumat',
+    'Sabtu',
+    'Minggu',
+  ];
+
+  static String repeatCountValue(int count) => '$count kali';
+
   static const String reminderEventTitleHidden = 'Ada acara yang menunggu';
   static const String eventChannelName = 'Pengingat acara';
   static const String eventChannelDescription =

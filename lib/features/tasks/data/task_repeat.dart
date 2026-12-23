@@ -43,6 +43,36 @@ abstract final class TaskRepeat {
     return null;
   }
 
+  /// `repeat_rule` setelah pengguna mengubah pengulangan di formulir. Seri
+  /// dihitung ulang dari [dueDate], kecuali frekuensi dan tanggalnya tetap
+  /// dan akhirnya bukan jumlah kali (agar jangkar tanggal 29 s.d. 31 tidak
+  /// hilang). Penanda `from` dipertahankan.
+  static String? edited({
+    required RepeatRule? rule,
+    required String? previous,
+    required String? previousDueDate,
+    required String dueDate,
+  }) {
+    if (rule == null) {
+      return null;
+    }
+    final RepeatRule? before = RepeatRule.parse(previous);
+    final Map<String, Object?> old = previous == null || before == null
+        ? const <String, Object?>{}
+        : jsonDecode(previous) as Map<String, Object?>;
+    final bool keepStart =
+        rule.count == null &&
+        rule.freq == before?.freq &&
+        previousDueDate == dueDate;
+    final Object? start = old['start'];
+    final Object? from = old['from'];
+    return jsonEncode(<String, Object?>{
+      ...rule.toMap(),
+      if (keepStart && start is String) 'start': start,
+      if (from is String) 'from': from,
+    });
+  }
+
   /// Potongan teks yang menandai tugas lanjutan dari [id].
   static String fromMarker(String id) => '"from":${jsonEncode(id)}';
 }

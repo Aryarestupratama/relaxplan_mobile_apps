@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:relaxplan/core/config/app_constants.dart';
@@ -5,11 +6,13 @@ import 'package:relaxplan/core/db/app_database.dart';
 import 'package:relaxplan/core/db/db_providers.dart';
 import 'package:relaxplan/core/notifications/planned_reminder.dart';
 import 'package:relaxplan/core/notifications/reminder_planner.dart';
+import 'package:relaxplan/core/notifications/repeat_rule.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
 import 'package:relaxplan/core/time/floating_time.dart';
 import 'package:relaxplan/features/events/state/event_reminder_providers.dart';
+import 'package:relaxplan/features/tasks/ui/repeat_field.dart';
 import 'package:relaxplan/features/tasks/ui/task_labels.dart';
 import 'package:relaxplan/shared/widgets/app_bottom_sheet.dart';
 import 'package:relaxplan/shared/widgets/app_chip.dart';
@@ -53,6 +56,11 @@ class _EventFormState extends ConsumerState<_EventForm> {
   late String? _time = widget.event?.startsAt;
   late bool _allDay = widget.event != null && widget.event?.startsAt == null;
   late Set<int> _offsets = _initialOffsets();
+  late RepeatRule? _repeat = RepeatRule.parse(widget.event?.repeatRule);
+
+  /// Aturan tersimpan hanya ditimpa bila pengguna mengubahnya.
+  bool _repeatDirty = false;
+  String? _repeatError;
   String? _titleError;
   String? _formError;
   bool _busy = false;
@@ -142,8 +150,11 @@ class _EventFormState extends ConsumerState<_EventForm> {
           : _offsets.isEmpty
           ? AppTexts.eventReminderRequired
           : null;
+      _repeatError = RepeatField.endsBeforeStart(_repeat, _date)
+          ? AppTexts.repeatEndBeforeStart
+          : null;
     });
-    if (_titleError != null || _formError != null) {
+    if (_titleError != null || _formError != null || _repeatError != null) {
       return;
     }
     final Set<int> defaults = _defaults();
@@ -152,6 +163,9 @@ class _EventFormState extends ConsumerState<_EventForm> {
     final String? offsets = isDefault
         ? null
         : (_offsets.toList()..sort((a, b) => b.compareTo(a))).join(',');
+    final String? repeatRule = _repeatDirty
+        ? _repeat?.encode()
+        : widget.event?.repeatRule;
     setState(() => _busy = true);
     try {
       await ref
@@ -163,6 +177,9 @@ class _EventFormState extends ConsumerState<_EventForm> {
             startsAt: time,
             note: _note.text,
             reminderOffsets: offsets,
+            repeatRule: _repeatDirty
+                ? Value<String?>(repeatRule)
+                : const Value<String?>.absent(),
           );
     } on Object {
       if (mounted) {
@@ -184,7 +201,7 @@ class _EventFormState extends ConsumerState<_EventForm> {
           startsOn: _date,
           startsAt: time,
           reminderOffsets: offsets,
-          repeatRule: widget.event?.repeatRule,
+          repeatRule: repeatRule,
         ),
       ],
       reminderOffsets: '',
@@ -267,6 +284,18 @@ class _EventFormState extends ConsumerState<_EventForm> {
                 time == null ? AppTexts.eventPickTime : TaskLabels.time(time),
               ),
             ),
+          SizedBox(height: space.md),
+          RepeatField(
+            rule: _repeat,
+            start: _date,
+            now: now,
+            errorText: _repeatError,
+            onChanged: (RepeatRule? rule) => setState(() {
+              _repeat = rule;
+              _repeatDirty = true;
+              _repeatError = null;
+            }),
+          ),
           SizedBox(height: space.md),
           Text(AppTexts.eventRemindLabel, style: text.small),
           Wrap(

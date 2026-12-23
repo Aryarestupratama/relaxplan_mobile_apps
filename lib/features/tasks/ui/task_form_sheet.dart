@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:relaxplan/core/config/app_constants.dart';
 import 'package:relaxplan/core/db/app_database.dart';
 import 'package:relaxplan/core/db/db_providers.dart';
+import 'package:relaxplan/core/notifications/repeat_rule.dart';
 import 'package:relaxplan/core/router/app_routes.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
@@ -38,6 +39,7 @@ import 'package:relaxplan/features/tasks/data/task_values.dart';
 import 'package:relaxplan/features/tasks/state/task_actions.dart';
 import 'package:relaxplan/features/tasks/state/task_form_validation.dart';
 import 'package:relaxplan/features/tasks/state/task_providers.dart';
+import 'package:relaxplan/features/tasks/ui/repeat_field.dart';
 import 'package:relaxplan/features/tasks/ui/task_choice_sheet.dart';
 import 'package:relaxplan/features/tasks/ui/task_due_sheet.dart';
 import 'package:relaxplan/features/tasks/ui/task_estimate_sheet.dart';
@@ -111,6 +113,10 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
   late int _status;
   late bool _moreOpen;
   late bool _showBlock;
+  late RepeatRule? _repeat;
+  late bool _showRepeat;
+  bool _repeatDirty = false;
+  String? _repeatError;
   final List<String> _subtasks = <String>[];
   TaskFormErrors _errors = const TaskFormErrors();
   bool _saving = false;
@@ -158,6 +164,8 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
     // saat ubah tugas) langsung tampil.
     _moreOpen = true;
     _showBlock = _startTime != null || _endTime != null;
+    _repeat = RepeatRule.parse(task?.repeatRule);
+    _showRepeat = _repeat != null;
     // Menjaga pengaturan tetap termuat untuk dialog jam tidur (FR-P026).
     ref.listenManual<AsyncValue<SettingsRow>>(
       settingsProvider,
@@ -193,6 +201,10 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
         _startTime = null;
         _endTime = null;
         _showBlock = false;
+        _repeat = null;
+        _showRepeat = false;
+        _repeatDirty = false;
+        _repeatError = null;
       }
     });
   }
@@ -564,10 +576,20 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
       startTime: _dueDate == null ? null : _startTime,
       endTime: _dueDate == null ? null : _endTime,
     );
-    if (errors.hasAny) {
+    final String? date = _dueDate;
+    final bool badRepeat =
+        date != null && RepeatField.endsBeforeStart(_repeat, date);
+    setState(() {
+      _repeatError = badRepeat ? AppTexts.repeatEndBeforeStart : null;
+    });
+    if (errors.hasAny || badRepeat) {
       setState(() {
         _errors = errors;
         _failed = false;
+        if (badRepeat) {
+          _moreOpen = true;
+          _showRepeat = true;
+        }
       });
       return;
     }
@@ -596,6 +618,7 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
       endTime: _dueDate == null || _startTime == null ? null : _endTime,
       estimateMinutes: TaskFormValidator.parseEstimate(_estimate.text),
       reminderOffsets: _dueDate == null ? null : _reminderOffsets,
+      repeat: _repeatDirty ? (rule: _repeat) : null,
       subtasks: widget.task == null
           ? List<String>.unmodifiable(_subtasks)
           : const <String>[],
@@ -861,6 +884,22 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
           selected: _showBlock,
           onTap: () => setState(() => _showBlock = true),
         ),
+      if (dueDate != null)
+        TaskFormChip(
+          key: const Key('task_repeat_chip'),
+          icon: RbIcons.clock,
+          label: switch (_repeat) {
+            null => AppTexts.repeatLabel,
+            final RepeatRule rule => RepeatField.freqLabel(rule.freq),
+          },
+          semanticsLabel: switch (_repeat) {
+            null => AppTexts.repeatLabel,
+            final RepeatRule rule =>
+              '${AppTexts.repeatLabel}, ${RepeatField.freqLabel(rule.freq)}',
+          },
+          selected: _repeat != null,
+          onTap: () => setState(() => _showRepeat = true),
+        ),
     ];
 
     return SingleChildScrollView(
@@ -966,6 +1005,20 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
                     child: const Text(AppTexts.clearTimeBlock),
                   ),
                 ),
+            ],
+            if (dueDate != null && _showRepeat) ...<Widget>[
+              SizedBox(height: space.lg),
+              RepeatField(
+                rule: _repeat,
+                start: dueDate,
+                now: now,
+                errorText: _repeatError,
+                onChanged: (RepeatRule? rule) => setState(() {
+                  _repeat = rule;
+                  _repeatDirty = true;
+                  _repeatError = null;
+                }),
+              ),
             ],
           ],
           if (isEdit) ...<Widget>[

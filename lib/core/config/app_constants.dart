@@ -59,6 +59,11 @@ abstract final class AppConstants {
   /// `[Assumption]` OQ-P24: pagi hari, bukan malam saat "hari" berakhir.
   static const int reminderDateOnlyHour = 9;
 
+  /// Batas pilihan "jumlah kali" pengulangan (FR-P056) `[Assumption]`.
+  static const int repeatCountMin = 2;
+  static const int repeatCountMax = 99;
+  static const int repeatCountDefault = 10;
+
   /// Selisih bawaan acara (OQ-P155): berjam 30 menit sebelum dan saat acara;
   /// seharian H-1 dan hari H pada [reminderDateOnlyHour].
   static const List<int> eventTimedOffsets = <int>[30, 0];

@@ -47,6 +47,7 @@ class EventReminderRepository {
     String? startsAt,
     String? note,
     String? reminderOffsets,
+    Value<String?> repeatRule = const Value<String?>.absent(),
   }) {
     final String name = title.trim();
     if (name.isEmpty ||
@@ -72,6 +73,7 @@ class EventReminderRepository {
         startsOn: Value(startsOn),
         startsAt: Value(startsAt),
         reminderOffsets: Value(reminderOffsets),
+        repeatRule: repeatRule,
         updatedAt: Value(now),
       );
       if (id == null) {
