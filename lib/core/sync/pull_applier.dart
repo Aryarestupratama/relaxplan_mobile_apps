@@ -311,6 +311,7 @@ class PullApplier {
     final String? endTime = _stringOrNull(d, 'end_time');
     final int? estimateMinutes = _intOrNull(d, 'estimate_minutes');
     final String? reminderOffsets = _stringOrNull(d, 'reminder_offsets');
+    final String? repeatRule = _stringOrNull(d, 'repeat_rule');
     final bool? isImportant = _boolOrNull(d, 'is_important');
     final bool? isUrgent = _boolOrNull(d, 'is_urgent');
     final String? completedAt = _stringOrNull(d, 'completed_at');
@@ -335,6 +336,7 @@ class PullApplier {
               endTime: Value(endTime),
               estimateMinutes: Value(estimateMinutes),
               reminderOffsets: Value(reminderOffsets),
+              repeatRule: Value(repeatRule),
               isImportant: Value(isImportant),
               isUrgent: Value(isUrgent),
               completedAt: Value(completedAt),
@@ -360,6 +362,7 @@ class PullApplier {
           endTime: Value(endTime),
           estimateMinutes: Value(estimateMinutes),
           reminderOffsets: Value(reminderOffsets),
+          repeatRule: Value(repeatRule),
           isImportant: Value(isImportant),
           isUrgent: Value(isUrgent),
           completedAt: Value(completedAt),

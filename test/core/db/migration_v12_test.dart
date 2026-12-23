@@ -24,6 +24,7 @@ void main() {
             'INSERT INTO sync_state VALUES '
             "('${SyncStateStore.cursorKey}', 'kursor-lama')",
           );
+          rawDb.execute('CREATE TABLE tasks (id TEXT NOT NULL PRIMARY KEY)');
           rawDb.execute('PRAGMA user_version = 11');
         },
       ),

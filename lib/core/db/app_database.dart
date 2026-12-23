@@ -48,7 +48,7 @@ class AppDatabase extends _$AppDatabase {
   /// Naikkan setiap perubahan skema dan tambah langkah di [migration]
   /// (RULE-P037). Berkas `app_database.g.dart` di-commit (TASK-P005).
   @override
-  int get schemaVersion => 13;
+  int get schemaVersion => 14;
 
   /// Menghapus seluruh data lokal akun lalu membuat ulang baris pengaturan
   /// bawaan, dalam satu transaksi. Hanya untuk keluar akun dan sesi yang
@@ -210,6 +210,14 @@ class AppDatabase extends _$AppDatabase {
         // karena versi lama melewati entitas `event_reminder`; antrean dan
         // baris lokal tidak disentuh (RULE-P037).
         await migrator.createTable(eventReminders);
+        await (delete(
+          syncStateEntries,
+        )..where((s) => s.key.equals(SyncStateStore.cursorKey))).go();
+      }
+      if (from < 14) {
+        // TASK-P161b (FR-P056): aturan pengulangan tugas. Kursor dibuang
+        // agar pull berikutnya membawa kolom ini (RULE-P037).
+        await migrator.addColumn(tasks, tasks.repeatRule);
         await (delete(
           syncStateEntries,
         )..where((s) => s.key.equals(SyncStateStore.cursorKey))).go();

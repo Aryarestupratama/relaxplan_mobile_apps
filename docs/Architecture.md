@@ -1027,6 +1027,10 @@ Setiap layar punya status memuat, kosong, galat, sukses, dan offline (RULE-P053)
 
 ---
 
+### 6.73 Tugas berulang (TASK-P161b) `[belum diuji di perangkat]`
+
+Kolom Drift `tasks.repeat_rule` (skema 14; kursor sinkron dibuang). `TaskRepository.setStatus` ke Selesai membuat tugas berikutnya dalam transaksi yang sama; batal Selesai membuang lanjutan yang belum disentuh. JSON membawa `start` (tanggal awal seri) dan `from` (ID tugas sebelumnya, mencegah ganda). Kemunculan yang sudah lewat dilompati; subtugas dan lampiran tidak disalin (OQ-P161).
+
 ### 6.72 Pengulangan acara (TASK-P161a) `[belum diuji di perangkat]`
 
 `core/notifications/repeat_rule.dart`: `repeat_rule` = JSON `{"freq":"daily|weekly|monthly|yearly","weekdays":[1..7],"until":"YYYY-MM-DD","count":n}`, hanya `freq` wajib. Kemunculan dihitung dari tanggal awal (ADR-P20). `ReminderPlanner`: seri berakhir diperluas seluruhnya (dalam jatah 200), seri tanpa akhir N kemunculan berikutnya; kunci `event:<id>:<tanggal>:...`. Mode bawaan plugin belum dipakai (TASK-P161c).

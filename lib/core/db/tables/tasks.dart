@@ -41,6 +41,9 @@ class Tasks extends Table {
   /// [dueDate].
   TextColumn get reminderOffsets => text().nullable()();
 
+  /// Aturan pengulangan (FR-P056) sebagai JSON (`RepeatRule`).
+  TextColumn get repeatRule => text().nullable()();
+
   /// Penilaian Eisenhower (Fase 4, FR-P040a, TASK-P131). Kosong pada keduanya
   /// berarti belum dinilai; kuadran lalu memakai aturan turunan.
   BoolColumn get isImportant => boolean().nullable()();

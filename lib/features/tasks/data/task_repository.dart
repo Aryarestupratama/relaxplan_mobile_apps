@@ -1,10 +1,12 @@
 import 'package:drift/drift.dart';
 import 'package:relaxplan/core/db/app_database.dart';
 import 'package:relaxplan/core/sync/outbox.dart';
+import 'package:relaxplan/core/time/floating_time.dart';
 import 'package:relaxplan/features/attachments/data/attachment_repository.dart';
 import 'package:relaxplan/features/attachments/data/attachment_values.dart';
 import 'package:relaxplan/features/eisenhower/state/quadrant.dart';
 import 'package:relaxplan/features/tasks/data/task_draft.dart';
+import 'package:relaxplan/features/tasks/data/task_repeat.dart';
 import 'package:relaxplan/features/tasks/data/task_sync_mapper.dart';
 import 'package:relaxplan/features/tasks/data/task_values.dart';
 
@@ -207,7 +209,84 @@ class TaskRepository {
         ),
       );
       await _enqueueUpsert(id);
+      final bool wasDone = task.status == TaskStatus.done;
+      if (!wasDone && status == TaskStatus.done) {
+        await _createNext(task, now);
+      } else if (wasDone && status != TaskStatus.done) {
+        await _removeNext(task);
+      }
     });
+  }
+
+  ({String date, String rule})? _nextOf(Task task) => TaskRepeat.next(
+    id: task.id,
+    repeatRule: task.repeatRule,
+    dueDate: task.dueDate,
+    today: FloatingTime.formatDate(_clock().toLocal()),
+  );
+
+  Future<List<Task>> _spawnedFrom(String id) async {
+    final String marker = TaskRepeat.fromMarker(id);
+    final List<Task> repeating =
+        await (_db.select(_db.tasks)..where(
+              (t) => t.isDeleted.equals(false) & t.repeatRule.isNotNull(),
+            ))
+            .get();
+    return <Task>[
+      for (final Task t in repeating)
+        if (t.repeatRule?.contains(marker) ?? false) t,
+    ];
+  }
+
+  /// Tugas berulang yang diselesaikan membuat kemunculan berikutnya, sekali.
+  /// Subtugas, lampiran, dan rencana tidak disalin (OQ-P161).
+  Future<void> _createNext(Task task, String now) async {
+    final ({String date, String rule})? next = _nextOf(task);
+    if (next == null || (await _spawnedFrom(task.id)).isNotEmpty) {
+      return;
+    }
+    final String id = _newId();
+    await _db
+        .into(_db.tasks)
+        .insert(
+          TasksCompanion.insert(
+            id: id,
+            title: task.title,
+            createdAt: now,
+            updatedAt: now,
+            description: Value(task.description),
+            categoryId: Value(task.categoryId),
+            priority: Value(task.priority),
+            dueDate: Value(next.date),
+            dueTime: Value(task.dueTime),
+            startTime: Value(task.startTime),
+            endTime: Value(task.endTime),
+            estimateMinutes: Value(task.estimateMinutes),
+            reminderOffsets: Value(task.reminderOffsets),
+            repeatRule: Value(next.rule),
+            isImportant: Value(task.isImportant),
+            isUrgent: Value(task.isUrgent),
+          ),
+        );
+    await _enqueueUpsert(id);
+  }
+
+  /// Batal selesai: buang kemunculan lanjutan yang belum disentuh.
+  Future<void> _removeNext(Task task) async {
+    for (final Task spawned in await _spawnedFrom(task.id)) {
+      final List<Subtask> subtasks = await (_db.select(
+        _db.subtasks,
+      )..where((s) => s.taskId.equals(spawned.id))).get();
+      final bool untouched =
+          spawned.status == TaskStatus.todo &&
+          spawned.title == task.title &&
+          spawned.description == task.description &&
+          spawned.dueTime == task.dueTime &&
+          subtasks.isEmpty;
+      if (untouched) {
+        await delete(spawned.id);
+      }
+    }
   }
 
   /// Menandai tugas dan subtugasnya terhapus lalu mengirim mutasi hapus.
