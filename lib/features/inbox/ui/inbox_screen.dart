@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:relaxplan/core/notifications/reminder_payload.dart';
 import 'package:relaxplan/core/db/db_providers.dart';
 import 'package:relaxplan/core/router/app_routes.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
@@ -99,6 +100,8 @@ class _InboxScreenState extends ConsumerState<InboxScreen>
     final String? taskId = item.taskId;
     if (taskId != null) {
       await context.push(AppRoutes.taskDetailPath(taskId));
+    } else if (ReminderPayload.eventIdOf(item.payload) != null) {
+      await context.push(AppRoutes.events);
     }
   }
 

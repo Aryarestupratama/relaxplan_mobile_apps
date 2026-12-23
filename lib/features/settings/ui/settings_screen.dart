@@ -169,6 +169,12 @@ class SettingsScreen extends ConsumerWidget {
                 label: AppTexts.settingsGroupReminders,
                 rows: <Widget>[
                   SettingsTile(
+                    key: const Key('settings_events'),
+                    icon: RbIcons.calendar,
+                    title: AppTexts.eventsTitle,
+                    onTap: () => unawaited(context.push(AppRoutes.events)),
+                  ),
+                  SettingsTile(
                     icon: RbIcons.bell,
                     title: AppTexts.settingsNotificationsRow,
                     value: AppTexts.settingsNotificationsValue,

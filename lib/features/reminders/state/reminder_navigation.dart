@@ -107,6 +107,29 @@ final Provider<void Function(String taskId)> reminderTaskOpenerProvider =
       };
     });
 
+/// Ketukan notifikasi acara yang menunggu sesi siap.
+class PendingEventTarget extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  void set() => state = true;
+
+  void clear() => state = false;
+}
+
+final NotifierProvider<PendingEventTarget, bool> pendingEventTargetProvider =
+    NotifierProvider<PendingEventTarget, bool>(PendingEventTarget.new);
+
+/// Membuka daftar acara di atas Beranda. Di-override pada pengujian.
+final Provider<void Function()> reminderEventOpenerProvider =
+    Provider<void Function()>((ref) {
+      return () {
+        final GoRouter router = ref.read(routerProvider);
+        router.go(AppRoutes.home);
+        unawaited(router.push(AppRoutes.events));
+      };
+    });
+
 /// Mengarahkan ketukan notifikasi ke Detail tugas atau layar Fokus
 /// (Architecture 6.3 langkah 6). Payload hanya berisi ID (RULE-P045). Dibuka hanya bila sudah masuk
 /// dan terverifikasi; bila belum masuk, tujuan dibuang.
@@ -116,13 +139,15 @@ final Provider<void> reminderNavigationProvider = Provider<void>((ref) {
   void openIfReady() {
     final String? taskId = ref.read(pendingReminderTargetProvider);
     final bool focus = ref.read(pendingFocusTargetProvider);
-    if (taskId == null && !focus) {
+    final bool event = ref.read(pendingEventTargetProvider);
+    if (taskId == null && !focus && !event) {
       return;
     }
     final SessionState session = ref.read(sessionControllerProvider);
     if (session is SignedOut) {
       ref.read(pendingReminderTargetProvider.notifier).clear();
       ref.read(pendingFocusTargetProvider.notifier).clear();
+      ref.read(pendingEventTargetProvider.notifier).clear();
       return;
     }
     if (session is! SignedIn || !session.isVerified) {
@@ -136,12 +161,21 @@ final Provider<void> reminderNavigationProvider = Provider<void>((ref) {
       ref.read(pendingFocusTargetProvider.notifier).clear();
       ref.read(reminderFocusOpenerProvider)();
     }
+    if (event) {
+      ref.read(pendingEventTargetProvider.notifier).clear();
+      ref.read(reminderEventOpenerProvider)();
+    }
   }
 
   void receive(String? value) {
     final (:action, :payload) = ReminderPayload.split(value);
     if (ReminderPayload.isFocus(payload)) {
       ref.read(pendingFocusTargetProvider.notifier).set();
+      openIfReady();
+      return;
+    }
+    if (ReminderPayload.eventIdOf(payload) != null) {
+      ref.read(pendingEventTargetProvider.notifier).set();
       openIfReady();
       return;
     }

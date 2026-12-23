@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:relaxplan/features/events/ui/events_screen.dart';
 import 'package:relaxplan/core/router/app_routes.dart';
 import 'package:relaxplan/core/router/auth_redirect.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
@@ -173,6 +174,10 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.editProfile,
         builder: (context, state) => const EditProfileScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.events,
+        builder: (context, state) => const EventsScreen(),
       ),
       GoRoute(
         path: AppRoutes.categorySettings,

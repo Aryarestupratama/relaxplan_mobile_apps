@@ -431,6 +431,46 @@ abstract final class AppTexts {
   /// Judul notifikasi bila pengguna menyembunyikan judul tugas (RULE-P045,
   /// OQ-P30).
   static const String reminderTitleHidden = 'Ada tugas yang menunggu';
+  static const String eventsTitle = 'Acara saya';
+  static const String eventsEmptyTitle = 'Belum ada acara';
+  static const String eventsEmptyMessage =
+      'Tambah rapat, kuliah, atau janji agar kami ingatkan.';
+  static const String eventsPast = 'Sudah lewat';
+  static const String eventNew = 'Acara baru';
+  static const String eventEdit = 'Ubah acara';
+  static const String eventTitleLabel = 'Judul acara';
+  static const String eventNoteLabel = 'Catatan (opsional)';
+  static const String eventAllDay = 'Seharian';
+  static const String eventPickTime = 'Pilih jam';
+  static const String eventRemindLabel = 'Ingatkan saya';
+  static const String eventTitleRequired = 'Isi judul acara.';
+  static const String eventTimeRequired = 'Pilih jam atau nyalakan Seharian.';
+  static const String eventReminderRequired = 'Pilih minimal satu pengingat.';
+  static const String eventReminderPassed =
+      'Tersimpan. Waktu pengingatnya sudah lewat.';
+  static const String eventSaveFailed = 'Acara belum tersimpan. Coba lagi.';
+  static const String eventDeleteTitle = 'Hapus acara?';
+
+  static String eventDeleteMessage(String title) =>
+      '\u201c$title\u201d beserta pengingatnya akan dihapus.';
+
+  static String eventOffset(int minutes, {required bool allDay}) {
+    if (allDay) {
+      final int days = minutes ~/ 1440;
+      return days == 0 ? 'Hari H, 09.00' : 'H-$days, 09.00';
+    }
+    if (minutes == 0) {
+      return 'Saat acara';
+    }
+    if (minutes % 1440 == 0) {
+      return '${minutes ~/ 1440} hari sebelum';
+    }
+    if (minutes % 60 == 0) {
+      return '${minutes ~/ 60} jam sebelum';
+    }
+    return '$minutes menit sebelum';
+  }
+
   static const String reminderEventTitleHidden = 'Ada acara yang menunggu';
   static const String eventChannelName = 'Pengingat acara';
   static const String eventChannelDescription =

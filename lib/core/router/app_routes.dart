@@ -34,6 +34,9 @@ abstract final class AppRoutes {
   static const String setup = '/setup';
   static const String reminders = '/reminders';
 
+  /// Daftar pengingat acara (FR-P055).
+  static const String events = '/events';
+
   /// Pengaturan (SCR-P18, FR-P051).
   static const String settings = '/settings';
 

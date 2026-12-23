@@ -1,0 +1,315 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:relaxplan/core/config/app_constants.dart';
+import 'package:relaxplan/core/db/app_database.dart';
+import 'package:relaxplan/core/db/db_providers.dart';
+import 'package:relaxplan/core/notifications/planned_reminder.dart';
+import 'package:relaxplan/core/notifications/reminder_planner.dart';
+import 'package:relaxplan/core/texts/app_texts.dart';
+import 'package:relaxplan/core/theme/rb_context.dart';
+import 'package:relaxplan/core/theme/rb_icons.dart';
+import 'package:relaxplan/core/time/floating_time.dart';
+import 'package:relaxplan/features/events/state/event_reminder_providers.dart';
+import 'package:relaxplan/features/tasks/ui/task_labels.dart';
+import 'package:relaxplan/shared/widgets/app_bottom_sheet.dart';
+import 'package:relaxplan/shared/widgets/app_chip.dart';
+import 'package:relaxplan/shared/widgets/app_confirm_dialog.dart';
+import 'package:relaxplan/shared/widgets/input_field.dart';
+import 'package:relaxplan/shared/widgets/snack.dart';
+
+/// Sheet tambah atau ubah acara.
+abstract final class EventFormSheet {
+  static Future<void> show(BuildContext context, {EventReminder? event}) {
+    return AppBottomSheet.show<void>(
+      context,
+      title: event == null ? AppTexts.eventNew : AppTexts.eventEdit,
+      builder: (_) => _EventForm(event: event),
+    );
+  }
+}
+
+class _EventForm extends ConsumerStatefulWidget {
+  const _EventForm({this.event});
+
+  final EventReminder? event;
+
+  @override
+  ConsumerState<_EventForm> createState() => _EventFormState();
+}
+
+class _EventFormState extends ConsumerState<_EventForm> {
+  static const List<int> _timedChoices = <int>[0, 30, 60, 1440];
+  static const List<int> _allDayChoices = <int>[0, 1440, 4320];
+
+  late final TextEditingController _title = TextEditingController(
+    text: widget.event?.title,
+  );
+  late final TextEditingController _note = TextEditingController(
+    text: widget.event?.note,
+  );
+  late String _date =
+      widget.event?.startsOn ??
+      FloatingTime.formatDate(ref.read(clockProvider)());
+  late String? _time = widget.event?.startsAt;
+  late bool _allDay = widget.event != null && widget.event?.startsAt == null;
+  late Set<int> _offsets = _initialOffsets();
+  String? _titleError;
+  String? _formError;
+  bool _busy = false;
+
+  Set<int> _defaults() => <int>{
+    ..._allDay
+        ? AppConstants.eventAllDayOffsets
+        : AppConstants.eventTimedOffsets,
+  };
+
+  Set<int> _initialOffsets() {
+    final String? own = widget.event?.reminderOffsets;
+    if (own == null) {
+      return _defaults();
+    }
+    return <int>{for (final String part in own.split(',')) ?int.tryParse(part)};
+  }
+
+  @override
+  void dispose() {
+    _title.dispose();
+    _note.dispose();
+    super.dispose();
+  }
+
+  Future<void> _pickDate() async {
+    final DateTime initial =
+        FloatingTime.parseDate(_date) ?? ref.read(clockProvider)();
+    final DateTime first = DateTime(AppConstants.datePickerFirstYear);
+    final DateTime last = DateTime(AppConstants.datePickerLastYear, 12, 31);
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: initial,
+      firstDate: initial.isBefore(first) ? initial : first,
+      lastDate: initial.isAfter(last) ? initial : last,
+    );
+    if (picked != null && mounted) {
+      setState(() => _date = FloatingTime.formatDate(picked));
+    }
+  }
+
+  Future<void> _pickTime() async {
+    final ({int hour, int minute})? current = FloatingTime.parseTime(_time);
+    final TimeOfDay? picked = await showTimePicker(
+      context: context,
+      initialTime: current == null
+          ? TimeOfDay.fromDateTime(ref.read(clockProvider)())
+          : TimeOfDay(hour: current.hour, minute: current.minute),
+    );
+    if (picked != null && mounted) {
+      setState(() {
+        _time = FloatingTime.formatTime(picked.hour, picked.minute);
+        _formError = null;
+      });
+    }
+  }
+
+  /// Ganti berjam dan seharian mengembalikan selisih ke bawaannya.
+  void _setAllDay(bool value) {
+    setState(() {
+      _allDay = value;
+      _offsets = _defaults();
+      _formError = null;
+    });
+  }
+
+  void _toggle(int offset) {
+    setState(() {
+      if (!_offsets.remove(offset)) {
+        _offsets.add(offset);
+      }
+      _formError = null;
+    });
+  }
+
+  Future<void> _save() async {
+    final String title = _title.text.trim();
+    final String? time = _allDay ? null : _time;
+    setState(() {
+      _titleError = title.isEmpty
+          ? AppTexts.eventTitleRequired
+          : title.runes.length > AppConstants.fallbackTitleMaxChars
+          ? AppTexts.errorTitleTooLong(AppConstants.fallbackTitleMaxChars)
+          : null;
+      _formError = !_allDay && time == null
+          ? AppTexts.eventTimeRequired
+          : _offsets.isEmpty
+          ? AppTexts.eventReminderRequired
+          : null;
+    });
+    if (_titleError != null || _formError != null) {
+      return;
+    }
+    final Set<int> defaults = _defaults();
+    final bool isDefault =
+        _offsets.length == defaults.length && _offsets.containsAll(defaults);
+    final String? offsets = isDefault
+        ? null
+        : (_offsets.toList()..sort((a, b) => b.compareTo(a))).join(',');
+    setState(() => _busy = true);
+    try {
+      await ref
+          .read(eventReminderRepositoryProvider)
+          .save(
+            id: widget.event?.id,
+            title: title,
+            startsOn: _date,
+            startsAt: time,
+            note: _note.text,
+            reminderOffsets: offsets,
+          );
+    } on Object {
+      if (mounted) {
+        setState(() => _busy = false);
+        Snack.show(context, AppTexts.eventSaveFailed);
+      }
+      return;
+    }
+    if (!mounted) {
+      return;
+    }
+    // Semua waktu pengingat sudah lewat: beri tahu, acara tetap tersimpan.
+    final bool silent = ReminderPlanner.build(
+      tasks: const <ReminderTask>[],
+      events: <ReminderEvent>[
+        ReminderEvent(
+          id: 'cek',
+          title: title,
+          startsOn: _date,
+          startsAt: time,
+          reminderOffsets: offsets,
+        ),
+      ],
+      reminderOffsets: '',
+      now: ref.read(clockProvider)(),
+    ).isEmpty;
+    if (silent) {
+      Snack.show(context, AppTexts.eventReminderPassed);
+    }
+    Navigator.of(context).pop();
+  }
+
+  Future<void> _delete(EventReminder event) async {
+    final bool confirmed = await AppConfirmDialog.show(
+      context,
+      title: AppTexts.eventDeleteTitle,
+      message: AppTexts.eventDeleteMessage(event.title),
+      confirmLabel: AppTexts.delete,
+      destructive: true,
+    );
+    if (!confirmed || !mounted) {
+      return;
+    }
+    try {
+      await ref.read(eventReminderRepositoryProvider).delete(event.id);
+    } on Object {
+      if (mounted) {
+        Snack.show(context, AppTexts.eventSaveFailed);
+      }
+      return;
+    }
+    if (mounted) {
+      Navigator.of(context).pop();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final space = context.rbSpace;
+    final text = context.rbText;
+    final colors = context.rbColors;
+    final DateTime now = ref.watch(clockProvider)();
+    final EventReminder? event = widget.event;
+    final String? time = _time;
+    final List<int> choices = <int>{
+      ..._allDay ? _allDayChoices : _timedChoices,
+      ..._offsets,
+    }.toList()..sort();
+
+    return SingleChildScrollView(
+      padding: EdgeInsets.all(space.screenPadding),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          InputField(
+            key: const Key('event_title'),
+            label: AppTexts.eventTitleLabel,
+            controller: _title,
+            errorText: _titleError,
+          ),
+          SizedBox(height: space.md),
+          OutlinedButton.icon(
+            key: const Key('event_date'),
+            onPressed: _pickDate,
+            icon: const Icon(RbIcons.calendar),
+            label: Text(TaskLabels.formDate(_date, now: now)),
+          ),
+          SwitchListTile(
+            key: const Key('event_all_day'),
+            contentPadding: EdgeInsets.zero,
+            title: Text(AppTexts.eventAllDay, style: text.body),
+            value: _allDay,
+            onChanged: _setAllDay,
+          ),
+          if (!_allDay)
+            OutlinedButton.icon(
+              key: const Key('event_time'),
+              onPressed: _pickTime,
+              icon: const Icon(RbIcons.clock),
+              label: Text(
+                time == null ? AppTexts.eventPickTime : TaskLabels.time(time),
+              ),
+            ),
+          SizedBox(height: space.md),
+          Text(AppTexts.eventRemindLabel, style: text.small),
+          Wrap(
+            spacing: space.sm,
+            runSpacing: space.sm,
+            children: <Widget>[
+              for (final int offset in choices)
+                AppChip(
+                  key: Key('event_offset_$offset'),
+                  label: AppTexts.eventOffset(offset, allDay: _allDay),
+                  selected: _offsets.contains(offset),
+                  onTap: () => _toggle(offset),
+                ),
+            ],
+          ),
+          SizedBox(height: space.md),
+          InputField(
+            label: AppTexts.eventNoteLabel,
+            controller: _note,
+            maxLines: 3,
+          ),
+          if (_formError case final String error)
+            Padding(
+              padding: EdgeInsets.only(top: space.sm),
+              child: Text(
+                error,
+                style: text.small.copyWith(color: colors.danger),
+              ),
+            ),
+          SizedBox(height: space.lg),
+          FilledButton(
+            key: const Key('event_save'),
+            onPressed: _busy ? null : _save,
+            child: const Text(AppTexts.settingsOffsetsSave),
+          ),
+          if (event != null)
+            TextButton(
+              key: const Key('event_delete'),
+              style: TextButton.styleFrom(foregroundColor: colors.danger),
+              onPressed: _busy ? null : () => _delete(event),
+              child: const Text(AppTexts.delete),
+            ),
+        ],
+      ),
+    );
+  }
+}

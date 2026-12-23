@@ -1029,7 +1029,7 @@ Setiap layar punya status memuat, kosong, galat, sukses, dan offline (RULE-P053)
 
 ### 6.70 Pengingat acara di mobile (TASK-P159) `[belum diuji]`
 
-Drift `event_reminders` (skema 13; kursor sinkron dibuang saat migrasi), entitas `event_reminder`, `features/events/{data,state}`. `ReminderPlanner` menerima `events`: bawaan 30 dan 0 menit (seharian H-1 dan hari H 09.00), tanpa jendela 30 hari, berbagi jatah 200 alarm dengan tugas menurut waktu terdekat. Saluran dan jenis Kotak Notifikasi baru `event` (hanya tampil di tab Semua), payload `event:<id>`, tanpa tombol aksi. `repeat_rule` disimpan tetapi belum dipakai (TASK-P161). Ketukan notifikasi acara hanya membuka aplikasi sampai TASK-P160.
+Drift `event_reminders` (skema 13; kursor sinkron dibuang saat migrasi), entitas `event_reminder`, `features/events/{data,state}`. `ReminderPlanner` menerima `events`: bawaan 30 dan 0 menit (seharian H-1 dan hari H 09.00), tanpa jendela 30 hari, berbagi jatah 200 alarm dengan tugas menurut waktu terdekat. Saluran dan jenis Kotak Notifikasi baru `event` (hanya tampil di tab Semua), payload `event:<id>`, tanpa tombol aksi. `repeat_rule` disimpan tetapi belum dipakai (TASK-P161). TASK-P160: rute `/events` (`features/events/ui`, dari Pengaturan); ketukan notifikasi dan entri Kotak Notifikasi acara membuka daftar itu.
 
 ### 6.69 Pengulangan notifikasi bawaan plugin (TASK-P157, hasil baca sumber) `[Verified: sumber flutter_local_notifications 23.0.4, Android; belum diuji di perangkat]`
 
