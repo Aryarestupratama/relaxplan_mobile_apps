@@ -172,11 +172,7 @@ void main() {
       expect(find.text(AppTexts.signUpTitle), findsOneWidget);
       expect(find.text(AppTexts.appName), findsNothing);
       expect(find.text(AppTexts.nameLabel), findsOneWidget);
-      expect(find.text(AppTexts.termsPrefix), findsOneWidget);
-      expect(find.byKey(const Key('terms_link')), findsOneWidget);
-      expect(find.byKey(const Key('privacy_link')), findsOneWidget);
-      expect(find.text(AppTexts.termsLinkShort), findsOneWidget);
-      expect(find.text(AppTexts.privacyLinkShort), findsOneWidget);
+      expect(find.text(AppTexts.termsConsentSemantics), findsOneWidget);
       expect(find.byKey(const Key('back_to_sign_in_link')), findsOneWidget);
       expect(find.textContaining('Google'), findsNothing);
     });

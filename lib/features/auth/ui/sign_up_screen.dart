@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -43,12 +44,18 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
   String? _message;
   bool _accepted = false;
   bool _submitting = false;
+  late final TapGestureRecognizer _termsTap = TapGestureRecognizer()
+    ..onTap = () => context.push(AppRoutes.terms);
+  late final TapGestureRecognizer _privacyTap = TapGestureRecognizer()
+    ..onTap = () => context.push(AppRoutes.privacy);
 
   @override
   void dispose() {
     _name.dispose();
     _email.dispose();
     _password.dispose();
+    _termsTap.dispose();
+    _privacyTap.dispose();
     super.dispose();
   }
 
@@ -191,15 +198,14 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
     );
   }
 
-  /// Kotak centang dan kalimat persetujuan (mockup 5). Tiap tautan adalah
-  /// tombol sendiri agar target sentuhnya 48dp (RULE-P055); tampilannya
-  /// tetap terbaca sebagai satu kalimat.
+  /// Kotak centang dan kalimat persetujuan (mockup 5). Kalimatnya satu
+  /// paragraf dengan tautan di dalam teks agar jarak antarbarisnya wajar.
   Widget _termsConsent(BuildContext context) {
     final text = context.rbText;
-    final space = context.rbSpace;
     final TextStyle linkStyle = text.small.copyWith(
       fontWeight: FontWeight.w700,
       decoration: TextDecoration.underline,
+      color: context.rbColors.primary,
     );
 
     return Row(
@@ -219,28 +225,25 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
           ),
         ),
         Expanded(
-          child: Wrap(
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: <Widget>[
-              Text(AppTexts.termsPrefix, style: text.small),
-              TextButton(
-                key: const Key('terms_link'),
-                style: TextButton.styleFrom(
-                  padding: EdgeInsets.symmetric(horizontal: space.xs),
+          child: Text.rich(
+            TextSpan(
+              children: <InlineSpan>[
+                const TextSpan(text: '${AppTexts.termsPrefix} '),
+                TextSpan(
+                  text: AppTexts.termsLinkShort,
+                  style: linkStyle,
+                  recognizer: _termsTap,
                 ),
-                onPressed: () => context.push(AppRoutes.terms),
-                child: Text(AppTexts.termsLinkShort, style: linkStyle),
-              ),
-              Text(AppTexts.termsAnd, style: text.small),
-              TextButton(
-                key: const Key('privacy_link'),
-                style: TextButton.styleFrom(
-                  padding: EdgeInsets.symmetric(horizontal: space.xs),
+                const TextSpan(text: ' ${AppTexts.termsAnd} '),
+                TextSpan(
+                  text: AppTexts.privacyLinkShort,
+                  style: linkStyle,
+                  recognizer: _privacyTap,
                 ),
-                onPressed: () => context.push(AppRoutes.privacy),
-                child: Text(AppTexts.privacyLinkShort, style: linkStyle),
-              ),
-            ],
+              ],
+            ),
+            key: const Key('terms_text'),
+            style: text.small,
           ),
         ),
       ],

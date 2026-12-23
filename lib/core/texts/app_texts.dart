@@ -929,12 +929,12 @@ abstract final class AppTexts {
       'Saya setuju dengan Ketentuan dan Kebijakan Privasi Relaxboss.';
   // Persetujuan di Daftar (mockup 5): kalimat dipecah agar tiap tautan
   // menjadi kontrol 48dp sendiri.
-  static const String termsPrefix = 'Aku setuju dengan';
+  static const String termsPrefix = 'Saya setuju dengan';
   static const String termsAnd = 'serta';
   static const String termsLinkShort = 'Syarat & Ketentuan';
   static const String privacyLinkShort = 'Kebijakan Privasi';
   static const String termsConsentSemantics =
-      'Aku setuju dengan Syarat & Ketentuan serta Kebijakan Privasi';
+      'Saya setuju dengan Syarat & Ketentuan serta Kebijakan Privasi';
   // Syarat kata sandi di Daftar; hanya aturan yang benar-benar dipakai
   // server (OQ-P76).
   static String passwordRuleLength(int min) => 'Minimal $min karakter';

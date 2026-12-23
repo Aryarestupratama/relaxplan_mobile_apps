@@ -12,7 +12,7 @@ Dibaca pertama setiap sesi (RULE-P001); prosedur kerja ada di `docs/Workflow.md`
 |---|---|
 | Tahap | Fase 1 s.d. 4 dibangun; pengingat acara dan pengulangan (P156 s.d. P162) selesai kecuali UI P163. Rilis satu kali setelah semua fitur (OQ-P28). |
 | Redesign UI | TASK-P083: kelompok yang diserahkan sampai 2026-12-18 selaras dan lolos uji; dibuka lagi bila ada mockup baru. |
-| Berikutnya | **TASK-P163b** (seri "ini dan seterusnya") `Doing`, menunggu uji founder. `Next`: **TASK-P163** (selaraskan UI acara dan pengulangan), butuh mockup; sisa fitur terakhir sebelum P082. |
+| Berikutnya | `Next`: **TASK-P163** (selaraskan UI acara dan pengulangan), butuh mockup; sisa fitur terakhir sebelum P082. Perbaikan kalimat persetujuan Daftar (P083) menunggu uji founder. |
 | Pemblokir | Tidak ada. |
 | Keputusan terbaru | 2026-12-21: pengingat acara (notifikasi lokal, disinkron) dan pengulangan sebelum rilis (ADR-P19, P20). Lama: arsip. |
 | Identitas | Paket Dart `relaxplan`; ID aplikasi `id.my.relaxboss.relaxplan`; Android dulu. |
@@ -44,7 +44,7 @@ Status: `Next`, `Todo`, `Doing`, `Done`, `Blocked`. Satu task `Doing` pada satu 
 | ID | Task | Status |
 |---|---|---|
 | TASK-P163a | Isian "Ulangi" di form acara dan tugas (FR-P056) | Done (2026-12-23) |
-| TASK-P163b | Ubah atau hapus seri "ini dan seterusnya"; termasuk pindah tanggal tugas berulang (ADR-P20) | Doing (menunggu uji founder) |
+| TASK-P163b | Ubah atau hapus seri "ini dan seterusnya"; termasuk pindah tanggal tugas berulang (ADR-P20) | Done (2026-12-23) |
 | TASK-P163 | Selaraskan UI acara dan pengulangan dengan mockup (form, daftar, pintu masuk) | Next (menunggu mockup) |
 | TASK-P082 | Uji akhir semua fase, beberapa penguji: `flutter test` penuh, pengingat di perangkat nyata, `privacy_audit`, aksesibilitas | Todo (setelah P163) |
 | TASK-P062 | Persiapan rilis: keystore di luar repo, keamanan data, kebijakan toko, ukuran unduhan, nomor bantuan ditelepon, `1.0.0`; tinjau OQ-P14 dan P21 | Todo (paling akhir; butuh P017 Done, isi `RELAXPLAN_MIN_APP_VERSION` di hosting lalu `config:cache`) |
@@ -154,11 +154,11 @@ Simpan 5 entri terakhir, satu baris pendek tiap entri. Entri lama dipindah ke `a
 
 | Tanggal | Ringkasan |
 |---|---|
+| 2026-12-23 | P163b dikonfirmasi Done; P083 Daftar: "Saya", persetujuan jadi satu paragraf (tautan di dalam teks, pengecualian 48dp RULE-P055 atas permintaan founder), menunggu uji. |
 | 2026-12-23 | P163a dikonfirmasi Done; P163b ditulis, menunggu uji founder. Next: P163 (menunggu mockup). |
 | 2026-12-23 | P163 dipecah; P163a ditulis, menunggu uji founder. Next: P163b. |
 | 2026-12-23 | P153, P155, P161c dikonfirmasi Done; P164 (rapikan progress) selesai; P163 menunggu founder. |
 | 2026-12-23 | P161b dikonfirmasi Done; P161c ditulis, menunggu uji founder. Next: P163 (menunggu mockup). |
-| 2026-12-23 | P161a Done; P161b ditulis (skema 14), menunggu uji founder. Next: P161c. |
 
 ---
 
