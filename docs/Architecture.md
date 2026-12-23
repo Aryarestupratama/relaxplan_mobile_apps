@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Architecture
-Version: 1.39 | Status: Draft | Last updated: 2026-12-21
+Version: 1.40 | Status: Draft | Last updated: 2026-12-21
 Depends on: PRD Relaxplan Mobile, Architecture RelaxMate Mobile, Architecture RelaxBoss (web), Schema Relaxplan Mobile, Rules Relaxplan Mobile | Owner: Founder (solo developer)
 
 Label: `[Verified]` ada sumber (untuk bagian yang disalin dari RelaxMate: Architecture RelaxMate Mobile), `[Inference]` kesimpulan, `[Assumption]` bisa diubah. **Belum ada kode Relaxplan**; semua yang tidak berlabel `[Verified]` adalah rencana dan harus diperbarui mengikuti kode begitu ada (bila berbeda dari kode, kode yang benar). Kedalaman: **Lite**. Dokumen ini hanya mengatur sisi mobile dan tambahan di backend. Subsistem AI (rotasi key, `ChatCompletionClient`, `CrisisDetector`), enkripsi, dan admin tetap di Architecture web dan tidak diulang.
@@ -1033,7 +1033,10 @@ Setiap layar punya status memuat, kosong, galat, sukses, dan offline (RULE-P053)
 - Bulanan mencari hari berikutnya yang tanggalnya sama persis, jadi tanggal 29 s.d. 31 **dilewati** pada bulan yang lebih pendek; tahunan 29 Februari hanya jatuh di tahun kabisat. Ini bertentangan dengan ADR-P20 (jatuh ke hari terakhir bulan).
 - Selisih dalam hari (mis. H-1) tidak bisa dinyatakan untuk bulanan dan tahunan karena tanggalnya bergeser; selisih menit yang melewati tengah malam menggeser hari dalam minggu.
 - Alarm berulang berbunyi tanpa kode aplikasi, sedangkan Kotak Notifikasi dicatat saat penjadwalan (6.30), jadi tiap kemunculan tidak tercatat.
-- Akibat: mode bawaan tidak memenuhi FR-P056 (akhir, interval) dan ADR-P20. Rancangan yang mengikuti: aturan diperluas menjadi kemunculan di dalam jendela 30 hari dan 200 alarm (6.3), dengan batas selisih untuk pengulangan harian. Yang masih perlu uji perangkat (spike `lib/spike_main.dart`, tidak di-commit): biaya menjadwalkan 200 sampai 300 alarm (TL-P24) dan keandalan mode bawaan setelah restart bila dipakai sebagian. `[Assumption]` ambang: 200 alarm <= 3000 ms aman; 3000 sampai 8000 ms perlu TL-P24; di atas 8000 ms tidak aman.
+- Akibat: mode bawaan tidak memenuhi FR-P056 (akhir, interval) dan ADR-P20. Rancangan yang mengikuti: aturan diperluas menjadi kemunculan di dalam jendela alarm (6.3). Hasil uji mode bawaan ada di bullet berikutnya.
+- **Hasil ukur beban** `[Verified: uji perangkat 2026-12-21, Redmi Note 10S M2101K7BNY, Android 13; mode build tidak dicatat]`: menjadwalkan 50 alarm 2,4 dtk, 200 alarm 14,6 dtk, 300 alarm 18,7 dtk (sekitar 48 sampai 73 ms per alarm); membatalkan semuanya 0,1 sampai 0,5 dtk. Per-alarm tidak naik jelas dari 50 ke 300. Kode plugin tidak memakai thread latar dan menulis ulang seluruh cache tiap panggilan (6.16), jadi pekerjaan kemungkinan besar di thread utama `[Unverified: belum diprofil]`.
+- **Hasil uji mode bawaan** `[Verified: uji perangkat 2026-12-21, Redmi Note 10S, Android 13, alarm tepat aktif; mode build serta pengaturan hemat baterai dan mulai otomatis tidak dicatat]`: keempat mode (harian, mingguan, bulanan, tahunan) berbunyi pada waktu target, tetap terdaftar di `pendingNotificationRequests` setelah berbunyi, dan satu notifikasi harian tetap berbunyi setelah HP direstart tanpa membuka aplikasi. Mode bawaan andal untuk seri yang bisa dinyatakannya dan hemat jatah (1 alarm per seri); yang menolaknya hanya aturan produk (ADR-P20, akhir, interval, selisih hari). Keputusan sementara: P161 memakai perluasan kemunculan; mode bawaan untuk seri sederhana ditunda (TL-P46) karena dua jalur menggandakan uji.
+- Dampak `[Assumption]` (ambang: di atas 8 dtk tidak aman): penyegaran penuh 200 alarm tidak aman di HP kelas ini. Usul (OQ-P156): horizon kemunculan pengulangan lebih pendek dari 30 hari (mis. 14 hari), dan TL-P24 (penyegaran penuh hanya bila perlu) dikerjakan sebelum pengulangan.
 
 ## 12. Anggaran Dependency
 
@@ -1260,3 +1263,4 @@ Alat pengembangan di luar aplikasi: Node.js untuk `tool/mock_api.mjs` dan `tool/
 | 1.37 | 2026-12-19 | TASK-P153: aset `assets/brand/` dan widget `AppLogo` (`shared/widgets`); ikon peluncur adaptif (`mipmap-anydpi-v26`, `ic_launcher_foreground`, warna `ic_launcher_background`). Tanpa dependency baru. Belum dijalankan. |
 | 1.38 | 2026-12-21 | ADR-P19 (pengingat acara lokal, tabel sendiri, disinkron; pengulangan menunggu spike TASK-P157) dan ADR-P20 (aturan pengulangan). Hanya dokumen. |
 | 1.39 | 2026-12-21 | 6.69: temuan sumber plugin untuk pengulangan (mode bawaan tidak memenuhi ADR-P20); spike P157 untuk beban dan restart. Hanya dokumen. |
+| 1.40 | 2026-12-21 | 6.69: hasil ukur beban penjadwalan (200 alarm = 14,6 dtk di Redmi Note 10S), hasil uji mode bawaan (andal), dan dampaknya. Hanya dokumen. |
