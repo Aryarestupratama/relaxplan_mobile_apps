@@ -1,5 +1,5 @@
 # Relaxplan Mobile - Architecture
-Version: 1.38 | Status: Draft | Last updated: 2026-12-21
+Version: 1.39 | Status: Draft | Last updated: 2026-12-21
 Depends on: PRD Relaxplan Mobile, Architecture RelaxMate Mobile, Architecture RelaxBoss (web), Schema Relaxplan Mobile, Rules Relaxplan Mobile | Owner: Founder (solo developer)
 
 Label: `[Verified]` ada sumber (untuk bagian yang disalin dari RelaxMate: Architecture RelaxMate Mobile), `[Inference]` kesimpulan, `[Assumption]` bisa diubah. **Belum ada kode Relaxplan**; semua yang tidak berlabel `[Verified]` adalah rencana dan harus diperbarui mengikuti kode begitu ada (bila berbeda dari kode, kode yang benar). Kedalaman: **Lite**. Dokumen ini hanya mengatur sisi mobile dan tambahan di backend. Subsistem AI (rotasi key, `ChatCompletionClient`, `CrisisDetector`), enkripsi, dan admin tetap di Architecture web dan tidak diulang.
@@ -1027,6 +1027,14 @@ Setiap layar punya status memuat, kosong, galat, sukses, dan offline (RULE-P053)
 
 ---
 
+### 6.69 Pengulangan notifikasi bawaan plugin (TASK-P157, hasil baca sumber) `[Verified: sumber flutter_local_notifications 23.0.4, Android; belum diuji di perangkat]`
+
+- Plugin hanya punya empat mode ulang lewat `matchDateTimeComponents`: `time` (harian), `dayOfWeekAndTime` (satu hari per notifikasi), `dayOfMonthAndTime`, dan `dateAndTime`. Tidak ada interval, tanggal akhir, jumlah kali, atau pengecualian.
+- Bulanan mencari hari berikutnya yang tanggalnya sama persis, jadi tanggal 29 s.d. 31 **dilewati** pada bulan yang lebih pendek; tahunan 29 Februari hanya jatuh di tahun kabisat. Ini bertentangan dengan ADR-P20 (jatuh ke hari terakhir bulan).
+- Selisih dalam hari (mis. H-1) tidak bisa dinyatakan untuk bulanan dan tahunan karena tanggalnya bergeser; selisih menit yang melewati tengah malam menggeser hari dalam minggu.
+- Alarm berulang berbunyi tanpa kode aplikasi, sedangkan Kotak Notifikasi dicatat saat penjadwalan (6.30), jadi tiap kemunculan tidak tercatat.
+- Akibat: mode bawaan tidak memenuhi FR-P056 (akhir, interval) dan ADR-P20. Rancangan yang mengikuti: aturan diperluas menjadi kemunculan di dalam jendela 30 hari dan 200 alarm (6.3), dengan batas selisih untuk pengulangan harian. Yang masih perlu uji perangkat (spike `lib/spike_main.dart`, tidak di-commit): biaya menjadwalkan 200 sampai 300 alarm (TL-P24) dan keandalan mode bawaan setelah restart bila dipakai sebagian. `[Assumption]` ambang: 200 alarm <= 3000 ms aman; 3000 sampai 8000 ms perlu TL-P24; di atas 8000 ms tidak aman.
+
 ## 12. Anggaran Dependency
 
 | Paket | Alasan satu kalimat | Status |
@@ -1251,3 +1259,4 @@ Alat pengembangan di luar aplikasi: Node.js untuk `tool/mock_api.mjs` dan `tool/
 | 1.36 | 2026-12-19 | TASK-P152: izin `WRITE_EXTERNAL_STORAGE` `maxSdkVersion` 28 (bagian 10), `RecapSaveResult`, `openAppSettings`. Belum dijalankan. |
 | 1.37 | 2026-12-19 | TASK-P153: aset `assets/brand/` dan widget `AppLogo` (`shared/widgets`); ikon peluncur adaptif (`mipmap-anydpi-v26`, `ic_launcher_foreground`, warna `ic_launcher_background`). Tanpa dependency baru. Belum dijalankan. |
 | 1.38 | 2026-12-21 | ADR-P19 (pengingat acara lokal, tabel sendiri, disinkron; pengulangan menunggu spike TASK-P157) dan ADR-P20 (aturan pengulangan). Hanya dokumen. |
+| 1.39 | 2026-12-21 | 6.69: temuan sumber plugin untuk pengulangan (mode bawaan tidak memenuhi ADR-P20); spike P157 untuk beban dan restart. Hanya dokumen. |
