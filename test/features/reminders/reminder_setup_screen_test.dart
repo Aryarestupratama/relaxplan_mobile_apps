@@ -128,7 +128,8 @@ void main() {
       tester.widget<Switch>(find.byKey(const Key('notif_switch'))).value,
       isFalse,
     );
-    expect(find.text(AppTexts.exactCardWhy), findsOneWidget);
+    expect(find.text(AppTexts.exactCardWhy), findsNothing);
+    expect(find.byKey(const Key('battery_open_settings')), findsNothing);
     expect(find.text(AppTexts.setupFooter), findsOneWidget);
     expect(perms.calls, isNot(contains('requestNotifications')));
     expect(perms.calls, isNot(contains('requestExactAlarms')));
@@ -153,7 +154,7 @@ void main() {
     expect(find.text(AppTexts.sleepBedtimeLabel), findsOneWidget);
     expect(find.text('21.00'), findsOneWidget);
     expect(find.text(AppTexts.setupSleepTarget(480)), findsOneWidget);
-    expect(find.text(AppTexts.setupSleepHint), findsOneWidget);
+    expect(find.text(AppTexts.setupSleepHint), findsNothing);
     expect(find.text(AppTexts.lifestyleNote), findsOneWidget);
     // Target tidak diubah di sini lagi (mockup O5); ada di Pengaturan tidur.
     expect(find.byKey(const Key('sleep_target_increase')), findsNothing);
@@ -221,7 +222,7 @@ void main() {
     );
     expect(
       footer,
-      lessThan(tester.getTopLeft(find.text(AppTexts.setupSleepHint)).dy),
+      lessThan(tester.getTopLeft(find.text(AppTexts.lifestyleNote)).dy),
     );
     expect(
       footer,
@@ -321,7 +322,7 @@ void main() {
         permissions: perms,
         launcher: launcher,
         prefs: FakeSetupPreferences(),
-        firstRun: true,
+        firstRun: false,
       ),
     );
     await tester.pumpAndSettle();
@@ -353,7 +354,7 @@ void main() {
           appDetailsOpens: false,
         ),
         prefs: FakeSetupPreferences(),
-        firstRun: true,
+        firstRun: false,
       ),
     );
     await tester.pumpAndSettle();

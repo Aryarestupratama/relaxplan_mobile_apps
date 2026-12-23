@@ -23,10 +23,10 @@ import 'package:relaxplan/features/settings/ui/sleep_saver.dart';
 import 'package:relaxplan/shared/widgets/lifestyle_note.dart';
 import 'package:relaxplan/shared/widgets/surface_card.dart';
 
-/// Penyiapan pengingat (SCR-P07, FR-P011, mockup O5 dan 7): dua kartu
-/// terpisah (saklar izin notifikasi; jam tidur), kalimat "bisa diubah di
-/// Pengaturan", lalu penjelasan izin alarm tepat waktu dan panduan
-/// penghemat baterai. Penjelasan selalu terlihat sebelum
+/// Penyiapan pengingat (SCR-P07, FR-P011, mockup 7). Kunjungan pertama
+/// hanya berisi dua kartu (saklar izin notifikasi; jam tidur) dan catatan
+/// singkat. Izin alarm tepat waktu dan panduan penghemat baterai tampil
+/// saat layar dibuka dari Pengaturan. Penjelasan selalu terlihat sebelum
 /// izin diminta, dan penolakan bukan galat (RULE-P074).
 ///
 /// [firstRun] `true`: dibuka satu kali setelah masuk (diarahkan router),
@@ -231,7 +231,7 @@ class _ReminderSetupScreenState extends ConsumerState<ReminderSetupScreen>
                       padding: EdgeInsets.zero,
                       child: SetupRow(
                         icon: RbIcons.sleep,
-                        iconBackground: colors.softSky,
+                        iconBackground: colors.soft,
                         title: AppTexts.sleepBedtimeLabel,
                         hint: AppTexts.setupSleepTarget(
                           sleep.sleepTargetMinutes,
@@ -250,37 +250,43 @@ class _ReminderSetupScreenState extends ConsumerState<ReminderSetupScreen>
                       AppTexts.setupFooter,
                       style: text.small.copyWith(color: colors.textSecondary),
                     ),
-                  ],
-                  if (sleep != null) ...<Widget>[
-                    SizedBox(height: space.sm),
-                    Text(
-                      AppTexts.setupSleepHint,
-                      style: text.small.copyWith(color: colors.textSecondary),
+                    // RULE-P046: wajib ada karena layar ini memuat jam tidur.
+                    if (sleep != null) ...<Widget>[
+                      SizedBox(height: space.sm),
+                      Text(AppTexts.lifestyleNote, style: text.caption),
+                    ],
+                  ] else ...<Widget>[
+                    if (sleep != null) ...<Widget>[
+                      SizedBox(height: space.sm),
+                      Text(
+                        AppTexts.setupSleepHint,
+                        style: text.small.copyWith(color: colors.textSecondary),
+                      ),
+                      SizedBox(height: space.sm),
+                      const LifestyleNote(),
+                    ],
+                    SizedBox(height: space.cardGap),
+                    PermissionStatusCard(
+                      icon: RbIcons.alarm,
+                      title: AppTexts.exactCardTitle,
+                      status: exactStatus,
+                      message: exactStatus == PermissionCardStatus.active
+                          ? AppTexts.exactCardOn
+                          : AppTexts.exactCardWhy,
+                      actionLabel: exactInactive ? AppTexts.exactCardOpen : null,
+                      onAction: exactInactive && !state.busy
+                          ? () => unawaited(controller.requestExactAlarms())
+                          : null,
+                      actionKey: const Key('exact_card_action'),
+                      prominent: false,
                     ),
-                    SizedBox(height: space.sm),
-                    const LifestyleNote(),
+                    SizedBox(height: space.cardGap),
+                    BatteryGuideCard(
+                      onOpenBattery: () =>
+                          unawaited(controller.openBatterySettings()),
+                      onOpenAppInfo: () => unawaited(controller.openAppDetails()),
+                    ),
                   ],
-                  SizedBox(height: space.cardGap),
-                  PermissionStatusCard(
-                    icon: RbIcons.alarm,
-                    title: AppTexts.exactCardTitle,
-                    status: exactStatus,
-                    message: exactStatus == PermissionCardStatus.active
-                        ? AppTexts.exactCardOn
-                        : AppTexts.exactCardWhy,
-                    actionLabel: exactInactive ? AppTexts.exactCardOpen : null,
-                    onAction: exactInactive && !state.busy
-                        ? () => unawaited(controller.requestExactAlarms())
-                        : null,
-                    actionKey: const Key('exact_card_action'),
-                    prominent: false,
-                  ),
-                  SizedBox(height: space.cardGap),
-                  BatteryGuideCard(
-                    onOpenBattery: () =>
-                        unawaited(controller.openBatterySettings()),
-                    onOpenAppInfo: () => unawaited(controller.openAppDetails()),
-                  ),
                   if (state.openFailed) ...<Widget>[
                     SizedBox(height: space.md),
                     Semantics(
