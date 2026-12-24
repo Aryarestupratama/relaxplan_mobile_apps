@@ -10,12 +10,12 @@ import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/features/categories/state/category_providers.dart';
 import 'package:relaxplan/features/inbox/ui/notification_swipe.dart';
 import 'package:relaxplan/features/notes/state/note_providers.dart';
+import 'package:relaxplan/features/search/state/search_providers.dart';
 import 'package:relaxplan/features/tasks/state/task_providers.dart';
 import 'package:relaxplan/shared/widgets/app_confirm_dialog.dart';
-import 'package:relaxplan/shared/widgets/surface_card.dart';
 
-/// Kartu catatan (mockup 32): topik, cuplikan isi, lalu kategori dan tugas
-/// tertaut. Geser ke kiri (atau tekan lama) menampilkan "Sematkan" dan
+/// Baris catatan (mockup 32): topik, cuplikan isi, lalu kategori, tugas
+/// tertaut, dan jumlah lampiran, dibatasi garis tipis. Geser ke kiri (atau tekan lama) menampilkan "Sematkan" dan
 /// "Hapus"; keduanya juga aksi TalkBack.
 class NoteCard extends ConsumerWidget {
   const NoteCard({
@@ -67,6 +67,15 @@ class NoteCard extends ConsumerWidget {
             0) ~/
         Duration.secondsPerMinute;
     final String? body = note.body;
+    final int files = ref.watch(
+      searchAttachmentsProvider.select(
+        (value) =>
+            value.value
+                ?.where((a) => a.ownerType == 'note' && a.ownerId == note.id)
+                .length ??
+            0,
+      ),
+    );
     final String pinLabel = note.isPinned
         ? AppTexts.noteUnpin
         : AppTexts.notePin;
@@ -76,7 +85,12 @@ class NoteCard extends ConsumerWidget {
       children: <Widget>[
         leading,
         SizedBox(width: space.xs),
-        Flexible(child: Text(label, style: text.small)),
+        Flexible(
+          child: Text(
+            label,
+            style: text.small.copyWith(color: colors.textSecondary),
+          ),
+        ),
       ],
     );
 
@@ -87,6 +101,8 @@ class NoteCard extends ConsumerWidget {
       onDelete: () => _delete(context, ref),
       snoozeSemantics: pinLabel,
       deleteSemantics: AppTexts.delete,
+      flat: true,
+      primaryBackground: colors.soft,
       primaryIcon: RbIcons.notePin,
       primaryLabel: pinLabel,
       primaryKey: Key('note_pin_${note.id}'),
@@ -94,66 +110,92 @@ class NoteCard extends ConsumerWidget {
       hint: AppTexts.noteSwipeHint,
       child: GestureDetector(
         onLongPress: () => onOpenChanged(!open),
-        child: SurfaceCard(
-          onTap: () async {
-            if (open) {
-              onOpenChanged(false);
-              return;
-            }
-            await context.push(AppRoutes.notePath(note.id));
-          },
-          child: SizedBox(
-            width: double.infinity,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(
-                  note.topic,
-                  style: text.h3,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                if (body != null && body.isNotEmpty)
-                  Text(
-                    body,
-                    style: text.small.copyWith(color: colors.textSecondary),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
+        child: Material(
+          color: colors.card,
+          child: Semantics(
+            button: true,
+            child: InkWell(
+              onTap: () async {
+                if (open) {
+                  onOpenChanged(false);
+                  return;
+                }
+                await context.push(AppRoutes.notePath(note.id));
+              },
+              child: Container(
+                width: double.infinity,
+                padding: EdgeInsets.symmetric(vertical: space.sm),
+                decoration: BoxDecoration(
+                  border: Border(
+                    bottom: BorderSide(
+                      color: colors.hairline,
+                      width: RbSize.borderWidth,
+                    ),
                   ),
-                SizedBox(height: space.sm),
-                Wrap(
-                  spacing: space.sm,
-                  runSpacing: space.xs,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    if (category != null)
-                      meta(
-                        Container(
-                          width: RbSize.categoryDot,
-                          height: RbSize.categoryDot,
-                          decoration: BoxDecoration(
-                            color: colors.categoryDot(category.colorKey),
-                            shape: BoxShape.circle,
-                          ),
-                        ),
-                        category.name,
+                    Text(
+                      note.topic,
+                      style: text.body.copyWith(fontWeight: FontWeight.w600),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    if (body != null && body.isNotEmpty)
+                      Text(
+                        body,
+                        style: text.small.copyWith(color: colors.textSecondary),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
                       ),
-                    if (task != null)
-                      meta(
-                        Icon(
-                          RbIcons.noteLink,
-                          size: RbSize.iconTiny,
-                          color: colors.primary,
+                    SizedBox(height: space.sm),
+                    Wrap(
+                      spacing: space.sm,
+                      runSpacing: space.xs,
+                      children: <Widget>[
+                        if (category != null)
+                          meta(
+                            Container(
+                              width: RbSize.categoryDot,
+                              height: RbSize.categoryDot,
+                              decoration: BoxDecoration(
+                                color: colors.categoryDot(category.colorKey),
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                            category.name,
+                          ),
+                        if (task != null)
+                          meta(
+                            Icon(
+                              RbIcons.noteLink,
+                              size: RbSize.iconTiny,
+                              color: colors.primary,
+                            ),
+                            task.title,
+                          ),
+                        if (files > 0)
+                          meta(
+                            Icon(
+                              RbIcons.attachment,
+                              size: RbSize.iconTiny,
+                              color: colors.primary,
+                            ),
+                            '$files',
+                          ),
+                      ],
+                    ),
+                    if (task != null && minutes > 0)
+                      Text(
+                        AppTexts.noteFocusMinutes(minutes),
+                        style: text.caption.copyWith(
+                          color: colors.textSecondary,
                         ),
-                        task.title,
                       ),
                   ],
                 ),
-                if (task != null && minutes > 0)
-                  Text(
-                    AppTexts.noteFocusMinutes(minutes),
-                    style: text.caption.copyWith(color: colors.textSecondary),
-                  ),
-              ],
+              ),
             ),
           ),
         ),

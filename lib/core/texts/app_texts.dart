@@ -1504,7 +1504,6 @@ abstract final class AppTexts {
   static const String notesSoonTitle = 'Segera hadir';
   static const String noteTracker = 'Tracker';
   static const String noteSearchHint = 'Cari topik atau tugas';
-  static const String noteSearchOpen = 'Cari';
   static const String notePinned = 'Disematkan';
   static const String noteSwipeHint = 'Geser ke kiri untuk Sematkan atau Hapus';
   static const String notePin = 'Sematkan';

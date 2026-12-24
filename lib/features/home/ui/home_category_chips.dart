@@ -15,7 +15,12 @@ class HomeCategoryChips extends StatelessWidget {
     required this.categories,
     required this.selectedId,
     required this.onSelected,
+    this.wrap = false,
   });
+
+  /// Chip turun ke baris berikutnya (daftar Catatan, mockup 32) alih-alih
+  /// digeser mendatar.
+  final bool wrap;
 
   final List<Category> categories;
 
@@ -27,26 +32,29 @@ class HomeCategoryChips extends StatelessWidget {
   Widget build(BuildContext context) {
     final space = context.rbSpace;
 
+    final List<Widget> chips = <Widget>[
+      _Chip(
+        label: AppTexts.homeCategoryAll,
+        selected: selectedId == null,
+        outlined: wrap,
+        onTap: () => onSelected(null),
+      ),
+      for (final Category category in categories)
+        _Chip(
+          label: category.name,
+          dot: context.rbColors.categoryDot(category.colorKey),
+          selected: selectedId == category.id,
+          outlined: wrap,
+          onTap: () => onSelected(category.id),
+        ),
+    ];
+
+    if (wrap) {
+      return Wrap(spacing: space.sm, children: chips);
+    }
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
-      child: Row(
-        children: <Widget>[
-          _Chip(
-            label: AppTexts.homeCategoryAll,
-            selected: selectedId == null,
-            onTap: () => onSelected(null),
-          ),
-          for (final Category category in categories) ...<Widget>[
-            SizedBox(width: space.sm),
-            _Chip(
-              label: category.name,
-              dot: context.rbColors.categoryDot(category.colorKey),
-              selected: selectedId == category.id,
-              onTap: () => onSelected(category.id),
-            ),
-          ],
-        ],
-      ),
+      child: Row(spacing: space.sm, children: chips),
     );
   }
 }
@@ -56,8 +64,12 @@ class _Chip extends StatelessWidget {
     required this.label,
     required this.selected,
     required this.onTap,
+    required this.outlined,
     this.dot,
   });
+
+  /// Chip terpilih bertepi navy (mockup 32).
+  final bool outlined;
 
   final String label;
   final bool selected;
@@ -94,7 +106,11 @@ class _Chip extends StatelessWidget {
                 color: selected ? colors.soft : colors.card,
                 borderRadius: RbRadius.pill,
                 border: Border.all(
-                  color: selected ? colors.soft : colors.border,
+                  color: !selected
+                      ? colors.border
+                      : outlined
+                      ? colors.primary
+                      : colors.soft,
                   width: RbSize.borderWidth,
                 ),
               ),

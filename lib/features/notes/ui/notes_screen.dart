@@ -1,12 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:relaxplan/core/db/app_database.dart';
-import 'package:relaxplan/core/router/app_routes.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
-import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/features/categories/state/category_providers.dart';
 import 'package:relaxplan/features/home/ui/home_category_chips.dart';
 import 'package:relaxplan/features/notes/state/note_groups.dart';
@@ -35,50 +32,23 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
   /// Catatan yang tombol aksinya terbuka; paling banyak satu.
   String? _openId;
 
-  Widget _headerButton(String tooltip, IconData icon, String route) {
-    return IconButton(
-      tooltip: tooltip,
-      constraints: const BoxConstraints(
-        minWidth: RbSize.touchTarget,
-        minHeight: RbSize.touchTarget,
-      ),
-      onPressed: () async {
-        await context.push(route);
-      },
-      icon: Icon(icon, color: context.rbColors.primary),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final space = context.rbSpace;
     return Scaffold(
+      backgroundColor: context.rbColors.card,
       body: SafeArea(
         bottom: false,
         child: ListView(
           padding: EdgeInsets.all(space.screenPadding),
           children: <Widget>[
-            Row(
-              children: <Widget>[
-                Expanded(
-                  child: Semantics(
-                    header: true,
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: AlignmentDirectional.centerStart,
-                      child: Text(
-                        AppTexts.notesTitle,
-                        style: context.rbText.h1,
-                      ),
-                    ),
-                  ),
-                ),
-                _headerButton(
-                  AppTexts.noteSearchOpen,
-                  RbIcons.search,
-                  AppRoutes.search,
-                ),
-              ],
+            Semantics(
+              header: true,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: AlignmentDirectional.centerStart,
+                child: Text(AppTexts.notesTitle, style: context.rbText.h1),
+              ),
             ),
             SizedBox(height: space.md),
             AppSegmentedControl<bool>(
@@ -135,6 +105,7 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
       ),
       SizedBox(height: space.sm),
       HomeCategoryChips(
+        wrap: true,
         categories: categories,
         selectedId: _categoryId,
         onSelected: (String? id) => setState(() {
@@ -165,8 +136,7 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
             style: text.small.copyWith(color: colors.textSecondary),
           ),
         ),
-        for (final Note note in group.notes) ...<Widget>[
-          SizedBox(height: space.sm),
+        for (final Note note in group.notes)
           NoteCard(
             key: ValueKey<String>(note.id),
             note: note,
@@ -179,7 +149,6 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
               }
             }),
           ),
-        ],
       ],
     ];
   }

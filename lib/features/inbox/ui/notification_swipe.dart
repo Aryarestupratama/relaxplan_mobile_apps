@@ -32,7 +32,11 @@ class NotificationSwipe extends StatefulWidget {
     this.deleteKey = const Key('inbox_swipe_delete'),
     this.hint = AppTexts.inboxSwipeHint,
     this.flat = false,
+    this.primaryBackground,
   });
+
+  /// Latar tombol pertama pada mode [flat]; bawaan `tint`.
+  final Color? primaryBackground;
 
   /// Tombol datar tanpa garis dan sudut, untuk daftar tanpa kartu (mockup 31).
   final bool flat;
@@ -146,7 +150,8 @@ class _NotificationSwipeState extends State<NotificationSwipe> {
                             label: widget.primaryLabel,
                             semanticsLabel: widget.snoozeSemantics,
                             background: widget.flat
-                                ? context.rbColors.tint
+                                ? widget.primaryBackground ??
+                                      context.rbColors.tint
                                 : context.rbColors.soft,
                             color: context.rbColors.primary,
                             onTap: _snooze,

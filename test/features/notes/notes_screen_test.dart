@@ -9,6 +9,7 @@ import 'package:relaxplan/core/theme/rb_theme.dart';
 import 'package:relaxplan/features/categories/state/category_providers.dart';
 import 'package:relaxplan/features/notes/state/note_providers.dart';
 import 'package:relaxplan/features/notes/ui/notes_screen.dart';
+import 'package:relaxplan/features/search/state/search_providers.dart';
 import 'package:relaxplan/features/tasks/state/task_providers.dart';
 
 Note _note(String id, String date, {bool pinned = false}) => Note(
@@ -27,6 +28,9 @@ Widget _app(List<Note> notes) => ProviderScope(
     tasksProvider.overrideWith((ref) => Stream<List<Task>>.value(<Task>[])),
     categoryMapProvider.overrideWithValue(const <String, Category>{}),
     noteTodayProvider.overrideWithValue('2026-12-14'),
+    searchAttachmentsProvider.overrideWith(
+      (ref) => Stream<List<Attachment>>.value(const <Attachment>[]),
+    ),
     noteFocusSecondsProvider.overrideWith(
       (ref) => Stream<Map<String, int>>.value(const <String, int>{}),
     ),
