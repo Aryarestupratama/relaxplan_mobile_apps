@@ -435,6 +435,14 @@ abstract final class AppTexts {
   /// Judul notifikasi bila pengguna menyembunyikan judul tugas (RULE-P045,
   /// OQ-P30).
   static const String reminderTitleHidden = 'Ada tugas yang menunggu';
+  // Sheet "Tambah" di tab Jadwal.
+  static const String addSheetTitle = 'Tambah';
+  static const String addSheetTask = 'Tugas';
+  static const String addSheetTaskHint = 'Sesuatu yang perlu diselesaikan';
+  static const String addSheetEvent = 'Acara';
+  static const String addSheetEventHint =
+      'Sesuatu yang terjadi di waktu tertentu';
+
   static const String eventsTitle = 'Acara saya';
   static const String eventsEmptyTitle = 'Belum ada acara';
   static const String eventsEmptyMessage =

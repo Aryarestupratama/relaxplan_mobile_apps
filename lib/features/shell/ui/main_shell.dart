@@ -5,13 +5,16 @@ import 'package:go_router/go_router.dart';
 import 'package:relaxplan/core/router/app_routes.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
+import 'package:relaxplan/features/events/ui/event_form_sheet.dart';
 import 'package:relaxplan/features/shell/state/nav_tab.dart';
+import 'package:relaxplan/features/shell/ui/add_choice_sheet.dart';
 import 'package:relaxplan/features/tasks/ui/task_screen_actions.dart';
 import 'package:relaxplan/shared/widgets/app_bottom_nav_bar.dart';
 import 'package:relaxplan/shared/widgets/app_nav_item.dart';
 
 /// Kerangka layar utama dengan navigasi bawah (CMP-P06, OQ-DP2): Beranda,
-/// Jadwal, "+" (Tambah tugas; di tab Catatan menjadi Tambah catatan), Fokus,
+/// Jadwal, "+" (Tambah tugas; di Jadwal memilih Tugas atau Acara; di tab Catatan
+/// menjadi Tambah catatan), Fokus,
 /// dan Catatan. Hanya rute tab yang
 /// berada di dalam kerangka ini; layar lain (Detail tugas, Pengaturan,
 /// Pencarian, Bagi dengan AI, dan seterusnya) dibuka di atasnya sehingga
@@ -43,11 +46,25 @@ class MainShell extends StatelessWidget {
     AppNavItem(id: 'notes', icon: RbIcons.navNotes, label: AppTexts.navNotes),
   ];
 
+  Future<void> _addFromSchedule(BuildContext context) async {
+    final AddChoice? choice = await showAddChoiceSheet(context);
+    if (choice == null || !context.mounted) {
+      return;
+    }
+    switch (choice) {
+      case AddChoice.task:
+        await openTaskForm(context);
+      case AddChoice.event:
+        await EventFormSheet.show(context);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final NavTab? current = NavTab.fromPath(location);
     final int? selected = current == null ? null : _tabs.indexOf(current);
     final bool onNotes = current == NavTab.notes;
+    final bool onSchedule = current == NavTab.schedule;
 
     return Scaffold(
       // Layar di dalamnya mengatur sendiri ruang papan ketik.
@@ -57,11 +74,18 @@ class MainShell extends StatelessWidget {
         items: _items,
         selectedIndex: selected,
         onSelected: (int index) => context.go(_tabs[index].path),
-        // Di tab Catatan, "+" menambah catatan; tab lain menambah tugas.
+        // Di tab Catatan, "+" menambah catatan; di Jadwal memilih tugas atau
+        // acara; tab lain menambah tugas.
         onAdd: onNotes
             ? () => unawaited(context.push(AppRoutes.noteNew))
+            : onSchedule
+            ? () => unawaited(_addFromSchedule(context))
             : () => unawaited(openTaskForm(context)),
-        addLabel: onNotes ? AppTexts.noteAdd : AppTexts.addTask,
+        addLabel: onNotes
+            ? AppTexts.noteAdd
+            : onSchedule
+            ? AppTexts.addSheetTitle
+            : AppTexts.addTask,
       ),
     );
   }
