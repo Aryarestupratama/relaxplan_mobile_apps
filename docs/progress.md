@@ -80,6 +80,7 @@ Simpan 5 entri terakhir, satu baris pendek tiap entri. Entri lama dipindah ke `a
 
 | Tanggal | Ringkasan |
 |---|---|
+| 2026-12-25 | Redesign layar Kanban sesuai mockup (UI); belum di-analyze/test. |
 | 2026-12-25 | Kartu kuadran Eisenhower ikut mockup baru (UI); belum di-analyze/test. |
 | 2026-12-25 | Redesign layar Eisenhower sesuai mockup (UI); belum di-analyze/test. |
 | 2026-12-25 | Halaman "Acara saya" (ada dan kosong) sesuai mockup, geser untuk Hapus; belum di-analyze/test. |

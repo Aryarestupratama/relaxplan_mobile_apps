@@ -10,6 +10,7 @@ import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
 import 'package:relaxplan/core/theme/rb_motion.dart';
+import 'package:relaxplan/core/theme/rb_radius.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/features/categories/state/category_providers.dart';
 import 'package:relaxplan/features/kanban/ui/move_task_sheet.dart';
@@ -21,7 +22,10 @@ import 'package:relaxplan/features/tasks/data/subtask_progress.dart';
 import 'package:relaxplan/features/tasks/data/task_draft.dart';
 import 'package:relaxplan/features/tasks/data/task_values.dart';
 import 'package:relaxplan/features/tasks/state/task_providers.dart';
-import 'package:relaxplan/features/tasks/ui/task_meta_chips.dart';
+import 'package:relaxplan/features/inbox/ui/inbox_bell_button.dart';
+import 'package:relaxplan/features/schedule/ui/schedule_search_field.dart';
+import 'package:relaxplan/features/tasks/ui/priority_pill.dart';
+import 'package:relaxplan/features/tasks/ui/task_labels.dart';
 import 'package:relaxplan/features/tasks/ui/task_screen_actions.dart';
 import 'package:relaxplan/shared/widgets/progress_bar.dart';
 import 'package:relaxplan/shared/widgets/snack.dart';
@@ -50,7 +54,10 @@ class _KanbanScreenState extends ConsumerState<KanbanScreen> {
   ];
   final PageController _pages = PageController(
     initialPage: 1,
-    viewportFraction: 0.94,
+  );
+  final List<GlobalKey> _chipKeys = List<GlobalKey>.generate(
+    3,
+    (_) => GlobalKey(),
   );
   int _index = 1;
 
@@ -73,6 +80,27 @@ class _KanbanScreenState extends ConsumerState<KanbanScreen> {
     TaskStatus.doing => AppTexts.kanbanDoingTitle,
     _ => AppTexts.kanbanDoneTitle,
   };
+
+  void _goTo(int page) => _pages.animateToPage(
+    page,
+    duration: const Duration(milliseconds: 250),
+    curve: Curves.easeOut,
+  );
+
+  /// Menjaga chip kolom aktif tetap terlihat pada layar sempit.
+  void _onPage(int i) {
+    setState(() => _index = i);
+    final BuildContext? chip = _chipKeys[i].currentContext;
+    if (chip != null) {
+      unawaited(
+        Scrollable.ensureVisible(
+          chip,
+          alignment: 0.5,
+          duration: RbMotion.resolve(context, RbMotion.feedback),
+        ),
+      );
+    }
+  }
 
   Future<void> _move(Task task, Category? category) async {
     final MoveChoice? choice = await showMoveTaskSheet(
@@ -141,49 +169,114 @@ class _KanbanScreenState extends ConsumerState<KanbanScreen> {
 
     Widget card(Task t) {
       final SubtaskProgress? p = progress[t.id];
+      final Category? cat = categories[t.categoryId];
+      final String? due = t.dueDate;
+      final String? overdue = TaskLabels.taskOverdue(t, clock: clock, now: now);
       return Padding(
         padding: EdgeInsets.only(bottom: space.cardGap),
         child: SurfaceCard(
+          borderColor: colors.hairline,
+          padding: EdgeInsets.fromLTRB(space.lg, space.md, space.md, space.xs),
           onTap: () => context.push(AppRoutes.taskDetailPath(t.id)),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              Text(t.title, style: text.h3),
-              SizedBox(height: space.sm),
-              TaskMetaChips(
-                task: t,
-                category: categories[t.categoryId],
-                clock: clock,
-                now: now,
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Expanded(
+                    child: Text(t.title, style: text.h3.copyWith(fontSize: 16)),
+                  ),
+                  SizedBox(width: space.sm),
+                  PriorityPill(priority: t.priority),
+                ],
+              ),
+              SizedBox(height: space.xs),
+              Wrap(
+                spacing: space.sm,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: <Widget>[
+                  if (cat != null) ...<Widget>[
+                    Container(
+                      width: RbSize.categoryDot,
+                      height: RbSize.categoryDot,
+                      decoration: BoxDecoration(
+                        color: colors.categoryDot(cat.colorKey),
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                    Text(cat.name, style: text.small),
+                  ],
+                  if (t.source == TaskSource.ai)
+                    Icon(
+                      RbIcons.ai,
+                      size: RbSize.iconStatus,
+                      color: colors.primary,
+                      semanticLabel: AppTexts.fromAi,
+                    ),
+                  if (overdue != null)
+                    Text(
+                      overdue,
+                      style: text.small.copyWith(color: colors.warning),
+                    )
+                  else if (due != null && t.status != TaskStatus.done)
+                    Text(
+                      TaskLabels.due(
+                        dueDate: due,
+                        dueTime: t.dueTime,
+                        clock: clock,
+                        now: now,
+                      ),
+                      style: text.small,
+                    ),
+                ],
               ),
               if (p != null && !p.isEmpty) ...<Widget>[
-                SizedBox(height: space.sm),
-                ProgressBar(
-                  value: p.fraction,
-                  semanticsLabel: AppTexts.kanbanProgress(p.done, p.total),
-                ),
-                Text(
-                  '${(p.fraction * 100).round()}% \u00b7 ${p.done}/${p.total}',
-                  style: text.small,
+                SizedBox(height: space.md),
+                Row(
+                  children: <Widget>[
+                    Expanded(
+                      child: ProgressBar(
+                        value: p.fraction,
+                        semanticsLabel: AppTexts.kanbanProgress(
+                          p.done,
+                          p.total,
+                        ),
+                      ),
+                    ),
+                    SizedBox(width: space.sm),
+                    Text(
+                      '${(p.fraction * 100).round()}%',
+                      style: text.caption.copyWith(color: colors.text),
+                    ),
+                  ],
                 ),
               ],
-              Align(
-                alignment: Alignment.centerRight,
-                child: Draggable<Task>(
-                  data: t,
-                  dragAnchorStrategy: (_, _, _) =>
-                      Offset(_feedbackWidth / 2, 24),
-                  feedback: _DragFeedback(title: t.title),
-                  child: IconButton(
-                    key: Key('kanban_handle_${t.id}'),
-                    tooltip: AppTexts.kanbanMove(t.title),
-                    onPressed: () => _move(t, categories[t.categoryId]),
-                    icon: const Icon(
-                      RbIcons.dragHandle,
-                      size: RbSize.iconSmall,
+              Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: <Widget>[
+                  Draggable<Task>(
+                    data: t,
+                    dragAnchorStrategy: (_, _, _) =>
+                        Offset(_feedbackWidth / 2, 24),
+                    feedback: _DragFeedback(title: t.title),
+                    child: IconButton(
+                      key: Key('kanban_handle_${t.id}'),
+                      tooltip: AppTexts.kanbanMove(t.title),
+                      onPressed: () => _move(t, cat),
+                      icon: const Icon(
+                        RbIcons.dragHandle,
+                        size: RbSize.iconSmall,
+                      ),
                     ),
                   ),
-                ),
+                  IconButton(
+                    key: Key('kanban_more_${t.id}'),
+                    tooltip: AppTexts.kanbanMore(t.title),
+                    onPressed: () => _move(t, cat),
+                    icon: const Icon(RbIcons.more, size: RbSize.iconSmall),
+                  ),
+                ],
               ),
             ],
           ),
@@ -195,36 +288,13 @@ class _KanbanScreenState extends ConsumerState<KanbanScreen> {
       final List<Task> tasks = of(status);
       return ListView(
         key: Key('kanban_page_$status'),
-        padding: EdgeInsets.fromLTRB(space.sm, 0, space.sm, space.xxxl),
+        padding: EdgeInsets.fromLTRB(
+          space.screenPadding,
+          0,
+          space.screenPadding,
+          space.xxxl,
+        ),
         children: <Widget>[
-          if (status == TaskStatus.doing) ...<Widget>[
-            Row(
-              children: <Widget>[
-                const Icon(RbIcons.info, size: RbSize.iconSmall),
-                SizedBox(width: space.sm),
-                Expanded(
-                  child: Text(
-                    AppTexts.kanbanSuggested(tasks.length, kKanbanSoftLimit),
-                    style: text.small,
-                  ),
-                ),
-              ],
-            ),
-            SizedBox(height: space.sm),
-            ProgressBar(
-              value: (tasks.length / kKanbanSoftLimit).clamp(0.0, 1.0),
-              semanticsLabel: AppTexts.kanbanSuggested(
-                tasks.length,
-                kKanbanSoftLimit,
-              ),
-            ),
-            SizedBox(height: space.sm),
-            SurfaceCard(
-              color: colors.tint,
-              child: Text(AppTexts.kanbanSoftNote, style: text.small),
-            ),
-            SizedBox(height: space.md),
-          ],
           for (final Task t in tasks) card(t),
           if (tasks.isEmpty)
             SurfaceCard(
@@ -239,90 +309,209 @@ class _KanbanScreenState extends ConsumerState<KanbanScreen> {
             icon: const Icon(RbIcons.add, size: RbSize.iconSmall),
             label: const Text(AppTexts.kanbanAdd),
           ),
+          if (status == TaskStatus.doing &&
+              tasks.length > kKanbanSoftLimit) ...<Widget>[
+            Text(
+              AppTexts.kanbanSuggested(tasks.length, kKanbanSoftLimit),
+              style: text.small,
+            ),
+            SizedBox(height: space.sm),
+            SurfaceCard(
+              color: colors.tint,
+              child: Text(AppTexts.kanbanSoftNote, style: text.small),
+            ),
+          ],
         ],
       );
     }
 
     return Scaffold(
       appBar: AppBar(
+        centerTitle: false,
         title: const Text(AppTexts.viewKanbanLabel),
         actions: const <Widget>[
           ViewPickerButton(
             current: ScheduleView.week,
             highlight: ViewOption.kanban,
+            plain: true,
           ),
+          InboxBellButton(),
         ],
       ),
       body: SafeArea(
         child: Column(
           children: <Widget>[
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
+            Padding(
               padding: EdgeInsets.symmetric(horizontal: space.screenPadding),
-              child: Row(
-                children: <Widget>[
-                  for (int i = 0; i < _columns.length; i++)
-                    Padding(
-                      padding: EdgeInsets.only(right: space.sm),
-                      child: DragTarget<Task>(
-                        onWillAcceptWithDetails: (details) =>
-                            details.data.status != _columns[i],
-                        onAcceptWithDetails: (details) =>
-                            unawaited(_changeStatus(details.data, _columns[i])),
-                        builder: (context, candidates, rejected) =>
-                            AnimatedContainer(
-                              duration: RbMotion.resolve(
-                                context,
-                                RbMotion.feedback,
+              child: const ScheduleSearchField(),
+            ),
+            SizedBox(height: space.md),
+            Row(
+              children: <Widget>[
+                Expanded(
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    padding: EdgeInsets.only(left: space.screenPadding),
+                    child: Row(
+                      children: <Widget>[
+                        for (int i = 0; i < _columns.length; i++)
+                          Padding(
+                            key: _chipKeys[i],
+                            padding: EdgeInsets.only(right: space.sm),
+                            child: DragTarget<Task>(
+                              onWillAcceptWithDetails: (details) =>
+                                  details.data.status != _columns[i],
+                              onAcceptWithDetails: (details) => unawaited(
+                                _changeStatus(details.data, _columns[i]),
                               ),
-                              curve: RbMotion.curve,
-                              decoration: ShapeDecoration(
-                                shape: StadiumBorder(
-                                  side: BorderSide(
-                                    width: 2,
-                                    color: candidates.isEmpty
-                                        ? Colors.transparent
-                                        : colors.primary,
+                              builder: (context, candidates, rejected) =>
+                                  _ColumnChip(
+                                    key: Key('kanban_chip_${_columns[i]}'),
+                                    label: _label(_columns[i]),
+                                    count: of(_columns[i]).length,
+                                    selected: _index == i,
+                                    hovered: candidates.isNotEmpty,
+                                    onTap: () => _goTo(i),
                                   ),
-                                ),
-                              ),
-                              child: ChoiceChip(
-                                key: Key('kanban_chip_${_columns[i]}'),
-                                label: Text(
-                                  '${_label(_columns[i])} ${of(_columns[i]).length}',
-                                ),
-                                selected: _index == i,
-                                onSelected: (_) => _pages.animateToPage(
-                                  i,
-                                  duration: const Duration(milliseconds: 250),
-                                  curve: Curves.easeOut,
-                                ),
-                              ),
                             ),
-                      ),
+                          ),
+                      ],
                     ),
-                ],
-              ),
+                  ),
+                ),
+                if (_index < _columns.length - 1)
+                  IconButton(
+                    tooltip: _label(_columns[_index + 1]),
+                    onPressed: () => _goTo(_index + 1),
+                    icon: const Icon(
+                      RbIcons.chevronRight,
+                      size: RbSize.iconSmall,
+                    ),
+                  ),
+              ],
             ),
             Padding(
               padding: EdgeInsets.all(space.screenPadding),
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: Semantics(
-                  header: true,
-                  liveRegion: true,
-                  child: Text(_title(_columns[_index]), style: text.h2),
-                ),
+              child: Row(
+                children: <Widget>[
+                  Expanded(
+                    child: Semantics(
+                      header: true,
+                      liveRegion: true,
+                      child: Text(_title(_columns[_index]), style: text.h2),
+                    ),
+                  ),
+                  ExcludeSemantics(
+                    child: Row(
+                      children: <Widget>[
+                        for (int i = 0; i < _columns.length; i++)
+                          Container(
+                            width: i == _index ? space.lg : space.sm,
+                            height: space.sm,
+                            margin: EdgeInsets.only(left: space.xs),
+                            decoration: BoxDecoration(
+                              color: i == _index
+                                  ? colors.primary
+                                  : colors.border,
+                              borderRadius: RbRadius.pill,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
             ),
             Expanded(
               child: PageView(
                 controller: _pages,
-                onPageChanged: (int i) => setState(() => _index = i),
+                onPageChanged: _onPage,
                 children: <Widget>[for (final int s in _columns) page(s)],
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Chip kolom: nama dan lencana jumlah; yang aktif bercentang.
+class _ColumnChip extends StatelessWidget {
+  const _ColumnChip({
+    super.key,
+    required this.label,
+    required this.count,
+    required this.selected,
+    required this.hovered,
+    required this.onTap,
+  });
+
+  final String label;
+  final int count;
+  final bool selected;
+
+  /// Ada kartu yang sedang diseret di atas chip.
+  final bool hovered;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.rbColors;
+    final space = context.rbSpace;
+    final text = context.rbText;
+
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: Material(
+        color: selected ? colors.softLavender : colors.card,
+        shape: StadiumBorder(
+          side: BorderSide(
+            width: hovered ? RbSize.borderWidthSelected : RbSize.borderWidth,
+            color: selected || hovered ? colors.primary : colors.hairline,
+          ),
+        ),
+        child: InkWell(
+          customBorder: const StadiumBorder(),
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: RbSize.touchTarget),
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: space.lg),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  if (selected) ...<Widget>[
+                    const Icon(RbIcons.check, size: RbSize.iconStatus),
+                    SizedBox(width: space.sm),
+                  ],
+                  Text(
+                    label,
+                    style: text.small.copyWith(
+                      color: colors.text,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  SizedBox(width: space.sm),
+                  Container(
+                    constraints: BoxConstraints(minWidth: space.xl),
+                    padding: EdgeInsets.symmetric(horizontal: space.xs),
+                    alignment: Alignment.center,
+                    height: space.xl,
+                    decoration: BoxDecoration(
+                      color: selected ? colors.card : colors.softLavender,
+                      borderRadius: RbRadius.pill,
+                    ),
+                    child: Text(
+                      '$count',
+                      style: text.caption.copyWith(color: colors.text),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
         ),
       ),
     );

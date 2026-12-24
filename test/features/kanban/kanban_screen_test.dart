@@ -10,6 +10,7 @@ import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_theme.dart';
 import 'package:relaxplan/core/time/day_clock.dart';
 import 'package:relaxplan/features/categories/state/category_providers.dart';
+import 'package:relaxplan/features/inbox/state/inbox_providers.dart';
 import 'package:relaxplan/features/kanban/ui/kanban_screen.dart';
 import 'package:relaxplan/features/settings/state/settings_providers.dart';
 import 'package:relaxplan/features/tasks/data/subtask_progress.dart';
@@ -66,6 +67,7 @@ Widget _app(_FakeActions actions) {
       dayClockProvider.overrideWithValue(const DayClock(dayStartHour: 4)),
       clockProvider.overrideWithValue(() => DateTime(2026, 12, 19, 10)),
       taskActionsProvider.overrideWithValue(actions),
+      inboxUnreadCountProvider.overrideWithValue(0),
     ],
     child: MaterialApp.router(
       theme: RbTheme.light(),

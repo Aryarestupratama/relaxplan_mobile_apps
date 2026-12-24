@@ -113,6 +113,7 @@ abstract final class AppTexts {
   static const String kanbanDoingTitle = 'Sedang dikerjakan';
   static const String kanbanDoneTitle = 'Sudah selesai';
   static const String kanbanMoveTitle = 'Pindahkan ke';
+  static String kanbanMore(String title) => 'Menu tugas: $title';
   static String kanbanMove(String title) => 'Pindahkan kartu: $title';
   static String kanbanProgress(int done, int total) =>
       'Subtugas selesai $done dari $total';

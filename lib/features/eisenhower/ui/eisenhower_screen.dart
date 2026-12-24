@@ -23,6 +23,7 @@ import 'package:relaxplan/features/settings/state/settings_providers.dart';
 import 'package:relaxplan/features/tasks/data/task_draft.dart';
 import 'package:relaxplan/features/tasks/data/task_values.dart';
 import 'package:relaxplan/features/tasks/state/task_providers.dart';
+import 'package:relaxplan/features/tasks/ui/priority_pill.dart';
 import 'package:relaxplan/features/tasks/ui/task_checkbox.dart';
 import 'package:relaxplan/features/inbox/ui/inbox_bell_button.dart';
 import 'package:relaxplan/features/schedule/ui/schedule_search_field.dart';
@@ -423,29 +424,7 @@ class _TaskRow extends StatelessWidget {
       fontWeight: FontWeight.w600,
     );
     final Widget title = Text(task.title, style: text.h3.copyWith(fontSize: 16));
-    final Widget priority = Semantics(
-      label: AppTexts.homePriorityLabel(TaskLabels.priority(task.priority)),
-      excludeSemantics: true,
-      child: Container(
-        padding: EdgeInsets.symmetric(horizontal: space.sm, vertical: space.xs),
-        decoration: BoxDecoration(
-          border: Border.all(color: colors.hairline),
-          borderRadius: RbRadius.pill,
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            Icon(
-              RbIcons.flagFilled,
-              size: RbSize.iconStatus,
-              color: colors.priorityStrip(task.priority),
-            ),
-            SizedBox(width: space.xs),
-            Text(TaskLabels.priority(task.priority), style: text.caption),
-          ],
-        ),
-      ),
-    );
+    final Widget priority = PriorityPill(priority: task.priority);
     // Teks besar: pil turun ke bawah judul agar judul tidak menyempit.
     final bool stack = MediaQuery.textScalerOf(context).scale(16) >= 24;
 
