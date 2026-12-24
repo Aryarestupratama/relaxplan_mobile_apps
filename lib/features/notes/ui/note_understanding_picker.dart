@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
+import 'package:relaxplan/core/theme/rb_icons.dart';
 import 'package:relaxplan/core/theme/rb_radius.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 
@@ -78,16 +79,31 @@ class _LevelPill extends StatelessWidget {
             borderRadius: RbRadius.pill,
             border: Border.all(
               color: selected ? colors.primary : colors.border,
-              width: selected ? RbSize.borderWidthSelected : RbSize.borderWidth,
+              width: RbSize.borderWidth,
             ),
           ),
-          child: Text(
-            label,
-            textAlign: TextAlign.center,
-            style: text.small.copyWith(
-              color: colors.primary,
-              fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-            ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: <Widget>[
+              if (selected) ...<Widget>[
+                Icon(
+                  RbIcons.check,
+                  size: RbSize.iconStatus,
+                  color: colors.primary,
+                ),
+                SizedBox(width: space.xs),
+              ],
+              Flexible(
+                child: Text(
+                  label,
+                  textAlign: TextAlign.center,
+                  style: text.small.copyWith(
+                    color: colors.primary,
+                    fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ),

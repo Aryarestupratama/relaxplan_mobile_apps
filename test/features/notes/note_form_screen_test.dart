@@ -107,7 +107,7 @@ void main() {
 
   testWidgets('tata letak mengikuti mockup 33', (tester) async {
     await open(tester);
-    expect(find.text(AppTexts.noteLinkRelated), findsOneWidget);
+    expect(find.text(AppTexts.noteLinkLabel), findsOneWidget);
     expect(find.text(AppTexts.noteUnderstanding1), findsOneWidget);
     expect(find.text(AppTexts.noteUnderstanding2), findsOneWidget);
     expect(find.text(AppTexts.noteUnderstanding3), findsOneWidget);

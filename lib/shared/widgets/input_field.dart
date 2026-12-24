@@ -16,6 +16,7 @@ class InputField extends StatelessWidget {
     required this.controller,
     this.hint,
     this.errorText,
+    this.minLines = 1,
     this.maxLines = 1,
     this.keyboardType,
     this.textInputAction,
@@ -33,6 +34,7 @@ class InputField extends StatelessWidget {
   final TextEditingController controller;
   final String? hint;
   final String? errorText;
+  final int minLines;
   final int maxLines;
   final TextInputType? keyboardType;
   final TextInputAction? textInputAction;
@@ -78,7 +80,7 @@ class InputField extends StatelessWidget {
           child: TextField(
             controller: controller,
             maxLines: maxLines,
-            minLines: 1,
+            minLines: minLines,
             keyboardType: keyboardType,
             textInputAction: textInputAction,
             inputFormatters: inputFormatters,

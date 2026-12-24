@@ -20,13 +20,11 @@ import 'package:relaxplan/features/categories/state/category_providers.dart';
 import 'package:relaxplan/features/focus/ui/focus_task_picker.dart';
 import 'package:relaxplan/features/notes/data/note_draft.dart';
 import 'package:relaxplan/features/notes/state/note_providers.dart';
-import 'package:relaxplan/features/notes/ui/note_attach_box.dart';
 import 'package:relaxplan/features/notes/ui/note_understanding_picker.dart';
 import 'package:relaxplan/features/tasks/state/task_providers.dart';
 import 'package:relaxplan/features/tasks/ui/task_labels.dart';
 import 'package:relaxplan/shared/widgets/app_bottom_sheet.dart';
 import 'package:relaxplan/shared/widgets/app_chip.dart';
-import 'package:relaxplan/shared/widgets/date_time_pill.dart';
 import 'package:relaxplan/shared/widgets/empty_state.dart';
 import 'package:relaxplan/shared/widgets/error_alert.dart';
 import 'package:relaxplan/shared/widgets/input_field.dart';
@@ -274,18 +272,12 @@ class _NoteFormBodyState extends ConsumerState<_NoteFormBody> {
           icon: const Icon(RbIcons.close),
           onPressed: () => context.pop(),
         ),
+        titleSpacing: 0,
+        centerTitle: false,
         title: Semantics(
           header: true,
           child: Text(isEdit ? AppTexts.noteEditTitle : AppTexts.noteNewTitle),
         ),
-        actions: <Widget>[
-          TextButton(
-            key: const Key('note_save_header'),
-            onPressed: _saving ? null : _save,
-            child: const Text(AppTexts.noteSaveShort),
-          ),
-          SizedBox(width: space.sm),
-        ],
       ),
       body: SafeArea(
         child: Column(
@@ -306,29 +298,46 @@ class _NoteFormBodyState extends ConsumerState<_NoteFormBody> {
                     spacing: space.sm,
                     children: <Widget>[
                       Expanded(
-                        child: DateTimePill(
+                        child: _MetaField(
                           key: const Key('note_date_pill'),
-                          icon: RbIcons.calendar,
-                          hint: AppTexts.noteDateSemantics,
-                          value: TaskLabels.shortFormDate(_date, now: now),
-                          semanticsLabel: AppTexts.noteDateSemantics,
+                          leading: Icon(
+                            RbIcons.calendar,
+                            size: RbSize.iconSmall,
+                            color: context.rbColors.primary,
+                          ),
+                          text: TaskLabels.shortFormDate(_date, now: now),
+                          semanticsLabel:
+                              '${AppTexts.noteDateSemantics}, '
+                              '${TaskLabels.shortFormDate(_date, now: now)}',
                           onTap: _pickDate,
-                          stretch: true,
-                          showChevron: false,
                         ),
                       ),
                       Expanded(
-                        child: DateTimePill(
+                        child: _MetaField(
                           key: const Key('note_category_pill'),
-                          icon: category == null
-                              ? RbIcons.uncategorized
-                              : RbIcons.category(category.iconKey),
-                          hint: AppTexts.noteCategoryHint,
-                          value: category?.name,
-                          semanticsLabel: AppTexts.noteCategorySemantics,
+                          leading: category == null
+                              ? Icon(
+                                  RbIcons.uncategorized,
+                                  size: RbSize.iconSmall,
+                                  color: context.rbColors.textMuted,
+                                )
+                              : Container(
+                                  width: RbSize.categoryDot,
+                                  height: RbSize.categoryDot,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    color: context.rbColors.categoryDot(
+                                      category.colorKey,
+                                    ),
+                                  ),
+                                ),
+                          text: category?.name ?? AppTexts.noteCategoryHint,
+                          muted: category == null,
+                          semanticsLabel: category == null
+                              ? AppTexts.noteCategorySemantics
+                              : '${AppTexts.noteCategorySemantics}, '
+                                    '${category.name}',
                           onTap: () => _pickCategory(categories),
-                          stretch: true,
-                          showChevron: false,
                         ),
                       ),
                     ],
@@ -350,25 +359,58 @@ class _NoteFormBodyState extends ConsumerState<_NoteFormBody> {
                     },
                   ),
                   SizedBox(height: space.lg),
-                  Text(AppTexts.noteLinkLabel, style: label),
-                  SizedBox(height: space.xs),
-                  _TaskLinkRow(
-                    title: task?.title,
-                    onTap: _pickTask,
-                    onClear: taskId == null
-                        ? null
-                        : () => setState(() => _taskId = null),
-                  ),
-                  SizedBox(height: space.lg),
                   InputField(
                     key: const Key('note_body_field'),
                     label: AppTexts.noteBodyLabel,
                     hint: AppTexts.noteBodyHint,
                     controller: _body,
                     errorText: _errors.body,
+                    // Kotak tetap tinggi walau kosong (mockup 33).
+                    minLines: 5,
                     maxLines: 8,
                     keyboardType: TextInputType.multiline,
                   ),
+                  SizedBox(height: space.md),
+                  const Divider(height: 1),
+                  _ActionRow(
+                    key: const Key('note_attachments_button'),
+                    icon: RbIcons.attachment,
+                    label: AppTexts.noteAttachmentsAdd,
+                    value: _attachmentCount == 0
+                        ? null
+                        : AppTexts.noteAttachmentsCount(_attachmentCount),
+                    trailing: RbIcons.add,
+                    onTap: _openAttachments,
+                  ),
+                  if (widget.note != null)
+                    AttachmentsListSection(
+                      key: const Key('note_attachments_list'),
+                      ownerType: AttachmentOwner.note,
+                      ownerId: widget.note!.id,
+                      showTitle: false,
+                    ),
+                  const Divider(height: 1),
+                  _ActionRow(
+                    key: const Key('note_task_pill'),
+                    icon: RbIcons.noteLink,
+                    label: AppTexts.noteLinkLabel,
+                    value: task?.title,
+                    trailing: RbIcons.chevronRight,
+                    onTap: _pickTask,
+                    clearButton: taskId == null
+                        ? null
+                        : IconButton(
+                            key: const Key('note_task_clear'),
+                            tooltip: AppTexts.noteLinkRemove,
+                            icon: Icon(
+                              RbIcons.close,
+                              size: RbSize.iconSmall,
+                              color: context.rbColors.textSecondary,
+                            ),
+                            onPressed: () => setState(() => _taskId = null),
+                          ),
+                  ),
+                  const Divider(height: 1),
                   SizedBox(height: space.lg),
                   Text(AppTexts.noteUnderstandingLabel, style: label),
                   SizedBox(height: space.sm),
@@ -377,25 +419,17 @@ class _NoteFormBodyState extends ConsumerState<_NoteFormBody> {
                     onChanged: (value) =>
                         setState(() => _understanding = value),
                   ),
-                  SizedBox(height: space.lg),
-                  if (widget.note != null)
-                    AttachmentsListSection(
-                      key: const Key('note_attachments_list'),
-                      ownerType: AttachmentOwner.note,
-                      ownerId: widget.note!.id,
-                      showTitle: false,
+                  SizedBox(height: space.sm),
+                  Text(
+                    AppTexts.noteUnderstandingCaption,
+                    style: context.rbText.small.copyWith(
+                      color: context.rbColors.textMuted,
                     ),
-                  NoteAttachBox(
-                    key: const Key('note_attachments_button'),
-                    onTap: _openAttachments,
-                    label: _attachmentCount == 0
-                        ? AppTexts.noteAttachmentsAdd
-                        : AppTexts.noteAttachmentsCount(_attachmentCount),
                   ),
-                  SizedBox(height: space.lg),
                 ],
               ),
             ),
+            const Divider(height: 1),
             Padding(
               padding: EdgeInsets.all(space.screenPadding),
               child: SizedBox(
@@ -414,76 +448,131 @@ class _NoteFormBodyState extends ConsumerState<_NoteFormBody> {
   }
 }
 
-/// Baris "Hubungkan ke tugas" (mockup 33): ikon tautan, "Tugas terkait",
-/// judul tugas di kanan dan panah; tombol lepas muncul bila sudah terhubung.
-class _TaskLinkRow extends StatelessWidget {
-  const _TaskLinkRow({required this.title, required this.onTap, this.onClear});
+/// Kotak tanggal atau kategori di atas formulir (mockup 33).
+class _MetaField extends StatelessWidget {
+  const _MetaField({
+    super.key,
+    required this.leading,
+    required this.text,
+    required this.semanticsLabel,
+    required this.onTap,
+    this.muted = false,
+  });
 
-  final String? title;
+  final Widget leading;
+  final String text;
+  final String semanticsLabel;
   final VoidCallback onTap;
-  final VoidCallback? onClear;
+  final bool muted;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.rbColors;
+    final space = context.rbSpace;
+    return Semantics(
+      button: true,
+      label: semanticsLabel,
+      excludeSemantics: true,
+      onTap: onTap,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: RbRadius.input,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: RbSize.touchTarget),
+          padding: EdgeInsets.symmetric(horizontal: space.md),
+          decoration: BoxDecoration(
+            borderRadius: RbRadius.input,
+            border: Border.all(
+              color: colors.inputBorder,
+              width: RbSize.borderWidth,
+            ),
+          ),
+          child: Row(
+            children: <Widget>[
+              leading,
+              SizedBox(width: space.sm),
+              Expanded(
+                child: Text(
+                  text,
+                  style: context.rbText.body.copyWith(
+                    color: muted ? colors.textMuted : colors.primary,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Baris "Lampirkan dokumen" dan "Hubungkan ke tugas" (mockup 33): ikon,
+/// label, nilai di kanan, dan ikon aksi. [clearButton] melepas pilihan.
+class _ActionRow extends StatelessWidget {
+  const _ActionRow({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.trailing,
+    required this.onTap,
+    this.value,
+    this.clearButton,
+  });
+
+  final IconData icon;
+  final String label;
+  final String? value;
+  final IconData trailing;
+  final VoidCallback onTap;
+  final Widget? clearButton;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.rbColors;
     final text = context.rbText;
     final space = context.rbSpace;
-    final String? shown = title;
+    final String? shown = value;
+    final Widget? clear = clearButton;
     return Row(
       children: <Widget>[
         Expanded(
           child: Semantics(
             button: true,
-            label: shown == null
-                ? AppTexts.noteLinkLabel
-                : '${AppTexts.noteLinkLabel}, $shown',
+            label: shown == null ? label : '$label, $shown',
             excludeSemantics: true,
             onTap: onTap,
             child: InkWell(
-              key: const Key('note_task_pill'),
               onTap: onTap,
-              borderRadius: RbRadius.input,
-              child: Container(
+              child: ConstrainedBox(
                 constraints: const BoxConstraints(
-                  minHeight: RbSize.touchTarget,
-                ),
-                padding: EdgeInsets.symmetric(horizontal: space.lg),
-                decoration: BoxDecoration(
-                  borderRadius: RbRadius.input,
-                  border: Border.all(
-                    color: colors.border,
-                    width: RbSize.borderWidth,
-                  ),
+                  minHeight: RbSize.touchTarget + 4,
                 ),
                 child: Row(
                   children: <Widget>[
-                    Icon(
-                      RbIcons.noteLink,
-                      size: RbSize.iconSmall,
-                      color: colors.primary,
-                    ),
+                    Icon(icon, size: RbSize.iconSmall, color: colors.primary),
                     SizedBox(width: space.sm),
-                    Text(
-                      AppTexts.noteLinkRelated,
-                      style: text.body.copyWith(color: colors.primary),
+                    Flexible(
+                      flex: 3,
+                      child: Text(
+                        label,
+                        style: text.body.copyWith(color: colors.primary),
+                      ),
                     ),
                     SizedBox(width: space.sm),
                     Expanded(
+                      flex: 2,
                       child: Text(
-                        shown ?? AppTexts.noteLinkHint,
+                        shown ?? '',
                         textAlign: TextAlign.end,
-                        maxLines: 2,
+                        maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: text.small.copyWith(
-                          color: shown == null
-                              ? colors.textMuted
-                              : colors.textSecondary,
-                        ),
+                        style: text.small.copyWith(color: colors.textSecondary),
                       ),
                     ),
                     SizedBox(width: space.xs),
                     Icon(
-                      RbIcons.chevronRight,
+                      trailing,
                       size: RbSize.iconSmall,
                       color: colors.textSecondary,
                     ),
@@ -493,14 +582,7 @@ class _TaskLinkRow extends StatelessWidget {
             ),
           ),
         ),
-        if (onClear != null)
-          IconButton(
-            key: const Key('note_task_clear'),
-            tooltip: AppTexts.noteLinkRemove,
-            icon: Icon(RbIcons.close, color: colors.textSecondary),
-            onPressed: onClear,
-          ),
-        SizedBox(width: space.xs),
+        ?clear,
       ],
     );
   }

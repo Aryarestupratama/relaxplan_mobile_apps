@@ -189,26 +189,27 @@ Future<void> _tapVisible(WidgetTester tester, Finder finder) async {
 }
 
 void main() {
-  testWidgets('siap mulai (mockup 22): cincin, tugas, urutan sesi, tanpa pil istirahat', (
-    tester,
-  ) async {
-    await tester.pumpWidget(_app(_FakeFocusController(const FocusIdle())));
-    await tester.pumpAndSettle();
+  testWidgets(
+    'siap mulai (mockup 22): cincin, tugas, urutan sesi, tanpa pil istirahat',
+    (tester) async {
+      await tester.pumpWidget(_app(_FakeFocusController(const FocusIdle())));
+      await tester.pumpAndSettle();
 
-    expect(find.text(AppTexts.focusTitle), findsWidgets);
-    expect(find.text('25:00'), findsOneWidget);
-    expect(find.text(AppTexts.focusTaskLabel), findsNothing);
-    expect(find.text(AppTexts.focusNoTask), findsOneWidget);
-    expect(find.byKey(const Key('focus_pick_task_button')), findsOneWidget);
-    expect(find.text(AppTexts.focusSessionToday(1, 4)), findsOneWidget);
-    expect(find.byKey(const Key('focus_cycle_dot_3')), findsNothing);
-    expect(find.byKey(const Key('focus_start_button')), findsOneWidget);
-    // Tanpa tugas, tidak ada tautan "Mulai tanpa memilih tugas".
-    expect(find.byKey(const Key('focus_start_no_task_button')), findsNothing);
-    expect(find.byKey(const Key('focus_jeda_hint')), findsNothing);
-    expect(find.byKey(const Key('focus_settings_button')), findsNothing);
-    await _dispose(tester);
-  });
+      expect(find.text(AppTexts.focusTitle), findsWidgets);
+      expect(find.text('25:00'), findsOneWidget);
+      expect(find.text(AppTexts.focusTaskLabel), findsNothing);
+      expect(find.text(AppTexts.focusNoTask), findsOneWidget);
+      expect(find.byKey(const Key('focus_pick_task_button')), findsOneWidget);
+      expect(find.text(AppTexts.focusSessionToday(1, 4)), findsOneWidget);
+      expect(find.byKey(const Key('focus_cycle_dot_3')), findsNothing);
+      expect(find.byKey(const Key('focus_start_button')), findsOneWidget);
+      // Tanpa tugas, tidak ada tautan "Mulai tanpa memilih tugas".
+      expect(find.byKey(const Key('focus_start_no_task_button')), findsNothing);
+      expect(find.byKey(const Key('focus_jeda_hint')), findsNothing);
+      expect(find.byKey(const Key('focus_settings_button')), findsNothing);
+      await _dispose(tester);
+    },
+  );
 
   testWidgets(
     'layar menyala selama sesi berjalan, dilepas saat layar ditutup',

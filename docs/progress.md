@@ -80,6 +80,7 @@ Simpan 5 entri terakhir, satu baris pendek tiap entri. Entri lama dipindah ke `a
 
 | Tanggal | Ringkasan |
 |---|---|
+| 2026-12-25 | Form Catatan baru sesuai mockup 33 (UI); belum di-analyze/test. |
 | 2026-12-25 | Layar daftar Catatan sesuai mockup 32 (UI); belum di-analyze/test. |
 | 2026-12-25 | Layar 46-47 sesuai mockup (UI), hapus unused import, onReorderItem; belum di-analyze/test. |
 | 2026-12-25 | Kotak Notifikasi sesuai mockup 31 (UI); heads-up 30 tidak diubah; belum di-analyze/test. |
