@@ -23,6 +23,7 @@ import 'package:relaxplan/features/legal/data/legal_kind.dart';
 import 'package:relaxplan/features/legal/ui/legal_screen.dart';
 import 'package:relaxplan/features/notes/ui/note_detail_screen.dart';
 import 'package:relaxplan/features/notes/ui/note_form_screen.dart';
+import 'package:relaxplan/features/notes/ui/note_search_screen.dart';
 import 'package:relaxplan/features/notes/ui/notes_screen.dart';
 import 'package:relaxplan/features/onboarding/state/onboarding_providers.dart';
 import 'package:relaxplan/features/onboarding/ui/onboarding_screen.dart';
@@ -247,6 +248,10 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.taskSearch,
         builder: (context, state) => const TaskSearchScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.noteSearch,
+        builder: (context, state) => const NoteSearchScreen(),
       ),
       GoRoute(
         path: AppRoutes.search,

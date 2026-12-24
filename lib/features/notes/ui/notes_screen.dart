@@ -1,6 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:relaxplan/core/db/app_database.dart';
+import 'package:relaxplan/core/router/app_routes.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
@@ -26,7 +30,6 @@ class NotesScreen extends ConsumerStatefulWidget {
 
 class _NotesScreenState extends ConsumerState<NotesScreen> {
   bool _tracker = false;
-  String _query = '';
   String? _categoryId;
 
   /// Catatan yang tombol aksinya terbuka; paling banyak satu.
@@ -51,14 +54,11 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
               ),
             ),
             SizedBox(height: space.md),
-            // Di atas segmen pada kedua tab (mockup 35). Mengetik dari tab
-            // Tracker membuka daftar supaya hasilnya terlihat.
+            // Di atas segmen pada kedua tab (mockup 35); membuka layar cari.
             TextField(
               key: const Key('note_search_field'),
-              onChanged: (value) => setState(() {
-                _query = value;
-                _tracker = false;
-              }),
+              readOnly: true,
+              onTap: () => unawaited(context.push(AppRoutes.noteSearch)),
               decoration: const InputDecoration(
                 hintText: AppTexts.noteSearchHint,
                 prefixIcon: Icon(RbIcons.search),
@@ -97,7 +97,6 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
     final List<NoteGroup> groups = groupNotes(
       notes.value ?? const <Note>[],
       taskTitles: <String, String>{for (final Task t in tasks) t.id: t.title},
-      query: _query,
       categoryId: _categoryId,
     );
 
