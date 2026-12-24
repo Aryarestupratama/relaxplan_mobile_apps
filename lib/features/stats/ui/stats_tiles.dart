@@ -58,9 +58,16 @@ class StatsMetricTile extends StatelessWidget {
 
 /// Kartu "Berdasarkan kategori": bar bersegmen dan daftar jumlah.
 class StatsCategoryCard extends ConsumerWidget {
-  const StatsCategoryCard({required this.entries, super.key});
+  const StatsCategoryCard({
+    required this.entries,
+    this.flat = false,
+    super.key,
+  });
 
   final List<MapEntry<String?, int>> entries;
+
+  /// Tanpa kartu dan ikon kategori, baris dipisah garis (mockup 43).
+  final bool flat;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -69,44 +76,48 @@ class StatsCategoryCard extends ConsumerWidget {
     final space = context.rbSpace;
     final Map<String, Category> map = ref.watch(categoryMapProvider);
 
-    return SurfaceCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Text(AppTexts.statsPerCategory, style: text.h3),
-          SizedBox(height: space.md),
-          Row(
-            children: <Widget>[
-              for (final entry in entries)
-                Expanded(
-                  flex: entry.value,
-                  child: Container(
-                    height: space.sm,
-                    margin: EdgeInsets.only(right: space.xs),
-                    decoration: BoxDecoration(
-                      color: colors.primary,
-                      borderRadius: RbRadius.pill,
-                    ),
+    final Widget content = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Text(AppTexts.statsPerCategory, style: text.h3),
+        SizedBox(height: space.md),
+        Row(
+          children: <Widget>[
+            for (final entry in entries)
+              Expanded(
+                flex: entry.value,
+                child: Container(
+                  height: space.sm,
+                  margin: EdgeInsets.only(right: space.xs),
+                  decoration: BoxDecoration(
+                    color: colors.primary,
+                    borderRadius: RbRadius.pill,
                   ),
                 ),
-            ],
-          ),
-          for (final entry in entries)
-            Padding(
-              padding: EdgeInsets.only(top: space.md),
-              child: Row(
-                children: <Widget>[
-                  Container(
-                    width: space.sm,
-                    height: space.sm,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: map[entry.key] == null
-                          ? colors.textMuted
-                          : colors.categoryDot(map[entry.key]!.colorKey),
-                    ),
+              ),
+          ],
+        ),
+        for (final (int i, MapEntry<String?, int> entry)
+            in entries.indexed) ...<Widget>[
+          if (flat && i > 0) Divider(height: 1, color: colors.border),
+          Padding(
+            padding: flat
+                ? EdgeInsets.symmetric(vertical: space.md)
+                : EdgeInsets.only(top: space.md),
+            child: Row(
+              children: <Widget>[
+                Container(
+                  width: space.sm,
+                  height: space.sm,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: map[entry.key] == null
+                        ? colors.textMuted
+                        : colors.categoryDot(map[entry.key]!.colorKey),
                   ),
-                  SizedBox(width: space.sm),
+                ),
+                SizedBox(width: space.sm),
+                if (!flat) ...<Widget>[
                   Icon(
                     map[entry.key] == null
                         ? RbIcons.uncategorized
@@ -114,21 +125,20 @@ class StatsCategoryCard extends ConsumerWidget {
                     size: RbSize.iconSmall,
                   ),
                   SizedBox(width: space.sm),
-                  Expanded(
-                    child: Text(
-                      map[entry.key]?.name ?? AppTexts.statsNoCategory,
-                      style: text.small,
-                    ),
-                  ),
-                  Text(
-                    AppTexts.statsTaskCount(entry.value),
-                    style: text.caption,
-                  ),
                 ],
-              ),
+                Expanded(
+                  child: Text(
+                    map[entry.key]?.name ?? AppTexts.statsNoCategory,
+                    style: text.small,
+                  ),
+                ),
+                Text(AppTexts.statsTaskCount(entry.value), style: text.caption),
+              ],
             ),
+          ),
         ],
-      ),
+      ],
     );
+    return flat ? content : SurfaceCard(child: content);
   }
 }

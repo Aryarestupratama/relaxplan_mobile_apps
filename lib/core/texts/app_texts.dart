@@ -1721,12 +1721,15 @@ abstract final class AppTexts {
   static const String statsPerCategory = 'Berdasarkan kategori';
   static const String statsNoCategory = 'Tanpa kategori';
   static const String statsRecap = 'Rekap minggu ini';
+  static String statsDoneHeadline(int n) => '$n tugas selesai';
+  static String statsWeekUp(int n) => 'Naik $n dari minggu lalu';
+  static String statsWeekUpPast(int n) => 'Naik $n dari minggu sebelumnya';
+  static const String statsDoneShort = 'Selesai';
+  static const String statsFocusShort = 'Fokus';
+  static const String statsSleepShort = 'Tidur';
   static const String statsEncourage =
       'Tidak apa-apa kalau ada hari yang kurang. '
       'Yang penting kamu terus mencoba.';
-  static String statsPraise(int n) =>
-      'Minggu yang baik! Kamu sudah menyelesaikan $n tugas. '
-      'Itu bukan hal kecil.';
   static String statsTaskCount(int n) => '$n tugas';
   static String statsDuration(int seconds) {
     final int minutes = seconds ~/ 60;

@@ -10,6 +10,8 @@ abstract final class RbIcons {
   static const IconData minus = LucideIcons.minus;
   static const IconData dragHandle = LucideIcons.gripVertical;
   static const IconData back = LucideIcons.arrowLeft;
+  static const IconData arrowUp = LucideIcons.arrowUp;
+  static const IconData arrowRight = LucideIcons.arrowRight;
   static const IconData check = LucideIcons.check;
   static const IconData statToday = LucideIcons.target;
   static const IconData statCycle = LucideIcons.repeat;
