@@ -17,7 +17,6 @@ import 'package:relaxplan/features/reminders/ui/reminder_sheet_labels.dart';
 import 'package:relaxplan/features/settings/state/settings_providers.dart';
 import 'package:relaxplan/features/tasks/data/task_values.dart';
 import 'package:relaxplan/features/tasks/state/task_providers.dart';
-import 'package:relaxplan/shared/widgets/land_in.dart';
 
 /// Pengingat layar penuh di atas layar kunci (mockup 29). "Selesai" dan
 /// "Tunda" berjalan tanpa membuka kunci; "Mulai fokus" dan "Buka tugas"
@@ -97,7 +96,7 @@ class _ReminderScreenState extends ConsumerState<ReminderScreen> {
         }
       },
       child: Scaffold(
-        backgroundColor: colors.surfaceAlt,
+        backgroundColor: colors.tint,
         body: SafeArea(
           child: LayoutBuilder(
             builder: (BuildContext context, BoxConstraints constraints) {
@@ -114,23 +113,8 @@ class _ReminderScreenState extends ConsumerState<ReminderScreen> {
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
-                          SizedBox(height: space.sectionGap),
-                          LandIn(
-                            child: Container(
-                              width: RbSize.setupIconCircle,
-                              height: RbSize.setupIconCircle,
-                              decoration: BoxDecoration(
-                                color: colors.soft,
-                                shape: BoxShape.circle,
-                              ),
-                              child: Icon(
-                                RbIcons.bell,
-                                size: RbSize.icon,
-                                color: colors.primary,
-                              ),
-                            ),
-                          ),
-                          SizedBox(height: space.md),
+                          // Judul mulai agak di bawah atas layar (mockup 29).
+                          SizedBox(height: constraints.maxHeight * 0.12),
                           Text(
                             AppTexts.remindersTitle,
                             style: text.small.copyWith(
@@ -179,7 +163,12 @@ class _ReminderScreenState extends ConsumerState<ReminderScreen> {
                                 ),
                                 SizedBox(width: space.xs),
                                 Expanded(
-                                  child: Text(category.name, style: text.small),
+                                  child: Text(
+                                    category.name,
+                                    style: text.small.copyWith(
+                                      color: colors.textSecondary,
+                                    ),
+                                  ),
                                 ),
                               ],
                             ),
@@ -214,30 +203,48 @@ class _ReminderScreenState extends ConsumerState<ReminderScreen> {
                               child: const Text(AppTexts.statusDone),
                             ),
                             SizedBox(height: space.xs),
-                            OutlinedButton(
-                              key: const Key('reminder_screen_snooze'),
-                              onPressed: () => _run(() async {
-                                await ReminderSheetFlow.snooze(
-                                  context,
-                                  ref,
-                                  task.id,
-                                );
-                                await _close();
-                              }),
-                              child: const Text(
-                                AppTexts.reminderSnoozeTenMinutes,
-                              ),
-                            ),
-                            SizedBox(height: space.xs),
                           ],
-                          TextButton(
-                            key: const Key('reminder_screen_open'),
-                            onPressed: () => _run(
-                              () => _openUnlocked(
-                                AppRoutes.taskDetailPath(widget.taskId),
+                          Row(
+                            children: <Widget>[
+                              if (task != null && open)
+                                Expanded(
+                                  child: TextButton(
+                                    key: const Key('reminder_screen_snooze'),
+                                    onPressed: () => _run(() async {
+                                      await ReminderSheetFlow.snooze(
+                                        context,
+                                        ref,
+                                        task.id,
+                                      );
+                                      await _close();
+                                    }),
+                                    child: const Text(
+                                      AppTexts.reminderSnoozeTenMinutes,
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              Expanded(
+                                child: TextButton(
+                                  key: const Key('reminder_screen_open'),
+                                  onPressed: () => _run(
+                                    () => _openUnlocked(
+                                      AppRoutes.taskDetailPath(widget.taskId),
+                                    ),
+                                  ),
+                                  child: const Text(
+                                    AppTexts.focusOpenTask,
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ),
                               ),
-                            ),
-                            child: const Text(AppTexts.focusOpenTask),
+                            ],
                           ),
                         ],
                       ),

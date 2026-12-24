@@ -24,6 +24,7 @@ abstract final class ReminderSheet {
       isScrollControlled: true,
       useSafeArea: true,
       showDragHandle: true,
+      barrierColor: context.rbColors.primary.withValues(alpha: 0.4),
       // Pengurangan gerak: sheet langsung tampil (RULE-P055).
       sheetAnimationStyle: MediaQuery.disableAnimationsOf(context)
           ? AnimationStyle.noAnimation
@@ -68,14 +69,14 @@ class _ReminderSheetBody extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            Semantics(header: true, child: Text(title, style: text.h2)),
+            Semantics(header: true, child: Text(title, style: text.h3)),
             if (when.isNotEmpty) ...<Widget>[
               SizedBox(height: space.xs),
               Row(
                 children: <Widget>[
                   Icon(
                     RbIcons.clock,
-                    size: RbSize.iconSmall,
+                    size: RbSize.iconTiny,
                     color: colors.textSecondary,
                   ),
                   SizedBox(width: space.xs),
@@ -102,21 +103,33 @@ class _ReminderSheetBody extends StatelessWidget {
                     child: TextButton(
                       key: const Key('reminder_sheet_done'),
                       onPressed: () => pick(ReminderSheetAction.done),
-                      child: const Text(AppTexts.statusDone),
+                      child: const Text(
+                        AppTexts.statusDone,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(fontWeight: FontWeight.w700),
+                      ),
                     ),
                   ),
                 Expanded(
                   child: TextButton(
                     key: const Key('reminder_sheet_snooze'),
                     onPressed: () => pick(ReminderSheetAction.snooze),
-                    child: const Text(AppTexts.inboxSnooze),
+                    child: const Text(
+                      AppTexts.inboxSnooze,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(fontWeight: FontWeight.w700),
+                    ),
                   ),
                 ),
                 Expanded(
                   child: TextButton(
                     key: const Key('reminder_sheet_open'),
                     onPressed: () => pick(ReminderSheetAction.openTask),
-                    child: const Text(AppTexts.focusOpenTask),
+                    child: const Text(
+                      AppTexts.focusOpenTask,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(fontWeight: FontWeight.w700),
+                    ),
                   ),
                 ),
               ],
