@@ -126,34 +126,47 @@ class _EisenhowerScreenState extends ConsumerState<EisenhowerScreen> {
                 selected: q == current,
                 child: SurfaceCard(
                   key: Key('quadrant_${q.name}'),
-                  color: tint[q],
                   borderColor: candidates.isNotEmpty || q == current
                       ? colors.primary
-                      : tint[q],
+                      : colors.hairline,
                   padding: EdgeInsets.all(space.md),
                   onTap: () => _pages.animateToPage(
                     q.index,
                     duration: const Duration(milliseconds: 250),
                     curve: Curves.easeOut,
                   ),
-                  child: Row(
+                  child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
-                      Icon(_icon(q), size: RbSize.iconSmall),
-                      SizedBox(width: space.sm),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: <Widget>[
-                            Text(
-                              _name(q),
-                              style: text.small.copyWith(
-                                color: colors.text,
-                                fontWeight: FontWeight.w600,
-                              ),
+                      Row(
+                        children: <Widget>[
+                          Container(
+                            padding: EdgeInsets.all(space.xs + 2),
+                            decoration: BoxDecoration(
+                              color: tint[q],
+                              borderRadius: RbRadius.input,
                             ),
-                            Text('${groups[q]!.length}', style: text.small),
+                            child: Icon(_icon(q), size: RbSize.iconSmall),
+                          ),
+                          const Spacer(),
+                          if (q == current) ...<Widget>[
+                            const Icon(RbIcons.check, size: RbSize.iconStatus),
+                            SizedBox(width: space.sm),
                           ],
+                          Text('${groups[q]!.length}', style: text.h3),
+                        ],
+                      ),
+                      SizedBox(height: space.xs),
+                      Text(
+                        q == Quadrant.quick
+                            ? AppTexts.quadrantQuickCard
+                            : _name(q),
+                        semanticsLabel: _name(q),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: text.small.copyWith(
+                          color: colors.text,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ],

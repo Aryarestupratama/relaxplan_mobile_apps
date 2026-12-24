@@ -147,6 +147,7 @@ abstract final class AppTexts {
   static const String eisenhowerTitle = 'Eisenhower';
   static const String quadrantDoNowName = 'Kerjakan sekarang';
   static const String quadrantQuickName = 'Delegasikan atau singkat';
+  static const String quadrantQuickCard = 'Delegasikan';
   static const String quadrantDoNowHint = 'Penting dan mendesak';
   static const String quadrantScheduleHint = 'Penting, belum mendesak';
   static const String quadrantQuickHint = 'Mendesak, kurang penting';
