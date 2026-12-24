@@ -6,7 +6,9 @@ import 'package:relaxplan/core/db/app_database.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
 import 'package:relaxplan/core/theme/rb_theme.dart';
+import 'package:relaxplan/features/categories/state/category_providers.dart';
 import 'package:relaxplan/features/notes/state/note_providers.dart';
+import 'package:relaxplan/features/tasks/state/task_providers.dart';
 import 'package:relaxplan/features/tasks/ui/task_estimate_sheet.dart';
 import 'package:relaxplan/features/tasks/ui/task_note_sheet.dart';
 import 'package:relaxplan/features/tasks/ui/task_subtasks_sheet.dart';
@@ -174,6 +176,11 @@ void main() {
               ),
             ]),
           ),
+          tasksProvider.overrideWith((ref) => Stream.value(const <Task>[])),
+          categoriesProvider.overrideWith(
+            (ref) => Stream.value(const <Category>[]),
+          ),
+          noteTodayProvider.overrideWithValue('2026-12-03'),
         ],
         child: MaterialApp(
           theme: RbTheme.light(),

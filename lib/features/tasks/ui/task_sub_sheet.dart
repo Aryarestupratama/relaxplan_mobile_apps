@@ -34,6 +34,10 @@ class TaskSubSheetScaffold extends StatelessWidget {
     required this.child,
     this.backKey = const Key('task_sub_sheet_back'),
     this.doneKey = const Key('task_sub_sheet_done'),
+    this.doneEnabled = true,
+    this.secondaryLabel,
+    this.onSecondary,
+    this.secondaryKey,
   });
 
   final String title;
@@ -42,6 +46,14 @@ class TaskSubSheetScaffold extends StatelessWidget {
   final Widget child;
   final Key backKey;
   final Key doneKey;
+
+  /// Hanya tombol "Selesai"; panah kembali tetap bisa dipakai.
+  final bool doneEnabled;
+
+  /// Aksi teks opsional di kiri tombol "Selesai".
+  final String? secondaryLabel;
+  final VoidCallback? onSecondary;
+  final Key? secondaryKey;
 
   @override
   Widget build(BuildContext context) {
@@ -108,10 +120,24 @@ class TaskSubSheetScaffold extends StatelessWidget {
               space.screenPadding,
               space.lg,
             ),
-            child: FilledButton(
-              key: doneKey,
-              onPressed: onDone,
-              child: const Text(AppTexts.subSheetDone),
+            child: Row(
+              children: <Widget>[
+                if (secondaryLabel case final String label) ...<Widget>[
+                  TextButton(
+                    key: secondaryKey,
+                    onPressed: onSecondary,
+                    child: Text(label),
+                  ),
+                  SizedBox(width: space.sm),
+                ],
+                Expanded(
+                  child: FilledButton(
+                    key: doneKey,
+                    onPressed: doneEnabled ? onDone : null,
+                    child: const Text(AppTexts.subSheetDone),
+                  ),
+                ),
+              ],
             ),
           ),
         ],

@@ -778,8 +778,16 @@ abstract final class AppTexts {
   static String estimatePomodoro(int sessions) =>
       'sekitar $sessions sesi Pomodoro';
   static const String noteSheetTitle = 'Catatan';
-  static const String noteLinkTitle = 'Hubungkan ke catatan belajar';
-  static const String noteLinkPickerHint = 'Pilih satu atau beberapa catatan.';
+  static const String noteLinkPickTitle = 'Pilih catatan';
+  static const String noteLinkSearchHint = 'Cari catatan';
+  static const String noteLinkClear = 'Lepas';
+  static const String noteLinkNoMatchTitle = 'Belum ada catatan yang cocok';
+  static const String noteLinkNoMatchBody = 'Coba kata kunci lain.';
+  static const String noteLinkMoreCategories = 'Kategori berikutnya';
+  static const String noteGroupUpcoming = 'Akan datang';
+  static const String noteGroupThisWeek = 'Minggu ini';
+  static const String noteGroupLastWeek = 'Minggu lalu';
+  static const String noteGroupOlder = 'Lebih lama';
   static const String noteLinkEmpty = 'Belum ada catatan belajar.';
   static const String noteMoveTitle = 'Pindahkan catatan?';
   static const String noteMoveBody =
