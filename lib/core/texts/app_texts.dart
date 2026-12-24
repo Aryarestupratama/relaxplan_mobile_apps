@@ -483,6 +483,22 @@ abstract final class AppTexts {
     return '$minutes menit sebelum';
   }
 
+  // Layar "Acara baru".
+  static const String eventDateLabel = 'Tanggal';
+  static const String eventTimeLabel = 'Jam';
+  static const String eventRemindMinimum = 'Pilih minimal satu.';
+  static String eventRemindAllDayAt(String time) =>
+      'Semua pengingat pukul $time.';
+  static String eventOffsetDay(int minutes) {
+    final int days = minutes ~/ 1440;
+    return days == 0 ? 'Hari H' : 'H-$days';
+  }
+
+  static const String eventNoteTitle = 'Catatan';
+  static const String eventNoteHint = 'Tambahkan catatan';
+  static const String eventNotePrivacy = 'Catatan tidak muncul di notifikasi.';
+  static const String eventRepeatNone = 'Tidak berulang';
+
   static const String repeatLabel = 'Ulangi';
   static const String seriesEditTitle = 'Ubah acara berulang';
   static const String seriesDeleteTitle = 'Hapus acara berulang';

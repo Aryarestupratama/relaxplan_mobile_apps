@@ -10,19 +10,20 @@ import 'package:relaxplan/core/notifications/repeat_rule.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
+import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/core/time/floating_time.dart';
 import 'package:relaxplan/features/events/data/event_series.dart';
 import 'package:relaxplan/features/events/state/event_reminder_providers.dart';
+import 'package:relaxplan/features/events/ui/event_form_fields.dart';
 import 'package:relaxplan/features/events/ui/series_scope_dialog.dart';
 import 'package:relaxplan/features/tasks/ui/repeat_field.dart';
 import 'package:relaxplan/features/tasks/ui/task_labels.dart';
 import 'package:relaxplan/shared/widgets/app_bottom_sheet.dart';
 import 'package:relaxplan/shared/widgets/app_chip.dart';
 import 'package:relaxplan/shared/widgets/app_confirm_dialog.dart';
-import 'package:relaxplan/shared/widgets/input_field.dart';
 import 'package:relaxplan/shared/widgets/snack.dart';
 
-/// Sheet tambah atau ubah acara.
+/// Layar penuh tambah atau ubah acara (mockup "Acara baru").
 abstract final class EventFormSheet {
   /// [occurrence] adalah kemunculan yang dibuka dari daftar (acara berulang).
   static Future<void> show(
@@ -30,10 +31,11 @@ abstract final class EventFormSheet {
     EventReminder? event,
     String? occurrence,
   }) {
-    return AppBottomSheet.show<void>(
-      context,
-      title: event == null ? AppTexts.eventNew : AppTexts.eventEdit,
-      builder: (_) => _EventForm(event: event, occurrence: occurrence),
+    return Navigator.of(context, rootNavigator: true).push<void>(
+      MaterialPageRoute<void>(
+        fullscreenDialog: true,
+        builder: (_) => _EventForm(event: event, occurrence: occurrence),
+      ),
     );
   }
 }
@@ -334,6 +336,34 @@ class _EventFormState extends ConsumerState<_EventForm> {
     }
   }
 
+  Future<void> _pickRepeat() {
+    final DateTime now = ref.read(clockProvider)();
+    return AppBottomSheet.show<void>(
+      context,
+      title: AppTexts.repeatLabel,
+      builder: (BuildContext sheetContext) => StatefulBuilder(
+        builder: (BuildContext context, StateSetter refresh) =>
+            SingleChildScrollView(
+              padding: EdgeInsets.all(context.rbSpace.screenPadding),
+              child: RepeatField(
+                rule: _repeat,
+                start: _date,
+                now: now,
+                showLabel: false,
+                onChanged: (RepeatRule? rule) {
+                  setState(() {
+                    _repeat = rule;
+                    _repeatDirty = true;
+                    _repeatError = null;
+                  });
+                  refresh(() {});
+                },
+              ),
+            ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final space = context.rbSpace;
@@ -347,94 +377,165 @@ class _EventFormState extends ConsumerState<_EventForm> {
       ..._offsets,
     }.toList()..sort();
 
-    return SingleChildScrollView(
-      padding: EdgeInsets.all(space.screenPadding),
-      child: Column(
+    final RepeatRule? repeat = _repeat;
+
+    return Scaffold(
+      appBar: AppBar(
+        automaticallyImplyLeading: false,
+        leading: IconButton(
+          tooltip: AppTexts.close,
+          onPressed: () => Navigator.of(context).maybePop(),
+          icon: Icon(RbIcons.close, color: colors.primary),
+        ),
+        titleSpacing: 0,
+        centerTitle: false,
+        title: Semantics(
+          header: true,
+          child: Text(
+            event == null ? AppTexts.eventNew : AppTexts.eventEdit,
+            style: text.h3,
+          ),
+        ),
+      ),
+      body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          InputField(
-            key: const Key('event_title'),
-            label: AppTexts.eventTitleLabel,
-            controller: _title,
-            errorText: _titleError,
-          ),
-          SizedBox(height: space.md),
-          OutlinedButton.icon(
-            key: const Key('event_date'),
-            onPressed: _pickDate,
-            icon: const Icon(RbIcons.calendar),
-            label: Text(TaskLabels.formDate(_date, now: now)),
-          ),
-          SwitchListTile(
-            key: const Key('event_all_day'),
-            contentPadding: EdgeInsets.zero,
-            title: Text(AppTexts.eventAllDay, style: text.body),
-            value: _allDay,
-            onChanged: _setAllDay,
-          ),
-          if (!_allDay)
-            OutlinedButton.icon(
-              key: const Key('event_time'),
-              onPressed: _pickTime,
-              icon: const Icon(RbIcons.clock),
-              label: Text(
-                time == null ? AppTexts.eventPickTime : TaskLabels.time(time),
+          Expanded(
+            child: SingleChildScrollView(
+              padding: EdgeInsets.all(space.screenPadding),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  EventTitleField(
+                    key: const Key('event_title'),
+                    controller: _title,
+                    errorText: _titleError,
+                  ),
+                  SizedBox(height: space.md),
+                  EventFormRow(
+                    key: const Key('event_date'),
+                    icon: RbIcons.calendar,
+                    label: AppTexts.eventDateLabel,
+                    value: TaskLabels.formDate(_date, now: now),
+                    onTap: _pickDate,
+                  ),
+                  EventFormRow(
+                    key: const Key('event_all_day'),
+                    icon: RbIcons.periodNoon,
+                    label: AppTexts.eventAllDay,
+                    onTap: () => _setAllDay(!_allDay),
+                    trailing: Switch(
+                      value: _allDay,
+                      onChanged: _setAllDay,
+                      activeTrackColor: colors.primary,
+                      activeThumbColor: colors.onPrimary,
+                      inactiveTrackColor: colors.hairline,
+                      inactiveThumbColor: colors.card,
+                      trackOutlineColor: const WidgetStatePropertyAll<Color>(
+                        Colors.transparent,
+                      ),
+                    ),
+                  ),
+                  if (!_allDay)
+                    EventFormRow(
+                      key: const Key('event_time'),
+                      icon: RbIcons.clock,
+                      label: AppTexts.eventTimeLabel,
+                      value: time == null
+                          ? AppTexts.eventPickTime
+                          : TaskLabels.time(time),
+                      onTap: _pickTime,
+                    ),
+                  EventFormRow(
+                    key: const Key('event_repeat'),
+                    icon: RbIcons.repeat,
+                    label: AppTexts.repeatLabel,
+                    value: repeat == null
+                        ? AppTexts.eventRepeatNone
+                        : RepeatField.freqLabel(repeat.freq),
+                    onTap: _pickRepeat,
+                  ),
+                  if (_repeatError case final String error)
+                    Padding(
+                      padding: EdgeInsets.only(top: space.xs),
+                      child: Text(
+                        error,
+                        style: text.small.copyWith(color: colors.danger),
+                      ),
+                    ),
+                  SizedBox(height: space.md),
+                  Text(AppTexts.eventRemindLabel, style: text.small),
+                  SizedBox(height: space.xs),
+                  Wrap(
+                    spacing: space.sm,
+                    children: <Widget>[
+                      for (final int offset in choices)
+                        AppChip(
+                          key: Key('event_offset_$offset'),
+                          label: _allDay
+                              ? AppTexts.eventOffsetDay(offset)
+                              : AppTexts.eventOffset(offset, allDay: false),
+                          selected: _offsets.contains(offset),
+                          outlined: true,
+                          onTap: () => _toggle(offset),
+                        ),
+                    ],
+                  ),
+                  Text(
+                    _allDay
+                        ? AppTexts.eventRemindAllDayAt(
+                            TaskLabels.time(
+                              FloatingTime.formatTime(
+                                AppConstants.reminderDateOnlyHour,
+                                0,
+                              ),
+                            ),
+                          )
+                        : AppTexts.eventRemindMinimum,
+                    style: text.caption,
+                  ),
+                  if (_formError case final String error)
+                    Padding(
+                      padding: EdgeInsets.only(top: space.xs),
+                      child: Text(
+                        error,
+                        style: text.small.copyWith(color: colors.danger),
+                      ),
+                    ),
+                  SizedBox(height: space.md),
+                  Divider(color: colors.hairline),
+                  SizedBox(height: space.sm),
+                  EventNoteField(controller: _note),
+                  if (event != null) ...<Widget>[
+                    SizedBox(height: space.md),
+                    TextButton(
+                      key: const Key('event_delete'),
+                      style: TextButton.styleFrom(
+                        foregroundColor: colors.danger,
+                      ),
+                      onPressed: _busy ? null : () => _delete(event),
+                      child: const Text(AppTexts.delete),
+                    ),
+                  ],
+                ],
               ),
             ),
-          SizedBox(height: space.md),
-          RepeatField(
-            rule: _repeat,
-            start: _date,
-            now: now,
-            errorText: _repeatError,
-            onChanged: (RepeatRule? rule) => setState(() {
-              _repeat = rule;
-              _repeatDirty = true;
-              _repeatError = null;
-            }),
           ),
-          SizedBox(height: space.md),
-          Text(AppTexts.eventRemindLabel, style: text.small),
-          Wrap(
-            spacing: space.sm,
-            runSpacing: space.sm,
-            children: <Widget>[
-              for (final int offset in choices)
-                AppChip(
-                  key: Key('event_offset_$offset'),
-                  label: AppTexts.eventOffset(offset, allDay: _allDay),
-                  selected: _offsets.contains(offset),
-                  onTap: () => _toggle(offset),
-                ),
-            ],
-          ),
-          SizedBox(height: space.md),
-          InputField(
-            label: AppTexts.eventNoteLabel,
-            controller: _note,
-            maxLines: 3,
-          ),
-          if (_formError case final String error)
-            Padding(
-              padding: EdgeInsets.only(top: space.sm),
-              child: Text(
-                error,
-                style: text.small.copyWith(color: colors.danger),
+          Divider(height: RbSize.borderWidth, color: colors.hairline),
+          SafeArea(
+            top: false,
+            child: Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: space.screenPadding,
+                vertical: space.sm,
+              ),
+              child: FilledButton(
+                key: const Key('event_save'),
+                onPressed: _busy ? null : _save,
+                child: const Text(AppTexts.settingsOffsetsSave),
               ),
             ),
-          SizedBox(height: space.lg),
-          FilledButton(
-            key: const Key('event_save'),
-            onPressed: _busy ? null : _save,
-            child: const Text(AppTexts.settingsOffsetsSave),
           ),
-          if (event != null)
-            TextButton(
-              key: const Key('event_delete'),
-              style: TextButton.styleFrom(foregroundColor: colors.danger),
-              onPressed: _busy ? null : () => _delete(event),
-              child: const Text(AppTexts.delete),
-            ),
         ],
       ),
     );

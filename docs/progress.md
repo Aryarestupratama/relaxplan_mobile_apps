@@ -80,6 +80,7 @@ Simpan 5 entri terakhir, satu baris pendek tiap entri. Entri lama dipindah ke `a
 
 | Tanggal | Ringkasan |
 |---|---|
+| 2026-12-25 | Form acara jadi layar penuh sesuai mockup "Acara baru" (UI); belum di-analyze/test; jam selesai belum (tidak ada di data acara). |
 | 2026-12-25 | Tombol "+" di tab Jadwal membuka sheet "Tambah" (Tugas/Acara); belum di-analyze/test. |
 | 2026-12-25 | Jadwal bulan diselaraskan mockup 19 (UI); belum di-analyze/test; penanda flag/bulan di kisi belum (tidak ada sumber data di layar). |
 | 2026-12-25 | Jadwal minggu diselaraskan mockup 18 (UI) + pintasan Acara saya; belum di-analyze/test; baris Deadline dan lokasi belum (tidak ada sumber data di layar). |

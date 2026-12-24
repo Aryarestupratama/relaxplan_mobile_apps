@@ -21,7 +21,12 @@ class AppChip extends StatelessWidget {
     this.onTap,
     this.semanticsLabel,
     this.dense = false,
+    this.outlined = false,
   });
+
+  /// Gaya pilihan pada formulir acara: tanpa latar bila belum dipilih,
+  /// dengan tepi tipis pada kedua keadaan.
+  final bool outlined;
 
   final String label;
   final IconData? icon;
@@ -61,14 +66,18 @@ class AppChip extends StatelessWidget {
         vertical: dense ? space.xs / 2 : space.xs,
       ),
       decoration: BoxDecoration(
-        color: selected ? colors.soft : background ?? colors.surfaceAlt,
+        color: selected
+            ? colors.soft
+            : background ?? (outlined ? colors.card : colors.surfaceAlt),
         borderRadius: RbRadius.pill,
         border: selected
             ? Border.all(
                 color: colors.primary,
-                width: RbSize.borderWidthSelected,
+                width: outlined
+                    ? RbSize.borderWidth
+                    : RbSize.borderWidthSelected,
               )
-            : null,
+            : (outlined ? Border.all(color: colors.hairline) : null),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
