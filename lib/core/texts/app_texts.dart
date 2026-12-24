@@ -100,10 +100,8 @@ abstract final class AppTexts {
   static const String moveCurrent = 'Posisi sekarang';
   static const String moveFinishSubtasks = 'Tandai semua subtugas selesai';
   static String moveSubtaskCount(int done, int total) =>
-      '$done dari $total subtugas selesai.';
+      '$done dari $total selesai';
   static const String moveConfirm = 'Pindahkan';
-  static const String moveNote =
-      'Sheet ini adalah alternatif yang aksesibel untuk menggeser kartu (drag-and-drop).';
 
   // Kanban.
   static const String kanbanTodo = 'Belum';

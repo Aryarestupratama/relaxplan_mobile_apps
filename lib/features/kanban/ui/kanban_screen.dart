@@ -145,6 +145,7 @@ class _KanbanScreenState extends ConsumerState<KanbanScreen> {
       Snack.show(
         context,
         AppTexts.taskDoneSnack,
+        success: true,
         actionLabel: AppTexts.undo,
         onAction: () => unawaited(actions.setStatus(task.id, previous)),
       );

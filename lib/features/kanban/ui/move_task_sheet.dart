@@ -4,12 +4,11 @@ import 'package:relaxplan/core/db/app_database.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
+import 'package:relaxplan/core/theme/rb_radius.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/features/tasks/data/task_values.dart';
 import 'package:relaxplan/features/tasks/state/task_providers.dart';
 import 'package:relaxplan/shared/widgets/app_bottom_sheet.dart';
-import 'package:relaxplan/shared/widgets/app_chip.dart';
-import 'package:relaxplan/shared/widgets/surface_card.dart';
 
 /// Hasil sheet "Pindahkan tugas": status tujuan dan apakah semua subtugas
 /// ikut ditandai selesai.
@@ -53,51 +52,63 @@ class _MoveBodyState extends ConsumerState<_MoveBody> {
     final int doneCount = subtasks.where((Subtask s) => s.done).length;
     final bool changed = _status != widget.task.status;
     final Category? cat = widget.category;
+    final TextStyle label = text.small.copyWith(
+      color: colors.text,
+      fontWeight: FontWeight.w600,
+    );
 
     Widget option(int status, IconData icon, String title) {
       final bool selected = _status == status;
       final bool current = widget.task.status == status;
-      return Padding(
-        padding: EdgeInsets.only(bottom: space.sm),
-        child: Semantics(
-          inMutuallyExclusiveGroup: true,
-          selected: selected,
-          child: SurfaceCard(
-            key: Key('move_option_$status'),
-            color: selected ? colors.soft : null,
-            borderColor: selected ? colors.primary : null,
+      return Semantics(
+        button: true,
+        inMutuallyExclusiveGroup: true,
+        selected: selected,
+        child: Material(
+          key: Key('move_option_$status'),
+          color: selected ? colors.softLavender : Colors.transparent,
+          borderRadius: RbRadius.input,
+          child: InkWell(
+            borderRadius: RbRadius.input,
             onTap: () => setState(() => _status = status),
-            child: Row(
-              children: <Widget>[
-                Container(
-                  padding: EdgeInsets.all(space.sm),
-                  decoration: BoxDecoration(
-                    color: selected ? colors.card : colors.soft,
-                    borderRadius: BorderRadius.circular(space.sm),
-                  ),
-                  child: Icon(icon, size: RbSize.iconSmall),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: RbSize.touchTarget),
+              child: Padding(
+                padding: EdgeInsets.all(space.sm),
+                child: Row(
+                  children: <Widget>[
+                    Icon(
+                      selected ? RbIcons.check : icon,
+                      size: RbSize.iconSmall,
+                      color: colors.primary,
+                    ),
+                    SizedBox(width: space.md),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Text(title, style: label),
+                          if (current)
+                            Text(AppTexts.moveCurrent, style: text.caption),
+                        ],
+                      ),
+                    ),
+                    if (selected)
+                      Icon(
+                        RbIcons.check,
+                        size: RbSize.iconSmall,
+                        color: colors.primary,
+                      ),
+                  ],
                 ),
-                SizedBox(width: space.md),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Text(title, style: text.h3),
-                      if (current)
-                        Text(AppTexts.moveCurrent, style: text.small),
-                    ],
-                  ),
-                ),
-                Icon(
-                  selected ? RbIcons.ruleMet : RbIcons.radioOff,
-                  color: selected ? colors.primary : colors.textMuted,
-                ),
-              ],
+              ),
             ),
           ),
         ),
       );
     }
+
+    final Widget line = Divider(height: space.sm, color: colors.hairline);
 
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(
@@ -109,54 +120,48 @@ class _MoveBodyState extends ConsumerState<_MoveBody> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          SurfaceCard(
-            color: colors.tint,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(widget.task.title, style: text.h3),
-                SizedBox(height: space.sm),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: AppChip(
-                    label: cat?.name ?? AppTexts.noCategory,
-                    icon: cat == null
-                        ? RbIcons.uncategorized
-                        : RbIcons.category(cat.iconKey),
+          Wrap(
+            spacing: space.sm,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: <Widget>[
+              Text(widget.task.title, style: label),
+              if (cat != null) ...<Widget>[
+                Container(
+                  width: RbSize.categoryDot,
+                  height: RbSize.categoryDot,
+                  decoration: BoxDecoration(
+                    color: colors.categoryDot(cat.colorKey),
+                    shape: BoxShape.circle,
                   ),
                 ),
+                Text(cat.name, style: text.caption),
               ],
-            ),
+            ],
           ),
           SizedBox(height: space.md),
           option(TaskStatus.todo, RbIcons.radioOff, AppTexts.kanbanTodoLong),
+          line,
           option(TaskStatus.doing, RbIcons.play, AppTexts.kanbanDoingLong),
+          line,
           option(TaskStatus.done, RbIcons.ruleMet, AppTexts.kanbanDone),
-          if (_status == TaskStatus.done && subtasks.isNotEmpty)
-            SurfaceCard(
-              child: Row(
-                children: <Widget>[
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        Text(AppTexts.moveFinishSubtasks, style: text.h3),
-                        Text(
-                          AppTexts.moveSubtaskCount(doneCount, subtasks.length),
-                          style: text.small,
-                        ),
-                      ],
-                    ),
-                  ),
-                  Switch(
-                    key: const Key('move_finish_subtasks'),
-                    value: _finishSubtasks,
-                    onChanged: (bool v) => setState(() => _finishSubtasks = v),
-                  ),
-                ],
+          if (_status == TaskStatus.done && subtasks.isNotEmpty) ...<Widget>[
+            line,
+            CheckboxListTile(
+              key: const Key('move_finish_subtasks'),
+              contentPadding: EdgeInsets.zero,
+              controlAffinity: ListTileControlAffinity.leading,
+              value: _finishSubtasks,
+              onChanged: (bool? v) =>
+                  setState(() => _finishSubtasks = v ?? false),
+              title: Text(AppTexts.moveFinishSubtasks, style: label),
+              subtitle: Text(
+                AppTexts.moveSubtaskCount(doneCount, subtasks.length),
+                style: text.caption,
               ),
             ),
-          SizedBox(height: space.md),
+          ],
+          line,
+          SizedBox(height: space.sm),
           FilledButton(
             key: const Key('move_confirm'),
             onPressed: () => Navigator.of(context).pop(
@@ -174,10 +179,6 @@ class _MoveBodyState extends ConsumerState<_MoveBody> {
             key: const Key('move_cancel'),
             onPressed: () => Navigator.of(context).pop(),
             child: const Text(AppTexts.cancel),
-          ),
-          SurfaceCard(
-            color: colors.surfaceAlt,
-            child: Text(AppTexts.moveNote, style: text.small),
           ),
         ],
       ),
