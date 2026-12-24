@@ -61,9 +61,8 @@ class _PrioritySheetState extends State<_PrioritySheet> {
     return TaskSubSheetScaffold(
       title: AppTexts.pickPriorityTitle,
       footerDivider: true,
-      onDone: () => Navigator.of(
-        context,
-      ).pop((priority: _selected, assess: false)),
+      onDone: () =>
+          Navigator.of(context).pop((priority: _selected, assess: false)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
@@ -88,9 +87,9 @@ class _PrioritySheetState extends State<_PrioritySheet> {
             alignment: AlignmentDirectional.centerStart,
             child: TextButton(
               key: const Key('task_priority_assess'),
-              onPressed: () => Navigator.of(
-                context,
-              ).pop((priority: _selected, assess: true)),
+              onPressed: () =>
+                  Navigator.of(context)
+                      .pop((priority: _selected, assess: true)),
               child: const Text(AppTexts.priorityUseMatrix),
             ),
           ),

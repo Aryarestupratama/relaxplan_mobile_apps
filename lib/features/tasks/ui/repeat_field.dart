@@ -35,8 +35,7 @@ class RepeatField extends StatelessWidget {
   /// Akhir berbentuk tanggal tidak boleh sebelum [start].
   static bool endsBeforeStart(RepeatRule? rule, String start) {
     final DateTime? until = rule?.until;
-    return until != null &&
-        FloatingTime.formatDate(until).compareTo(start) < 0;
+    return until != null && FloatingTime.formatDate(until).compareTo(start) < 0;
   }
 
   static String freqLabel(RepeatFreq freq) => switch (freq) {
@@ -188,10 +187,7 @@ class RepeatField extends StatelessWidget {
               onPressed: () => _pickUntil(context, current),
               icon: const Icon(RbIcons.calendar),
               label: Text(
-                TaskLabels.formDate(
-                  FloatingTime.formatDate(until),
-                  now: now,
-                ),
+                TaskLabels.formDate(FloatingTime.formatDate(until), now: now),
               ),
             )
           else if (count != null)

@@ -46,12 +46,8 @@ Future<TaskDueResult?> showTaskDueSheet(
     sheetAnimationStyle: MediaQuery.disableAnimationsOf(context)
         ? AnimationStyle.noAnimation
         : null,
-    builder: (_) => _TaskDueSheet(
-      date: date,
-      time: time,
-      offsets: offsets,
-      repeat: repeat,
-    ),
+    builder: (_) =>
+        _TaskDueSheet(date: date, time: time, offsets: offsets, repeat: repeat),
   );
 }
 

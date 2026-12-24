@@ -81,9 +81,9 @@ class _TaskNoteSheetState extends ConsumerState<_TaskNoteSheet> {
     super.dispose();
   }
 
-  void _done() => Navigator.of(
-    context,
-  ).pop(TaskNoteResult(_controller.text, _noteLinks, _attachments));
+  void _done() =>
+      Navigator.of(context)
+          .pop(TaskNoteResult(_controller.text, _noteLinks, _attachments));
 
   Future<void> _openAttachments() async {
     final AttachmentSelection? result = await showTaskAttachmentsSheet(

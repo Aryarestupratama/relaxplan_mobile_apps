@@ -192,12 +192,10 @@ class _TaskEstimateSheetState extends State<_TaskEstimateSheet> {
                             shape: const StadiumBorder(),
                             selected: minutes == option,
                             showCheckmark: true,
-                            materialTapTargetSize:
-                                MaterialTapTargetSize.padded,
+                            materialTapTargetSize: MaterialTapTargetSize.padded,
                             onSelected: (_) => setState(
-                              () => _minutes = minutes == option
-                                  ? null
-                                  : option,
+                              () =>
+                                  _minutes = minutes == option ? null : option,
                             ),
                           ),
                         ),
