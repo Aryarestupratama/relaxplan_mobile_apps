@@ -55,6 +55,8 @@ abstract final class RbIcons {
   static const IconData attachment = LucideIcons.paperclip;
   static const IconData folder = LucideIcons.folder;
   static const IconData file = LucideIcons.file;
+  static const IconData fileText = LucideIcons.fileText;
+  static const IconData fileImage = LucideIcons.image;
   static const IconData fileSheet = LucideIcons.fileSpreadsheet;
   static const IconData errorCircle = LucideIcons.circleAlert;
   static const IconData upload = LucideIcons.upload;

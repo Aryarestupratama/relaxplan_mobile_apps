@@ -8,7 +8,6 @@ import 'package:relaxplan/core/router/app_routes.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
-import 'package:relaxplan/core/theme/rb_radius.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/features/attachments/data/attachment_values.dart';
 import 'package:relaxplan/features/attachments/ui/attachment_list_section.dart';
@@ -21,8 +20,8 @@ import 'package:relaxplan/shared/widgets/app_confirm_dialog.dart';
 import 'package:relaxplan/shared/widgets/empty_state.dart';
 
 /// Detail catatan (SCR-P37, FR-P030, mockup 34): kategori, topik, tanggal
-/// dan menit fokus, kartu tugas terhubung, isi catatan, lampiran, kalimat
-/// penyemangat, dan "Mulai fokus" bila ada tugas terhubung. Membaca data
+/// dan menit fokus, baris tugas terhubung, isi catatan, subtugas selesai,
+/// lampiran, dan "Mulai fokus" bila ada tugas terhubung. Membaca data
 /// lokal saja (RULE-P034). "Ubah" membuka formulir.
 class NoteDetailScreen extends ConsumerWidget {
   const NoteDetailScreen({super.key, required this.noteId});
@@ -147,6 +146,17 @@ class _DetailBody extends ConsumerWidget {
         ? '$date · ${AppTexts.noteFocusMinutes(minutes)}'
         : date;
     final String? body = note.body?.trim();
+    final List<Subtask> doneSteps = linked == null
+        ? const <Subtask>[]
+        : (ref.watch(subtasksOfTaskProvider(linked.id)).value ??
+                  const <Subtask>[])
+              .where((Subtask s) => s.done)
+              .toList();
+    final Widget divider = Divider(
+      height: RbSize.borderWidth,
+      thickness: RbSize.borderWidth,
+      color: colors.hairline,
+    );
 
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(
@@ -196,31 +206,118 @@ class _DetailBody extends ConsumerWidget {
             key: const Key('note_detail_subtitle'),
             style: text.small.copyWith(color: colors.textSecondary),
           ),
+          SizedBox(height: space.lg),
+          divider,
           if (linked != null) ...<Widget>[
-            SizedBox(height: space.lg),
             NoteDetailTaskCard(task: linked),
+            divider,
           ],
           if (body != null && body.isNotEmpty) ...<Widget>[
             SizedBox(height: space.lg),
-            Text(body, key: const Key('note_detail_body'), style: text.body),
+            _NoteBody(key: const Key('note_detail_body'), body: body),
+          ],
+          if (doneSteps.isNotEmpty) ...<Widget>[
+            SizedBox(height: space.md),
+            for (final Subtask step in doneSteps) ...<Widget>[
+              _DoneStep(title: step.title),
+              divider,
+            ],
           ],
           SizedBox(height: space.sectionGap),
           AttachmentsListSection(
             key: const Key('note_detail_attachments'),
             ownerType: AttachmentOwner.note,
             ownerId: note.id,
-            trailingGap: space.sectionGap,
-          ),
-          Container(
-            key: const Key('note_detail_encourage'),
-            padding: EdgeInsets.all(space.lg),
-            decoration: BoxDecoration(
-              color: colors.tint,
-              borderRadius: RbRadius.card,
-            ),
-            child: Text(AppTexts.noteDetailEncourage, style: text.small),
+            detailStyle: true,
+            showCount: false,
+            typeIcons: true,
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Isi catatan. Baris berawalan "- ", "* ", atau "• " tampil sebagai butir.
+class _NoteBody extends StatelessWidget {
+  const _NoteBody({super.key, required this.body});
+
+  final String body;
+
+  static final RegExp _bullet = RegExp(r'^\s*[-*•]\s+');
+
+  @override
+  Widget build(BuildContext context) {
+    final TextStyle style = context.rbText.body;
+    final space = context.rbSpace;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        for (final String line in body.split('\n'))
+          if (_bullet.hasMatch(line))
+            Padding(
+              padding: EdgeInsets.only(bottom: space.sm),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  ExcludeSemantics(child: Text('•', style: style)),
+                  SizedBox(width: space.sm),
+                  Expanded(
+                    child: Text(line.replaceFirst(_bullet, ''), style: style),
+                  ),
+                ],
+              ),
+            )
+          else
+            Text(line, style: style),
+      ],
+    );
+  }
+}
+
+/// Subtugas selesai dari tugas terhubung; hanya tampilan.
+class _DoneStep extends StatelessWidget {
+  const _DoneStep({required this.title});
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.rbColors;
+    final space = context.rbSpace;
+    return Semantics(
+      label: title,
+      checked: true,
+      excludeSemantics: true,
+      child: Padding(
+        padding: EdgeInsets.symmetric(vertical: space.md),
+        child: Row(
+          children: <Widget>[
+            Container(
+              width: RbSize.checkbox,
+              height: RbSize.checkbox,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: colors.primary,
+              ),
+              child: Icon(
+                RbIcons.check,
+                size: RbSize.iconStatus,
+                color: colors.card,
+              ),
+            ),
+            SizedBox(width: space.md),
+            Expanded(
+              child: Text(
+                title,
+                style: context.rbText.body.copyWith(
+                  color: colors.textSecondary,
+                  decoration: TextDecoration.lineThrough,
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -240,23 +337,28 @@ class _FocusBar extends StatelessWidget {
       color: context.rbColors.card,
       child: SafeArea(
         top: false,
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(
-            space.screenPadding,
-            space.sm,
-            space.screenPadding,
-            space.sm,
-          ),
-          child: SizedBox(
-            width: double.infinity,
-            child: FilledButton.icon(
-              key: const Key('note_detail_focus_button'),
-              onPressed: () =>
-                  unawaited(context.push(AppRoutes.focusPath(taskId: taskId))),
-              icon: const Icon(RbIcons.focus),
-              label: const Text(AppTexts.focusOpen),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            Divider(
+              height: RbSize.borderWidth,
+              thickness: RbSize.borderWidth,
+              color: context.rbColors.hairline,
             ),
-          ),
+            Padding(
+              padding: EdgeInsets.all(space.screenPadding),
+              child: SizedBox(
+                width: double.infinity,
+                child: FilledButton(
+                  key: const Key('note_detail_focus_button'),
+                  onPressed: () => unawaited(
+                    context.push(AppRoutes.focusPath(taskId: taskId)),
+                  ),
+                  child: const Text(AppTexts.focusOpen),
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );

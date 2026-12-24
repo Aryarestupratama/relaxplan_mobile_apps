@@ -26,6 +26,8 @@ class AttachmentsListSection extends ConsumerWidget {
     this.showTitle = true,
     this.trailingGap = 0,
     this.detailStyle = false,
+    this.showCount = true,
+    this.typeIcons = false,
   });
 
   final String ownerType;
@@ -40,6 +42,12 @@ class AttachmentsListSection extends ConsumerWidget {
   /// Gaya Detail tugas (mockup 12): jumlah di kanan judul, garis pemisah,
   /// dan panah menggantikan "Buka".
   final bool detailStyle;
+
+  /// Jumlah di kanan judul pada [detailStyle].
+  final bool showCount;
+
+  /// Ikon berkas dibedakan menurut jenis: gambar atau dokumen (mockup 34).
+  final bool typeIcons;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -71,7 +79,7 @@ class AttachmentsListSection extends ConsumerWidget {
                   child: Text(AppTexts.detailAttachmentsTitle, style: text.h3),
                 ),
               ),
-              if (detailStyle)
+              if (detailStyle && showCount)
                 Text('${files.length + links.length}', style: text.small),
             ],
           ),
@@ -79,7 +87,15 @@ class AttachmentsListSection extends ConsumerWidget {
         ],
         for (final Widget row in <Widget>[
           for (final Attachment file in files)
-            _AttachmentRow(file: file, detailStyle: detailStyle),
+            _AttachmentRow(
+              file: file,
+              detailStyle: detailStyle,
+              icon: !typeIcons
+                  ? RbIcons.file
+                  : file.mime.startsWith('image/')
+                  ? RbIcons.fileImage
+                  : RbIcons.fileText,
+            ),
           for (final AttachmentLink link in links)
             _LinkListRow(link: link, detailStyle: detailStyle),
         ]) ...<Widget>[
@@ -103,9 +119,14 @@ class AttachmentsListSection extends ConsumerWidget {
 }
 
 class _AttachmentRow extends StatelessWidget {
-  const _AttachmentRow({required this.file, required this.detailStyle});
+  const _AttachmentRow({
+    required this.file,
+    required this.detailStyle,
+    required this.icon,
+  });
 
   final Attachment file;
+  final IconData icon;
   final bool detailStyle;
 
   @override
@@ -143,7 +164,7 @@ class _AttachmentRow extends StatelessWidget {
                   height: detailStyle
                       ? RbSize.settingsIconBox
                       : RbSize.touchTarget,
-                  child: Icon(RbIcons.file, color: colors.primary),
+                  child: Icon(icon, color: colors.primary),
                 ),
               ),
               SizedBox(width: space.md),

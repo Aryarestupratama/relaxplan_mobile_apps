@@ -1525,8 +1525,6 @@ abstract final class AppTexts {
   static const String noteDetailMore = 'Menu catatan';
   static const String noteDetailLinked = 'Terhubung ke tugas';
   static String noteDetailPercent(int percent) => '$percent%';
-  static const String noteDetailEncourage =
-      'Kamu sudah belajar hari ini. Itu sudah cukup berharga.';
   static const String noteSaveButton = 'Simpan catatan';
   static const String noteTopicLabel = 'Topik yang dipelajari';
   static const String noteTopicHint = 'Misalnya: Hukum I Termodinamika';

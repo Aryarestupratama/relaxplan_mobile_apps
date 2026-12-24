@@ -108,7 +108,7 @@ void main() {
     expect(find.text('Olah data praktikum'), findsOneWidget);
     expect(find.text('40%'), findsOneWidget);
     expect(find.byKey(const Key('note_detail_body')), findsOneWidget);
-    expect(find.text(AppTexts.noteDetailEncourage), findsOneWidget);
+    expect(find.text('Langkah 1'), findsOneWidget);
     expect(find.byKey(const Key('note_detail_focus_button')), findsOneWidget);
     await _teardownTree(tester);
   });
