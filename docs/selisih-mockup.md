@@ -23,6 +23,7 @@ Hanya indeks layar yang masih punya selisih terbuka; uraian lengkapnya ada di `a
 | SCR-P09 Beranda offline | 45 (2026-12-17) | Menunggu uji |
 | SCR-P33 Notifikasi belum aktif | 46 (2026-12-18) | Open: OQ-P101 |
 | Galat umum | 47 (2026-12-18) | Open: OQ-P102 |
+| SCR Tenggat dan pengingat | 11 (2026-12-24) | Open: OQ-P78 (saklar alarm), OQ-P164 |
 | Layar lain | Belum diserahkan | Menunggu |
 
 ---

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:relaxplan/core/config/app_constants.dart';
 import 'package:relaxplan/core/db/db_providers.dart';
+import 'package:relaxplan/core/notifications/repeat_rule.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
@@ -10,12 +11,21 @@ import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/core/time/day_clock.dart';
 import 'package:relaxplan/core/time/floating_time.dart';
 import 'package:relaxplan/features/settings/state/settings_providers.dart';
+import 'package:relaxplan/features/tasks/ui/repeat_field.dart';
 import 'package:relaxplan/features/tasks/ui/task_labels.dart';
 import 'package:relaxplan/features/tasks/ui/task_reminder_options.dart';
+import 'package:relaxplan/shared/widgets/app_bottom_sheet.dart';
 
 /// Hasil sheet Tenggat dan pengingat. [offsets] null berarti mengikuti
-/// pengaturan global (OQ-P77).
-typedef TaskDueResult = ({String? date, String? time, String? offsets});
+/// pengaturan global (OQ-P77). [repeatChanged] benar bila pengguna mengubah
+/// pengulangan di sheet ini.
+typedef TaskDueResult = ({
+  String? date,
+  String? time,
+  String? offsets,
+  RepeatRule? repeat,
+  bool repeatChanged,
+});
 
 /// Membuka sheet Tenggat dan pengingat (SCR-P11, mockup 11). Mengembalikan
 /// null bila ditutup lewat panah kembali atau tarikan, tanpa mengubah
@@ -25,6 +35,7 @@ Future<TaskDueResult?> showTaskDueSheet(
   required String? date,
   required String? time,
   required String? offsets,
+  RepeatRule? repeat,
 }) {
   return showModalBottomSheet<TaskDueResult>(
     context: context,
@@ -35,7 +46,12 @@ Future<TaskDueResult?> showTaskDueSheet(
     sheetAnimationStyle: MediaQuery.disableAnimationsOf(context)
         ? AnimationStyle.noAnimation
         : null,
-    builder: (_) => _TaskDueSheet(date: date, time: time, offsets: offsets),
+    builder: (_) => _TaskDueSheet(
+      date: date,
+      time: time,
+      offsets: offsets,
+      repeat: repeat,
+    ),
   );
 }
 
@@ -44,8 +60,10 @@ class _TaskDueSheet extends ConsumerStatefulWidget {
     required this.date,
     required this.time,
     required this.offsets,
+    required this.repeat,
   });
 
+  final RepeatRule? repeat;
   final String? date;
   final String? time;
   final String? offsets;
@@ -58,6 +76,9 @@ class _TaskDueSheetState extends ConsumerState<_TaskDueSheet> {
   late String? _date = widget.date;
   late String? _time = widget.time;
   late String? _offsets = widget.offsets;
+  late RepeatRule? _repeat = widget.repeat;
+  bool _repeatChanged = false;
+  String? _repeatError;
 
   Future<void> _pickDate() async {
     final DayClock clock = ref.read(dayClockProvider);
@@ -77,7 +98,10 @@ class _TaskDueSheetState extends ConsumerState<_TaskDueSheet> {
     if (picked == null || !mounted) {
       return;
     }
-    setState(() => _date = FloatingTime.formatDate(picked));
+    setState(() {
+      _date = FloatingTime.formatDate(picked);
+      _repeatError = null;
+    });
   }
 
   Future<void> _pickTime() async {
@@ -103,7 +127,47 @@ class _TaskDueSheetState extends ConsumerState<_TaskDueSheet> {
       _date = null;
       _time = null;
       _offsets = null;
+      _repeatChanged = _repeatChanged || _repeat != null;
+      _repeat = null;
+      _repeatError = null;
     });
+  }
+
+  Future<void> _pickRepeat(String date) async {
+    final ({RepeatRule? rule})? result =
+        await AppBottomSheet.show<({RepeatRule? rule})>(
+          context,
+          title: AppTexts.repeatLabel,
+          builder: (_) => _RepeatSheet(
+            initial: _repeat,
+            start: date,
+            now: ref.read(clockProvider)(),
+          ),
+        );
+    if (result == null || !mounted) {
+      return;
+    }
+    setState(() {
+      _repeat = result.rule;
+      _repeatChanged = true;
+      _repeatError = null;
+    });
+  }
+
+  void _done() {
+    final String? date = _date;
+    // Tanggal bisa diubah setelah akhir pengulangan dipilih.
+    if (date != null && RepeatField.endsBeforeStart(_repeat, date)) {
+      setState(() => _repeatError = AppTexts.repeatEndBeforeStart);
+      return;
+    }
+    Navigator.of(context).pop((
+      date: date,
+      time: date == null ? null : _time,
+      offsets: date == null ? null : _offsets,
+      repeat: date == null ? null : _repeat,
+      repeatChanged: _repeatChanged,
+    ));
   }
 
   /// Mengetuk pilihan yang sedang dipakai mengembalikannya ke pengaturan
@@ -123,6 +187,7 @@ class _TaskDueSheetState extends ConsumerState<_TaskDueSheet> {
     final String? time = _time;
     final bool hasDate = date != null;
     final List<int> chosen = TaskReminderOptions.parse(_offsets);
+    final RepeatRule? repeat = _repeat;
 
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
@@ -162,7 +227,7 @@ class _TaskDueSheetState extends ConsumerState<_TaskDueSheet> {
                 space.screenPadding,
                 space.sm,
                 space.screenPadding,
-                space.xl,
+                space.md,
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -188,6 +253,24 @@ class _TaskDueSheetState extends ConsumerState<_TaskDueSheet> {
                     onTap: hasDate ? _pickTime : null,
                   ),
                   Divider(height: 1, color: colors.hairline),
+                  _DueRow(
+                    key: const Key('task_due_sheet_repeat'),
+                    icon: RbIcons.statCycle,
+                    label: AppTexts.repeatLabel,
+                    value: repeat == null
+                        ? AppTexts.repeatOff
+                        : RepeatField.freqLabel(repeat.freq),
+                    onTap: date == null ? null : () => _pickRepeat(date),
+                  ),
+                  Divider(height: 1, color: colors.hairline),
+                  if (_repeatError case final String error)
+                    Padding(
+                      padding: EdgeInsets.only(top: space.xs),
+                      child: Text(
+                        error,
+                        style: text.small.copyWith(color: colors.danger),
+                      ),
+                    ),
                   if (hasDate)
                     Align(
                       alignment: AlignmentDirectional.centerStart,
@@ -217,18 +300,21 @@ class _TaskDueSheetState extends ConsumerState<_TaskDueSheet> {
                     ),
                   if (!hasDate)
                     Text(AppTexts.dueSheetNeedsDate, style: text.small),
-                  SizedBox(height: space.lg),
-                  FilledButton(
-                    key: const Key('task_due_sheet_done'),
-                    onPressed: () => Navigator.of(context).pop((
-                      date: _date,
-                      time: _date == null ? null : _time,
-                      offsets: _date == null ? null : _offsets,
-                    )),
-                    child: const Text(AppTexts.dueSheetDone),
-                  ),
                 ],
               ),
+            ),
+          ),
+          Padding(
+            padding: EdgeInsets.fromLTRB(
+              space.screenPadding,
+              space.sm,
+              space.screenPadding,
+              space.md,
+            ),
+            child: FilledButton(
+              key: const Key('task_due_sheet_done'),
+              onPressed: _done,
+              child: const Text(AppTexts.dueSheetDone),
             ),
           ),
         ],
@@ -237,7 +323,69 @@ class _TaskDueSheetState extends ConsumerState<_TaskDueSheet> {
   }
 }
 
-/// Baris "Tanggal" atau "Jam": ikon, nama, nilai, dan panah.
+/// Sub-sheet "Ulangi"; ditutup tanpa "Selesai" tidak mengubah apa pun.
+class _RepeatSheet extends StatefulWidget {
+  const _RepeatSheet({
+    required this.initial,
+    required this.start,
+    required this.now,
+  });
+
+  final RepeatRule? initial;
+  final String start;
+  final DateTime now;
+
+  @override
+  State<_RepeatSheet> createState() => _RepeatSheetState();
+}
+
+class _RepeatSheetState extends State<_RepeatSheet> {
+  late RepeatRule? _rule = widget.initial;
+  String? _error;
+
+  @override
+  Widget build(BuildContext context) {
+    final space = context.rbSpace;
+    return SingleChildScrollView(
+      padding: EdgeInsets.fromLTRB(
+        space.screenPadding,
+        space.sm,
+        space.screenPadding,
+        space.md,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          RepeatField(
+            rule: _rule,
+            start: widget.start,
+            now: widget.now,
+            errorText: _error,
+            showLabel: false,
+            onChanged: (RepeatRule? rule) => setState(() {
+              _rule = rule;
+              _error = null;
+            }),
+          ),
+          SizedBox(height: space.lg),
+          FilledButton(
+            key: const Key('task_repeat_done'),
+            onPressed: () {
+              if (RepeatField.endsBeforeStart(_rule, widget.start)) {
+                setState(() => _error = AppTexts.repeatEndBeforeStart);
+                return;
+              }
+              Navigator.of(context).pop((rule: _rule));
+            },
+            child: const Text(AppTexts.dueSheetDone),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Baris "Tanggal", "Jam", atau "Ulangi": ikon, nama, nilai, dan panah.
 class _DueRow extends StatelessWidget {
   const _DueRow({
     super.key,

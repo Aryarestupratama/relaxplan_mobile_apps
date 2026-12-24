@@ -111,9 +111,7 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
   final ScrollController _iconScroll = ScrollController();
   late bool _showBlock;
   late RepeatRule? _repeat;
-  late bool _showRepeat;
   bool _repeatDirty = false;
-  String? _repeatError;
   final List<String> _subtasks = <String>[];
   TaskFormErrors _errors = const TaskFormErrors();
   bool _saving = false;
@@ -160,7 +158,6 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
     _full = task != null;
     _showBlock = _startTime != null || _endTime != null;
     _repeat = RepeatRule.parse(task?.repeatRule);
-    _showRepeat = _repeat != null;
     // Menjaga pengaturan tetap termuat untuk dialog jam tidur (FR-P026).
     ref.listenManual<AsyncValue<SettingsRow>>(
       settingsProvider,
@@ -227,6 +224,7 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
       date: _dueDate,
       time: _dueTime,
       offsets: _reminderOffsets,
+      repeat: _repeat,
     );
     if (result == null || !mounted) {
       return;
@@ -235,15 +233,15 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
       _dueDate = result.date;
       _dueTime = result.time;
       _reminderOffsets = result.offsets;
+      if (result.repeatChanged) {
+        _repeat = result.repeat;
+        _repeatDirty = true;
+      }
       if (result.date == null) {
         // Blok waktu hanya berarti bila tanggal ada (Schema ENT-P03).
         _startTime = null;
         _endTime = null;
         _showBlock = false;
-        _repeat = null;
-        _showRepeat = false;
-        _repeatDirty = false;
-        _repeatError = null;
       }
     });
   }
@@ -615,19 +613,10 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
       startTime: _dueDate == null ? null : _startTime,
       endTime: _dueDate == null ? null : _endTime,
     );
-    final String? date = _dueDate;
-    final bool badRepeat =
-        date != null && RepeatField.endsBeforeStart(_repeat, date);
-    setState(() {
-      _repeatError = badRepeat ? AppTexts.repeatEndBeforeStart : null;
-    });
-    if (errors.hasAny || badRepeat) {
+    if (errors.hasAny) {
       setState(() {
         _errors = errors;
         _failed = false;
-        if (badRepeat) {
-          _showRepeat = true;
-        }
       });
       return;
     }
@@ -886,16 +875,6 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
           label: AppTexts.chipTimeBlock,
           selected: _showBlock,
           onTap: () => setState(() => _showBlock = true),
-        ),
-        TaskFormIcon(
-          key: const Key('task_repeat_chip'),
-          icon: RbIcons.statCycle,
-          label: repeat == null
-              ? AppTexts.repeatLabel
-              : '${AppTexts.repeatLabel}, '
-                    '${RepeatField.freqLabel(repeat.freq)}',
-          selected: repeat != null,
-          onTap: () => setState(() => _showRepeat = true),
         ),
       ],
     ];
@@ -1180,20 +1159,6 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
                           child: const Text(AppTexts.clearTimeBlock),
                         ),
                       ),
-                  ],
-                  if (dueDate != null && _showRepeat) ...<Widget>[
-                    SizedBox(height: space.lg),
-                    RepeatField(
-                      rule: _repeat,
-                      start: dueDate,
-                      now: now,
-                      errorText: _repeatError,
-                      onChanged: (RepeatRule? rule) => setState(() {
-                        _repeat = rule;
-                        _repeatDirty = true;
-                        _repeatError = null;
-                      }),
-                    ),
                   ],
                   if (isEdit && _full) ...<Widget>[
                     SizedBox(height: space.lg),

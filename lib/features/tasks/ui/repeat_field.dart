@@ -18,6 +18,7 @@ class RepeatField extends StatelessWidget {
     required this.now,
     required this.onChanged,
     this.errorText,
+    this.showLabel = true,
     super.key,
   });
 
@@ -29,6 +30,7 @@ class RepeatField extends StatelessWidget {
   final DateTime now;
   final ValueChanged<RepeatRule?> onChanged;
   final String? errorText;
+  final bool showLabel;
 
   /// Akhir berbentuk tanggal tidak boleh sebelum [start].
   static bool endsBeforeStart(RepeatRule? rule, String start) {
@@ -114,7 +116,7 @@ class RepeatField extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        Text(AppTexts.repeatLabel, style: text.small),
+        if (showLabel) Text(AppTexts.repeatLabel, style: text.small),
         chips(<Widget>[
           AppChip(
             key: const Key('repeat_none'),

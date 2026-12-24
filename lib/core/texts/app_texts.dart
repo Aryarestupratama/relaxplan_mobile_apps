@@ -482,6 +482,7 @@ abstract final class AppTexts {
       'Tugas ini dihapus dan pengulangannya berhenti. Kemunculan yang sudah '
       'selesai tetap ada.';
   static const String repeatNone = 'Tidak';
+  static const String repeatOff = 'Tidak berulang';
   static const String repeatDaily = 'Harian';
   static const String repeatWeekly = 'Mingguan';
   static const String repeatMonthly = 'Bulanan';

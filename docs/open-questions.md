@@ -23,6 +23,7 @@ Hanya yang masih butuh keputusan. Baris panjang dipersingkat menjadi pokoknya; t
 | OQ-P119 | Mockup Statistik tidur yang baru berbeda dari layar yang dibangun (rinci di arsip) | - | Open |
 | OQ-P120 | Baris "Bentrok jam tidur" (P125) (rinci di arsip) | P125 | Open |
 | OQ-P121 | Estimasi sebagai masukan Bagi dengan AI (FR-P012a) (rinci di arsip) | P126 s.d. P129 | Sebagian diputuskan |
+| OQ-P164 | Mockup 11: "Seri harian: maksimal 2 pengingat" berarti pengingat boleh pilih lebih dari satu? Kini satu pilihan, tanpa batas khusus seri | Tidak memblokir | Open |
 | OQ-P78 | Alarm layar penuh butuh izin di luar RULE-P041; tidak dibangun | Sheet | Open |
 | OQ-P80 | Bagi dengan AI berjam (mockup 13 dan 15) (rinci di arsip) | P096 s.d. P098 | Sebagian diputuskan |
 | OQ-P81 | Lampiran (rinci di arsip) | P099 s.d. P101 | Sebagian diputuskan |
