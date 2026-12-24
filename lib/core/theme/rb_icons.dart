@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart' show Icons;
 import 'package:flutter/widgets.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -18,6 +19,9 @@ abstract final class RbIcons {
   static const IconData calendar = LucideIcons.calendar;
   static const IconData clock = LucideIcons.clock;
   static const IconData flag = LucideIcons.flag;
+
+  /// Bendera terisi pada sheet Prioritas (Lucide hanya punya garis).
+  static const IconData flagFilled = Icons.flag_rounded;
   static const IconData heart = LucideIcons.heart;
   static const IconData estimate = LucideIcons.hourglass;
   static const IconData doing = LucideIcons.timer;

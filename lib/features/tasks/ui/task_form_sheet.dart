@@ -291,10 +291,14 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
   /// selain itu pilihan level (FR-P040a).
   Future<void> _pickPriority() async {
     final String? method = ref.read(settingsProvider).value?.priorityMethod;
-    if (method != SettingsChoices.priorityMatrix) {
+    if (method == SettingsChoices.priorityMatrix) {
+      await _assessPriority();
+    } else {
       await _pickLevel();
-      return;
     }
+  }
+
+  Future<void> _assessPriority() async {
     final ImportanceChoice? result = await showImportanceSheet(
       context,
       initialImportant: _important,
@@ -304,18 +308,7 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
       return;
     }
     if (result.useLevels) {
-      // Memilih level untuk tugas ini saja: penilaian awal tugas dipertahankan
-      // dan perubahan penilaian di formulir ini dibuang.
-      final Task? task = widget.task;
-      final int before = _priority;
       await _pickLevel();
-      if (mounted && _priority != before) {
-        setState(() {
-          _important = task?.isImportant;
-          _urgent = task?.isUrgent;
-          _assessmentDirty = false;
-        });
-      }
       return;
     }
     final bool important = result.important ?? true;
@@ -331,55 +324,39 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
   }
 
   Future<void> _pickLevel() async {
-    final TaskChoice<int>? choice = await showTaskChoiceSheet<int>(
+    final TaskPriorityResult? result = await showTaskPrioritySheet(
       context,
-      title: AppTexts.pickPriorityTitle,
       selected: _priority,
-      choices: <TaskChoice<int>>[
-        for (final int p in const <int>[
-          TaskPriority.high,
-          TaskPriority.medium,
-          TaskPriority.low,
-        ])
-          TaskChoice<int>(
-            key: Key('task_priority_option_$p'),
-            value: p,
-            label: TaskLabels.priority(p),
-            icon: RbIcons.flag,
-            iconColor: _priorityColor(p),
-          ),
-      ],
     );
-    if (choice == null || !mounted) {
+    if (result == null || !mounted) {
       return;
     }
-    setState(() => _priority = choice.value);
+    if (result.assess) {
+      await _assessPriority();
+      return;
+    }
+    if (result.priority == _priority) {
+      return;
+    }
+    // Memilih level untuk tugas ini saja: penilaian awal tugas dipertahankan
+    // dan perubahan penilaian di formulir ini dibuang.
+    setState(() {
+      _priority = result.priority;
+      _important = widget.task?.isImportant;
+      _urgent = widget.task?.isUrgent;
+      _assessmentDirty = false;
+    });
   }
 
-  Future<void> _pickCategory(List<Category> categories) async {
-    final TaskChoice<String?>? choice = await showTaskChoiceSheet<String?>(
+  Future<void> _pickCategory() async {
+    final ({String? id})? result = await showTaskCategorySheet(
       context,
-      title: AppTexts.pickCategoryTitle,
       selected: _categoryId,
-      choices: <TaskChoice<String?>>[
-        for (final Category c in categories)
-          TaskChoice<String?>(
-            value: c.id,
-            label: c.name,
-            icon: RbIcons.category(c.iconKey),
-          ),
-        // Kategori opsional (OQ-P49); berada setelah kategori.
-        const TaskChoice<String?>(
-          value: null,
-          label: AppTexts.noCategory,
-          icon: RbIcons.uncategorized,
-        ),
-      ],
     );
-    if (choice == null || !mounted) {
+    if (result == null || !mounted) {
       return;
     }
-    setState(() => _categoryId = choice.value);
+    setState(() => _categoryId = result.id);
   }
 
   Color _priorityColor(int priority) {
@@ -834,7 +811,7 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
             ? AppTexts.chipCategory
             : '${AppTexts.chipCategory}, ${category.name}',
         selected: category != null,
-        onTap: () => _pickCategory(categories),
+        onTap: _pickCategory,
       ),
       if (!isEdit)
         TaskFormIcon(

@@ -38,6 +38,7 @@ class TaskSubSheetScaffold extends StatelessWidget {
     this.secondaryLabel,
     this.onSecondary,
     this.secondaryKey,
+    this.footerDivider = false,
   });
 
   final String title;
@@ -54,6 +55,9 @@ class TaskSubSheetScaffold extends StatelessWidget {
   final String? secondaryLabel;
   final VoidCallback? onSecondary;
   final Key? secondaryKey;
+
+  /// Garis pemisah di atas tombol bawah.
+  final bool footerDivider;
 
   @override
   Widget build(BuildContext context) {
@@ -113,6 +117,10 @@ class TaskSubSheetScaffold extends StatelessWidget {
               ),
             ),
           ),
+          if (footerDivider) ...<Widget>[
+            Divider(height: 1, color: colors.border),
+            SizedBox(height: space.md),
+          ],
           Padding(
             padding: EdgeInsets.fromLTRB(
               space.screenPadding,

@@ -852,8 +852,9 @@ abstract final class AppTexts {
   static const String attachmentsSomeNotSaved =
       'Sebagian lampiran belum tersimpan. Buka Ubah tugas untuk menambahkannya lagi.';
   static const String noteLabel = 'Catatan (opsional)';
-  static const String pickPriorityTitle = 'Pilih prioritas';
-  static const String pickCategoryTitle = 'Pilih kategori';
+  static const String pickPriorityTitle = 'Prioritas';
+  static const String pickCategoryTitle = 'Kategori';
+  static const String priorityUseMatrix = 'Pakai penilaian penting & mendesak';
   static String priorityChipSemantics(String label) => 'Prioritas: $label';
 
   // Sheet Tenggat dan pengingat (mockup 11).

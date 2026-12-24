@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -258,7 +259,7 @@ void main() {
     await _openForm(tester);
     await _tapVisible(tester, find.byKey(const Key('task_category_chip')));
 
-    expect(find.text('Tanpa kategori'), findsWidgets);
+    expect(find.text(AppTexts.categoryNewTitle), findsOneWidget);
     expect(find.text('Kuliah'), findsWidgets);
   });
 
@@ -432,6 +433,7 @@ void main() {
         tester,
         find.byKey(Key('task_priority_option_${TaskPriority.high}')),
       );
+      await _tapVisible(tester, find.byKey(const Key('task_sub_sheet_done')));
       await _tapVisible(tester, find.byKey(const Key('task_save_button')));
 
       expect(actions.lastDraft?.priority, TaskPriority.high);
@@ -593,13 +595,13 @@ void main() {
         of: picker,
         matching: find.text('Kuliah'),
       );
-      final Finder none = find.descendant(
+      final Finder create = find.descendant(
         of: picker,
-        matching: find.text('Tanpa kategori'),
+        matching: find.text(AppTexts.categoryNewTitle),
       );
       expect(
         tester.getTopLeft(category).dy,
-        lessThan(tester.getTopLeft(none).dy),
+        lessThan(tester.getTopLeft(create).dy),
       );
     });
 
