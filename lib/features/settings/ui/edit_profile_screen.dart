@@ -13,7 +13,6 @@ import 'package:relaxplan/features/settings/ui/profile_card.dart';
 import 'package:relaxplan/shared/widgets/input_field.dart';
 import 'package:relaxplan/shared/widgets/settings_tile.dart';
 import 'package:relaxplan/shared/widgets/snack.dart';
-import 'package:relaxplan/shared/widgets/surface_card.dart';
 
 /// Ubah profil (sub-layar SCR-P18, mockup 39): avatar, nama panggilan, nama lengkap,
 /// email (hanya baca), kampus, jurusan, dan baris Ubah kata sandi. Baru
@@ -61,6 +60,11 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     final space = context.rbSpace;
     final text = context.rbText;
     final colors = context.rbColors;
+    final Widget divider = Divider(
+      height: RbSize.borderWidth,
+      thickness: RbSize.borderWidth,
+      color: colors.hairline,
+    );
 
     return Scaffold(
       appBar: AppBar(),
@@ -118,24 +122,20 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                     textInputAction: TextInputAction.done,
                   ),
                   SizedBox(height: space.lg),
-                  SurfaceCard(
-                    padding: EdgeInsets.zero,
-                    child: SettingsTile(
-                      icon: RbIcons.keyRound,
-                      title: AppTexts.profileChangePassword,
-                      onTap: () => context.push(AppRoutes.changePassword),
-                    ),
+                  divider,
+                  SettingsTile(
+                    plain: true,
+                    icon: RbIcons.keyRound,
+                    title: AppTexts.profileChangePassword,
+                    onTap: () => context.push(AppRoutes.changePassword),
                   ),
+                  divider,
                 ],
               ),
             ),
+            divider,
             Padding(
-              padding: EdgeInsets.fromLTRB(
-                space.screenPadding,
-                space.sm,
-                space.screenPadding,
-                space.screenPadding,
-              ),
+              padding: EdgeInsets.all(space.screenPadding),
               child: SizedBox(
                 width: double.infinity,
                 child: FilledButton(
@@ -152,7 +152,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
   }
 }
 
-/// Lingkaran avatar berhuruf awal dengan lencana kamera, dan "Ganti foto".
+/// Lingkaran avatar berhuruf awal dan "Ganti foto" di sampingnya.
 /// Mengganti foto belum ada (kamera dilarang RULE-P041; OQ-P85).
 class _AvatarBlock extends StatelessWidget {
   const _AvatarBlock({required this.initials, required this.onTap});
@@ -164,8 +164,9 @@ class _AvatarBlock extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.rbColors;
     final text = context.rbText;
+    final space = context.rbSpace;
 
-    return Column(
+    return Row(
       children: <Widget>[
         Semantics(
           button: true,
@@ -173,65 +174,49 @@ class _AvatarBlock extends StatelessWidget {
           child: InkResponse(
             key: const Key('profile_avatar'),
             onTap: onTap,
-            child: SizedBox(
+            child: Container(
               width: RbSize.profileAvatar,
               height: RbSize.profileAvatar,
-              child: Stack(
-                clipBehavior: Clip.none,
-                children: <Widget>[
-                  Container(
-                    decoration: BoxDecoration(
-                      color: colors.soft,
-                      shape: BoxShape.circle,
-                    ),
-                    alignment: Alignment.center,
-                    child: ExcludeSemantics(
-                      child: initials.isEmpty
-                          ? Icon(
-                              RbIcons.account,
-                              size: RbSize.icon,
-                              color: colors.primary,
-                            )
-                          : Text(
-                              initials,
-                              style: text.h1.copyWith(color: colors.primary),
-                            ),
-                    ),
-                  ),
-                  Positioned(
-                    right: 0,
-                    bottom: 0,
-                    child: ExcludeSemantics(
-                      child: Container(
-                        width: RbSize.profileCameraBadge,
-                        height: RbSize.profileCameraBadge,
-                        decoration: BoxDecoration(
-                          color: colors.primary,
-                          shape: BoxShape.circle,
-                        ),
-                        alignment: Alignment.center,
-                        child: Icon(
-                          RbIcons.camera,
-                          size: RbSize.iconTiny,
-                          color: colors.onPrimary,
-                        ),
+              decoration: BoxDecoration(
+                color: colors.soft,
+                shape: BoxShape.circle,
+              ),
+              alignment: Alignment.center,
+              child: ExcludeSemantics(
+                child: initials.isEmpty
+                    ? Icon(
+                        RbIcons.account,
+                        size: RbSize.icon,
+                        color: colors.primary,
+                      )
+                    : Text(
+                        initials,
+                        style: text.h2.copyWith(color: colors.primary),
                       ),
-                    ),
-                  ),
-                ],
               ),
             ),
           ),
         ),
-        TextButton(
-          key: const Key('profile_change_photo'),
-          onPressed: onTap,
-          style: TextButton.styleFrom(
-            minimumSize: const Size(RbSize.touchTarget, RbSize.touchTarget),
-          ),
-          child: Text(
-            AppTexts.profileChangePhoto,
-            style: text.small.copyWith(color: colors.primary),
+        SizedBox(width: space.sm),
+        Flexible(
+          child: TextButton.icon(
+            key: const Key('profile_change_photo'),
+            onPressed: onTap,
+            style: TextButton.styleFrom(
+              minimumSize: const Size(RbSize.touchTarget, RbSize.touchTarget),
+            ),
+            icon: Icon(
+              RbIcons.camera,
+              size: RbSize.iconSmall,
+              color: colors.primary,
+            ),
+            label: Text(
+              AppTexts.profileChangePhoto,
+              style: text.small.copyWith(
+                color: colors.primary,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
           ),
         ),
       ],
