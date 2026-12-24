@@ -1,5 +1,6 @@
 import 'package:intl/intl.dart';
 import 'package:relaxplan/core/db/app_database.dart';
+import 'package:relaxplan/core/notifications/repeat_rule.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/time/day_clock.dart';
 import 'package:relaxplan/core/time/floating_time.dart';
@@ -45,6 +46,27 @@ abstract final class TaskLabels {
     return rest == 0
         ? AppTexts.estimateHours(hours)
         : AppTexts.estimateHoursMinutes(hours, rest);
+  }
+
+  /// Aturan ulang dalam satu kalimat, mis. "Tiap minggu, Sen dan Kam".
+  static String repeat(RepeatRule rule) {
+    final String head = switch (rule.freq) {
+      RepeatFreq.daily => AppTexts.detailEveryDay,
+      RepeatFreq.weekly => AppTexts.detailEveryWeek,
+      RepeatFreq.monthly => AppTexts.detailEveryMonth,
+      RepeatFreq.yearly => AppTexts.detailEveryYear,
+    };
+    if (rule.freq != RepeatFreq.weekly || rule.weekdays.isEmpty) {
+      return head;
+    }
+    final List<String> days = <String>[
+      for (final int d in rule.weekdays.toList()..sort())
+        AppTexts.repeatWeekdayShort[d - 1],
+    ];
+    final String last = days.removeLast();
+    return days.isEmpty
+        ? '$head, $last'
+        : '$head, ${days.join(', ')} dan $last';
   }
 
   /// `HH:mm` menjadi `HH.mm` (kebiasaan penulisan Indonesia).

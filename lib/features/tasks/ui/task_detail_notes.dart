@@ -6,12 +6,13 @@ import 'package:relaxplan/core/router/app_routes.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
+import 'package:relaxplan/core/theme/rb_radius.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/features/notes/state/note_providers.dart';
 import 'package:relaxplan/features/tasks/ui/task_labels.dart';
 
 /// Bagian "Catatan belajar" di Detail tugas (mockup 12): catatan yang
-/// terhubung ke tugas ini (satu baris: ikon, topik, tanggal) dan tautan
+/// terhubung ke tugas ini (ikon, topik, tanggal di bawahnya) dan tautan
 /// "+ Tambah catatan" yang membuka catatan baru dengan tugas terpilih.
 class TaskDetailNotes extends ConsumerWidget {
   const TaskDetailNotes({super.key, required this.taskId});
@@ -42,18 +43,46 @@ class TaskDetailNotes extends ConsumerWidget {
             onTap: () => context.push(AppRoutes.notePath(note.id)),
             child: ConstrainedBox(
               constraints: const BoxConstraints(minHeight: RbSize.touchTarget),
-              child: Row(
-                children: <Widget>[
-                  Icon(
-                    RbIcons.navNotes,
-                    size: RbSize.iconSmall,
-                    color: colors.textSecondary,
-                  ),
-                  SizedBox(width: space.sm),
-                  Expanded(child: Text(note.topic, style: text.body)),
-                  SizedBox(width: space.sm),
-                  Text(TaskLabels.dayMonth(note.noteDate), style: text.caption),
-                ],
+              child: Padding(
+                padding: EdgeInsets.symmetric(vertical: space.xs),
+                child: Row(
+                  children: <Widget>[
+                    Container(
+                      width: RbSize.settingsIconBox,
+                      height: RbSize.settingsIconBox,
+                      decoration: BoxDecoration(
+                        color: colors.soft,
+                        borderRadius: RbRadius.input,
+                      ),
+                      child: Icon(
+                        RbIcons.navNotes,
+                        size: RbSize.iconSmall,
+                        color: colors.primary,
+                      ),
+                    ),
+                    SizedBox(width: space.md),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Text(note.topic, style: text.body),
+                          Text(
+                            TaskLabels.dayMonth(note.noteDate),
+                            style: text.caption.copyWith(
+                              color: colors.textSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    SizedBox(width: space.sm),
+                    Icon(
+                      RbIcons.chevronRight,
+                      size: RbSize.iconSmall,
+                      color: colors.textSecondary,
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

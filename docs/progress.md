@@ -80,6 +80,7 @@ Simpan 5 entri terakhir, satu baris pendek tiap entri. Entri lama dipindah ke `a
 
 | Tanggal | Ringkasan |
 |---|---|
+| 2026-12-25 | Redesign layar Detail tugas (mockup 12), belum diuji. |
 | 2026-12-25 | Redesign sheet Prioritas dan Kategori (formulir tugas), belum diuji. |
 | 2026-12-25 | Redesign sheet Pilih catatan (cari, filter kategori, kosong, Lepas), belum diuji. |
 | 2026-12-25 | Redesign sheet Catatan tambah tugas (UI, lampiran memakai alur yang ada), belum diuji. |

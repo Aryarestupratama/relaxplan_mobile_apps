@@ -25,6 +25,7 @@ class AttachmentsListSection extends ConsumerWidget {
     required this.ownerId,
     this.showTitle = true,
     this.trailingGap = 0,
+    this.detailStyle = false,
   });
 
   final String ownerType;
@@ -35,6 +36,10 @@ class AttachmentsListSection extends ConsumerWidget {
 
   /// Jarak di bawah daftar; hanya diberikan saat daftar tampil.
   final double trailingGap;
+
+  /// Gaya Detail tugas (mockup 12): jumlah di kanan judul, garis pemisah,
+  /// dan panah menggantikan "Buka".
+  final bool detailStyle;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -58,14 +63,39 @@ class AttachmentsListSection extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         if (showTitle) ...<Widget>[
-          Semantics(
-            header: true,
-            child: Text(AppTexts.detailAttachmentsTitle, style: text.h3),
+          Row(
+            children: <Widget>[
+              Expanded(
+                child: Semantics(
+                  header: true,
+                  child: Text(AppTexts.detailAttachmentsTitle, style: text.h3),
+                ),
+              ),
+              if (detailStyle)
+                Text('${files.length + links.length}', style: text.small),
+            ],
           ),
           SizedBox(height: space.sm),
         ],
-        for (final Attachment file in files) _AttachmentRow(file: file),
-        for (final AttachmentLink link in links) _LinkListRow(link: link),
+        for (final Widget row in <Widget>[
+          for (final Attachment file in files)
+            _AttachmentRow(file: file, detailStyle: detailStyle),
+          for (final AttachmentLink link in links)
+            _LinkListRow(link: link, detailStyle: detailStyle),
+        ]) ...<Widget>[
+          if (detailStyle) ...<Widget>[
+            Padding(
+              padding: EdgeInsets.symmetric(vertical: space.xs),
+              child: row,
+            ),
+            Divider(
+              height: RbSize.borderWidth,
+              thickness: RbSize.borderWidth,
+              color: context.rbColors.hairline,
+            ),
+          ] else
+            row,
+        ],
         if (trailingGap > 0) SizedBox(height: trailingGap),
       ],
     );
@@ -73,9 +103,10 @@ class AttachmentsListSection extends ConsumerWidget {
 }
 
 class _AttachmentRow extends StatelessWidget {
-  const _AttachmentRow({required this.file});
+  const _AttachmentRow({required this.file, required this.detailStyle});
 
   final Attachment file;
+  final bool detailStyle;
 
   @override
   Widget build(BuildContext context) {
@@ -106,8 +137,12 @@ class _AttachmentRow extends StatelessWidget {
                   borderRadius: RbRadius.input,
                 ),
                 child: SizedBox(
-                  width: RbSize.touchTarget,
-                  height: RbSize.touchTarget,
+                  width: detailStyle
+                      ? RbSize.settingsIconBox
+                      : RbSize.touchTarget,
+                  height: detailStyle
+                      ? RbSize.settingsIconBox
+                      : RbSize.touchTarget,
                   child: Icon(RbIcons.file, color: colors.primary),
                 ),
               ),
@@ -130,10 +165,7 @@ class _AttachmentRow extends StatelessWidget {
                 ),
               ),
               SizedBox(width: space.sm),
-              Text(
-                AppTexts.detailAttachmentOpen,
-                style: text.button.copyWith(color: colors.primary),
-              ),
+              _OpenMark(detailStyle: detailStyle),
             ],
           ),
         ),
@@ -144,9 +176,10 @@ class _AttachmentRow extends StatelessWidget {
 
 /// Satu tautan di daftar Lampiran: ketuk membuka dialog Buka tautan.
 class _LinkListRow extends StatelessWidget {
-  const _LinkListRow({required this.link});
+  const _LinkListRow({required this.link, required this.detailStyle});
 
   final AttachmentLink link;
+  final bool detailStyle;
 
   @override
   Widget build(BuildContext context) {
@@ -178,8 +211,12 @@ class _LinkListRow extends StatelessWidget {
                   borderRadius: RbRadius.input,
                 ),
                 child: SizedBox(
-                  width: RbSize.touchTarget,
-                  height: RbSize.touchTarget,
+                  width: detailStyle
+                      ? RbSize.settingsIconBox
+                      : RbSize.touchTarget,
+                  height: detailStyle
+                      ? RbSize.settingsIconBox
+                      : RbSize.touchTarget,
                   child: Icon(RbIcons.noteLink, color: colors.primary),
                 ),
               ),
@@ -204,14 +241,33 @@ class _LinkListRow extends StatelessWidget {
                 ),
               ),
               SizedBox(width: space.sm),
-              Text(
-                AppTexts.detailAttachmentOpen,
-                style: text.button.copyWith(color: colors.primary),
-              ),
+              _OpenMark(detailStyle: detailStyle),
             ],
           ),
         ),
       ),
     );
+  }
+}
+
+/// Penanda bisa dibuka di ujung baris.
+class _OpenMark extends StatelessWidget {
+  const _OpenMark({required this.detailStyle});
+
+  final bool detailStyle;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.rbColors;
+    return detailStyle
+        ? Icon(
+            RbIcons.chevronRight,
+            size: RbSize.iconSmall,
+            color: colors.textSecondary,
+          )
+        : Text(
+            AppTexts.detailAttachmentOpen,
+            style: context.rbText.button.copyWith(color: colors.primary),
+          );
   }
 }

@@ -2,10 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:relaxplan/core/db/app_database.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
-import 'package:relaxplan/core/theme/rb_icons.dart';
+import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/features/tasks/ui/task_checkbox.dart';
 
-/// Satu baris checklist subtugas: kotak centang, nama, dan tombol hapus.
+/// Satu baris checklist subtugas: kotak centang dan nama; tekan lama nama
+/// untuk menghapus.
 /// Semua kontrol berarea sentuh >= 48dp dan berlabel pembaca layar.
 class SubtaskRow extends StatelessWidget {
   const SubtaskRow({
@@ -41,11 +42,22 @@ class SubtaskRow extends StatelessWidget {
           onChanged: onToggle,
         ),
         SizedBox(width: context.rbSpace.sm),
-        Expanded(child: Text(subtask.title, style: style)),
-        IconButton(
-          tooltip: AppTexts.deleteSubtask(subtask.title),
-          onPressed: onDelete,
-          icon: Icon(RbIcons.delete, color: colors.textSecondary),
+        Expanded(
+          child: Semantics(
+            onLongPressHint: AppTexts.deleteSubtask(subtask.title),
+            child: InkWell(
+              onLongPress: onDelete,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(
+                  minHeight: RbSize.touchTarget,
+                ),
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Text(subtask.title, style: style),
+                ),
+              ),
+            ),
+          ),
         ),
       ],
     );

@@ -10,6 +10,7 @@ import 'package:relaxplan/core/router/app_routes.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
+import 'package:relaxplan/core/theme/rb_radius.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/core/time/day_clock.dart';
 import 'package:relaxplan/features/categories/state/category_providers.dart';
@@ -28,13 +29,13 @@ import 'package:relaxplan/features/tasks/ui/task_detail_attachments.dart';
 import 'package:relaxplan/features/tasks/ui/task_detail_notes.dart';
 import 'package:relaxplan/features/tasks/ui/task_detail_when.dart';
 import 'package:relaxplan/features/tasks/ui/task_overdue_row.dart';
+import 'package:relaxplan/shared/widgets/app_confirm_dialog.dart';
 import 'package:relaxplan/shared/widgets/empty_state.dart';
 import 'package:relaxplan/shared/widgets/error_alert.dart';
 import 'package:relaxplan/shared/widgets/snack.dart';
 
 /// Detail tugas (SCR-P11; mockup 12): kepala (kategori, judul, "Bagian dari"),
-/// baris info (tanggal, waktu, prioritas, ingatkan), checklist subtugas
-/// (FR-P005), catatan belajar yang terhubung ke tugas, dan bilah bawah
+/// baris info, checklist subtugas (FR-P005), catatan, lampiran, catatan belajar yang terhubung ke tugas, dan bilah bawah
 /// "Mulai fokus" dengan tombol selesai. Status diubah lewat menu titik tiga di
 /// bar atas. Semua data dibaca dari basis data lokal, jadi layar bekerja penuh
 /// tanpa internet. "Ubah tugas" membuka formulir SCR-P10.
@@ -148,11 +149,7 @@ class _DetailBody extends ConsumerWidget {
                 ? null
                 : ref.watch(planTitleProvider(planId)).value,
           ),
-          if (description != null && description.isNotEmpty) ...<Widget>[
-            SizedBox(height: space.md),
-            Text(description, style: text.body),
-          ],
-          SizedBox(height: space.lg),
+          SizedBox(height: space.md),
           TaskDetailInfo(task: task, now: now),
           TaskOverdueRow(
             task: task,
@@ -160,17 +157,20 @@ class _DetailBody extends ConsumerWidget {
             now: now,
             onReschedule: () => _openForm(context, task),
           ),
-          SizedBox(height: space.sectionGap),
+          SizedBox(height: space.lg),
           _SubtasksSection(taskId: task.id),
-          SizedBox(height: space.sectionGap),
+          SizedBox(height: space.lg),
+          if (description != null && description.isNotEmpty) ...<Widget>[
+            Semantics(
+              header: true,
+              child: Text(AppTexts.chipNote, style: text.h3),
+            ),
+            SizedBox(height: space.sm),
+            Text(description, style: text.body),
+            SizedBox(height: space.lg),
+          ],
           TaskDetailAttachments(taskId: task.id),
           TaskDetailNotes(taskId: task.id),
-          SizedBox(height: space.lg),
-          Text(
-            AppTexts.detailEncouragement,
-            key: const Key('task_detail_encouragement'),
-            style: text.small,
-          ),
         ],
       ),
     );
@@ -208,17 +208,30 @@ class _StatusMenu extends ConsumerWidget {
   }
 }
 
-/// Bagian checklist: judul dengan hitungan, daftar subtugas berbaris (dipisah
-/// garis tipis), dan isian tambah (disembunyikan bila sudah mencapai batas).
-class _SubtasksSection extends ConsumerWidget {
+/// Bagian checklist: judul dengan batang kemajuan dan hitungan, daftar
+/// subtugas (dipisah garis tipis; tekan lama untuk menghapus), dan "Tambah
+/// subtugas" yang membuka isiannya (disembunyikan bila sudah mencapai batas).
+class _SubtasksSection extends ConsumerStatefulWidget {
   const _SubtasksSection({required this.taskId});
 
   final String taskId;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_SubtasksSection> createState() => _SubtasksSectionState();
+}
+
+class _SubtasksSectionState extends ConsumerState<_SubtasksSection> {
+  static const double _barWidth = 48;
+  static const double _barHeight = 4;
+
+  bool _adding = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.rbColors;
     final text = context.rbText;
     final space = context.rbSpace;
+    final String taskId = widget.taskId;
     final AsyncValue<List<Subtask>> async = ref.watch(
       subtasksOfTaskProvider(taskId),
     );
@@ -248,8 +261,22 @@ class _SubtasksSection extends ConsumerWidget {
                     child: Text(AppTexts.subtasksTitle, style: text.h3),
                   ),
                 ),
-                if (!progress.isEmpty)
+                if (!progress.isEmpty) ...<Widget>[
+                  ExcludeSemantics(
+                    child: SizedBox(
+                      width: _barWidth,
+                      child: LinearProgressIndicator(
+                        value: progress.done / progress.total,
+                        minHeight: _barHeight,
+                        borderRadius: RbRadius.pill,
+                        color: colors.primary,
+                        backgroundColor: colors.soft,
+                      ),
+                    ),
+                  ),
+                  SizedBox(width: space.sm),
                   Text('${progress.done}/${progress.total}', style: text.small),
+                ],
               ],
             ),
             SizedBox(height: space.sm),
@@ -257,26 +284,36 @@ class _SubtasksSection extends ConsumerWidget {
               Text(AppTexts.subtasksEmpty, style: text.small)
             else
               for (final Subtask subtask in subtasks) ...<Widget>[
-                Divider(
-                  height: RbSize.borderWidth,
-                  thickness: RbSize.borderWidth,
-                  color: context.rbColors.hairline,
-                ),
                 SubtaskRow(
                   key: ValueKey<String>(subtask.id),
                   subtask: subtask,
                   onToggle: () => _toggleSubtask(context, ref, subtask),
                   onDelete: () => _deleteSubtask(context, ref, subtask),
                 ),
+                Divider(
+                  height: RbSize.borderWidth,
+                  thickness: RbSize.borderWidth,
+                  color: colors.hairline,
+                ),
               ],
-            SizedBox(height: space.lg),
             if (atLimit)
               Text(
                 AppTexts.subtaskLimitReached(AppConstants.fallbackSubtasksMax),
                 style: text.small,
               )
-            else
+            else if (_adding) ...<Widget>[
+              SizedBox(height: space.md),
               SubtaskAddField(taskId: taskId),
+            ] else
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton.icon(
+                  key: const Key('task_detail_add_subtask'),
+                  onPressed: () => setState(() => _adding = true),
+                  icon: const Icon(RbIcons.add, size: RbSize.iconSmall),
+                  label: const Text(AppTexts.addSubtask),
+                ),
+              ),
           ],
         );
       },
@@ -348,6 +385,16 @@ Future<void> _deleteSubtask(
   WidgetRef ref,
   Subtask subtask,
 ) async {
+  final bool confirmed = await AppConfirmDialog.show(
+    context,
+    title: AppTexts.deleteSubtask(subtask.title),
+    message: AppTexts.deleteSubtaskBody,
+    confirmLabel: AppTexts.delete,
+    destructive: true,
+  );
+  if (!confirmed || !context.mounted) {
+    return;
+  }
   final bool ok = await ref.read(subtaskActionsProvider).delete(subtask.id);
   if (!context.mounted) {
     return;

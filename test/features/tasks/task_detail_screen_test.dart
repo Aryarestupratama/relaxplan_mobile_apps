@@ -204,7 +204,7 @@ void main() {
     expect(find.text('Laporan praktikum'), findsOneWidget);
     expect(find.text('Bab 1 sampai 3'), findsOneWidget);
     expect(find.text('Kuliah'), findsOneWidget);
-    expect(find.text('1 jam 30 mnt'), findsOneWidget);
+    expect(find.text('Estimasi 1 jam 30 mnt'), findsOneWidget);
   });
 
   testWidgets('tugas tidak ditemukan menampilkan keadaan kosong', (
@@ -220,7 +220,7 @@ void main() {
     await pump(tester, task: makeTask(id: 't1'));
 
     expect(find.textContaining('Belum ada subtugas'), findsOneWidget);
-    expect(find.byKey(const Key('subtask_add_field')), findsOneWidget);
+    expect(find.byKey(const Key('task_detail_add_subtask')), findsOneWidget);
   });
 
   testWidgets('subtugas tampil dengan hitungan dan dapat dicentang', (
@@ -255,7 +255,10 @@ void main() {
       subtasks: <Subtask>[makeSubtask(id: 's1', title: 'Cari referensi')],
     );
 
-    await _tapVisible(tester, find.byTooltip('Hapus subtugas: Cari referensi'));
+    await tester.longPress(find.text('Cari referensi'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Hapus'));
+    await tester.pumpAndSettle();
 
     expect(subtaskActions.calls, <String>['delete:s1']);
     expect(find.text('Subtugas dihapus.'), findsOneWidget);
@@ -266,6 +269,10 @@ void main() {
   ) async {
     await pump(tester, task: makeTask(id: 't1'));
 
+    await _tapVisible(
+      tester,
+      find.byKey(const Key('task_detail_add_subtask')),
+    );
     await _tapVisible(tester, find.byKey(const Key('subtask_add_button')));
     expect(find.text('Tulis nama subtugasnya dulu, ya.'), findsOneWidget);
     expect(subtaskActions.calls, isEmpty);
@@ -286,6 +293,10 @@ void main() {
     subtaskActions.addResult = SubtaskAddResult.failed;
     await pump(tester, task: makeTask(id: 't1'));
 
+    await _tapVisible(
+      tester,
+      find.byKey(const Key('task_detail_add_subtask')),
+    );
     await tester.enterText(_field('subtask_add_field'), 'Cari referensi');
     await _tapVisible(tester, find.byKey(const Key('subtask_add_button')));
 
@@ -382,7 +393,7 @@ void main() {
         ),
       );
       expect(find.byKey(const Key('task_detail_date')), findsOneWidget);
-      expect(find.text('10.30 - 12.30'), findsOneWidget);
+      expect(find.text('Jum, 4 Des · 10.30 - 12.30'), findsOneWidget);
       expect(find.byKey(const Key('task_detail_priority')), findsOneWidget);
       expect(find.text('Sedang'), findsOneWidget);
     });
@@ -398,7 +409,7 @@ void main() {
         ),
       );
       expect(find.byKey(const Key('task_detail_remind')), findsOneWidget);
-      expect(find.text('30 menit sebelum'), findsOneWidget);
+      expect(find.text('Ingatkan 30 menit sebelum'), findsOneWidget);
       expect(find.text('Dari AI'), findsOneWidget);
     });
 
@@ -438,14 +449,6 @@ void main() {
         expect(find.byKey(const Key('task_detail_add_note')), findsOneWidget);
       },
     );
-
-    testWidgets('kalimat penutup tampil', (tester) async {
-      await pump(tester, task: makeTask(id: 't1'));
-      expect(
-        find.text('Sedikit demi sedikit, kamu pasti sampai.'),
-        findsOneWidget,
-      );
-    });
 
     testWidgets('menu titik tiga mengubah status', (tester) async {
       await pump(tester, task: makeTask(id: 't1'));

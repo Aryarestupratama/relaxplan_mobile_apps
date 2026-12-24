@@ -16,7 +16,8 @@ class TaskDetailAttachments extends StatelessWidget {
       key: const Key('task_detail_attachments'),
       ownerType: AttachmentOwner.task,
       ownerId: taskId,
-      trailingGap: context.rbSpace.sectionGap,
+      trailingGap: context.rbSpace.lg,
+      detailStyle: true,
     );
   }
 }

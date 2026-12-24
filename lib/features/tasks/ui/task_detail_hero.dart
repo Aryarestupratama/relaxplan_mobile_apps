@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:relaxplan/core/db/app_database.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
+import 'package:relaxplan/core/theme/rb_icons.dart';
 import 'package:relaxplan/features/tasks/data/task_values.dart';
+import 'package:relaxplan/shared/widgets/app_chip.dart';
 
-/// Kepala Detail tugas (mockup 12): titik dan nama kategori, judul besar, dan
-/// "Bagian dari: ..." bergaris bawah bila tugas hasil rencana AI. Tanpa panel
+/// Kepala Detail tugas (mockup 12): titik dan nama kategori, tanda "Dari AI",
+/// judul besar, dan "Bagian dari: ..." satu baris. Tanpa panel
 /// berwarna dan tanpa cincin progres; hitungan subtugas ada di judul bagian
 /// Subtugas.
 class TaskDetailHero extends StatelessWidget {
@@ -43,24 +45,42 @@ class TaskDetailHero extends StatelessWidget {
       key: const Key('task_detail_hero'),
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Row(
+        Wrap(
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: space.md,
+          runSpacing: space.xs,
           children: <Widget>[
-            ExcludeSemantics(
-              child: Container(
-                width: _dotSize,
-                height: _dotSize,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: cat == null
-                      ? colors.textMuted
-                      : colors.categoryDot(cat.colorKey),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                ExcludeSemantics(
+                  child: Container(
+                    width: _dotSize,
+                    height: _dotSize,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: cat == null
+                          ? colors.textMuted
+                          : colors.categoryDot(cat.colorKey),
+                    ),
+                  ),
                 ),
+                SizedBox(width: space.sm),
+                Flexible(
+                  child: Text(
+                    cat?.name ?? AppTexts.noCategory,
+                    style: text.small,
+                  ),
+                ),
+              ],
+            ),
+            if (task.source == TaskSource.ai)
+              AppChip(
+                label: AppTexts.fromAi,
+                icon: RbIcons.ai,
+                background: colors.soft,
+                dense: true,
               ),
-            ),
-            SizedBox(width: space.sm),
-            Flexible(
-              child: Text(cat?.name ?? AppTexts.noCategory, style: text.small),
-            ),
           ],
         ),
         SizedBox(height: space.sm),
@@ -70,7 +90,9 @@ class TaskDetailHero extends StatelessWidget {
           Text(
             AppTexts.detailPartOf(plan),
             key: const Key('task_detail_plan'),
-            style: text.small.copyWith(decoration: TextDecoration.underline),
+            style: text.small,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
           ),
         ],
       ],

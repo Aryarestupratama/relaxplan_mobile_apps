@@ -1609,6 +1609,14 @@ abstract final class AppTexts {
 
   // Detail tugas selaras mockup 12 (TASK-P083, ulang).
   static const String detailStatusLabel = 'Status';
+  static String detailRemindAt(String offset) =>
+      'Ingatkan ${offset[0].toLowerCase()}${offset.substring(1)}';
+  static String detailEstimate(String value) => 'Estimasi $value';
+  static const String detailEveryDay = 'Tiap hari';
+  static const String detailEveryWeek = 'Tiap minggu';
+  static const String detailEveryMonth = 'Tiap bulan';
+  static const String detailEveryYear = 'Tiap tahun';
+  static const String deleteSubtaskBody = 'Subtugas ini akan dihapus.';
   static const String detailNotesTitle = 'Catatan belajar';
 
   // Lampiran di Detail tugas dan Penampil Dokumen (mockup P101b).
