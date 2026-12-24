@@ -76,7 +76,7 @@ void main() {
     await tester.tap(find.text('buka'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byKey(const Key('task_attachments_pick_file')));
+    await tester.tap(find.byKey(const Key('task_attachments_zone')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('task_attachment_staged_0')), findsOneWidget);
     expect(find.byKey(const Key('task_attachments_problem')), findsOneWidget);

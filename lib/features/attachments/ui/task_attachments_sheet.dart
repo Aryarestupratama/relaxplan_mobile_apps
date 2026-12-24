@@ -245,46 +245,10 @@ class _TaskAttachmentsSheetState extends ConsumerState<_TaskAttachmentsSheet> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
-                  Text(AppTexts.attachmentsHintTask, style: text.small),
-                  SizedBox(height: space.md),
-                  _StorageCard(quota: usageKnown ? quota : null),
-                  SizedBox(height: space.md),
-                  SurfaceCard(
+                  _PickZone(
                     key: const Key('task_attachments_zone'),
-                    color: colors.tint,
+                    storageFull: storageFull,
                     onTap: (full || _picking) ? null : _pick,
-                    child: Semantics(
-                      button: true,
-                      enabled: !full && !_picking,
-                      label: AppTexts.attachmentsPickZone,
-                      excludeSemantics: true,
-                      child: Column(
-                        children: <Widget>[
-                          Icon(RbIcons.upload, color: colors.primary),
-                          SizedBox(height: space.xs),
-                          Text(
-                            AppTexts.attachmentsPickZone,
-                            style: text.button,
-                            textAlign: TextAlign.center,
-                          ),
-                          SizedBox(height: space.xs),
-                          Text(
-                            AppTexts.attachmentsPickHint(
-                              AttachmentLabels.maxMb,
-                            ),
-                            style: text.caption,
-                            textAlign: TextAlign.center,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  SizedBox(height: space.md),
-                  OutlinedButton.icon(
-                    key: const Key('task_attachments_pick_file'),
-                    onPressed: (full || _picking) ? null : _pick,
-                    icon: const Icon(RbIcons.folder),
-                    label: const Text(AppTexts.attachmentsPickFile),
                   ),
                   if (problem != null)
                     Semantics(
@@ -314,16 +278,47 @@ class _TaskAttachmentsSheetState extends ConsumerState<_TaskAttachmentsSheet> {
                         ),
                       ),
                     ),
-                  if (storageFull)
-                    Padding(
-                      padding: EdgeInsets.only(top: space.sm),
-                      child: Text(AppTexts.storageFullHint, style: text.small),
-                    ),
+                  SizedBox(height: space.md),
+                  _StorageBar(quota: usageKnown ? quota : null),
                   SizedBox(height: space.md),
                   if (linkLimit)
                     const _LinkLimitBanner(key: Key('link_limit_banner'))
                   else
                     _SaveLinkRow(onTap: () => _addLink(linkCount)),
+                  if (_count > 0) ...<Widget>[
+                    SizedBox(height: space.lg),
+                    Semantics(
+                      header: true,
+                      child: Text(
+                        AppTexts.attachmentsListTitle(_count),
+                        style: text.h3,
+                      ),
+                    ),
+                    SizedBox(height: space.xs),
+                    for (final Attachment a in kept)
+                      _FileRow(
+                        key: Key('task_attachment_saved_${a.id}'),
+                        name: a.originalName,
+                        sizeBytes: a.sizeBytes,
+                        onRemove: () => setState(() {
+                          _removed = <String>{..._removed, a.id};
+                          _problem = null;
+                        }),
+                      ),
+                    for (int i = 0; i < _staged.length; i++)
+                      _FileRow(
+                        key: Key('task_attachment_staged_$i'),
+                        name: _staged[i].name,
+                        sizeBytes: _staged[i].sizeBytes,
+                        onRemove: () => setState(() {
+                          _staged = <StagedAttachment>[
+                            for (int j = 0; j < _staged.length; j++)
+                              if (j != i) _staged[j],
+                          ];
+                          _problem = null;
+                        }),
+                      ),
+                  ],
                   if (linkCount > 0) ...<Widget>[
                     SizedBox(height: space.lg),
                     Row(
@@ -378,40 +373,6 @@ class _TaskAttachmentsSheetState extends ConsumerState<_TaskAttachmentsSheet> {
                         }),
                       ),
                   ],
-                  if (_count > 0) ...<Widget>[
-                    SizedBox(height: space.lg),
-                    Semantics(
-                      header: true,
-                      child: Text(
-                        AppTexts.attachmentsListTitle(_count),
-                        style: text.h3,
-                      ),
-                    ),
-                    SizedBox(height: space.sm),
-                    for (final Attachment a in kept)
-                      _FileRow(
-                        key: Key('task_attachment_saved_${a.id}'),
-                        name: a.originalName,
-                        sizeBytes: a.sizeBytes,
-                        onRemove: () => setState(() {
-                          _removed = <String>{..._removed, a.id};
-                          _problem = null;
-                        }),
-                      ),
-                    for (int i = 0; i < _staged.length; i++)
-                      _FileRow(
-                        key: Key('task_attachment_staged_$i'),
-                        name: _staged[i].name,
-                        sizeBytes: _staged[i].sizeBytes,
-                        onRemove: () => setState(() {
-                          _staged = <StagedAttachment>[
-                            for (int j = 0; j < _staged.length; j++)
-                              if (j != i) _staged[j],
-                          ];
-                          _problem = null;
-                        }),
-                      ),
-                  ],
                 ],
               ),
             ),
@@ -454,15 +415,12 @@ class _FileRow extends StatelessWidget {
     final text = context.rbText;
     final space = context.rbSpace;
 
-    return Padding(
-      padding: EdgeInsets.only(bottom: space.sm),
-      child: SurfaceCard(
-        padding: EdgeInsets.only(
-          left: space.md,
-          top: space.xs,
-          bottom: space.xs,
-          right: space.xs,
-        ),
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: colors.hairline)),
+      ),
+      child: Padding(
+        padding: EdgeInsets.symmetric(vertical: space.xs),
         child: Row(
           children: <Widget>[
             DecoratedBox(
@@ -510,9 +468,86 @@ class _FileRow extends StatelessWidget {
   }
 }
 
-/// Kartu Penyimpanan (mockup 10); keterangan penuh hanya saat kuota habis.
-class _StorageCard extends StatelessWidget {
-  const _StorageCard({required this.quota});
+/// Area pilih berkas bertepi putus-putus; berubah saat kuota habis.
+class _PickZone extends StatelessWidget {
+  const _PickZone({super.key, required this.storageFull, required this.onTap});
+
+  final bool storageFull;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.rbColors;
+    final text = context.rbText;
+    final space = context.rbSpace;
+    final String title = storageFull
+        ? AppTexts.storageFullTitle
+        : AppTexts.attachmentsPickZone;
+    final String note = storageFull
+        ? AppTexts.storageFullHint
+        : AppTexts.attachmentsPickHint(AttachmentLabels.maxMb);
+
+    return Semantics(
+      button: true,
+      enabled: onTap != null,
+      label: '$title. $note',
+      excludeSemantics: true,
+      onTap: onTap,
+      child: CustomPaint(
+        foregroundPainter: _DashedBorder(colors.border),
+        child: Material(
+          color: colors.tint,
+          borderRadius: RbRadius.card,
+          child: InkWell(
+            borderRadius: RbRadius.card,
+            onTap: onTap,
+            child: Padding(
+              padding: EdgeInsets.all(space.lg),
+              child: Column(
+                children: <Widget>[
+                  Icon(RbIcons.attachment, color: colors.primary),
+                  SizedBox(height: space.xs),
+                  Text(title, style: text.button, textAlign: TextAlign.center),
+                  SizedBox(height: space.xs),
+                  Text(note, style: text.caption, textAlign: TextAlign.center),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _DashedBorder extends CustomPainter {
+  const _DashedBorder(this.color);
+
+  final Color color;
+
+  static const double _dash = 4;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final Paint paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1;
+    final Path path = Path()..addRRect(RbRadius.card.toRRect(Offset.zero & size));
+    for (final metric in path.computeMetrics()) {
+      for (double d = 0; d < metric.length; d += _dash * 2) {
+        canvas.drawPath(metric.extractPath(d, d + _dash), paint);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_DashedBorder oldDelegate) => oldDelegate.color != color;
+}
+
+/// Pemakaian penyimpanan: satu baris teks dan garis tipis.
+class _StorageBar extends StatelessWidget {
+  const _StorageBar({required this.quota});
 
   /// Null bila pemakaian belum diketahui: tampil "–", tanpa angka.
   final AttachmentQuota? quota;
@@ -520,8 +555,6 @@ class _StorageCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.rbColors;
-    final text = context.rbText;
-    final space = context.rbSpace;
     final AttachmentQuota? q = quota;
     final String amount = q == null
         ? AppTexts.storageUnknown
@@ -535,53 +568,25 @@ class _StorageCard extends StatelessWidget {
         ? 1
         : (q.usedBytes / q.limitBytes).clamp(0.0, 1.0);
 
-    return DecoratedBox(
+    return Column(
       key: const Key('task_attachments_storage'),
-      decoration: BoxDecoration(
-        color: colors.tint,
-        borderRadius: RbRadius.input,
-      ),
-      child: Padding(
-        padding: EdgeInsets.all(space.md),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Row(
-              children: <Widget>[
-                Expanded(child: Text(AppTexts.storageLabel, style: text.small)),
-                Text(amount, style: text.button),
-              ],
-            ),
-            SizedBox(height: space.xs),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(4),
-              child: LinearProgressIndicator(
-                value: value,
-                minHeight: 6,
-                color: colors.primary,
-                backgroundColor: colors.card,
-              ),
-            ),
-            if (q != null && q.remainingBytes <= 0) ...<Widget>[
-              SizedBox(height: space.sm),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Icon(
-                    RbIcons.info,
-                    size: RbSize.iconSmall,
-                    color: colors.textSecondary,
-                  ),
-                  SizedBox(width: space.xs),
-                  Expanded(
-                    child: Text(AppTexts.storageFullInfo, style: text.small),
-                  ),
-                ],
-              ),
-            ],
-          ],
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        Text(
+          '${AppTexts.storageLabel} $amount',
+          style: context.rbText.caption,
         ),
-      ),
+        SizedBox(height: context.rbSpace.xs),
+        ClipRRect(
+          borderRadius: RbRadius.pill,
+          child: LinearProgressIndicator(
+            value: value,
+            minHeight: 4,
+            color: colors.primary,
+            backgroundColor: colors.soft,
+          ),
+        ),
+      ],
     );
   }
 }

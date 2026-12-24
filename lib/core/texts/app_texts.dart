@@ -747,13 +747,10 @@ abstract final class AppTexts {
   // Sheet Lampiran pada formulir tugas (mockup P101).
   static const String chipAttachments = 'Lampiran';
   static const String attachmentsTitle = 'Lampiran';
-  static const String attachmentsHintTask =
-      'File, foto, atau tautan untuk tugas ini.';
   static const String attachmentsPickZone = 'Pilih file atau foto';
   static String attachmentsPickHint(int maxMb) =>
       'PDF, gambar, atau dokumen, maks $maxMb MB';
-  static const String attachmentsPickFile = 'Pilih file';
-  static String attachmentsListTitle(int count) => 'Terlampir ($count)';
+  static String attachmentsListTitle(int count) => 'File ($count)';
   static String attachmentsRemove(String name) => 'Hapus lampiran $name';
   static const String attachmentsDone = 'Selesai';
   static const String attachmentsUnsupported =
@@ -808,8 +805,7 @@ abstract final class AppTexts {
   static const String storageLabel = 'Penyimpanan';
   static const String storageUnknown = '–';
   static String storageOf(String used, String limit) => '$used dari $limit';
-  static const String storageFullInfo =
-      'Penyimpanan penuh. Kamu masih bisa menyimpan tautan.';
+  static const String storageFullTitle = 'Penyimpanan penuh';
   static const String storageFullHint =
       'Hapus file lama untuk menambah file baru.';
   static const String linkSaveTitle = 'Simpan tautan';
