@@ -17,7 +17,8 @@ import 'package:relaxplan/features/tasks/ui/task_labels.dart';
 class TimelineBlockCard extends StatelessWidget {
   const TimelineBlockCard({
     super.key,
-    required this.block,
+    required this.task,
+    this.time,
     required this.category,
     required this.onOpen,
     required this.onToggleDone,
@@ -29,7 +30,10 @@ class TimelineBlockCard extends StatelessWidget {
   /// `icon_key` kategori bawaan "Istirahat dan Kesehatan" (Schema ENT-P01).
   static const String restIconKey = 'moon';
 
-  final TimeBlock block;
+  final Task task;
+
+  /// Rentang jam (lihat [rangeOf]); null untuk tugas tanpa jam.
+  final String? time;
 
   /// Kategori tugas; null menampilkan "Tanpa kategori".
   final Category? category;
@@ -48,7 +52,7 @@ class TimelineBlockCard extends StatelessWidget {
   final VoidCallback? onReschedule;
 
   /// Rentang jam, mis. "09.00 - 10.30" (hanya jam mulai bila tanpa selesai).
-  String get rangeText {
+  static String rangeOf(TimeBlock block) {
     final String start = TaskLabels.time(block.start);
     final String? end = block.end;
     return end == null ? start : '$start - ${TaskLabels.time(end)}';
@@ -57,7 +61,6 @@ class TimelineBlockCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      key: Key('block_${block.task.id}'),
       type: MaterialType.transparency,
       child: Semantics(
         button: true,
@@ -78,7 +81,7 @@ class TimelineBlockCard extends StatelessWidget {
   Widget _content(BuildContext context) {
     final colors = context.rbColors;
     final space = context.rbSpace;
-    final Task task = block.task;
+    final String? clock = time;
     final bool rest = category?.iconKey == restIconKey;
     final int? portion = task.portionPercent;
     final List<Widget> marks = _marks(context);
@@ -111,14 +114,13 @@ class TimelineBlockCard extends StatelessWidget {
             spacing: space.md,
             runSpacing: space.xs,
             children: <Widget>[
-              _time(context, icon: rest ? RbIcons.breakTime : null),
+              if (clock != null)
+                _meta(context, clock, icon: rest ? RbIcons.breakTime : null),
               // Kategori istirahat di barisnya sendiri (mockup 18).
               if (rest)
                 SizedBox(width: double.infinity, child: _category(context))
               else
                 _category(context),
-              if (task.source == TaskSource.ai)
-                _meta(context, AppTexts.fromAi, icon: RbIcons.ai),
               if (portion != null)
                 Semantics(
                   label: AppTexts.portionSemantics(portion),
@@ -140,7 +142,7 @@ class TimelineBlockCard extends StatelessWidget {
   Widget _priorityPill(BuildContext context) {
     final colors = context.rbColors;
     final space = context.rbSpace;
-    final String label = TaskLabels.priority(block.task.priority);
+    final String label = TaskLabels.priority(task.priority);
     return Semantics(
       label: AppTexts.priorityChipSemantics(label),
       excludeSemantics: true,
@@ -154,7 +156,7 @@ class TimelineBlockCard extends StatelessWidget {
           context,
           label,
           icon: RbIcons.flagFilled,
-          iconColor: colors.priorityStrip(block.task.priority),
+          iconColor: colors.priorityStrip(task.priority),
         ),
       ),
     );
@@ -215,7 +217,6 @@ class TimelineBlockCard extends StatelessWidget {
   /// Penanda: bentrok, lewat jam tidur, dan status.
   List<Widget> _marks(BuildContext context) {
     final Color warning = context.rbColors.warning;
-    final Task task = block.task;
     return <Widget>[
       if (conflict)
         Semantics(
@@ -251,11 +252,28 @@ class TimelineBlockCard extends StatelessWidget {
     final TextStyle style = context.rbText.body.copyWith(
       fontWeight: FontWeight.w600,
     );
-    return Text(
-      block.task.title,
+    return Text.rich(
+      TextSpan(
+        text: task.title,
+        children: <InlineSpan>[
+          if (task.source == TaskSource.ai)
+            WidgetSpan(
+              alignment: PlaceholderAlignment.middle,
+              child: Padding(
+                padding: EdgeInsets.only(left: context.rbSpace.xs),
+                child: Icon(
+                  RbIcons.ai,
+                  size: RbSize.iconTiny,
+                  color: colors.primary,
+                  semanticLabel: AppTexts.fromAi,
+                ),
+              ),
+            ),
+        ],
+      ),
       maxLines: maxLines,
       overflow: TextOverflow.ellipsis,
-      style: block.task.status == TaskStatus.done
+      style: task.status == TaskStatus.done
           ? style.copyWith(
               decoration: TextDecoration.lineThrough,
               color: colors.textSecondary,
@@ -264,11 +282,7 @@ class TimelineBlockCard extends StatelessWidget {
     );
   }
 
-  Widget _time(BuildContext context, {IconData? icon}) =>
-      _meta(context, rangeText, icon: icon);
-
   Widget _checkbox() {
-    final Task task = block.task;
     final bool isDone = task.status == TaskStatus.done;
     return TaskCheckbox(
       checked: isDone,
@@ -287,11 +301,11 @@ class TimelineBlockCard extends StatelessWidget {
     return <Widget>[
       Semantics(
         button: true,
-        label: AppTexts.rescheduleBlockSemantics(block.task.title),
+        label: AppTexts.rescheduleBlockSemantics(task.title),
         excludeSemantics: true,
         onTap: reschedule,
         child: TextButton(
-          key: Key('reschedule_${block.task.id}'),
+          key: Key('reschedule_${task.id}'),
           onPressed: reschedule,
           child: const Text(AppTexts.rescheduleBlock),
         ),

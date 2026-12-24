@@ -141,6 +141,9 @@ abstract final class RbSize {
   /// Ikon penanda bentrok pada sel `MonthGrid` (SCR-P25).
   static const double monthMarker = 14;
 
+  /// Lingkaran angka tanggal pada `MonthGrid` (mockup 19).
+  static const double monthDayPill = 32;
+
   /// Jadwal minggu (mockup 13): aksen kiri blok, lebar minimal pemilih
   /// Minggu/Bulan, dan lebar layar minimal untuk blok berdampingan.
   static const double timelineAccent = 4;

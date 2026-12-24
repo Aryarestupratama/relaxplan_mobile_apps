@@ -114,7 +114,9 @@ class DayAgendaView extends ConsumerWidget {
     void reschedule(Task task) => unawaited(openTaskForm(context, task: task));
 
     Widget card(TimeBlock block) => TimelineBlockCard(
-      block: block,
+      key: Key('block_${block.task.id}'),
+      task: block.task,
+      time: TimelineBlockCard.rangeOf(block),
       category: categoryOf(block.task),
       onOpen: () =>
           unawaited(context.push(AppRoutes.taskDetailPath(block.task.id))),

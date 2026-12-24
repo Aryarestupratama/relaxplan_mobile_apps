@@ -4,12 +4,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:relaxplan/core/config/app_constants.dart';
+import 'package:relaxplan/core/db/app_database.dart';
 import 'package:relaxplan/core/db/db_providers.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
 import 'package:relaxplan/core/time/day_clock.dart';
 import 'package:relaxplan/core/time/floating_time.dart';
+import 'package:relaxplan/features/categories/state/category_providers.dart';
+import 'package:relaxplan/features/events/state/event_reminder_providers.dart';
+import 'package:relaxplan/features/schedule/state/day_events.dart';
 import 'package:relaxplan/features/schedule/state/month_model.dart';
 import 'package:relaxplan/features/schedule/state/schedule_providers.dart';
 import 'package:relaxplan/features/schedule/state/schedule_view.dart';
@@ -18,15 +22,16 @@ import 'package:relaxplan/features/schedule/ui/month_day_list.dart';
 import 'package:relaxplan/features/schedule/ui/month_picker_button.dart';
 import 'package:relaxplan/features/schedule/ui/schedule_app_bar.dart';
 import 'package:relaxplan/features/schedule/ui/schedule_labels.dart';
+import 'package:relaxplan/features/schedule/ui/schedule_search_field.dart';
 import 'package:relaxplan/features/schedule/ui/schedule_view_switch.dart';
 import 'package:relaxplan/features/settings/state/settings_providers.dart';
 import 'package:relaxplan/features/tasks/state/task_providers.dart';
 import 'package:relaxplan/shared/widgets/error_alert.dart';
 import 'package:relaxplan/shared/widgets/month_grid.dart';
-import 'package:relaxplan/shared/widgets/surface_card.dart';
+import 'package:relaxplan/shared/widgets/week_strip.dart';
 
-/// Jadwal: bulan (SCR-P25, FR-P021; mockup 14). Bulan dan "Minggu | Bulan"
-/// di satu baris, kisi tanggal di dalam kartu (geser mendatar untuk ganti
+/// Jadwal: bulan (SCR-P25, FR-P021; mockup 19). Kolom cari, lalu bulan dan "Minggu | Bulan"
+/// di satu baris, kisi tanggal (geser mendatar untuk ganti
 /// bulan; judul bulan membuka pemilih tanggal), lalu judul dengan jumlah
 /// tugas dan daftar tugas hari terpilih. Hari
 /// terpilih bermula pada "hari ini" menurut `DayClock` (RULE-P033). Semua
@@ -81,6 +86,11 @@ class _MonthScreenState extends ConsumerState<MonthScreen> {
     final DateTime selected = _picked ?? today;
     final AsyncValue<MonthData> data = ref.watch(monthDataProvider(selected));
 
+    final List<Task> tasks = ref.watch(tasksProvider).value ?? const <Task>[];
+    final Map<String, Category> categories = ref.watch(categoryMapProvider);
+    final List<EventReminder> events =
+        ref.watch(eventRemindersProvider).value ?? const <EventReminder>[];
+
     return Scaffold(
       appBar: buildScheduleAppBar(context, ScheduleView.month),
       body: data.when(
@@ -96,6 +106,15 @@ class _MonthScreenState extends ConsumerState<MonthScreen> {
         ),
         data: (MonthData month) => ListView(
           children: <Widget>[
+            Padding(
+              padding: EdgeInsets.fromLTRB(
+                space.screenPadding,
+                space.xs,
+                space.screenPadding,
+                0,
+              ),
+              child: const ScheduleSearchField(),
+            ),
             Padding(
               padding: EdgeInsets.symmetric(
                 horizontal: space.screenPadding,
@@ -116,7 +135,7 @@ class _MonthScreenState extends ConsumerState<MonthScreen> {
               ),
             ),
             Padding(
-              padding: EdgeInsets.symmetric(horizontal: space.screenPadding),
+              padding: EdgeInsets.symmetric(horizontal: space.sm),
               // Geser mendatar mengganti bulan; TalkBack lewat aksi khusus.
               child: Semantics(
                 customSemanticsActions: <CustomSemanticsAction, VoidCallback>{
@@ -137,23 +156,26 @@ class _MonthScreenState extends ConsumerState<MonthScreen> {
                       _shiftMonth(month.selected, today, velocity < 0 ? 1 : -1);
                     }
                   },
-                  child: SurfaceCard(
-                    padding: EdgeInsets.symmetric(vertical: space.sm),
-                    child: MonthGrid(
-                      weekdayLabels: _weekdayLabels(month),
-                      weeks: _gridWeeks(month, today),
-                      onSelected: (int week, int day) =>
-                          _select(month.weeks[week][day].date),
-                    ),
+                  child: MonthGrid(
+                    weekdayLabels: _weekdayLabels(month),
+                    weeks: _gridWeeks(month, today, tasks, categories, events),
+                    onSelected: (int week, int day) =>
+                        _select(month.weeks[week][day].date),
                   ),
                 ),
               ),
+            ),
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: space.screenPadding),
+              child: Divider(color: context.rbColors.hairline),
             ),
             DayTitleRow(
               todayKey: const Key('month_today'),
               selected: month.selected,
               countLabel: AppTexts.scheduleTaskCount(
-                month.agenda.blocks.length + month.agenda.untimed.length,
+                month.agenda.blocks.length +
+                    month.agenda.untimed.length +
+                    eventsOn(events, month.agenda.date).length,
               ),
               showToday:
                   FloatingTime.formatDate(month.selected) !=
@@ -162,6 +184,7 @@ class _MonthScreenState extends ConsumerState<MonthScreen> {
             ),
             MonthDayList(
               agenda: month.agenda,
+              events: eventsOn(events, month.agenda.date),
               isToday:
                   FloatingTime.formatDate(month.selected) ==
                   FloatingTime.formatDate(today),
@@ -177,35 +200,68 @@ class _MonthScreenState extends ConsumerState<MonthScreen> {
       ScheduleLabels.weekdayShort(day.date),
   ];
 
-  List<List<MonthGridDay?>> _gridWeeks(MonthData month, DateTime today) {
+  List<List<MonthGridDay?>> _gridWeeks(
+    MonthData month,
+    DateTime today,
+    List<Task> tasks,
+    Map<String, Category> categories,
+    List<EventReminder> events,
+  ) {
+    final colors = context.rbColors;
     final String todayText = FloatingTime.formatDate(today);
     final String selectedText = FloatingTime.formatDate(month.selected);
+
+    Color dotColor(Task task) {
+      final Category? cat = categories[task.categoryId];
+      return cat == null ? colors.primary : colors.categoryDot(cat.colorKey);
+    }
+
+    MonthGridDay cell(MonthDay day) {
+      final bool hasEvent = eventsOn(events, day.dateText).isNotEmpty;
+      final String label = ScheduleLabels.daySemantics(
+        day.date,
+        day.taskCount,
+        hasConflict: day.hasConflict,
+      );
+      return MonthGridDay(
+        dayNumber: '${day.date.day}',
+        taskCount: day.taskCount,
+        isToday: day.dateText == todayText,
+        isSelected: day.dateText == selectedText,
+        hasConflict: day.hasConflict,
+        hasEvent: hasEvent,
+        semanticsLabel: hasEvent
+            ? '$label, ${AppTexts.scheduleDayEvent}'
+            : label,
+        dotColors: <Color>[
+          for (final Task task
+              in tasks
+                  .where((Task t) => t.dueDate == day.dateText)
+                  .take(WeekStrip.maxDots))
+            dotColor(task),
+        ],
+      );
+    }
+
+    // Sel bulan lain hanya tampil di awal kisi; di akhir dikosongkan.
     return <List<MonthGridDay?>>[
       for (final List<MonthDay> week in month.weeks)
         <MonthGridDay?>[
           for (final MonthDay day in week)
-            day.inMonth
-                ? MonthGridDay(
-                    dayNumber: '${day.date.day}',
-                    taskCount: day.taskCount,
-                    isToday: day.dateText == todayText,
-                    isSelected: day.dateText == selectedText,
-                    hasConflict: day.hasConflict,
-                    semanticsLabel: ScheduleLabels.daySemantics(
-                      day.date,
-                      day.taskCount,
-                      hasConflict: day.hasConflict,
-                    ),
-                  )
-                : MonthGridDay(
-                    dayNumber: '${day.date.day}',
-                    taskCount: 0,
-                    isToday: false,
-                    isSelected: false,
-                    hasConflict: false,
-                    semanticsLabel: '',
-                    isOutside: true,
-                  ),
+            if (day.inMonth)
+              cell(day)
+            else if (day.date.isBefore(month.month))
+              MonthGridDay(
+                dayNumber: '${day.date.day}',
+                taskCount: 0,
+                isToday: false,
+                isSelected: false,
+                hasConflict: false,
+                semanticsLabel: '',
+                isOutside: true,
+              )
+            else
+              null,
         ],
     ];
   }

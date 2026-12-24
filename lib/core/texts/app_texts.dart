@@ -1589,6 +1589,7 @@ abstract final class AppTexts {
   static String rescheduleBlockSemantics(String title) =>
       'Atur ulang waktu $title';
   static const String scheduleDayConflict = 'ada bentrok';
+  static const String scheduleDayEvent = 'ada acara';
   static const String weekStripLabel = 'Pilih tanggal';
   static const String scheduleAllDayTitle = 'Tanpa jam tertentu';
   static const String scheduleEmptyTitle = 'Belum ada tugas di hari ini';

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
@@ -15,7 +17,15 @@ class MonthGridDay {
     required this.hasConflict,
     required this.semanticsLabel,
     this.isOutside = false,
+    this.dotColors = const <Color>[],
+    this.hasEvent = false,
   });
+
+  /// Warna titik per tugas (kategori); kosong memakai `primary`.
+  final List<Color> dotColors;
+
+  /// Ada acara; tampil sebagai belah ketupat bila tidak ada titik tugas.
+  final bool hasEvent;
 
   /// Sel bulan lain (mis. 30 November di kisi Desember, mockup 14): angka
   /// abu-abu tanpa penanda, tidak bisa diketuk, dan tidak dibacakan.
@@ -153,60 +163,67 @@ class _MonthCell extends StatelessWidget {
         borderRadius: RbRadius.card,
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: RbSize.touchTarget),
-          child: Padding(
-            padding: EdgeInsets.symmetric(vertical: space.xs),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                Container(
-                  constraints: const BoxConstraints(
-                    minWidth: RbSize.weekDayPill,
-                    minHeight: RbSize.weekDayPill,
-                  ),
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: fill,
-                    borderRadius: RbRadius.pill,
-                  ),
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(
-                      data.dayNumber,
-                      style: text.body.copyWith(color: ink, fontWeight: weight),
-                    ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Container(
+                constraints: const BoxConstraints(
+                  minWidth: RbSize.monthDayPill,
+                  minHeight: RbSize.monthDayPill,
+                ),
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: fill,
+                  borderRadius: RbRadius.pill,
+                ),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    data.dayNumber,
+                    style: text.body.copyWith(color: ink, fontWeight: weight),
                   ),
                 ),
-                SizedBox(height: space.xs),
-                SizedBox(
-                  height: RbSize.monthMarker,
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: <Widget>[
-                      for (int i = 0; i < dots; i++)
-                        Container(
+              ),
+              SizedBox(
+                height: RbSize.monthMarker,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: <Widget>[
+                    for (int i = 0; i < dots; i++)
+                      Container(
+                        width: RbSize.weekDot,
+                        height: RbSize.weekDot,
+                        margin: EdgeInsets.symmetric(horizontal: space.xs / 4),
+                        decoration: BoxDecoration(
+                          color: i < data.dotColors.length
+                              ? data.dotColors[i]
+                              : colors.primary,
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                    // Penanda ada di bawah pil, jadi warnanya tidak
+                    // ikut berubah saat terpilih.
+                    if (dots == 0 && data.hasEvent)
+                      Transform.rotate(
+                        angle: math.pi / 4,
+                        child: Container(
                           width: RbSize.weekDot,
                           height: RbSize.weekDot,
-                          margin: EdgeInsets.symmetric(
-                            horizontal: space.xs / 4,
-                          ),
-                          decoration: BoxDecoration(
-                            color: selected ? colors.onPrimary : colors.primary,
-                            shape: BoxShape.circle,
-                          ),
+                          color: colors.primary,
                         ),
-                      if (data.hasConflict) ...<Widget>[
-                        SizedBox(width: space.xs / 2),
-                        Icon(
-                          RbIcons.clock,
-                          size: RbSize.monthMarker,
-                          color: colors.warning,
-                        ),
-                      ],
+                      ),
+                    if (data.hasConflict) ...<Widget>[
+                      SizedBox(width: space.xs / 2),
+                      Icon(
+                        RbIcons.clock,
+                        size: RbSize.monthMarker,
+                        color: colors.warning,
+                      ),
                     ],
-                  ),
+                  ],
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),

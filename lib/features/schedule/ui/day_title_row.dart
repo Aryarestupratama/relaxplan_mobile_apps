@@ -46,7 +46,7 @@ class DayTitleRow extends StatelessWidget {
             header: true,
             child: Text(
               ScheduleLabels.dayHeading(selected),
-              style: context.rbText.h2,
+              style: context.rbText.h3,
             ),
           ),
           Row(
