@@ -792,8 +792,9 @@ abstract final class AppTexts {
   static String _thousands(int value) => value < 1000
       ? '$value'
       : '${value ~/ 1000}.${(value % 1000).toString().padLeft(3, '0')}';
-  static const String noteSheetHint = 'Tulis hal penting soal tugas ini.';
-  static const String noteSheetLabel = 'Catatan tugas';
+  static const String noteAttachRow = 'Lampirkan dokumen';
+  static const String noteLinkRow = 'Hubungkan ke catatan';
+  static const String noteLinkedLabel = 'Terhubung ke catatan';
   static const String noteSheetFieldHint =
       'Misalnya: butuh data praktikum dan 3 grafik';
   static String chipSubtasksCount(int count) => '$count subtugas';

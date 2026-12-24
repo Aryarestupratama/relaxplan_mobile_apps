@@ -457,6 +457,8 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
       initial: _description.text,
       taskId: widget.task?.id,
       noteLinks: _noteLinks,
+      savedAttachments: _savedAttachments,
+      attachments: _attachments,
     );
     if (result == null || !mounted) {
       return;
@@ -464,6 +466,7 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
     setState(() {
       _description.text = result.text;
       _noteLinks = result.noteLinks;
+      _attachments = result.attachments;
     });
   }
 

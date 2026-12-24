@@ -213,12 +213,25 @@ void main() {
     tester,
   ) async {
     TaskNoteResult? result;
-    await _pump(
-      tester,
-      (context) => TextButton(
-        onPressed: () async =>
-            result = await showTaskNoteSheet(context, initial: 'Awal'),
-        child: const Text('buka'),
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          notesProvider.overrideWith((ref) => Stream.value(const <Note>[])),
+        ],
+        child: MaterialApp(
+          theme: RbTheme.light(),
+          home: Builder(
+            builder: (context) => Scaffold(
+              body: TextButton(
+                onPressed: () async => result = await showTaskNoteSheet(
+                  context,
+                  initial: 'Awal',
+                ),
+                child: const Text('buka'),
+              ),
+            ),
+          ),
+        ),
       ),
     );
     await tester.tap(find.text('buka'));
