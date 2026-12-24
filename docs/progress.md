@@ -80,6 +80,7 @@ Simpan 5 entri terakhir, satu baris pendek tiap entri. Entri lama dipindah ke `a
 
 | Tanggal | Ringkasan |
 |---|---|
+| 2026-12-25 | Dialog Hapus akun sesuai mockup 42 (UI, kolom sandi tetap); belum di-analyze/test. |
 | 2026-12-25 | Kategori saya dan sheet Kategori baru sesuai mockup 40-41 (UI); belum di-analyze/test. |
 | 2026-12-25 | Layar Ubah profil sesuai mockup 39 (UI); belum di-analyze/test. |
 | 2026-12-25 | Layar Tema dan Tidur & istirahat sesuai mockup 37-38 (UI); belum di-analyze/test. |

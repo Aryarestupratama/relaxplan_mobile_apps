@@ -88,28 +88,16 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
         // Elevasi 0 agar Material 3 tidak menambah tint pada latar putih.
         elevation: 0,
         shape: const RoundedRectangleBorder(borderRadius: RbRadius.panel),
+        insetPadding: EdgeInsets.all(space.xl),
         child: SingleChildScrollView(
           padding: EdgeInsets.all(space.xl),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              Align(
-                alignment: Alignment.centerLeft,
-                child: Container(
-                  width: RbSize.sleepDialogIconTile,
-                  height: RbSize.sleepDialogIconTile,
-                  decoration: BoxDecoration(
-                    color: colors.soft,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(RbIcons.warning, color: colors.primary),
-                ),
-              ),
-              SizedBox(height: space.lg),
               Semantics(
                 header: true,
-                child: Text(AppTexts.deleteAccountTitle, style: text.h2),
+                child: Text(AppTexts.deleteAccountTitle, style: text.h3),
               ),
               SizedBox(height: space.sm),
               Text(
@@ -151,11 +139,24 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
               SizedBox(height: space.sm),
               OutlinedButton(
                 key: const Key('delete_account_button'),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: colors.danger,
-                  side: BorderSide(color: colors.danger),
-                  minimumSize: const Size.fromHeight(RbSize.touchTarget),
-                ),
+                style:
+                    OutlinedButton.styleFrom(
+                      foregroundColor: colors.danger,
+                      disabledForegroundColor: colors.danger.withValues(
+                        alpha: 0.6,
+                      ),
+                      minimumSize: const Size.fromHeight(RbSize.touchTarget),
+                    ).copyWith(
+                      side: WidgetStateProperty.resolveWith(
+                        (states) => BorderSide(
+                          color: colors.danger.withValues(
+                            alpha: states.contains(WidgetState.disabled)
+                                ? 0.3
+                                : 0.6,
+                          ),
+                        ),
+                      ),
+                    ),
                 onPressed: (_ready && !_submitting) ? _submit : null,
                 child: Text(
                   _submitting
