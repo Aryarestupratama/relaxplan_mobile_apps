@@ -85,9 +85,9 @@ abstract final class RbIcons {
   // Jadwal (SCR-P24, SCR-P26): pemilih tampilan dan geser minggu.
   static const IconData viewPicker = LucideIcons.layoutGrid;
   static const IconData viewWeek = LucideIcons.calendar;
-  static const IconData viewList = LucideIcons.listTodo;
-  static const IconData viewEisenhower = LucideIcons.layoutGrid;
-  static const IconData viewKanban = LucideIcons.squareKanban;
+  static const IconData viewList = LucideIcons.list;
+  static const IconData viewEisenhower = LucideIcons.grid2x2;
+  static const IconData viewKanban = LucideIcons.columns3;
   static const IconData play = LucideIcons.play;
   static const IconData stop = LucideIcons.square;
   static const IconData wave = LucideIcons.audioLines;

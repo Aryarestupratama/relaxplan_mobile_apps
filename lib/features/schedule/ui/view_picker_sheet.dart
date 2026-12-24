@@ -78,7 +78,7 @@ class _ViewOptionsState extends State<_ViewOptions> {
                     AppTexts.viewListLabel,
                     AppTexts.viewListHint,
                   ),
-                  SizedBox(height: space.sm),
+                  Divider(height: space.sm, color: colors.hairline),
                   _card(
                     ViewOption.schedule,
                     const Key('view_option_schedule'),
@@ -87,7 +87,7 @@ class _ViewOptionsState extends State<_ViewOptions> {
                     AppTexts.viewScheduleLabel,
                     AppTexts.viewScheduleHint,
                   ),
-                  SizedBox(height: space.sm),
+                  Divider(height: space.sm, color: colors.hairline),
                   _card(
                     ViewOption.eisenhower,
                     const Key('view_option_eisenhower'),
@@ -96,7 +96,7 @@ class _ViewOptionsState extends State<_ViewOptions> {
                     AppTexts.viewEisenhowerLabel,
                     AppTexts.viewEisenhowerHint,
                   ),
-                  SizedBox(height: space.sm),
+                  Divider(height: space.sm, color: colors.hairline),
                   _card(
                     ViewOption.kanban,
                     const Key('view_option_kanban'),
@@ -134,6 +134,7 @@ class _ViewOptionsState extends State<_ViewOptions> {
       iconBackground: background,
       title: title,
       hint: hint,
+      flat: true,
       selected: _selected == option,
       onTap: option.available ? () => setState(() => _selected = option) : null,
     );

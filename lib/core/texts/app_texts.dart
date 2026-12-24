@@ -1599,14 +1599,13 @@ abstract final class AppTexts {
   static const String viewWeekLabel = 'Minggu';
   static const String viewMonthLabel = 'Bulan';
   static const String viewListLabel = 'Daftar';
-  static const String viewListHint = 'Semua tugas dalam satu daftar.';
+  static const String viewListHint = 'Semua tugas dengan cari dan filter';
   static const String viewScheduleLabel = 'Jadwal';
-  static const String viewScheduleHint = 'Tugas berdasarkan jam dan hari.';
+  static const String viewScheduleHint = 'Tugas berdasarkan jam dan hari';
   static const String viewEisenhowerLabel = 'Eisenhower';
-  static const String viewEisenhowerHint =
-      'Dikelompokkan penting dan mendesak.';
+  static const String viewEisenhowerHint = 'Penting dan mendesak';
   static const String viewKanbanLabel = 'Kanban';
-  static const String viewKanbanHint = 'Dipindahkan antar status.';
+  static const String viewKanbanHint = 'Pindah antar status';
   static const String viewSoon = 'Segera hadir';
   static const String viewApply = 'Terapkan tampilan';
   static const String weekPrevious = 'Minggu sebelumnya';

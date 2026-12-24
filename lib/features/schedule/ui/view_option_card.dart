@@ -22,6 +22,7 @@ class ViewOptionCard extends StatelessWidget {
     required this.selected,
     this.onTap,
     this.badge,
+    this.flat = false,
   });
 
   final IconData icon;
@@ -36,6 +37,10 @@ class ViewOptionCard extends StatelessWidget {
   /// Chip kecil di samping judul, mis. "Bawaan" (sheet Tampilan Jadwal).
   final String? badge;
 
+  /// Gaya baris datar sheet "Pilih tampilan": tanpa garis tepi dan kotak
+  /// ikon; yang terpilih berlatar lavender dan bercentang.
+  final bool flat;
+
   @override
   Widget build(BuildContext context) {
     final colors = context.rbColors;
@@ -43,6 +48,9 @@ class ViewOptionCard extends StatelessWidget {
     final space = context.rbSpace;
     final VoidCallback? tap = onTap;
     final bool enabled = tap != null;
+    final TextStyle titleStyle = flat
+        ? text.h3.copyWith(fontSize: 16)
+        : text.h3;
 
     return Semantics(
       button: true,
@@ -62,39 +70,46 @@ class ViewOptionCard extends StatelessWidget {
           decoration: BoxDecoration(
             color: selected ? colors.soft : colors.card,
             borderRadius: RbRadius.card,
-            border: Border.all(
-              color: selected ? colors.primary : colors.border,
-              width: selected ? RbSize.borderWidthSelected : RbSize.borderWidth,
-            ),
+            border: flat
+                ? null
+                : Border.all(
+                    color: selected ? colors.primary : colors.border,
+                    width: selected
+                        ? RbSize.borderWidthSelected
+                        : RbSize.borderWidth,
+                  ),
           ),
           child: Row(
             children: <Widget>[
-              Container(
-                width: RbSize.settingsIconBox,
-                height: RbSize.settingsIconBox,
-                decoration: BoxDecoration(
-                  color: selected ? colors.card : iconBackground,
-                  borderRadius: RbRadius.card,
+              if (flat)
+                Icon(icon, size: RbSize.iconSmall, color: colors.primary)
+              else
+                Container(
+                  width: RbSize.settingsIconBox,
+                  height: RbSize.settingsIconBox,
+                  decoration: BoxDecoration(
+                    color: selected ? colors.card : iconBackground,
+                    borderRadius: RbRadius.card,
+                  ),
+                  child: Icon(icon, size: RbSize.icon, color: colors.primary),
                 ),
-                child: Icon(icon, size: RbSize.icon, color: colors.primary),
-              ),
               SizedBox(width: space.md),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     if (badge == null)
-                      Text(title, style: text.h3)
+                      Text(title, style: titleStyle)
                     else
                       Wrap(
                         spacing: space.sm,
                         crossAxisAlignment: WrapCrossAlignment.center,
                         children: <Widget>[
-                          Text(title, style: text.h3),
+                          Text(title, style: titleStyle),
                           AppChip(label: badge!, dense: true),
                         ],
                       ),
-                    Text(hint, style: text.small),
+                    Text(hint, style: flat ? text.caption : text.small),
                     if (!enabled) ...<Widget>[
                       SizedBox(height: space.xs),
                       const AppChip(label: AppTexts.viewSoon, dense: true),
@@ -104,7 +119,14 @@ class ViewOptionCard extends StatelessWidget {
               ),
               if (enabled) ...<Widget>[
                 SizedBox(width: space.sm),
-                _RadioMark(selected: selected),
+                if (!flat)
+                  _RadioMark(selected: selected)
+                else if (selected)
+                  Icon(
+                    RbIcons.check,
+                    size: RbSize.iconSmall,
+                    color: colors.primary,
+                  ),
               ],
             ],
           ),

@@ -71,7 +71,6 @@ class _ImportanceBodyState extends State<_ImportanceBody> {
       Key key,
       IconData icon,
       String title,
-      String hint,
       bool selected,
       VoidCallback onTap,
     ) => Expanded(
@@ -80,22 +79,31 @@ class _ImportanceBodyState extends State<_ImportanceBody> {
         selected: selected,
         child: SurfaceCard(
           key: key,
-          color: selected ? colors.soft : null,
-          borderColor: selected ? colors.primary : null,
+          color: selected ? colors.softLavender : null,
+          borderColor: selected ? colors.primary : colors.hairline,
+          padding: EdgeInsets.symmetric(
+            horizontal: space.sm,
+            vertical: space.md,
+          ),
           onTap: onTap,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
             children: <Widget>[
-              Row(
-                children: <Widget>[
-                  Icon(icon, color: colors.primary),
-                  const Spacer(),
-                  if (selected)
-                    const Icon(RbIcons.ruleMet, size: RbSize.iconSmall),
-                ],
+              Icon(icon, size: RbSize.iconSmall, color: colors.primary),
+              SizedBox(width: space.sm),
+              Flexible(
+                child: Text(
+                  title,
+                  style: text.small.copyWith(
+                    color: colors.text,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
               ),
-              Text(title, style: text.h3),
-              Text(hint, style: text.small),
+              if (selected) ...<Widget>[
+                SizedBox(width: space.xs),
+                const Icon(RbIcons.check, size: RbSize.iconStatus),
+              ],
             ],
           ),
         ),
@@ -105,7 +113,16 @@ class _ImportanceBodyState extends State<_ImportanceBody> {
     Widget question(String label, List<Widget> options) => Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Semantics(header: true, child: Text(label, style: text.h3)),
+        Semantics(
+          header: true,
+          child: Text(
+            label,
+            style: text.small.copyWith(
+              color: colors.text,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
         SizedBox(height: space.sm),
         IntrinsicHeight(
           child: Row(
@@ -137,7 +154,6 @@ class _ImportanceBodyState extends State<_ImportanceBody> {
               const Key('important_yes'),
               RbIcons.flag,
               AppTexts.importanceYes,
-              AppTexts.importanceYesHint,
               _important,
               () => setState(() => _important = true),
             ),
@@ -145,7 +161,6 @@ class _ImportanceBodyState extends State<_ImportanceBody> {
               const Key('important_no'),
               RbIcons.radioOff,
               AppTexts.importanceNo,
-              AppTexts.importanceNoHint,
               !_important,
               () => setState(() => _important = false),
             ),
@@ -156,7 +171,6 @@ class _ImportanceBodyState extends State<_ImportanceBody> {
               const Key('urgent_yes'),
               RbIcons.clock,
               AppTexts.urgentYes,
-              AppTexts.urgentYesHint,
               _urgent,
               () => setState(() => _urgent = true),
             ),
@@ -164,37 +178,56 @@ class _ImportanceBodyState extends State<_ImportanceBody> {
               const Key('urgent_no'),
               RbIcons.calendar,
               AppTexts.urgentNo,
-              AppTexts.urgentNoHint,
               !_urgent,
               () => setState(() => _urgent = false),
             ),
           ]),
           SizedBox(height: space.lg),
+          Divider(color: colors.hairline),
           Semantics(
+            key: const Key('importance_result'),
             liveRegion: true,
             container: true,
-            child: SurfaceCard(
-              key: const Key('importance_result'),
-              color: colors.softPeach,
-              child: Row(
-                children: <Widget>[
-                  Icon(quadrantIcon(q), color: colors.primary),
-                  SizedBox(width: space.md),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        Text(AppTexts.importanceResultLead, style: text.small),
-                        Text(quadrantName(q), style: text.h3),
-                        Text(quadrantHint(q), style: text.small),
-                      ],
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(AppTexts.importanceResultLead, style: text.caption),
+                SizedBox(height: space.sm),
+                Row(
+                  children: <Widget>[
+                    Container(
+                      padding: EdgeInsets.all(space.sm),
+                      decoration: BoxDecoration(
+                        color: colors.softLavender,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        quadrantIcon(q),
+                        size: RbSize.iconSmall,
+                        color: colors.primary,
+                      ),
                     ),
+                    SizedBox(width: space.md),
+                    Expanded(
+                      child: Text(
+                        quadrantName(q),
+                        style: text.h3.copyWith(fontSize: 16),
+                      ),
+                    ),
+                  ],
+                ),
+                Padding(
+                  // Sejajar dengan nama kuadran (ikon + jarak).
+                  padding: EdgeInsets.only(
+                    left: RbSize.iconSmall + space.sm * 2 + space.md,
+                    top: space.xs,
                   ),
-                ],
-              ),
+                  child: Text('${quadrantHint(q)}.', style: text.small),
+                ),
+              ],
             ),
           ),
-          SizedBox(height: space.md),
+          Divider(color: colors.hairline),
           Align(
             alignment: Alignment.centerLeft,
             child: TextButton(
