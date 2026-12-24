@@ -10,10 +10,14 @@ class CategoryIconBox extends StatelessWidget {
     super.key,
     required this.colorKey,
     required this.iconKey,
+    this.tinted = false,
   });
 
   final String colorKey;
   final String iconKey;
+
+  /// Ikon mengikuti warna kategori (daftar mockup 40).
+  final bool tinted;
 
   @override
   Widget build(BuildContext context) {
@@ -28,7 +32,7 @@ class CategoryIconBox extends StatelessWidget {
       child: Icon(
         RbIcons.category(iconKey),
         size: RbSize.iconSmall,
-        color: colors.primary,
+        color: tinted ? colors.categoryDot(colorKey) : colors.primary,
       ),
     );
   }

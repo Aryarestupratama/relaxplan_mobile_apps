@@ -13,7 +13,6 @@ import 'package:relaxplan/features/categories/ui/category_icon_box.dart';
 import 'package:relaxplan/shared/widgets/app_bottom_sheet.dart';
 import 'package:relaxplan/shared/widgets/input_field.dart';
 import 'package:relaxplan/shared/widgets/snack.dart';
-import 'package:relaxplan/shared/widgets/surface_card.dart';
 
 /// Sheet kategori baru atau ubah (mockup 41, FR-P034). Kategori bawaan hanya
 /// dapat diganti ikonnya (Schema ENT-P01).
@@ -129,6 +128,12 @@ class _CategoryFormSheetState extends ConsumerState<CategoryFormSheet> {
       ...CategoryFormSheet.iconKeys,
     ];
 
+    final Widget divider = Divider(
+      height: RbSize.borderWidth,
+      thickness: RbSize.borderWidth,
+      color: colors.hairline,
+    );
+
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
@@ -157,26 +162,18 @@ class _CategoryFormSheetState extends ConsumerState<CategoryFormSheet> {
                   SizedBox(height: space.md),
                   Text(AppTexts.categoryColorLabel, style: label),
                   SizedBox(height: space.xs),
-                  LayoutBuilder(
-                    builder: (context, constraints) {
-                      final double width =
-                          (constraints.maxWidth - space.sm) / 2;
-                      return Wrap(
-                        spacing: space.sm,
-                        runSpacing: space.sm,
-                        children: <Widget>[
-                          for (final String key in CategoryFormSheet.colorKeys)
-                            SizedBox(
-                              width: width,
-                              child: _ColorOption(
-                                colorKey: key,
-                                selected: key == _colorKey,
-                                onTap: () => setState(() => _colorKey = key),
-                              ),
-                            ),
-                        ],
-                      );
-                    },
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      for (final String key in CategoryFormSheet.colorKeys)
+                        Expanded(
+                          child: _ColorOption(
+                            colorKey: key,
+                            selected: key == _colorKey,
+                            onTap: () => setState(() => _colorKey = key),
+                          ),
+                        ),
+                    ],
                   ),
                 ],
                 SizedBox(height: space.md),
@@ -197,8 +194,10 @@ class _CategoryFormSheetState extends ConsumerState<CategoryFormSheet> {
                 SizedBox(height: space.md),
                 Text(AppTexts.categoryPreviewLabel, style: label),
                 SizedBox(height: space.xs),
-                SurfaceCard(
+                divider,
+                Padding(
                   key: const Key('category_preview'),
+                  padding: EdgeInsets.symmetric(vertical: space.md),
                   child: Row(
                     children: <Widget>[
                       CategoryIconBox(colorKey: _colorKey, iconKey: _iconKey),
@@ -206,7 +205,9 @@ class _CategoryFormSheetState extends ConsumerState<CategoryFormSheet> {
                       Expanded(
                         child: Text(
                           name.isEmpty ? AppTexts.categoryNameLabel : name,
-                          style: text.body,
+                          style: text.body.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                       ),
                       SizedBox(width: space.sm),
@@ -217,10 +218,12 @@ class _CategoryFormSheetState extends ConsumerState<CategoryFormSheet> {
                     ],
                   ),
                 ),
+                divider,
               ],
             ),
           ),
         ),
+        divider,
         Padding(
           padding: EdgeInsets.all(space.screenPadding),
           child: SizedBox(
@@ -252,52 +255,46 @@ class _ColorOption extends StatelessWidget {
   Widget build(BuildContext context) {
     final space = context.rbSpace;
     final colors = context.rbColors;
+    final Color fill = colors.categoryBackground(colorKey);
 
     return MergeSemantics(
       child: Semantics(
         button: true,
         selected: selected,
-        child: Material(
-          color: selected ? colors.soft : colors.card,
-          shape: RoundedRectangleBorder(
-            borderRadius: RbRadius.input,
-            side: BorderSide(color: selected ? colors.primary : colors.border),
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            key: Key('category_color_$colorKey'),
-            onTap: onTap,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: RbSize.touchTarget),
-              child: Padding(
-                padding: EdgeInsets.all(space.sm),
-                child: Row(
-                  children: <Widget>[
-                    Container(
-                      width: RbSize.iconSmall,
-                      height: RbSize.iconSmall,
-                      decoration: BoxDecoration(
-                        color: colors.categoryBackground(colorKey),
-                        shape: BoxShape.circle,
-                        border: Border.all(color: colors.categoryDot(colorKey)),
-                      ),
+        child: InkWell(
+          key: Key('category_color_$colorKey'),
+          onTap: onTap,
+          borderRadius: RbRadius.input,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              minHeight: RbSize.touchTarget,
+              minWidth: RbSize.touchTarget,
+            ),
+            child: Column(
+              children: <Widget>[
+                // Pilihan ditandai cincin dan teks tebal (RULE-P052).
+                Container(
+                  width: RbSize.chipHeight,
+                  height: RbSize.chipHeight,
+                  decoration: BoxDecoration(
+                    color: fill,
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: selected ? colors.primary : fill,
+                      width: RbSize.borderWidthSelected,
                     ),
-                    SizedBox(width: space.sm),
-                    Expanded(
-                      child: Text(
-                        AppTexts.categoryColorNames[colorKey]!,
-                        style: context.rbText.small,
-                      ),
-                    ),
-                    if (selected)
-                      Icon(
-                        RbIcons.check,
-                        size: RbSize.iconSmall,
-                        color: colors.primary,
-                      ),
-                  ],
+                  ),
                 ),
-              ),
+                SizedBox(height: space.xs),
+                Text(
+                  AppTexts.categoryColorNames[colorKey]!,
+                  textAlign: TextAlign.center,
+                  style: context.rbText.caption.copyWith(
+                    color: colors.primary,
+                    fontWeight: selected ? FontWeight.w700 : null,
+                  ),
+                ),
+              ],
             ),
           ),
         ),
@@ -328,10 +325,7 @@ class _IconOption extends StatelessWidget {
         label: AppTexts.categoryIconNames[iconKey],
         child: Material(
           color: selected ? colors.soft : colors.card,
-          shape: RoundedRectangleBorder(
-            borderRadius: RbRadius.input,
-            side: BorderSide(color: selected ? colors.primary : colors.border),
-          ),
+          shape: RoundedRectangleBorder(borderRadius: RbRadius.input),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             key: Key('category_icon_$iconKey'),
