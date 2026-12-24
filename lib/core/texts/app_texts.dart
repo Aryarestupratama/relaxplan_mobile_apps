@@ -1259,7 +1259,7 @@ abstract final class AppTexts {
   // Keterangan estimasi di formulir dan pratinjau (FR-P012a, mockup 2026-12-19;
   // tanpa klaim ilmiah, FR-P017).
   static const String splitEstimateSuggested = 'Disarankan dari estimasi';
-  static String splitEstimateChip(String label) => 'Estimasi $label';
+  static const String splitEstimateFieldLabel = 'Estimasi (opsional)';
   static const String splitMinutesEdited = 'Kamu ubah sendiri';
   static const String splitMinutesRestore = 'Kembalikan ke saran';
   static String splitPlanEnough(int minutes) =>
@@ -1268,6 +1268,8 @@ abstract final class AppTexts {
       'Rencana ini $plan menit, estimasimu $estimate menit.';
   static const String splitShortfallHint =
       'Mungkin belum cukup. Kamu tetap bisa lanjut.';
+  static const String splitAdvancedTitle = 'Opsi lanjutan';
+  static const String splitAdvancedSubtitle = 'Jam belajar, pengingat, catatan';
   static String splitShortfallUse(String label) => 'Pakai $label';
   static const String splitShortfallAddTime = 'Tambah waktu';
   static String splitSkipDay(String day) => 'Lewati hari $day';

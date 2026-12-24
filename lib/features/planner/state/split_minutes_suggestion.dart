@@ -5,10 +5,10 @@ import 'package:relaxplan/features/planner/state/split_draft.dart';
 /// Usulan waktu per hari dari estimasi tugas (FR-P012a bagian 1). Murni:
 /// tanpa jaringan dan tanpa AI.
 abstract final class SplitMinutesSuggestion {
-  static const int _round = 5;
+  static const int _round = 30;
 
   /// Estimasi dibagi jumlah hari tersedia, dibulatkan ke atas ke kelipatan
-  /// 5 menit, dibatasi 15 sampai 720. Hari tersedia: dari [startDate] (atau
+  /// 30 menit, dibatasi 15 sampai 720. Hari tersedia: dari [startDate] (atau
   /// [today] bila sudah lewat, seperti server) sampai [deadline], tanpa hari
   /// di [skipWeekdays] (ISO 1..7).
   ///

@@ -6,8 +6,8 @@ import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/features/planner/ui/split_labels.dart';
 
 /// Tujuh lingkaran hari "Sen" sampai "Min" dalam satu baris (mockup 9).
-/// Hari yang dilewati berlatar lavender, bertepi tebal, dengan ikon centang
-/// di atas namanya (makna tidak bergantung pada warna, RULE-P052).
+/// Hari yang dilewati berlatar lavender, bertepi tebal, dengan lencana
+/// centang di sudut lingkaran (makna tidak bergantung pada warna, RULE-P052).
 ///
 /// Kunci tiap hari: `split_skip_<1..7>` (nomor hari ISO).
 class SplitWeekdayRow extends StatelessWidget {
@@ -73,33 +73,27 @@ class _DayCell extends StatelessWidget {
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: RbSize.touchTarget),
           child: Center(
-            child: Container(
-              width: RbSize.circleButton,
-              height: RbSize.circleButton,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: selected ? colors.soft : null,
-                border: Border.all(
-                  color: selected ? colors.primary : colors.border,
-                  width: selected
-                      ? RbSize.borderWidthSelected
-                      : RbSize.borderWidth,
-                ),
-              ),
-              // Skala kecil bila teks sistem besar: lingkaran tetap 40dp.
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
-                    if (selected)
-                      Icon(
-                        RbIcons.check,
-                        size: RbSize.iconTiny,
-                        color: colors.primary,
-                      ),
-                    Text(
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: <Widget>[
+                Container(
+                  width: RbSize.circleButton,
+                  height: RbSize.circleButton,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: selected ? colors.soft : null,
+                    border: Border.all(
+                      color: selected ? colors.primary : colors.border,
+                      width: selected
+                          ? RbSize.borderWidthSelected
+                          : RbSize.borderWidth,
+                    ),
+                  ),
+                  // Skala kecil bila teks sistem besar: lingkaran tetap 40dp.
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
                       label,
                       style: text.small.copyWith(
                         color: colors.primary,
@@ -108,9 +102,28 @@ class _DayCell extends StatelessWidget {
                             : FontWeight.w500,
                       ),
                     ),
-                  ],
+                  ),
                 ),
-              ),
+                if (selected)
+                  PositionedDirectional(
+                    top: -context.rbSpace.xs / 2,
+                    end: -context.rbSpace.xs / 2,
+                    child: Container(
+                      width: RbSize.iconStatus,
+                      height: RbSize.iconStatus,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: colors.primary,
+                      ),
+                      child: Icon(
+                        RbIcons.check,
+                        size: RbSize.iconStatus - context.rbSpace.xs,
+                        color: colors.onPrimary,
+                      ),
+                    ),
+                  ),
+              ],
             ),
           ),
         ),

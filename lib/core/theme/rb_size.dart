@@ -8,6 +8,9 @@ abstract final class RbSize {
 
   /// Ikon centang kecil di atas nama hari pada pemilih hari (mockup 9).
   static const double iconTiny = 14;
+
+  /// Ikon baris status "Waktu per hari" (Bagi dengan AI).
+  static const double iconStatus = 16;
   static const double chipHeight = 32;
 
   /// Chip rapat di kartu timeline Jadwal (mockup 13).

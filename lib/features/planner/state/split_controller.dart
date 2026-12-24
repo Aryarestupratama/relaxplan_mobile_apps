@@ -124,13 +124,17 @@ class SplitController extends Notifier<SplitState> {
   }
 
   SplitDraft _withSuggestion(SplitDraft before, SplitDraft after) {
-    if (after.estimateMinutes == null || after.minutesEdited) {
+    if (after.minutesEdited) {
       return after;
     }
     if (after.minutes != before.minutes) {
       return after.copyWith(minutesEdited: true);
     }
+    if (after.estimateMinutes == null) {
+      return after;
+    }
     final bool changed =
+        after.estimateMinutes != before.estimateMinutes ||
         after.startDate != before.startDate ||
         after.deadline != before.deadline ||
         !_sameDays(after.skipWeekdays, before.skipWeekdays);

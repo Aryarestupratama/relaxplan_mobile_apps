@@ -51,6 +51,12 @@ abstract final class SplitLabels {
     return rest == 0 ? '$whole jam' : '$whole,$rest jam';
   }
 
+  /// Waktu per hari di formulir: "1,5 jam" untuk kelipatan setengah jam,
+  /// selain itu "30 mnt" atau "1 jam 15 mnt".
+  static String perDay(int minutes) => minutes >= 60 && minutes % 30 == 0
+      ? approx(minutes)
+      : TaskLabels.estimate(minutes);
+
   /// Rentang tanggal ringkas: "15–19 Des" (bulan sama), "28 Des – 3 Jan",
   /// atau satu tanggal bila [end] kosong atau sama dengan [start].
   static String dateRange(String start, String? end) {

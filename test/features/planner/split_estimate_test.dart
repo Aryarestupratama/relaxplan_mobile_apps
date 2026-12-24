@@ -65,11 +65,11 @@ ProviderContainer _container(SplitPrefill prefill) {
 
 void main() {
   group('SplitMinutesSuggestion', () {
-    test('estimasi dibagi hari tersedia, naik ke kelipatan 5', () {
+    test('estimasi dibagi hari tersedia, naik ke kelipatan 30', () {
       // 5 hari (Min 6 sampai Kam 10).
       expect(_suggest(estimate: 600, deadline: '2026-12-10'), 120);
-      expect(_suggest(estimate: 100, deadline: '2026-12-10'), 20);
-      expect(_suggest(estimate: 101, deadline: '2026-12-10'), 25);
+      expect(_suggest(estimate: 100, deadline: '2026-12-10'), 30);
+      expect(_suggest(estimate: 151, deadline: '2026-12-10'), 60);
     });
 
     test('hari dilewati tidak dihitung', () {
@@ -80,8 +80,8 @@ void main() {
       );
     });
 
-    test('dibatasi 15 sampai 720', () {
-      expect(_suggest(estimate: 10, deadline: _today), 15);
+    test('paling kecil 30, paling besar 720', () {
+      expect(_suggest(estimate: 10, deadline: _today), 30);
       expect(_suggest(estimate: 1440, deadline: _today), 720);
     });
 
@@ -235,7 +235,7 @@ void main() {
           container.read(splitControllerProvider(prefill)).draft;
 
       controller.edit(draft().copyWith(deadline: '2026-12-11'));
-      expect(draft().minutes, 100); // 6 hari
+      expect(draft().minutes, 120); // 6 hari: 100 naik ke 120
 
       controller.edit(draft().copyWith(skipWeekdays: <int>{7}));
       expect(draft().minutes, 120); // 5 hari tersedia
@@ -298,8 +298,8 @@ void main() {
         expect(controller.estimateStatus()?.enough, isTrue);
 
         // Hitung ulang berjalan lagi setelah kembali ke saran.
-        controller.edit(draft().copyWith(deadline: '2026-12-11'));
-        expect(draft().minutes, 100);
+        controller.edit(draft().copyWith(deadline: '2026-12-08'));
+        expect(draft().minutes, 210);
       },
     );
 

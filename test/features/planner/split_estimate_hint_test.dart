@@ -90,14 +90,13 @@ void main() {
   });
 
   group('SplitEstimateHint', () {
-    testWidgets('usulan utuh: keterangan, chip, dan baris cukup', (t) async {
+    testWidgets('usulan utuh: keterangan dan baris cukup', (t) async {
       await _pumpHint(t, _status(minutes: 120), 120);
 
       expect(find.text(AppTexts.splitEstimateSuggested), findsOneWidget);
-      expect(find.text('Estimasi 10 jam'), findsOneWidget);
       expect(find.text(AppTexts.splitPlanEnough(600)), findsOneWidget);
       expect(find.byKey(const Key('split_estimate_restore')), findsNothing);
-      expect(find.byKey(const Key('split_shortfall_card')), findsNothing);
+      expect(find.byKey(const Key('split_shortfall')), findsNothing);
     });
 
     testWidgets('diubah sendiri: tombol kembalikan memanggil saran', (t) async {
@@ -115,7 +114,7 @@ void main() {
       expect(used, 1);
     });
 
-    testWidgets('kurang: kartu peringatan dengan Pakai usulan', (t) async {
+    testWidgets('kurang: baris peringatan dengan Pakai usulan', (t) async {
       int used = 0;
       await _pumpHint(
         t,
@@ -124,9 +123,8 @@ void main() {
         onUse: () => used++,
       );
 
-      expect(find.byKey(const Key('split_shortfall_card')), findsOneWidget);
+      expect(find.byKey(const Key('split_shortfall')), findsOneWidget);
       expect(find.text(AppTexts.splitShortfallTitle(150, 600)), findsOneWidget);
-      expect(find.text(AppTexts.splitShortfallHint), findsOneWidget);
       expect(find.text(AppTexts.splitPlanEnough(150)), findsNothing);
       expect(find.text('Pakai 2 jam'), findsOneWidget);
       await t.tap(find.byKey(const Key('split_shortfall_use')));

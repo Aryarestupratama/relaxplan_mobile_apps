@@ -348,6 +348,9 @@ void main() {
 
     await tester.tap(find.byKey(const Key('split_edit')));
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const Key('split_advanced_toggle')));
+    await tester.tap(find.byKey(const Key('split_advanced_toggle')));
+    await tester.pumpAndSettle();
     await tester.ensureVisible(find.byKey(const Key('split_period_evening')));
     await tester.tap(find.byKey(const Key('split_period_evening')));
     await tester.pumpAndSettle();
@@ -356,6 +359,9 @@ void main() {
     expect(planner.requests.last.preferredPeriod, StudyPeriod.evening);
 
     await tester.tap(find.byKey(const Key('split_edit')));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const Key('split_advanced_toggle')));
+    await tester.tap(find.byKey(const Key('split_advanced_toggle')));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.byKey(const Key('split_period_evening')));
     await tester.tap(find.byKey(const Key('split_period_evening')));

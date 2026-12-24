@@ -40,7 +40,7 @@ class SplitDraft {
   /// hasil mengikuti pengingat tenggat global (OQ-P80).
   final Set<int> reminderOffsets;
 
-  /// Estimasi total tugas (FR-P012a), tetap selama layar terbuka; `null`
+  /// Estimasi total tugas (FR-P012a), dapat diubah di formulir; `null`
   /// bila tugas tanpa estimasi.
   final int? estimateMinutes;
 
@@ -86,6 +86,23 @@ class SplitDraft {
       preferredPeriod: preferredPeriod,
       reminderOffsets: reminderOffsets,
       estimateMinutes: estimateMinutes,
+      minutesEdited: minutesEdited,
+    );
+  }
+
+  /// Terpisah dari [copyWith] karena `null` berarti tanpa estimasi.
+  SplitDraft withEstimate(int? estimate) {
+    return SplitDraft(
+      title: title,
+      categoryId: categoryId,
+      startDate: startDate,
+      deadline: deadline,
+      minutes: minutes,
+      skipWeekdays: skipWeekdays,
+      note: note,
+      preferredPeriod: preferredPeriod,
+      reminderOffsets: reminderOffsets,
+      estimateMinutes: estimate,
       minutesEdited: minutesEdited,
     );
   }

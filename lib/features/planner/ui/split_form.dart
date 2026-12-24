@@ -10,28 +10,32 @@ import 'package:relaxplan/core/theme/rb_icons.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/core/time/floating_time.dart';
 import 'package:relaxplan/features/categories/state/category_providers.dart';
+import 'package:relaxplan/features/focus/data/focus_values.dart';
+import 'package:relaxplan/features/focus/state/focus_providers.dart';
 import 'package:relaxplan/features/planner/data/study_period.dart';
 import 'package:relaxplan/features/planner/state/split_controller.dart';
 import 'package:relaxplan/features/planner/state/split_draft.dart';
 import 'package:relaxplan/features/planner/state/split_minutes_suggestion.dart';
 import 'package:relaxplan/features/planner/state/split_prefill.dart';
 import 'package:relaxplan/features/planner/state/split_state.dart';
+import 'package:relaxplan/features/planner/ui/split_advanced_section.dart';
+import 'package:relaxplan/features/planner/ui/split_category_chip.dart';
+import 'package:relaxplan/features/planner/ui/split_estimate_field.dart';
 import 'package:relaxplan/features/planner/ui/split_estimate_hint.dart';
 import 'package:relaxplan/features/planner/ui/split_minutes_stepper.dart';
 import 'package:relaxplan/features/planner/ui/split_options.dart';
 import 'package:relaxplan/features/planner/ui/split_weekday_row.dart';
 import 'package:relaxplan/features/settings/state/settings_providers.dart';
+import 'package:relaxplan/features/tasks/ui/task_estimate_sheet.dart';
 import 'package:relaxplan/features/tasks/ui/task_labels.dart';
-import 'package:relaxplan/shared/widgets/app_chip.dart';
 import 'package:relaxplan/shared/widgets/date_time_pill.dart';
 import 'package:relaxplan/shared/widgets/error_alert.dart';
 import 'package:relaxplan/shared/widgets/input_field.dart';
 
 /// Formulir Bagi dengan AI (SCR-P13, FR-P012). Hanya isian di sini yang
-/// dikirim (FR-P018). Tata letak mengikuti mockup 13 (TASK-P083, P098): dua
-/// kolom tanggal sebaris, stepper waktu per hari, lingkaran hari, jam belajar
-/// favorit, "Ingatkan saya", catatan, dan tombol "Buat pembagian" yang
-/// menempel di bawah layar.
+/// dikirim (FR-P018). Urutan: nama, kategori, dua tanggal sebaris, estimasi,
+/// stepper waktu per hari, lingkaran hari, lalu "Opsi lanjutan" (jam belajar,
+/// pengingat, catatan). Tombol "Buat pembagian" menempel di bawah layar.
 class SplitForm extends ConsumerStatefulWidget {
   const SplitForm({required this.prefill, super.key});
 
@@ -44,6 +48,7 @@ class SplitForm extends ConsumerStatefulWidget {
 class _SplitFormState extends ConsumerState<SplitForm> {
   late final TextEditingController _title;
   late final TextEditingController _note;
+  bool _advanced = false;
 
   @override
   void initState() {
@@ -102,6 +107,17 @@ class _SplitFormState extends ConsumerState<SplitForm> {
     final String? picked = await _pickDate(_draft.deadline ?? _draft.startDate);
     if (picked != null) {
       _controller.edit(_draft.copyWith(deadline: picked));
+    }
+  }
+
+  Future<void> _pickEstimate() async {
+    final TaskEstimateResult? picked = await showTaskEstimateSheet(
+      context,
+      initialMinutes: _draft.estimateMinutes,
+      focusMinutes: ref.read(focusMinutesProvider)(FocusKind.focus),
+    );
+    if (picked != null && mounted) {
+      _controller.edit(_draft.withEstimate(picked.minutes));
     }
   }
 
@@ -164,17 +180,16 @@ class _SplitFormState extends ConsumerState<SplitForm> {
                         runSpacing: space.xs,
                         children: <Widget>[
                           for (final Category c in categories)
-                            AppChip(
+                            SplitCategoryChip(
                               label: c.name,
-                              icon: RbIcons.category(c.iconKey),
-                              background: colors.categoryBackground(c.colorKey),
+                              dotColor: colors.categoryDot(c.colorKey),
                               selected: draft.categoryId == c.id,
                               onTap: () =>
                                   _controller.edit(_draft.withCategory(c.id)),
                             ),
-                          AppChip(
+                          SplitCategoryChip(
                             label: AppTexts.noCategory,
-                            icon: RbIcons.uncategorized,
+                            dotColor: colors.textMuted,
                             selected: draft.categoryId == null,
                             onTap: () =>
                                 _controller.edit(_draft.withCategory(null)),
@@ -216,6 +231,14 @@ class _SplitFormState extends ConsumerState<SplitForm> {
                         ],
                       ),
                       SizedBox(height: space.lg),
+                      const _Label(AppTexts.splitEstimateFieldLabel),
+                      SplitEstimateField(
+                        key: const Key('split_estimate_field'),
+                        minutes: draft.estimateMinutes,
+                        onTap: () => unawaited(_pickEstimate()),
+                      ),
+                      _FieldError(state.errors.estimate),
+                      SizedBox(height: space.lg),
                       SplitMinutesStepper(
                         minutes: draft.minutes,
                         onChanged: (int v) =>
@@ -248,31 +271,41 @@ class _SplitFormState extends ConsumerState<SplitForm> {
                     children: <Widget>[
                       _FieldError(state.errors.skipWeekdays),
                       SizedBox(height: space.lg),
-                      const _Label(AppTexts.splitPeriodLabel),
-                      SplitPeriodGrid(
-                        selected: draft.preferredPeriod,
-                        onChanged: (StudyPeriod? period) =>
-                            _controller.edit(_draft.withPeriod(period)),
-                      ),
-                      SizedBox(height: space.lg),
-                      const _Label(AppTexts.splitRemindLabel),
-                      SplitReminderList(
-                        selected: draft.reminderOffsets,
-                        onChanged: (Set<int> offsets) => _controller.edit(
-                          _draft.copyWith(reminderOffsets: offsets),
+                      SplitAdvancedSection(
+                        // Galat catatan tidak boleh tersembunyi.
+                        expanded: _advanced || state.errors.note != null,
+                        onToggle: () => setState(() => _advanced = !_advanced),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: <Widget>[
+                            const _Label(AppTexts.splitPeriodLabel),
+                            SplitPeriodGrid(
+                              selected: draft.preferredPeriod,
+                              onChanged: (StudyPeriod? period) =>
+                                  _controller.edit(_draft.withPeriod(period)),
+                            ),
+                            SizedBox(height: space.lg),
+                            const _Label(AppTexts.splitRemindLabel),
+                            SplitReminderList(
+                              selected: draft.reminderOffsets,
+                              onChanged: (Set<int> offsets) => _controller.edit(
+                                _draft.copyWith(reminderOffsets: offsets),
+                              ),
+                            ),
+                            SizedBox(height: space.lg),
+                            InputField(
+                              key: const Key('split_note_field'),
+                              label: AppTexts.splitNoteLabel,
+                              hint: AppTexts.splitNoteHint,
+                              controller: _note,
+                              errorText: state.errors.note,
+                              maxLines: 4,
+                              keyboardType: TextInputType.multiline,
+                              onChanged: (String v) =>
+                                  _controller.edit(_draft.copyWith(note: v)),
+                            ),
+                          ],
                         ),
-                      ),
-                      SizedBox(height: space.lg),
-                      InputField(
-                        key: const Key('split_note_field'),
-                        label: AppTexts.splitNoteLabel,
-                        hint: AppTexts.splitNoteHint,
-                        controller: _note,
-                        errorText: state.errors.note,
-                        maxLines: 4,
-                        keyboardType: TextInputType.multiline,
-                        onChanged: (String v) =>
-                            _controller.edit(_draft.copyWith(note: v)),
                       ),
                       SizedBox(height: space.lg),
                       Text(AppTexts.splitPrivacyNote, style: text.small),

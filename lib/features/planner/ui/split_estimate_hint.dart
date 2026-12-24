@@ -4,14 +4,12 @@ import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/features/planner/state/split_minutes_suggestion.dart';
-import 'package:relaxplan/features/planner/ui/split_shortfall_card.dart';
-import 'package:relaxplan/features/tasks/ui/task_labels.dart';
-import 'package:relaxplan/shared/widgets/app_chip.dart';
+import 'package:relaxplan/features/planner/ui/split_labels.dart';
 
-/// Keterangan di bawah "Waktu per hari" bila tugas punya estimasi (FR-P012a,
-/// mockup 2026-12-19): "Disarankan dari estimasi" dengan chip estimasi, atau
-/// "Kamu ubah sendiri" dengan "Kembalikan ke saran"; lalu baris "cukup" atau
-/// kartu peringatan dengan "Pakai ...". Seluruhnya dihitung di perangkat.
+/// Keterangan di bawah "Waktu per hari" bila tugas punya estimasi (FR-P012a):
+/// "Disarankan dari estimasi", atau "Kamu ubah sendiri" dengan "Kembalikan ke
+/// saran"; lalu baris "cukup" atau satu baris peringatan dengan "Pakai ...".
+/// Seluruhnya dihitung di perangkat dan tidak pernah memblokir.
 class SplitEstimateHint extends StatelessWidget {
   const SplitEstimateHint({
     required this.status,
@@ -33,107 +31,148 @@ class SplitEstimateHint extends StatelessWidget {
     final space = context.rbSpace;
     final int? suggested = status.suggestedMinutes;
     final int? plan = status.planMinutes;
+    final TextStyle muted = text.small.copyWith(color: colors.textMuted);
+    final ButtonStyle link = TextButton.styleFrom(
+      foregroundColor: colors.primary,
+      textStyle: text.small.copyWith(fontWeight: FontWeight.w700),
+      minimumSize: const Size(RbSize.touchTarget, RbSize.touchTarget),
+      padding: EdgeInsets.zero,
+      alignment: AlignmentDirectional.centerStart,
+    );
 
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        SizedBox(height: space.sm),
-        if (!status.edited)
+        if (status.edited)
           Wrap(
-            key: const Key('split_estimate_suggested'),
+            key: const Key('split_estimate_edited'),
+            alignment: WrapAlignment.spaceBetween,
             crossAxisAlignment: WrapCrossAlignment.center,
             spacing: space.sm,
-            runSpacing: space.xs,
             children: <Widget>[
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
-                  const ExcludeSemantics(
-                    child: Icon(RbIcons.info, size: RbSize.iconSmall),
+                  ExcludeSemantics(
+                    child: Icon(
+                      RbIcons.edit,
+                      size: RbSize.iconStatus,
+                      color: colors.textMuted,
+                    ),
                   ),
                   SizedBox(width: space.xs),
-                  Text(AppTexts.splitEstimateSuggested, style: text.small),
+                  Flexible(
+                    child: Text(AppTexts.splitMinutesEdited, style: muted),
+                  ),
                 ],
               ),
-              AppChip(
-                label: AppTexts.splitEstimateChip(
-                  TaskLabels.estimate(status.estimateMinutes),
+              if (suggested != null)
+                TextButton(
+                  key: const Key('split_estimate_restore'),
+                  style: link,
+                  onPressed: onUseSuggested,
+                  child: const Text(AppTexts.splitMinutesRestore),
                 ),
-                background: colors.soft,
-                dense: true,
-              ),
             ],
           )
-        else ...<Widget>[
-          Row(
-            key: const Key('split_estimate_edited'),
-            children: <Widget>[
-              const ExcludeSemantics(
-                child: Icon(RbIcons.edit, size: RbSize.iconSmall),
-              ),
-              SizedBox(width: space.xs),
-              Text(AppTexts.splitMinutesEdited, style: text.small),
-            ],
+        else if (suggested != null)
+          _StatusLine(
+            key: const Key('split_estimate_suggested'),
+            icon: RbIcons.info,
+            iconColor: colors.textMuted,
+            message: AppTexts.splitEstimateSuggested,
+            style: muted,
           ),
-          if (suggested != null)
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: TextButton(
-                key: const Key('split_estimate_restore'),
-                style: TextButton.styleFrom(
-                  foregroundColor: colors.primary,
-                  textStyle: text.button,
-                  minimumSize: const Size(0, RbSize.touchTarget),
-                  padding: EdgeInsets.zero,
-                ),
-                onPressed: onUseSuggested,
-                child: const Text(AppTexts.splitMinutesRestore),
-              ),
-            ),
-        ],
-        if (status.enough && plan != null) ...<Widget>[
-          SizedBox(height: space.xs),
+        if (status.enough && plan != null)
           Semantics(
             liveRegion: true,
             container: true,
-            child: Row(
+            child: _StatusLine(
               key: const Key('split_plan_enough'),
+              icon: RbIcons.check,
+              iconColor: colors.success,
+              message: AppTexts.splitPlanEnough(plan),
+              style: muted,
+            ),
+          ),
+        if (status.short && plan != null)
+          Semantics(
+            key: const Key('split_shortfall'),
+            liveRegion: true,
+            container: true,
+            child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                ExcludeSemantics(
-                  child: Icon(
-                    RbIcons.check,
-                    size: RbSize.iconSmall,
-                    color: colors.success,
+                _StatusLine(
+                  icon: RbIcons.clock,
+                  iconColor: colors.warning,
+                  message: AppTexts.splitShortfallTitle(
+                    plan,
+                    status.estimateMinutes,
                   ),
-                ),
-                SizedBox(width: space.xs),
-                Expanded(
-                  child: Text(
-                    AppTexts.splitPlanEnough(plan),
-                    style: text.small,
+                  style: text.small.copyWith(
+                    color: colors.warning,
+                    fontWeight: FontWeight.w600,
                   ),
+                  maxLines: 2,
                 ),
+                if (suggested != null && suggested != minutes)
+                  TextButton(
+                    key: const Key('split_shortfall_use'),
+                    style: link,
+                    onPressed: onUseSuggested,
+                    child: Text(
+                      AppTexts.splitShortfallUse(SplitLabels.perDay(suggested)),
+                    ),
+                  ),
               ],
             ),
           ),
-        ],
-        if (status.short && plan != null) ...<Widget>[
-          SizedBox(height: space.sm),
-          SplitShortfallCard(
-            key: const Key('split_shortfall_card'),
-            planMinutes: plan,
-            estimateMinutes: status.estimateMinutes,
-            actionKey: const Key('split_shortfall_use'),
-            actionLabel: suggested != null && suggested != minutes
-                ? AppTexts.splitShortfallUse(TaskLabels.estimate(suggested))
-                : null,
-            onAction: suggested != null && suggested != minutes
-                ? onUseSuggested
-                : null,
+      ],
+    );
+  }
+}
+
+/// Ikon 16dp dan teks dalam satu baris; makna tidak bergantung pada warna.
+class _StatusLine extends StatelessWidget {
+  const _StatusLine({
+    required this.icon,
+    required this.iconColor,
+    required this.message,
+    required this.style,
+    this.maxLines,
+    super.key,
+  });
+
+  final IconData icon;
+  final Color iconColor;
+  final String message;
+  final TextStyle style;
+  final int? maxLines;
+
+  @override
+  Widget build(BuildContext context) {
+    final space = context.rbSpace;
+
+    return Padding(
+      padding: EdgeInsets.only(top: space.xs),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          ExcludeSemantics(
+            child: Icon(icon, size: RbSize.iconStatus, color: iconColor),
+          ),
+          SizedBox(width: space.xs),
+          Expanded(
+            child: Text(
+              message,
+              maxLines: maxLines,
+              overflow: maxLines == null ? null : TextOverflow.ellipsis,
+              style: style,
+            ),
           ),
         ],
-      ],
+      ),
     );
   }
 }

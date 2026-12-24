@@ -6,6 +6,7 @@ import 'package:relaxplan/core/theme/rb_radius.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/features/planner/data/study_period.dart';
 import 'package:relaxplan/features/tasks/ui/task_reminder_options.dart';
+import 'package:relaxplan/shared/widgets/app_chip.dart';
 
 /// Pilihan "Jam belajar favorit" (SCR-P13, mockup 13): empat kartu dua
 /// kolom. Mengetuk kartu yang sudah terpilih melepasnya (tanpa jam,
@@ -118,6 +119,7 @@ class _PeriodCard extends StatelessWidget {
                 vertical: space.xs,
               ),
               child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: <Widget>[
                   Icon(
                     SplitPeriodGrid.icon(period),
@@ -125,7 +127,7 @@ class _PeriodCard extends StatelessWidget {
                     color: colors.primary,
                   ),
                   SizedBox(width: space.sm),
-                  Expanded(
+                  Flexible(
                     child: Text(
                       label,
                       style: text.small.copyWith(
@@ -146,10 +148,10 @@ class _PeriodCard extends StatelessWidget {
   }
 }
 
-/// Pilihan "Ingatkan saya" (SCR-P13, mockup 13): tiga baris, satu pilihan
-/// (centang di kanan; baris lain berlingkaran kosong). Mengetuk baris yang
-/// terpilih melepasnya; tanpa pilihan, tugas hasil mengikuti pengingat
-/// tenggat global (OQ-P80). Kunci baris: `split_remind_<menit>`.
+/// Pilihan "Ingatkan saya": chip berjajar, satu pilihan (bercentang).
+/// Mengetuk chip yang terpilih melepasnya; tanpa pilihan, tugas hasil
+/// mengikuti pengingat tenggat global (OQ-P80). Kunci chip:
+/// `split_remind_<menit>`.
 class SplitReminderList extends StatelessWidget {
   const SplitReminderList({
     super.key,
@@ -166,94 +168,21 @@ class SplitReminderList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
+    return Wrap(
+      spacing: context.rbSpace.sm,
+      runSpacing: context.rbSpace.xs,
       children: <Widget>[
         for (final int minutes in presets)
-          Padding(
-            padding: EdgeInsets.only(
-              bottom: minutes == presets.last ? 0 : context.rbSpace.sm,
-            ),
-            child: _ReminderRow(
-              key: Key('split_remind_$minutes'),
-              label: TaskReminderOptions.label(minutes),
-              selected: selected.contains(minutes),
-              onTap: () => onChanged(
-                selected.contains(minutes) ? <int>{} : <int>{minutes},
-              ),
+          AppChip(
+            key: Key('split_remind_$minutes'),
+            label: TaskReminderOptions.label(minutes),
+            background: context.rbColors.surfaceAlt,
+            selected: selected.contains(minutes),
+            onTap: () => onChanged(
+              selected.contains(minutes) ? <int>{} : <int>{minutes},
             ),
           ),
       ],
-    );
-  }
-}
-
-class _ReminderRow extends StatelessWidget {
-  const _ReminderRow({
-    super.key,
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.rbColors;
-    final text = context.rbText;
-    final space = context.rbSpace;
-
-    return Semantics(
-      button: true,
-      selected: selected,
-      label: label,
-      excludeSemantics: true,
-      onTap: onTap,
-      child: Material(
-        color: selected ? colors.soft : colors.card,
-        shape: RoundedRectangleBorder(
-          borderRadius: RbRadius.card,
-          side: BorderSide(
-            color: selected ? colors.primary : colors.border,
-            width: selected ? RbSize.borderWidthSelected : RbSize.borderWidth,
-          ),
-        ),
-        child: InkWell(
-          customBorder: RoundedRectangleBorder(borderRadius: RbRadius.card),
-          onTap: onTap,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: RbSize.touchTarget),
-            child: Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: space.md,
-                vertical: space.xs,
-              ),
-              child: Row(
-                children: <Widget>[
-                  Expanded(
-                    child: Text(
-                      label,
-                      style: text.small.copyWith(
-                        color: colors.primary,
-                        fontWeight: selected
-                            ? FontWeight.w700
-                            : FontWeight.w500,
-                      ),
-                    ),
-                  ),
-                  Icon(
-                    selected ? RbIcons.check : RbIcons.radioOff,
-                    size: RbSize.iconSmall,
-                    color: selected ? colors.primary : colors.textMuted,
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
     );
   }
 }
