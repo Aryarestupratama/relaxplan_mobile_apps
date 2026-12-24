@@ -15,10 +15,10 @@ import 'package:relaxplan/core/time/floating_time.dart';
 import 'package:relaxplan/features/events/data/event_series.dart';
 import 'package:relaxplan/features/events/state/event_reminder_providers.dart';
 import 'package:relaxplan/features/events/ui/event_form_fields.dart';
+import 'package:relaxplan/features/events/ui/event_repeat_sheet.dart';
 import 'package:relaxplan/features/events/ui/series_scope_dialog.dart';
 import 'package:relaxplan/features/tasks/ui/repeat_field.dart';
 import 'package:relaxplan/features/tasks/ui/task_labels.dart';
-import 'package:relaxplan/shared/widgets/app_bottom_sheet.dart';
 import 'package:relaxplan/shared/widgets/app_chip.dart';
 import 'package:relaxplan/shared/widgets/app_confirm_dialog.dart';
 import 'package:relaxplan/shared/widgets/snack.dart';
@@ -336,32 +336,24 @@ class _EventFormState extends ConsumerState<_EventForm> {
     }
   }
 
-  Future<void> _pickRepeat() {
-    final DateTime now = ref.read(clockProvider)();
-    return AppBottomSheet.show<void>(
+  Future<void> _pickRepeat() async {
+    final RepeatChoice? choice = await showEventRepeatSheet(
       context,
-      title: AppTexts.repeatLabel,
-      builder: (BuildContext sheetContext) => StatefulBuilder(
-        builder: (BuildContext context, StateSetter refresh) =>
-            SingleChildScrollView(
-              padding: EdgeInsets.all(context.rbSpace.screenPadding),
-              child: RepeatField(
-                rule: _repeat,
-                start: _date,
-                now: now,
-                showLabel: false,
-                onChanged: (RepeatRule? rule) {
-                  setState(() {
-                    _repeat = rule;
-                    _repeatDirty = true;
-                    _repeatError = null;
-                  });
-                  refresh(() {});
-                },
-              ),
-            ),
-      ),
+      rule: _repeat,
+      start: _date,
+      now: ref.read(clockProvider)(),
     );
+    // Aturan yang tidak berubah tidak menandai seri sebagai diubah.
+    if (choice == null ||
+        !mounted ||
+        choice.rule?.encode() == _repeat?.encode()) {
+      return;
+    }
+    setState(() {
+      _repeat = choice.rule;
+      _repeatDirty = true;
+      _repeatError = null;
+    });
   }
 
   @override

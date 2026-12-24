@@ -516,6 +516,8 @@ abstract final class AppTexts {
   static const String repeatYearly = 'Tahunan';
   static const String repeatDaysLabel = 'Pada hari';
   static const String repeatEndLabel = 'Berakhir';
+  static const String repeatOnLabel = 'Ulangi pada';
+  static const String repeatDone = 'Selesai';
   static const String repeatEndNever = 'Tanpa akhir';
   static const String repeatEndDate = 'Pada tanggal';
   static const String repeatEndCount = 'Jumlah kali';
