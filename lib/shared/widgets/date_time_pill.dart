@@ -17,6 +17,7 @@ class DateTimePill extends StatelessWidget {
     this.stretch = false,
     this.showChevron = true,
     this.fieldStyle = false,
+    this.showIcon = true,
   });
 
   final IconData icon;
@@ -40,6 +41,9 @@ class DateTimePill extends StatelessWidget {
   /// Bentuk kolom isian (mockup 13): sudut [RbRadius.input], nilai rata kiri,
   /// dan ikon di ujung kanan.
   final bool fieldStyle;
+
+  /// Ikon di depan nilai (mockup 38 tidak memakainya).
+  final bool showIcon;
 
   @override
   Widget build(BuildContext context) {
@@ -88,8 +92,10 @@ class DateTimePill extends StatelessWidget {
                       ? MainAxisAlignment.center
                       : MainAxisAlignment.start,
                   children: <Widget>[
-                    Icon(icon, size: RbSize.iconSmall, color: ink),
-                    SizedBox(width: space.sm),
+                    if (showIcon) ...<Widget>[
+                      Icon(icon, size: RbSize.iconSmall, color: ink),
+                      SizedBox(width: space.sm),
+                    ],
                     Flexible(child: valueText),
                     if (showChevron) ...<Widget>[
                       SizedBox(width: space.sm),

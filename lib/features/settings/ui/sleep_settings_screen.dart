@@ -6,7 +6,7 @@ import 'package:relaxplan/core/db/app_database.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
-import 'package:relaxplan/core/theme/rb_radius.dart';
+import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/core/time/sleep_clock.dart';
 import 'package:relaxplan/features/settings/state/settings_actions.dart';
 import 'package:relaxplan/features/settings/state/settings_providers.dart';
@@ -16,7 +16,6 @@ import 'package:relaxplan/features/settings/ui/sleep_timing_card.dart';
 import 'package:relaxplan/shared/widgets/error_alert.dart';
 import 'package:relaxplan/shared/widgets/lifestyle_note.dart';
 import 'package:relaxplan/shared/widgets/snack.dart';
-import 'package:relaxplan/shared/widgets/surface_card.dart';
 
 /// Pengaturan tidur dan istirahat (SCR-P31, FR-P025, FR-P050): jam tidur,
 /// target tidur, serta dua pengingat yang dapat dimatikan terpisah
@@ -58,6 +57,11 @@ class SleepSettingsScreen extends ConsumerWidget {
     final colors = context.rbColors;
     final space = context.rbSpace;
     final AsyncValue<SettingsRow> settings = ref.watch(settingsProvider);
+    final Widget divider = Divider(
+      height: RbSize.borderWidth,
+      thickness: RbSize.borderWidth,
+      color: colors.hairline,
+    );
 
     return Scaffold(
       appBar: AppBar(),
@@ -85,38 +89,18 @@ class SleepSettingsScreen extends ConsumerWidget {
                   child: ListView(
                     padding: EdgeInsets.all(space.screenPadding),
                     children: <Widget>[
-                      SurfaceCard(
-                        color: colors.tint,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: <Widget>[
-                            Semantics(
-                              header: true,
-                              child: Text(
-                                AppTexts.sleepHeadline,
-                                style: text.h3,
-                              ),
-                            ),
-                            Text(AppTexts.sleepIntro, style: text.small),
-                          ],
-                        ),
+                      Semantics(
+                        header: true,
+                        child: Text(AppTexts.sleepTitle, style: text.h1),
                       ),
-                      SizedBox(height: space.md),
+                      SizedBox(height: space.lg),
                       MergeSemantics(
                         child: InkWell(
-                          borderRadius: RbRadius.card,
                           onTap: () => unawaited(
                             _setAll(context, ref, enabled: !anyReminder),
                           ),
-                          child: Container(
-                            padding: EdgeInsets.symmetric(
-                              horizontal: space.cardPadding,
-                              vertical: space.xs,
-                            ),
-                            decoration: BoxDecoration(
-                              color: colors.surfaceAlt,
-                              borderRadius: RbRadius.card,
-                            ),
+                          child: Padding(
+                            padding: EdgeInsets.symmetric(vertical: space.sm),
                             child: Row(
                               spacing: space.sm,
                               children: <Widget>[
@@ -138,7 +122,8 @@ class SleepSettingsScreen extends ConsumerWidget {
                           ),
                         ),
                       ),
-                      SizedBox(height: space.md),
+                      divider,
+                      SizedBox(height: space.lg),
                       SleepTimingCard(
                         bedtime: row.bedtime,
                         targetMinutes: row.sleepTargetMinutes,
@@ -155,18 +140,18 @@ class SleepSettingsScreen extends ConsumerWidget {
                           SleepSaver.saveTarget(context, ref, value),
                         ),
                       ),
-                      SizedBox(height: space.sectionGap),
-                      Padding(
-                        padding: EdgeInsets.only(bottom: space.sm),
-                        child: Semantics(
-                          header: true,
-                          child: Text(
-                            AppTexts.sleepGroupReceived,
-                            style: text.h3,
+                      SizedBox(height: space.lg),
+                      Semantics(
+                        header: true,
+                        child: Text(
+                          AppTexts.sleepGroupReceived,
+                          style: text.caption.copyWith(
+                            color: colors.textSecondary,
                           ),
                         ),
                       ),
                       SleepReminderCard(
+                        plain: true,
                         title: AppTexts.sleepReminderRow,
                         value: row.sleepReminderEnabled,
                         switchKey: const Key('sleep_reminder_switch'),
@@ -181,8 +166,9 @@ class SleepSettingsScreen extends ConsumerWidget {
                           ),
                         ),
                       ),
-                      SizedBox(height: space.md),
+                      divider,
                       SleepReminderCard(
+                        plain: true,
                         title: AppTexts.sleepAffirmationRow,
                         value: row.midsleepAffirmationEnabled,
                         switchKey: const Key('sleep_affirmation_switch'),
@@ -190,7 +176,6 @@ class SleepSettingsScreen extends ConsumerWidget {
                         caption: midsleep == null
                             ? null
                             : AppTexts.sleepAffirmationHint(midsleep),
-                        note: AppTexts.sleepAffirmationNote,
                         onChanged: (bool value) => unawaited(
                           _save(
                             context,
@@ -200,8 +185,9 @@ class SleepSettingsScreen extends ConsumerWidget {
                           ),
                         ),
                       ),
-                      SizedBox(height: space.md),
+                      divider,
                       SleepReminderCard(
+                        plain: true,
                         title: AppTexts.sleepConflictHintRow,
                         value: row.sleepConflictHintEnabled,
                         switchKey: const Key('sleep_conflict_hint_switch'),
@@ -220,6 +206,7 @@ class SleepSettingsScreen extends ConsumerWidget {
                     ],
                   ),
                 ),
+                divider,
                 Padding(
                   padding: EdgeInsets.all(space.screenPadding),
                   child: SizedBox(

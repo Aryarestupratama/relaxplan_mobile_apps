@@ -4,13 +4,10 @@ import 'package:flutter/material.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
-import 'package:relaxplan/core/theme/rb_radius.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/features/settings/state/settings_choices.dart';
 import 'package:relaxplan/features/settings/ui/bedtime_picker.dart';
 import 'package:relaxplan/shared/widgets/date_time_pill.dart';
-import 'package:relaxplan/shared/widgets/stepper_row.dart';
-import 'package:relaxplan/shared/widgets/surface_card.dart';
 
 /// Jam tidur dan target tidur (FR-P025): satu pil jam dan satu stepper
 /// setengah jam, dipakai Pengaturan tidur (SCR-P31). Penyiapan (SCR-P07)
@@ -69,15 +66,44 @@ class SleepTimingCard extends StatelessWidget {
     final colors = context.rbColors;
     final String? wake = wakeTime;
 
-    return SurfaceCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          Semantics(
-            header: true,
-            child: Text(AppTexts.sleepScheduleTitle, style: text.h3),
+    final Widget divider = Divider(
+      height: RbSize.borderWidth,
+      thickness: RbSize.borderWidth,
+      color: colors.hairline,
+    );
+
+    Widget row(Widget child) => Padding(
+      padding: EdgeInsets.symmetric(vertical: space.sm),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: RbSize.touchTarget),
+        child: child,
+      ),
+    );
+
+    Widget step(String suffix, IconData icon, String tooltip, int delta) =>
+        IconButton.outlined(
+          key: Key('sleep_target_$suffix'),
+          tooltip: tooltip,
+          style: IconButton.styleFrom(side: BorderSide(color: colors.hairline)),
+          constraints: const BoxConstraints(
+            minWidth: RbSize.touchTarget,
+            minHeight: RbSize.touchTarget,
           ),
-          SizedBox(height: space.md),
+          onPressed: () => _step(delta),
+          icon: Icon(icon, size: RbSize.iconSmall, color: colors.primary),
+        );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        Semantics(
+          header: true,
+          child: Text(
+            AppTexts.sleepScheduleTitle,
+            style: text.caption.copyWith(color: colors.textSecondary),
+          ),
+        ),
+        row(
           Row(
             spacing: space.sm,
             children: <Widget>[
@@ -87,6 +113,7 @@ class SleepTimingCard extends StatelessWidget {
               DateTimePill(
                 key: const Key('sleep_bedtime_pill'),
                 icon: RbIcons.sleep,
+                showIcon: false,
                 hint: AppTexts.sleepBedtimeHint,
                 value: AppTexts.clockText(bedtime),
                 semanticsLabel: AppTexts.sleepBedtimeLabel,
@@ -94,80 +121,95 @@ class SleepTimingCard extends StatelessWidget {
               ),
             ],
           ),
-          SizedBox(height: space.md),
-          StepperRow(
-            keyPrefix: 'sleep_target',
-            label: AppTexts.sleepTargetLabel,
-            valueText: AppTexts.sleepTargetValue(targetMinutes),
-            onDecrease: () => _step(-SettingsChoices.sleepTargetStep),
-            onIncrease: () => _step(SettingsChoices.sleepTargetStep),
+        ),
+        divider,
+        row(
+          Row(
+            spacing: space.sm,
+            children: <Widget>[
+              Expanded(
+                child: Text(AppTexts.sleepTargetLabel, style: text.body),
+              ),
+              step(
+                'decrease',
+                RbIcons.minus,
+                AppTexts.settingsFocusDecrease(AppTexts.sleepTargetLabel),
+                -SettingsChoices.sleepTargetStep,
+              ),
+              Text(
+                AppTexts.sleepTargetValue(targetMinutes),
+                key: const Key('sleep_target_value'),
+                style: text.body,
+              ),
+              step(
+                'increase',
+                RbIcons.add,
+                AppTexts.settingsFocusIncrease(AppTexts.sleepTargetLabel),
+                SettingsChoices.sleepTargetStep,
+              ),
+            ],
           ),
-          if (wake != null) ...<Widget>[
-            SizedBox(height: space.md),
-            MergeSemantics(
-              child: Container(
-                padding: EdgeInsets.all(space.md),
-                decoration: BoxDecoration(
-                  color: colors.surfaceAlt,
-                  borderRadius: RbRadius.card,
-                ),
-                child: Row(
-                  spacing: space.sm,
-                  children: <Widget>[
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: <Widget>[
-                          Text(AppTexts.sleepWakeLabel, style: text.body),
-                          Text(
-                            AppTexts.sleepWakeHint,
-                            style: text.caption.copyWith(
-                              color: colors.textSecondary,
-                            ),
+        ),
+        divider,
+        if (wake != null) ...<Widget>[
+          MergeSemantics(
+            child: row(
+              Row(
+                spacing: space.sm,
+                children: <Widget>[
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(
+                          AppTexts.sleepWakeLabel,
+                          style: text.body.copyWith(
+                            fontWeight: FontWeight.w700,
                           ),
-                        ],
-                      ),
+                        ),
+                        Text(
+                          AppTexts.sleepWakeHint,
+                          style: text.small.copyWith(
+                            color: colors.textSecondary,
+                          ),
+                        ),
+                      ],
                     ),
-                    Text(
-                      AppTexts.clockText(wake),
-                      key: const Key('sleep_wake_time'),
-                      style: text.body,
-                    ),
-                  ],
-                ),
+                  ),
+                  Text(
+                    AppTexts.clockText(wake),
+                    key: const Key('sleep_wake_time'),
+                    style: text.body,
+                  ),
+                ],
               ),
             ),
-          ],
-          if (onWeekendTap != null) ...<Widget>[
-            SizedBox(height: space.sm),
-            InkWell(
-              key: const Key('sleep_weekend_row'),
-              onTap: onWeekendTap,
-              borderRadius: RbRadius.card,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(
-                  minHeight: RbSize.touchTarget,
-                ),
-                child: Row(
-                  spacing: space.sm,
-                  children: <Widget>[
-                    Expanded(
-                      child: Text(AppTexts.sleepWeekendRow, style: text.body),
-                    ),
-                    ExcludeSemantics(
-                      child: Icon(
-                        RbIcons.chevronRight,
-                        size: RbSize.iconSmall,
-                        color: colors.textSecondary,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
+          ),
+          divider,
         ],
-      ),
+        if (onWeekendTap != null)
+          InkWell(
+            key: const Key('sleep_weekend_row'),
+            onTap: onWeekendTap,
+            child: row(
+              Row(
+                spacing: space.sm,
+                children: <Widget>[
+                  Expanded(
+                    child: Text(AppTexts.sleepWeekendRow, style: text.body),
+                  ),
+                  ExcludeSemantics(
+                    child: Icon(
+                      RbIcons.chevronRight,
+                      size: RbSize.iconSmall,
+                      color: colors.textSecondary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+      ],
     );
   }
 }

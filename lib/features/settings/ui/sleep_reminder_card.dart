@@ -19,6 +19,7 @@ class SleepReminderCard extends StatelessWidget {
     this.preview,
     this.caption,
     this.note,
+    this.plain = false,
   });
 
   final String title;
@@ -36,6 +37,10 @@ class SleepReminderCard extends StatelessWidget {
   final String? caption;
   final String? note;
 
+  /// Baris tanpa kartu (mockup 38): judul dan keterangan di kiri, saklar di
+  /// kanan. Keterangan menggabungkan [caption], [preview], dan [description].
+  final bool plain;
+
   @override
   Widget build(BuildContext context) {
     final colors = context.rbColors;
@@ -45,6 +50,45 @@ class SleepReminderCard extends StatelessWidget {
     final String? previewText = preview;
     final String? captionText = caption;
     final String? noteText = note;
+    if (plain) {
+      final String below = <String>[
+        ?captionText,
+        ?previewText,
+        ?descriptionText,
+      ].join(' · ');
+      return MergeSemantics(
+        child: InkWell(
+          onTap: () => onChanged(!value),
+          child: Padding(
+            padding: EdgeInsets.symmetric(vertical: space.md),
+            child: Row(
+              spacing: space.sm,
+              children: <Widget>[
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(
+                        title,
+                        style: text.body.copyWith(fontWeight: FontWeight.w700),
+                      ),
+                      if (below.isNotEmpty)
+                        Text(
+                          below,
+                          style: text.small.copyWith(
+                            color: colors.textSecondary,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                Switch(key: switchKey, value: value, onChanged: onChanged),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
     return SurfaceCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

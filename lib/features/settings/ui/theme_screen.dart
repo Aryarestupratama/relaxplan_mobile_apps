@@ -6,7 +6,6 @@ import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_colors.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
-import 'package:relaxplan/core/theme/rb_radius.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/core/theme/rb_theme_id.dart';
 import 'package:relaxplan/features/settings/state/settings_providers.dart';
@@ -14,7 +13,6 @@ import 'package:relaxplan/features/settings/state/theme_labels.dart';
 import 'package:relaxplan/features/settings/state/theme_providers.dart';
 import 'package:relaxplan/shared/widgets/app_chip.dart';
 import 'package:relaxplan/shared/widgets/snack.dart';
-import 'package:relaxplan/shared/widgets/surface_card.dart';
 
 /// Tema (SCR-P48, mockup 37): pratinjau dan enam pilihan warna. Memilih hanya
 /// mengubah kartu pratinjau; "Terapkan tema" menyimpan dan menyinkronkan
@@ -78,18 +76,24 @@ class _ThemeScreenState extends ConsumerState<ThemeScreen> {
                       selected: option == selected,
                       onTap: () => setState(() => _choice = option),
                     ),
-                    SizedBox(height: space.sm),
+                    if (option != RbThemeId.values.last)
+                      Divider(
+                        height: RbSize.borderWidth,
+                        thickness: RbSize.borderWidth,
+                        indent: RbSize.checkbox + space.md,
+                        color: context.rbColors.hairline,
+                      ),
                   ],
                 ],
               ),
             ),
+            Divider(
+              height: RbSize.borderWidth,
+              thickness: RbSize.borderWidth,
+              color: context.rbColors.hairline,
+            ),
             Padding(
-              padding: EdgeInsets.fromLTRB(
-                space.screenPadding,
-                space.sm,
-                space.screenPadding,
-                space.screenPadding,
-              ),
+              padding: EdgeInsets.all(space.screenPadding),
               child: SizedBox(
                 width: double.infinity,
                 child: FilledButton(
@@ -106,7 +110,7 @@ class _ThemeScreenState extends ConsumerState<ThemeScreen> {
   }
 }
 
-/// Kartu pratinjau: satu tugas contoh dan tombol utama dalam warna pilihan.
+/// Pratinjau: satu tugas contoh dan tombol utama dalam warna pilihan.
 class _Preview extends StatelessWidget {
   const _Preview({required this.theme});
 
@@ -119,72 +123,53 @@ class _Preview extends StatelessWidget {
     final text = context.rbText;
     final space = context.rbSpace;
 
-    return Container(
+    return Column(
       key: const Key('theme_preview'),
-      padding: EdgeInsets.all(space.lg),
-      decoration: BoxDecoration(
-        color: palette.soft,
-        borderRadius: RbRadius.panel,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Text(
-            AppTexts.themePreview,
-            style: text.caption.copyWith(color: colors.textSecondary),
-          ),
-          SizedBox(height: space.sm),
-          SurfaceCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Row(
-                  children: <Widget>[
-                    ExcludeSemantics(
-                      child: Container(
-                        width: 24,
-                        height: 24,
-                        decoration: BoxDecoration(
-                          color: palette.primary,
-                          shape: BoxShape.circle,
-                        ),
-                        child: Icon(
-                          RbIcons.check,
-                          size: RbSize.iconSmall,
-                          color: colors.onPrimary,
-                        ),
-                      ),
-                    ),
-                    SizedBox(width: space.sm),
-                    Expanded(
-                      child: Text(AppTexts.themePreviewTask, style: text.body),
-                    ),
-                  ],
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        Text(
+          AppTexts.themePreview,
+          style: text.caption.copyWith(color: colors.textSecondary),
+        ),
+        SizedBox(height: space.md),
+        Row(
+          children: <Widget>[
+            ExcludeSemantics(
+              child: Container(
+                width: RbSize.checkbox,
+                height: RbSize.checkbox,
+                decoration: BoxDecoration(
+                  color: palette.primary,
+                  shape: BoxShape.circle,
                 ),
-                SizedBox(height: space.sm),
-                AppChip(
-                  label: AppTexts.themePreviewChip,
-                  background: palette.soft,
-                  dense: true,
+                child: Icon(
+                  RbIcons.check,
+                  size: RbSize.iconStatus,
+                  color: palette.onPrimary,
                 ),
-              ],
-            ),
-          ),
-          SizedBox(height: space.sm),
-          SizedBox(
-            width: double.infinity,
-            child: FilledButton(
-              key: const Key('theme_preview_button'),
-              style: FilledButton.styleFrom(
-                backgroundColor: palette.primary,
-                foregroundColor: palette.onPrimary,
               ),
-              onPressed: () {},
-              child: const Text(AppTexts.themePreviewButton),
             ),
+            SizedBox(width: space.sm),
+            Expanded(child: Text(AppTexts.themePreviewTask, style: text.body)),
+            SizedBox(width: space.sm),
+            AppChip(
+              label: AppTexts.themePreviewChip,
+              background: palette.soft,
+              dense: true,
+            ),
+          ],
+        ),
+        SizedBox(height: space.md),
+        FilledButton(
+          key: const Key('theme_preview_button'),
+          style: FilledButton.styleFrom(
+            backgroundColor: palette.primary,
+            foregroundColor: palette.onPrimary,
           ),
-        ],
-      ),
+          onPressed: () {},
+          child: const Text(AppTexts.themePreviewButton),
+        ),
+      ],
     );
   }
 }
@@ -219,35 +204,29 @@ class _ThemeOption extends StatelessWidget {
       child: InkWell(
         key: Key('theme_option_${theme.id}'),
         onTap: onTap,
-        borderRadius: RbRadius.card,
-        child: Container(
+        child: ConstrainedBox(
           constraints: const BoxConstraints(
             minHeight: RbSize.settingsRowHeight,
-          ),
-          padding: EdgeInsets.symmetric(
-            horizontal: space.cardPadding,
-            vertical: space.sm,
-          ),
-          decoration: BoxDecoration(
-            color: selected ? colors.soft : colors.card,
-            borderRadius: RbRadius.card,
-            border: Border.all(
-              color: selected ? colors.primary : colors.border,
-              width: selected ? RbSize.borderWidthSelected : RbSize.borderWidth,
-            ),
           ),
           child: Row(
             children: <Widget>[
               Container(
-                width: 24,
-                height: 24,
+                width: RbSize.checkbox,
+                height: RbSize.checkbox,
                 decoration: BoxDecoration(
                   color: RbColors.of(theme).primary,
                   shape: BoxShape.circle,
                 ),
               ),
               SizedBox(width: space.md),
-              Expanded(child: Text(label, style: text.body)),
+              Expanded(
+                child: Text(
+                  label,
+                  style: text.body.copyWith(
+                    fontWeight: selected ? FontWeight.w700 : null,
+                  ),
+                ),
+              ),
               if (selected)
                 Icon(
                   RbIcons.check,

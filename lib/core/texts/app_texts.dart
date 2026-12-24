@@ -219,15 +219,12 @@ abstract final class AppTexts {
   static const String settingsSleepRow = 'Tidur & istirahat';
   static const String settingsSleepOff = 'Pengingat mati';
   static const String sleepTitle = 'Tidur & istirahat';
-  static const String sleepHeadline = 'Tidur cukup itu bagian dari rencana';
-  static const String sleepIntro =
-      'Kami mengingatkanmu dengan lembut, tanpa menghakimi.';
   static const String sleepMasterRow = 'Pengingat tidur';
-  static const String sleepScheduleTitle = 'Jadwal tidurmu';
-  static const String sleepWeekendRow = 'Atur akhir pekan';
+  static const String sleepScheduleTitle = 'Jadwal tidur';
+  static const String sleepWeekendRow = 'Atur jam tidur akhir pekan';
   static const String sleepWakeLabel = 'Bangun sekitar';
   static const String sleepWakeHint = 'Dihitung dari jam tidur dan target.';
-  static const String sleepGroupReceived = 'Pengingat yang kamu terima';
+  static const String sleepGroupReceived = 'Pengingat';
   static const String sleepSaveButton = 'Simpan pengaturan';
   static const String sleepSaved = 'Pengaturan tersimpan.';
   static const String sleepBedtimeLabel = 'Jam tidur';
@@ -237,12 +234,10 @@ abstract final class AppTexts {
   static String sleepReminderAt(String bedtime) =>
       'Muncul pukul ${clockText(bedtime)}';
   static const String sleepAffirmationRow = 'Di tengah tidur';
-  static const String sleepAffirmationNote =
-      'Pengingat ini hanya berbentuk afirmasi dan dikirim tanpa suara supaya tidurmu tidak terganggu.';
   static const String sleepConflictHintRow =
       'Saat jadwal bentrok dengan jam tidur';
   static const String sleepConflictHintHint =
-      'Kami beri tahu dengan lembut kalau ada tugas yang dijadwalkan setelah jam tidur.';
+      'Kami beri tahu kalau ada tugas setelah jam tidur.';
 
   // Dialog bentrok jam tidur (SCR-P32, FR-P026): saran, bukan larangan.
   static const String sleepConflictTitle = 'Ini sudah lewat jam tidurmu';
