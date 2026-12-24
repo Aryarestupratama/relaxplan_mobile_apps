@@ -148,10 +148,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('task_attachments_storage')), findsOneWidget);
-    expect(
-      find.text('Penyimpanan penuh'),
-      findsNothing,
-    );
+    expect(find.text('Penyimpanan penuh'), findsNothing);
     expect(find.byKey(const Key('task_attachments_save_link')), findsOneWidget);
   });
 
@@ -177,7 +174,10 @@ void main() {
 
     // Pemakaian belum diketahui: kartu tetap tampil dengan "–" (OQ-P90).
     expect(find.byKey(const Key('task_attachments_storage')), findsOneWidget);
-    expect(find.text('${AppTexts.storageLabel} ${AppTexts.storageUnknown}'), findsOneWidget);
+    expect(
+      find.text('${AppTexts.storageLabel} ${AppTexts.storageUnknown}'),
+      findsOneWidget,
+    );
     expect(find.textContaining('0 MB'), findsNothing);
   });
 

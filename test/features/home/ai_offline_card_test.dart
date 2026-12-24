@@ -6,9 +6,7 @@ import 'package:relaxplan/features/home/ui/ai_offline_card.dart';
 import '../../a11y/a11y_helpers.dart';
 
 void main() {
-  testWidgets('menampilkan keterangan butuh internet', (
-    tester,
-  ) async {
+  testWidgets('menampilkan keterangan butuh internet', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
         theme: RbTheme.light(),

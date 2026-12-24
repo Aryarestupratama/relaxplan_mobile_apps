@@ -82,9 +82,7 @@ void main() {
     expect(find.byKey(const Key('task_estimate_pomodoro')), findsNothing);
   });
 
-  testWidgets('Estimasi: keterangan Bagi dengan AI tampil', (
-    tester,
-  ) async {
+  testWidgets('Estimasi: keterangan Bagi dengan AI tampil', (tester) async {
     await _pump(
       tester,
       (context) => TextButton(
@@ -230,10 +228,8 @@ void main() {
           home: Builder(
             builder: (context) => Scaffold(
               body: TextButton(
-                onPressed: () async => result = await showTaskNoteSheet(
-                  context,
-                  initial: 'Awal',
-                ),
+                onPressed: () async =>
+                    result = await showTaskNoteSheet(context, initial: 'Awal'),
                 child: const Text('buka'),
               ),
             ),

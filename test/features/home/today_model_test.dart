@@ -144,9 +144,8 @@ void main() {
       makeTask(id: 'sore', dueDate: '2026-12-06', dueTime: '16:00'),
       makeTask(id: 'siang', dueDate: '2026-12-06', startTime: '10:30'),
     ]);
-    String? next(String time) => model
-        .nextTask(today: '2026-12-06', nowTime: time, dayStartHour: 4)
-        ?.id;
+    String? next(String time) =>
+        model.nextTask(today: '2026-12-06', nowTime: time, dayStartHour: 4)?.id;
 
     expect(next('10:00'), 'siang');
     expect(next('12:00'), 'sore');

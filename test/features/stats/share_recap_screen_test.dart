@@ -149,9 +149,8 @@ Future<void> _toggle(WidgetTester tester, int index) async {
   await tester.pumpAndSettle();
 }
 
-bool _isOn(WidgetTester tester, int index) => tester
-    .widget<SwitchListTile>(find.byKey(Key('share_option_$index')))
-    .value;
+bool _isOn(WidgetTester tester, int index) =>
+    tester.widget<SwitchListTile>(find.byKey(Key('share_option_$index'))).value;
 
 void main() {
   testWidgets('tiga sakelar OFF dan kartu hanya data umum', (tester) async {
@@ -167,17 +166,18 @@ void main() {
     expect(find.text('Uji Coba'), findsNothing);
   });
 
-  testWidgets('Nama tugas menampilkan judul tugas selesai, OFF menyembunyikan', (
-    tester,
-  ) async {
-    await _open(tester);
+  testWidgets(
+    'Nama tugas menampilkan judul tugas selesai, OFF menyembunyikan',
+    (tester) async {
+      await _open(tester);
 
-    await _toggle(tester, 0);
-    expect(find.text('Menulis laporan'), findsOneWidget);
+      await _toggle(tester, 0);
+      expect(find.text('Menulis laporan'), findsOneWidget);
 
-    await _toggle(tester, 0);
-    expect(find.text('Menulis laporan'), findsNothing);
-  });
+      await _toggle(tester, 0);
+      expect(find.text('Menulis laporan'), findsNothing);
+    },
+  );
 
   testWidgets('Namaku dan Data tidur menambah baris di kartu', (tester) async {
     await _open(tester);
@@ -206,20 +206,21 @@ void main() {
     }
   });
 
-  testWidgets('gaya Ringkas bawaan; Kategori menampilkan donat besar dan legenda', (
-    tester,
-  ) async {
-    await _open(tester);
-    expect(find.byKey(const Key('share_card_summary')), findsOneWidget);
-    expect(find.byKey(const Key('share_card_legend')), findsNothing);
+  testWidgets(
+    'gaya Ringkas bawaan; Kategori menampilkan donat besar dan legenda',
+    (tester) async {
+      await _open(tester);
+      expect(find.byKey(const Key('share_card_summary')), findsOneWidget);
+      expect(find.byKey(const Key('share_card_legend')), findsNothing);
 
-    await tester.tap(find.byKey(const Key('share_style_1')));
-    await tester.pumpAndSettle();
-    expect(find.byKey(const Key('share_card_summary')), findsNothing);
-    expect(find.byKey(const Key('share_card_donut_big')), findsOneWidget);
-    expect(find.byKey(const Key('share_card_legend')), findsOneWidget);
-    expect(find.text('Kuliah'), findsOneWidget);
-  });
+      await tester.tap(find.byKey(const Key('share_style_1')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('share_card_summary')), findsNothing);
+      expect(find.byKey(const Key('share_card_donut_big')), findsOneWidget);
+      expect(find.byKey(const Key('share_card_legend')), findsOneWidget);
+      expect(find.text('Kuliah'), findsOneWidget);
+    },
+  );
 
   testWidgets('gaya Fokus menampilkan cincin waktu fokus, sesi, hari terbaik', (
     tester,
@@ -295,7 +296,10 @@ void main() {
     await _open(tester, service: service);
 
     await _tapAsync(tester, const Key('share_save'));
-    expect(find.text('Gambar belum bisa disimpan. Coba lagi ya.'), findsOneWidget);
+    expect(
+      find.text('Gambar belum bisa disimpan. Coba lagi ya.'),
+      findsOneWidget,
+    );
     expect(find.byKey(const Key('share_permission_dialog')), findsNothing);
   });
 }

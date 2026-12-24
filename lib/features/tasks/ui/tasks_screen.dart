@@ -10,18 +10,21 @@ import 'package:relaxplan/core/theme/rb_icons.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/core/time/day_clock.dart';
 import 'package:relaxplan/features/categories/state/category_providers.dart';
-import 'package:relaxplan/features/search/ui/search_button.dart';
 import 'package:relaxplan/features/settings/state/settings_providers.dart';
 import 'package:relaxplan/features/tasks/data/subtask_progress.dart';
 import 'package:relaxplan/features/tasks/state/task_list_model.dart';
 import 'package:relaxplan/features/tasks/state/task_providers.dart';
-import 'package:relaxplan/features/tasks/ui/task_card.dart';
+import 'package:relaxplan/features/inbox/ui/inbox_bell_button.dart';
+import 'package:relaxplan/features/schedule/ui/schedule_search_field.dart';
+import 'package:relaxplan/features/tasks/data/task_values.dart';
+import 'package:relaxplan/features/tasks/ui/task_labels.dart';
+import 'package:relaxplan/features/tasks/ui/task_row.dart';
 import 'package:relaxplan/features/tasks/ui/task_screen_actions.dart';
 import 'package:relaxplan/shared/widgets/empty_state.dart';
 import 'package:relaxplan/shared/widgets/error_alert.dart';
 
-/// Layar Tugas (SCR-P12, tampilan Daftar): tugas belum selesai di atas dan
-/// grup "Selesai" yang terlipat. Mengetuk kartu membuka Detail tugas
+/// Layar Tugas (SCR-P12, tampilan Daftar): tugas dikelompokkan menurut waktu,
+/// dengan filter kategori dan status (Selesai disembunyikan bawaannya). Mengetuk kartu membuka Detail tugas
 /// (SCR-P11). Semua data dibaca dari basis data lokal, jadi layar bekerja
 /// penuh tanpa internet (FR-P004, FR-P019).
 ///
@@ -53,6 +56,7 @@ class TasksScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
+        centerTitle: false,
         // Sebagai tab Jadwal tidak ada layar di bawahnya, jadi tombol
         // kembali hanya tampil bila layar dibuka di atas layar lain.
         automaticallyImplyLeading: false,
@@ -65,9 +69,9 @@ class TasksScreen extends ConsumerWidget {
             : null,
         title: Semantics(
           header: true,
-          child: Text(filter?.name ?? AppTexts.tasksTitle),
+          child: Text(filter?.name ?? AppTexts.listTitle),
         ),
-        actions: <Widget>[const SearchButton(), ...extraActions],
+        actions: <Widget>[...extraActions, const InboxBellButton()],
       ),
       body: list.when(
         // Data lokal tampil seketika; tidak ada spinner penuh layar
@@ -93,20 +97,46 @@ class TasksScreen extends ConsumerWidget {
               ),
             );
           }
-          return _TaskList(model: model);
+          return _TaskList(model: model, showCategories: filterId == null);
         },
       ),
     );
   }
 }
 
-class _TaskList extends ConsumerWidget {
-  const _TaskList({required this.model});
+class _TaskList extends ConsumerStatefulWidget {
+  const _TaskList({required this.model, required this.showCategories});
 
   final TaskListModel model;
+  final bool showCategories;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_TaskList> createState() => _TaskListState();
+}
+
+class _TaskListState extends ConsumerState<_TaskList> {
+  String? _categoryId;
+  Set<int> _statuses = <int>{TaskStatus.todo, TaskStatus.doing};
+
+  Future<void> _openFilter(List<Task> tasks) async {
+    final Set<int>? chosen = await showDialog<Set<int>>(
+      context: context,
+      builder: (_) => _StatusFilterDialog(
+        initial: _statuses,
+        counts: <int, int>{
+          for (final int s in _StatusFilterDialog.labels.keys)
+            s: tasks.where((Task t) => t.status == s).length,
+        },
+      ),
+    );
+    if (chosen != null && mounted) {
+      setState(() => _statuses = chosen);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.rbColors;
     final text = context.rbText;
     final space = context.rbSpace;
     final Map<String, Category> categories = ref.watch(categoryMapProvider);
@@ -115,21 +145,60 @@ class _TaskList extends ConsumerWidget {
     final Map<String, SubtaskProgress> progress = ref.watch(
       subtaskProgressProvider,
     );
+    final String today = clock.displayDate(now);
+    final String tomorrow = clock.displayDate(now.add(const Duration(days: 1)));
 
-    Widget card(Task task) {
-      final String? categoryId = task.categoryId;
-      return Padding(
-        padding: EdgeInsets.only(bottom: space.cardGap),
-        child: TaskCard(
-          task: task,
-          category: categoryId == null ? null : categories[categoryId],
-          clock: clock,
-          now: now,
-          onToggleDone: () => toggleTaskDone(context, ref, task),
-          subtaskProgress: progress[task.id],
-          onOpen: () => context.push(AppRoutes.taskDetailPath(task.id)),
-          onReschedule: () => openTaskForm(context, task: task),
-        ),
+    final List<Task> scoped =
+        <Task>[...widget.model.active, ...widget.model.done]
+            .where(
+              (Task t) => _categoryId == null || t.categoryId == _categoryId,
+            )
+            .toList();
+
+    String group(Task t) {
+      final String? due = t.dueDate;
+      if (t.status == TaskStatus.done) {
+        return AppTexts.kanbanDone;
+      }
+      if (TaskLabels.taskOverdue(t, clock: clock, now: now) != null) {
+        return AppTexts.listGroupOverdue;
+      }
+      if (due == null) {
+        return AppTexts.listGroupNoDue;
+      }
+      if (due == today) {
+        return AppTexts.listGroupToday;
+      }
+      return due == tomorrow
+          ? AppTexts.listGroupTomorrow
+          : AppTexts.listGroupLater;
+    }
+
+    // Urutan model sudah menurut tenggat; grup hanya menyaringnya.
+    final List<Task> shown = scoped
+        .where((Task t) => _statuses.contains(t.status))
+        .toList();
+    const List<String> order = <String>[
+      AppTexts.listGroupOverdue,
+      AppTexts.listGroupToday,
+      AppTexts.listGroupTomorrow,
+      AppTexts.listGroupLater,
+      AppTexts.listGroupNoDue,
+      AppTexts.kanbanDone,
+    ];
+
+    Widget chip(String label, String? id) {
+      final bool selected = _categoryId == id;
+      return ChoiceChip(
+        key: Key('list_category_${id ?? 'all'}'),
+        label: Text(label),
+        selected: selected,
+        showCheckmark: false,
+        shape: const StadiumBorder(),
+        selectedColor: colors.softLavender,
+        backgroundColor: colors.card,
+        side: BorderSide(color: selected ? colors.primary : colors.hairline),
+        onSelected: (_) => setState(() => _categoryId = id),
       );
     }
 
@@ -141,75 +210,154 @@ class _TaskList extends ConsumerWidget {
         space.xl,
       ),
       children: <Widget>[
-        if (model.active.isNotEmpty) ...<Widget>[
+        Row(
+          children: <Widget>[
+            const Expanded(child: ScheduleSearchField()),
+            SizedBox(width: space.sm),
+            IconButton(
+              key: const Key('list_status_filter'),
+              tooltip: AppTexts.listFilterOpen,
+              style: IconButton.styleFrom(
+                side: BorderSide(color: colors.hairline),
+              ),
+              onPressed: () => _openFilter(scoped),
+              icon: const Icon(RbIcons.more, size: RbSize.iconSmall),
+            ),
+          ],
+        ),
+        if (widget.showCategories) ...<Widget>[
+          SizedBox(height: space.md),
+          Wrap(
+            spacing: space.sm,
+            children: <Widget>[
+              chip(AppTexts.homeCategoryAll, null),
+              for (final Category c in categories.values) chip(c.name, c.id),
+            ],
+          ),
+        ],
+        if (shown.isEmpty)
           Padding(
-            padding: EdgeInsets.only(bottom: space.sm),
-            child: Semantics(
-              header: true,
-              child: Text(AppTexts.sectionActive, style: text.h3),
+            padding: EdgeInsets.only(top: space.xl),
+            child: Text(
+              AppTexts.listFilterEmpty,
+              textAlign: TextAlign.center,
+              style: text.small,
             ),
           ),
-          for (final Task task in model.active) card(task),
-        ],
-        if (model.done.isNotEmpty)
-          _DoneGroup(
-            count: model.done.length,
-            children: <Widget>[for (final Task task in model.done) card(task)],
-          ),
+        for (final String name in order)
+          if (shown.any((Task t) => group(t) == name)) ...<Widget>[
+            Padding(
+              padding: EdgeInsets.only(top: space.lg),
+              child: Semantics(
+                header: true,
+                child: Text(name, style: text.small),
+              ),
+            ),
+            for (final Task t in shown.where((Task t) => group(t) == name))
+              TaskRow(
+                task: t,
+                category: categories[t.categoryId],
+                clock: clock,
+                now: now,
+                subtaskProgress: progress[t.id],
+                rescheduleAtEnd: true,
+                onToggleDone: () => toggleTaskDone(context, ref, t),
+                onOpen: () => context.push(AppRoutes.taskDetailPath(t.id)),
+                onReschedule: () => openTaskForm(context, task: t),
+              ),
+          ],
       ],
     );
   }
 }
 
-/// Grup "Selesai" yang terlipat bawaan (FR-P008).
-class _DoneGroup extends StatefulWidget {
-  const _DoneGroup({required this.count, required this.children});
+/// Menu "Tampilkan tugas": centang status lalu Terapkan.
+class _StatusFilterDialog extends StatefulWidget {
+  const _StatusFilterDialog({required this.initial, required this.counts});
 
-  final int count;
-  final List<Widget> children;
+  static const Map<int, String> labels = <int, String>{
+    TaskStatus.todo: AppTexts.kanbanTodo,
+    TaskStatus.doing: AppTexts.kanbanDoing,
+    TaskStatus.done: AppTexts.kanbanDone,
+  };
+
+  final Set<int> initial;
+  final Map<int, int> counts;
 
   @override
-  State<_DoneGroup> createState() => _DoneGroupState();
+  State<_StatusFilterDialog> createState() => _StatusFilterDialogState();
 }
 
-class _DoneGroupState extends State<_DoneGroup> {
-  bool _expanded = false;
+class _StatusFilterDialogState extends State<_StatusFilterDialog> {
+  late final Set<int> _picked = <int>{...widget.initial};
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.rbColors;
-    final String title = AppTexts.sectionDone(widget.count);
+    final text = context.rbText;
+    final space = context.rbSpace;
+    final bool all = _picked.length == _StatusFilterDialog.labels.length;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        Semantics(
-          button: true,
-          expanded: _expanded,
-          label: title,
-          excludeSemantics: true,
-          onTap: () => setState(() => _expanded = !_expanded),
-          child: InkWell(
-            onTap: () => setState(() => _expanded = !_expanded),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: RbSize.touchTarget),
-              child: Row(
-                children: <Widget>[
-                  Expanded(child: Text(title, style: context.rbText.h3)),
-                  Icon(
-                    _expanded ? RbIcons.collapse : RbIcons.expand,
-                    color: colors.primary,
-                  ),
-                ],
+    Widget option(
+      String label,
+      bool? value,
+      VoidCallback onTap, [
+      int? count,
+    ]) => CheckboxListTile(
+      dense: true,
+      contentPadding: EdgeInsets.zero,
+      controlAffinity: ListTileControlAffinity.leading,
+      tristate: value == null,
+      value: value,
+      title: Text(label, style: text.small),
+      secondary: count == null ? null : Text('$count', style: text.caption),
+      onChanged: (_) => setState(onTap),
+    );
+
+    return Dialog(
+      alignment: Alignment.topRight,
+      insetPadding: EdgeInsets.fromLTRB(
+        space.screenPadding,
+        RbSize.navBarHeight * 2,
+        space.screenPadding,
+        space.screenPadding,
+      ),
+      child: SizedBox(
+        width: RbSize.filterMenuWidth,
+        child: SingleChildScrollView(
+          padding: EdgeInsets.all(space.lg),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Text(AppTexts.listFilterTitle, style: text.caption),
+              option(
+                AppTexts.homeCategoryAll,
+                all ? true : (_picked.isEmpty ? false : null),
+                () => all
+                    ? _picked.clear()
+                    : _picked.addAll(_StatusFilterDialog.labels.keys),
               ),
-            ),
+              for (final MapEntry<int, String> e
+                  in _StatusFilterDialog.labels.entries)
+                option(
+                  e.value,
+                  _picked.contains(e.key),
+                  () => _picked.contains(e.key)
+                      ? _picked.remove(e.key)
+                      : _picked.add(e.key),
+                  widget.counts[e.key],
+                ),
+              SizedBox(height: space.sm),
+              FilledButton(
+                key: const Key('list_filter_apply'),
+                onPressed: _picked.isEmpty
+                    ? null
+                    : () => Navigator.of(context).pop(_picked),
+                child: const Text(AppTexts.listFilterApply),
+              ),
+            ],
           ),
         ),
-        if (_expanded) ...<Widget>[
-          SizedBox(height: context.rbSpace.sm),
-          ...widget.children,
-        ],
-      ],
+      ),
     );
   }
 }

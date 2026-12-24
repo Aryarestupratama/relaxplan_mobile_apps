@@ -2027,4 +2027,16 @@ abstract final class AppTexts {
       'kamu memilihnya—tidak ada yang diposting otomatis. Gambar bebas dari '
       'data pribadi kecuali sakelar diaktifkan, dan perbandingan dengan orang '
       'lain tidak pernah ditampilkan.';
+
+  // Tampilan Daftar.
+  static const String listTitle = 'Daftar';
+  static const String listGroupOverdue = 'Terlambat';
+  static const String listGroupToday = 'Hari ini';
+  static const String listGroupTomorrow = 'Besok';
+  static const String listGroupLater = 'Nanti';
+  static const String listGroupNoDue = 'Tanpa tenggat';
+  static const String listFilterOpen = 'Filter status';
+  static const String listFilterTitle = 'Tampilkan tugas';
+  static const String listFilterApply = 'Terapkan';
+  static const String listFilterEmpty = 'Tidak ada tugas untuk filter ini.';
 }

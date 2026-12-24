@@ -4,8 +4,10 @@ import 'package:relaxplan/core/theme/rb_theme.dart';
 import 'package:relaxplan/features/auth/ui/splash_screen.dart';
 import 'package:relaxplan/shared/widgets/app_logo.dart';
 
-Widget _wrap(Widget child) =>
-    MaterialApp(theme: RbTheme.light(), home: Scaffold(body: Center(child: child)));
+Widget _wrap(Widget child) => MaterialApp(
+  theme: RbTheme.light(),
+  home: Scaffold(body: Center(child: child)),
+);
 
 void main() {
   testWidgets('AppLogo memakai aset merek dan ukuran yang diminta', (
@@ -28,7 +30,9 @@ void main() {
   ) async {
     await tester.pumpWidget(_wrap(const AppLogo()));
     expect(
-      tester.widget<Image>(find.byKey(const Key('app_logo'))).excludeFromSemantics,
+      tester
+          .widget<Image>(find.byKey(const Key('app_logo')))
+          .excludeFromSemantics,
       isTrue,
     );
 

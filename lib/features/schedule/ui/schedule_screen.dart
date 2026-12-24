@@ -49,7 +49,9 @@ class ScheduleScreen extends ConsumerWidget {
         return const MonthScreen();
       case ScheduleView.list:
         return const TasksScreen(
-          extraActions: <Widget>[ViewPickerButton(current: ScheduleView.list)],
+          extraActions: <Widget>[
+            ViewPickerButton(current: ScheduleView.list, plain: true),
+          ],
         );
     }
   }

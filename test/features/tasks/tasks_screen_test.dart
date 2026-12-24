@@ -12,6 +12,7 @@ import 'package:relaxplan/core/db/db_providers.dart';
 import 'package:relaxplan/core/theme/rb_theme.dart';
 import 'package:relaxplan/core/time/day_clock.dart';
 import 'package:relaxplan/features/categories/state/category_providers.dart';
+import 'package:relaxplan/features/inbox/state/inbox_providers.dart';
 import 'package:relaxplan/features/settings/state/settings_providers.dart';
 import 'package:relaxplan/features/tasks/data/subtask_progress.dart';
 import 'package:relaxplan/features/tasks/data/task_draft.dart';
@@ -90,6 +91,7 @@ Widget _app(
       dayClockProvider.overrideWithValue(const DayClock(dayStartHour: 4)),
       clockProvider.overrideWithValue(() => DateTime(2026, 12, 6, 10)),
       taskActionsProvider.overrideWithValue(actions),
+      inboxUnreadCountProvider.overrideWithValue(0),
     ],
     child: MaterialApp.router(
       theme: RbTheme.light(),
@@ -109,6 +111,17 @@ Finder _field(String key) =>
 Future<void> _openForm(WidgetTester tester, {Task? task}) async {
   unawaited(openTaskForm(tester.element(find.byType(TasksScreen)), task: task));
   await tester.pumpAndSettle();
+}
+
+/// Mencentang "Selesai" di filter status lalu menerapkannya.
+Future<void> _showDone(WidgetTester tester) async {
+  await tester.tap(find.byKey(const Key('list_status_filter')));
+  await tester.pumpAndSettle();
+  await _tapVisible(
+    tester,
+    find.widgetWithText(CheckboxListTile, AppTexts.kanbanDone),
+  );
+  await _tapVisible(tester, find.byKey(const Key('list_filter_apply')));
 }
 
 Future<void> _tapVisible(WidgetTester tester, Finder finder) async {
@@ -135,7 +148,7 @@ void main() {
     expect(find.byType(FloatingActionButton), findsNothing);
   });
 
-  testWidgets('tugas belum selesai tampil; grup Selesai terlipat', (
+  testWidgets('tugas belum selesai tampil; Selesai tampil lewat filter', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -150,11 +163,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Tugas aktif'), findsOneWidget);
-    expect(find.text('Selesai (1)'), findsOneWidget);
     expect(find.text('Tugas beres'), findsNothing);
 
-    await tester.tap(find.text('Selesai (1)'));
-    await tester.pumpAndSettle();
+    await _showDone(tester);
     expect(find.text('Tugas beres'), findsOneWidget);
   });
 
@@ -317,8 +328,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Selesai (1)'));
-      await tester.pumpAndSettle();
+      await _showDone(tester);
 
       await expectAccessibleTargets(tester);
     },

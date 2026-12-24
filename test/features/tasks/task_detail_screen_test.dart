@@ -269,10 +269,7 @@ void main() {
   ) async {
     await pump(tester, task: makeTask(id: 't1'));
 
-    await _tapVisible(
-      tester,
-      find.byKey(const Key('task_detail_add_subtask')),
-    );
+    await _tapVisible(tester, find.byKey(const Key('task_detail_add_subtask')));
     await _tapVisible(tester, find.byKey(const Key('subtask_add_button')));
     expect(find.text('Tulis nama subtugasnya dulu, ya.'), findsOneWidget);
     expect(subtaskActions.calls, isEmpty);
@@ -293,10 +290,7 @@ void main() {
     subtaskActions.addResult = SubtaskAddResult.failed;
     await pump(tester, task: makeTask(id: 't1'));
 
-    await _tapVisible(
-      tester,
-      find.byKey(const Key('task_detail_add_subtask')),
-    );
+    await _tapVisible(tester, find.byKey(const Key('task_detail_add_subtask')));
     await tester.enterText(_field('subtask_add_field'), 'Cari referensi');
     await _tapVisible(tester, find.byKey(const Key('subtask_add_button')));
 

@@ -23,12 +23,9 @@ import 'package:relaxplan/features/settings/state/settings_providers.dart';
 import 'package:relaxplan/features/tasks/data/task_draft.dart';
 import 'package:relaxplan/features/tasks/data/task_values.dart';
 import 'package:relaxplan/features/tasks/state/task_providers.dart';
-import 'package:relaxplan/features/tasks/ui/priority_pill.dart';
-import 'package:relaxplan/features/tasks/ui/task_checkbox.dart';
 import 'package:relaxplan/features/inbox/ui/inbox_bell_button.dart';
 import 'package:relaxplan/features/schedule/ui/schedule_search_field.dart';
-import 'package:relaxplan/core/time/day_clock.dart';
-import 'package:relaxplan/features/tasks/ui/task_labels.dart';
+import 'package:relaxplan/features/tasks/ui/task_row.dart';
 import 'package:relaxplan/features/tasks/ui/task_screen_actions.dart';
 import 'package:relaxplan/shared/widgets/snack.dart';
 import 'package:relaxplan/shared/widgets/surface_card.dart';
@@ -178,7 +175,7 @@ class _EisenhowerScreenState extends ConsumerState<EisenhowerScreen> {
       ),
     );
 
-    Widget row(Task t) => _TaskRow(
+    Widget row(Task t) => TaskRow(
       task: t,
       category: categories[t.categoryId],
       clock: clock,
@@ -377,166 +374,6 @@ class _DragFeedback extends StatelessWidget {
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: context.rbText.h3,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Baris tugas datar: judul dan pil prioritas, lalu tenggat, kategori, dan
-/// "Geser" untuk tugas terlambat. Pegangan pindah di kanan.
-class _TaskRow extends StatelessWidget {
-  const _TaskRow({
-    required this.task,
-    required this.category,
-    required this.clock,
-    required this.now,
-    required this.onToggleDone,
-    required this.onOpen,
-    required this.onReschedule,
-    required this.handle,
-  });
-
-  final Task task;
-  final Category? category;
-  final DayClock clock;
-  final DateTime now;
-  final VoidCallback onToggleDone;
-  final VoidCallback onOpen;
-  final VoidCallback onReschedule;
-  final Widget handle;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.rbColors;
-    final text = context.rbText;
-    final space = context.rbSpace;
-    final Category? cat = category;
-    final String? due = task.dueDate;
-    final String? overdue = TaskLabels.taskOverdue(
-      task,
-      clock: clock,
-      now: now,
-    );
-    final TextStyle late = text.small.copyWith(
-      color: colors.warning,
-      fontWeight: FontWeight.w600,
-    );
-    final Widget title = Text(task.title, style: text.h3.copyWith(fontSize: 16));
-    final Widget priority = PriorityPill(priority: task.priority);
-    // Teks besar: pil turun ke bawah judul agar judul tidak menyempit.
-    final bool stack = MediaQuery.textScalerOf(context).scale(16) >= 24;
-
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        border: Border(bottom: BorderSide(color: colors.hairline)),
-      ),
-      child: InkWell(
-        onTap: onOpen,
-        child: Padding(
-          padding: EdgeInsets.symmetric(vertical: space.sm),
-          child: Row(
-            children: <Widget>[
-              Expanded(
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    TaskCheckbox(
-                      checked: false,
-                      label: AppTexts.markDone(task.title),
-                      onChanged: onToggleDone,
-                    ),
-                    SizedBox(width: space.xs),
-                    Expanded(
-                      child: Padding(
-                        padding: EdgeInsets.only(top: space.md),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: <Widget>[
-                            if (stack) ...<Widget>[
-                              title,
-                              priority,
-                            ] else
-                              Row(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: <Widget>[
-                                  Expanded(child: title),
-                                  SizedBox(width: space.sm),
-                                  priority,
-                                ],
-                              ),
-                            SizedBox(height: space.xs),
-                            Wrap(
-                              spacing: space.sm,
-                              crossAxisAlignment: WrapCrossAlignment.center,
-                              children: <Widget>[
-                                if (overdue != null) ...<Widget>[
-                                  Icon(
-                                    RbIcons.clock,
-                                    size: RbSize.iconStatus,
-                                    color: colors.warning,
-                                  ),
-                                  Text(overdue, style: late),
-                                ] else if (due != null)
-                                  Text(
-                                    TaskLabels.due(
-                                      dueDate: due,
-                                      dueTime: task.dueTime,
-                                      clock: clock,
-                                      now: now,
-                                    ),
-                                    style: text.small,
-                                  ),
-                                if (cat != null)
-                                  Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: <Widget>[
-                                      Container(
-                                        width: RbSize.categoryDot,
-                                        height: RbSize.categoryDot,
-                                        decoration: BoxDecoration(
-                                          color: colors.categoryDot(
-                                            cat.colorKey,
-                                          ),
-                                          shape: BoxShape.circle,
-                                        ),
-                                      ),
-                                      SizedBox(width: space.xs),
-                                      Flexible(
-                                        child: Text(
-                                          cat.name,
-                                          style: text.small,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                if (overdue != null)
-                                  Semantics(
-                                    label: AppTexts.homeRescheduleSemantics(
-                                      task.title,
-                                    ),
-                                    button: true,
-                                    excludeSemantics: true,
-                                    onTap: onReschedule,
-                                    child: TextButton(
-                                      onPressed: onReschedule,
-                                      child: const Text(
-                                        AppTexts.homeReschedule,
-                                      ),
-                                    ),
-                                  ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              handle,
-            ],
           ),
         ),
       ),

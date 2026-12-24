@@ -52,9 +52,7 @@ class _KanbanScreenState extends ConsumerState<KanbanScreen> {
     TaskStatus.doing,
     TaskStatus.done,
   ];
-  final PageController _pages = PageController(
-    initialPage: 1,
-  );
+  final PageController _pages = PageController(initialPage: 1);
   final List<GlobalKey> _chipKeys = List<GlobalKey>.generate(
     3,
     (_) => GlobalKey(),
