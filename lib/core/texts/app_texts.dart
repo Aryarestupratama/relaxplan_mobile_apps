@@ -767,10 +767,7 @@ abstract final class AppTexts {
   // Sub-sheet Subtugas, Estimasi, Catatan di formulir tugas (mockup 10,
   // TASK-P103).
   static const String subSheetDone = 'Selesai';
-  static const String subtasksSheetHint = 'Pecah tugas jadi langkah kecil.';
-  static const String subtasksSheetFieldHint = 'Tambah subtugas';
   static const String subtasksSheetAdd = 'Tambah subtugas';
-  static String subtasksSheetCount(int count) => '$count subtugas';
   static String subtaskMoveHandle(String title) => 'Geser subtugas: $title';
   static const String estimateSheetTitle = 'Estimasi';
   static const String estimateSheetHint = 'Perkiraan waktu yang kamu butuhkan.';

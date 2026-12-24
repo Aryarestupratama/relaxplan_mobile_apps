@@ -3,13 +3,12 @@ import 'package:relaxplan/core/config/app_constants.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
-import 'package:relaxplan/core/theme/rb_radius.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/features/tasks/state/subtask_validation.dart';
 import 'package:relaxplan/features/tasks/ui/task_sub_sheet.dart';
 
-/// Sub-sheet Subtugas (mockup 10) untuk tugas baru: daftar yang bisa diseret
-/// urutannya, hapus, dan tambah. Mengembalikan daftar terakhir. Isian yang
+/// Sub-sheet Subtugas untuk tugas baru: isian tambah di atas, lalu daftar
+/// yang bisa diseret urutannya dan dihapus. Mengembalikan daftar terakhir. Isian yang
 /// belum ditekan tambah ikut dimasukkan saat "Selesai"; bila tidak sah,
 /// sheet tetap terbuka dengan galatnya.
 Future<List<String>?> showTaskSubtasksSheet(
@@ -97,13 +96,53 @@ class _TaskSubtasksSheetState extends State<_TaskSubtasksSheet> {
 
     return TaskSubSheetScaffold(
       title: AppTexts.subtasksTitle,
-      hint: AppTexts.subtasksSheetHint,
       onDone: _done,
       backKey: const Key('task_subtasks_back'),
       doneKey: const Key('task_subtasks_done'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Expanded(
+                child: TextField(
+                  key: const Key('task_subtask_sheet_field'),
+                  controller: _field,
+                  autofocus: true,
+                  // Papan ketik tetap terbuka untuk subtugas berikutnya.
+                  onEditingComplete: () {},
+                  textInputAction: TextInputAction.done,
+                  onChanged: (_) {
+                    if (_error != null) {
+                      setState(() => _error = null);
+                    }
+                  },
+                  onSubmitted: (_) => _stage(),
+                  decoration: InputDecoration(
+                    hintText: AppTexts.addSubtask,
+                    errorText: _error,
+                  ),
+                ),
+              ),
+              SizedBox(width: space.sm),
+              IconButton.filled(
+                key: const Key('task_subtask_sheet_add'),
+                tooltip: AppTexts.subtasksSheetAdd,
+                constraints: const BoxConstraints(
+                  minWidth: RbSize.touchTarget,
+                  minHeight: RbSize.touchTarget,
+                ),
+                style: IconButton.styleFrom(
+                  backgroundColor: colors.soft,
+                  foregroundColor: colors.primary,
+                ),
+                onPressed: _stage,
+                icon: const Icon(RbIcons.add),
+              ),
+            ],
+          ),
+          SizedBox(height: space.sm),
           ReorderableListView(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
@@ -113,11 +152,12 @@ class _TaskSubtasksSheetState extends State<_TaskSubtasksSheet> {
               for (int i = 0; i < _items.length; i++)
                 Padding(
                   key: ValueKey<int>(_items[i].id),
-                  padding: EdgeInsets.only(bottom: space.sm),
+                  padding: EdgeInsets.zero,
                   child: DecoratedBox(
                     decoration: BoxDecoration(
-                      border: Border.all(color: colors.border),
-                      borderRadius: RbRadius.input,
+                      border: Border(
+                        bottom: BorderSide(color: colors.hairline),
+                      ),
                     ),
                     child: Row(
                       key: Key('task_subtask_item_$i'),
@@ -164,49 +204,6 @@ class _TaskSubtasksSheetState extends State<_TaskSubtasksSheet> {
                   ),
                 ),
             ],
-          ),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Expanded(
-                child: TextField(
-                  key: const Key('task_subtask_sheet_field'),
-                  controller: _field,
-                  textInputAction: TextInputAction.done,
-                  onChanged: (_) {
-                    if (_error != null) {
-                      setState(() => _error = null);
-                    }
-                  },
-                  onSubmitted: (_) => _stage(),
-                  decoration: InputDecoration(
-                    hintText: AppTexts.subtasksSheetFieldHint,
-                    errorText: _error,
-                  ),
-                ),
-              ),
-              SizedBox(width: space.sm),
-              IconButton.filled(
-                key: const Key('task_subtask_sheet_add'),
-                tooltip: AppTexts.subtasksSheetAdd,
-                constraints: const BoxConstraints(
-                  minWidth: RbSize.touchTarget,
-                  minHeight: RbSize.touchTarget,
-                ),
-                style: IconButton.styleFrom(
-                  backgroundColor: colors.soft,
-                  foregroundColor: colors.primary,
-                ),
-                onPressed: _stage,
-                icon: const Icon(RbIcons.add),
-              ),
-            ],
-          ),
-          SizedBox(height: space.xs),
-          Text(
-            AppTexts.subtasksSheetCount(_items.length),
-            key: const Key('task_subtasks_count'),
-            style: text.caption.copyWith(color: colors.textSecondary),
           ),
         ],
       ),

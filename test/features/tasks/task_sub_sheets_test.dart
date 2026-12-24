@@ -140,7 +140,7 @@ void main() {
     );
     await tester.tap(find.text('buka'));
     await tester.pumpAndSettle();
-    expect(find.text('3 subtugas'), findsOneWidget);
+    expect(find.byKey(const Key('task_subtask_item_2')), findsOneWidget);
 
     await tester.drag(
       find.byIcon(RbIcons.dragHandle).first,

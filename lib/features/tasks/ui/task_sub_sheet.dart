@@ -29,7 +29,7 @@ class TaskSubSheetScaffold extends StatelessWidget {
   const TaskSubSheetScaffold({
     super.key,
     required this.title,
-    required this.hint,
+    this.hint,
     required this.onDone,
     required this.child,
     this.backKey = const Key('task_sub_sheet_back'),
@@ -37,7 +37,7 @@ class TaskSubSheetScaffold extends StatelessWidget {
   });
 
   final String title;
-  final String hint;
+  final String? hint;
   final VoidCallback onDone;
   final Widget child;
   final Key backKey;
@@ -92,8 +92,10 @@ class TaskSubSheetScaffold extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
-                  Text(hint, style: text.small),
-                  SizedBox(height: space.md),
+                  if (hint case final String note) ...<Widget>[
+                    Text(note, style: text.small),
+                    SizedBox(height: space.md),
+                  ],
                   child,
                 ],
               ),
