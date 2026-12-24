@@ -5,7 +5,8 @@ import 'package:relaxplan/core/theme/rb_radius.dart';
 
 /// Dialog konfirmasi radius 24 (CMP-P09). Fokus awal pada aksi aman
 /// ([AppTexts.cancel]); aksi merusak berteks `danger`. Mengembalikan true
-/// hanya bila pengguna menekan aksi konfirmasi.
+/// hanya bila pengguna menekan aksi konfirmasi. [stacked] menumpuk tombol
+/// selebar dialog: aksi aman terisi di atas, konfirmasi bergaris di bawah.
 abstract final class AppConfirmDialog {
   static Future<bool> show(
     BuildContext context, {
@@ -13,6 +14,7 @@ abstract final class AppConfirmDialog {
     required String message,
     required String confirmLabel,
     bool destructive = false,
+    bool stacked = false,
   }) async {
     final bool? result = await showDialog<bool>(
       context: context,
@@ -22,6 +24,45 @@ abstract final class AppConfirmDialog {
           : null,
       builder: (dialogContext) {
         final colors = dialogContext.rbColors;
+        if (stacked) {
+          return Dialog(
+            backgroundColor: colors.card,
+            elevation: 0,
+            shape: const RoundedRectangleBorder(borderRadius: RbRadius.panel),
+            child: SingleChildScrollView(
+              padding: EdgeInsets.all(dialogContext.rbSpace.lg),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  Semantics(
+                    header: true,
+                    child: Text(title, style: dialogContext.rbText.h2),
+                  ),
+                  SizedBox(height: dialogContext.rbSpace.sm),
+                  Text(message, style: dialogContext.rbText.small),
+                  SizedBox(height: dialogContext.rbSpace.lg),
+                  FilledButton(
+                    autofocus: true,
+                    onPressed: () => Navigator.of(dialogContext).pop(false),
+                    child: const Text(AppTexts.cancel),
+                  ),
+                  SizedBox(height: dialogContext.rbSpace.sm),
+                  OutlinedButton(
+                    style: destructive
+                        ? OutlinedButton.styleFrom(
+                            foregroundColor: colors.danger,
+                            side: BorderSide(color: colors.danger),
+                          )
+                        : null,
+                    onPressed: () => Navigator.of(dialogContext).pop(true),
+                    child: Text(confirmLabel),
+                  ),
+                ],
+              ),
+            ),
+          );
+        }
         return AlertDialog(
           backgroundColor: colors.card,
           // Elevasi 0 agar Material 3 tidak menambah tint pada latar putih.

@@ -80,6 +80,7 @@ Simpan 5 entri terakhir, satu baris pendek tiap entri. Entri lama dipindah ke `a
 
 | Tanggal | Ringkasan |
 |---|---|
+| 2026-12-25 | P083: dialog Hapus tugas ikut mockup; dialog Ubah tugas berulang UI saja (belum disambung); menunggu uji. |
 | 2026-12-25 | P083: layar Edit tugas ikut mockup (UI; status lewat menu Detail; belum dikompilasi); menunggu uji. |
 | 2026-12-25 | Redesign layar Detail tugas (mockup 12), belum diuji. |
 | 2026-12-25 | Redesign sheet Prioritas dan Kategori (formulir tugas), belum diuji. |

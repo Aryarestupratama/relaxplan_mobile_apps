@@ -739,8 +739,9 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
       message: RepeatRule.parse(task.repeatRule) == null
           ? AppTexts.deleteTaskBody
           : AppTexts.deleteRepeatingTaskBody,
-      confirmLabel: AppTexts.delete,
+      confirmLabel: AppTexts.deleteTask,
       destructive: true,
+      stacked: true,
     );
     if (!confirmed || !mounted) {
       return;

@@ -897,9 +897,16 @@ abstract final class AppTexts {
   static const String taskUpdated = 'Perubahan tersimpan.';
   static const String taskDeleted = 'Tugas dihapus.';
   static const String taskDoneSnack = 'Kerja bagus! Satu tugas selesai.';
+  static const String editRepeatingTaskTitle = 'Ubah tugas berulang';
+  static const String editRepeatingTaskBody =
+      'Tugas ini berulang. Mau mengubah yang mana?';
+  static const String repeatScopeAll = 'Semua kemunculan';
+  static const String repeatScopeFollowing =
+      'Kemunculan ini dan seterusnya';
+  static const String repeatScopeContinue = 'Lanjut';
   static const String deleteTaskTitle = 'Hapus tugas ini?';
   static const String deleteTaskBody =
-      'Tugas dan subtugasnya akan dihapus dan tidak bisa dikembalikan.';
+      'Tugas dan subtugasnya akan dihapus. Tindakan ini tidak bisa dibatalkan.';
   static const String delete = 'Hapus';
 
   // Tenggat dan keterlambatan (nada tidak menghakimi, RULE-P052).
