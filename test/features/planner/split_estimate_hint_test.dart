@@ -202,6 +202,13 @@ void main() {
       expect(find.text(AppTexts.splitShortfallTitle(150, 360)), findsOneWidget);
       await tester.tap(find.byKey(const Key('split_preview_add_time')));
       expect(back, 1);
+      // Peringatan tidak memblokir Terapkan.
+      expect(
+        tester
+            .widget<FilledButton>(find.byKey(const Key('split_apply')))
+            .onPressed,
+        isNotNull,
+      );
     });
 
     testWidgets('tanpa kekurangan, kartu tidak tampil', (tester) async {

@@ -244,9 +244,11 @@ abstract final class AppConstants {
   static const int splitPortionMin = 1;
   static const int splitPortionStep = 5;
 
-  /// Rata-rata menit per hari mulai dari sini diberi penanda "Padat" di
-  /// pratinjau Bagi dengan AI (mockup 15; `[Assumption]`, OQ-P98a).
+  /// Pil status pratinjau Bagi dengan AI menurut rata-rata menit per hari:
+  /// di bawah [splitDenseMinutes] "Longgar", mulai dari sana "Padat", mulai
+  /// [splitTightMinutes] "Mepet" (`[Assumption]`, OQ-P98a).
   static const int splitDenseMinutes = 120;
+  static const int splitTightMinutes = 240;
 
   /// Stepper "Waktu per hari" di formulir Bagi dengan AI (mockup 9):
   /// bawaan, langkah, dan batas dalam menit. Batasnya sama dengan baris

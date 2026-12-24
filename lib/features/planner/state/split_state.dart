@@ -58,6 +58,7 @@ class SplitState {
     this.applied,
     this.applyError,
     this.undoClosed = false,
+    this.focusMinutes = false,
   });
 
   final SplitDraft draft;
@@ -86,4 +87,7 @@ class SplitState {
   /// "Batalkan" sudah tidak berlaku (ada tugas yang statusnya berubah,
   /// atau tugasnya sudah tidak ada).
   final bool undoClosed;
+
+  /// Formulir dibuka dari "Tambah waktu": fokus ke "Waktu per hari".
+  final bool focusMinutes;
 }

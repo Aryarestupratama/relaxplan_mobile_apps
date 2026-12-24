@@ -111,7 +111,7 @@ class DayPlanCard extends StatelessWidget {
                   Text(
                     meta,
                     key: Key('split_meta_$index'),
-                    style: text.small.copyWith(fontWeight: FontWeight.w700),
+                    style: secondary.copyWith(fontWeight: FontWeight.w600),
                   ),
                   SizedBox(height: space.xs),
                   Text(
@@ -205,6 +205,7 @@ class DayPlanCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: colors.tint,
         borderRadius: RbRadius.card,
+        border: Border.all(color: colors.hairline),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -294,12 +295,14 @@ class DayPlanCard extends StatelessWidget {
             ],
           ),
           SizedBox(height: space.sm),
-          SizedBox(
-            width: double.infinity,
-            child: OutlinedButton.icon(
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton.icon(
               key: Key('split_move_$index'),
-              style: OutlinedButton.styleFrom(
-                minimumSize: const Size.fromHeight(RbSize.touchTarget),
+              style: TextButton.styleFrom(
+                foregroundColor: colors.primary,
+                minimumSize: const Size(RbSize.touchTarget, RbSize.touchTarget),
+                padding: EdgeInsets.zero,
               ),
               onPressed: onMove,
               icon: const Icon(RbIcons.calendar),

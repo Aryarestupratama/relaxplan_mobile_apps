@@ -9,7 +9,6 @@ import 'package:relaxplan/features/planner/state/split_conflicts.dart';
 import 'package:relaxplan/features/planner/state/split_preview.dart';
 import 'package:relaxplan/features/planner/ui/day_plan_card.dart';
 import 'package:relaxplan/features/planner/ui/split_rest_day_card.dart';
-import 'package:relaxplan/features/planner/ui/split_shortfall_card.dart';
 import 'package:relaxplan/features/planner/ui/split_summary_panel.dart';
 import 'package:relaxplan/features/planner/ui/split_timeline_row.dart';
 import 'package:relaxplan/shared/widgets/error_alert.dart';
@@ -35,6 +34,7 @@ class SplitPreviewView extends StatefulWidget {
     required this.onApply,
     required this.onStart,
     required this.onEnd,
+    this.onAddTime,
     this.reminderOffsets = const <int>{},
     this.deadline,
     this.conflicts = const <String, SplitConflict>{},
@@ -71,6 +71,10 @@ class SplitPreviewView extends StatefulWidget {
 
   /// "Susun ulang": kembali ke formulir dengan isian utuh.
   final VoidCallback onEdit;
+
+  /// "Tambah waktu": kembali ke formulir dengan fokus pada "Waktu per
+  /// hari". `null` memakai [onEdit].
+  final VoidCallback? onAddTime;
 
   /// "Terapkan": hanya aktif bila total 100% dan tidak sedang menerapkan.
   final VoidCallback onApply;
@@ -158,27 +162,21 @@ class _SplitPreviewViewState extends State<SplitPreviewView> {
           child: ListView(
             padding: EdgeInsets.all(space.screenPadding),
             children: <Widget>[
+              // Jumlah menit rencana tetap selama pratinjau disunting
+              // (porsi hanya membagi ulang `totalMinutes`), jadi kekurangan
+              // dari server tetap benar.
               SplitSummaryPanel(
                 days: items.length,
                 perDayMinutes: perDay,
                 aiText: widget.result.aiText,
+                planMinutes: preview.totalMinutes,
+                shortfallMinutes: shortfall,
+                onAddTime: widget.applying
+                    ? null
+                    : widget.onAddTime ?? widget.onEdit,
               ),
-              // Jumlah menit rencana tetap selama pratinjau disunting
-              // (porsi hanya membagi ulang `totalMinutes`), jadi kekurangan
-              // dari server tetap benar.
-              if (shortfall != null) ...<Widget>[
-                SizedBox(height: space.md),
-                SplitShortfallCard(
-                  key: const Key('split_preview_shortfall'),
-                  planMinutes: preview.totalMinutes,
-                  estimateMinutes: preview.totalMinutes + shortfall,
-                  actionKey: const Key('split_preview_add_time'),
-                  actionLabel: AppTexts.splitShortfallAddTime,
-                  onAction: widget.applying ? null : widget.onEdit,
-                ),
-              ],
               SizedBox(height: space.md),
-              Text(AppTexts.splitPreviewIntro, style: text.body),
+              Text(AppTexts.splitPreviewIntro, style: text.small),
               SizedBox(height: space.md),
               for (int e = 0; e < entries.length; e++)
                 SplitTimelineRow(

@@ -1203,6 +1203,7 @@ void main() {
         findsOneWidget,
       );
       expect(find.text(AppTexts.splitDense), findsNothing);
+      expect(find.text(AppTexts.splitRelaxed), findsOneWidget);
     });
 
     testWidgets('teks cadangan: tanpa chip Saran AI, ada catatan cadangan', (

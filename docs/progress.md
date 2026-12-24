@@ -80,6 +80,7 @@ Simpan 5 entri terakhir, satu baris pendek tiap entri. Entri lama dipindah ke `a
 
 | Tanggal | Ringkasan |
 |---|---|
+| 2026-12-25 | Pratinjau Bagi dengan AI: kartu ringkasan, pil Longgar/Padat/Mepet, Tambah waktu fokus ke Waktu per hari; belum dijalankan, menunggu uji founder. |
 | 2026-12-25 | Animasi memuat Bagi dengan AI diselaraskan dengan mockup 14; belum dijalankan, menunggu uji founder. |
 | 2026-12-25 | Redesign Penampil Dokumen (menu, memuat, gagal, tanpa pratinjau); belum dikompilasi/diuji. |
 | 2026-12-25 | "Semua kemunculan" dan "ini dan seterusnya" disambung ke penyimpanan tugas berulang; belum dikompilasi/diuji. |

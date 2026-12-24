@@ -1331,7 +1331,9 @@ abstract final class AppTexts {
       'Metode: dicicil bertahap, supaya tugas tidak menumpuk di hari terakhir.';
   static String splitPreviewMeta(int days, String perDay) =>
       'Tersisa $days hari · rata-rata $perDay per hari';
+  static const String splitRelaxed = 'Longgar';
   static const String splitDense = 'Padat';
+  static const String splitTight = 'Mepet';
   static String splitDayWhen(String date, String detail) => '$date · $detail';
   static String splitConflictWith(String title, String? time) =>
       time == null ? 'Bentrok dengan $title' : 'Bentrok dengan $title $time';

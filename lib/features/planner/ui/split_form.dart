@@ -7,6 +7,7 @@ import 'package:relaxplan/core/db/db_providers.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
+import 'package:relaxplan/core/theme/rb_radius.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/core/time/floating_time.dart';
 import 'package:relaxplan/features/categories/state/category_providers.dart';
@@ -50,6 +51,11 @@ class _SplitFormState extends ConsumerState<SplitForm> {
   late final TextEditingController _note;
   bool _advanced = false;
 
+  /// "Waktu per hari": sasaran gulir dan fokus dari "Tambah waktu".
+  final GlobalKey _minutesKey = GlobalKey();
+  final FocusNode _minutesFocus = FocusNode(debugLabel: 'split_minutes');
+  bool _minutesFocused = false;
+
   @override
   void initState() {
     super.initState();
@@ -58,12 +64,25 @@ class _SplitFormState extends ConsumerState<SplitForm> {
         .draft;
     _title = TextEditingController(text: draft.title);
     _note = TextEditingController(text: draft.note);
+    if (ref.read(splitControllerProvider(widget.prefill)).focusMinutes) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _showMinutes());
+    }
+  }
+
+  void _showMinutes() {
+    final BuildContext? target = _minutesKey.currentContext;
+    if (!mounted || target == null) {
+      return;
+    }
+    _minutesFocus.requestFocus();
+    unawaited(Scrollable.ensureVisible(target, alignment: 0.3));
   }
 
   @override
   void dispose() {
     _title.dispose();
     _note.dispose();
+    _minutesFocus.dispose();
     super.dispose();
   }
 
@@ -239,10 +258,23 @@ class _SplitFormState extends ConsumerState<SplitForm> {
                       ),
                       _FieldError(state.errors.estimate),
                       SizedBox(height: space.lg),
-                      SplitMinutesStepper(
-                        minutes: draft.minutes,
-                        onChanged: (int v) =>
-                            _controller.edit(_draft.copyWith(minutes: v)),
+                      Focus(
+                        key: _minutesKey,
+                        focusNode: _minutesFocus,
+                        onFocusChange: (bool focused) =>
+                            setState(() => _minutesFocused = focused),
+                        child: DecoratedBox(
+                          key: const Key('split_minutes_area'),
+                          decoration: BoxDecoration(
+                            color: _minutesFocused ? colors.tint : null,
+                            borderRadius: RbRadius.input,
+                          ),
+                          child: SplitMinutesStepper(
+                            minutes: draft.minutes,
+                            onChanged: (int v) =>
+                                _controller.edit(_draft.copyWith(minutes: v)),
+                          ),
+                        ),
                       ),
                       _FieldError(state.errors.minutes),
                       if (estimate != null)

@@ -155,9 +155,9 @@ class SplitController extends Notifier<SplitState> {
       a.length == b.length && a.containsAll(b);
 
   /// Kembali ke formulir dengan isian utuh.
-  void backToForm() {
+  void backToForm({bool focusMinutes = false}) {
     if (!state.submitting && !state.applying && state.applied == null) {
-      state = SplitState(draft: state.draft);
+      state = SplitState(draft: state.draft, focusMinutes: focusMinutes);
     }
   }
 

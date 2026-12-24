@@ -114,6 +114,7 @@ class _SplitScreenState extends ConsumerState<SplitScreen> {
         onRemove: controller.removeDay,
         onEvenOut: controller.evenOut,
         onEdit: controller.backToForm,
+        onAddTime: () => controller.backToForm(focusMinutes: true),
         onApply: () => unawaited(controller.apply()),
         applying: state.applying,
         applyError: state.applyError,
