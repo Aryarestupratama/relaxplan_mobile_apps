@@ -80,6 +80,7 @@ Simpan 5 entri terakhir, satu baris pendek tiap entri. Entri lama dipindah ke `a
 
 | Tanggal | Ringkasan |
 |---|---|
+| 2026-12-25 | Kotak Notifikasi sesuai mockup 31 (UI); heads-up 30 tidak diubah; belum di-analyze/test. |
 | 2026-12-25 | Sheet dan layar penuh Pengingat sesuai mockup 28-29 (UI); belum di-analyze/test. |
 | 2026-12-25 | Fokus mockup 25-27: dialog keluar, sesi dihentikan, istirahat (UI); belum di-analyze/test. |
 | 2026-12-25 | Redesign layar Fokus (mockup 22-24): tanpa pil istirahat, timer bersih; belum di-analyze/test. |

@@ -31,7 +31,11 @@ class NotificationSwipe extends StatefulWidget {
     this.primaryKey = const Key('inbox_swipe_snooze'),
     this.deleteKey = const Key('inbox_swipe_delete'),
     this.hint = AppTexts.inboxSwipeHint,
+    this.flat = false,
   });
+
+  /// Tombol datar tanpa garis dan sudut, untuk daftar tanpa kartu (mockup 31).
+  final bool flat;
 
   /// Aksi pertama (bawaan Tunda); daftar Catatan memakainya untuk
   /// "Sematkan" (mockup 32).
@@ -96,7 +100,7 @@ class _NotificationSwipeState extends State<NotificationSwipe> {
     // Kartu menyempit seperti mockup 31. Pada teks besar ruangnya tidak
     // cukup, jadi kartu digeser keluar layar.
     final bool shrink = MediaQuery.textScalerOf(context).scale(1) <= 1.3;
-    final double gap = context.rbSpace.xs;
+    final double gap = widget.flat ? 0 : context.rbSpace.xs;
     final Duration duration = instant ? Duration.zero : RbMotion.feedback;
 
     return GestureDetector(
@@ -141,9 +145,12 @@ class _NotificationSwipeState extends State<NotificationSwipe> {
                             icon: widget.primaryIcon,
                             label: widget.primaryLabel,
                             semanticsLabel: widget.snoozeSemantics,
-                            background: context.rbColors.soft,
+                            background: widget.flat
+                                ? context.rbColors.tint
+                                : context.rbColors.soft,
                             color: context.rbColors.primary,
                             onTap: _snooze,
+                            flat: widget.flat,
                           ),
                         ),
                         SizedBox(width: gap),
@@ -157,6 +164,7 @@ class _NotificationSwipeState extends State<NotificationSwipe> {
                           background: context.rbColors.card,
                           color: context.rbColors.danger,
                           onTap: _delete,
+                          flat: widget.flat,
                         ),
                       ),
                     ],
@@ -200,8 +208,10 @@ class _SwipeAction extends StatelessWidget {
     required this.background,
     required this.color,
     required this.onTap,
+    required this.flat,
   });
 
+  final bool flat;
   final IconData icon;
   final String label;
   final String semanticsLabel;
@@ -218,10 +228,12 @@ class _SwipeAction extends StatelessWidget {
       excludeSemantics: true,
       child: Material(
         color: background,
-        shape: RoundedRectangleBorder(
-          borderRadius: RbRadius.card,
-          side: BorderSide(color: context.rbColors.border),
-        ),
+        shape: flat
+            ? const RoundedRectangleBorder()
+            : RoundedRectangleBorder(
+                borderRadius: RbRadius.card,
+                side: BorderSide(color: context.rbColors.border),
+              ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,

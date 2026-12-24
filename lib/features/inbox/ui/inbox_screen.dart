@@ -168,6 +168,7 @@ class _InboxScreenState extends ConsumerState<InboxScreen>
 
     if (notificationsOff) {
       return Scaffold(
+        backgroundColor: context.rbColors.card,
         body: SafeArea(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -186,6 +187,7 @@ class _InboxScreenState extends ConsumerState<InboxScreen>
     }
 
     return Scaffold(
+      backgroundColor: context.rbColors.card,
       body: SafeArea(
         child: items.when(
           // Data lokal tampil seketika; tanpa spinner penuh layar.
@@ -315,21 +317,19 @@ class _InboxScreenState extends ConsumerState<InboxScreen>
       );
       for (final InboxItem item in group.items) {
         children.add(
-          Padding(
-            padding: EdgeInsets.only(bottom: space.cardGap),
-            child: NotificationSwipe(
-              key: ValueKey<String>('inbox_row_${item.id}'),
-              revealed: _openId == item.id,
-              onRevealedChanged: (bool value) => _setRevealed(item, value),
-              onSnooze: () => unawaited(_snooze(item)),
-              onDelete: () => unawaited(_delete(item)),
-              snoozeSemantics: AppTexts.inboxSnoozeItem(item.title),
-              deleteSemantics: AppTexts.inboxDeleteItem(item.title),
-              child: NotificationRow(
-                item: item,
-                now: now,
-                onOpen: () => unawaited(_open(item)),
-              ),
+          NotificationSwipe(
+            flat: true,
+            key: ValueKey<String>('inbox_row_${item.id}'),
+            revealed: _openId == item.id,
+            onRevealedChanged: (bool value) => _setRevealed(item, value),
+            onSnooze: () => unawaited(_snooze(item)),
+            onDelete: () => unawaited(_delete(item)),
+            snoozeSemantics: AppTexts.inboxSnoozeItem(item.title),
+            deleteSemantics: AppTexts.inboxDeleteItem(item.title),
+            child: NotificationRow(
+              item: item,
+              now: now,
+              onOpen: () => unawaited(_open(item)),
             ),
           ),
         );
@@ -425,7 +425,13 @@ class _Header extends StatelessWidget {
                   TextButton(
                     key: const Key('inbox_mark_all_read'),
                     onPressed: onMarkAllRead,
-                    child: const Text(AppTexts.inboxMarkAllRead),
+                    child: Text(
+                      AppTexts.inboxMarkAllRead,
+                      style: context.rbText.small.copyWith(
+                        color: colors.primary,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
                   ),
               ],
             ),
