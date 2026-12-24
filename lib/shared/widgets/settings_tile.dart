@@ -18,6 +18,9 @@ class SettingsTile extends StatelessWidget {
     this.trailing,
     this.danger = false,
     this.tone,
+    this.plain = false,
+    this.subtitle,
+    this.valueDot,
   });
 
   final IconData icon;
@@ -35,12 +38,24 @@ class SettingsTile extends StatelessWidget {
   /// teks, bukan warna (RULE-P046).
   final Color? tone;
 
+  /// Gaya mockup 36: ikon tanpa kotak, [value] di kanan, [subtitle] di bawah
+  /// judul.
+  final bool plain;
+
+  /// Keterangan di bawah judul; hanya pada [plain].
+  final String? subtitle;
+
+  /// Titik warna di depan [value]; hanya pada [plain].
+  final Color? valueDot;
+
   @override
   Widget build(BuildContext context) {
     final colors = context.rbColors;
     final text = context.rbText;
     final space = context.rbSpace;
-    final String? subtitle = value;
+    final String? below = plain ? subtitle : value;
+    final String? side = plain ? value : null;
+    final Color? dot = valueDot;
     final VoidCallback? tap = onTap;
     final Color accent = danger ? colors.danger : colors.primary;
     final Widget? end =
@@ -57,34 +72,57 @@ class SettingsTile extends StatelessWidget {
       constraints: const BoxConstraints(minHeight: RbSize.settingsRowHeight),
       child: Padding(
         padding: EdgeInsets.symmetric(
-          horizontal: space.cardPadding,
+          horizontal: plain ? 0 : space.cardPadding,
           vertical: space.sm,
         ),
         child: Row(
           children: <Widget>[
-            Container(
-              width: RbSize.settingsIconBox,
-              height: RbSize.settingsIconBox,
-              decoration: BoxDecoration(
-                color: danger ? colors.surfaceAlt : (tone ?? colors.soft),
-                borderRadius: RbRadius.card,
+            if (plain)
+              Icon(icon, size: RbSize.iconSmall, color: accent)
+            else
+              Container(
+                width: RbSize.settingsIconBox,
+                height: RbSize.settingsIconBox,
+                decoration: BoxDecoration(
+                  color: danger ? colors.surfaceAlt : (tone ?? colors.soft),
+                  borderRadius: RbRadius.card,
+                ),
+                child: Icon(icon, size: RbSize.iconSmall, color: accent),
               ),
-              child: Icon(icon, size: RbSize.iconSmall, color: accent),
-            ),
             SizedBox(width: space.md),
             Expanded(
+              flex: 3,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
                   Text(title, style: text.body.copyWith(color: accent)),
-                  if (subtitle != null)
+                  if (below != null)
                     Text(
-                      subtitle,
+                      below,
                       style: text.small.copyWith(color: colors.textSecondary),
                     ),
                 ],
               ),
             ),
+            if (side != null) ...<Widget>[
+              SizedBox(width: space.sm),
+              if (dot != null) ...<Widget>[
+                Container(
+                  width: RbSize.categoryDot,
+                  height: RbSize.categoryDot,
+                  decoration: BoxDecoration(color: dot, shape: BoxShape.circle),
+                ),
+                SizedBox(width: space.xs),
+              ],
+              Flexible(
+                flex: 2,
+                child: Text(
+                  side,
+                  textAlign: TextAlign.end,
+                  style: text.small.copyWith(color: colors.textSecondary),
+                ),
+              ),
+            ],
             if (end != null) ...<Widget>[SizedBox(width: space.sm), end],
           ],
         ),

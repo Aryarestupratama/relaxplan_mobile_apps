@@ -1087,8 +1087,8 @@ abstract final class AppTexts {
   static const String themePeach = 'Persik';
   static const String settingsHelpRow = 'Bantuan & umpan balik';
   static const String settingsNotificationsRow = 'Notifikasi';
-  static const String settingsNotificationsValue =
-      'Atur izin dan panduan penghemat baterai';
+  static const String settingsNotificationsOn = 'Aktif';
+  static const String settingsNotificationsOff = 'Mati';
   static const String settingsOffsetsRow = 'Waktu pengingat tenggat';
   static const String settingsOffsetsSheetTitle = 'Waktu pengingat';
   static const String settingsOffsetsHint =
@@ -1109,7 +1109,7 @@ abstract final class AppTexts {
       '${hour.toString().padLeft(2, '0')}.00';
   // Baris dan sheet "Tampilan Jadwal" (TASK-P135): hanya mengatur tab Jadwal,
   // bukan Beranda, jadi namanya "Tampilan jadwal".
-  static const String settingsDefaultViewRow = 'Tampilan jadwal';
+  static const String settingsDefaultViewRow = 'Tampilan Jadwal';
   static const String settingsScheduleViewTitle = 'Tampilan Jadwal';
   static const String settingsScheduleViewIntro =
       'Pilih tampilan yang terbuka pertama kali saat kamu membuka Jadwal.';

@@ -208,7 +208,7 @@ void main() {
     expect(find.text(AppTexts.crisisTitle), findsOneWidget);
     expect(find.text('D'), findsOneWidget);
     expect(find.text(AppTexts.settingsFooter('0.1.0')), findsOneWidget);
-    expect(find.text(AppTexts.settingsEditProfile), findsOneWidget);
+    expect(find.byKey(const Key('profile_edit')), findsOneWidget);
     expect(find.text(AppTexts.settingsHelpRow), findsOneWidget);
   });
 
@@ -243,7 +243,8 @@ void main() {
     // Nilai lama `list` tampil sebagai Jadwal.
     await tester.tap(find.text(AppTexts.settingsDefaultViewRow));
     await tester.pumpAndSettle();
-    expect(find.text(AppTexts.settingsScheduleViewTitle), findsOneWidget);
+    // Judul sheet sama dengan judul baris di belakangnya.
+    expect(find.text(AppTexts.settingsScheduleViewTitle), findsNWidgets(2));
     await tester.tap(find.byKey(const Key('default_view_kanban')));
     await tester.pump();
     await tester.tap(find.byKey(const Key('default_view_save')));
@@ -285,7 +286,7 @@ void main() {
     await tester.pumpWidget(_app(_FakeActions()));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text(AppTexts.settingsEditProfile));
+    await tester.tap(find.byKey(const Key('profile_edit')));
     await tester.pumpAndSettle();
 
     expect(find.text('layar:${AppRoutes.editProfile}'), findsOneWidget);

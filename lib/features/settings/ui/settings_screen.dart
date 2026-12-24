@@ -9,10 +9,12 @@ import 'package:relaxplan/core/router/app_routes.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
+import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/core/theme/rb_theme_id.dart';
 import 'package:relaxplan/features/auth/state/session_controller.dart';
 import 'package:relaxplan/features/auth/state/session_state.dart';
 import 'package:relaxplan/features/auth/ui/sign_out_flow.dart';
+import 'package:relaxplan/features/inbox/state/inbox_providers.dart';
 import 'package:relaxplan/features/reminders/state/lock_screen.dart';
 import 'package:relaxplan/features/schedule/state/view_option.dart';
 import 'package:relaxplan/features/settings/state/pomodoro_values.dart';
@@ -136,6 +138,12 @@ class SettingsScreen extends ConsumerWidget {
     final String? version = ref.watch(appVersionProvider).value;
     final AsyncValue<SettingsRow> settings = ref.watch(settingsProvider);
     final SessionState session = ref.watch(sessionControllerProvider);
+    final bool? notificationsOn = ref.watch(notificationsEnabledProvider).value;
+    final Widget divider = Divider(
+      height: RbSize.borderWidth,
+      thickness: RbSize.borderWidth,
+      color: colors.hairline,
+    );
 
     return Scaffold(
       appBar: AppBar(),
@@ -163,24 +171,33 @@ class SettingsScreen extends ConsumerWidget {
                   profile: session.profile,
                   onEdit: () => unawaited(context.push(AppRoutes.editProfile)),
                 ),
-                SizedBox(height: space.sectionGap),
+                divider,
+                SizedBox(height: space.lg),
               ],
               SettingsGroup(
+                plain: true,
                 label: AppTexts.settingsGroupReminders,
                 rows: <Widget>[
                   SettingsTile(
-                    key: const Key('settings_events'),
-                    icon: RbIcons.calendar,
-                    title: AppTexts.eventsTitle,
-                    onTap: () => unawaited(context.push(AppRoutes.events)),
-                  ),
-                  SettingsTile(
+                    plain: true,
                     icon: RbIcons.bell,
                     title: AppTexts.settingsNotificationsRow,
-                    value: AppTexts.settingsNotificationsValue,
-                    onTap: () => unawaited(context.push(AppRoutes.reminders)),
+                    value: switch (notificationsOn) {
+                      true => AppTexts.settingsNotificationsOn,
+                      false => AppTexts.settingsNotificationsOff,
+                      null => null,
+                    },
+                    // Status dibaca ulang sepulang dari layar pengingat.
+                    onTap: () => unawaited(
+                      context.push(AppRoutes.reminders).then((_) {
+                        if (context.mounted) {
+                          ref.invalidate(notificationsEnabledProvider);
+                        }
+                      }),
+                    ),
                   ),
                   SettingsTile(
+                    plain: true,
                     icon: RbIcons.sleep,
                     title: AppTexts.settingsSleepRow,
                     value:
@@ -195,6 +212,7 @@ class SettingsScreen extends ConsumerWidget {
                         unawaited(context.push(AppRoutes.sleepSettings)),
                   ),
                   SettingsTile(
+                    plain: true,
                     icon: RbIcons.focus,
                     title: AppTexts.settingsFocusRow,
                     value: AppTexts.settingsFocusValue(
@@ -204,25 +222,30 @@ class SettingsScreen extends ConsumerWidget {
                     onTap: () => unawaited(_editPomodoro(context, ref, row)),
                   ),
                   SettingsTile(
+                    plain: true,
                     icon: RbIcons.water,
                     title: AppTexts.settingsHealthRow,
-                    value: AppTexts.settingsHealthValue,
+                    subtitle: AppTexts.settingsHealthValue,
                     onTap: () => _soon(context),
                   ),
                 ],
               ),
-              SizedBox(height: space.sectionGap),
+              SizedBox(height: space.lg),
               SettingsGroup(
+                plain: true,
                 label: AppTexts.settingsGroupDisplay,
                 rows: <Widget>[
                   SettingsTile(
+                    plain: true,
                     icon: RbIcons.theme,
                     title: AppTexts.settingsThemeRow,
                     value: themeLabel(RbThemeId.fromId(row.theme)),
+                    valueDot: colors.primary,
                     onTap: () =>
                         unawaited(context.push(AppRoutes.themeSettings)),
                   ),
                   SettingsTile(
+                    plain: true,
                     icon: RbIcons.viewPicker,
                     title: AppTexts.settingsDefaultViewRow,
                     value: defaultViewLabel(
@@ -231,13 +254,15 @@ class SettingsScreen extends ConsumerWidget {
                     onTap: () => unawaited(showDefaultViewSheet(context)),
                   ),
                   SettingsTile(
+                    plain: true,
                     icon: RbIcons.flag,
                     title: AppTexts.settingsPriorityRow,
-                    value: AppTexts.settingsPriorityValue,
+                    subtitle: AppTexts.settingsPriorityValue,
                     onTap: () =>
                         unawaited(context.push(AppRoutes.priorityMethod)),
                   ),
                   SettingsTile(
+                    plain: true,
                     icon: RbIcons.uncategorized,
                     title: AppTexts.settingsCategoriesRow,
                     onTap: () =>
@@ -249,65 +274,86 @@ class SettingsScreen extends ConsumerWidget {
               // Pengaturan yang sudah ada tetapi tidak digambar di mockup 36
               // (OQ-P94): tetap terjangkau di sini.
               SettingsGroup(
+                plain: true,
                 label: AppTexts.settingsGroupOther,
                 rows: <Widget>[
                   SettingsTile(
+                    plain: true,
+                    key: const Key('settings_events'),
+                    icon: RbIcons.calendar,
+                    title: AppTexts.eventsTitle,
+                    onTap: () => unawaited(context.push(AppRoutes.events)),
+                  ),
+                  SettingsTile(
+                    plain: true,
                     key: const Key('settings_statistics'),
                     icon: RbIcons.check,
                     title: AppTexts.statsTitle,
                     onTap: () => unawaited(context.push(AppRoutes.statistics)),
                   ),
                   SettingsTile(
+                    plain: true,
                     icon: RbIcons.alarm,
                     title: AppTexts.settingsOffsetsRow,
-                    value: SettingsChoices.offsetsSummary(row.reminderOffsets),
+                    subtitle: SettingsChoices.offsetsSummary(
+                      row.reminderOffsets,
+                    ),
                     onTap: () => unawaited(_editOffsets(context, ref, row)),
                   ),
                   SettingsTile(
+                    plain: true,
                     icon: RbIcons.lockKeyhole,
                     title: AppTexts.reminderFullScreenRow,
-                    value: AppTexts.reminderFullScreenValue,
+                    subtitle: AppTexts.reminderFullScreenValue,
                     onTap: () => unawaited(_allowFullScreen(context, ref)),
                   ),
                   SettingsTile(
+                    plain: true,
                     icon: RbIcons.sunrise,
                     title: AppTexts.settingsDayStartRow,
                     value: AppTexts.settingsDayStartValue(row.dayStartHour),
                     onTap: () => unawaited(_editDayStart(context, ref, row)),
                   ),
                   SettingsTile(
+                    plain: true,
                     icon: RbIcons.crisis,
                     title: AppTexts.crisisTitle,
                     onTap: () =>
                         unawaited(context.push(AppRoutes.crisisContacts)),
                   ),
                   SettingsTile(
+                    plain: true,
                     icon: RbIcons.terms,
                     title: AppTexts.termsLink,
                     onTap: () => unawaited(context.push(AppRoutes.terms)),
                   ),
                   SettingsTile(
+                    plain: true,
                     icon: RbIcons.privacy,
                     title: AppTexts.privacyLink,
                     onTap: () => unawaited(context.push(AppRoutes.privacy)),
                   ),
                 ],
               ),
-              SizedBox(height: space.sectionGap),
+              SizedBox(height: space.lg),
               SettingsGroup(
+                plain: true,
                 label: AppTexts.settingsGroupAccount,
                 rows: <Widget>[
                   SettingsTile(
+                    plain: true,
                     icon: RbIcons.feedback,
                     title: AppTexts.settingsHelpRow,
                     onTap: () => unawaited(context.push(AppRoutes.help)),
                   ),
                   SettingsTile(
+                    plain: true,
                     icon: RbIcons.info,
                     title: AppTexts.settingsAboutRow,
                     onTap: () => unawaited(context.push(AppRoutes.about)),
                   ),
                   SettingsTile(
+                    plain: true,
                     icon: RbIcons.signOut,
                     title: AppTexts.signOutAction,
                     onTap: () => unawaited(confirmAndSignOut(context, ref)),
@@ -323,13 +369,16 @@ class SettingsScreen extends ConsumerWidget {
                 ),
                 SizedBox(height: space.sm),
               ],
+              divider,
+              SizedBox(height: space.xs),
               Center(
-                child: TextButton(
+                child: TextButton.icon(
                   key: const Key('settings_delete_account'),
                   style: TextButton.styleFrom(foregroundColor: colors.danger),
                   onPressed: () =>
                       unawaited(context.push(AppRoutes.deleteAccount)),
-                  child: const Text(AppTexts.deleteAccountAction),
+                  icon: const Icon(RbIcons.delete, size: RbSize.iconSmall),
+                  label: const Text(AppTexts.deleteAccountAction),
                 ),
               ),
             ],

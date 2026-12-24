@@ -4,11 +4,9 @@ import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/features/auth/data/session_profile.dart';
-import 'package:relaxplan/shared/widgets/surface_card.dart';
 
-/// Kartu profil di Pengaturan (mockup 36): huruf awal, nama, email akun, dan
-/// tombol "Ubah profil". Belum ada rute server untuk mengubah profil
-/// (OQ-P25, OQ-P94), jadi tombol hanya memanggil [onEdit].
+/// Baris profil di Pengaturan (mockup 36): huruf awal, nama, email akun, dan
+/// panah. Mengetuk baris memanggil [onEdit] ("Ubah profil").
 class ProfileCard extends StatelessWidget {
   const ProfileCard({super.key, required this.profile, this.onEdit});
 
@@ -38,11 +36,15 @@ class ProfileCard extends StatelessWidget {
     final String name = profile.name.trim();
     final String initials = initialsOf(name);
 
-    return SurfaceCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Row(
+    return Semantics(
+      button: true,
+      hint: AppTexts.settingsEditProfile,
+      child: InkWell(
+        key: const Key('profile_edit'),
+        onTap: onEdit,
+        child: Padding(
+          padding: EdgeInsets.symmetric(vertical: space.md),
+          child: Row(
             children: <Widget>[
               Container(
                 width: RbSize.touchTarget,
@@ -78,15 +80,15 @@ class ProfileCard extends StatelessWidget {
                   ],
                 ),
               ),
+              SizedBox(width: space.sm),
+              Icon(
+                RbIcons.chevronRight,
+                size: RbSize.iconSmall,
+                color: colors.textMuted,
+              ),
             ],
           ),
-          SizedBox(height: space.xs),
-          TextButton(
-            key: const Key('profile_edit'),
-            onPressed: onEdit,
-            child: const Text(AppTexts.settingsEditProfile),
-          ),
-        ],
+        ),
       ),
     );
   }

@@ -6,10 +6,18 @@ import 'package:relaxplan/shared/widgets/surface_card.dart';
 /// Kelompok pengaturan (CMP-P13): label keterangan di atas, lalu kartu putih
 /// berisi baris-baris yang dipisah garis tipis.
 class SettingsGroup extends StatelessWidget {
-  const SettingsGroup({super.key, required this.label, required this.rows});
+  const SettingsGroup({
+    super.key,
+    required this.label,
+    required this.rows,
+    this.plain = false,
+  });
 
   final String label;
   final List<Widget> rows;
+
+  /// Tanpa kartu; baris langsung di latar dengan garis tipis (mockup 36).
+  final bool plain;
 
   @override
   Widget build(BuildContext context) {
@@ -45,10 +53,13 @@ class SettingsGroup extends StatelessWidget {
             ),
           ),
         ),
-        SurfaceCard(
-          padding: EdgeInsets.zero,
-          child: Column(children: children),
-        ),
+        if (plain)
+          Column(children: children)
+        else
+          SurfaceCard(
+            padding: EdgeInsets.zero,
+            child: Column(children: children),
+          ),
       ],
     );
   }
