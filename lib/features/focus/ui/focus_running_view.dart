@@ -20,15 +20,32 @@ import 'package:relaxplan/shared/widgets/countdown_builder.dart';
 /// Fokus: timer berjalan (SCR-P28, mockup 23). Sisa waktu dihitung dari cap
 /// waktu mulai dan jam sistem (RULE-P075). Cincin berisi "Fokus", judul tugas
 /// dan rencananya di bawahnya, serta tombol "Detail tugas" (mockup 24) bila
-/// sesi terikat tugas. Keluar lewat tombol X atau kembali (dialog, mockup 25);
+/// sesi terikat tugas. Layar bersih tanpa bar; keluar lewat tombol kembali (dialog, mockup 25);
 /// sesi yang waktunya habis dicatat otomatis begitu layar melihatnya.
-class FocusRunningView extends ConsumerWidget {
+class FocusRunningView extends ConsumerStatefulWidget {
   const FocusRunningView({super.key, required this.session});
 
   final ActiveFocus session;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<FocusRunningView> createState() => _FocusRunningViewState();
+}
+
+class _FocusRunningViewState extends ConsumerState<FocusRunningView> {
+  /// Panel Detail tugas terbuka: cincin mengecil ke atas (mockup 24).
+  bool _detailOpen = false;
+
+  Future<void> _openDetail(String taskId) async {
+    setState(() => _detailOpen = true);
+    await FocusTaskDetailSheet.show(context, taskId: taskId);
+    if (mounted) {
+      setState(() => _detailOpen = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ActiveFocus session = widget.session;
     final colors = context.rbColors;
     final text = context.rbText;
     final space = context.rbSpace;
@@ -56,7 +73,8 @@ class FocusRunningView extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
             Expanded(
-              child: Center(
+              child: Align(
+                alignment: _detailOpen ? Alignment.topCenter : Alignment.center,
                 child: SingleChildScrollView(
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
@@ -81,11 +99,12 @@ class FocusRunningView extends ConsumerWidget {
                               caption: AppTexts.focusRingCaption,
                               showKnob: true,
                               track: colors.soft,
+                              compact: _detailOpen,
                             ),
                           );
                         },
                       ),
-                      if (task != null) ...<Widget>[
+                      if (task != null && !_detailOpen) ...<Widget>[
                         SizedBox(height: space.sectionGap),
                         Text(
                           task.title,
@@ -111,14 +130,12 @@ class FocusRunningView extends ConsumerWidget {
                 ),
               ),
             ),
-            if (task != null) ...<Widget>[
+            if (task != null && !_detailOpen) ...<Widget>[
               SizedBox(height: space.md),
               Center(
                 child: TextButton.icon(
                   key: const Key('focus_detail_button'),
-                  onPressed: () => unawaited(
-                    FocusTaskDetailSheet.show(context, taskId: task.id),
-                  ),
+                  onPressed: () => unawaited(_openDetail(task.id)),
                   icon: const Icon(RbIcons.collapse, size: RbSize.iconSmall),
                   label: const Text(AppTexts.focusDetailTask),
                   style: TextButton.styleFrom(

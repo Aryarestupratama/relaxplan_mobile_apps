@@ -109,8 +109,10 @@ abstract final class RbSize {
   static const double dragHandleHeight = 4;
 
   /// Cincin timer Fokus (SCR-P28) dan tebal garisnya.
-  static const double focusDial = 260;
-  static const double focusDialStroke = 12;
+  static const double focusDial = 240;
+  static const double focusDialStroke = 10;
+  static const double focusDialCompact = 140;
+  static const double focusDialStrokeCompact = 6;
 
   /// Tombol mulai bulat di layar siap mulai Fokus (mockup 17), titik siklus
   /// sesi, dan kotak ikon kategori pada kartu tugas.
@@ -122,7 +124,6 @@ abstract final class RbSize {
   /// kartu tugas, serta titik ujung busur cincin dan tepi putihnya.
   static const double focusSideButton = 56;
   static const double focusTaskAccent = 4;
-  static const double focusKnob = 20;
   static const double focusKnobBorder = 3;
 
   /// Lingkaran ikon pada ringkasan sesi (SCR-P30).

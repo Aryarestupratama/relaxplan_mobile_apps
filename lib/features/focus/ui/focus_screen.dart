@@ -25,8 +25,8 @@ import 'package:relaxplan/features/focus/ui/focus_wakelock_guard.dart';
 import 'package:relaxplan/shared/widgets/snack.dart';
 
 /// Fokus (SCR-P27, P28, P30; FR-P023; mockup 22 sampai 27): siap mulai dan
-/// timer berjalan berlatar lavender tanpa judul bar. Saat timer berjalan, X
-/// dan tombol kembali membuka dialog keluar (keluar menghentikan sesi). Semua keadaan berasal dari [FocusController]. Layar
+/// timer berjalan berlatar lavender tanpa bar atas. Saat timer berjalan,
+/// tombol kembali membuka dialog keluar (keluar menghentikan sesi). Semua keadaan berasal dari [FocusController]. Layar
 /// ini bekerja penuh tanpa internet (data lokal).
 class FocusScreen extends ConsumerWidget {
   const FocusScreen({super.key, this.taskId});
@@ -113,61 +113,65 @@ class FocusScreen extends ConsumerWidget {
         },
         child: Scaffold(
           backgroundColor: background,
-          appBar: AppBar(
-            backgroundColor: background,
-            surfaceTintColor: background,
-            scrolledUnderElevation: 0,
-            automaticallyImplyLeading: false,
-            leading: (ready || onBreak || stopped)
-                ? null
-                : IconButton(
-                    key: const Key('focus_close_button'),
-                    tooltip: AppTexts.close,
-                    onPressed: () => focusing != null
-                        ? unawaited(_confirmExit(context, ref))
-                        : _close(context),
-                    icon: Icon(RbIcons.close, color: context.rbColors.primary),
+          // Timer berjalan: tanpa bar sama sekali (mockup 23, 24).
+          appBar: focusing != null
+              ? null
+              : AppBar(
+                  backgroundColor: background,
+                  surfaceTintColor: background,
+                  scrolledUnderElevation: 0,
+                  automaticallyImplyLeading: false,
+                  leading: (ready || onBreak || stopped || focusing != null)
+                      ? null
+                      : IconButton(
+                          key: const Key('focus_close_button'),
+                          tooltip: AppTexts.close,
+                          onPressed: () => _close(context),
+                          icon: Icon(
+                            RbIcons.close,
+                            color: context.rbColors.primary,
+                          ),
+                        ),
+                  centerTitle: resting != null,
+                  title: Semantics(
+                    header: true,
+                    child: resting != null
+                        ? FocusSessionChip(
+                            background: context.rbColors.card,
+                            label: _title(state),
+                          )
+                        : (done || ready)
+                        ? null
+                        : Text(_title(state)),
                   ),
-            centerTitle: resting != null,
-            title: Semantics(
-              header: true,
-              child: resting != null
-                  ? FocusSessionChip(
-                      background: context.rbColors.card,
-                      label: _title(state),
-                    )
-                  : (done || ready || focusing != null)
-                  ? null
-                  : Text(_title(state)),
-            ),
-            actions: <Widget>[
-              if (ready || (done && !stopped))
-                IconButton(
-                  key: const Key('focus_settings_button'),
-                  tooltip: AppTexts.focusSettingsOpen,
-                  constraints: const BoxConstraints(
-                    minWidth: RbSize.touchTarget,
-                    minHeight: RbSize.touchTarget,
-                  ),
-                  onPressed: () =>
-                      unawaited(FocusPomodoroEditor.open(context, ref)),
-                  // Lingkaran seperti tombol di bar atas lain; putih di atas
-                  // panel istirahat.
-                  icon: Container(
-                    width: RbSize.circleButton,
-                    height: RbSize.circleButton,
-                    decoration: BoxDecoration(
-                      color: context.rbColors.surfaceAlt,
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(
-                      RbIcons.settings,
-                      color: context.rbColors.primary,
-                    ),
-                  ),
+                  actions: <Widget>[
+                    if (done && !stopped)
+                      IconButton(
+                        key: const Key('focus_settings_button'),
+                        tooltip: AppTexts.focusSettingsOpen,
+                        constraints: const BoxConstraints(
+                          minWidth: RbSize.touchTarget,
+                          minHeight: RbSize.touchTarget,
+                        ),
+                        onPressed: () =>
+                            unawaited(FocusPomodoroEditor.open(context, ref)),
+                        // Lingkaran seperti tombol di bar atas lain; putih di atas
+                        // panel istirahat.
+                        icon: Container(
+                          width: RbSize.circleButton,
+                          height: RbSize.circleButton,
+                          decoration: BoxDecoration(
+                            color: context.rbColors.surfaceAlt,
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            RbIcons.settings,
+                            color: context.rbColors.primary,
+                          ),
+                        ),
+                      ),
+                  ],
                 ),
-            ],
-          ),
           body: AnimatedSwitcher(
             duration: RbMotion.resolve(context, RbMotion.appearShort),
             switchInCurve: RbMotion.appear,

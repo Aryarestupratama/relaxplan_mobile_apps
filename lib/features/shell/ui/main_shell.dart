@@ -1,11 +1,14 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:relaxplan/core/router/app_routes.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
 import 'package:relaxplan/features/events/ui/event_form_sheet.dart';
+import 'package:relaxplan/features/focus/state/focus_controller.dart';
+import 'package:relaxplan/features/focus/state/focus_state.dart';
 import 'package:relaxplan/features/shell/state/nav_tab.dart';
 import 'package:relaxplan/features/shell/ui/add_choice_sheet.dart';
 import 'package:relaxplan/features/tasks/ui/task_screen_actions.dart';
@@ -70,23 +73,52 @@ class MainShell extends StatelessWidget {
       // Layar di dalamnya mengatur sendiri ruang papan ketik.
       resizeToAvoidBottomInset: false,
       body: child,
-      bottomNavigationBar: AppBottomNavBar(
-        items: _items,
-        selectedIndex: selected,
-        onSelected: (int index) => context.go(_tabs[index].path),
-        // Di tab Catatan, "+" menambah catatan; di Jadwal memilih tugas atau
-        // acara; tab lain menambah tugas.
-        onAdd: onNotes
-            ? () => unawaited(context.push(AppRoutes.noteNew))
-            : onSchedule
-            ? () => unawaited(_addFromSchedule(context))
-            : () => unawaited(openTaskForm(context)),
-        addLabel: onNotes
-            ? AppTexts.noteAdd
-            : onSchedule
-            ? AppTexts.addSheetTitle
-            : AppTexts.addTask,
-      ),
+      // Timer fokus yang berjalan tampil bersih tanpa bar (mockup 23, 24).
+      // Controller hanya dibaca di tab Fokus.
+      bottomNavigationBar: current != NavTab.focus
+          ? _bar(context, selected, onNotes: onNotes, onSchedule: onSchedule)
+          : Consumer(
+              builder: (BuildContext context, WidgetRef ref, Widget? _) {
+                final bool running = ref.watch(
+                  focusControllerProvider.select(
+                    (FocusState s) => s is FocusRunning && !s.session.isBreak,
+                  ),
+                );
+                return running
+                    ? const SizedBox.shrink()
+                    : _bar(
+                        context,
+                        selected,
+                        onNotes: onNotes,
+                        onSchedule: onSchedule,
+                      );
+              },
+            ),
+    );
+  }
+
+  Widget _bar(
+    BuildContext context,
+    int? selected, {
+    required bool onNotes,
+    required bool onSchedule,
+  }) {
+    return AppBottomNavBar(
+      items: _items,
+      selectedIndex: selected,
+      onSelected: (int index) => context.go(_tabs[index].path),
+      // Di tab Catatan, "+" menambah catatan; di Jadwal memilih tugas atau
+      // acara; tab lain menambah tugas.
+      onAdd: onNotes
+          ? () => unawaited(context.push(AppRoutes.noteNew))
+          : onSchedule
+          ? () => unawaited(_addFromSchedule(context))
+          : () => unawaited(openTaskForm(context)),
+      addLabel: onNotes
+          ? AppTexts.noteAdd
+          : onSchedule
+          ? AppTexts.addSheetTitle
+          : AppTexts.addTask,
     );
   }
 }

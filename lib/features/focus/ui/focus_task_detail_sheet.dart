@@ -8,18 +8,84 @@ import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/features/tasks/state/task_providers.dart';
 import 'package:relaxplan/features/tasks/ui/task_checkbox.dart';
 import 'package:relaxplan/features/tasks/ui/task_labels.dart';
-import 'package:relaxplan/shared/widgets/app_bottom_sheet.dart';
 import 'package:relaxplan/shared/widgets/snack.dart';
 
 /// Sheet "Detail tugas" di layar timer berjalan (mockup 24): tenggat dan
-/// jumlah subtugas, daftar subtugas yang bisa dicentang, dan kalimat
-/// penyemangat. Sesi tetap berjalan di belakangnya.
+/// jumlah subtugas serta daftar subtugas yang bisa dicentang. Tanpa lapisan
+/// gelap supaya cincin kecil di atasnya tetap terbaca; sesi tetap berjalan.
 abstract final class FocusTaskDetailSheet {
   static Future<void> show(BuildContext context, {required String taskId}) {
-    return AppBottomSheet.show<void>(
-      context,
-      title: AppTexts.focusDetailTask,
-      builder: (BuildContext sheetContext) => _Body(taskId: taskId),
+    final double height = MediaQuery.sizeOf(context).height;
+    return showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      showDragHandle: true,
+      barrierColor: Colors.transparent,
+      elevation: 8,
+      constraints: BoxConstraints(
+        minHeight: height * 0.45,
+        maxHeight: height * 0.6,
+      ),
+      // Pengurangan gerak: sheet langsung tampil (RULE-P055).
+      sheetAnimationStyle: MediaQuery.disableAnimationsOf(context)
+          ? AnimationStyle.noAnimation
+          : null,
+      builder: (BuildContext sheetContext) => _Frame(taskId: taskId),
+    );
+  }
+}
+
+class _Frame extends StatelessWidget {
+  const _Frame({required this.taskId});
+
+  final String taskId;
+
+  @override
+  Widget build(BuildContext context) {
+    final space = context.rbSpace;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        Padding(
+          padding: EdgeInsets.only(left: space.screenPadding, right: space.sm),
+          child: Row(
+            children: <Widget>[
+              Expanded(
+                child: Semantics(
+                  header: true,
+                  child: Text(
+                    AppTexts.focusDetailTask,
+                    style: context.rbText.h3,
+                  ),
+                ),
+              ),
+              IconButton(
+                key: const Key('focus_detail_close_button'),
+                tooltip: AppTexts.close,
+                constraints: const BoxConstraints(
+                  minWidth: RbSize.touchTarget,
+                  minHeight: RbSize.touchTarget,
+                ),
+                onPressed: () => Navigator.of(context).pop(),
+                icon: Icon(RbIcons.expand, color: context.rbColors.primary),
+              ),
+            ],
+          ),
+        ),
+        Flexible(
+          child: SingleChildScrollView(
+            padding: EdgeInsets.fromLTRB(
+              space.screenPadding,
+              0,
+              space.screenPadding,
+              space.screenPadding,
+            ),
+            child: _Body(taskId: taskId),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -70,12 +136,13 @@ class _Body extends ConsumerWidget {
             ],
           ),
         SizedBox(height: space.sm),
-        for (final Subtask subtask in subtasks) ...<Widget>[
-          Divider(
-            height: RbSize.borderWidth,
-            thickness: RbSize.borderWidth,
-            color: colors.hairline,
-          ),
+        for (final (int i, Subtask subtask) in subtasks.indexed) ...<Widget>[
+          if (i > 0)
+            Divider(
+              height: RbSize.borderWidth,
+              thickness: RbSize.borderWidth,
+              color: colors.hairline,
+            ),
           Padding(
             padding: EdgeInsets.symmetric(vertical: space.xs),
             child: Row(
@@ -108,11 +175,6 @@ class _Body extends ConsumerWidget {
             ),
           ),
         ],
-        SizedBox(height: space.md),
-        Text(
-          AppTexts.focusDetailEncourage,
-          style: text.small.copyWith(color: colors.textSecondary),
-        ),
       ],
     );
   }

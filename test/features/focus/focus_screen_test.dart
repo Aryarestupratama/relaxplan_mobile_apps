@@ -16,7 +16,6 @@ import 'package:relaxplan/features/focus/state/focus_state.dart';
 import 'package:relaxplan/features/focus/state/focus_wakelock.dart';
 import 'package:relaxplan/features/focus/ui/focus_screen.dart';
 import 'package:relaxplan/features/tasks/state/task_providers.dart';
-import 'package:relaxplan/shared/widgets/app_segmented_control.dart';
 
 import '../../a11y/a11y_helpers.dart';
 import '../tasks/task_fixtures.dart';
@@ -190,17 +189,16 @@ Future<void> _tapVisible(WidgetTester tester, Finder finder) async {
 }
 
 void main() {
-  testWidgets('siap mulai (mockup 22): segmen, cincin, kartu, sesi hari ini', (
+  testWidgets('siap mulai (mockup 22): cincin, tugas, urutan sesi, tanpa pil istirahat', (
     tester,
   ) async {
     await tester.pumpWidget(_app(_FakeFocusController(const FocusIdle())));
     await tester.pumpAndSettle();
 
     expect(find.text(AppTexts.focusTitle), findsWidgets);
-    expect(find.text(AppTexts.focusKindShort), findsOneWidget);
-    expect(find.text(AppTexts.focusKindLong), findsOneWidget);
+    expect(find.text(AppTexts.focusKindShort), findsNothing);
+    expect(find.text(AppTexts.focusKindLong), findsNothing);
     expect(find.text('25:00'), findsOneWidget);
-    expect(find.text('+5 menit'), findsOneWidget);
     expect(find.text(AppTexts.focusTaskLabel), findsNothing);
     expect(find.text(AppTexts.focusNoTask), findsOneWidget);
     expect(find.byKey(const Key('focus_pick_task_button')), findsOneWidget);
@@ -210,7 +208,7 @@ void main() {
     // Tanpa tugas, tidak ada tautan "Mulai tanpa memilih tugas".
     expect(find.byKey(const Key('focus_start_no_task_button')), findsNothing);
     expect(find.byKey(const Key('focus_jeda_hint')), findsNothing);
-    expect(find.byKey(const Key('focus_settings_button')), findsOneWidget);
+    expect(find.byKey(const Key('focus_settings_button')), findsNothing);
     await _dispose(tester);
   });
 
@@ -251,92 +249,6 @@ void main() {
     expect(wakelock.calls, <bool>[true, false]);
   });
 
-  testWidgets('+5 menit menambah lama sesi ini dan ikut ke controller', (
-    tester,
-  ) async {
-    final _FakeFocusController controller = _FakeFocusController(
-      const FocusIdle(),
-    );
-    await tester.pumpWidget(_app(controller));
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.byKey(const Key('focus_extend_chip')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('focus_extend_chip')));
-    await tester.pumpAndSettle();
-    expect(find.text('35:00'), findsOneWidget);
-
-    await _tapVisible(tester, find.byKey(const Key('focus_start_button')));
-    await tester.pumpAndSettle();
-    expect(controller.startedKind, FocusKind.focus);
-    expect(controller.startedExtra, 10);
-    await _dispose(tester);
-  });
-
-  testWidgets('+5 menit berhenti di batas tambahan', (tester) async {
-    await tester.pumpWidget(_app(_FakeFocusController(const FocusIdle())));
-    await tester.pumpAndSettle();
-
-    for (int i = 0; i < 12; i++) {
-      await tester.tap(find.byKey(const Key('focus_extend_chip')));
-      await tester.pumpAndSettle();
-    }
-    expect(find.text('85:00'), findsOneWidget);
-    await tester.tap(find.byKey(const Key('focus_extend_chip')));
-    await tester.pumpAndSettle();
-    expect(find.text('85:00'), findsOneWidget);
-    await _dispose(tester);
-  });
-
-  testWidgets('segmen istirahat: lama dari pengaturan, tanpa kartu tugas', (
-    tester,
-  ) async {
-    final _FakeFocusController controller = _FakeFocusController(
-      const FocusIdle(),
-    );
-    await tester.pumpWidget(_app(controller));
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.text(AppTexts.focusKindShort));
-    await tester.pumpAndSettle();
-    expect(find.text('05:00'), findsOneWidget);
-    expect(find.text(AppTexts.focusTaskLabel), findsNothing);
-    expect(find.byKey(const Key('focus_jeda_hint')), findsNothing);
-
-    await tester.tap(find.text(AppTexts.focusKindLong));
-    await tester.pumpAndSettle();
-    expect(find.text('15:00'), findsOneWidget);
-
-    await _tapVisible(tester, find.byKey(const Key('focus_start_button')));
-    await tester.pumpAndSettle();
-    expect(controller.startedKind, FocusKind.longBreak);
-    expect(controller.startedTaskId, isNull);
-    await _dispose(tester);
-  });
-
-  testWidgets('mengganti segmen mengembalikan tambahan menit ke nol', (
-    tester,
-  ) async {
-    await tester.pumpWidget(_app(_FakeFocusController(const FocusIdle())));
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.byKey(const Key('focus_extend_chip')));
-    await tester.pumpAndSettle();
-    expect(find.text('30:00'), findsOneWidget);
-    await tester.tap(find.text(AppTexts.focusKindShort));
-    await tester.pumpAndSettle();
-    // Judul AppBar juga bertulisan "Fokus"; ketuk yang ada di kontrol segmen.
-    await tester.tap(
-      find.descendant(
-        of: find.byType(AppSegmentedControl<String>),
-        matching: find.text(AppTexts.focusTitle),
-      ),
-    );
-    await tester.pumpAndSettle();
-    expect(find.text('25:00'), findsOneWidget);
-    await _dispose(tester);
-  });
-
   testWidgets('"Mulai tanpa memilih tugas" memulai tanpa tugas terikat', (
     tester,
   ) async {
@@ -374,7 +286,7 @@ void main() {
     expect(controller.startedTaskId, 'task-1');
     expect(find.text('25:00'), findsOneWidget);
     expect(find.text(AppTexts.focusRingCaption), findsOneWidget);
-    expect(find.byKey(const Key('focus_close_button')), findsOneWidget);
+    expect(find.byKey(const Key('focus_close_button')), findsNothing);
     await _dispose(tester);
   });
 
@@ -403,7 +315,7 @@ void main() {
     expect(find.text(AppTexts.focusRingCaption), findsOneWidget);
     expect(find.text('Olah data'), findsOneWidget);
     expect(find.byKey(const Key('focus_detail_button')), findsOneWidget);
-    expect(find.byKey(const Key('focus_close_button')), findsOneWidget);
+    expect(find.byKey(const Key('focus_close_button')), findsNothing);
     expect(find.byKey(const Key('focus_settings_button')), findsNothing);
     expect(find.text(AppTexts.focusTaskLabel), findsNothing);
     await _dispose(tester);
@@ -419,7 +331,7 @@ void main() {
 
       expect(find.byKey(const Key('focus_detail_button')), findsNothing);
       expect(find.byKey(const Key('focus_running_task_title')), findsNothing);
-      expect(find.byKey(const Key('focus_close_button')), findsOneWidget);
+      expect(find.byKey(const Key('focus_close_button')), findsNothing);
       await _dispose(tester);
     },
   );
@@ -475,7 +387,7 @@ void main() {
     await tester.pumpWidget(_app(controller));
     await tester.pump();
 
-    await tester.tap(find.byKey(const Key('focus_close_button')));
+    await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(find.text(AppTexts.focusExitTitle), findsOneWidget);
     expect(find.text(AppTexts.focusExitMessage), findsOneWidget);
@@ -594,7 +506,7 @@ void main() {
     await tester.pump();
 
     expect(controller.continues, 1);
-    expect(find.byKey(const Key('focus_close_button')), findsOneWidget);
+    expect(find.byKey(const Key('focus_close_button')), findsNothing);
     await _dispose(tester);
   });
 
@@ -714,7 +626,7 @@ void main() {
       await tester.pumpWidget(_app(controller));
       await tester.pump();
 
-      await tester.tap(find.byKey(const Key('focus_close_button')));
+      await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('focus_exit_continue')));
       await tester.pumpAndSettle();

@@ -22,6 +22,7 @@ class FocusTimerDial extends StatelessWidget {
     this.showKnob = false,
     this.depleting = false,
     this.track,
+    this.compact = false,
   });
 
   final Duration remaining;
@@ -47,6 +48,9 @@ class FocusTimerDial extends StatelessWidget {
   /// Warna lintasan; bawaan `border` (putih di atas panel mint).
   final Color? track;
 
+  /// Cincin kecil di atas panel Detail tugas (mockup 24).
+  final bool compact;
+
   @override
   Widget build(BuildContext context) {
     final colors = context.rbColors;
@@ -57,8 +61,8 @@ class FocusTimerDial extends StatelessWidget {
     final String? note = caption;
 
     final Widget dial = SizedBox(
-      width: RbSize.focusDial,
-      height: RbSize.focusDial,
+      width: compact ? RbSize.focusDialCompact : RbSize.focusDial,
+      height: compact ? RbSize.focusDialCompact : RbSize.focusDial,
       child: Stack(
         alignment: Alignment.center,
         children: <Widget>[
@@ -77,12 +81,17 @@ class FocusTimerDial extends StatelessWidget {
                       arc: colors.primary,
                       knobBorder: colors.card,
                       showKnob: showKnob && !fullRing,
+                      stroke: compact
+                          ? RbSize.focusDialStrokeCompact
+                          : RbSize.focusDialStroke,
                     ),
                   ),
                 ),
           ),
           Padding(
-            padding: EdgeInsets.all(context.rbSpace.xl),
+            padding: EdgeInsets.all(
+              compact ? context.rbSpace.md : context.rbSpace.xl,
+            ),
             // Hanya angka yang diperkecil bila tidak muat (teks sistem besar);
             // kontrol di bawahnya tetap berukuran asli supaya area
             // sentuhnya tidak menyusut di bawah 48dp (RULE-P055).
@@ -91,12 +100,15 @@ class FocusTimerDial extends StatelessWidget {
               children: <Widget>[
                 FittedBox(
                   fit: BoxFit.scaleDown,
-                  child: Text(FocusLabels.clock(remaining), style: text.timer),
+                  child: Text(
+                    FocusLabels.clock(remaining),
+                    style: compact ? text.h2 : text.timer,
+                  ),
                 ),
                 if (note != null)
                   Text(
                     note,
-                    style: text.small.copyWith(color: colors.primary),
+                    style: text.small.copyWith(color: colors.textSecondary),
                     textAlign: TextAlign.center,
                   ),
                 ?extra,
@@ -141,6 +153,7 @@ class _RingPainter extends CustomPainter {
     required this.arc,
     required this.knobBorder,
     required this.showKnob,
+    required this.stroke,
   });
 
   final double progress;
@@ -148,10 +161,10 @@ class _RingPainter extends CustomPainter {
   final Color arc;
   final Color knobBorder;
   final bool showKnob;
+  final double stroke;
 
   @override
   void paint(Canvas canvas, Size size) {
-    const double stroke = RbSize.focusDialStroke;
     final Offset center = size.center(Offset.zero);
     final double radius = (math.min(size.width, size.height) - stroke) / 2;
     final Rect rect = Rect.fromCircle(center: center, radius: radius);
@@ -186,7 +199,7 @@ class _RingPainter extends CustomPainter {
         center.dx + radius * math.cos(angle),
         center.dy + radius * math.sin(angle),
       );
-      const double r = RbSize.focusKnob / 2;
+      final double r = stroke;
       canvas.drawCircle(knob, r, Paint()..color = knobBorder);
       canvas.drawCircle(knob, r - RbSize.focusKnobBorder, Paint()..color = arc);
     }
@@ -198,6 +211,7 @@ class _RingPainter extends CustomPainter {
         old.track != track ||
         old.arc != arc ||
         old.knobBorder != knobBorder ||
-        old.showKnob != showKnob;
+        old.showKnob != showKnob ||
+        old.stroke != stroke;
   }
 }

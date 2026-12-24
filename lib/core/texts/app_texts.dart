@@ -318,8 +318,6 @@ abstract final class AppTexts {
   static const String focusKindShort = 'Singkat';
   static const String focusKindLong = 'Panjang';
   static const String focusDetailTask = 'Detail tugas';
-  static const String focusDetailEncourage =
-      'Sedikit demi sedikit, kamu pasti sampai.';
   static const String focusExitTitle = 'Keluar dari sesi fokus?';
   static const String focusExitMessage = 'Waktu sesi ini akan diatur ulang.';
   static const String focusExitContinue = 'Lanjut fokus';
@@ -408,8 +406,6 @@ abstract final class AppTexts {
 
   static String focusMinutes(int minutes) => '$minutes menit';
 
-  static String focusExtendChip(int minutes) => '+$minutes menit';
-
   static String focusRunningChip(int number, int total) =>
       'Fokus · Sesi $number dari $total';
 
@@ -420,7 +416,7 @@ abstract final class AppTexts {
       'Sesi $number dari $total.';
 
   static String focusSessionToday(int number, int total) =>
-      'Sesi $number dari $total hari ini.';
+      'Sesi $number dari $total';
 
   static String focusCycleCaption(int sessions) => '$sessions sesi · 1 siklus';
 

@@ -3,14 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:relaxplan/core/db/app_database.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
+import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/features/planner/state/plan_title_provider.dart';
 import 'package:relaxplan/features/tasks/state/task_providers.dart';
-import 'package:relaxplan/shared/widgets/surface_card.dart';
 
 /// Tugas yang diikat ke sesi fokus (FR-P023, opsional; mockup 22): judul,
 /// judul rencana AI bila ada, dan "Ganti" tebal di kanan. Bila [onPick] ada,
-/// kartu dapat memilih atau mengganti tugas (layar siap mulai); tanpa itu
-/// kartu tersembunyi bila tidak ada tugas. Tugas yang sudah dihapus dianggap
+/// baris ini dapat memilih atau mengganti tugas (layar siap mulai); tanpa itu
+/// baris tersembunyi bila tidak ada tugas. Tugas yang sudah dihapus dianggap
 /// tidak ada.
 class FocusTaskCard extends ConsumerWidget {
   const FocusTaskCard({super.key, required this.taskId, this.onPick});
@@ -44,7 +44,7 @@ class FocusTaskCard extends ConsumerWidget {
       children: <Widget>[
         Text(
           task?.title ?? AppTexts.focusNoTask,
-          style: text.h3,
+          style: text.body.copyWith(fontWeight: FontWeight.w600),
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
         ),
@@ -59,16 +59,26 @@ class FocusTaskCard extends ConsumerWidget {
       ],
     );
 
-    return SurfaceCard(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: <Widget>[
-          Expanded(child: details),
-          if (pick != null && !stacked) ...<Widget>[
-            SizedBox(width: space.sm),
-            _pickButton(task, pick),
+    // Tanpa kartu: cukup dibatasi garis tipis atas dan bawah (mockup 22).
+    final BorderSide line = BorderSide(
+      color: colors.hairline,
+      width: RbSize.borderWidth,
+    );
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        border: Border(top: line, bottom: line),
+      ),
+      child: Padding(
+        padding: EdgeInsets.symmetric(vertical: space.sm),
+        child: Row(
+          children: <Widget>[
+            Expanded(child: details),
+            if (pick != null && !stacked) ...<Widget>[
+              SizedBox(width: space.sm),
+              _pickButton(task, pick),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }

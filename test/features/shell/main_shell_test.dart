@@ -12,8 +12,23 @@ import 'package:relaxplan/core/router/app_routes.dart';
 import 'package:relaxplan/core/theme/rb_theme.dart';
 import 'package:relaxplan/core/time/day_clock.dart';
 import 'package:relaxplan/features/categories/state/category_providers.dart';
+import 'package:relaxplan/features/focus/data/active_focus.dart';
+import 'package:relaxplan/features/focus/data/focus_active_store.dart';
+import 'package:relaxplan/features/focus/state/focus_providers.dart';
 import 'package:relaxplan/features/settings/state/settings_providers.dart';
 import 'package:relaxplan/features/shell/ui/main_shell.dart';
+
+/// Penyimpanan sesi fokus kosong (tidak ada sesi berjalan).
+class _NoFocusStore implements FocusActiveStore {
+  @override
+  ActiveFocus? read() => null;
+
+  @override
+  Future<void> write(ActiveFocus session) async {}
+
+  @override
+  Future<void> clear() async {}
+}
 
 /// Router uji dengan bentuk yang sama seperti `routerProvider`: empat rute
 /// tab di dalam `ShellRoute`, rute lain di luarnya.
@@ -61,6 +76,7 @@ GoRouter _router({String initial = AppRoutes.home}) {
 Widget _app(GoRouter router) {
   return ProviderScope(
     overrides: [
+      focusActiveStoreProvider.overrideWithValue(_NoFocusStore()),
       categoriesProvider.overrideWith(
         (ref) => Stream<List<Category>>.value(const <Category>[]),
       ),
