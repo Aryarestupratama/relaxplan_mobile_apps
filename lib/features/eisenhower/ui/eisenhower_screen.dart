@@ -9,6 +9,7 @@ import 'package:relaxplan/core/router/app_routes.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
+import 'package:relaxplan/core/theme/rb_radius.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/features/categories/state/category_providers.dart';
 import 'package:relaxplan/features/eisenhower/state/assessment_actions.dart';
@@ -23,7 +24,10 @@ import 'package:relaxplan/features/tasks/data/task_draft.dart';
 import 'package:relaxplan/features/tasks/data/task_values.dart';
 import 'package:relaxplan/features/tasks/state/task_providers.dart';
 import 'package:relaxplan/features/tasks/ui/task_checkbox.dart';
-import 'package:relaxplan/features/tasks/ui/task_meta_chips.dart';
+import 'package:relaxplan/features/inbox/ui/inbox_bell_button.dart';
+import 'package:relaxplan/features/schedule/ui/schedule_search_field.dart';
+import 'package:relaxplan/core/time/day_clock.dart';
+import 'package:relaxplan/features/tasks/ui/task_labels.dart';
 import 'package:relaxplan/features/tasks/ui/task_screen_actions.dart';
 import 'package:relaxplan/shared/widgets/snack.dart';
 import 'package:relaxplan/shared/widgets/surface_card.dart';
@@ -41,7 +45,7 @@ class EisenhowerScreen extends ConsumerStatefulWidget {
 }
 
 class _EisenhowerScreenState extends ConsumerState<EisenhowerScreen> {
-  final PageController _pages = PageController(viewportFraction: 0.94);
+  final PageController _pages = PageController();
   int _index = 0;
 
   static const double _feedbackWidth = 220;
@@ -125,25 +129,33 @@ class _EisenhowerScreenState extends ConsumerState<EisenhowerScreen> {
                   color: tint[q],
                   borderColor: candidates.isNotEmpty || q == current
                       ? colors.primary
-                      : null,
+                      : tint[q],
+                  padding: EdgeInsets.all(space.md),
                   onTap: () => _pages.animateToPage(
                     q.index,
                     duration: const Duration(milliseconds: 250),
                     curve: Curves.easeOut,
                   ),
-                  child: Column(
+                  child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
-                      Row(
-                        children: <Widget>[
-                          Icon(_icon(q), size: RbSize.iconSmall),
-                          const Spacer(),
-                          if (q == current)
-                            const Icon(RbIcons.ruleMet, size: RbSize.iconSmall),
-                        ],
+                      Icon(_icon(q), size: RbSize.iconSmall),
+                      SizedBox(width: space.sm),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Text(
+                              _name(q),
+                              style: text.small.copyWith(
+                                color: colors.text,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            Text('${groups[q]!.length}', style: text.small),
+                          ],
+                        ),
                       ),
-                      Text(_name(q), style: text.h3),
-                      Text('${groups[q]!.length}', style: text.small),
                     ],
                   ),
                 ),
@@ -152,48 +164,27 @@ class _EisenhowerScreenState extends ConsumerState<EisenhowerScreen> {
       ),
     );
 
-    Widget row(Task t) => Padding(
-      padding: EdgeInsets.only(bottom: space.cardGap),
-      child: SurfaceCard(
-        onTap: () => context.push(AppRoutes.taskDetailPath(t.id)),
-        child: Row(
-          children: <Widget>[
-            TaskCheckbox(
-              checked: false,
-              label: AppTexts.markDone(t.title),
-              onChanged: () => toggleTaskDone(context, ref, t),
-            ),
-            SizedBox(width: space.sm),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(t.title, style: text.h3),
-                  TaskMetaChips(
-                    task: t,
-                    category: categories[t.categoryId],
-                    clock: clock,
-                    now: now,
-                  ),
-                ],
-              ),
-            ),
-            Draggable<Task>(
-              data: t,
-              dragAnchorStrategy: (_, _, _) => Offset(_feedbackWidth / 2, 24),
-              feedback: _DragFeedback(title: t.title),
-              child: IconButton(
-                key: Key('eisenhower_handle_${t.id}'),
-                tooltip: AppTexts.quadrantMove(t.title),
-                onPressed: () => _move(
-                  t,
-                  quadrantOf(t, clock: clock, now: now),
-                  categories[t.categoryId],
-                ),
-                icon: const Icon(RbIcons.dragHandle, size: RbSize.iconSmall),
-              ),
-            ),
-          ],
+    Widget row(Task t) => _TaskRow(
+      task: t,
+      category: categories[t.categoryId],
+      clock: clock,
+      now: now,
+      onToggleDone: () => toggleTaskDone(context, ref, t),
+      onOpen: () => context.push(AppRoutes.taskDetailPath(t.id)),
+      onReschedule: () => openTaskForm(context, task: t),
+      handle: Draggable<Task>(
+        data: t,
+        dragAnchorStrategy: (_, _, _) => Offset(_feedbackWidth / 2, 24),
+        feedback: _DragFeedback(title: t.title),
+        child: IconButton(
+          key: Key('eisenhower_handle_${t.id}'),
+          tooltip: AppTexts.quadrantMove(t.title),
+          onPressed: () => _move(
+            t,
+            quadrantOf(t, clock: clock, now: now),
+            categories[t.categoryId],
+          ),
+          icon: const Icon(RbIcons.dragHandle, size: RbSize.iconSmall),
         ),
       ),
     );
@@ -202,11 +193,30 @@ class _EisenhowerScreenState extends ConsumerState<EisenhowerScreen> {
       final List<Task> tasks = groups[q]!;
       return ListView(
         key: Key('quadrant_page_${q.name}'),
-        padding: EdgeInsets.fromLTRB(space.sm, 0, space.sm, space.xxxl),
+        padding: EdgeInsets.fromLTRB(
+          space.screenPadding,
+          0,
+          space.screenPadding,
+          space.xxxl,
+        ),
         children: <Widget>[
+          for (final Task t in tasks) row(t),
+          TextButton.icon(
+            onPressed: () => openTaskForm(
+              context,
+              prefill: TaskDraft(
+                title: '',
+                priority: q == Quadrant.reduce || q == Quadrant.quick
+                    ? TaskPriority.low
+                    : TaskPriority.high,
+              ),
+            ),
+            icon: const Icon(RbIcons.add, size: RbSize.iconSmall),
+            label: Text(AppTexts.quadrantAdd(_name(q))),
+          ),
           if (q == Quadrant.doNow && tasks.length >= 3)
             Padding(
-              padding: EdgeInsets.only(bottom: space.md),
+              padding: EdgeInsets.only(top: space.md),
               child: SurfaceCard(
                 color: colors.tint,
                 child: Column(
@@ -230,20 +240,6 @@ class _EisenhowerScreenState extends ConsumerState<EisenhowerScreen> {
                 ),
               ),
             ),
-          for (final Task t in tasks) row(t),
-          TextButton.icon(
-            onPressed: () => openTaskForm(
-              context,
-              prefill: TaskDraft(
-                title: '',
-                priority: q == Quadrant.reduce || q == Quadrant.quick
-                    ? TaskPriority.low
-                    : TaskPriority.high,
-              ),
-            ),
-            icon: const Icon(RbIcons.add, size: RbSize.iconSmall),
-            label: Text(AppTexts.quadrantAdd(_name(q))),
-          ),
           TextButton(
             key: const Key('open_importance'),
             onPressed: () => showImportanceSheet(context),
@@ -255,12 +251,15 @@ class _EisenhowerScreenState extends ConsumerState<EisenhowerScreen> {
 
     return Scaffold(
       appBar: AppBar(
+        centerTitle: false,
         title: const Text(AppTexts.eisenhowerTitle),
         actions: const <Widget>[
           ViewPickerButton(
             current: ScheduleView.week,
             highlight: ViewOption.eisenhower,
+            plain: true,
           ),
+          InboxBellButton(),
         ],
       ),
       body: SafeArea(
@@ -270,17 +269,25 @@ class _EisenhowerScreenState extends ConsumerState<EisenhowerScreen> {
               padding: EdgeInsets.symmetric(horizontal: space.screenPadding),
               child: Column(
                 children: <Widget>[
-                  Row(
-                    children: <Widget>[
-                      mini(Quadrant.doNow),
-                      mini(Quadrant.schedule),
-                    ],
+                  const ScheduleSearchField(),
+                  SizedBox(height: space.md),
+                  IntrinsicHeight(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: <Widget>[
+                        mini(Quadrant.doNow),
+                        mini(Quadrant.schedule),
+                      ],
+                    ),
                   ),
-                  Row(
-                    children: <Widget>[
-                      mini(Quadrant.quick),
-                      mini(Quadrant.reduce),
-                    ],
+                  IntrinsicHeight(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: <Widget>[
+                        mini(Quadrant.quick),
+                        mini(Quadrant.reduce),
+                      ],
+                    ),
                   ),
                   SizedBox(height: space.md),
                   Row(
@@ -356,6 +363,188 @@ class _DragFeedback extends StatelessWidget {
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: context.rbText.h3,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Baris tugas datar: judul dan pil prioritas, lalu tenggat, kategori, dan
+/// "Geser" untuk tugas terlambat. Pegangan pindah di kanan.
+class _TaskRow extends StatelessWidget {
+  const _TaskRow({
+    required this.task,
+    required this.category,
+    required this.clock,
+    required this.now,
+    required this.onToggleDone,
+    required this.onOpen,
+    required this.onReschedule,
+    required this.handle,
+  });
+
+  final Task task;
+  final Category? category;
+  final DayClock clock;
+  final DateTime now;
+  final VoidCallback onToggleDone;
+  final VoidCallback onOpen;
+  final VoidCallback onReschedule;
+  final Widget handle;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.rbColors;
+    final text = context.rbText;
+    final space = context.rbSpace;
+    final Category? cat = category;
+    final String? due = task.dueDate;
+    final String? overdue = TaskLabels.taskOverdue(
+      task,
+      clock: clock,
+      now: now,
+    );
+    final TextStyle late = text.small.copyWith(
+      color: colors.warning,
+      fontWeight: FontWeight.w600,
+    );
+    final Widget title = Text(task.title, style: text.h3.copyWith(fontSize: 16));
+    final Widget priority = Semantics(
+      label: AppTexts.homePriorityLabel(TaskLabels.priority(task.priority)),
+      excludeSemantics: true,
+      child: Container(
+        padding: EdgeInsets.symmetric(horizontal: space.sm, vertical: space.xs),
+        decoration: BoxDecoration(
+          border: Border.all(color: colors.hairline),
+          borderRadius: RbRadius.pill,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            Icon(
+              RbIcons.flagFilled,
+              size: RbSize.iconStatus,
+              color: colors.priorityStrip(task.priority),
+            ),
+            SizedBox(width: space.xs),
+            Text(TaskLabels.priority(task.priority), style: text.caption),
+          ],
+        ),
+      ),
+    );
+    // Teks besar: pil turun ke bawah judul agar judul tidak menyempit.
+    final bool stack = MediaQuery.textScalerOf(context).scale(16) >= 24;
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: colors.hairline)),
+      ),
+      child: InkWell(
+        onTap: onOpen,
+        child: Padding(
+          padding: EdgeInsets.symmetric(vertical: space.sm),
+          child: Row(
+            children: <Widget>[
+              Expanded(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    TaskCheckbox(
+                      checked: false,
+                      label: AppTexts.markDone(task.title),
+                      onChanged: onToggleDone,
+                    ),
+                    SizedBox(width: space.xs),
+                    Expanded(
+                      child: Padding(
+                        padding: EdgeInsets.only(top: space.md),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            if (stack) ...<Widget>[
+                              title,
+                              priority,
+                            ] else
+                              Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: <Widget>[
+                                  Expanded(child: title),
+                                  SizedBox(width: space.sm),
+                                  priority,
+                                ],
+                              ),
+                            SizedBox(height: space.xs),
+                            Wrap(
+                              spacing: space.sm,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              children: <Widget>[
+                                if (overdue != null) ...<Widget>[
+                                  Icon(
+                                    RbIcons.clock,
+                                    size: RbSize.iconStatus,
+                                    color: colors.warning,
+                                  ),
+                                  Text(overdue, style: late),
+                                ] else if (due != null)
+                                  Text(
+                                    TaskLabels.due(
+                                      dueDate: due,
+                                      dueTime: task.dueTime,
+                                      clock: clock,
+                                      now: now,
+                                    ),
+                                    style: text.small,
+                                  ),
+                                if (cat != null)
+                                  Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: <Widget>[
+                                      Container(
+                                        width: RbSize.categoryDot,
+                                        height: RbSize.categoryDot,
+                                        decoration: BoxDecoration(
+                                          color: colors.categoryDot(
+                                            cat.colorKey,
+                                          ),
+                                          shape: BoxShape.circle,
+                                        ),
+                                      ),
+                                      SizedBox(width: space.xs),
+                                      Flexible(
+                                        child: Text(
+                                          cat.name,
+                                          style: text.small,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                if (overdue != null)
+                                  Semantics(
+                                    label: AppTexts.homeRescheduleSemantics(
+                                      task.title,
+                                    ),
+                                    button: true,
+                                    excludeSemantics: true,
+                                    onTap: onReschedule,
+                                    child: TextButton(
+                                      onPressed: onReschedule,
+                                      child: const Text(
+                                        AppTexts.homeReschedule,
+                                      ),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              handle,
+            ],
           ),
         ),
       ),

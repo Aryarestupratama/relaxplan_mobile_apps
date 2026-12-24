@@ -13,6 +13,7 @@ import 'package:relaxplan/features/categories/state/category_providers.dart';
 import 'package:relaxplan/features/eisenhower/state/assessment_actions.dart';
 import 'package:relaxplan/features/eisenhower/state/quadrant.dart';
 import 'package:relaxplan/features/eisenhower/ui/eisenhower_screen.dart';
+import 'package:relaxplan/features/inbox/state/inbox_providers.dart';
 import 'package:relaxplan/features/settings/state/settings_providers.dart';
 import 'package:relaxplan/features/tasks/data/task_values.dart';
 import 'package:relaxplan/features/tasks/state/task_providers.dart';
@@ -65,6 +66,7 @@ Widget _app(_FakeAssessment actions) {
       dayClockProvider.overrideWithValue(const DayClock(dayStartHour: 4)),
       clockProvider.overrideWithValue(() => DateTime(2026, 12, 19, 10)),
       assessmentActionsProvider.overrideWithValue(actions),
+      inboxUnreadCountProvider.overrideWithValue(0),
     ],
     child: MaterialApp.router(
       theme: RbTheme.light(),

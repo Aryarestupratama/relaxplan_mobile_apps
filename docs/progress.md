@@ -80,6 +80,7 @@ Simpan 5 entri terakhir, satu baris pendek tiap entri. Entri lama dipindah ke `a
 
 | Tanggal | Ringkasan |
 |---|---|
+| 2026-12-25 | Redesign layar Eisenhower sesuai mockup (UI); belum di-analyze/test. |
 | 2026-12-25 | Halaman "Acara saya" (ada dan kosong) sesuai mockup, geser untuk Hapus; belum di-analyze/test. |
 | 2026-12-25 | Sheet "Ulangi" form acara sesuai mockup (UI); form tugas tetap; belum di-analyze/test. |
 | 2026-12-25 | Form acara jadi layar penuh sesuai mockup "Acara baru" (UI); belum di-analyze/test; jam selesai belum (tidak ada di data acara). |
