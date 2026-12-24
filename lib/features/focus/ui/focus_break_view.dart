@@ -7,7 +7,6 @@ import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
 import 'package:relaxplan/features/focus/data/active_focus.dart';
-import 'package:relaxplan/features/focus/data/focus_values.dart';
 import 'package:relaxplan/features/focus/state/focus_controller.dart';
 import 'package:relaxplan/features/focus/state/focus_state.dart';
 import 'package:relaxplan/features/focus/ui/break_reminder_card.dart';
@@ -17,7 +16,7 @@ import 'package:relaxplan/shared/widgets/snack.dart';
 import 'package:relaxplan/shared/widgets/staggered.dart';
 
 /// Fokus: istirahat (SCR-P29, FR-P024; mockup 27: cincin yang menyusut di
-/// latar lavender muda, lalu tiga kartu). Tiga kartu pengingat (minum, regang,
+/// latar lavender muda, lalu tiga baris). Tiga baris pengingat (minum, regang,
 /// mata) hanya penanda tampilan yang opsional; "Lanjut fokus" dan
 /// "Perpanjang 5 menit" selalu tersedia dan tidak ada yang dipaksa.
 /// Sisa waktu dihitung dari cap waktu (RULE-P075), dan istirahat yang waktunya
@@ -79,9 +78,9 @@ class _FocusBreakViewState extends ConsumerState<FocusBreakView> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
-                  // Cincin di atas latar lavender muda (mockup 27).
+                  // Cincin menyusut di latar lavender muda (mockup 27).
                   Padding(
-                    padding: EdgeInsets.symmetric(vertical: space.lg),
+                    padding: EdgeInsets.only(top: space.xl, bottom: space.sm),
                     child: Center(
                       child: CountdownBuilder(
                         until: session.endsAt,
@@ -97,9 +96,7 @@ class _FocusBreakViewState extends ConsumerState<FocusBreakView> {
                           return FocusTimerDial(
                             remaining: remaining,
                             plannedSeconds: session.plannedSeconds,
-                            caption: session.kind == FocusKind.longBreak
-                                ? AppTexts.focusKindLong
-                                : AppTexts.focusKindShort,
+                            caption: AppTexts.focusBreakCaption,
                             depleting: true,
                             showKnob: true,
                             track: colors.soft,
@@ -115,40 +112,40 @@ class _FocusBreakViewState extends ConsumerState<FocusBreakView> {
                       space.screenPadding,
                       space.md,
                     ),
-                    // Judul dan tiga kartu muncul bergantian sekali saat
+                    // Judul dan tiga baris muncul bergantian sekali saat
                     // istirahat dimulai (TASK-P147).
                     child: Staggered(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: <Widget>[
+                        Semantics(
+                          header: true,
+                          child: Text(AppTexts.focusBreakHint, style: text.h3),
+                        ),
                         Padding(
-                          padding: EdgeInsets.only(bottom: space.sm),
-                          child: Semantics(
-                            header: true,
-                            child: Text(
-                              AppTexts.focusBreakHint,
-                              style: text.h3,
+                          padding: EdgeInsets.only(
+                            top: space.xs,
+                            bottom: space.sm,
+                          ),
+                          child: Text(
+                            AppTexts.focusBreakHintBody,
+                            style: text.small.copyWith(
+                              color: colors.textSecondary,
                             ),
                           ),
                         ),
-                        Padding(
-                          padding: EdgeInsets.only(bottom: space.cardGap),
-                          child: BreakReminderCard(
-                            key: const Key('break_card_water'),
-                            icon: RbIcons.water,
-                            title: AppTexts.focusBreakWaterTitle,
-                            checked: _marked.contains('water'),
-                            onChanged: () => _toggle('water'),
-                          ),
+                        BreakReminderCard(
+                          key: const Key('break_card_water'),
+                          icon: RbIcons.water,
+                          title: AppTexts.focusBreakWaterTitle,
+                          checked: _marked.contains('water'),
+                          onChanged: () => _toggle('water'),
                         ),
-                        Padding(
-                          padding: EdgeInsets.only(bottom: space.cardGap),
-                          child: BreakReminderCard(
-                            key: const Key('break_card_stretch'),
-                            icon: RbIcons.stretch,
-                            title: AppTexts.focusBreakStretchTitle,
-                            checked: _marked.contains('stretch'),
-                            onChanged: () => _toggle('stretch'),
-                          ),
+                        BreakReminderCard(
+                          key: const Key('break_card_stretch'),
+                          icon: RbIcons.stretch,
+                          title: AppTexts.focusBreakStretchTitle,
+                          checked: _marked.contains('stretch'),
+                          onChanged: () => _toggle('stretch'),
                         ),
                         BreakReminderCard(
                           key: const Key('break_card_eyes'),
@@ -156,6 +153,7 @@ class _FocusBreakViewState extends ConsumerState<FocusBreakView> {
                           title: AppTexts.focusBreakEyesTitle,
                           checked: _marked.contains('eyes'),
                           onChanged: () => _toggle('eyes'),
+                          divider: false,
                         ),
                       ],
                     ),
@@ -182,7 +180,10 @@ class _FocusBreakViewState extends ConsumerState<FocusBreakView> {
                 TextButton(
                   key: const Key('focus_extend_button'),
                   onPressed: _extend,
-                  child: const Text(AppTexts.focusExtend),
+                  child: const Text(
+                    AppTexts.focusExtend,
+                    style: TextStyle(fontWeight: FontWeight.w700),
+                  ),
                 ),
                 Text(
                   AppTexts.focusBreakFree,

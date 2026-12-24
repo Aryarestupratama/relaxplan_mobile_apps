@@ -12,13 +12,11 @@ import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/features/focus/data/active_focus.dart';
 import 'package:relaxplan/features/focus/state/focus_controller.dart';
 import 'package:relaxplan/features/focus/state/focus_state.dart';
-import 'package:relaxplan/features/focus/data/focus_values.dart';
 import 'package:relaxplan/features/focus/ui/focus_break_view.dart';
 import 'package:relaxplan/features/focus/ui/focus_exit_dialog.dart';
 import 'package:relaxplan/features/focus/ui/focus_pomodoro_editor.dart';
 import 'package:relaxplan/features/focus/ui/focus_ready_view.dart';
 import 'package:relaxplan/features/focus/ui/focus_running_view.dart';
-import 'package:relaxplan/features/focus/ui/focus_session_chip.dart';
 import 'package:relaxplan/features/focus/ui/focus_stopped_view.dart';
 import 'package:relaxplan/features/focus/ui/focus_summary_view.dart';
 import 'package:relaxplan/features/focus/ui/focus_wakelock_guard.dart';
@@ -57,15 +55,6 @@ class FocusScreen extends ConsumerWidget {
     }
   }
 
-  static String _title(FocusState state) {
-    if (state is FocusRunning && state.session.isBreak) {
-      return state.session.kind == FocusKind.longBreak
-          ? AppTexts.focusBreakLongTitle
-          : AppTexts.focusBreakShortTitle;
-    }
-    return AppTexts.focusTitle;
-  }
-
   /// Satu kunci per fase; pergantian fase (siap, fokus, istirahat, dihentikan,
   /// ringkasan) memudar 300 ms, perubahan di dalam fase yang sama tidak.
   static String _phase(FocusState state) => switch (state) {
@@ -86,11 +75,6 @@ class FocusScreen extends ConsumerWidget {
       FocusRunning(:final session) when !session.isBreak => session,
       _ => null,
     };
-    final ActiveFocus? resting = switch (state) {
-      FocusRunning(:final session) when session.isBreak => session,
-      _ => null,
-    };
-
     final bool done = state is FocusSummary && !state.result.isBreak;
     // Sesi dihentikan lebih awal (mockup 26): tanpa X dan tanpa gerigi.
     final bool stopped =
@@ -113,15 +97,16 @@ class FocusScreen extends ConsumerWidget {
         },
         child: Scaffold(
           backgroundColor: background,
-          // Timer berjalan: tanpa bar sama sekali (mockup 23, 24).
-          appBar: focusing != null
+          // Timer berjalan, istirahat, dan sesi dihentikan: tanpa bar
+          // (mockup 23 sampai 27).
+          appBar: (focusing != null || onBreak || stopped)
               ? null
               : AppBar(
                   backgroundColor: background,
                   surfaceTintColor: background,
                   scrolledUnderElevation: 0,
                   automaticallyImplyLeading: false,
-                  leading: (ready || onBreak || stopped || focusing != null)
+                  leading: ready
                       ? null
                       : IconButton(
                           key: const Key('focus_close_button'),
@@ -132,20 +117,14 @@ class FocusScreen extends ConsumerWidget {
                             color: context.rbColors.primary,
                           ),
                         ),
-                  centerTitle: resting != null,
-                  title: Semantics(
-                    header: true,
-                    child: resting != null
-                        ? FocusSessionChip(
-                            background: context.rbColors.card,
-                            label: _title(state),
-                          )
-                        : (done || ready)
-                        ? null
-                        : Text(_title(state)),
-                  ),
+                  title: (done || ready)
+                      ? null
+                      : Semantics(
+                          header: true,
+                          child: const Text(AppTexts.focusTitle),
+                        ),
                   actions: <Widget>[
-                    if (done && !stopped)
+                    if (done)
                       IconButton(
                         key: const Key('focus_settings_button'),
                         tooltip: AppTexts.focusSettingsOpen,

@@ -9,6 +9,7 @@ abstract final class FocusExitDialog {
   static Future<bool> show(BuildContext context) async {
     final bool? leave = await showDialog<bool>(
       context: context,
+      barrierColor: context.rbColors.primary.withValues(alpha: 0.4),
       // Pengurangan gerak: dialog langsung tampil (RULE-P055).
       animationStyle: MediaQuery.disableAnimationsOf(context)
           ? AnimationStyle.noAnimation
@@ -19,7 +20,7 @@ abstract final class FocusExitDialog {
         final space = dialogContext.rbSpace;
         return Dialog(
           backgroundColor: colors.card,
-          elevation: 0,
+          elevation: 8,
           shape: const RoundedRectangleBorder(borderRadius: RbRadius.panel),
           child: Padding(
             padding: EdgeInsets.all(space.lg),

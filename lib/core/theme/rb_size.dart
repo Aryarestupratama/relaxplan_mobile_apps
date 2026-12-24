@@ -129,6 +129,9 @@ abstract final class RbSize {
   /// Lingkaran ikon pada ringkasan sesi (SCR-P30).
   static const double summaryIconCircle = 88;
 
+  /// Lingkaran ikon pada sesi dihentikan (mockup 26).
+  static const double stoppedIconCircle = 64;
+
   /// Jadwal minggu (CMP-P19): lebar kolom jam pada timeline dan titik
   /// penanda jumlah tugas di bawah tanggal.
   static const double timelineTimeColumn = 48;

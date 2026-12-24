@@ -196,8 +196,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text(AppTexts.focusTitle), findsWidgets);
-    expect(find.text(AppTexts.focusKindShort), findsNothing);
-    expect(find.text(AppTexts.focusKindLong), findsNothing);
     expect(find.text('25:00'), findsOneWidget);
     expect(find.text(AppTexts.focusTaskLabel), findsNothing);
     expect(find.text(AppTexts.focusNoTask), findsOneWidget);
@@ -336,7 +334,7 @@ void main() {
     },
   );
 
-  testWidgets('istirahat (mockup 27): pil jenis, cincin, tanpa X dan gerigi', (
+  testWidgets('istirahat (mockup 27): tanpa pil, cincin, tanpa X dan gerigi', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -354,10 +352,9 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.text(AppTexts.focusBreakShortTitle), findsOneWidget);
+    expect(find.text(AppTexts.focusBreakCaption), findsOneWidget);
     expect(find.byKey(const Key('focus_settings_button')), findsNothing);
     expect(find.byKey(const Key('focus_close_button')), findsNothing);
-    expect(find.text(AppTexts.focusKindShort), findsOneWidget);
     expect(find.text(AppTexts.focusRemainingCaption), findsNothing);
     expect(find.textContaining('Sesi 1 dari'), findsNothing);
     expect(find.text(AppTexts.focusExtend), findsOneWidget);
@@ -525,9 +522,9 @@ void main() {
     await tester.pump();
 
     expect(controller.breaks, 1);
-    expect(find.text(AppTexts.focusBreakShortTitle), findsOneWidget);
+    expect(find.text(AppTexts.focusBreakCaption), findsOneWidget);
     expect(find.text(AppTexts.focusBreakHint), findsOneWidget);
-    expect(find.text(AppTexts.focusBreakHintBody), findsNothing);
+    expect(find.text(AppTexts.focusBreakHintBody), findsOneWidget);
     expect(find.text(AppTexts.focusBreakWaterTitle), findsOneWidget);
     expect(find.text(AppTexts.focusBreakStretchTitle), findsOneWidget);
     expect(find.text(AppTexts.focusBreakEyesTitle), findsOneWidget);
@@ -551,8 +548,7 @@ void main() {
     );
     await tester.pumpWidget(_app(controller));
     await tester.pump();
-    expect(find.text(AppTexts.focusBreakLongTitle), findsOneWidget);
-    expect(find.text(AppTexts.focusKindLong), findsOneWidget);
+    expect(find.text(AppTexts.focusBreakCaption), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('focus_extend_button')));
     await tester.pump();

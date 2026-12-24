@@ -73,18 +73,24 @@ class MainShell extends StatelessWidget {
       // Layar di dalamnya mengatur sendiri ruang papan ketik.
       resizeToAvoidBottomInset: false,
       body: child,
-      // Timer fokus yang berjalan tampil bersih tanpa bar (mockup 23, 24).
+      // Timer, istirahat, dan sesi dihentikan tampil tanpa bar
+      // (mockup 23 sampai 27).
       // Controller hanya dibaca di tab Fokus.
       bottomNavigationBar: current != NavTab.focus
           ? _bar(context, selected, onNotes: onNotes, onSchedule: onSchedule)
           : Consumer(
               builder: (BuildContext context, WidgetRef ref, Widget? _) {
-                final bool running = ref.watch(
+                final bool hidden = ref.watch(
                   focusControllerProvider.select(
-                    (FocusState s) => s is FocusRunning && !s.session.isBreak,
+                    (FocusState s) => switch (s) {
+                      FocusRunning() => true,
+                      FocusSummary(:final result) =>
+                        !result.isBreak && !result.completed,
+                      FocusIdle() => false,
+                    },
                   ),
                 );
-                return running
+                return hidden
                     ? const SizedBox.shrink()
                     : _bar(
                         context,

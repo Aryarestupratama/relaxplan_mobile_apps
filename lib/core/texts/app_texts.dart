@@ -315,8 +315,6 @@ abstract final class AppTexts {
   static const String focusOpenTask = 'Buka tugas';
   static const String focusRemainingCaption = 'tersisa';
   static const String focusRingCaption = 'Fokus';
-  static const String focusKindShort = 'Singkat';
-  static const String focusKindLong = 'Panjang';
   static const String focusDetailTask = 'Detail tugas';
   static const String focusExitTitle = 'Keluar dari sesi fokus?';
   static const String focusExitMessage = 'Waktu sesi ini akan diatur ulang.';
@@ -364,10 +362,9 @@ abstract final class AppTexts {
   static const String focusBreakNotificationTitle = 'Istirahat selesai';
   static const String focusBreakNotificationBody =
       'Siap lanjut kapan pun kamu mau.';
-  static const String focusBreakShortTitle = 'Istirahat singkat';
-  static const String focusBreakLongTitle = 'Istirahat panjang';
+  static const String focusBreakCaption = 'Istirahat';
   static const String focusBreakHint = 'Waktunya jeda sebentar';
-  static const String focusBreakHintBody = 'Pilih satu hal kecil untuk dirimu.';
+  static const String focusBreakHintBody = 'Pilih satu hal kecil, kalau mau.';
   static const String focusBreakWaterTitle = 'Minum air putih';
   static const String focusBreakWaterBody = 'Segelas air untuk badanmu.';
   static const String focusBreakStretchTitle = 'Regangkan badan';

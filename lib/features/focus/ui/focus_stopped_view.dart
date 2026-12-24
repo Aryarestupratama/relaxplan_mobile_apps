@@ -7,7 +7,6 @@ import 'package:relaxplan/core/router/app_routes.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
-import 'package:relaxplan/core/theme/rb_radius.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/features/focus/state/focus_controller.dart';
 import 'package:relaxplan/features/focus/state/focus_state.dart';
@@ -42,30 +41,31 @@ class FocusStoppedView extends ConsumerWidget {
       child: Padding(
         padding: EdgeInsets.fromLTRB(
           space.screenPadding,
-          space.md,
+          space.xl,
           space.screenPadding,
           space.screenPadding,
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            Expanded(
-              child: SingleChildScrollView(
+        child: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Align(
+                alignment: Alignment.centerLeft,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     LandIn(
                       child: Container(
-                        width: RbSize.summaryIconCircle,
-                        height: RbSize.summaryIconCircle,
+                        width: RbSize.stoppedIconCircle,
+                        height: RbSize.stoppedIconCircle,
                         decoration: BoxDecoration(
                           color: colors.soft,
-                          borderRadius: RbRadius.card,
+                          shape: BoxShape.circle,
                         ),
                         child: Icon(
                           RbIcons.breakTime,
                           color: colors.primary,
-                          size: RbSize.summaryIconCircle / 2,
+                          size: RbSize.stoppedIconCircle / 2,
                         ),
                       ),
                     ),
@@ -86,7 +86,7 @@ class FocusStoppedView extends ConsumerWidget {
                           child: Text(
                             bodyFor(result),
                             key: const Key('focus_stopped_body'),
-                            style: text.body.copyWith(
+                            style: text.small.copyWith(
                               color: colors.textSecondary,
                             ),
                           ),
@@ -96,24 +96,25 @@ class FocusStoppedView extends ConsumerWidget {
                   ],
                 ),
               ),
-            ),
-            FilledButton(
-              key: const Key('focus_again_button'),
-              onPressed: () => unawaited(
-                ref.read(focusControllerProvider.notifier).continueFocus(),
+              SizedBox(height: space.lg),
+              FilledButton(
+                key: const Key('focus_again_button'),
+                onPressed: () => unawaited(
+                  ref.read(focusControllerProvider.notifier).continueFocus(),
+                ),
+                child: const Text(AppTexts.focusAgain),
               ),
-              child: const Text(AppTexts.focusAgain),
-            ),
-            SizedBox(height: space.sm),
-            TextButton(
-              key: const Key('focus_finish_button'),
-              onPressed: () {
-                ref.read(focusControllerProvider.notifier).dismissSummary();
-                context.go(AppRoutes.home);
-              },
-              child: const Text(AppTexts.focusBackHome),
-            ),
-          ],
+              SizedBox(height: space.sm),
+              TextButton(
+                key: const Key('focus_finish_button'),
+                onPressed: () {
+                  ref.read(focusControllerProvider.notifier).dismissSummary();
+                  context.go(AppRoutes.home);
+                },
+                child: const Text(AppTexts.focusBackHome),
+              ),
+            ],
+          ),
         ),
       ),
     );
