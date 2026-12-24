@@ -80,7 +80,7 @@ void main() {
     expect(find.byKey(const Key('task_estimate_pomodoro')), findsNothing);
   });
 
-  testWidgets('Estimasi: kartu penjelasan Bagi dengan AI tampil', (
+  testWidgets('Estimasi: keterangan Bagi dengan AI tampil', (
     tester,
   ) async {
     await _pump(
@@ -97,8 +97,7 @@ void main() {
       find.byKey(const Key('task_estimate_ai_card'), skipOffstage: false),
       findsOneWidget,
     );
-    expect(find.text(AppTexts.estimateAiCardTitle), findsOneWidget);
-    expect(find.text(AppTexts.estimateAiCardBody), findsOneWidget);
+    expect(find.text(AppTexts.estimateAiNote), findsOneWidget);
   });
 
   testWidgets('Estimasi: mengetuk pilihan aktif melepas estimasi', (

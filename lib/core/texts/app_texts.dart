@@ -767,17 +767,14 @@ abstract final class AppTexts {
   static const String subtasksSheetAdd = 'Tambah subtugas';
   static String subtaskMoveHandle(String title) => 'Geser subtugas: $title';
   static const String estimateSheetTitle = 'Estimasi';
-  static const String estimateSheetHint = 'Perkiraan waktu yang kamu butuhkan.';
+  static String estimateEquals(int minutes) => 'Setara $minutes menit';
+  static const String estimateAiNote =
+      'Dipakai Bagi dengan AI untuk menyarankan waktu per hari.';
   static const String estimateUnset = 'Belum diatur';
   static const String estimateMore = 'Tambah estimasi';
   static const String estimateLess = 'Kurangi estimasi';
   static const String estimateQuickTitle = 'Pilihan cepat';
   static const String estimateAllDay = 'Seharian';
-  // Kartu di sheet Estimasi (mockup 10, FR-P012a, FR-P017: tanpa klaim ilmiah).
-  // Kalimat isi terpotong di mockup; sambungannya naskah awal asisten (OQ-P122).
-  static const String estimateAiCardTitle = 'Untuk apa estimasi ini?';
-  static const String estimateAiCardBody =
-      'Bagi dengan AI memakai estimasi untuk menyarankan waktu per hari.';
   static String estimatePomodoro(int sessions) =>
       'sekitar $sessions sesi Pomodoro';
   static const String noteSheetTitle = 'Catatan';
