@@ -14,13 +14,13 @@ import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/core/time/floating_time.dart';
 import 'package:relaxplan/features/events/data/event_series.dart';
 import 'package:relaxplan/features/events/state/event_reminder_providers.dart';
+import 'package:relaxplan/features/events/ui/event_delete.dart';
 import 'package:relaxplan/features/events/ui/event_form_fields.dart';
 import 'package:relaxplan/features/events/ui/event_repeat_sheet.dart';
 import 'package:relaxplan/features/events/ui/series_scope_dialog.dart';
 import 'package:relaxplan/features/tasks/ui/repeat_field.dart';
 import 'package:relaxplan/features/tasks/ui/task_labels.dart';
 import 'package:relaxplan/shared/widgets/app_chip.dart';
-import 'package:relaxplan/shared/widgets/app_confirm_dialog.dart';
 import 'package:relaxplan/shared/widgets/snack.dart';
 
 /// Layar penuh tambah atau ubah acara (mockup "Acara baru").
@@ -289,49 +289,13 @@ class _EventFormState extends ConsumerState<_EventForm> {
   }
 
   Future<void> _delete(EventReminder event) async {
-    SeriesScope scope = SeriesScope.all;
-    if (_midSeries) {
-      final SeriesScope? picked = await showSeriesScopeDialog(
-        context,
-        title: AppTexts.seriesDeleteTitle,
-        message: AppTexts.seriesMessage(
-          TaskLabels.formDate(_initialDate, now: ref.read(clockProvider)()),
-        ),
-        destructive: true,
-      );
-      if (picked == null) {
-        return;
-      }
-      scope = picked;
-    } else {
-      final bool confirmed = await AppConfirmDialog.show(
-        context,
-        title: AppTexts.eventDeleteTitle,
-        message: AppTexts.eventDeleteMessage(event.title),
-        confirmLabel: AppTexts.delete,
-        destructive: true,
-      );
-      if (!confirmed) {
-        return;
-      }
-    }
-    if (!mounted) {
-      return;
-    }
-    try {
-      final repository = ref.read(eventReminderRepositoryProvider);
-      if (scope == SeriesScope.following) {
-        await repository.endBefore(event, _initialDate);
-      } else {
-        await repository.delete(event.id);
-      }
-    } on Object {
-      if (mounted) {
-        Snack.show(context, AppTexts.eventSaveFailed);
-      }
-      return;
-    }
-    if (mounted) {
+    final bool deleted = await confirmAndDeleteEvent(
+      context,
+      ref,
+      event,
+      occurrence: _initialDate,
+    );
+    if (deleted && mounted) {
       Navigator.of(context).pop();
     }
   }

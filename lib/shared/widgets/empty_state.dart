@@ -14,7 +14,11 @@ class EmptyState extends StatelessWidget {
     this.actionLabel,
     this.onAction,
     this.animateIcon = false,
+    this.iconBackground,
   });
+
+  /// Warna lingkaran ikon; bawaan `soft`.
+  final Color? iconBackground;
 
   final IconData icon;
   final String title;
@@ -37,7 +41,10 @@ class EmptyState extends StatelessWidget {
     final Widget iconCircle = Container(
       width: RbSize.illustration,
       height: RbSize.illustration,
-      decoration: BoxDecoration(color: colors.soft, shape: BoxShape.circle),
+      decoration: BoxDecoration(
+        color: iconBackground ?? colors.soft,
+        shape: BoxShape.circle,
+      ),
       child: Icon(icon, size: RbSize.icon, color: colors.primary),
     );
 

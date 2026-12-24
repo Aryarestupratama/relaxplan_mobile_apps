@@ -10,15 +10,25 @@ import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
 import 'package:relaxplan/core/time/floating_time.dart';
 import 'package:relaxplan/features/events/state/event_reminder_providers.dart';
+import 'package:relaxplan/features/events/ui/event_delete.dart';
 import 'package:relaxplan/features/events/ui/event_form_sheet.dart';
+import 'package:relaxplan/features/events/ui/event_list_row.dart';
+import 'package:relaxplan/features/inbox/ui/notification_swipe.dart';
 import 'package:relaxplan/features/tasks/ui/task_labels.dart';
 import 'package:relaxplan/shared/widgets/empty_state.dart';
-import 'package:relaxplan/shared/widgets/surface_card.dart';
 
-/// Daftar pengingat acara (FR-P055). Tampilan fungsional; desain final
-/// menunggu mockup.
-class EventsScreen extends ConsumerWidget {
+/// Daftar pengingat acara "Acara saya" (FR-P055): "Akan datang" dan
+/// "Sudah lewat"; geser baris ke kiri untuk menghapus.
+class EventsScreen extends ConsumerStatefulWidget {
   const EventsScreen({super.key});
+
+  @override
+  ConsumerState<EventsScreen> createState() => _EventsScreenState();
+}
+
+class _EventsScreenState extends ConsumerState<EventsScreen> {
+  /// Baris yang sedang terbuka (hanya satu sekaligus).
+  String? _revealed;
 
   /// Kemunculan pertama pada atau sesudah [today]; bila tidak ada, tanggal
   /// awal.
@@ -38,9 +48,10 @@ class EventsScreen extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final space = context.rbSpace;
     final text = context.rbText;
+    final colors = context.rbColors;
     final DateTime now = ref.watch(clockProvider)();
     final String today = FloatingTime.formatDate(now);
     final AsyncValue<List<EventReminder>> events = ref.watch(
@@ -60,63 +71,97 @@ class EventsScreen extends ConsumerWidget {
         if (shown[e.id]!.compareTo(today) < 0) e,
     ];
 
-    Widget card(EventReminder event) {
+    Widget row(EventReminder event, {bool isPast = false}) {
+      final String date = shown[event.id]!;
       final String? time = event.startsAt;
-      final String when =
-          '${TaskLabels.formDate(shown[event.id]!, now: now)} \u00b7 '
-          '${time == null ? AppTexts.eventAllDay : TaskLabels.time(time)}';
-      return Padding(
-        padding: EdgeInsets.only(bottom: space.cardGap),
-        child: SurfaceCard(
+      return NotificationSwipe(
+        key: ValueKey<String>('swipe_${event.id}'),
+        revealed: _revealed == event.id,
+        onRevealedChanged: (bool open) =>
+            setState(() => _revealed = open ? event.id : null),
+        onDelete: () => unawaited(
+          confirmAndDeleteEvent(context, ref, event, occurrence: date),
+        ),
+        deleteSemantics: AppTexts.eventDeleteSemantics(event.title),
+        deleteKey: Key('event_swipe_delete_${event.id}'),
+        hint: AppTexts.eventsSwipeHint,
+        child: EventListRow(
           key: Key('event_${event.id}'),
-          onTap: () => unawaited(
-            EventFormSheet.show(
-              context,
-              event: event,
-              occurrence: shown[event.id],
-            ),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              Text(event.title, style: text.h3),
-              Text(when, style: text.small),
-            ],
-          ),
+          title: event.title,
+          when:
+              '${TaskLabels.formDate(date, now: now)} \u00b7 '
+              '${time == null ? AppTexts.eventAllDay : TaskLabels.time(time)}',
+          repeats: event.repeatRule != null,
+          muted: isPast,
+          onTap: () {
+            if (_revealed != null) {
+              setState(() => _revealed = null);
+              return;
+            }
+            unawaited(
+              EventFormSheet.show(context, event: event, occurrence: date),
+            );
+          },
         ),
       );
     }
 
+    Widget section(String title) => Padding(
+      padding: EdgeInsets.only(top: space.md, bottom: space.xs),
+      child: Semantics(header: true, child: Text(title, style: text.caption)),
+    );
+
+    void create() => unawaited(EventFormSheet.show(context));
+
     return Scaffold(
-      appBar: AppBar(title: const Text(AppTexts.eventsTitle)),
-      floatingActionButton: FloatingActionButton(
-        key: const Key('event_new'),
-        tooltip: AppTexts.eventNew,
-        onPressed: () => unawaited(EventFormSheet.show(context)),
-        child: const Icon(RbIcons.add),
+      appBar: AppBar(
+        automaticallyImplyLeading: false,
+        leading: Navigator.of(context).canPop()
+            ? IconButton(
+                tooltip: AppTexts.back,
+                onPressed: () => Navigator.of(context).maybePop(),
+                icon: Icon(RbIcons.back, color: colors.primary),
+              )
+            : null,
+        titleSpacing: Navigator.of(context).canPop() ? 0 : null,
+        centerTitle: false,
+        title: Semantics(
+          header: true,
+          child: Text(AppTexts.eventsTitle, style: text.h2),
+        ),
+        actions: <Widget>[
+          IconButton(
+            key: const Key('event_new'),
+            tooltip: AppTexts.eventNew,
+            onPressed: create,
+            icon: Icon(RbIcons.add, color: colors.primary),
+          ),
+        ],
       ),
       body: SafeArea(
         child: events.isLoading && !events.hasValue
             ? const Center(child: CircularProgressIndicator())
             : all.isEmpty
-            ? const Center(
-                child: EmptyState(
-                  icon: RbIcons.calendar,
-                  title: AppTexts.eventsEmptyTitle,
-                  message: AppTexts.eventsEmptyMessage,
+            ? Center(
+                child: SingleChildScrollView(
+                  child: EmptyState(
+                    icon: RbIcons.calendar,
+                    iconBackground: colors.tint,
+                    title: AppTexts.eventsEmptyTitle,
+                    message: AppTexts.eventsEmptyMessage,
+                    actionLabel: AppTexts.eventsCreate,
+                    onAction: create,
+                  ),
                 ),
               )
             : ListView(
                 padding: EdgeInsets.all(space.screenPadding),
                 children: <Widget>[
-                  for (final EventReminder event in upcoming) card(event),
-                  if (past.isNotEmpty) ...<Widget>[
-                    Padding(
-                      padding: EdgeInsets.symmetric(vertical: space.sm),
-                      child: Text(AppTexts.eventsPast, style: text.h3),
-                    ),
-                    for (final EventReminder event in past) card(event),
-                  ],
+                  if (upcoming.isNotEmpty) section(AppTexts.eventsUpcoming),
+                  for (final EventReminder event in upcoming) row(event),
+                  if (past.isNotEmpty) section(AppTexts.eventsPast),
+                  for (final EventReminder event in past)
+                    row(event, isPast: true),
                 ],
               ),
       ),

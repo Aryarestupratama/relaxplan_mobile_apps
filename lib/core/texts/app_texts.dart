@@ -446,8 +446,12 @@ abstract final class AppTexts {
   static const String eventsTitle = 'Acara saya';
   static const String eventsEmptyTitle = 'Belum ada acara';
   static const String eventsEmptyMessage =
-      'Tambah rapat, kuliah, atau janji agar kami ingatkan.';
+      'Catat rapat, seminar, atau acara lain.';
   static const String eventsPast = 'Sudah lewat';
+  static const String eventsUpcoming = 'Akan datang';
+  static const String eventsCreate = 'Buat acara';
+  static const String eventsSwipeHint = 'Geser ke kiri untuk menghapus';
+  static String eventDeleteSemantics(String title) => 'Hapus: $title';
   static const String eventNew = 'Acara baru';
   static const String eventEdit = 'Ubah acara';
   static const String eventTitleLabel = 'Judul acara';

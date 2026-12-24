@@ -22,9 +22,9 @@ class NotificationSwipe extends StatefulWidget {
     required this.child,
     required this.revealed,
     required this.onRevealedChanged,
-    required this.onSnooze,
+    this.onSnooze,
     required this.onDelete,
-    required this.snoozeSemantics,
+    this.snoozeSemantics = '',
     required this.deleteSemantics,
     this.primaryIcon = RbIcons.clock,
     this.primaryLabel = AppTexts.inboxSnooze,
@@ -44,7 +44,9 @@ class NotificationSwipe extends StatefulWidget {
   final Widget child;
   final bool revealed;
   final ValueChanged<bool> onRevealedChanged;
-  final VoidCallback onSnooze;
+
+  /// Null bila hanya ada aksi Hapus (daftar Acara).
+  final VoidCallback? onSnooze;
   final VoidCallback onDelete;
 
   /// Label aksi TalkBack dan tombol, mis. "Tunda: Deadline besok".
@@ -76,7 +78,7 @@ class _NotificationSwipeState extends State<NotificationSwipe> {
 
   void _snooze() {
     _close();
-    widget.onSnooze();
+    widget.onSnooze?.call();
   }
 
   void _delete() {
@@ -86,7 +88,8 @@ class _NotificationSwipeState extends State<NotificationSwipe> {
 
   @override
   Widget build(BuildContext context) {
-    final double extent = _actionWidth(context) * 2;
+    final bool hasPrimary = widget.onSnooze != null;
+    final double extent = _actionWidth(context) * (hasPrimary ? 2 : 1);
     final double offset = _dragging ? _drag : (widget.revealed ? -extent : 0.0);
     final bool showActions = widget.revealed || _dragging;
     final bool instant = _dragging || MediaQuery.disableAnimationsOf(context);
@@ -131,18 +134,20 @@ class _NotificationSwipeState extends State<NotificationSwipe> {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: <Widget>[
-                      Expanded(
-                        child: _SwipeAction(
-                          key: widget.primaryKey,
-                          icon: widget.primaryIcon,
-                          label: widget.primaryLabel,
-                          semanticsLabel: widget.snoozeSemantics,
-                          background: context.rbColors.soft,
-                          color: context.rbColors.primary,
-                          onTap: _snooze,
+                      if (hasPrimary) ...<Widget>[
+                        Expanded(
+                          child: _SwipeAction(
+                            key: widget.primaryKey,
+                            icon: widget.primaryIcon,
+                            label: widget.primaryLabel,
+                            semanticsLabel: widget.snoozeSemantics,
+                            background: context.rbColors.soft,
+                            color: context.rbColors.primary,
+                            onTap: _snooze,
+                          ),
                         ),
-                      ),
-                      SizedBox(width: gap),
+                        SizedBox(width: gap),
+                      ],
                       Expanded(
                         child: _SwipeAction(
                           key: widget.deleteKey,
@@ -169,8 +174,9 @@ class _NotificationSwipeState extends State<NotificationSwipe> {
                 child: Semantics(
                   hint: widget.hint,
                   customSemanticsActions: <CustomSemanticsAction, VoidCallback>{
-                    CustomSemanticsAction(label: widget.snoozeSemantics):
-                        widget.onSnooze,
+                    if (widget.onSnooze case final VoidCallback snooze)
+                      CustomSemanticsAction(label: widget.snoozeSemantics):
+                          snooze,
                     CustomSemanticsAction(label: widget.deleteSemantics):
                         widget.onDelete,
                   },
