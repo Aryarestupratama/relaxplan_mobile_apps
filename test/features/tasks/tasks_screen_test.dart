@@ -191,7 +191,7 @@ void main() {
     await tester.pumpAndSettle();
 
     await _openForm(tester);
-    expect(find.text('Nama tugas'), findsOneWidget);
+    expect(find.byKey(const Key('task_title_field')), findsOneWidget);
 
     // Kosong: galat tampil dan tidak ada yang disimpan.
     await _tapVisible(tester, find.byKey(const Key('task_save_button')));
@@ -340,7 +340,7 @@ void main() {
       await tester.pumpAndSettle();
 
       await _openForm(tester, task: task);
-      await _tapVisible(tester, find.byKey(const Key('task_remind_chip')));
+      await _tapVisible(tester, find.byKey(const Key('task_due_date_pill')));
       expect(find.text('Tenggat dan pengingat'), findsOneWidget);
       await _tapVisible(
         tester,
@@ -363,7 +363,7 @@ void main() {
 
       await _openForm(tester, task: task);
       expect(find.text('1 jam sebelum'), findsOneWidget);
-      await _tapVisible(tester, find.byKey(const Key('task_remind_chip')));
+      await _tapVisible(tester, find.byKey(const Key('task_due_date_pill')));
       await _tapVisible(
         tester,
         find.byKey(const Key('task_reminder_option_60')),
@@ -382,7 +382,7 @@ void main() {
       await tester.pumpAndSettle();
 
       await _openForm(tester, task: task);
-      await _tapVisible(tester, find.byKey(const Key('task_remind_chip')));
+      await _tapVisible(tester, find.byKey(const Key('task_due_date_pill')));
       await _tapVisible(
         tester,
         find.byKey(const Key('task_reminder_option_30')),
@@ -403,7 +403,7 @@ void main() {
 
       await _openForm(tester);
       await tester.enterText(_field('task_title_field'), 'Laporan');
-      await _tapVisible(tester, find.byKey(const Key('task_remind_chip')));
+      await _tapVisible(tester, find.byKey(const Key('task_due_date_pill')));
       expect(
         find.text('Pilih tanggal dulu agar pengingat bisa diatur.'),
         findsOneWidget,
@@ -641,7 +641,7 @@ void main() {
       // Kartu tugas di belakang formulir memuat teks yang sama.
       expect(
         find.descendant(
-          of: find.byKey(const Key('task_estimate_chip')),
+          of: find.byKey(const Key('task_estimate_section')),
           matching: find.text('1 jam 30 mnt'),
         ),
         findsOneWidget,

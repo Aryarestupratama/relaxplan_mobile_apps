@@ -43,7 +43,7 @@ import 'package:relaxplan/features/tasks/ui/repeat_field.dart';
 import 'package:relaxplan/features/tasks/ui/task_choice_sheet.dart';
 import 'package:relaxplan/features/tasks/ui/task_due_sheet.dart';
 import 'package:relaxplan/features/tasks/ui/task_estimate_sheet.dart';
-import 'package:relaxplan/features/tasks/ui/task_form_chip.dart';
+import 'package:relaxplan/features/tasks/ui/task_form_parts.dart';
 import 'package:relaxplan/features/tasks/ui/task_labels.dart';
 import 'package:relaxplan/features/tasks/ui/task_note_sheet.dart';
 import 'package:relaxplan/features/tasks/ui/task_reminder_options.dart';
@@ -53,7 +53,6 @@ import 'package:relaxplan/shared/widgets/app_confirm_dialog.dart';
 import 'package:relaxplan/shared/widgets/app_segmented_control.dart';
 import 'package:relaxplan/shared/widgets/date_time_pill.dart';
 import 'package:relaxplan/shared/widgets/error_alert.dart';
-import 'package:relaxplan/shared/widgets/input_field.dart';
 
 /// Hasil formulir tugas yang ditutup dengan sukses.
 enum TaskFormOutcome { created, updated, deleted }
@@ -69,18 +68,14 @@ Future<TaskFormOutcome?> showTaskFormSheet(
 }) {
   return AppBottomSheet.show<TaskFormOutcome>(
     context,
-    title: task == null ? AppTexts.addTask : AppTexts.editTask,
     builder: (sheetContext) => TaskFormSheet(task: task, prefill: prefill),
   );
 }
 
-/// Isi formulir tugas (mockup 10): nama, chip Tanggal, Jam, Prioritas,
-/// Kategori, dan Ingatkan (tanggal, jam, dan pengingat diatur di sheet
-/// Tenggat dan pengingat, mockup 11), bagian "Detail tambahan" berisi chip
-/// Subtugas (hanya tambah), Estimasi, Catatan (masing-masing sub-sheet,
-/// TASK-P103), dan Blok waktu (TASK-P072),
-/// lalu "Bagi dengan AI" dan "Simpan tugas". Saat ubah ada juga status.
-/// Subtugas tugas yang ada dikelola di Detail tugas.
+/// Isi formulir tugas (mockup 10) dalam dua mode: sheet ringkas dan layar
+/// penuh. Atribut diisi lewat deretan ikon; mode penuh juga menampilkan
+/// daftar subtugas, lampiran, estimasi, dan catatan. Ubah tugas dibuka penuh
+/// dengan status dan hapus.
 class TaskFormSheet extends ConsumerStatefulWidget {
   const TaskFormSheet({super.key, this.task, this.prefill});
 
@@ -111,7 +106,9 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
   late String? _endTime;
   late String? _reminderOffsets;
   late int _status;
-  late bool _moreOpen;
+  /// Mode layar penuh; ubah tugas langsung penuh (ada status dan hapus).
+  late bool _full;
+  final ScrollController _iconScroll = ScrollController();
   late bool _showBlock;
   late RepeatRule? _repeat;
   late bool _showRepeat;
@@ -160,9 +157,7 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
     _endTime = task?.endTime ?? prefill?.endTime;
     _reminderOffsets = task?.reminderOffsets;
     _status = task?.status ?? TaskStatus.todo;
-    // Detail tambahan terbuka seperti mockup 10; isian yang sudah ada (mis.
-    // saat ubah tugas) langsung tampil.
-    _moreOpen = true;
+    _full = task != null;
     _showBlock = _startTime != null || _endTime != null;
     _repeat = RepeatRule.parse(task?.repeatRule);
     _showRepeat = _repeat != null;
@@ -171,10 +166,54 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
       settingsProvider,
       (previous, next) {},
     );
+    if (task != null) {
+      unawaited(_loadAttachments(task.id));
+    }
+  }
+
+  /// Lampiran tersimpan untuk daftar di mode penuh.
+  Future<void> _loadAttachments(String taskId) async {
+    try {
+      final List<Attachment> list = await ref
+          .read(attachmentRepositoryProvider)
+          .watchForOwner(AttachmentOwner.task, taskId)
+          .first;
+      if (mounted) {
+        setState(() => _savedAttachments = list);
+      }
+    } on Object {
+      // Daftar tetap bisa dibuka lewat ikon Lampiran.
+    }
+  }
+
+  void _removeSaved(String id) {
+    setState(() {
+      _attachments = AttachmentSelection(
+        staged: _attachments.staged,
+        removedIds: <String>{..._attachments.removedIds, id},
+        stagedLinks: _attachments.stagedLinks,
+        removedLinkIds: _attachments.removedLinkIds,
+      );
+    });
+  }
+
+  void _removeStaged(StagedAttachment file) {
+    setState(() {
+      _attachments = AttachmentSelection(
+        staged: <StagedAttachment>[
+          for (final StagedAttachment s in _attachments.staged)
+            if (s != file) s,
+        ],
+        removedIds: _attachments.removedIds,
+        stagedLinks: _attachments.stagedLinks,
+        removedLinkIds: _attachments.removedLinkIds,
+      );
+    });
   }
 
   @override
   void dispose() {
+    _iconScroll.dispose();
     _title.dispose();
     _description.dispose();
     _estimate.dispose();
@@ -587,7 +626,6 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
         _errors = errors;
         _failed = false;
         if (badRepeat) {
-          _moreOpen = true;
           _showRepeat = true;
         }
       });
@@ -769,394 +807,452 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
     final String dateLabel = dueDate == null
         ? AppTexts.chipDate
         : TaskLabels.shortFormDate(dueDate, now: now);
-    final String timeLabel = dueTime == null
-        ? AppTexts.chipTime
-        : TaskLabels.time(dueTime);
-    final String categoryLabel = category?.name ?? AppTexts.chipCategory;
-    final String remindLabel = remindOn
-        ? TaskReminderOptions.chipLabel(_reminderOffsets)
-        : AppTexts.chipRemind;
 
-    final List<Widget> mainChips = <Widget>[
-      TaskFormChip(
+    // Subtugas, Lampiran, Estimasi, dan Catatan membuka sub-sheet sendiri;
+    // Blok waktu dan Ulangi membuka bagiannya.
+    final int? estimateMinutes = TaskFormValidator.parseEstimate(
+      _estimate.text,
+    );
+    final RepeatRule? repeat = _repeat;
+    final String description = _description.text.trim();
+    final List<Widget> icons = <Widget>[
+      TaskFormIcon(
         key: const Key('task_due_date_pill'),
         icon: RbIcons.calendar,
-        label: dateLabel,
-        semanticsLabel: dueDate == null
+        label: dueDate == null
             ? AppTexts.chipDate
             : '${AppTexts.chipDate}, $dateLabel',
         selected: dueDate != null,
         onTap: _openDueSheet,
       ),
-      TaskFormChip(
-        key: const Key('task_due_time_pill'),
-        icon: RbIcons.clock,
-        label: timeLabel,
-        semanticsLabel: dueTime == null
-            ? AppTexts.chipTime
-            : '${AppTexts.chipTime}, $timeLabel',
-        selected: dueTime != null,
-        onTap: _openDueSheet,
-      ),
-      TaskFormChip(
+      TaskFormIcon(
         key: const Key('task_priority_chip'),
         icon: RbIcons.flag,
         iconColor: _priorityColor(_priority),
-        label: priorityLabel,
-        semanticsLabel: AppTexts.priorityChipSemantics(priorityLabel),
+        label: AppTexts.priorityChipSemantics(priorityLabel),
         selected: true,
         onTap: _pickPriority,
       ),
-      TaskFormChip(
+      TaskFormIcon(
         key: const Key('task_category_chip'),
         icon: category == null
             ? RbIcons.uncategorized
             : RbIcons.category(category.iconKey),
-        label: categoryLabel,
-        semanticsLabel: category == null
+        label: category == null
             ? AppTexts.chipCategory
-            : '${AppTexts.chipCategory}, $categoryLabel',
+            : '${AppTexts.chipCategory}, ${category.name}',
         selected: category != null,
         onTap: () => _pickCategory(categories),
       ),
-      TaskFormChip(
-        key: const Key('task_remind_chip'),
-        icon: RbIcons.bell,
-        label: remindLabel,
-        semanticsLabel: remindOn
-            ? '${AppTexts.chipRemind}, $remindLabel'
-            : AppTexts.chipRemind,
-        selected: remindOn,
-        onTap: _openDueSheet,
-      ),
-    ];
-
-    // Subtugas, Lampiran, Estimasi, dan Catatan membuka sub-sheet sendiri
-    // (mockup 10); Blok waktu hanya membuka bagiannya.
-    final int? estimateMinutes = TaskFormValidator.parseEstimate(
-      _estimate.text,
-    );
-    final List<Widget> detailChips = <Widget>[
       if (!isEdit)
-        TaskFormChip(
+        TaskFormIcon(
           key: const Key('task_add_subtask_link'),
           icon: RbIcons.subtasks,
           label: _subtasks.isEmpty
-              ? AppTexts.chipSubtasks
-              : AppTexts.chipSubtasksCount(_subtasks.length),
-          semanticsLabel: _subtasks.isEmpty
               ? AppTexts.chipSubtasks
               : '${AppTexts.chipSubtasks}, '
                     '${AppTexts.chipSubtasksCount(_subtasks.length)}',
           selected: _subtasks.isNotEmpty,
           onTap: _openSubtasks,
         ),
-      TaskFormChip(
+      TaskFormIcon(
         key: const Key('task_attachments_chip'),
         icon: RbIcons.attachment,
         label: AppTexts.chipAttachments,
         selected: _attachmentCount > 0,
         onTap: _openAttachments,
       ),
-      TaskFormChip(
+      TaskFormIcon(
         key: const Key('task_estimate_chip'),
         icon: RbIcons.estimate,
         label: estimateMinutes == null
-            ? AppTexts.chipEstimate
-            : TaskLabels.estimate(estimateMinutes),
-        semanticsLabel: estimateMinutes == null
             ? AppTexts.chipEstimate
             : '${AppTexts.chipEstimate}, '
                   '${TaskLabels.estimate(estimateMinutes)}',
         selected: estimateMinutes != null,
         onTap: _openEstimate,
       ),
-      TaskFormChip(
+      TaskFormIcon(
         key: const Key('task_note_chip'),
         icon: RbIcons.terms,
         label: AppTexts.chipNote,
-        selected: _description.text.trim().isNotEmpty,
+        selected: description.isNotEmpty,
         onTap: _openNote,
       ),
-      if (dueDate != null)
-        TaskFormChip(
+      if (dueDate != null) ...<Widget>[
+        TaskFormIcon(
           key: const Key('task_block_chip'),
           icon: RbIcons.clock,
           label: AppTexts.chipTimeBlock,
           selected: _showBlock,
           onTap: () => setState(() => _showBlock = true),
         ),
-      if (dueDate != null)
-        TaskFormChip(
+        TaskFormIcon(
           key: const Key('task_repeat_chip'),
-          icon: RbIcons.clock,
-          label: switch (_repeat) {
-            null => AppTexts.repeatLabel,
-            final RepeatRule rule => RepeatField.freqLabel(rule.freq),
-          },
-          semanticsLabel: switch (_repeat) {
-            null => AppTexts.repeatLabel,
-            final RepeatRule rule =>
-              '${AppTexts.repeatLabel}, ${RepeatField.freqLabel(rule.freq)}',
-          },
-          selected: _repeat != null,
+          icon: RbIcons.statCycle,
+          label: repeat == null
+              ? AppTexts.repeatLabel
+              : '${AppTexts.repeatLabel}, '
+                    '${RepeatField.freqLabel(repeat.freq)}',
+          selected: repeat != null,
           onTap: () => setState(() => _showRepeat = true),
+        ),
+      ],
+    ];
+
+    final List<Widget> meta = <Widget>[
+      if (dueDate != null)
+        TaskFormMeta(
+          icon: RbIcons.calendar,
+          text: dueTime == null
+              ? dateLabel
+              : '$dateLabel · ${TaskLabels.time(dueTime)}',
+        ),
+      if (repeat != null)
+        TaskFormMeta(
+          icon: RbIcons.statCycle,
+          text: RepeatField.freqLabel(repeat.freq),
+        ),
+      if (remindOn)
+        TaskFormMeta(
+          icon: RbIcons.bell,
+          text: TaskReminderOptions.chipLabel(_reminderOffsets),
+        ),
+      if (!_full && _subtasks.isNotEmpty)
+        TaskFormMeta(
+          icon: RbIcons.subtasks,
+          text: AppTexts.chipSubtasksCount(_subtasks.length),
         ),
     ];
 
-    return SingleChildScrollView(
-      padding: EdgeInsets.fromLTRB(
-        space.screenPadding,
-        space.sm,
-        space.screenPadding,
-        space.xl,
+    final List<Attachment> savedFiles = <Attachment>[
+      for (final Attachment a in _savedAttachments)
+        if (!_attachments.removedIds.contains(a.id)) a,
+    ];
+
+    final Widget saveButton = FilledButton(
+      key: const Key('task_save_button'),
+      style: const ButtonStyle(
+        minimumSize: WidgetStatePropertyAll<Size>(
+          Size(RbSize.touchTarget * 2, RbSize.touchTarget),
+        ),
       ),
+      onPressed: _saving ? null : _save,
+      child: Text(_saving ? AppTexts.processing : AppTexts.saveTask),
+    );
+    // Tidak ditawarkan bila formulir ini dibuka dari Bagi dengan AI.
+    Widget? splitButton;
+    if (showSplit) {
+      const Key key = Key('task_split_button');
+      const Icon icon = Icon(RbIcons.ai);
+      const Text label = Text(AppTexts.splitTitle);
+      final VoidCallback? onPressed = _saving ? null : _openSplit;
+      splitButton = _full
+          ? OutlinedButton.icon(
+              key: key,
+              style: const ButtonStyle(
+                minimumSize: WidgetStatePropertyAll<Size>(
+                  Size(RbSize.touchTarget, RbSize.touchTarget),
+                ),
+              ),
+              onPressed: onPressed,
+              icon: icon,
+              label: label,
+            )
+          : TextButton.icon(
+              key: key,
+              onPressed: onPressed,
+              icon: icon,
+              label: label,
+            );
+    }
+
+    final EdgeInsets side = EdgeInsets.symmetric(
+      horizontal: space.screenPadding,
+    );
+
+    return SizedBox(
+      // Dibatasi oleh tinggi sheet yang tersedia.
+      height: _full ? MediaQuery.sizeOf(context).height : null,
       child: Column(
+        mainAxisSize: _full ? MainAxisSize.max : MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          if (_failed) ...<Widget>[
-            ErrorAlert(
-              icon: RbIcons.errorField,
-              message: AppTexts.errorGeneric,
-              onRetry: isEdit ? null : _save,
-            ),
-            SizedBox(height: space.lg),
-          ],
-          InputField(
-            key: const Key('task_title_field'),
-            label: AppTexts.taskNameLabel,
-            hint: AppTexts.taskNameHint,
-            controller: _title,
-            errorText: _errors.title,
-            textInputAction: TextInputAction.next,
+          TaskFormHeader(
+            title: isEdit ? AppTexts.editTask : AppTexts.addTask,
+            full: _full,
+            onToggle: () => setState(() => _full = !_full),
           ),
-          SizedBox(height: space.lg),
-          _ChipGrid(chips: mainChips, gap: space.sm),
-          SizedBox(height: space.lg),
-          Divider(height: 1, color: colors.hairline),
-          _MoreToggle(
-            open: _moreOpen,
-            onTap: () => setState(() => _moreOpen = !_moreOpen),
-          ),
-          if (_moreOpen) ...<Widget>[
-            SizedBox(height: space.xs),
-            _ChipGrid(chips: detailChips, gap: space.sm),
-            if (dueDate != null && _showBlock) ...<Widget>[
-              SizedBox(height: space.lg),
-              const _FieldLabel(AppTexts.timeBlockLabel),
-              Text(AppTexts.timeBlockHint, style: context.rbText.small),
-              SizedBox(height: space.sm),
-              Wrap(
-                spacing: space.sm,
-                runSpacing: space.sm,
+          Flexible(
+            fit: _full ? FlexFit.tight : FlexFit.loose,
+            child: SingleChildScrollView(
+              padding: side.copyWith(top: space.sm, bottom: space.md),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
-                  DateTimePill(
-                    key: const Key('task_start_time_pill'),
-                    icon: RbIcons.clock,
-                    hint: AppTexts.pickStartTime,
-                    semanticsLabel: AppTexts.startTimeSemantics,
-                    value: startTime == null
-                        ? null
-                        : TaskLabels.time(startTime),
-                    onTap: () => _pickBlockTime(isStart: true),
+                  if (_failed) ...<Widget>[
+                    ErrorAlert(
+                      icon: RbIcons.errorField,
+                      message: AppTexts.errorGeneric,
+                      onRetry: isEdit ? null : _save,
+                    ),
+                    SizedBox(height: space.lg),
+                  ],
+                  TaskFormTitleField(
+                    key: const Key('task_title_field'),
+                    controller: _title,
+                    large: _full,
+                    autofocus: !isEdit && widget.prefill == null,
+                    errorText: _errors.title,
                   ),
-                  DateTimePill(
-                    key: const Key('task_end_time_pill'),
-                    icon: RbIcons.clock,
-                    hint: AppTexts.pickEndTime,
-                    semanticsLabel: AppTexts.endTimeSemantics,
-                    value: endTime == null ? null : TaskLabels.time(endTime),
-                    onTap: () => _pickBlockTime(isStart: false),
-                  ),
-                ],
-              ),
-              if (blockError != null)
-                Semantics(
-                  liveRegion: true,
-                  container: true,
-                  child: Padding(
-                    key: const Key('task_time_block_error'),
-                    padding: EdgeInsets.only(top: space.xs),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        Icon(
-                          RbIcons.errorField,
-                          size: RbSize.iconSmall,
-                          color: colors.danger,
-                        ),
-                        SizedBox(width: space.xs),
-                        Expanded(
-                          child: Text(
-                            blockError,
-                            style: context.rbText.small.copyWith(
-                              color: colors.danger,
-                            ),
+                  SizedBox(height: space.md),
+                  Row(
+                    children: <Widget>[
+                      Expanded(
+                        child: SingleChildScrollView(
+                          controller: _iconScroll,
+                          scrollDirection: Axis.horizontal,
+                          child: Row(
+                            children: <Widget>[
+                              for (final Widget icon in icons)
+                                Padding(
+                                  padding: EdgeInsets.only(right: space.xs),
+                                  child: icon,
+                                ),
+                            ],
                           ),
+                        ),
+                      ),
+                      IconButton(
+                        key: const Key('task_icons_more'),
+                        tooltip: AppTexts.formMoreDetails,
+                        onPressed: () {
+                          if (_iconScroll.hasClients) {
+                            _iconScroll.jumpTo(
+                              _iconScroll.position.maxScrollExtent,
+                            );
+                          }
+                        },
+                        icon: Icon(
+                          RbIcons.chevronRight,
+                          color: colors.primary,
+                        ),
+                      ),
+                    ],
+                  ),
+                  if (meta.isNotEmpty) ...<Widget>[
+                    SizedBox(height: space.sm),
+                    Wrap(
+                      spacing: space.md,
+                      runSpacing: space.xs,
+                      children: meta,
+                    ),
+                  ],
+                  if (_full && !isEdit) ...<Widget>[
+                    TaskFormSectionTitle(
+                      AppTexts.chipSubtasks,
+                      count: _subtasks.length,
+                    ),
+                    if (_subtasks.isNotEmpty)
+                      ReorderableListView.builder(
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        buildDefaultDragHandles: false,
+                        itemCount: _subtasks.length,
+                        onReorder: (int from, int to) => setState(() {
+                          final String item = _subtasks.removeAt(from);
+                          _subtasks.insert(to > from ? to - 1 : to, item);
+                        }),
+                        itemBuilder: (context, i) => TaskFormSubtaskRow(
+                          key: ValueKey<String>('subtask_$i'),
+                          index: i,
+                          title: _subtasks[i],
+                          onTap: _openSubtasks,
+                        ),
+                      ),
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: TextButton.icon(
+                        key: const Key('task_inline_add_subtask'),
+                        onPressed: _openSubtasks,
+                        icon: const Icon(RbIcons.add),
+                        label: const Text(AppTexts.addSubtask),
+                      ),
+                    ),
+                  ],
+                  if (_full &&
+                      (savedFiles.isNotEmpty ||
+                          _attachments.staged.isNotEmpty)) ...<Widget>[
+                    TaskFormSectionTitle(
+                      AppTexts.chipAttachments,
+                      count: savedFiles.length + _attachments.staged.length,
+                    ),
+                    for (final Attachment a in savedFiles)
+                      TaskFormFileRow(
+                        name: a.originalName,
+                        sizeBytes: a.sizeBytes,
+                        onRemove: () => _removeSaved(a.id),
+                      ),
+                    for (final StagedAttachment f in _attachments.staged)
+                      TaskFormFileRow(
+                        name: f.name,
+                        sizeBytes: f.sizeBytes,
+                        onRemove: () => _removeStaged(f),
+                      ),
+                  ],
+                  if (_full && estimateMinutes != null)
+                    TaskFormValueSection(
+                      key: const Key('task_estimate_section'),
+                      title: AppTexts.chipEstimate,
+                      icon: RbIcons.estimate,
+                      value: TaskLabels.estimate(estimateMinutes),
+                      onEdit: _openEstimate,
+                    ),
+                  if (_full && description.isNotEmpty)
+                    TaskFormValueSection(
+                      title: AppTexts.chipNote,
+                      value: description,
+                      onEdit: _openNote,
+                    ),
+                  if (dueDate != null && _showBlock) ...<Widget>[
+                    SizedBox(height: space.lg),
+                    const _FieldLabel(AppTexts.timeBlockLabel),
+                    Text(AppTexts.timeBlockHint, style: context.rbText.small),
+                    SizedBox(height: space.sm),
+                    Wrap(
+                      spacing: space.sm,
+                      runSpacing: space.sm,
+                      children: <Widget>[
+                        DateTimePill(
+                          key: const Key('task_start_time_pill'),
+                          icon: RbIcons.clock,
+                          hint: AppTexts.pickStartTime,
+                          semanticsLabel: AppTexts.startTimeSemantics,
+                          value: startTime == null
+                              ? null
+                              : TaskLabels.time(startTime),
+                          onTap: () => _pickBlockTime(isStart: true),
+                        ),
+                        DateTimePill(
+                          key: const Key('task_end_time_pill'),
+                          icon: RbIcons.clock,
+                          hint: AppTexts.pickEndTime,
+                          semanticsLabel: AppTexts.endTimeSemantics,
+                          value: endTime == null ? null : TaskLabels.time(endTime),
+                          onTap: () => _pickBlockTime(isStart: false),
                         ),
                       ],
                     ),
-                  ),
-                ),
-              if (startTime != null || endTime != null)
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: TextButton(
-                    key: const Key('task_clear_block_button'),
-                    onPressed: _clearBlock,
-                    child: const Text(AppTexts.clearTimeBlock),
-                  ),
-                ),
-            ],
-            if (dueDate != null && _showRepeat) ...<Widget>[
-              SizedBox(height: space.lg),
-              RepeatField(
-                rule: _repeat,
-                start: dueDate,
-                now: now,
-                errorText: _repeatError,
-                onChanged: (RepeatRule? rule) => setState(() {
-                  _repeat = rule;
-                  _repeatDirty = true;
-                  _repeatError = null;
-                }),
-              ),
-            ],
-          ],
-          if (isEdit) ...<Widget>[
-            SizedBox(height: space.lg),
-            const _FieldLabel(AppTexts.statusLabel),
-            AppSegmentedControl<int>(
-              segments: const <AppSegment<int>>[
-                AppSegment<int>(
-                  value: TaskStatus.todo,
-                  label: AppTexts.statusTodo,
-                ),
-                AppSegment<int>(
-                  value: TaskStatus.doing,
-                  label: AppTexts.statusDoing,
-                ),
-                AppSegment<int>(
-                  value: TaskStatus.done,
-                  label: AppTexts.statusDone,
-                ),
-              ],
-              selected: _status,
-              onChanged: (int value) => setState(() => _status = value),
-            ),
-          ],
-          SizedBox(height: space.lg),
-          Divider(height: 1, color: colors.hairline),
-          SizedBox(height: space.lg),
-          // Tidak ditawarkan bila formulir ini dibuka dari Bagi dengan AI.
-          if (showSplit) ...<Widget>[
-            OutlinedButton.icon(
-              key: const Key('task_split_button'),
-              onPressed: _saving ? null : _openSplit,
-              icon: const Icon(RbIcons.ai),
-              label: const Text(AppTexts.splitTitle),
-            ),
-            SizedBox(height: space.sm),
-          ],
-          FilledButton(
-            key: const Key('task_save_button'),
-            onPressed: _saving ? null : _save,
-            child: Text(_saving ? AppTexts.processing : AppTexts.saveTask),
-          ),
-          if (isEdit) ...<Widget>[
-            SizedBox(height: space.sm),
-            TextButton(
-              key: const Key('task_delete_button'),
-              style: TextButton.styleFrom(foregroundColor: colors.danger),
-              onPressed: _saving ? null : _delete,
-              child: const Text(AppTexts.deleteTask),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-/// Chip disusun dua kolom (mockup 10); satu baris memakai tinggi yang sama
-/// agar tetap rapi saat teks membesar.
-class _ChipGrid extends StatelessWidget {
-  const _ChipGrid({required this.chips, required this.gap});
-
-  final List<Widget> chips;
-  final double gap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        for (int i = 0; i < chips.length; i += 2)
-          Padding(
-            padding: EdgeInsets.only(top: i == 0 ? 0 : gap),
-            child: IntrinsicHeight(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: <Widget>[
-                  Expanded(child: chips[i]),
-                  SizedBox(width: gap),
-                  Expanded(
-                    child: i + 1 < chips.length
-                        ? chips[i + 1]
-                        : const SizedBox.shrink(),
-                  ),
+                    if (blockError != null)
+                      Semantics(
+                        liveRegion: true,
+                        container: true,
+                        child: Padding(
+                          key: const Key('task_time_block_error'),
+                          padding: EdgeInsets.only(top: space.xs),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: <Widget>[
+                              Icon(
+                                RbIcons.errorField,
+                                size: RbSize.iconSmall,
+                                color: colors.danger,
+                              ),
+                              SizedBox(width: space.xs),
+                              Expanded(
+                                child: Text(
+                                  blockError,
+                                  style: context.rbText.small.copyWith(
+                                    color: colors.danger,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    if (startTime != null || endTime != null)
+                      Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: TextButton(
+                          key: const Key('task_clear_block_button'),
+                          onPressed: _clearBlock,
+                          child: const Text(AppTexts.clearTimeBlock),
+                        ),
+                      ),
+                  ],
+                  if (dueDate != null && _showRepeat) ...<Widget>[
+                    SizedBox(height: space.lg),
+                    RepeatField(
+                      rule: _repeat,
+                      start: dueDate,
+                      now: now,
+                      errorText: _repeatError,
+                      onChanged: (RepeatRule? rule) => setState(() {
+                        _repeat = rule;
+                        _repeatDirty = true;
+                        _repeatError = null;
+                      }),
+                    ),
+                  ],
+                  if (isEdit && _full) ...<Widget>[
+                    SizedBox(height: space.lg),
+                    const _FieldLabel(AppTexts.statusLabel),
+                    AppSegmentedControl<int>(
+                      segments: const <AppSegment<int>>[
+                        AppSegment<int>(
+                          value: TaskStatus.todo,
+                          label: AppTexts.statusTodo,
+                        ),
+                        AppSegment<int>(
+                          value: TaskStatus.doing,
+                          label: AppTexts.statusDoing,
+                        ),
+                        AppSegment<int>(
+                          value: TaskStatus.done,
+                          label: AppTexts.statusDone,
+                        ),
+                      ],
+                      selected: _status,
+                      onChanged: (int value) => setState(() => _status = value),
+                    ),
+                  ],
+                  if (isEdit && _full) ...<Widget>[
+                    SizedBox(height: space.sm),
+                    TextButton(
+                      key: const Key('task_delete_button'),
+                      style: TextButton.styleFrom(
+                        foregroundColor: colors.danger,
+                      ),
+                      onPressed: _saving ? null : _delete,
+                      child: const Text(AppTexts.deleteTask),
+                    ),
+                  ],
                 ],
               ),
             ),
           ),
-      ],
-    );
-  }
-}
-
-/// Baris pembuka "Detail tambahan" (subtugas, estimasi, catatan, blok waktu).
-class _MoreToggle extends StatelessWidget {
-  const _MoreToggle({required this.open, required this.onTap});
-
-  final bool open;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.rbColors;
-    final text = context.rbText;
-
-    return Semantics(
-      button: true,
-      expanded: open,
-      label: AppTexts.formMoreDetails,
-      hint: AppTexts.formMoreDetailsHint,
-      excludeSemantics: true,
-      onTap: onTap,
-      child: InkWell(
-        key: const Key('task_more_toggle'),
-        onTap: onTap,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: RbSize.touchTarget),
-          child: Row(
-            children: <Widget>[
-              Expanded(
-                child: Text(
-                  AppTexts.formMoreDetails,
-                  style: text.body.copyWith(
-                    color: colors.primary,
-                    fontWeight: FontWeight.w600,
+          Padding(
+            padding: side.copyWith(top: space.sm, bottom: space.md),
+            child: _full
+                ? Row(
+                    children: <Widget>[
+                      if (splitButton != null) ...<Widget>[
+                        Expanded(child: splitButton),
+                        SizedBox(width: space.md),
+                      ],
+                      Expanded(child: saveButton),
+                    ],
+                  )
+                : Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: <Widget>[
+                      Flexible(child: splitButton ?? const SizedBox.shrink()),
+                      saveButton,
+                    ],
                   ),
-                ),
-              ),
-              Icon(
-                open ? RbIcons.collapse : RbIcons.expand,
-                size: RbSize.iconSmall,
-                color: colors.primary,
-              ),
-            ],
           ),
-        ),
+        ],
       ),
     );
   }

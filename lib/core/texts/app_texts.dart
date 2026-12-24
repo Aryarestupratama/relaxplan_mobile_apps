@@ -725,7 +725,10 @@ abstract final class AppTexts {
   static const String statusTodo = 'Belum';
   static const String statusDoing = 'Dikerjakan';
   static const String statusDone = 'Selesai';
-  static const String saveTask = 'Simpan tugas';
+  static const String saveTask = 'Simpan';
+  static const String formExpand = 'Perbesar formulir';
+  static const String formShrink = 'Perkecil formulir';
+  static const String formEdit = 'Ubah';
   static const String formMoreDetails = 'Detail tambahan';
   static const String formMoreDetailsHint =
       'Subtugas, estimasi, catatan, dan blok waktu';

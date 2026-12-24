@@ -13,6 +13,8 @@ abstract final class RbIcons {
   static const IconData statToday = LucideIcons.target;
   static const IconData statCycle = LucideIcons.repeat;
   static const IconData close = LucideIcons.x;
+  static const IconData fullScreen = LucideIcons.maximize2;
+  static const IconData exitFullScreen = LucideIcons.minimize2;
   static const IconData calendar = LucideIcons.calendar;
   static const IconData clock = LucideIcons.clock;
   static const IconData flag = LucideIcons.flag;

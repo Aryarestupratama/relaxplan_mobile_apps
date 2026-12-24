@@ -80,6 +80,7 @@ Simpan 5 entri terakhir, satu baris pendek tiap entri. Entri lama dipindah ke `a
 
 | Tanggal | Ringkasan |
 |---|---|
+| 2026-12-24 | P083: formulir Tambah tugas dua mode (ringkas dan penuh) ikut mockup 10; menunggu uji. |
 | 2026-12-24 | P083: Pencarian dari Beranda ikut mockup (saringan selalu tampil, kartu hasil baru); menunggu uji. |
 | 2026-12-24 | P083: Beranda ikut mockup 8, 9, 45; catatan medis dihapus dari Penyiapan (RULE-P046 diubah founder), menunggu uji. |
 | 2026-12-23 | P083: Penyiapan pertama kali ikut mockup 7; alarm tepat dan panduan baterai hanya dari Pengaturan (OQ-P46), menunggu uji. |

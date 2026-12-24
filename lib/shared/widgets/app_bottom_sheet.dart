@@ -11,7 +11,7 @@ abstract final class AppBottomSheet {
   /// berasal dari `Navigator.pop` oleh isi sheet.
   static Future<T?> show<T>(
     BuildContext context, {
-    required String title,
+    String? title,
     required WidgetBuilder builder,
   }) {
     return showModalBottomSheet<T>(
@@ -31,7 +31,8 @@ abstract final class AppBottomSheet {
 class _SheetFrame extends StatelessWidget {
   const _SheetFrame({required this.title, required this.builder});
 
-  final String title;
+  /// Null bila isi sheet membuat kepalanya sendiri.
+  final String? title;
   final WidgetBuilder builder;
 
   @override
@@ -45,6 +46,7 @@ class _SheetFrame extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
+          if (title != null)
           Padding(
             padding: EdgeInsets.only(
               left: space.screenPadding,
@@ -55,7 +57,7 @@ class _SheetFrame extends StatelessWidget {
                 Expanded(
                   child: Semantics(
                     header: true,
-                    child: Text(title, style: context.rbText.h2),
+                    child: Text(title!, style: context.rbText.h2),
                   ),
                 ),
                 IconButton(

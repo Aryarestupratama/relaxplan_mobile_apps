@@ -146,7 +146,7 @@ void main() {
     await tester.tap(find.byKey(const Key('nav_add_button')));
     await tester.pumpAndSettle();
 
-    expect(find.text('Nama tugas'), findsOneWidget);
+    expect(find.byKey(const Key('task_title_field')), findsOneWidget);
     expect(find.byKey(const Key('task_save_button')), findsOneWidget);
   });
 
