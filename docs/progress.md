@@ -80,6 +80,7 @@ Simpan 5 entri terakhir, satu baris pendek tiap entri. Entri lama dipindah ke `a
 
 | Tanggal | Ringkasan |
 |---|---|
+| 2026-12-25 | Rekap ringkasan dan Bagikan rekap sesuai mockup (UI, tanpa target fokus); belum di-analyze/test. |
 | 2026-12-25 | Statistik Minggu ini sesuai mockup 43 (UI); belum di-analyze/test. |
 | 2026-12-25 | Dialog Hapus akun sesuai mockup 42 (UI, kolom sandi tetap); belum di-analyze/test. |
 | 2026-12-25 | Kategori saya dan sheet Kategori baru sesuai mockup 40-41 (UI); belum di-analyze/test. |

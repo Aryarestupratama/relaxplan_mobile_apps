@@ -11,7 +11,6 @@ import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
 import 'package:relaxplan/core/theme/rb_motion.dart';
-import 'package:relaxplan/core/theme/rb_radius.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/features/categories/state/category_providers.dart';
 import 'package:relaxplan/features/settings/state/settings_providers.dart';
@@ -23,7 +22,6 @@ import 'package:relaxplan/features/stats/ui/donut_painter.dart';
 import 'package:relaxplan/features/tasks/state/task_providers.dart';
 import 'package:relaxplan/shared/widgets/app_chip.dart';
 import 'package:relaxplan/shared/widgets/count_up.dart';
-import 'package:relaxplan/shared/widgets/surface_card.dart';
 
 /// Rekap minggu (SCR-P42, mockup 44, FR-P033): ringkasan minggu berjalan
 /// dari data lokal, dengan nada apresiasi dan tanpa perbandingan.
@@ -90,86 +88,80 @@ class _RecapScreenState extends ConsumerState<RecapScreen> {
             Semantics(
               header: true,
               child: Text(
-                stats.done > 0 ? AppTexts.recapTitle : AppTexts.recapTitleQuiet,
+                stats.done > 0 ? AppTexts.statsRecap : AppTexts.recapTitleQuiet,
                 style: text.h1,
               ),
             ),
             SizedBox(height: space.sm),
             Text(
-              AppTexts.recapSubtitle,
+              AppTexts.recapSummary(
+                stats.done,
+                AppTexts.statsDuration(stats.focusSeconds),
+                sleepAverage == null
+                    ? null
+                    : AppTexts.statsDuration(sleepAverage * 60),
+              ),
               style: text.small.copyWith(color: colors.textSecondary),
             ),
             SizedBox(height: space.lg),
             _donutCard(stats),
             SizedBox(height: space.lg),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Expanded(
-                  child: _ringCard(
-                    icon: RbIcons.focus,
-                    value: AppTexts.statsDuration(stats.focusSeconds),
-                    caption: AppTexts.recapFocusCaption,
-                  ),
-                ),
-                SizedBox(width: space.cardGap),
-                Expanded(
-                  child: _ringCard(
-                    icon: RbIcons.sleep,
-                    value: sleepAverage == null
-                        ? '–'
-                        : AppTexts.statsDuration(sleepAverage * 60),
-                    caption: AppTexts.recapSleepCaption(
-                      AppTexts.recapTarget(sleepTarget ?? 480),
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  Expanded(
+                    // Tanpa target waktu fokus (RULE-P046): cincin tanpa persen.
+                    child: _ring(
+                      icon: RbIcons.focus,
+                      value: AppTexts.statsDuration(stats.focusSeconds),
+                      caption: AppTexts.recapFocusCaption,
                     ),
                   ),
-                ),
-              ],
+                  VerticalDivider(width: 1, color: colors.hairline),
+                  Expanded(
+                    child: _ring(
+                      icon: RbIcons.sleep,
+                      progress: sleepAverage == null
+                          ? null
+                          : math.min(1, sleepAverage / (sleepTarget ?? 480)),
+                      value: sleepAverage == null
+                          ? '–'
+                          : AppTexts.statsDuration(sleepAverage * 60),
+                      caption: AppTexts.recapSleepCaption,
+                      note: AppTexts.recapSleepTarget(
+                        AppTexts.recapTarget(sleepTarget ?? 480),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
             if (best.isNotEmpty) ...<Widget>[
               SizedBox(height: space.lg),
-              SurfaceCard(
+              Divider(height: 1, color: colors.hairline),
+              Padding(
                 key: const Key('recap_best'),
+                padding: EdgeInsets.symmetric(vertical: space.md),
                 child: Row(
                   children: <Widget>[
-                    Container(
-                      width: RbSize.settingsIconBox,
-                      height: RbSize.settingsIconBox,
-                      decoration: BoxDecoration(
-                        color: colors.soft,
-                        borderRadius: RbRadius.card,
-                      ),
-                      child: Icon(
-                        RbIcons.bestDay,
-                        size: RbSize.iconSmall,
-                        color: colors.primary,
-                      ),
+                    Icon(
+                      RbIcons.bestDay,
+                      size: RbSize.iconSmall,
+                      color: colors.primary,
                     ),
                     SizedBox(width: space.md),
                     Expanded(
-                      child: Text.rich(
-                        TextSpan(
-                          children: <InlineSpan>[
-                            TextSpan(
-                              text: '${AppTexts.recapBestLabel}: ',
-                              style: text.small.copyWith(
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                            TextSpan(
-                              text: AppTexts.recapBest(<String>[
-                                for (final int i in best)
-                                  AppTexts.statsDayNames[i],
-                              ]),
-                            ),
-                          ],
-                        ),
-                        style: text.small,
+                      child: Text(
+                        '${AppTexts.recapBestLabel}: '
+                        '${AppTexts.recapBest(<String>[for (final int i in best) AppTexts.statsDayNames[i]])}',
+                        style: text.small.copyWith(color: colors.text),
                       ),
                     ),
                   ],
                 ),
               ),
+              Divider(height: 1, color: colors.hairline),
             ],
             SizedBox(height: space.sectionGap),
             Text(AppTexts.recapMoodTitle, style: text.h3),
@@ -188,6 +180,7 @@ class _RecapScreenState extends ConsumerState<RecapScreen> {
                       RbIcons.moodGood,
                     ][i],
                     selected: _mood == i,
+                    outlined: true,
                     onTap: () => setState(() => _mood = i),
                   ),
               ],
@@ -198,53 +191,66 @@ class _RecapScreenState extends ConsumerState<RecapScreen> {
               style: text.caption.copyWith(color: colors.textSecondary),
             ),
             SizedBox(height: space.lg),
-            SurfaceCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+            Divider(height: 1, color: colors.hairline),
+            Padding(
+              padding: EdgeInsets.symmetric(vertical: space.sm),
+              child: Row(
                 children: <Widget>[
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Icon(RbIcons.ai, color: colors.primary),
-                      SizedBox(width: space.md),
-                      Expanded(
-                        child: Text(AppTexts.recapAiTitle, style: text.body),
-                      ),
-                    ],
+                  Icon(
+                    RbIcons.ai,
+                    size: RbSize.iconSmall,
+                    color: colors.primary,
                   ),
-                  SizedBox(height: space.md),
-                  SizedBox(
-                    width: double.infinity,
-                    child: OutlinedButton(
-                      key: const Key('recap_ai'),
-                      onPressed: () => unawaited(context.push(AppRoutes.split)),
-                      child: const Text(AppTexts.recapAiAction),
+                  SizedBox(width: space.md),
+                  Expanded(
+                    child: Text(
+                      AppTexts.recapAiTitle,
+                      style: text.small.copyWith(color: colors.text),
                     ),
+                  ),
+                  TextButton(
+                    key: const Key('recap_ai'),
+                    onPressed: () => unawaited(context.push(AppRoutes.split)),
+                    child: const Text(AppTexts.recapAiAction),
                   ),
                 ],
               ),
             ),
-            SizedBox(height: space.xl),
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton.icon(
-                key: const Key('recap_share'),
-                onPressed: _openShare,
-                icon: const Icon(RbIcons.share),
-                label: const Text(AppTexts.recapShare),
-              ),
-            ),
-            SizedBox(height: space.sm),
-            Center(
-              child: TextButton(
-                key: const Key('recap_close'),
-                onPressed: () => context.canPop()
-                    ? context.pop()
-                    : context.go(AppRoutes.home),
-                child: const Text(AppTexts.recapClose),
-              ),
-            ),
+            Divider(height: 1, color: colors.hairline),
           ],
+        ),
+      ),
+      bottomNavigationBar: Material(
+        color: colors.card,
+        child: SafeArea(
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(
+              space.screenPadding,
+              space.md,
+              space.screenPadding,
+              space.sm,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                FilledButton.icon(
+                  key: const Key('recap_share'),
+                  onPressed: _openShare,
+                  icon: const Icon(RbIcons.share),
+                  label: const Text(AppTexts.recapShare),
+                ),
+                SizedBox(height: space.xs),
+                TextButton(
+                  key: const Key('recap_close'),
+                  onPressed: () => context.canPop()
+                      ? context.pop()
+                      : context.go(AppRoutes.home),
+                  child: const Text(AppTexts.recapClose),
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );
@@ -271,9 +277,8 @@ class _RecapScreenState extends ConsumerState<RecapScreen> {
         ? AppTexts.recapDetail(stats.done, parts)
         : AppTexts.recapNone;
 
-    return SurfaceCard(
+    return KeyedSubtree(
       key: const Key('recap_donut'),
-      color: colors.surfaceAlt,
       child: Column(
         children: <Widget>[
           Semantics(
@@ -299,7 +304,8 @@ class _RecapScreenState extends ConsumerState<RecapScreen> {
                           for (final entry in stats.byCategory) entry.value,
                         ],
                         fills: fills,
-                        track: colors.card,
+                        track: colors.surfaceAlt,
+                        outline: colors.primary,
                         progress: t,
                       ),
                     ),
@@ -317,9 +323,10 @@ class _RecapScreenState extends ConsumerState<RecapScreen> {
             ),
           ),
           SizedBox(height: space.lg),
-          for (int i = 0; i < stats.byCategory.length; i++)
+          for (int i = 0; i < stats.byCategory.length; i++) ...<Widget>[
+            if (i > 0) Divider(height: 1, color: colors.hairline),
             Padding(
-              padding: EdgeInsets.only(bottom: space.md),
+              padding: EdgeInsets.symmetric(vertical: space.md),
               child: Row(
                 children: <Widget>[
                   Icon(
@@ -331,6 +338,16 @@ class _RecapScreenState extends ConsumerState<RecapScreen> {
                     size: RbSize.iconSmall,
                   ),
                   SizedBox(width: space.sm),
+                  Container(
+                    width: space.md,
+                    height: space.md,
+                    decoration: BoxDecoration(
+                      color: fills[math.min(i, fills.length - 1)],
+                      border: Border.all(color: colors.primary),
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                  SizedBox(width: space.sm),
                   Expanded(
                     child: Text(
                       map[stats.byCategory[i].key]?.name ??
@@ -339,19 +356,11 @@ class _RecapScreenState extends ConsumerState<RecapScreen> {
                     ),
                   ),
                   Text('${stats.byCategory[i].value}', style: text.small),
-                  SizedBox(width: space.md),
-                  Container(
-                    width: space.lg,
-                    height: space.lg,
-                    decoration: BoxDecoration(
-                      color: fills[math.min(i, fills.length - 1)],
-                      border: Border.all(color: colors.primary),
-                      borderRadius: BorderRadius.circular(4),
-                    ),
-                  ),
                 ],
               ),
             ),
+          ],
+          SizedBox(height: space.sm),
           Align(
             alignment: Alignment.centerLeft,
             child: Text(
@@ -364,19 +373,21 @@ class _RecapScreenState extends ConsumerState<RecapScreen> {
     );
   }
 
-  /// Kartu cincin: tanpa target waktu fokus (RULE-P046) dan tanpa angka tidur
-  /// palsu, jadi cincin hanya lintasan dengan ikon di tengah.
-  Widget _ringCard({
+  /// Cincin ringkas. [progress] null = hanya lintasan dengan ikon di tengah
+  /// (tanpa angka karangan); selain itu busur dan persennya.
+  Widget _ring({
     required IconData icon,
     required String value,
     required String caption,
+    double? progress,
+    String? note,
   }) {
     final colors = context.rbColors;
     final text = context.rbText;
     final space = context.rbSpace;
-    return SurfaceCard(
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: space.sm),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           SizedBox(
             width: RbSize.progressRing,
@@ -386,22 +397,38 @@ class _RecapScreenState extends ConsumerState<RecapScreen> {
               children: <Widget>[
                 SizedBox.expand(
                   child: CircularProgressIndicator(
-                    value: 0,
+                    value: progress ?? 0,
                     strokeWidth: RbSize.progressRingStroke,
-                    backgroundColor: colors.border,
+                    color: colors.primary,
+                    backgroundColor: colors.soft,
                   ),
                 ),
-                Icon(icon, color: colors.primary),
+                if (progress == null)
+                  Icon(icon, color: colors.primary)
+                else
+                  // Persen tetap di dalam cincin saat skala teks besar.
+                  Padding(
+                    padding: EdgeInsets.all(space.md),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        '${(progress * 100).round()}%',
+                        style: text.h3,
+                      ),
+                    ),
+                  ),
               ],
             ),
           ),
           SizedBox(height: space.md),
           Text(value, style: text.h3),
-          SizedBox(height: space.xs),
           Text(
             caption,
+            textAlign: TextAlign.center,
             style: text.caption.copyWith(color: colors.textSecondary),
           ),
+          if (note != null)
+            Text(note, textAlign: TextAlign.center, style: text.caption),
         ],
       ),
     );

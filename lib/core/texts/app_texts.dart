@@ -1928,17 +1928,17 @@ abstract final class AppTexts {
       '${statsMonths[date.month - 1]}';
 
   // Rekap minggu (SCR-P42, mockup 44, FR-P033).
-  static const String recapTitle = 'Minggu ini, kamu sudah luar biasa';
   static const String recapTitleQuiet = 'Minggu ini boleh berjalan pelan';
-  static const String recapSubtitle =
-      'Terima kasih sudah merawat dirimu sambil menyelesaikan tugas.';
   static const String recapDoneLabel = 'tugas selesai';
   static const String recapNone = 'Belum ada tugas selesai minggu ini.';
   static String recapDetail(int n, List<String> parts) =>
       '$n tugas selesai: ${parts.join(', ')}.';
   static const String recapFocusCaption = 'Waktu fokus';
-  static String recapSleepCaption(String target) =>
-      'Rata-rata tidur, target $target';
+  static const String recapSleepCaption = 'Rata-rata tidur';
+  static String recapSleepTarget(String target) => 'Target $target';
+  static String recapSummary(int done, String focus, String? sleep) =>
+      '$done tugas selesai, $focus fokus'
+      '${sleep == null ? '' : ', tidur rata-rata $sleep'}.';
   static String recapTarget(int minutes) => minutes % 60 == 0
       ? '${minutes ~/ 60} jam'
       : '${minutes ~/ 60} jam ${minutes % 60} menit';
@@ -1952,16 +1952,15 @@ abstract final class AppTexts {
     'Senang',
   ];
   static const String recapMoodNote =
-      'Hanya untuk refleksi. Tidak pernah dinilai atau dibagikan.';
-  static const String recapAiTitle =
-      'Mau Relaxplan membantu membagi tugas minggu depan?';
+      'Hanya untuk refleksimu, tidak dinilai atau dibagikan.';
+  static const String recapAiTitle = 'Rencana minggu depan';
   static const String recapAiAction = 'Bagi dengan AI';
   static const String recapShare = 'Bagikan rekap';
   static const String recapClose = 'Tutup';
 
   // Bagikan rekap (lanjutan SCR-P42).
   static const String shareCardTitle = 'Rekap Relaxplan';
-  static const String shareHeadline = 'Minggu ini, aku sudah luar biasa';
+  static const String shareHeadline = 'Rekap minggu ini';
   static const String shareSessionUnit = 'Pomodoro';
   static String shareSessions(int n) => '$n sesi';
   static const String shareFocusUnit = 'fokus';
@@ -1994,16 +1993,9 @@ abstract final class AppTexts {
     'Data tidur',
     'Namaku',
   ];
-  static const String shareOptionNote =
-      'Kartu tetap bersih tanpa detail pribadi';
   static const String shareAction = 'Bagikan';
   static const String shareSave = 'Simpan ke galeri';
   static const String shareFileName = 'Rekap minggu ini.png';
-  static const String sharePrivacyNote =
-      'Kartu dibuat di perangkat sebagai gambar dan dibagikan hanya jika '
-      'kamu memilihnya—tidak ada yang diposting otomatis. Gambar bebas dari '
-      'data pribadi kecuali sakelar diaktifkan, dan perbandingan dengan orang '
-      'lain tidak pernah ditampilkan.';
 
   // Tampilan Daftar.
   static const String listTitle = 'Daftar';

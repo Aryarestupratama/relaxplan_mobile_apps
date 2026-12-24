@@ -10,6 +10,7 @@ class DonutPainter extends CustomPainter {
     required this.track,
     this.progress = 1,
     this.stroke = 24,
+    this.outline,
   });
 
   final List<int> values;
@@ -20,6 +21,9 @@ class DonutPainter extends CustomPainter {
   final double progress;
 
   final double stroke;
+
+  /// Garis tepi tiap segmen, agar segmen terang tetap terlihat di latar putih.
+  final Color? outline;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -44,7 +48,29 @@ class DonutPainter extends CustomPainter {
       final double sweep = 2 * math.pi * values[i] / total * progress;
       paint.color = fills[math.min(i, fills.length - 1)];
       if (sweep > gap) {
-        canvas.drawArc(rect, start + gap / 2, sweep - gap, false, paint);
+        final double from = start + gap / 2;
+        final Color? edge = outline;
+        if (edge == null) {
+          canvas.drawArc(rect, from, sweep - gap, false, paint);
+        } else {
+          paint.color = edge;
+          canvas.drawArc(rect, from, sweep - gap, false, paint);
+          // Isian 1dp lebih sempit di keempat sisi, menyisakan garis tepi.
+          final double inset = 2 / rect.width;
+          if (sweep - gap > 2 * inset) {
+            paint
+              ..color = fills[math.min(i, fills.length - 1)]
+              ..strokeWidth = stroke - 2;
+            canvas.drawArc(
+              rect,
+              from + inset,
+              sweep - gap - 2 * inset,
+              false,
+              paint,
+            );
+            paint.strokeWidth = stroke;
+          }
+        }
       }
       start += 2 * math.pi * values[i] / total;
     }
@@ -56,5 +82,6 @@ class DonutPainter extends CustomPainter {
       old.fills != fills ||
       old.track != track ||
       old.progress != progress ||
-      old.stroke != stroke;
+      old.stroke != stroke ||
+      old.outline != outline;
 }

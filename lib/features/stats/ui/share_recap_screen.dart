@@ -170,6 +170,7 @@ class _ShareRecapScreenState extends ConsumerState<ShareRecapScreen> {
                   key: Key('share_style_$i'),
                   label: AppTexts.shareStyles[i],
                   selected: _style == i,
+                  outlined: true,
                   onTap: () => setState(() => _style = i),
                 ),
             ],
@@ -177,43 +178,16 @@ class _ShareRecapScreenState extends ConsumerState<ShareRecapScreen> {
           SizedBox(height: space.sectionGap),
           Text(AppTexts.shareShowTitle, style: text.h3),
           SizedBox(height: space.sm),
-          SurfaceCard(
-            padding: EdgeInsets.zero,
-            child: Column(
-              children: <Widget>[
-                for (
-                  int i = 0;
-                  i < AppTexts.shareOptions.length;
-                  i++
-                ) ...<Widget>[
-                  if (i > 0) Divider(height: 1, color: colors.hairline),
-                  SwitchListTile(
-                    key: Key('share_option_$i'),
-                    title: Text(AppTexts.shareOptions[i], style: text.body),
-                    subtitle: Text(
-                      AppTexts.shareOptionNote,
-                      style: text.caption.copyWith(color: colors.textSecondary),
-                    ),
-                    value: _show[i],
-                    onChanged: (bool value) => setState(() => _show[i] = value),
-                  ),
-                ],
-              ],
+          for (int i = 0; i < AppTexts.shareOptions.length; i++) ...<Widget>[
+            if (i > 0) Divider(height: 1, color: colors.hairline),
+            SwitchListTile(
+              key: Key('share_option_$i'),
+              contentPadding: EdgeInsets.zero,
+              title: Text(AppTexts.shareOptions[i], style: text.body),
+              value: _show[i],
+              onChanged: (bool value) => setState(() => _show[i] = value),
             ),
-          ),
-          SizedBox(height: space.md),
-          Container(
-            key: const Key('share_privacy_note'),
-            padding: EdgeInsets.all(space.cardPadding),
-            decoration: BoxDecoration(
-              color: colors.surfaceAlt,
-              borderRadius: RbRadius.card,
-            ),
-            child: Text(
-              AppTexts.sharePrivacyNote,
-              style: text.caption.copyWith(color: colors.textSecondary),
-            ),
-          ),
+          ],
         ],
       ),
       bottomNavigationBar: Material(
