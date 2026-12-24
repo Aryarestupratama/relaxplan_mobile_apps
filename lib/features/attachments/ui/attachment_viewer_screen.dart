@@ -48,6 +48,7 @@ class _AttachmentViewerScreenState
   _Menu _lastAction = _Menu.openExternal;
   File? _image;
   bool _imageRequested = false;
+  bool _menuOpen = false;
 
   /// Mengunduh bila perlu lalu mengembalikan berkas lokal; null bila gagal.
   Future<File?> _fetch() async {
@@ -236,8 +237,23 @@ class _AttachmentViewerScreenState
             PopupMenuButton<_Menu>(
               key: const Key('attachment_viewer_menu'),
               tooltip: AppTexts.viewerMenu,
-              icon: Icon(RbIcons.more, color: colors.primary),
+              position: PopupMenuPosition.under,
+              color: colors.card,
+              shape: const RoundedRectangleBorder(borderRadius: RbRadius.card),
+              icon: DecoratedBox(
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: _menuOpen ? colors.tint : null,
+                ),
+                child: SizedBox.square(
+                  dimension: RbSize.circleButton,
+                  child: Icon(RbIcons.more, color: colors.primary),
+                ),
+              ),
+              onOpened: () => setState(() => _menuOpen = true),
+              onCanceled: () => setState(() => _menuOpen = false),
               onSelected: (_Menu item) {
+                setState(() => _menuOpen = false);
                 switch (item) {
                   case _Menu.download:
                     unawaited(_download(attachment));
@@ -248,56 +264,43 @@ class _AttachmentViewerScreenState
                 }
               },
               itemBuilder: (BuildContext context) => <PopupMenuEntry<_Menu>>[
-                PopupMenuItem<_Menu>(
-                  key: const Key('attachment_menu_download'),
-                  value: _Menu.download,
-                  child: Row(
-                    children: <Widget>[
-                      Icon(
-                        RbIcons.download,
-                        size: RbSize.iconSmall,
-                        color: colors.primary,
-                      ),
-                      SizedBox(width: space.sm),
-                      const Flexible(child: Text(AppTexts.viewerDownload)),
-                    ],
-                  ),
+                _menuItem(
+                  const Key('attachment_menu_download'),
+                  _Menu.download,
+                  RbIcons.download,
+                  AppTexts.viewerDownload,
                 ),
-                PopupMenuItem<_Menu>(
-                  key: const Key('attachment_menu_open_external'),
-                  value: _Menu.openExternal,
-                  child: Row(
-                    children: <Widget>[
-                      Icon(
-                        RbIcons.externalLink,
-                        size: RbSize.iconSmall,
-                        color: colors.primary,
-                      ),
-                      SizedBox(width: space.sm),
-                      const Flexible(child: Text(AppTexts.viewerOpenExternal)),
-                    ],
-                  ),
+                PopupMenuDivider(
+                  height: RbSize.borderWidth,
+                  color: colors.hairline,
                 ),
-                PopupMenuItem<_Menu>(
-                  key: const Key('attachment_menu_detach'),
-                  value: _Menu.detach,
-                  child: Row(
-                    children: <Widget>[
-                      Icon(
-                        RbIcons.unlink,
-                        size: RbSize.iconSmall,
-                        color: colors.primary,
-                      ),
-                      SizedBox(width: space.sm),
-                      const Flexible(child: Text(AppTexts.viewerDetach)),
-                    ],
-                  ),
+                _menuItem(
+                  const Key('attachment_menu_open_external'),
+                  _Menu.openExternal,
+                  RbIcons.externalLink,
+                  AppTexts.viewerOpenExternal,
+                ),
+                PopupMenuDivider(
+                  height: RbSize.borderWidth,
+                  color: colors.hairline,
+                ),
+                _menuItem(
+                  const Key('attachment_menu_detach'),
+                  _Menu.detach,
+                  RbIcons.unlink,
+                  AppTexts.viewerDetach,
                 ),
               ],
             ),
         ],
       ),
-      bottomNavigationBar: focusTask == null
+      // Bar fokus hanya pada pratinjau (gambar, PDF); tidak saat memuat atau
+      // gagal (mockup).
+      bottomNavigationBar:
+          focusTask == null ||
+              !(isImage || attachment?.mime == 'application/pdf') ||
+              _phase == _Phase.opening ||
+              _phase == _Phase.failed
           ? null
           : SafeArea(
               child: Padding(
@@ -319,208 +322,235 @@ class _AttachmentViewerScreenState
                 style: text.body,
               ),
             )
-          : Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: <Widget>[
-                if (_phase == _Phase.opening)
-                  const LinearProgressIndicator(
-                    key: Key('attachment_viewer_progress'),
-                  ),
-                Expanded(
-                  child: isImage
-                      ? _ImageBody(
-                          file: _image,
-                          phase: _phase,
-                          onRetry: _loadImage,
-                        )
-                      : _FileBody(
-                          attachment: attachment,
-                          phase: _phase,
-                          onOpen: () => _openExternal(attachment),
-                          onDownload: () => _download(attachment),
-                          onRetry: () => _retry(attachment),
-                        ),
-                ),
-              ],
+          : ColoredBox(
+              color: colors.tint,
+              child: Stack(
+                fit: StackFit.expand,
+                children: <Widget>[
+                  _body(attachment, isImage),
+                  if (_phase == _Phase.opening)
+                    Align(
+                      alignment: Alignment.topCenter,
+                      child: LinearProgressIndicator(
+                        key: const Key('attachment_viewer_progress'),
+                        minHeight: RbSize.borderWidthSelected,
+                        color: colors.primary,
+                        backgroundColor: colors.hairline,
+                      ),
+                    ),
+                  if (_menuOpen)
+                    ColoredBox(color: colors.primary.withValues(alpha: 0.28)),
+                ],
+              ),
             ),
     );
   }
-}
 
-class _ImageBody extends StatelessWidget {
-  const _ImageBody({
-    required this.file,
-    required this.phase,
-    required this.onRetry,
-  });
-
-  final File? file;
-  final _Phase phase;
-  final VoidCallback onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    final File? image = file;
-    if (image != null) {
-      // Gulir dan cubit untuk memperbesar (mockup: zoom cubit).
-      return InteractiveViewer(
-        key: const Key('attachment_viewer_image'),
-        maxScale: 5,
-        child: Center(
-          child: Image.file(
-            image,
-            fit: BoxFit.contain,
-            errorBuilder: (context, error, stack) =>
-                _Notice(phase: _Phase.failed, onRetry: onRetry),
-          ),
-        ),
+  Widget _body(Attachment attachment, bool isImage) {
+    if (_phase == _Phase.failed) {
+      return _Notice(
+        onRetry: isImage && _image == null
+            ? _loadImage
+            : () => _retry(attachment),
       );
     }
-    if (phase == _Phase.opening) {
-      return Center(
-        child: Text(AppTexts.viewerOpening, style: context.rbText.small),
-      );
+    if (isImage) {
+      final File? image = _image;
+      return image == null
+          ? const _Loading()
+          : _ImageBody(file: image, onRetry: _loadImage);
     }
-    return _Notice(phase: _Phase.failed, onRetry: onRetry);
+    if (_phase == _Phase.opening) {
+      return const _Loading();
+    }
+    return _FileBody(
+      attachment: attachment,
+      phase: _phase,
+      onOpen: () => _openExternal(attachment),
+      onDownload: () => _download(attachment),
+    );
   }
-}
 
-class _FileBody extends StatelessWidget {
-  const _FileBody({
-    required this.attachment,
-    required this.phase,
-    required this.onOpen,
-    required this.onDownload,
-    required this.onRetry,
-  });
-
-  final Attachment attachment;
-  final _Phase phase;
-  final VoidCallback onOpen;
-  final VoidCallback onDownload;
-  final VoidCallback onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.rbColors;
-    final text = context.rbText;
-    final space = context.rbSpace;
-
-    return SingleChildScrollView(
-      padding: EdgeInsets.all(space.screenPadding),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+  PopupMenuItem<_Menu> _menuItem(
+    Key key,
+    _Menu value,
+    IconData icon,
+    String label,
+  ) {
+    return PopupMenuItem<_Menu>(
+      key: key,
+      value: value,
+      child: Row(
         children: <Widget>[
-          SizedBox(height: space.xl),
-          Center(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: colors.soft,
-                borderRadius: RbRadius.bubble,
-              ),
-              child: SizedBox(
-                width: RbSize.illustration,
-                height: RbSize.illustration,
-                child: Icon(
-                  RbIcons.file,
-                  size: RbSize.icon,
-                  color: colors.primary,
-                ),
-              ),
-            ),
-          ),
-          SizedBox(height: space.md),
-          Text(
-            attachment.originalName,
-            style: text.h3,
-            textAlign: TextAlign.center,
-          ),
-          SizedBox(height: space.xs),
-          Text(
-            AttachmentLabels.size(attachment.sizeBytes),
-            style: text.small,
-            textAlign: TextAlign.center,
-          ),
-          SizedBox(height: space.lg),
-          FilledButton(
-            key: const Key('attachment_viewer_open_button'),
-            onPressed: phase == _Phase.opening ? null : onOpen,
-            child: const Text(AppTexts.viewerOpenExternal),
-          ),
-          SizedBox(height: space.xs),
-          TextButton(
-            key: const Key('attachment_viewer_download_button'),
-            onPressed: phase == _Phase.opening ? null : onDownload,
-            child: const Text(AppTexts.viewerDownload),
-          ),
-          if (phase == _Phase.opening)
-            Padding(
-              padding: EdgeInsets.only(top: space.md),
-              child: Text(
-                AppTexts.viewerOpening,
-                style: text.small,
-                textAlign: TextAlign.center,
-              ),
-            ),
-          if (phase == _Phase.failed || phase == _Phase.noApp)
-            Padding(
-              padding: EdgeInsets.only(top: space.md),
-              child: _Notice(phase: phase, onRetry: onRetry),
-            ),
+          Icon(icon, size: RbSize.iconSmall, color: context.rbColors.primary),
+          SizedBox(width: context.rbSpace.sm),
+          Flexible(child: Text(label)),
         ],
       ),
     );
   }
 }
 
-/// Pesan gagal berikon peringatan dengan "Coba lagi" (mockup varian 3).
-class _Notice extends StatelessWidget {
-  const _Notice({required this.phase, required this.onRetry});
+class _Loading extends StatelessWidget {
+  const _Loading();
 
-  final _Phase phase;
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Text(AppTexts.viewerOpening, style: context.rbText.small),
+    );
+  }
+}
+
+class _ImageBody extends StatelessWidget {
+  const _ImageBody({required this.file, required this.onRetry});
+
+  final File file;
   final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    // Gulir dan cubit untuk memperbesar (mockup: zoom cubit).
+    return InteractiveViewer(
+      key: const Key('attachment_viewer_image'),
+      maxScale: 5,
+      child: Center(
+        child: Image.file(
+          file,
+          fit: BoxFit.contain,
+          errorBuilder: (context, error, stack) => _Notice(onRetry: onRetry),
+        ),
+      ),
+    );
+  }
+}
+
+/// Varian "tidak dapat dipratinjau", di tengah layar.
+class _FileBody extends StatelessWidget {
+  const _FileBody({
+    required this.attachment,
+    required this.phase,
+    required this.onOpen,
+    required this.onDownload,
+  });
+
+  final Attachment attachment;
+  final _Phase phase;
+  final VoidCallback onOpen;
+  final VoidCallback onDownload;
+
+  IconData get _icon {
+    final String mime = attachment.mime;
+    if (mime.contains('spreadsheet') || mime.contains('ms-excel')) {
+      return RbIcons.fileSheet;
+    }
+    return RbIcons.file;
+  }
 
   @override
   Widget build(BuildContext context) {
     final colors = context.rbColors;
     final text = context.rbText;
     final space = context.rbSpace;
-    final String message = phase == _Phase.noApp
-        ? AppTexts.viewerNoApp
-        : AppTexts.viewerFailed;
 
-    return Semantics(
-      liveRegion: true,
-      container: true,
-      child: Column(
-        key: const Key('attachment_viewer_notice'),
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.start,
+    return Center(
+      child: SingleChildScrollView(
+        padding: EdgeInsets.all(space.xl),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            DecoratedBox(
+              decoration: BoxDecoration(
+                color: colors.card,
+                shape: BoxShape.circle,
+              ),
+              child: SizedBox.square(
+                dimension: RbSize.illustration,
+                child: Icon(_icon, size: RbSize.icon, color: colors.primary),
+              ),
+            ),
+            SizedBox(height: space.md),
+            Text(
+              attachment.originalName,
+              style: text.h3,
+              textAlign: TextAlign.center,
+            ),
+            SizedBox(height: space.xs),
+            Text(
+              AttachmentLabels.size(attachment.sizeBytes),
+              style: text.small,
+              textAlign: TextAlign.center,
+            ),
+            SizedBox(height: space.lg),
+            FilledButton(
+              key: const Key('attachment_viewer_open_button'),
+              onPressed: onOpen,
+              child: const Text(AppTexts.viewerOpenExternal),
+            ),
+            SizedBox(height: space.xs),
+            TextButton(
+              key: const Key('attachment_viewer_download_button'),
+              onPressed: onDownload,
+              child: const Text(AppTexts.viewerDownload),
+            ),
+            if (phase == _Phase.noApp)
+              Padding(
+                padding: EdgeInsets.only(top: space.md),
+                child: Text(
+                  AppTexts.viewerNoApp,
+                  key: const Key('attachment_viewer_notice'),
+                  style: text.small.copyWith(color: colors.warning),
+                  textAlign: TextAlign.center,
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Layar gagal: ikon peringatan, pesan, dan "Coba lagi" di tengah.
+class _Notice extends StatelessWidget {
+  const _Notice({required this.onRetry});
+
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.rbColors;
+    final space = context.rbSpace;
+
+    return Center(
+      child: SingleChildScrollView(
+        padding: EdgeInsets.all(space.xl),
+        child: Semantics(
+          liveRegion: true,
+          container: true,
+          child: Column(
+            key: const Key('attachment_viewer_notice'),
+            mainAxisSize: MainAxisSize.min,
             children: <Widget>[
               Icon(
-                RbIcons.errorField,
-                size: RbSize.iconSmall,
+                RbIcons.errorCircle,
+                size: RbSize.icon,
                 color: colors.warning,
               ),
-              SizedBox(width: space.xs),
-              Flexible(
-                child: Text(
-                  message,
-                  style: text.small.copyWith(color: colors.warning),
-                ),
+              SizedBox(height: space.md),
+              Text(
+                AppTexts.viewerFailed,
+                style: context.rbText.h3,
+                textAlign: TextAlign.center,
+              ),
+              SizedBox(height: space.sm),
+              TextButton(
+                key: const Key('attachment_viewer_retry'),
+                onPressed: onRetry,
+                child: const Text(AppTexts.viewerRetry),
               ),
             ],
           ),
-          if (phase == _Phase.failed)
-            TextButton(
-              key: const Key('attachment_viewer_retry'),
-              onPressed: onRetry,
-              child: const Text(AppTexts.viewerRetry),
-            ),
-        ],
+        ),
       ),
     );
   }
