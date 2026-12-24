@@ -6,11 +6,12 @@ import 'package:relaxplan/core/db/app_database.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
+import 'package:relaxplan/core/theme/rb_radius.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/features/settings/state/settings_choices.dart';
 import 'package:relaxplan/features/settings/state/settings_providers.dart';
+import 'package:relaxplan/features/tasks/data/task_values.dart';
 import 'package:relaxplan/shared/widgets/snack.dart';
-import 'package:relaxplan/shared/widgets/surface_card.dart';
 
 /// Cara menilai prioritas (FR-P040a, TASK-P132). Pilihan awal dari
 /// `settings.priority_method`; Simpan menyimpannya dan menyinkronkannya.
@@ -71,82 +72,58 @@ class _PriorityMethodScreenState extends ConsumerState<PriorityMethodScreen> {
       required Key key,
       required bool value,
       required String title,
-      required String hint,
-      required Widget preview,
+      required Widget detail,
     }) {
       final bool selected = matrix == value;
       return Semantics(
+        button: true,
         inMutuallyExclusiveGroup: true,
         selected: selected,
-        child: SurfaceCard(
+        child: Material(
           key: key,
-          color: selected ? colors.soft : null,
-          borderColor: selected ? colors.primary : null,
-          onTap: () => setState(() => _choice = value),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              Row(
+          color: selected ? colors.softLavender : Colors.transparent,
+          borderRadius: RbRadius.card,
+          child: InkWell(
+            borderRadius: RbRadius.card,
+            onTap: () => setState(() => _choice = value),
+            child: Padding(
+              padding: EdgeInsets.all(space.md),
+              child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
-                        Text(title, style: text.h3),
-                        Text(hint, style: text.small),
+                        Text(title, style: text.h3.copyWith(fontSize: 16)),
+                        SizedBox(height: space.xs),
+                        detail,
                       ],
                     ),
                   ),
-                  SizedBox(width: space.sm),
-                  Icon(
-                    selected ? RbIcons.ruleMet : RbIcons.radioOff,
-                    color: selected ? colors.primary : colors.textMuted,
-                  ),
+                  if (selected) ...<Widget>[
+                    SizedBox(width: space.sm),
+                    Icon(RbIcons.check, color: colors.primary),
+                  ],
                 ],
               ),
-              SizedBox(height: space.md),
-              preview,
-            ],
+            ),
           ),
         ),
       );
     }
 
-    Widget level(int priority, String label) => Padding(
-      padding: EdgeInsets.symmetric(vertical: space.sm / 2),
-      child: Row(
-        children: <Widget>[
-          Container(
-            width: space.sm,
-            height: space.lg,
-            decoration: BoxDecoration(
-              color: colors.priorityStrip(priority),
-              borderRadius: BorderRadius.circular(space.sm),
-            ),
-          ),
-          SizedBox(width: space.sm),
-          Expanded(child: Text(label, style: text.small)),
-        ],
-      ),
-    );
-
-    Widget quadrant(IconData icon, String label, Color color) => Expanded(
-      child: Container(
-        padding: EdgeInsets.all(space.md),
-        decoration: BoxDecoration(
-          color: color,
-          borderRadius: BorderRadius.circular(space.sm),
-          border: Border.all(color: colors.border),
+    Widget level(int priority, String label) => Row(
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        Icon(
+          RbIcons.flagFilled,
+          size: RbSize.iconStatus,
+          color: colors.priorityStrip(priority),
         ),
-        child: Row(
-          children: <Widget>[
-            Icon(icon, size: RbSize.iconSmall, color: colors.primary),
-            SizedBox(width: space.sm),
-            Expanded(child: Text(label, style: text.small)),
-          ],
-        ),
-      ),
+        SizedBox(width: space.xs),
+        Text(label, style: text.small),
+      ],
     );
 
     return Scaffold(
@@ -170,79 +147,44 @@ class _PriorityMethodScreenState extends ConsumerState<PriorityMethodScreen> {
                     key: const Key('priority_method_level'),
                     value: false,
                     title: AppTexts.priorityMethodLevel,
-                    hint: AppTexts.priorityMethodLevelHint,
-                    preview: SurfaceCard(
-                      child: Column(
-                        children: <Widget>[
-                          level(1, AppTexts.priorityHigh),
-                          level(2, AppTexts.priorityMedium),
-                          level(3, AppTexts.priorityLow),
-                        ],
-                      ),
+                    detail: Wrap(
+                      spacing: space.md,
+                      children: <Widget>[
+                        level(TaskPriority.high, AppTexts.priorityHigh),
+                        level(TaskPriority.medium, AppTexts.priorityMedium),
+                        level(TaskPriority.low, AppTexts.priorityLow),
+                      ],
                     ),
                   ),
-                  SizedBox(height: space.cardGap),
+                  SizedBox(height: space.sm),
                   option(
                     key: const Key('priority_method_matrix'),
                     value: true,
                     title: AppTexts.priorityMethodMatrix,
-                    hint: AppTexts.priorityMethodMatrixHint,
-                    preview: Column(
-                      children: <Widget>[
-                        Row(
-                          children: <Widget>[
-                            quadrant(
-                              RbIcons.quadrantDo,
-                              AppTexts.quadrantDo,
-                              colors.softPeach,
-                            ),
-                            SizedBox(width: space.sm),
-                            quadrant(
-                              RbIcons.calendar,
-                              AppTexts.quadrantSchedule,
-                              colors.softLavender,
-                            ),
-                          ],
-                        ),
-                        SizedBox(height: space.sm),
-                        Row(
-                          children: <Widget>[
-                            quadrant(
-                              RbIcons.quadrantQuick,
-                              AppTexts.quadrantQuick,
-                              colors.softSky,
-                            ),
-                            SizedBox(width: space.sm),
-                            quadrant(
-                              RbIcons.quadrantReduce,
-                              AppTexts.quadrantReduce,
-                              colors.card,
-                            ),
-                          ],
-                        ),
-                      ],
+                    detail: Text(
+                      AppTexts.priorityMethodMatrixHint,
+                      style: text.small,
                     ),
                   ),
-                  SizedBox(height: space.lg),
-                  SurfaceCard(
-                    color: colors.surfaceAlt,
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        const Icon(RbIcons.info, size: RbSize.iconSmall),
-                        SizedBox(width: space.sm),
-                        Expanded(
-                          child: Text(
-                            AppTexts.priorityMethodNote,
-                            style: text.small,
-                          ),
+                  Divider(color: colors.hairline),
+                  SizedBox(height: space.sm),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      const Icon(RbIcons.info, size: RbSize.iconStatus),
+                      SizedBox(width: space.sm),
+                      Expanded(
+                        child: Text(
+                          AppTexts.priorityMethodNote,
+                          style: text.small,
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
                 ],
               ),
             ),
+            Divider(height: 1, color: colors.hairline),
             Padding(
               padding: EdgeInsets.all(space.screenPadding),
               child: FilledButton(

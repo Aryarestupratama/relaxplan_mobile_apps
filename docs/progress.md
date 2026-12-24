@@ -80,6 +80,7 @@ Simpan 5 entri terakhir, satu baris pendek tiap entri. Entri lama dipindah ke `a
 
 | Tanggal | Ringkasan |
 |---|---|
+| 2026-12-25 | Dialog bentrok jam tidur dan layar Cara menilai prioritas sesuai mockup (UI); belum di-analyze/test. |
 | 2026-12-25 | Sheet Pindahkan tugas dan toast selesai sesuai mockup (UI); belum di-analyze/test. |
 | 2026-12-25 | Sheet Pilih tampilan dan Seberapa pentingnya sesuai mockup (UI); belum di-analyze/test. |
 | 2026-12-25 | Layar Pencarian Tugas untuk tab Jadwal sesuai mockup (UI); belum di-analyze/test. |

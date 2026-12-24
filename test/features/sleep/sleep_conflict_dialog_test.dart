@@ -72,7 +72,6 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(find.text(AppTexts.sleepConflictDecision), findsOneWidget);
     // RULE-P046: layar yang menyentuh tidur memuat catatan gaya hidup.
     expect(find.text(AppTexts.lifestyleNote), findsOneWidget);
   });

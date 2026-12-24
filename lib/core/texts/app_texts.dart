@@ -169,7 +169,7 @@ abstract final class AppTexts {
   static const String priorityMethodLevelHint = 'Tinggi, Sedang, atau Rendah.';
   static const String priorityMethodMatrix = 'Penting & mendesak';
   static const String priorityMethodMatrixHint =
-      'Dua pertanyaan singkat, tugas masuk ke kuadran Eisenhower.';
+      'Dua pertanyaan singkat, lalu tugas masuk ke kuadran.';
   static const String quadrantDo = 'Kerjakan';
   static const String quadrantSchedule = 'Jadwalkan';
   static const String quadrantQuick = 'Singkat';
@@ -247,20 +247,18 @@ abstract final class AppTexts {
   // Dialog bentrok jam tidur (SCR-P32, FR-P026): saran, bukan larangan.
   static const String sleepConflictTitle = 'Ini sudah lewat jam tidurmu';
   static String sleepConflictBody(String time) =>
-      'Tugas ini dijadwalkan pukul $time. Mau digeser supaya kamu tetap cukup istirahat?';
-  static const String sleepConflictDecision =
-      'Kamu yang menentukan. Pengingat ini hanya saran.';
+      'Tugas ini dijadwalkan pukul $time. Mau digeser?';
   static String sleepConflictShift(String time, {required bool morning}) =>
       morning ? 'Geser ke pagi, $time' : 'Geser ke $time';
   static String sleepConflictShiftSemantics(String time) =>
       'Geser blok waktu ke pukul $time';
-  static const String sleepConflictRecommended = 'Disarankan';
+  static const String sleepConflictRecommended =
+      'Disarankan, tidur tetap cukup';
   static const String sleepConflictPick = 'Pindah ke slot lain';
-  static const String sleepConflictPickHint = 'Pilih jam lain di formulir.';
+  static const String sleepConflictPickHint = 'Pilih jam lain di formulir';
   static String sleepConflictKeep(String time) => 'Tetap pukul $time';
-  static const String sleepConflictKeepHint =
-      'Aku akan tetap menjaga istirahatku.';
-  static const String sleepConflictApply = 'Terapkan pilihan';
+  static const String sleepConflictKeepHint = 'Tanpa perubahan';
+  static const String sleepConflictApply = 'Terapkan';
 
   // Penanda blok yang melewati jam tidur di Jadwal (FR-P022): tanpa merah.
   static const String pastBedtime = 'Lewat jam tidur';

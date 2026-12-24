@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
-import 'package:relaxplan/core/theme/rb_icons.dart';
 import 'package:relaxplan/core/theme/rb_radius.dart';
-import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/features/sleep/ui/sleep_choice_card.dart';
 import 'package:relaxplan/features/tasks/ui/task_labels.dart';
 import 'package:relaxplan/shared/widgets/lifestyle_note.dart';
@@ -20,9 +18,9 @@ enum SleepChoice {
   keep,
 }
 
-/// Dialog bentrok jam tidur (SCR-P32, FR-P026, mockup 28): tiga kartu
+/// Dialog bentrok jam tidur (SCR-P32, FR-P026): tiga baris
 /// pilihan (geser ke pagi bila [shiftedStart] diberikan, pindah ke slot
-/// lain, tetap), satu tombol "Terapkan pilihan", dan tautan "Kembali".
+/// lain, tetap), satu tombol "Terapkan", dan tautan "Kembali".
 /// [startTime] adalah jam mulai blok (`HH:mm`) yang disebut di kalimat
 /// pembuka dan di pilihan "Tetap".
 ///
@@ -98,39 +96,13 @@ class _SleepConflictDialogState extends State<_SleepConflictDialog> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          Align(
-            child: ExcludeSemantics(
-              child: Container(
-                width: RbSize.sleepDialogIconTile,
-                height: RbSize.sleepDialogIconTile,
-                decoration: BoxDecoration(
-                  color: colors.soft,
-                  borderRadius: RbRadius.bubble,
-                ),
-                child: Icon(
-                  RbIcons.sleep,
-                  size: RbSize.icon,
-                  color: colors.primary,
-                ),
-              ),
-            ),
-          ),
-          SizedBox(height: space.md),
           Semantics(
             header: true,
-            child: Text(
-              AppTexts.sleepConflictTitle,
-              style: text.h2,
-              textAlign: TextAlign.center,
-            ),
+            child: Text(AppTexts.sleepConflictTitle, style: text.h3),
           ),
           SizedBox(height: space.sm),
-          Text(
-            AppTexts.sleepConflictBody(start),
-            style: text.small.copyWith(color: colors.textSecondary),
-            textAlign: TextAlign.center,
-          ),
-          SizedBox(height: space.lg),
+          Text(AppTexts.sleepConflictBody(start), style: text.small),
+          SizedBox(height: space.md),
           if (shifted != null) ...<Widget>[
             SleepChoiceCard(
               key: const Key('sleep_shift_option'),
@@ -138,12 +110,12 @@ class _SleepConflictDialogState extends State<_SleepConflictDialog> {
                 TaskLabels.time(shifted),
                 morning: widget.shiftedIsMorning,
               ),
-              badge: AppTexts.sleepConflictRecommended,
+              hint: AppTexts.sleepConflictRecommended,
               selected: _selected == SleepChoice.shift,
               semanticsLabel: _shiftSemantics(shifted),
               onTap: () => setState(() => _selected = SleepChoice.shift),
             ),
-            SizedBox(height: space.sm),
+            Divider(height: 1, color: colors.hairline),
           ],
           SleepChoiceCard(
             key: const Key('sleep_pick_option'),
@@ -156,7 +128,7 @@ class _SleepConflictDialogState extends State<_SleepConflictDialog> {
             ),
             onTap: () => setState(() => _selected = SleepChoice.pickAnother),
           ),
-          SizedBox(height: space.sm),
+          Divider(height: 1, color: colors.hairline),
           SleepChoiceCard(
             key: const Key('sleep_keep_option'),
             title: keepTitle,
@@ -181,12 +153,6 @@ class _SleepConflictDialogState extends State<_SleepConflictDialog> {
             child: const Text(AppTexts.back),
           ),
           SizedBox(height: space.sm),
-          Text(
-            AppTexts.sleepConflictDecision,
-            style: text.small.copyWith(color: colors.textSecondary),
-            textAlign: TextAlign.center,
-          ),
-          SizedBox(height: space.md),
           const LifestyleNote(),
         ],
       ),
