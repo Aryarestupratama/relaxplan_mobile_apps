@@ -15,17 +15,17 @@ import 'package:relaxplan/core/time/day_clock.dart';
 import 'package:relaxplan/features/auth/state/session_controller.dart';
 import 'package:relaxplan/features/categories/state/category_providers.dart';
 import 'package:relaxplan/features/home/state/home_providers.dart';
+import 'package:relaxplan/features/home/state/home_week_summary.dart';
 import 'package:relaxplan/features/home/state/today_model.dart';
 import 'package:relaxplan/features/home/ui/ai_offline_card.dart';
 import 'package:relaxplan/features/home/ui/home_avatar.dart';
 import 'package:relaxplan/features/home/ui/home_empty_view.dart';
-import 'package:relaxplan/features/home/ui/home_category_chips.dart';
 import 'package:relaxplan/features/home/ui/home_labels.dart';
 import 'package:relaxplan/features/home/ui/home_search_field.dart';
-import 'package:relaxplan/features/home/ui/home_status_filter.dart';
 import 'package:relaxplan/features/home/ui/home_task_card.dart';
 import 'package:relaxplan/features/home/ui/progress_card.dart';
 import 'package:relaxplan/features/home/ui/reminder_hint_card.dart';
+import 'package:relaxplan/features/home/ui/week_summary_grid.dart';
 import 'package:relaxplan/features/inbox/ui/inbox_bell_button.dart';
 import 'package:relaxplan/features/reminders/state/reminder_navigation.dart';
 import 'package:relaxplan/features/reminders/state/reminder_setup_controller.dart';
@@ -37,14 +37,14 @@ import 'package:relaxplan/features/sync/ui/offline_banner.dart';
 import 'package:relaxplan/features/sync/ui/sync_status_chip.dart';
 import 'package:relaxplan/features/tasks/data/subtask_progress.dart';
 import 'package:relaxplan/features/tasks/data/task_values.dart';
+import 'package:relaxplan/features/tasks/ui/task_labels.dart';
 import 'package:relaxplan/features/tasks/state/task_providers.dart';
 import 'package:relaxplan/features/tasks/ui/task_screen_actions.dart';
 import 'package:relaxplan/shared/widgets/error_alert.dart';
 import 'package:relaxplan/shared/widgets/snack.dart';
 
-/// Beranda (SCR-P09, FR-P007; mockup 8): sapaan, progres harian, kolom cari
-/// dengan filter status (menu titik tiga), chip kategori, dan satu daftar
-/// tugas hari ini. Semua data dibaca dari basis data lokal, jadi layar
+/// Beranda (SCR-P09, FR-P007; mockup 8): sapaan, kolom cari, kartu "Hari
+/// ini", ringkasan minggu, dan daftar tugas hari ini. Semua data dibaca dari basis data lokal, jadi layar
 /// bekerja penuh tanpa internet. "Hari" mengikuti jam awal hari (FR-P009).
 /// Status sinkron tampil halus lewat `SyncStatusChip` (kecuali "Tersimpan"); bila putaran
 /// sinkron terakhir tidak menjangkau server, `OfflineBanner` muncul sampai
@@ -58,9 +58,6 @@ class HomeScreen extends ConsumerStatefulWidget {
 }
 
 class _HomeScreenState extends ConsumerState<HomeScreen> {
-  Set<int> _statuses = defaultHomeStatuses;
-  String? _categoryId;
-
   @override
   void initState() {
     super.initState();
@@ -147,10 +144,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final space = context.rbSpace;
     final DayClock clock = ref.watch(dayClockProvider);
     final DateTime now = ref.watch(clockProvider)();
-    final List<Category> categories =
-        ref.watch(categoriesProvider).value ?? const <Category>[];
     final Map<String, Category> categoryMap = ref.watch(categoryMapProvider);
-    final Map<String, int> counts = ref.watch(categoryTaskCountsProvider);
     final Map<String, SubtaskProgress> progress = ref.watch(
       subtaskProgressProvider,
     );
@@ -158,36 +152,27 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
     Widget card(Task task) {
       final String? categoryId = task.categoryId;
-      return Padding(
-        padding: EdgeInsets.only(bottom: space.cardGap),
-        child: HomeTaskCard(
-          task: task,
-          category: categoryId == null ? null : categoryMap[categoryId],
-          clock: clock,
-          now: now,
-          onToggleDone: () => toggleTaskDone(context, ref, task),
-          subtaskProgress: progress[task.id],
-          onOpen: () => context.push(AppRoutes.taskDetailPath(task.id)),
-          onReschedule: () => openTaskForm(context, task: task),
-        ),
+      return HomeTaskCard(
+        task: task,
+        category: categoryId == null ? null : categoryMap[categoryId],
+        clock: clock,
+        now: now,
+        onToggleDone: () => toggleTaskDone(context, ref, task),
+        subtaskProgress: progress[task.id],
+        onOpen: () => context.push(AppRoutes.taskDetailPath(task.id)),
+        onReschedule: () => openTaskForm(context, task: task),
       );
     }
 
-    // Keadaan kosong mengikuti mockup 9: kartu progres "0 tugas hari ini",
-    // lingkaran ilustrasi, dan dua tombol; kategori hanya bila belum ada
-    // tugas sama sekali (OQ-P49).
     final bool blank = model.listIsEmpty;
-    // Chip kategori tetap tampil bila ada tugas di kategori mana pun
-    // (mis. tugas tanpa tenggat); hanya disembunyikan saat benar-benar kosong.
-    final bool hasCategoryTasks = counts.values.any((int c) => c > 0);
-    // Kategori yang sudah dihapus tidak boleh meninggalkan filter kosong.
-    final String? categoryId = categoryMap.containsKey(_categoryId)
-        ? _categoryId
-        : null;
-    final List<Task> shown = <Task>[
-      for (final Task task in model.forStatuses(_statuses))
-        if (categoryId == null || task.categoryId == categoryId) task,
-    ];
+    // Daftar hanya memuat yang belum selesai; yang selesai ada di "Lihat
+    // semua" (mockup 8).
+    final List<Task> shown = model.forStatuses(const <int>{
+      TaskStatus.todo,
+      TaskStatus.doing,
+    });
+    final bool offline = syncDisplay == SyncDisplay.offline;
+    final bool banner = ref.watch(offlineBannerVisibleProvider);
 
     return RefreshIndicator(
       onRefresh: _refresh,
@@ -207,21 +192,22 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             onOpenSettings: () => context.push(AppRoutes.settings),
           ),
           SizedBox(height: space.sectionGap),
-          // Mockup 8 tidak memuat chip sinkron: "Tersimpan" disembunyikan,
-          // "Menunggu sinkron" dan "Offline" tetap tampil (Design bagian 4).
-          if (syncDisplay != SyncDisplay.saved) ...<Widget>[
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: SyncStatusChip(display: syncDisplay),
-            ),
-            SizedBox(height: space.sectionGap),
-          ],
-          if (ref.watch(offlineBannerVisibleProvider)) ...<Widget>[
+          if (banner) ...<Widget>[
             OfflineBanner(
               onDismiss: () =>
                   ref.read(offlineBannerDismissedProvider.notifier).dismiss(),
             ),
-            SizedBox(height: space.sectionGap),
+            SizedBox(height: space.md),
+          ],
+          // "Tersimpan" disembunyikan; "Offline" tidak diulang selama banner
+          // masih tampil.
+          if (syncDisplay != SyncDisplay.saved &&
+              !(banner && offline)) ...<Widget>[
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: SyncStatusChip(display: syncDisplay),
+            ),
+            SizedBox(height: space.md),
           ],
           if (ref.watch(reminderHintVisibleProvider)) ...<Widget>[
             ReminderHintCard(
@@ -231,45 +217,36 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             ),
             SizedBox(height: space.sectionGap),
           ],
-          if (model.hasDueToday || blank) ...<Widget>[
-            ProgressCard(model: model),
-            SizedBox(height: space.sectionGap),
-          ],
+          const HomeSearchField(),
+          SizedBox(height: space.md),
+          ProgressCard(model: model, footer: _footer(model, clock, now)),
+          SizedBox(height: space.sectionGap),
+          Semantics(
+            header: true,
+            child: Text(AppTexts.homeWeekTitle, style: context.rbText.h3),
+          ),
+          SizedBox(height: space.sm),
+          WeekSummaryGrid(summary: ref.watch(homeWeekSummaryProvider)),
+          SizedBox(height: space.sectionGap),
           Row(
             children: <Widget>[
-              const Expanded(child: HomeSearchField()),
-              if (!blank) ...<Widget>[
-                SizedBox(width: space.sm),
-                HomeStatusFilterButton(
-                  selected: _statuses,
-                  counts: <int, int>{
-                    TaskStatus.todo: model.todo.length,
-                    TaskStatus.doing: model.doing.length,
-                    TaskStatus.done: model.done.length,
-                  },
-                  onApplied: (Set<int> value) =>
-                      setState(() => _statuses = value),
+              Expanded(
+                child: Semantics(
+                  header: true,
+                  child: Text(
+                    AppTexts.homeTodayTitle,
+                    style: context.rbText.h3,
+                  ),
                 ),
-              ],
+              ),
+              if (!blank)
+                TextButton(
+                  key: const Key('home_see_all'),
+                  onPressed: () => context.go(AppRoutes.tasks),
+                  child: const Text(AppTexts.homeSeeAll),
+                ),
             ],
           ),
-          SizedBox(height: space.md),
-          if (categories.isNotEmpty &&
-              (!blank || hasCategoryTasks)) ...<Widget>[
-            HomeCategoryChips(
-              categories: categories,
-              selectedId: categoryId,
-              onSelected: (String? id) => setState(() => _categoryId = id),
-            ),
-            SizedBox(height: space.sectionGap),
-          ] else
-            SizedBox(height: space.md),
-          // Mockup 45: saat offline, baris "Bagi dengan AI" tampil nonaktif
-          // di atas daftar; tidak ada pintu AI lain di Beranda berisi.
-          if (!blank && syncDisplay == SyncDisplay.offline) ...<Widget>[
-            const AiOfflineCard(),
-            SizedBox(height: space.cardGap),
-          ],
           if (blank)
             HomeEmptyView(
               onAddTask: () => openTaskForm(context),
@@ -279,15 +256,43 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             Padding(
               padding: EdgeInsets.symmetric(vertical: space.lg),
               child: Text(
-                AppTexts.homeFilterEmpty,
+                AppTexts.homeAllOpenDone,
                 textAlign: TextAlign.center,
                 style: context.rbText.small,
               ),
             )
           else
-            for (final Task task in shown) card(task),
+            for (final Task task in shown) ...<Widget>[
+              card(task),
+              Divider(height: space.sm, color: context.rbColors.border),
+            ],
+          if (!blank && offline) const AiOfflineCard(),
         ],
       ),
+    );
+  }
+
+  /// Baris bawah kartu "Hari ini".
+  String _footer(TodayModel model, DayClock clock, DateTime now) {
+    if (model.dueTodayTotal == 0) {
+      return AppTexts.homeNoTaskToday;
+    }
+    if (model.dueTodayDone >= model.dueTodayTotal) {
+      return AppTexts.homeAffirmationAllDone;
+    }
+    String two(int v) => v.toString().padLeft(2, '0');
+    final Task? next = model.nextTask(
+      today: clock.displayDate(now),
+      nowTime: '${two(now.hour)}:${two(now.minute)}',
+      dayStartHour: clock.dayStartHour,
+    );
+    if (next == null) {
+      return AppTexts.homeAffirmationProgress;
+    }
+    final String? time = next.startTime ?? next.dueTime;
+    return AppTexts.homeNextTask(
+      next.title,
+      time == null ? null : TaskLabels.time(time),
     );
   }
 
@@ -343,12 +348,15 @@ class _Header extends StatelessWidget {
             ],
           ),
         ),
-        const InboxBellButton(),
-        HomeAvatar(
+        if (HomeAvatar.initialOf(userName) != null)
+          HomeAvatar(name: userName, onTap: onOpenSettings),
+        IconButton(
           key: const Key('settings_button'),
-          name: userName,
-          onTap: onOpenSettings,
+          tooltip: AppTexts.settingsOpen,
+          onPressed: onOpenSettings,
+          icon: const Icon(RbIcons.settings),
         ),
+        const InboxBellButton(),
       ],
     );
   }

@@ -203,7 +203,7 @@ Dokumen ini adalah PRD aplikasi To-Do + Pomodoro yang disebut di PRD RelaxMate M
 
 | ID | Requirement | Prioritas |
 |---|---|---|
-| FR-P050 | Layar yang menyentuh tidur dan istirahat MUST memuat catatan "saran gaya hidup, bukan layanan medis", dan aplikasi MUST menyediakan akses ke Kontak bantuan (API-M011, tersimpan di perangkat) dari Pengaturan. | Must |
+| FR-P050 | Aplikasi MUST NOT memuat saran medis (keputusan founder 2026-12-23), dan MUST menyediakan akses ke Kontak bantuan (API-M011, tersimpan di perangkat) dari Pengaturan. | Must |
 | FR-P051 | Pengaturan MUST mencakup profil, notifikasi, jam tidur dan istirahat, Pomodoro, tampilan awal, cara menilai prioritas, kategori, bantuan, tentang, keluar, dan hapus akun. | Must |
 | FR-P052 | Aplikasi MUST memeriksa versi minimum dari `GET /config` (API-M007) dengan pola gagal-terbuka dan menampilkan layar "Perbarui aplikasi" bila perlu. | Must |
 | FR-P053 | Selama timer Fokus (sesi fokus atau istirahat) berjalan dan layar Fokus terbuka, layar perangkat MUST tetap menyala; dilepas begitu sesi berhenti atau layar ditutup. Kegagalan mengaktifkannya tidak boleh mengganggu timer (OQ-P145 diputuskan founder). | Should |

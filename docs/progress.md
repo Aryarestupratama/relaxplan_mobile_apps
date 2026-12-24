@@ -12,7 +12,7 @@ Dibaca pertama setiap sesi (RULE-P001); prosedur kerja ada di `docs/Workflow.md`
 |---|---|
 | Tahap | Fase 1 s.d. 4 dibangun; pengingat acara dan pengulangan (P156 s.d. P162) selesai kecuali UI P163. Rilis satu kali setelah semua fitur (OQ-P28). |
 | Redesign UI | TASK-P083: kelompok yang diserahkan sampai 2026-12-18 selaras dan lolos uji; dibuka lagi bila ada mockup baru. |
-| Berikutnya | `Next`: **TASK-P163** (selaraskan UI acara dan pengulangan), butuh mockup; sisa fitur terakhir sebelum P082. Penyiapan SCR-P07 selaras mockup 7 (P083) menunggu uji founder. |
+| Berikutnya | `Next`: **TASK-P163** (selaraskan UI acara dan pengulangan), butuh mockup; sisa fitur terakhir sebelum P082. Beranda (mockup 8, 9, 45) dan penghapusan catatan medis di Penyiapan (P083) menunggu uji founder. |
 | Pemblokir | Tidak ada. |
 | Keputusan terbaru | 2026-12-21: pengingat acara (notifikasi lokal, disinkron) dan pengulangan sebelum rilis (ADR-P19, P20). Lama: arsip. |
 | Identitas | Paket Dart `relaxplan`; ID aplikasi `id.my.relaxboss.relaxplan`; Android dulu. |
@@ -154,11 +154,11 @@ Simpan 5 entri terakhir, satu baris pendek tiap entri. Entri lama dipindah ke `a
 
 | Tanggal | Ringkasan |
 |---|---|
+| 2026-12-24 | P083: Beranda ikut mockup 8, 9, 45; catatan medis dihapus dari Penyiapan (RULE-P046 diubah founder), menunggu uji. |
 | 2026-12-23 | P083: Penyiapan pertama kali ikut mockup 7; alarm tepat dan panduan baterai hanya dari Pengaturan (OQ-P46), menunggu uji. |
 | 2026-12-23 | P163b dikonfirmasi Done; P083 Daftar: "Saya", persetujuan jadi satu paragraf (tautan di dalam teks, pengecualian 48dp RULE-P055 atas permintaan founder), menunggu uji. |
 | 2026-12-23 | P163a dikonfirmasi Done; P163b ditulis, menunggu uji founder. Next: P163 (menunggu mockup). |
 | 2026-12-23 | P163 dipecah; P163a ditulis, menunggu uji founder. Next: P163b. |
-| 2026-12-23 | P153, P155, P161c dikonfirmasi Done; P164 (rapikan progress) selesai; P163 menunggu founder. |
 
 ---
 

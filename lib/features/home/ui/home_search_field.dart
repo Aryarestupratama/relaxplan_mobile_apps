@@ -48,7 +48,7 @@ class HomeSearchField extends StatelessWidget {
                   SizedBox(width: space.md),
                   Expanded(
                     child: Text(
-                      AppTexts.searchOpen,
+                      AppTexts.searchFieldHint,
                       style: context.rbText.small,
                     ),
                   ),

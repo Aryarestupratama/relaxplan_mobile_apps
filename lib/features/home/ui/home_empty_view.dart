@@ -1,13 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
+import 'package:relaxplan/core/theme/rb_icons.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
-import 'package:relaxplan/shared/widgets/themed_svg.dart';
 
-/// Keadaan kosong Beranda (SCR-P09, mockup 9): ilustrasi meja belajar (P151),
-/// pesan hangat, tombol utama "Tambah tugas", dan tombol teks "Bagi dengan
-/// AI". Ilustrasi bersifat dekoratif; keterangan placeholder di mockup tidak
-/// ditampilkan.
+/// Keadaan kosong "Tugas hari ini" (SCR-P09, mockup 9): ikon tambah dalam
+/// lingkaran, pesan hangat, "Tambah tugas", dan "Bagi dengan AI".
 class HomeEmptyView extends StatelessWidget {
   const HomeEmptyView({
     required this.onAddTask,
@@ -20,6 +18,7 @@ class HomeEmptyView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.rbColors;
     final text = context.rbText;
     final space = context.rbSpace;
 
@@ -27,19 +26,25 @@ class HomeEmptyView extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         SizedBox(height: space.lg),
-        const Center(
-          child: ThemedSvg(
-            asset: 'assets/illustrations/meja_belajar.svg',
-            width: RbSize.homeEmptyIllustrationWidth,
-            height: RbSize.homeEmptyIllustrationHeight,
+        Center(
+          child: ExcludeSemantics(
+            child: Container(
+              width: RbSize.setupIconCircle,
+              height: RbSize.setupIconCircle,
+              decoration: BoxDecoration(
+                color: colors.tint,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(RbIcons.add, color: colors.primary),
+            ),
           ),
         ),
-        SizedBox(height: space.xl),
+        SizedBox(height: space.md),
         Semantics(
           header: true,
           child: Text(
             AppTexts.homeEmptyTitle,
-            style: text.h2,
+            style: text.h3,
             textAlign: TextAlign.center,
           ),
         ),
@@ -49,7 +54,7 @@ class HomeEmptyView extends StatelessWidget {
           style: text.small,
           textAlign: TextAlign.center,
         ),
-        SizedBox(height: space.xl),
+        SizedBox(height: space.lg),
         FilledButton(
           key: const Key('home_empty_add_button'),
           onPressed: onAddTask,

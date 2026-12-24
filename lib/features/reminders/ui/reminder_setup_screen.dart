@@ -250,11 +250,6 @@ class _ReminderSetupScreenState extends ConsumerState<ReminderSetupScreen>
                       AppTexts.setupFooter,
                       style: text.small.copyWith(color: colors.textSecondary),
                     ),
-                    // RULE-P046: wajib ada karena layar ini memuat jam tidur.
-                    if (sleep != null) ...<Widget>[
-                      SizedBox(height: space.sm),
-                      Text(AppTexts.lifestyleNote, style: text.caption),
-                    ],
                   ] else ...<Widget>[
                     if (sleep != null) ...<Widget>[
                       SizedBox(height: space.sm),

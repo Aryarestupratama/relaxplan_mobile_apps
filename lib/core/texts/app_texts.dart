@@ -643,9 +643,8 @@ abstract final class AppTexts {
   static String percentLabel(int percent) => '$percent%';
 
   static String focusStartFor(String title) => 'Mulai fokus: $title';
-  static const String homeEmptyTitle = 'Belum ada tugas hari ini';
-  static const String homeEmptyMessage =
-      'Santai dulu, atau tambahkan yang pertama.';
+  static const String homeEmptyTitle = 'Belum ada tugas';
+  static const String homeEmptyMessage = 'Tambahkan tugas pertamamu.';
   static const String homeTabEmptyTodo = 'Tidak ada tugas yang menunggu.';
   static const String homeTabEmptyDoing =
       'Belum ada yang sedang dikerjakan hari ini.';
@@ -667,6 +666,19 @@ abstract final class AppTexts {
   static const String homeFilterTitle = 'Tampilkan tugas';
   static const String homeFilterAll = 'Semua';
   static const String homeFilterApply = 'Terapkan';
+  static const String homeAllOpenDone = 'Tidak ada tugas yang menunggu.';
+  static String homeProgressCount(int done, int total) => '$done dari $total';
+  static const String homeProgressCaption = 'tugas selesai';
+  static const String homeNoTaskToday = 'Belum ada tugas hari ini.';
+  static String homeNextTask(String title, String? time) =>
+      time == null ? 'Berikutnya: $title' : 'Berikutnya: $title, $time';
+  static const String homeWeekTitle = 'Ringkasan minggu ini';
+  static const String homeWeekSleep = 'Tidur';
+  static const String homeWeekDone = 'Selesai';
+  static const String homeWeekNone = '–';
+  static String homeWeekDuration(int minutes) => minutes < 60
+      ? '${minutes}m'
+      : '${minutes ~/ 60}j ${minutes % 60}m';
   static const String homeFilterEmpty = 'Tidak ada tugas yang cocok.';
   static const String homeCategoryAll = 'Semua';
   static const String homeReschedule = 'Geser';

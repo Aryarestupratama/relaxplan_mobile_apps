@@ -155,7 +155,7 @@ void main() {
     expect(find.text('21.00'), findsOneWidget);
     expect(find.text(AppTexts.setupSleepTarget(480)), findsOneWidget);
     expect(find.text(AppTexts.setupSleepHint), findsNothing);
-    expect(find.text(AppTexts.lifestyleNote), findsOneWidget);
+    expect(find.text(AppTexts.lifestyleNote), findsNothing);
     // Target tidak diubah di sini lagi (mockup O5); ada di Pengaturan tidur.
     expect(find.byKey(const Key('sleep_target_increase')), findsNothing);
 
@@ -219,10 +219,6 @@ void main() {
       greaterThan(
         tester.getBottomLeft(find.byKey(const Key('setup_bedtime_pill'))).dy,
       ),
-    );
-    expect(
-      footer,
-      lessThan(tester.getTopLeft(find.text(AppTexts.lifestyleNote)).dy),
     );
     expect(
       footer,

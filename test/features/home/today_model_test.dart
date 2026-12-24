@@ -136,4 +136,20 @@ void main() {
 
     expect(counts, <String, int>{'k1': 2, 'k2': 1});
   });
+
+  test('tugas berikutnya: jam terdekat yang belum lewat, lalu tanpa jam', () {
+    final TodayModel model = _model([
+      makeTask(id: 'lewat', dueDate: '2026-12-06', dueTime: '08:00'),
+      makeTask(id: 'bebas', dueDate: '2026-12-06'),
+      makeTask(id: 'sore', dueDate: '2026-12-06', dueTime: '16:00'),
+      makeTask(id: 'siang', dueDate: '2026-12-06', startTime: '10:30'),
+    ]);
+    String? next(String time) => model
+        .nextTask(today: '2026-12-06', nowTime: time, dayStartHour: 4)
+        ?.id;
+
+    expect(next('10:00'), 'siang');
+    expect(next('12:00'), 'sore');
+    expect(next('17:00'), 'bebas');
+  });
 }

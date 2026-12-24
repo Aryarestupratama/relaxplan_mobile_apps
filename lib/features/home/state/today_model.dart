@@ -100,6 +100,41 @@ class TodayModel {
   /// Persentase bulat 0..100.
   int get percent => (fraction * 100).round();
 
+  /// Tugas belum selesai bertenggat [today] yang paling dekat: yang jamnya
+  /// belum lewat pada [nowTime] (`HH:mm`), kalau tidak ada yang tanpa jam.
+  /// Jam sebelum [dayStartHour] dihitung sebagai akhir hari.
+  Task? nextTask({
+    required String today,
+    required String nowTime,
+    required int dayStartHour,
+  }) {
+    int order(String time) {
+      final List<String> parts = time.split(':');
+      final int minutes =
+          (int.tryParse(parts.first) ?? 0) * 60 +
+          (int.tryParse(parts.last) ?? 0);
+      return (minutes - dayStartHour * 60) % 1440;
+    }
+
+    final int now = order(nowTime);
+    Task? timed;
+    int best = 1440;
+    Task? untimed;
+    for (final Task task in <Task>[...todo, ...doing]) {
+      if (task.dueDate != today) {
+        continue;
+      }
+      final String? time = task.startTime ?? task.dueTime;
+      if (time == null) {
+        untimed ??= task;
+      } else if (order(time) >= now && order(time) < best) {
+        timed = task;
+        best = order(time);
+      }
+    }
+    return timed ?? untimed;
+  }
+
   /// Daftar hari ini untuk beberapa status sekaligus (filter Beranda):
   /// belum selesai (Belum dan Dikerjakan) diurutkan bersama, lalu selesai.
   List<Task> forStatuses(Set<int> statuses) {

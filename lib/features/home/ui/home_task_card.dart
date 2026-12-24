@@ -3,7 +3,6 @@ import 'package:relaxplan/core/db/app_database.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
-import 'package:relaxplan/core/theme/rb_radius.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/core/time/day_clock.dart';
 import 'package:relaxplan/features/tasks/data/subtask_progress.dart';
@@ -11,12 +10,10 @@ import 'package:relaxplan/features/tasks/data/task_values.dart';
 import 'package:relaxplan/features/tasks/ui/task_checkbox.dart';
 import 'package:relaxplan/features/tasks/ui/task_labels.dart';
 import 'package:relaxplan/shared/widgets/progress_bar.dart';
-import 'package:relaxplan/shared/widgets/surface_card.dart';
 
-/// Kartu tugas Beranda (mockup 8): strip prioritas di kiri, kotak centang,
-/// judul, satu baris meta (terlambat, jam, kategori bertitik, "Dari AI"),
-/// dan tombol "Geser" untuk tugas terlambat. Prioritas dibaca lewat warna
-/// strip dan label aksesibilitas (RULE-P052); terlambat tidak merah.
+/// Baris tugas Beranda (mockup 8): kotak centang, judul (berikon kilau bila
+/// dari AI), chip prioritas berbendera, satu baris meta, dan "Geser" untuk
+/// tugas terlambat. Prioritas selalu ditulis, bukan hanya warna (RULE-P052).
 class HomeTaskCard extends StatelessWidget {
   const HomeTaskCard({
     super.key,
@@ -49,115 +46,145 @@ class HomeTaskCard extends StatelessWidget {
         ? null
         : TaskLabels.taskOverdue(task, clock: clock, now: now);
     final SubtaskProgress? progress = subtaskProgress;
-    // Pada teks besar, tombol "Geser" dipindah ke bawah meta agar kolom judul
-    // tidak menyempit sampai isinya meluap (aksesibilitas teks 200%).
-    final bool stackReschedule =
-        overdueText != null && MediaQuery.textScalerOf(context).scale(16) >= 24;
-    final Widget rescheduleButton = Semantics(
-      label: AppTexts.homeRescheduleSemantics(task.title),
-      button: true,
-      excludeSemantics: true,
-      onTap: onReschedule,
-      child: TextButton(
-        key: const Key('home_reschedule_button'),
-        onPressed: onReschedule,
-        child: Text(
-          AppTexts.homeReschedule,
-          style: text.button.copyWith(color: colors.primary),
-        ),
-      ),
-    );
-
     final TextStyle titleStyle = isDone
         ? text.h3.copyWith(
             decoration: TextDecoration.lineThrough,
             color: colors.textSecondary,
           )
         : text.h3;
-
-    return SurfaceCard(
-      padding: EdgeInsets.zero,
-      onTap: onOpen,
-      child: IntrinsicHeight(
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: space.md,
-                vertical: space.md,
-              ),
-              child: Semantics(
-                container: true,
-                label: AppTexts.homePriorityLabel(
-                  TaskLabels.priority(task.priority),
+    final bool fromAi = task.source == TaskSource.ai;
+    final Widget priorityChip = _PriorityChip(priority: task.priority);
+    // Pada teks besar chip turun ke bawah judul agar judul tidak menyempit.
+    final bool stackChip = MediaQuery.textScalerOf(context).scale(16) >= 24;
+    final Widget title = Text.rich(
+      TextSpan(
+        text: task.title,
+        children: <InlineSpan>[
+          if (fromAi)
+            WidgetSpan(
+              alignment: PlaceholderAlignment.middle,
+              child: Padding(
+                padding: EdgeInsets.only(left: space.xs),
+                child: Icon(
+                  RbIcons.ai,
+                  size: RbSize.iconSmall,
+                  color: colors.primary,
+                  semanticLabel: AppTexts.fromAi,
                 ),
-                child: Container(
-                  key: const Key('home_priority_strip'),
-                  width: RbSize.priorityStripWidth,
-                  decoration: BoxDecoration(
-                    color: colors.priorityStrip(task.priority),
-                    borderRadius: RbRadius.pill,
+              ),
+            ),
+        ],
+      ),
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+      style: titleStyle,
+    );
+
+    return Semantics(
+      button: true,
+      child: InkWell(
+        onTap: onOpen,
+        child: Padding(
+          padding: EdgeInsets.symmetric(vertical: space.sm),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              TaskCheckbox(
+                checked: isDone,
+                label: isDone
+                    ? AppTexts.markNotDone(task.title)
+                    : AppTexts.markDone(task.title),
+                onChanged: onToggleDone,
+              ),
+              SizedBox(width: space.xs),
+              Expanded(
+                child: Padding(
+                  padding: EdgeInsets.only(top: space.md),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      if (stackChip) ...<Widget>[
+                        title,
+                        SizedBox(height: space.xs),
+                        priorityChip,
+                      ] else
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Expanded(child: title),
+                            SizedBox(width: space.sm),
+                            priorityChip,
+                          ],
+                        ),
+                      SizedBox(height: space.xs),
+                      _MetaLine(
+                        task: task,
+                        category: category,
+                        overdueText: overdueText,
+                      ),
+                      if (overdueText != null)
+                        Semantics(
+                          label: AppTexts.homeRescheduleSemantics(task.title),
+                          button: true,
+                          excludeSemantics: true,
+                          onTap: onReschedule,
+                          child: TextButton(
+                            key: const Key('home_reschedule_button'),
+                            style: TextButton.styleFrom(
+                              padding: EdgeInsets.zero,
+                              alignment: AlignmentDirectional.centerStart,
+                            ),
+                            onPressed: onReschedule,
+                            child: const Text(AppTexts.homeReschedule),
+                          ),
+                        ),
+                      if (progress != null && !progress.isEmpty)
+                        Padding(
+                          padding: EdgeInsets.only(top: space.sm),
+                          child: ProgressBar(
+                            value: progress.fraction,
+                            semanticsLabel: AppTexts.subtaskProgressLabel(
+                              progress.done,
+                              progress.total,
+                            ),
+                          ),
+                        ),
+                    ],
                   ),
                 ),
               ),
-            ),
-            TaskCheckbox(
-              checked: isDone,
-              label: isDone
-                  ? AppTexts.markNotDone(task.title)
-                  : AppTexts.markDone(task.title),
-              onChanged: onToggleDone,
-            ),
-            SizedBox(width: space.xs),
-            Expanded(
-              child: Padding(
-                padding: EdgeInsets.symmetric(vertical: space.md),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: <Widget>[
-                    Text(
-                      task.title,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: titleStyle,
-                    ),
-                    SizedBox(height: space.xs),
-                    _MetaLine(
-                      task: task,
-                      category: category,
-                      overdueText: overdueText,
-                    ),
-                    if (stackReschedule)
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: rescheduleButton,
-                      ),
-                    if (progress != null && !progress.isEmpty)
-                      Padding(
-                        padding: EdgeInsets.only(top: space.sm),
-                        child: ProgressBar(
-                          value: progress.fraction,
-                          semanticsLabel: AppTexts.subtaskProgressLabel(
-                            progress.done,
-                            progress.total,
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-            ),
-            if (overdueText != null && !stackReschedule)
-              Padding(
-                padding: EdgeInsets.only(right: space.xs),
-                child: Center(child: rescheduleButton),
-              )
-            else
-              SizedBox(width: space.md),
-          ],
+            ],
+          ),
         ),
+      ),
+    );
+  }
+}
+
+class _PriorityChip extends StatelessWidget {
+  const _PriorityChip({required this.priority});
+
+  final int priority;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.rbColors;
+    final space = context.rbSpace;
+
+    return Semantics(
+      label: AppTexts.homePriorityLabel(TaskLabels.priority(priority)),
+      excludeSemantics: true,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Icon(
+            RbIcons.flag,
+            size: RbSize.iconSmall,
+            color: colors.priorityStrip(priority),
+          ),
+          SizedBox(width: space.xs),
+          Text(TaskLabels.priority(priority), style: context.rbText.caption),
+        ],
       ),
     );
   }
@@ -239,17 +266,6 @@ class _MetaLine extends StatelessWidget {
               Flexible(child: Text(cat.name, style: text.small)),
             ],
           )
-        else
-          Text(AppTexts.noCategory, style: text.small),
-        if (task.source == TaskSource.ai)
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              Icon(RbIcons.ai, size: RbSize.iconSmall, color: colors.primary),
-              SizedBox(width: space.xs),
-              Flexible(child: Text(AppTexts.fromAi, style: text.small)),
-            ],
-          ),
       ],
     );
   }

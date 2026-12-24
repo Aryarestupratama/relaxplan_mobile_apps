@@ -16,8 +16,11 @@ import 'package:relaxplan/features/auth/state/session_controller.dart';
 import 'package:relaxplan/features/categories/state/category_providers.dart';
 import 'package:relaxplan/features/home/ui/home_screen.dart';
 import 'package:relaxplan/features/inbox/state/inbox_providers.dart';
+import 'package:relaxplan/features/notes/state/note_providers.dart';
 import 'package:relaxplan/features/reminders/state/setup_providers.dart';
 import 'package:relaxplan/features/settings/state/settings_providers.dart';
+import 'package:relaxplan/features/sleep/state/sleep_log_providers.dart';
+import 'package:relaxplan/features/stats/state/stats_providers.dart';
 import 'package:relaxplan/features/sync/state/sync_controller.dart';
 import 'package:relaxplan/features/sync/state/sync_state.dart';
 import 'package:relaxplan/features/tasks/data/subtask_progress.dart';
@@ -124,6 +127,15 @@ Widget _app(
       tasksProvider.overrideWith((ref) => Stream.value(tasks)),
       categoriesProvider.overrideWith((ref) => Stream.value(categories)),
       subtaskProgressProvider.overrideWithValue(progress),
+      statsFocusProvider.overrideWith(
+        (ref) => Stream<List<FocusSession>>.value(const <FocusSession>[]),
+      ),
+      sleepLogsProvider.overrideWith(
+        (ref) => Stream<List<SleepLog>>.value(const <SleepLog>[]),
+      ),
+      notesProvider.overrideWith(
+        (ref) => Stream<List<Note>>.value(const <Note>[]),
+      ),
       dayClockProvider.overrideWithValue(const DayClock(dayStartHour: 4)),
       // Minggu, 6 Des 2026, pukul 10.00.
       clockProvider.overrideWithValue(() => DateTime(2026, 12, 6, 10)),
@@ -172,37 +184,18 @@ void main() {
 
       expect(find.text('Halo!'), findsOneWidget);
       expect(find.text('Minggu, 6 Desember'), findsOneWidget);
-      expect(find.text('0 tugas hari ini'), findsOneWidget);
-      expect(find.text('0 dari 0 selesai'), findsOneWidget);
-      expect(
-        find.text('Hari yang tenang. Mulai dari satu langkah kecil.'),
-        findsOneWidget,
-      );
+      expect(find.text('0 dari 0'), findsOneWidget);
+      expect(find.text('Belum ada tugas hari ini.'), findsOneWidget);
+      expect(find.text('Ringkasan minggu ini'), findsOneWidget);
+      expect(find.text('–'), findsNWidgets(4));
+      expect(find.byKey(const Key('home_see_all')), findsNothing);
       expect(find.byType(ProgressRing), findsOneWidget);
-      expect(find.text('Belum ada tugas hari ini'), findsOneWidget);
+      expect(find.text('Belum ada tugas'), findsOneWidget);
       expect(find.byKey(const Key('home_empty_add_button')), findsOneWidget);
       expect(find.byKey(const Key('home_empty_ai_button')), findsOneWidget);
-      // Kolom cari tetap ada; menu filter hanya bila ada tugas.
       expect(find.byKey(const Key('home_search_field')), findsOneWidget);
-      expect(find.byKey(const Key('home_status_filter_button')), findsNothing);
     },
   );
-
-  testWidgets('kosong tanpa tugas sama sekali: chip kategori disembunyikan', (
-    tester,
-  ) async {
-    _useTallScreen(tester);
-    await tester.pumpWidget(
-      _app(
-        _FakeActions(),
-        categories: <Category>[makeCategory(id: 'c1', name: 'Kuliah')],
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    expect(find.text('Kuliah'), findsNothing);
-    expect(find.text('Belum ada tugas hari ini'), findsOneWidget);
-  });
 
   testWidgets('kosong: tombol Bagi dengan AI membuka Bagi dengan AI', (
     tester,
@@ -217,7 +210,7 @@ void main() {
     expect(find.text('bagi-ai'), findsOneWidget);
   });
 
-  testWidgets('kartu progres memuat sisa tugas dan "n dari m selesai"', (
+  testWidgets('kartu "Hari ini" memuat jumlah dan tugas berikutnya', (
     tester,
   ) async {
     _useTallScreen(tester);
@@ -238,128 +231,16 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('1 tugas hari ini'), findsOneWidget);
-    expect(find.text('1 dari 2 selesai'), findsOneWidget);
+    expect(find.text('1 dari 2'), findsOneWidget);
+    expect(find.text('Berikutnya: Tugas belum'), findsOneWidget);
     expect(find.text('50%'), findsOneWidget);
-    expect(find.text('Kamu sudah melangkah jauh hari ini.'), findsOneWidget);
-    // Bawaan: Belum dan Dikerjakan; Selesai tersembunyi.
+    // Tugas selesai tidak ikut daftar.
     expect(find.text('Tugas belum'), findsOneWidget);
     expect(find.text('Tugas beres'), findsNothing);
     expect(find.text('Tugas besok'), findsNothing);
   });
 
-  testWidgets('menu filter: Terapkan menampilkan tugas Selesai', (
-    tester,
-  ) async {
-    _useTallScreen(tester);
-    await tester.pumpWidget(
-      _app(
-        _FakeActions(),
-        tasks: <Task>[
-          makeTask(id: 'a', title: 'Tugas belum', dueDate: '2026-12-06'),
-          makeTask(
-            id: 'b',
-            title: 'Tugas beres',
-            dueDate: '2026-12-06',
-            status: TaskStatus.done,
-          ),
-        ],
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.byKey(const Key('home_status_filter_button')));
-    await tester.pumpAndSettle();
-    expect(find.text('Tampilkan tugas'), findsOneWidget);
-
-    await tester.tap(find.byKey(Key('home_filter_${TaskStatus.done}')));
-    await tester.pumpAndSettle();
-    // Belum diterapkan: daftar belum berubah.
-    expect(find.text('Tugas beres'), findsNothing);
-
-    await tester.tap(find.byKey(const Key('home_filter_apply')));
-    await tester.pumpAndSettle();
-    expect(find.text('Tugas beres'), findsOneWidget);
-    expect(find.text('Tugas belum'), findsOneWidget);
-  });
-
-  testWidgets('menu filter: Semua memilih dan mengosongkan semua status', (
-    tester,
-  ) async {
-    _useTallScreen(tester);
-    await tester.pumpWidget(
-      _app(
-        _FakeActions(),
-        tasks: <Task>[
-          makeTask(id: 'a', title: 'Tugas belum', dueDate: '2026-12-06'),
-        ],
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.byKey(const Key('home_status_filter_button')));
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.byKey(const Key('home_filter_all')));
-    await tester.pumpAndSettle();
-    expect(
-      tester
-          .widgetList<Checkbox>(find.byType(Checkbox))
-          .every((Checkbox c) => c.value == true),
-      isTrue,
-    );
-
-    await tester.tap(find.byKey(const Key('home_filter_all')));
-    await tester.pumpAndSettle();
-    // Tanpa status terpilih, Terapkan nonaktif.
-    final TextButton apply = tester.widget<TextButton>(
-      find.byKey(const Key('home_filter_apply')),
-    );
-    expect(apply.onPressed, isNull);
-  });
-
-  testWidgets('chip kategori memfilter daftar di tempat', (tester) async {
-    _useTallScreen(tester);
-    await tester.pumpWidget(
-      _app(
-        _FakeActions(),
-        categories: <Category>[
-          makeCategory(id: 'c1', name: 'Kuliah'),
-          makeCategory(id: 'c2', name: 'Organisasi', colorKey: 'lavender'),
-        ],
-        tasks: <Task>[
-          makeTask(
-            id: 'a',
-            title: 'Tugas kuliah',
-            categoryId: 'c1',
-            dueDate: '2026-12-06',
-          ),
-          makeTask(
-            id: 'b',
-            title: 'Tugas organisasi',
-            categoryId: 'c2',
-            dueDate: '2026-12-06',
-          ),
-        ],
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    expect(find.text('Semua'), findsOneWidget);
-    expect(find.text('Tugas kuliah'), findsOneWidget);
-    expect(find.text('Tugas organisasi'), findsOneWidget);
-
-    await tester.tap(find.widgetWithText(InkWell, 'Kuliah').first);
-    await tester.pumpAndSettle();
-    expect(find.text('Tugas kuliah'), findsOneWidget);
-    expect(find.text('Tugas organisasi'), findsNothing);
-
-    await tester.tap(find.text('Semua'));
-    await tester.pumpAndSettle();
-    expect(find.text('Tugas organisasi'), findsOneWidget);
-  });
-
-  testWidgets('kartu: strip prioritas berlabel, jam, kategori, Dari AI', (
+  testWidgets('baris: prioritas berlabel, jam, kategori, ikon AI', (
     tester,
   ) async {
     final SemanticsHandle semantics = tester.ensureSemantics();
@@ -384,11 +265,11 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.byKey(const Key('home_priority_strip')), findsOneWidget);
+    expect(find.text('Tinggi'), findsOneWidget);
     expect(find.bySemanticsLabel(RegExp('Prioritas Tinggi')), findsOneWidget);
     expect(find.text('16.00 - 17.30'), findsOneWidget);
     expect(find.text('Kuliah'), findsWidgets);
-    expect(find.text('Dari AI'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('Dari AI')), findsWidgets);
     // Harus dilepas di badan test: tearDown berjalan setelah verifikasi akhir.
     semantics.dispose();
   });
@@ -410,8 +291,8 @@ void main() {
     expect(find.text('Tugas lalu'), findsOneWidget);
     expect(find.text('Terlambat 1 hari'), findsOneWidget);
     expect(find.text('Geser'), findsOneWidget);
-    // Tidak ada tugas bertenggat hari ini, jadi tidak ada kartu progres.
-    expect(find.byType(ProgressRing), findsNothing);
+    // Tidak ada tugas bertenggat hari ini.
+    expect(find.text('0 dari 0'), findsOneWidget);
   });
 
   testWidgets('tenggat ringkas: "Hari ini" dan jam saja', (tester) async {
@@ -432,7 +313,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Hari ini'), findsOneWidget);
+    // Satu dari kartu "Hari ini", satu dari tugas tanpa jam.
+    expect(find.text('Hari ini'), findsNWidgets(2));
     expect(find.text('16.00'), findsOneWidget);
   });
 
@@ -469,7 +351,7 @@ void main() {
     expect(find.text('pencarian'), findsOneWidget);
   });
 
-  testWidgets('judul memakai nama pengguna dan avatar membuka Pengaturan', (
+  testWidgets('judul memakai nama pengguna dan gerigi membuka Pengaturan', (
     tester,
   ) async {
     _useTallScreen(tester);
@@ -577,7 +459,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Offline'), findsOneWidget);
+    // Chip tidak mengulang kabar yang sudah ada di banner.
+    expect(find.text('Offline'), findsNothing);
     expect(find.byKey(const Key('offline_banner')), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('offline_banner_dismiss')));
