@@ -206,10 +206,7 @@ void main() {
 
     expect(find.byKey(const Key('link_limit_banner')), findsOneWidget);
     expect(find.byKey(const Key('task_attachments_save_link')), findsNothing);
-    final TextButton add = tester.widget(
-      find.byKey(const Key('link_add_button')),
-    );
-    expect(add.onPressed, isNull);
+    expect(find.text('Tautan (10 dari 10)'), findsOneWidget);
   });
 
   testWidgets('dialog Buka tautan: berhasil menutup dialog', (tester) async {

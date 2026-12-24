@@ -3,8 +3,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
-import 'package:relaxplan/core/theme/rb_icons.dart';
-import 'package:relaxplan/core/theme/rb_radius.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/features/attachments/state/link_opener.dart';
 import 'package:relaxplan/features/attachments/ui/attachment_labels.dart';
@@ -92,21 +90,6 @@ class _LinkOpenDialogState extends ConsumerState<_LinkOpenDialog> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            Align(
-              alignment: Alignment.centerLeft,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: colors.soft,
-                  shape: BoxShape.circle,
-                ),
-                child: SizedBox(
-                  width: RbSize.touchTarget,
-                  height: RbSize.touchTarget,
-                  child: Icon(RbIcons.externalLink, color: colors.primary),
-                ),
-              ),
-            ),
-            SizedBox(height: space.md),
             Semantics(
               header: true,
               child: Text(AppTexts.linkOpenTitle, style: text.h3),
@@ -114,25 +97,10 @@ class _LinkOpenDialogState extends ConsumerState<_LinkOpenDialog> {
             SizedBox(height: space.xs),
             Text(AppTexts.linkOpenBody, style: text.small),
             SizedBox(height: space.md),
-            DecoratedBox(
-              decoration: BoxDecoration(
-                color: colors.tint,
-                borderRadius: RbRadius.input,
-              ),
-              child: Padding(
-                padding: EdgeInsets.all(space.md),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Text(widget.description, style: text.button),
-                    SizedBox(height: space.xs),
-                    Text(
-                      AttachmentLabels.linkDisplay(widget.url),
-                      style: text.caption.copyWith(color: colors.textSecondary),
-                    ),
-                  ],
-                ),
-              ),
+            Text(widget.description, style: text.button),
+            Text(
+              AttachmentLabels.linkDisplay(widget.url),
+              style: text.caption.copyWith(color: colors.textSecondary),
             ),
             if (_failed)
               Semantics(

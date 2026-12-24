@@ -4,7 +4,6 @@ import 'package:relaxplan/core/config/app_constants.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
-import 'package:relaxplan/core/theme/rb_radius.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/features/attachments/data/attachment_staging.dart';
 import 'package:relaxplan/features/attachments/data/attachment_values.dart';
@@ -135,7 +134,7 @@ class _LinkFormSheetState extends State<_LinkFormSheet> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
-                  Text(AppTexts.linkFieldLabel, style: text.button),
+                  Text(AppTexts.linkFieldLabel, style: text.small),
                   SizedBox(height: space.xs),
                   TextField(
                     key: const Key('link_form_url'),
@@ -163,7 +162,7 @@ class _LinkFormSheetState extends State<_LinkFormSheet> {
                     ),
                   ),
                   SizedBox(height: space.md),
-                  Text(AppTexts.linkDescriptionLabel, style: text.button),
+                  Text(AppTexts.linkDescriptionLabel, style: text.small),
                   SizedBox(height: space.xs),
                   TextField(
                     key: const Key('link_form_description'),
@@ -176,33 +175,9 @@ class _LinkFormSheetState extends State<_LinkFormSheet> {
                     ),
                   ),
                   SizedBox(height: space.sm),
-                  DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: colors.tint,
-                      borderRadius: RbRadius.input,
-                    ),
-                    child: Padding(
-                      padding: EdgeInsets.all(space.md),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: <Widget>[
-                          Text(
-                            AppTexts.linkUsage(widget.usedCount, max),
-                            style: text.small,
-                          ),
-                          SizedBox(height: space.xs),
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(4),
-                            child: LinearProgressIndicator(
-                              value: (widget.usedCount / max).clamp(0.0, 1.0),
-                              minHeight: 6,
-                              color: colors.primary,
-                              backgroundColor: colors.card,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
+                  Text(
+                    AppTexts.linkUsage(widget.usedCount, max),
+                    style: text.caption,
                   ),
                   if (problemText != null)
                     // Tanpa warna merah (mockup): ikon info dan teks biasa.
@@ -228,22 +203,34 @@ class _LinkFormSheetState extends State<_LinkFormSheet> {
                         ),
                       ),
                     ),
-                  SizedBox(height: space.lg),
-                  FilledButton(
-                    key: const Key('link_form_save'),
-                    onPressed: _save,
-                    child: const Text(AppTexts.linkSaveAction),
-                  ),
-                  TextButton(
-                    key: const Key('link_form_cancel'),
-                    style: TextButton.styleFrom(
-                      minimumSize: const Size.fromHeight(RbSize.touchTarget),
-                    ),
-                    onPressed: () => Navigator.of(context).pop(),
-                    child: const Text(AppTexts.linkCancel),
-                  ),
                 ],
               ),
+            ),
+          ),
+          Padding(
+            padding: EdgeInsets.fromLTRB(
+              space.screenPadding,
+              space.sm,
+              space.screenPadding,
+              space.md,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                FilledButton(
+                  key: const Key('link_form_save'),
+                  onPressed: _save,
+                  child: const Text(AppTexts.linkSaveAction),
+                ),
+                TextButton(
+                  key: const Key('link_form_cancel'),
+                  style: TextButton.styleFrom(
+                    minimumSize: const Size.fromHeight(RbSize.touchTarget),
+                  ),
+                  onPressed: () => Navigator.of(context).pop(),
+                  child: const Text(AppTexts.linkCancel),
+                ),
+              ],
             ),
           ),
         ],

@@ -16,7 +16,6 @@ import 'package:relaxplan/features/attachments/state/attachment_quota_provider.d
 import 'package:relaxplan/features/attachments/ui/attachment_labels.dart';
 import 'package:relaxplan/features/attachments/ui/link_form_sheet.dart';
 import 'package:relaxplan/features/attachments/ui/link_open_dialog.dart';
-import 'package:relaxplan/shared/widgets/surface_card.dart';
 
 /// Membuka sheet Lampiran (mockup P101) di atas formulir tugas.
 ///
@@ -335,19 +334,6 @@ class _TaskAttachmentsSheetState extends ConsumerState<_TaskAttachmentsSheet> {
                             ),
                           ),
                         ),
-                        TextButton(
-                          key: const Key('link_add_button'),
-                          style: TextButton.styleFrom(
-                            minimumSize: const Size(
-                              RbSize.touchTarget,
-                              RbSize.touchTarget,
-                            ),
-                          ),
-                          onPressed: linkLimit
-                              ? null
-                              : () => _addLink(linkCount),
-                          child: const Text(AppTexts.linkAdd),
-                        ),
                       ],
                     ),
                     for (final AttachmentLink l in savedLinks)
@@ -599,35 +585,17 @@ class _SaveLinkRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.rbColors;
-    final text = context.rbText;
-    final space = context.rbSpace;
-
-    return SurfaceCard(
-      key: const Key('task_attachments_save_link'),
+    return Semantics(
+      button: true,
+      label: '${AppTexts.linkSaveTitle}. ${AppTexts.linkSaveSubtitle}',
+      excludeSemantics: true,
       onTap: onTap,
-      child: Semantics(
-        button: true,
-        label: '${AppTexts.linkSaveTitle}. ${AppTexts.linkSaveSubtitle}',
-        excludeSemantics: true,
-        child: Row(
-          children: <Widget>[
-            Icon(RbIcons.noteLink, color: colors.primary),
-            SizedBox(width: space.md),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(AppTexts.linkSaveTitle, style: text.button),
-                  Text(
-                    AppTexts.linkSaveSubtitle,
-                    style: text.caption.copyWith(color: colors.textSecondary),
-                  ),
-                ],
-              ),
-            ),
-            Icon(RbIcons.chevronRight, color: colors.textSecondary),
-          ],
+      child: InkWell(
+        key: const Key('task_attachments_save_link'),
+        onTap: onTap,
+        child: const _LinkActionContent(
+          subtitle: AppTexts.linkSaveSubtitle,
+          enabled: true,
         ),
       ),
     );
@@ -640,38 +608,63 @@ class _LinkLimitBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    return Semantics(
+      container: true,
+      child: _LinkActionContent(
+        subtitle: AppTexts.linkLimitReached(AppConstants.linksPerItem),
+        enabled: false,
+      ),
+    );
+  }
+}
+
+/// Isi baris tautan: ikon, judul, keterangan; panah hanya bila aktif.
+class _LinkActionContent extends StatelessWidget {
+  const _LinkActionContent({required this.subtitle, required this.enabled});
+
+  final String subtitle;
+  final bool enabled;
+
+  @override
+  Widget build(BuildContext context) {
     final colors = context.rbColors;
     final text = context.rbText;
     final space = context.rbSpace;
 
-    return Semantics(
-      container: true,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: colors.tint,
-          borderRadius: RbRadius.input,
-        ),
-        child: Padding(
-          padding: EdgeInsets.all(space.md),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Icon(RbIcons.info, color: colors.textSecondary),
-              SizedBox(width: space.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Text(AppTexts.linkSaveTitle, style: text.button),
-                    Text(
-                      AppTexts.linkLimitReached(AppConstants.linksPerItem),
-                      style: text.small,
-                    ),
-                  ],
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: colors.hairline)),
+      ),
+      child: Padding(
+        padding: EdgeInsets.symmetric(vertical: space.xs),
+        child: Row(
+          children: <Widget>[
+            DecoratedBox(
+              decoration: BoxDecoration(
+                color: enabled ? null : colors.tint,
+                borderRadius: RbRadius.input,
+              ),
+              child: SizedBox.square(
+                dimension: RbSize.touchTarget,
+                child: Icon(
+                  RbIcons.noteLink,
+                  color: enabled ? colors.primary : colors.textSecondary,
                 ),
               ),
-            ],
-          ),
+            ),
+            SizedBox(width: space.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(AppTexts.linkSaveTitle, style: text.body),
+                  Text(subtitle, style: text.caption),
+                ],
+              ),
+            ),
+            if (enabled)
+              Icon(RbIcons.chevronRight, color: colors.textSecondary),
+          ],
         ),
       ),
     );
@@ -698,67 +691,66 @@ class _LinkRow extends ConsumerWidget {
     final space = context.rbSpace;
     final String shown = AttachmentLabels.linkDisplay(url);
 
-    return Padding(
-      padding: EdgeInsets.only(bottom: space.sm),
-      child: SurfaceCard(
-        padding: EdgeInsets.only(
-          left: space.md,
-          top: space.xs,
-          bottom: space.xs,
-          right: space.xs,
+    return InkWell(
+      onTap: () =>
+          showLinkOpenDialog(context, url: url, description: description),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          border: Border(bottom: BorderSide(color: colors.hairline)),
         ),
-        onTap: () =>
-            showLinkOpenDialog(context, url: url, description: description),
-        child: Row(
+        child: Padding(
+          padding: EdgeInsets.symmetric(vertical: space.xs),
+          child: Row(
           children: <Widget>[
-            DecoratedBox(
-              decoration: BoxDecoration(
-                color: colors.soft,
-                borderRadius: RbRadius.input,
-              ),
-              child: SizedBox(
-                width: RbSize.touchTarget,
-                height: RbSize.touchTarget,
-                child: Icon(RbIcons.noteLink, color: colors.primary),
-              ),
-            ),
-            SizedBox(width: space.md),
-            Expanded(
-              child: Semantics(
-                label: AppTexts.linkRowLabel(description, shown),
-                excludeSemantics: true,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Text(
-                      description,
-                      style: text.body,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    Text(
-                      shown,
-                      style: text.caption.copyWith(color: colors.textSecondary),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ],
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  color: colors.soft,
+                  borderRadius: RbRadius.input,
+                ),
+                child: SizedBox(
+                  width: RbSize.touchTarget,
+                  height: RbSize.touchTarget,
+                  child: Icon(RbIcons.noteLink, color: colors.primary),
                 ),
               ),
-            ),
-            PopupMenuButton<String>(
-              tooltip: AppTexts.linkMenu,
-              icon: Icon(RbIcons.more, color: colors.primary),
-              constraints: const BoxConstraints(minWidth: RbSize.touchTarget),
-              onSelected: (_) => onRemove(),
-              itemBuilder: (_) => const <PopupMenuEntry<String>>[
-                PopupMenuItem<String>(
-                  value: 'delete',
-                  child: Text(AppTexts.linkDelete),
+              SizedBox(width: space.md),
+              Expanded(
+                child: Semantics(
+                  label: AppTexts.linkRowLabel(description, shown),
+                  excludeSemantics: true,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(
+                        description,
+                        style: text.body,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      Text(
+                        shown,
+                        style: text.caption.copyWith(color: colors.textSecondary),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
+                  ),
                 ),
-              ],
-            ),
-          ],
+              ),
+              PopupMenuButton<String>(
+                tooltip: AppTexts.linkMenu,
+                icon: Icon(RbIcons.more, color: colors.primary),
+                constraints: const BoxConstraints(minWidth: RbSize.touchTarget),
+                onSelected: (_) => onRemove(),
+                itemBuilder: (_) => const <PopupMenuEntry<String>>[
+                  PopupMenuItem<String>(
+                    value: 'delete',
+                    child: Text(AppTexts.linkDelete),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );

@@ -814,7 +814,6 @@ abstract final class AppTexts {
       'Batas $max tautan tercapai. Hapus satu tautan untuk menambah.';
   static String linksListTitle(int count, int max) =>
       'Tautan ($count dari $max)';
-  static const String linkAdd = '+ Tambah';
   static const String linkMenu = 'Menu tautan';
   static const String linkDelete = 'Hapus tautan';
   static const String linkFieldLabel = 'Tautan';
@@ -832,7 +831,7 @@ abstract final class AppTexts {
   static const String linkCancel = 'Batal';
   static const String linkOpenTitle = 'Buka tautan?';
   static const String linkOpenBody =
-      'Tautan ini akan terbuka di browser, di luar Relaxplan.';
+      'Tautan ini akan terbuka di browser.';
   static const String linkOpenAction = 'Buka';
   static const String linkOpenFailed =
       'Tautan belum bisa dibuka. Coba lagi ya.';

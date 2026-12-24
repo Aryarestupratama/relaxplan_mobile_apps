@@ -80,6 +80,7 @@ Simpan 5 entri terakhir, satu baris pendek tiap entri. Entri lama dipindah ke `a
 
 | Tanggal | Ringkasan |
 |---|---|
+| 2026-12-25 | P083: tautan (form, batas, dialog Buka) ikut mockup; menunggu uji. |
 | 2026-12-25 | P083: sheet Lampiran (berkas) ikut mockup; bagian tautan menyusul; menunggu uji. |
 | 2026-12-24 | P083: sheet Subtugas ikut mockup; menunggu uji. |
 | 2026-12-24 | P083: sheet Tenggat dan pengingat ikut mockup 11 (Ulangi pindah ke sini); menunggu uji. |
