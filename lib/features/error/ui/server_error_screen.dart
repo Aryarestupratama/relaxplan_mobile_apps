@@ -10,7 +10,7 @@ import 'package:relaxplan/shared/widgets/land_in.dart';
 
 /// Galat umum layar penuh (mockup 47): "Ada yang belum berjalan". Baru
 /// halaman; belum ada alur yang membukanya otomatis. [code] (mis. ERR-502)
-/// hanya teks kecil di dasar. "Coba lagi" kembali ke layar sebelumnya
+/// hanya teks kecil di bawah tombol. "Coba lagi" kembali ke layar sebelumnya
 /// (atau Beranda bila tidak ada).
 class ServerErrorScreen extends StatelessWidget {
   const ServerErrorScreen({super.key, this.code});
@@ -57,7 +57,12 @@ class ServerErrorScreen extends StatelessWidget {
             ),
             Expanded(
               child: SingleChildScrollView(
-                padding: EdgeInsets.symmetric(horizontal: space.screenPadding),
+                padding: EdgeInsets.fromLTRB(
+                  space.screenPadding,
+                  space.xl,
+                  space.screenPadding,
+                  space.md,
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
@@ -67,10 +72,10 @@ class ServerErrorScreen extends StatelessWidget {
                       child: Floating(
                         key: const Key('server_error_cloud'),
                         child: Container(
-                          width: RbSize.illustration,
-                          height: RbSize.illustration,
+                          width: RbSize.summaryIconCircle,
+                          height: RbSize.summaryIconCircle,
                           decoration: BoxDecoration(
-                            color: colors.soft,
+                            color: colors.tint,
                             shape: BoxShape.circle,
                           ),
                           child: ExcludeSemantics(
@@ -93,40 +98,38 @@ class ServerErrorScreen extends StatelessWidget {
                       AppTexts.serverErrorMessage,
                       style: text.small.copyWith(color: colors.textSecondary),
                     ),
-                  ],
-                ),
-              ),
-            ),
-            Padding(
-              padding: EdgeInsets.fromLTRB(
-                space.screenPadding,
-                space.md,
-                space.screenPadding,
-                space.md,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: <Widget>[
-                  FilledButton(
-                    key: const Key('server_error_retry'),
-                    onPressed: () => _retry(context),
-                    child: const Text(AppTexts.retry),
-                  ),
-                  SizedBox(height: space.sm),
-                  TextButton(
-                    key: const Key('server_error_home'),
-                    onPressed: () => context.go(AppRoutes.home),
-                    child: const Text(AppTexts.serverErrorBackHome),
-                  ),
-                  if (errorCode != null) ...<Widget>[
-                    SizedBox(height: space.xs),
-                    Text(
-                      AppTexts.serverErrorCode(errorCode),
-                      textAlign: TextAlign.center,
-                      style: text.caption.copyWith(color: colors.textMuted),
+                    SizedBox(height: space.lg),
+                    SizedBox(
+                      width: double.infinity,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: <Widget>[
+                          FilledButton(
+                            key: const Key('server_error_retry'),
+                            onPressed: () => _retry(context),
+                            child: const Text(AppTexts.retry),
+                          ),
+                          SizedBox(height: space.sm),
+                          TextButton(
+                            key: const Key('server_error_home'),
+                            onPressed: () => context.go(AppRoutes.home),
+                            child: const Text(AppTexts.serverErrorBackHome),
+                          ),
+                          if (errorCode != null) ...<Widget>[
+                            SizedBox(height: space.xs),
+                            Text(
+                              AppTexts.serverErrorCode(errorCode),
+                              textAlign: TextAlign.center,
+                              style: text.caption.copyWith(
+                                color: colors.textMuted,
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
                     ),
                   ],
-                ],
+                ),
               ),
             ),
           ],

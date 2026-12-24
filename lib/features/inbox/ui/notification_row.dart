@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:relaxplan/core/notifications/reminder_channel.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';

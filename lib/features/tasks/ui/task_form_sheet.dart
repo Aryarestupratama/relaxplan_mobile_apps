@@ -1197,9 +1197,9 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
                         physics: const NeverScrollableScrollPhysics(),
                         buildDefaultDragHandles: false,
                         itemCount: _subtasks.length,
-                        onReorder: (int from, int to) => setState(() {
+                        onReorderItem: (int from, int to) => setState(() {
                           final String item = _subtasks.removeAt(from);
-                          _subtasks.insert(to > from ? to - 1 : to, item);
+                          _subtasks.insert(to, item);
                         }),
                         itemBuilder: (context, i) => TaskFormSubtaskRow(
                           key: ValueKey<String>('subtask_$i'),
