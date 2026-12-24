@@ -1304,7 +1304,7 @@ abstract final class AppTexts {
   /// Netral dan sesuai proses nyata: AI tidak menerima data tidur
   /// (RULE-P082), jadi tidak ada langkah "menghindari jam tidur".
   static const List<String> splitLoadingSteps = <String>[
-    'Membaca deadline-mu',
+    'Sebentar ya, kami membagi tugas dengan porsi yang nyaman.',
     'Mencari jam yang pas',
     'Menyesuaikan porsi tiap hari',
     'Hampir selesai',

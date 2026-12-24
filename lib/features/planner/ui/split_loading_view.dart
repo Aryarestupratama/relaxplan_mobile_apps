@@ -10,20 +10,19 @@ import 'package:relaxplan/core/theme/rb_motion.dart';
 import 'package:relaxplan/core/theme/rb_radius.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/shared/widgets/drawn_check.dart';
-import 'package:relaxplan/shared/widgets/floating.dart';
 
-/// Menunggu usulan pembagian (SCR-P14, mockup 10 dan 14, TASK-P145): panel
-/// `tint` 200 dp berisi empat blok pil yang tumbuh bergantian, satu sparkle
-/// melayang, dan dua titik berkedip; judul, langkah yang berganti tiap
-/// 2,5 detik, tiga baris kerangka yang berdenyut, dan "Batal".
+/// Menunggu usulan pembagian (SCR-P14, mockup 14): panel `tint` berisi
+/// sparkle yang berdenyut dengan riak di sekelilingnya dan lima batang porsi
+/// harian yang tumbuh lalu naik turun seperti sedang disusun; judul,
+/// keterangan yang berganti tiap 2,5 detik, tiga baris kerangka, dan "Batal".
 ///
-/// Usulan tiba ([ready] true): blok merapat 400 ms, sparkle menjadi
+/// Usulan tiba ([ready] true): batang merata 400 ms, sparkle menjadi
 /// [DrawnCheck], tahan 300 ms, lalu [onFinished] dipanggil agar layar
 /// pindah ke Pratinjau. Selama menunggu, gerak hanya berulang selama layar
 /// ini tampil (bukan salah satu dari tiga loop tak hingga, OQ-P144) dan
 /// berhenti saat [ready] atau layar berganti.
 ///
-/// Pengurangan gerak: blok langsung utuh, tanpa gerak; teks langkah tetap
+/// Pengurangan gerak: batang langsung utuh, tanpa gerak; teks langkah tetap
 /// berganti. "Batal" tetap tersedia sepanjang menunggu (OQ-P146).
 class SplitLoadingView extends StatefulWidget {
   const SplitLoadingView({
@@ -46,18 +45,18 @@ class SplitLoadingView extends StatefulWidget {
   static const Duration stepEvery = Duration(milliseconds: 2500);
   static const Duration patienceAfter = Duration(seconds: 10);
 
-  /// Blok tumbuh: 4 blok, jeda 150 ms, masing-masing 500 ms.
-  static const Duration blockGrow = Duration(milliseconds: 500);
-  static const Duration blockStagger = Duration(milliseconds: 150);
+  /// Batang tumbuh: 5 batang, jeda 100 ms, masing-masing 500 ms.
+  static const Duration barGrow = Duration(milliseconds: 500);
+  static const Duration barStagger = Duration(milliseconds: 100);
 
-  /// Penutup: blok merapat 400 ms; centang menggambar 450 ms mulai 100 ms;
+  /// Penutup: batang merata 400 ms; centang menggambar 450 ms mulai 100 ms;
   /// tahan 300 ms sebelum pindah.
   static const Duration merge = Duration(milliseconds: 400);
   static const Duration finish = Duration(milliseconds: 850);
 
-  /// Lebar tiap blok (bagian dari lebar dalam panel) dan blok yang bergeser.
-  static const List<double> blockWidths = <double>[0.55, 0.8, 0.4, 0.65];
-  static const int shiftingBlock = 1;
+  /// Tinggi tiap batang (bagian dari tinggi penuh) dan tinggi saat merata.
+  static const List<double> barHeights = <double>[0.55, 0.8, 0.4, 0.9, 0.65];
+  static const double mergedHeight = 0.7;
 
   @override
   State<SplitLoadingView> createState() => _SplitLoadingViewState();
@@ -66,9 +65,8 @@ class SplitLoadingView extends StatefulWidget {
 class _SplitLoadingViewState extends State<SplitLoadingView>
     with TickerProviderStateMixin {
   static final Duration _growTotal =
-      SplitLoadingView.blockStagger *
-          (SplitLoadingView.blockWidths.length - 1) +
-      SplitLoadingView.blockGrow;
+      SplitLoadingView.barStagger * (SplitLoadingView.barHeights.length - 1) +
+      SplitLoadingView.barGrow;
 
   late final AnimationController _grow = AnimationController(
     vsync: this,
@@ -201,7 +199,7 @@ class _SplitLoadingViewState extends State<SplitLoadingView>
                 Semantics(
                   liveRegion: true,
                   container: true,
-                  child: Text(AppTexts.splitLoadingTitle, style: text.h3),
+                  child: Text(AppTexts.splitLoadingTitle, style: text.h2),
                 ),
                 SizedBox(height: space.xs),
                 AnimatedSwitcher(
@@ -292,8 +290,8 @@ class _SplitLoadingViewState extends State<SplitLoadingView>
   }
 }
 
-/// Panel `tint`: empat blok pil, sparkle (menjadi centang saat siap), dan
-/// dua titik berkedip.
+/// Panel `tint`: inti sparkle (menjadi centang saat siap) dengan dua riak,
+/// di atas lima batang porsi harian.
 class _Panel extends StatelessWidget {
   const _Panel({
     required this.grow,
@@ -320,186 +318,181 @@ class _Panel extends StatelessWidget {
         color: colors.tint,
         borderRadius: RbRadius.panel,
       ),
-      child: LayoutBuilder(
-        builder: (BuildContext context, BoxConstraints box) {
-          final double inner = box.maxWidth - space.lg * 2;
-          return AnimatedBuilder(
-            animation: Listenable.merge(<Listenable>[grow, finish, time]),
-            builder: (BuildContext context, Widget? _) {
-              final double t = time.value;
-              final double m = RbMotion.appear.transform(
-                (finish.value *
-                        SplitLoadingView.finish.inMilliseconds /
-                        SplitLoadingView.merge.inMilliseconds)
-                    .clamp(0.0, 1.0)
-                    .toDouble(),
-              );
-              return Stack(
-                children: <Widget>[
-                  Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: Padding(
-                      padding: EdgeInsetsDirectional.only(start: space.lg),
-                      child: _Blocks(
-                        inner: inner,
-                        grow: grow.value,
-                        merge: m,
-                        shift: reduced
-                            ? 0
-                            : RbMotion.shift * math.sin(math.pi * (t / 3 % 1)),
-                        color: colors.soft,
-                      ),
-                    ),
-                  ),
-                  PositionedDirectional(
-                    top: space.md,
-                    end: space.md,
-                    child: SizedBox.square(
-                      dimension: RbSize.splitLoadingSparkle,
-                      child: ready
-                          ? DrawnCheck(
-                              size: RbSize.splitLoadingSparkle,
-                              delay: const Duration(milliseconds: 100),
-                            )
-                          : Floating(
-                              period: const Duration(seconds: 3),
-                              child: Icon(
+      child: AnimatedBuilder(
+        animation: Listenable.merge(<Listenable>[grow, finish, time]),
+        builder: (BuildContext context, Widget? _) {
+          final double t = time.value;
+          final double m = RbMotion.appear.transform(
+            (finish.value *
+                    SplitLoadingView.finish.inMilliseconds /
+                    SplitLoadingView.merge.inMilliseconds)
+                .clamp(0.0, 1.0)
+                .toDouble(),
+          );
+          return Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: <Widget>[
+              SizedBox.square(
+                dimension: RbSize.splitLoadingHalo,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: <Widget>[
+                    if (!reduced)
+                      for (int i = 0; i < 2; i++)
+                        _Ripple(
+                          // Dua riak berselang setengah periode 2,4 detik.
+                          progress: (t / 2.4 + i / 2) % 1,
+                          fade: 1 - m,
+                          color: colors.primary,
+                        ),
+                    Transform.scale(
+                      scale: reduced
+                          ? 1
+                          : 1 +
+                                0.05 *
+                                    math.sin(2 * math.pi * t / 1.8) *
+                                    (1 - m),
+                      child: Container(
+                        width: RbSize.splitLoadingCore,
+                        height: RbSize.splitLoadingCore,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: colors.card,
+                          shape: BoxShape.circle,
+                        ),
+                        child: ready
+                            ? const DrawnCheck(
+                                size: RbSize.splitLoadingSparkle,
+                                delay: Duration(milliseconds: 100),
+                              )
+                            : Icon(
                                 RbIcons.ai,
                                 size: RbSize.splitLoadingSparkle,
                                 color: colors.primary,
                               ),
-                            ),
+                      ),
                     ),
-                  ),
-                  PositionedDirectional(
-                    end: space.xl,
-                    top: RbSize.splitLoadingPanelHeight / 2,
-                    child: _Dot(
-                      opacity: _blink(t, 2.2, m),
-                      color: colors.primary,
-                    ),
-                  ),
-                  PositionedDirectional(
-                    start: space.lg,
-                    bottom: space.md,
-                    child: _Dot(
-                      opacity: _blink(t, 3.1, m),
-                      color: colors.primary,
-                    ),
-                  ),
-                ],
-              );
-            },
+                  ],
+                ),
+              ),
+              SizedBox(height: space.md),
+              _Bars(
+                grow: grow.value,
+                merge: m,
+                seconds: reduced ? null : t,
+                color: colors.soft,
+              ),
+            ],
           );
         },
       ),
     );
   }
-
-  /// Kedip titik: opasitas 0,35 ke 1,0 menurut [period] detik; memudar
-  /// bersama penutup. Pengurangan gerak: tetap terang.
-  double _blink(double seconds, double period, double merge) {
-    if (reduced) {
-      return 1 - merge;
-    }
-    final double wave = 0.5 + 0.5 * math.sin(2 * math.pi * seconds / period);
-    return (0.35 + 0.65 * wave) * (1 - merge);
-  }
 }
 
-class _Dot extends StatelessWidget {
-  const _Dot({required this.opacity, required this.color});
+/// Cincin tipis yang melebar dari inti lalu memudar.
+class _Ripple extends StatelessWidget {
+  const _Ripple({
+    required this.progress,
+    required this.fade,
+    required this.color,
+  });
 
-  final double opacity;
+  /// Kemajuan satu riak, 0..1.
+  final double progress;
+  final double fade;
   final Color color;
 
   @override
   Widget build(BuildContext context) {
-    return Opacity(
-      opacity: opacity.clamp(0.0, 1.0).toDouble(),
-      child: Container(
-        width: RbSize.splitLoadingDot,
-        height: RbSize.splitLoadingDot,
-        decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+    final double size =
+        RbSize.splitLoadingCore +
+        (RbSize.splitLoadingHalo - RbSize.splitLoadingCore) * progress;
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        border: Border.all(
+          color: color.withValues(alpha: 0.3 * (1 - progress) * fade),
+          width: RbSize.borderWidthSelected,
+        ),
       ),
     );
   }
 }
 
-/// Empat blok pil: tumbuh kiri ke kanan bergantian (easeOutBack, 500 ms,
-/// jeda 150 ms), satu bergeser 8 dp lalu kembali, lalu merapat saat siap.
-class _Blocks extends StatelessWidget {
-  const _Blocks({
-    required this.inner,
+/// Lima batang porsi: tumbuh bergantian (easeOutBack), naik turun selama
+/// menunggu, lalu merata saat siap.
+class _Bars extends StatelessWidget {
+  const _Bars({
     required this.grow,
     required this.merge,
-    required this.shift,
+    required this.seconds,
     required this.color,
   });
-
-  final double inner;
 
   /// Nilai controller tumbuh, 0..1.
   final double grow;
 
-  /// Kemajuan merapat, 0..1.
+  /// Kemajuan merata, 0..1.
   final double merge;
-  final double shift;
+
+  /// Detik berjalan; `null` berarti tanpa gerak.
+  final double? seconds;
   final Color color;
 
   @override
   Widget build(BuildContext context) {
-    const List<double> factors = SplitLoadingView.blockWidths;
-    final double total = _growTotalMs;
-    final double maxWidth = inner * factors.reduce(math.max);
-    final double gap =
-        RbSize.splitLoadingBlockGap + (2 - RbSize.splitLoadingBlockGap) * merge;
+    final double gap = context.rbSpace.sm;
 
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        for (int i = 0; i < factors.length; i++) ...<Widget>[
-          if (i > 0) SizedBox(height: gap),
-          Transform.translate(
-            offset: Offset(
-              i == SplitLoadingView.shiftingBlock ? shift * (1 - merge) : 0,
-              0,
-            ),
-            child: Container(
+    return SizedBox(
+      // Ruang lebih untuk pantulan easeOutBack.
+      height: RbSize.splitLoadingBarMax * 1.15,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: <Widget>[
+          for (
+            int i = 0;
+            i < SplitLoadingView.barHeights.length;
+            i++
+          ) ...<Widget>[
+            if (i > 0) SizedBox(width: gap),
+            Container(
               key: Key('split_block_$i'),
-              width: _lerp(
-                inner *
-                    factors[i] *
-                    Interval(
-                      i * SplitLoadingView.blockStagger.inMilliseconds / total,
-                      (i * SplitLoadingView.blockStagger.inMilliseconds +
-                              SplitLoadingView.blockGrow.inMilliseconds) /
-                          total,
-                      curve: RbMotion.land,
-                    ).transform(grow),
-                maxWidth,
-                merge,
-              ),
-              height: RbSize.splitLoadingBlockHeight,
+              width: RbSize.splitLoadingBarWidth,
+              height: RbSize.splitLoadingBarMax * _height(i),
               decoration: BoxDecoration(
                 color: color,
-                borderRadius: RbRadius.pill,
+                borderRadius: RbRadius.input,
               ),
             ),
-          ),
+          ],
         ],
-      ],
+      ),
     );
   }
 
-  static double get _growTotalMs =>
-      (SplitLoadingView.blockStagger.inMilliseconds *
-                  (SplitLoadingView.blockWidths.length - 1) +
-              SplitLoadingView.blockGrow.inMilliseconds)
-          .toDouble();
-
-  static double _lerp(double a, double b, double t) => a + (b - a) * t;
+  double _height(int i) {
+    final int stagger = SplitLoadingView.barStagger.inMilliseconds;
+    final int duration = SplitLoadingView.barGrow.inMilliseconds;
+    final int total =
+        stagger * (SplitLoadingView.barHeights.length - 1) + duration;
+    final double grown = Interval(
+      i * stagger / total,
+      (i * stagger + duration) / total,
+      curve: RbMotion.land,
+    ).transform(grow);
+    final double? t = seconds;
+    final double wave = t == null
+        ? 0
+        : 0.15 * math.sin(2 * math.pi * (t / 1.8 - i * 0.2));
+    final double waiting = SplitLoadingView.barHeights[i] + wave;
+    final double target =
+        waiting + (SplitLoadingView.mergedHeight - waiting) * merge;
+    return math.max(0, target * grown);
+  }
 }
 
 /// Satu baris kerangka: kartu pastel dengan lingkaran di kiri dan dua
@@ -518,7 +511,7 @@ class _SkeletonRow extends StatelessWidget {
       child: Container(
         height: RbSize.skeletonBarHeight,
         decoration: BoxDecoration(
-          color: colors.border,
+          color: colors.soft,
           borderRadius: RbRadius.pill,
         ),
       ),
@@ -528,7 +521,7 @@ class _SkeletonRow extends StatelessWidget {
       height: RbSize.skeletonRowHeight,
       padding: EdgeInsets.symmetric(horizontal: space.md),
       decoration: BoxDecoration(
-        color: colors.surfaceAlt,
+        color: colors.tint,
         borderRadius: RbRadius.card,
       ),
       child: Row(
@@ -537,7 +530,7 @@ class _SkeletonRow extends StatelessWidget {
             width: RbSize.skeletonAvatar,
             height: RbSize.skeletonAvatar,
             decoration: BoxDecoration(
-              color: colors.border,
+              color: colors.soft,
               shape: BoxShape.circle,
             ),
           ),

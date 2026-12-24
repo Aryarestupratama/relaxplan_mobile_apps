@@ -28,8 +28,8 @@ Widget _wrap({
   );
 }
 
-double _blockWidth(WidgetTester tester, int i) =>
-    tester.getSize(find.byKey(Key('split_block_$i'))).width;
+double _barHeight(WidgetTester tester, int i) =>
+    tester.getSize(find.byKey(Key('split_block_$i'))).height;
 
 bool _cancelVisible(WidgetTester tester) => tester
     .widget<Visibility>(find.byKey(const Key('split_loading_cancel_gate')))
@@ -49,26 +49,20 @@ double _skeletonOpacity(WidgetTester tester, int row) {
 }
 
 void main() {
-  testWidgets('blok tumbuh bergantian lalu mencapai lebar akhir', (
-    tester,
-  ) async {
+  testWidgets('batang tumbuh bergantian lalu terus bergerak', (tester) async {
     await tester.pumpWidget(_wrap());
-    expect(_blockWidth(tester, 0), 0);
+    expect(_barHeight(tester, 0), 0);
 
     await tester.pump(const Duration(milliseconds: 100));
-    expect(_blockWidth(tester, 0), greaterThan(0));
-    // Blok keempat baru mulai pada 450 ms.
-    expect(_blockWidth(tester, 3), 0);
+    expect(_barHeight(tester, 0), greaterThan(0));
+    // Batang kelima baru mulai pada 400 ms.
+    expect(_barHeight(tester, 4), 0);
 
     await tester.pump(const Duration(seconds: 2));
-    expect(
-      _blockWidth(tester, 1) / _blockWidth(tester, 0),
-      closeTo(0.8 / 0.55, 0.01),
-    );
-    expect(
-      _blockWidth(tester, 2) / _blockWidth(tester, 3),
-      closeTo(0.4 / 0.65, 0.01),
-    );
+    final double before = _barHeight(tester, 4);
+    expect(before, greaterThan(0));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(_barHeight(tester, 4), isNot(closeTo(before, 0.01)));
   });
 
   testWidgets('langkah berganti tiap 2,5 detik; "Sebentar lagi ya" di 10 dtk', (
@@ -91,12 +85,12 @@ void main() {
     expect(find.text(AppTexts.splitLoadingPatience), findsOneWidget);
   });
 
-  testWidgets('pengurangan gerak: blok langsung utuh, teks tetap berganti', (
+  testWidgets('pengurangan gerak: batang langsung utuh, teks tetap berganti', (
     tester,
   ) async {
     await tester.pumpWidget(_wrap(reduced: true));
     expect(
-      _blockWidth(tester, 1) / _blockWidth(tester, 0),
+      _barHeight(tester, 1) / _barHeight(tester, 0),
       closeTo(0.8 / 0.55, 0.01),
     );
     expect(_skeletonOpacity(tester, 1), 1);
@@ -121,7 +115,7 @@ void main() {
     expect(opacities.toSet(), hasLength(opacities.length));
   });
 
-  testWidgets('usulan tiba: blok merapat, centang, lalu onFinished', (
+  testWidgets('usulan tiba: batang merata, centang, lalu onFinished', (
     tester,
   ) async {
     int finished = 0;
@@ -137,8 +131,9 @@ void main() {
     expect(_cancelVisible(tester), isFalse);
 
     await tester.pump(const Duration(milliseconds: 450));
-    expect(_blockWidth(tester, 0), closeTo(_blockWidth(tester, 1), 0.01));
-    expect(_blockWidth(tester, 2), closeTo(_blockWidth(tester, 3), 0.01));
+    for (int i = 1; i < SplitLoadingView.barHeights.length; i++) {
+      expect(_barHeight(tester, i), closeTo(_barHeight(tester, 0), 0.01));
+    }
     expect(finished, 0);
 
     await tester.pump(const Duration(milliseconds: 450));

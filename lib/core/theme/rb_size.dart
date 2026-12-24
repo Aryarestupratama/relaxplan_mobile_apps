@@ -84,10 +84,11 @@ abstract final class RbSize {
   /// berisi empat blok pil, satu sparkle, dan dua titik; serta baris
   /// kerangka (kartu, dua batang teks, dan pil).
   static const double splitLoadingPanelHeight = 200;
-  static const double splitLoadingBlockHeight = 20;
-  static const double splitLoadingBlockGap = 12;
+  static const double splitLoadingHalo = 96;
+  static const double splitLoadingCore = 56;
   static const double splitLoadingSparkle = 28;
-  static const double splitLoadingDot = 8;
+  static const double splitLoadingBarWidth = 20;
+  static const double splitLoadingBarMax = 48;
   static const double skeletonRowHeight = 64;
   static const double skeletonBarHeight = 10;
   static const double skeletonAvatar = 32;
