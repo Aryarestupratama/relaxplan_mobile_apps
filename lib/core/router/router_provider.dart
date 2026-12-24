@@ -34,6 +34,7 @@ import 'package:relaxplan/features/reminders/ui/reminder_setup_screen.dart';
 import 'package:relaxplan/features/schedule/state/schedule_view.dart';
 import 'package:relaxplan/features/schedule/ui/schedule_screen.dart';
 import 'package:relaxplan/features/search/ui/search_screen.dart';
+import 'package:relaxplan/features/search/ui/task_search_screen.dart';
 import 'package:relaxplan/features/eisenhower/ui/eisenhower_screen.dart';
 import 'package:relaxplan/features/kanban/ui/kanban_screen.dart';
 import 'package:relaxplan/features/settings/ui/about_screen.dart';
@@ -242,6 +243,10 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.notifications,
         builder: (context, state) => const InboxScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.taskSearch,
+        builder: (context, state) => const TaskSearchScreen(),
       ),
       GoRoute(
         path: AppRoutes.search,

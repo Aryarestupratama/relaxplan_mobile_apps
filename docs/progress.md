@@ -80,6 +80,7 @@ Simpan 5 entri terakhir, satu baris pendek tiap entri. Entri lama dipindah ke `a
 
 | Tanggal | Ringkasan |
 |---|---|
+| 2026-12-25 | Layar Pencarian Tugas untuk tab Jadwal sesuai mockup (UI); belum di-analyze/test. |
 | 2026-12-25 | Redesign layar Daftar dan filter status sesuai mockup (UI); belum di-analyze/test. |
 | 2026-12-25 | Redesign layar Kanban sesuai mockup (UI); belum di-analyze/test. |
 | 2026-12-25 | Kartu kuadran Eisenhower ikut mockup baru (UI); belum di-analyze/test. |

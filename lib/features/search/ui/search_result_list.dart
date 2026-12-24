@@ -141,9 +141,9 @@ class SearchResultList extends ConsumerWidget {
         () => section(AppTexts.searchFilterNotes, notes.length),
       for (final Note n in notes)
         () => card(AppRoutes.notePath(n.id), <Widget>[
-          _Highlighted(n.topic, terms, text.h3),
+          HighlightedText(n.topic, terms, text.h3),
           if ((n.body ?? '').isNotEmpty)
-            _Highlighted(n.body!, terms, text.small, maxLines: 1),
+            HighlightedText(n.body!, terms, text.small, maxLines: 1),
           SizedBox(height: space.xs),
           Wrap(
             spacing: space.md,
@@ -167,7 +167,7 @@ class SearchResultList extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    _Highlighted(a.originalName, terms, text.h3),
+                    HighlightedText(a.originalName, terms, text.h3),
                     Text(AttachmentLabels.size(a.sizeBytes), style: text.small),
                   ],
                 ),
@@ -238,7 +238,7 @@ class _TaskRow extends StatelessWidget {
                 TaskLabels.dayShort(dueDate),
                 if (dueTime != null) TaskLabels.time(dueTime),
               ].join(', '));
-    final Widget title = _Highlighted(
+    final Widget title = HighlightedText(
       task.title,
       terms,
       isDone
@@ -351,8 +351,14 @@ class _CategoryLabel extends StatelessWidget {
 }
 
 /// Teks dengan kata yang dicari ditebalkan.
-class _Highlighted extends StatelessWidget {
-  const _Highlighted(this.value, this.terms, this.style, {this.maxLines = 2});
+class HighlightedText extends StatelessWidget {
+  const HighlightedText(
+    this.value,
+    this.terms,
+    this.style, {
+    super.key,
+    this.maxLines = 2,
+  });
 
   final String value;
   final List<String> terms;

@@ -9,7 +9,7 @@ import 'package:relaxplan/core/theme/rb_icons.dart';
 import 'package:relaxplan/core/theme/rb_radius.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 
-/// Kolom "Cari tugas" di atas Jadwal minggu; ketuk untuk membuka Pencarian.
+/// Kolom "Cari tugas" di atas Jadwal minggu; ketuk untuk membuka Pencarian Tugas.
 class ScheduleSearchField extends StatelessWidget {
   const ScheduleSearchField({super.key});
 
@@ -23,7 +23,7 @@ class ScheduleSearchField extends StatelessWidget {
       child: InkWell(
         key: const Key('search_button'),
         borderRadius: RbRadius.card,
-        onTap: () => unawaited(context.push(AppRoutes.search)),
+        onTap: () => unawaited(context.push(AppRoutes.taskSearch)),
         child: Container(
           constraints: const BoxConstraints(minHeight: RbSize.touchTarget),
           padding: EdgeInsets.symmetric(horizontal: space.md),

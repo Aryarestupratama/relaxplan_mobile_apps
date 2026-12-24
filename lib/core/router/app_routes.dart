@@ -141,6 +141,9 @@ abstract final class AppRoutes {
   /// Pencarian tugas (SCR-P34, FR-P027).
   static const String search = '/search';
 
+  /// Pencarian khusus tugas dari tab Jadwal.
+  static const String taskSearch = '/search/tasks';
+
   /// Bagi dengan AI (SCR-P13 s.d. P17, FR-P012).
   static const String split = '/split';
 
