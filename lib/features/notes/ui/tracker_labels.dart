@@ -16,10 +16,12 @@ abstract final class TrackerLabels {
     return h > 0 ? '${h}j' : '${m}m';
   }
 
-  /// Rentang minggu: "30 Nov – 6 Des".
+  /// Rentang minggu: "14 – 20 Des", atau "30 Nov – 6 Des" bila beda bulan.
   static String weekRange(DateTime start, DateTime end) {
     final DateFormat f = DateFormat('d MMM', _locale);
-    return '${f.format(start)} – ${f.format(end)}';
+    final bool sameMonth = start.year == end.year && start.month == end.month;
+    final String first = sameMonth ? '${start.day}' : f.format(start);
+    return '$first – ${f.format(end)}';
   }
 
   /// Nama hari singkat: "Sen".

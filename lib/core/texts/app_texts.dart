@@ -1555,18 +1555,13 @@ abstract final class AppTexts {
       '$days dari 7 hari kamu belajar';
   static const String trackerDaysNone =
       'Belum ada hari belajar minggu ini. Mulai kapan saja kamu siap.';
-  static const String trackerNotesLabel = 'Tersimpan';
-  static String trackerNotesValue(int count) => '$count catatan';
+  static const String trackerNotesLabel = 'Catatan';
   static const String trackerFocusLabel = 'Waktu fokus';
-  static String trackerTopicsValue(int count) => '$count topik';
-  static const String trackerTopicsLabel = 'Dipelajari';
+  static const String trackerTopicsLabel = 'Topik';
   static const String trackerPerTask = 'Per tugas';
   static const String trackerPerTaskEmpty =
       'Catatan yang kamu tautkan ke tugas akan tampil di sini.';
   static String trackerTaskNotes(int count) => '$count catatan';
-  static String trackerTaskMeta(int count, int? percent) => percent == null
-      ? trackerTaskNotes(count)
-      : '${trackerTaskNotes(count)} · $percent%';
   static const String trackerRecentTopics = 'Topik terakhir dipelajari';
   static String trackerDaySemantics(String date, {required bool studied}) =>
       studied ? '$date, ada kegiatan belajar' : date;

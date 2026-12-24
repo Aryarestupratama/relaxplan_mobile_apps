@@ -11,9 +11,8 @@ import 'package:relaxplan/features/notes/ui/tracker_labels.dart';
 import 'package:relaxplan/core/theme/rb_radius.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/shared/widgets/empty_state.dart';
-import 'package:relaxplan/shared/widgets/surface_card.dart';
 
-/// Isi segmen Tracker di tab Catatan (FR-P031, mockup 24). Membaca data
+/// Isi segmen Tracker di tab Catatan (FR-P031, mockup 35). Membaca data
 /// lokal saja, jadi bekerja tanpa internet. Tanpa streak dan tanpa tanda untuk
 /// hari terlewat.
 class StudyTrackerView extends ConsumerWidget {
@@ -39,29 +38,39 @@ class StudyTrackerView extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         StudyWeekCard(tracker: tracker),
-        SizedBox(height: space.md),
-        Row(
-          spacing: space.sm,
-          children: <Widget>[
-            Expanded(
-              child: _StatTile(
-                value: AppTexts.trackerNotesValue(tracker.noteCount),
-                label: AppTexts.trackerNotesLabel,
+        SizedBox(height: space.lg),
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Expanded(
+                child: _Stat(
+                  value: '${tracker.noteCount}',
+                  label: AppTexts.trackerNotesLabel,
+                ),
               ),
-            ),
-            Expanded(
-              child: _StatTile(
-                value: TrackerLabels.duration(tracker.focusSeconds),
-                label: AppTexts.trackerFocusLabel,
+              VerticalDivider(
+                width: space.lg,
+                color: context.rbColors.hairline,
               ),
-            ),
-            Expanded(
-              child: _StatTile(
-                value: AppTexts.trackerTopicsValue(tracker.topicCount),
-                label: AppTexts.trackerTopicsLabel,
+              Expanded(
+                child: _Stat(
+                  value: TrackerLabels.duration(tracker.focusSeconds),
+                  label: AppTexts.trackerFocusLabel,
+                ),
               ),
-            ),
-          ],
+              VerticalDivider(
+                width: space.lg,
+                color: context.rbColors.hairline,
+              ),
+              Expanded(
+                child: _Stat(
+                  value: '${tracker.topicCount}',
+                  label: AppTexts.trackerTopicsLabel,
+                ),
+              ),
+            ],
+          ),
         ),
         SizedBox(height: space.sectionGap),
         Semantics(
@@ -77,7 +86,11 @@ class StudyTrackerView extends ConsumerWidget {
         else
           for (final StudyTaskProgress t in tracker.tasks) ...<Widget>[
             StudyTaskRow(key: ValueKey<String>(t.taskId), progress: t),
-            SizedBox(height: space.sm),
+            Divider(
+              height: RbSize.borderWidth,
+              thickness: RbSize.borderWidth,
+              color: context.rbColors.hairline,
+            ),
           ],
         if (tracker.recentTopics.isNotEmpty) ...<Widget>[
           SizedBox(height: space.sectionGap),
@@ -100,33 +113,28 @@ class StudyTrackerView extends ConsumerWidget {
   }
 }
 
-class _StatTile extends StatelessWidget {
-  const _StatTile({required this.value, required this.label});
+class _Stat extends StatelessWidget {
+  const _Stat({required this.value, required this.label});
 
   final String value;
   final String label;
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.rbColors;
     final text = context.rbText;
-    final space = context.rbSpace;
     return Semantics(
       container: true,
       label: '$value, $label',
       excludeSemantics: true,
-      child: SurfaceCard(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Text(value, style: text.body.copyWith(fontWeight: FontWeight.w700)),
-            SizedBox(height: space.xs),
-            Text(
-              label,
-              style: text.caption.copyWith(color: colors.textSecondary),
-            ),
-          ],
-        ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Text(value, style: text.h2),
+          Text(
+            label,
+            style: text.caption.copyWith(color: context.rbColors.textSecondary),
+          ),
+        ],
       ),
     );
   }

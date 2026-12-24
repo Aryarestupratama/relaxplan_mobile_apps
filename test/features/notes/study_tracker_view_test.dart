@@ -63,11 +63,12 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text(AppTexts.trackerWeekTitle), findsOneWidget);
-    expect(find.text('6 catatan'), findsOneWidget);
+    expect(find.text('6'), findsOneWidget);
     expect(find.text(AppTexts.trackerNotesLabel), findsOneWidget);
     expect(find.text('2j 10m'), findsOneWidget);
-    expect(find.text('3 topik'), findsOneWidget);
-    expect(find.text('3 catatan · 40%'), findsOneWidget);
+    expect(find.text('3'), findsOneWidget);
+    expect(find.text('3 catatan'), findsOneWidget);
+    expect(find.text('40%'), findsOneWidget);
     expect(find.text('1 catatan'), findsOneWidget);
     expect(find.text('Termodinamika'), findsOneWidget);
   });

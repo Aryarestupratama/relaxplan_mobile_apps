@@ -6,9 +6,8 @@ import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/core/time/floating_time.dart';
 import 'package:relaxplan/features/notes/data/study_tracker.dart';
 import 'package:relaxplan/features/notes/ui/tracker_labels.dart';
-import 'package:relaxplan/shared/widgets/surface_card.dart';
 
-/// Kartu "Minggu ini" (mockup 24 dan 35; hari ini bertepi tebal): rentang minggu, tujuh hari dengan centang
+/// Bagian "Minggu ini" (mockup 35; hari ini bertepi): rentang minggu, tujuh hari dengan centang
 /// pada hari belajar, dan ringkasan. Hari yang tidak dipakai belajar tidak
 /// diberi tanda apa pun (FR-P031, RULE-P046).
 class StudyWeekCard extends StatelessWidget {
@@ -22,41 +21,39 @@ class StudyWeekCard extends StatelessWidget {
     final text = context.rbText;
     final space = context.rbSpace;
     final int studied = tracker.studiedDays;
-    return SurfaceCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Row(
-            spacing: space.sm,
-            children: <Widget>[
-              Expanded(
-                child: Semantics(
-                  header: true,
-                  child: Text(AppTexts.trackerWeekTitle, style: text.h3),
-                ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Row(
+          spacing: space.sm,
+          children: <Widget>[
+            Expanded(
+              child: Semantics(
+                header: true,
+                child: Text(AppTexts.trackerWeekTitle, style: text.h3),
               ),
-              Text(
-                TrackerLabels.weekRange(tracker.weekStart, tracker.weekEnd),
-                style: text.small.copyWith(color: colors.textSecondary),
-              ),
-            ],
-          ),
-          SizedBox(height: space.md),
-          Row(
-            children: <Widget>[
-              for (final StudyDay day in tracker.days)
-                Expanded(child: _DayCell(day: day)),
-            ],
-          ),
-          SizedBox(height: space.md),
-          Text(
-            studied == 0
-                ? AppTexts.trackerDaysNone
-                : AppTexts.trackerDaysSummary(studied),
-            style: text.small.copyWith(color: colors.textSecondary),
-          ),
-        ],
-      ),
+            ),
+            Text(
+              TrackerLabels.weekRange(tracker.weekStart, tracker.weekEnd),
+              style: text.small.copyWith(color: colors.textSecondary),
+            ),
+          ],
+        ),
+        SizedBox(height: space.md),
+        Row(
+          children: <Widget>[
+            for (final StudyDay day in tracker.days)
+              Expanded(child: _DayCell(day: day)),
+          ],
+        ),
+        SizedBox(height: space.md),
+        Text(
+          studied == 0
+              ? AppTexts.trackerDaysNone
+              : AppTexts.trackerDaysSummary(studied),
+          style: text.small.copyWith(color: colors.textSecondary),
+        ),
+      ],
     );
   }
 }
@@ -104,9 +101,7 @@ class _DayCell extends StatelessWidget {
                     : day.studied
                     ? background
                     : colors.border,
-                width: day.isToday
-                    ? RbSize.borderWidthSelected
-                    : RbSize.borderWidth,
+                width: RbSize.borderWidth,
               ),
             ),
             child: day.studied

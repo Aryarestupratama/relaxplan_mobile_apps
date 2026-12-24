@@ -51,7 +51,22 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
               ),
             ),
             SizedBox(height: space.md),
+            // Di atas segmen pada kedua tab (mockup 35). Mengetik dari tab
+            // Tracker membuka daftar supaya hasilnya terlihat.
+            TextField(
+              key: const Key('note_search_field'),
+              onChanged: (value) => setState(() {
+                _query = value;
+                _tracker = false;
+              }),
+              decoration: const InputDecoration(
+                hintText: AppTexts.noteSearchHint,
+                prefixIcon: Icon(RbIcons.search),
+              ),
+            ),
+            SizedBox(height: space.sm),
             AppSegmentedControl<bool>(
+              filled: true,
               segments: const <AppSegment<bool>>[
                 AppSegment<bool>(value: false, label: AppTexts.notesTitle),
                 AppSegment<bool>(value: true, label: AppTexts.noteTracker),
@@ -95,15 +110,6 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
     }
 
     return <Widget>[
-      TextField(
-        key: const Key('note_search_field'),
-        onChanged: (value) => setState(() => _query = value),
-        decoration: const InputDecoration(
-          hintText: AppTexts.noteSearchHint,
-          prefixIcon: Icon(RbIcons.search),
-        ),
-      ),
-      SizedBox(height: space.sm),
       HomeCategoryChips(
         wrap: true,
         categories: categories,

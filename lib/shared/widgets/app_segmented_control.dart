@@ -20,11 +20,15 @@ class AppSegmentedControl<T> extends StatelessWidget {
     required this.segments,
     required this.selected,
     required this.onChanged,
+    this.filled = false,
   });
 
   final List<AppSegment<T>> segments;
   final T selected;
   final ValueChanged<T> onChanged;
+
+  /// Segmen aktif berisi `primary` di atas `tint` (mockup 35).
+  final bool filled;
 
   @override
   Widget build(BuildContext context) {
@@ -35,7 +39,7 @@ class AppSegmentedControl<T> extends StatelessWidget {
     return Container(
       padding: EdgeInsets.all(space.xs),
       decoration: BoxDecoration(
-        color: colors.surfaceAlt,
+        color: filled ? colors.tint : colors.surfaceAlt,
         borderRadius: RbRadius.pill,
       ),
       child: Row(
@@ -47,6 +51,7 @@ class AppSegmentedControl<T> extends StatelessWidget {
                 isSelected: segment.value == selected,
                 onTap: () => onChanged(segment.value),
                 textStyle: text.small,
+                filled: filled,
               ),
             ),
         ],
@@ -61,12 +66,14 @@ class _SegmentButton<T> extends StatelessWidget {
     required this.isSelected,
     required this.onTap,
     required this.textStyle,
+    required this.filled,
   });
 
   final AppSegment<T> segment;
   final bool isSelected;
   final VoidCallback onTap;
   final TextStyle textStyle;
+  final bool filled;
 
   @override
   Widget build(BuildContext context) {
@@ -86,15 +93,19 @@ class _SegmentButton<T> extends StatelessWidget {
           alignment: Alignment.center,
           padding: EdgeInsets.symmetric(horizontal: context.rbSpace.sm),
           decoration: BoxDecoration(
-            color: isSelected ? colors.card : null,
+            color: !isSelected
+                ? null
+                : filled
+                ? colors.primary
+                : colors.card,
             borderRadius: RbRadius.pill,
-            boxShadow: isSelected ? RbShadow.card(colors) : null,
+            boxShadow: isSelected && !filled ? RbShadow.card(colors) : null,
           ),
           child: Text(
             segment.label,
             textAlign: TextAlign.center,
             style: textStyle.copyWith(
-              color: colors.primary,
+              color: isSelected && filled ? colors.card : colors.primary,
               fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
             ),
           ),
