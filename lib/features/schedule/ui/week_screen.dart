@@ -3,12 +3,16 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:relaxplan/core/config/app_constants.dart';
+import 'package:relaxplan/core/db/app_database.dart';
 import 'package:relaxplan/core/db/db_providers.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
 import 'package:relaxplan/core/time/day_clock.dart';
 import 'package:relaxplan/core/time/floating_time.dart';
+import 'package:relaxplan/features/categories/state/category_providers.dart';
+import 'package:relaxplan/features/events/state/event_reminder_providers.dart';
+import 'package:relaxplan/features/schedule/state/day_events.dart';
 import 'package:relaxplan/features/schedule/state/schedule_providers.dart';
 import 'package:relaxplan/features/schedule/state/schedule_view.dart';
 import 'package:relaxplan/features/schedule/state/week_model.dart';
@@ -16,14 +20,15 @@ import 'package:relaxplan/features/schedule/ui/day_agenda_view.dart';
 import 'package:relaxplan/features/schedule/ui/month_picker_button.dart';
 import 'package:relaxplan/features/schedule/ui/schedule_app_bar.dart';
 import 'package:relaxplan/features/schedule/ui/schedule_labels.dart';
+import 'package:relaxplan/features/schedule/ui/schedule_search_field.dart';
 import 'package:relaxplan/features/schedule/ui/schedule_view_switch.dart';
 import 'package:relaxplan/features/settings/state/settings_providers.dart';
 import 'package:relaxplan/features/tasks/state/task_providers.dart';
 import 'package:relaxplan/shared/widgets/error_alert.dart';
 import 'package:relaxplan/shared/widgets/week_strip.dart';
 
-/// Jadwal: minggu (SCR-P24, FR-P021; mockup 13). Bar atas berisi pencarian,
-/// "Pilih tampilan", dan lonceng; di bawahnya bulan dan "Minggu | Bulan",
+/// Jadwal: minggu (SCR-P24, FR-P021; mockup 18). Bar atas berisi "Acara saya",
+/// "Pilih tampilan", dan lonceng; di bawahnya kolom cari, bulan dan "Minggu | Bulan",
 /// strip tujuh tanggal (geser untuk ganti minggu), dan agenda hari terpilih.
 /// Hari terpilih bermula pada "hari ini" menurut `DayClock` (RULE-P033).
 /// Semua data dari basis data lokal, jadi layar bekerja tanpa internet
@@ -69,6 +74,11 @@ class _WeekScreenState extends ConsumerState<WeekScreen> {
     final DateTime selected = _picked ?? today;
     final AsyncValue<WeekData> data = ref.watch(weekDataProvider(selected));
 
+    final List<Task> tasks = ref.watch(tasksProvider).value ?? const <Task>[];
+    final Map<String, Category> categories = ref.watch(categoryMapProvider);
+    final List<EventReminder> events =
+        ref.watch(eventRemindersProvider).value ?? const <EventReminder>[];
+
     return Scaffold(
       appBar: buildScheduleAppBar(context, ScheduleView.week),
       body: data.when(
@@ -86,9 +96,18 @@ class _WeekScreenState extends ConsumerState<WeekScreen> {
           final bool isToday =
               FloatingTime.formatDate(week.selected) ==
               FloatingTime.formatDate(today);
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+          // Seluruh layar menggulir, jadi teks besar tidak meluap.
+          return ListView(
             children: <Widget>[
+              Padding(
+                padding: EdgeInsets.fromLTRB(
+                  space.screenPadding,
+                  space.xs,
+                  space.screenPadding,
+                  0,
+                ),
+                child: const ScheduleSearchField(),
+              ),
               Padding(
                 padding: EdgeInsets.symmetric(
                   horizontal: space.screenPadding,
@@ -109,20 +128,18 @@ class _WeekScreenState extends ConsumerState<WeekScreen> {
                 ),
               ),
               WeekStrip(
-                days: _stripDays(week, today),
+                days: _stripDays(week, today, tasks, categories),
                 onSelected: (int index) => _select(week.days[index].date),
                 onPrevious: () =>
                     _select(FloatingTime.addDays(week.selected, -7)),
                 onNext: () => _select(FloatingTime.addDays(week.selected, 7)),
               ),
-              Expanded(
-                child: DayAgendaView(
-                  agenda: week.agenda,
-                  isToday: isToday,
-                  onToday: isToday
-                      ? null
-                      : () => setState(() => _picked = null),
-                ),
+              DayAgendaView(
+                embedded: true,
+                agenda: week.agenda,
+                events: eventsOn(events, week.agenda.date),
+                isToday: isToday,
+                onToday: isToday ? null : () => setState(() => _picked = null),
               ),
             ],
           );
@@ -131,7 +148,13 @@ class _WeekScreenState extends ConsumerState<WeekScreen> {
     );
   }
 
-  List<WeekStripDay> _stripDays(WeekData week, DateTime today) {
+  List<WeekStripDay> _stripDays(
+    WeekData week,
+    DateTime today,
+    List<Task> tasks,
+    Map<String, Category> categories,
+  ) {
+    final colors = context.rbColors;
     final String todayText = FloatingTime.formatDate(today);
     final String selectedText = FloatingTime.formatDate(week.selected);
     return <WeekStripDay>[
@@ -143,6 +166,15 @@ class _WeekScreenState extends ConsumerState<WeekScreen> {
           isToday: day.dateText == todayText,
           isSelected: day.dateText == selectedText,
           semanticsLabel: ScheduleLabels.daySemantics(day.date, day.taskCount),
+          dotColors: <Color>[
+            for (final Task task
+                in tasks
+                    .where((Task t) => t.dueDate == day.dateText)
+                    .take(WeekStrip.maxDots))
+              categories[task.categoryId] == null
+                  ? colors.primary
+                  : colors.categoryDot(categories[task.categoryId]!.colorKey),
+          ],
         ),
     ];
   }

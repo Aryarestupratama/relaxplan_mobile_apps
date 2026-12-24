@@ -11,7 +11,15 @@ import 'package:relaxplan/features/schedule/ui/view_picker_sheet.dart';
 
 /// Tombol di bar atas Jadwal yang membuka "Pilih tampilan" (SCR-P26).
 class ViewPickerButton extends StatelessWidget {
-  const ViewPickerButton({super.key, required this.current, this.highlight});
+  const ViewPickerButton({
+    super.key,
+    required this.current,
+    this.highlight,
+    this.plain = false,
+  });
+
+  /// Tanpa lingkaran abu di belakang ikon.
+  final bool plain;
 
   /// Tampilan yang sedang aktif.
   final ScheduleView current;
@@ -37,7 +45,7 @@ class ViewPickerButton extends StatelessWidget {
         width: RbSize.circleButton,
         height: RbSize.circleButton,
         decoration: BoxDecoration(
-          color: context.rbColors.surfaceAlt,
+          color: plain ? null : context.rbColors.surfaceAlt,
           shape: BoxShape.circle,
         ),
         child: const Icon(RbIcons.viewPicker),

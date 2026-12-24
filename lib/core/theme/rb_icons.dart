@@ -72,6 +72,10 @@ abstract final class RbIcons {
   static const IconData alarm = LucideIcons.alarmClock;
   static const IconData search = LucideIcons.search;
 
+  /// Pintasan "Acara saya" di bar atas Jadwal.
+  static const IconData events = LucideIcons.calendarClock;
+  static const IconData repeat = LucideIcons.repeat;
+
   // Navigasi bawah (CMP-P06, OQ-DP2).
   static const IconData navHome = LucideIcons.house;
   static const IconData navSchedule = LucideIcons.calendar;

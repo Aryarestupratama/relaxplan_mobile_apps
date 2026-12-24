@@ -14,7 +14,11 @@ class WeekStripDay {
     required this.isToday,
     required this.isSelected,
     required this.semanticsLabel,
+    this.dotColors = const <Color>[],
   });
+
+  /// Warna titik per tugas (kategori); kosong memakai `primary`.
+  final List<Color> dotColors;
 
   /// Nama hari singkat, mis. "Sen".
   final String weekdayLabel;
@@ -178,7 +182,9 @@ class _DayCell extends StatelessWidget {
                             decoration: BoxDecoration(
                               color: selected
                                   ? colors.onPrimary
-                                  : colors.primary,
+                                  : (i < day.dotColors.length
+                                        ? day.dotColors[i]
+                                        : colors.primary),
                               shape: BoxShape.circle,
                             ),
                           ),

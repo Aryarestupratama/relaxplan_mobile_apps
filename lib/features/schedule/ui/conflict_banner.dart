@@ -15,7 +15,11 @@ class ConflictBanner extends StatelessWidget {
     required this.isToday,
     required this.targetTitle,
     required this.onReschedule,
+    this.plain = false,
   });
+
+  /// Tanpa kartu; teks ringkasan berwarna `warning` (Jadwal minggu).
+  final bool plain;
 
   /// Jumlah kelompok bentrok pada hari itu.
   final int count;
@@ -31,12 +35,19 @@ class ConflictBanner extends StatelessWidget {
     final space = context.rbSpace;
 
     return Container(
-      decoration: BoxDecoration(
-        color: colors.card,
-        borderRadius: RbRadius.card,
-        border: Border.all(color: colors.warning, width: RbSize.borderWidth),
-      ),
-      padding: EdgeInsets.symmetric(horizontal: space.md, vertical: space.xs),
+      decoration: plain
+          ? null
+          : BoxDecoration(
+              color: colors.card,
+              borderRadius: RbRadius.card,
+              border: Border.all(
+                color: colors.warning,
+                width: RbSize.borderWidth,
+              ),
+            ),
+      padding: plain
+          ? EdgeInsets.zero
+          : EdgeInsets.symmetric(horizontal: space.md, vertical: space.xs),
       child: SizedBox(
         width: double.infinity,
         // Wrap: pada teks 200% tautan turun ke baris berikutnya.
@@ -57,7 +68,9 @@ class ConflictBanner extends StatelessWidget {
                 Flexible(
                   child: Text(
                     AppTexts.scheduleConflictSummary(count, isToday: isToday),
-                    style: context.rbText.small,
+                    style: plain
+                        ? context.rbText.small.copyWith(color: colors.warning)
+                        : context.rbText.small,
                   ),
                 ),
               ],

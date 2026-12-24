@@ -1,4 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:relaxplan/core/router/app_routes.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
@@ -21,8 +25,15 @@ AppBar buildScheduleAppBar(BuildContext context, ScheduleView current) {
         : null,
     title: Semantics(header: true, child: const Text(AppTexts.scheduleTitle)),
     actions: <Widget>[
-      const SearchButton(),
-      ViewPickerButton(current: current),
+      // Jadwal minggu memakai kolom cari di badan layar.
+      if (current != ScheduleView.week) const SearchButton(),
+      IconButton(
+        key: const Key('schedule_events_button'),
+        tooltip: AppTexts.eventsTitle,
+        onPressed: () => unawaited(context.push(AppRoutes.events)),
+        icon: const Icon(RbIcons.events),
+      ),
+      ViewPickerButton(current: current, plain: current == ScheduleView.week),
       const InboxBellButton(),
     ],
   );

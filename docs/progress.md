@@ -80,6 +80,7 @@ Simpan 5 entri terakhir, satu baris pendek tiap entri. Entri lama dipindah ke `a
 
 | Tanggal | Ringkasan |
 |---|---|
+| 2026-12-25 | Jadwal minggu diselaraskan mockup 18 (UI) + pintasan Acara saya; belum di-analyze/test; baris Deadline dan lokasi belum (tidak ada sumber data di layar). |
 | 2026-12-25 | Layar sukses dan gagal Bagi dengan AI diselaraskan dengan mockup 16 dan 17; belum dijalankan, menunggu uji founder. |
 | 2026-12-25 | Pratinjau Bagi dengan AI: kartu ringkasan, pil Longgar/Padat/Mepet, Tambah waktu fokus ke Waktu per hari; belum dijalankan, menunggu uji founder. |
 | 2026-12-25 | Animasi memuat Bagi dengan AI diselaraskan dengan mockup 14; belum dijalankan, menunggu uji founder. |

@@ -14,8 +14,10 @@ import 'package:relaxplan/core/time/day_clock.dart';
 import 'package:relaxplan/core/time/floating_time.dart';
 import 'package:relaxplan/core/time/sleep_window.dart';
 import 'package:relaxplan/features/categories/state/category_providers.dart';
+import 'package:relaxplan/features/events/ui/event_form_sheet.dart';
 import 'package:relaxplan/features/schedule/state/day_agenda.dart';
 import 'package:relaxplan/features/schedule/ui/conflict_banner.dart';
+import 'package:relaxplan/features/schedule/ui/schedule_event_row.dart';
 import 'package:relaxplan/features/schedule/ui/sleep_time_row.dart';
 import 'package:relaxplan/features/schedule/ui/timeline_block_card.dart';
 import 'package:relaxplan/features/schedule/ui/timeline_row.dart';
@@ -31,9 +33,8 @@ import 'package:relaxplan/features/tasks/ui/task_screen_actions.dart';
 import 'package:relaxplan/shared/widgets/empty_state.dart';
 
 /// Isi satu hari pada Jadwal (SCR-P24, SCR-P25; mockup 13 dan 18): ringkasan
-/// bentrok, timeline blok waktu dengan penanda "Waktu tidur", lalu tugas
-/// pada tanggal itu yang tidak punya jam mulai. Blok yang bentrok ditumpuk
-/// di satu baris jam (mockup 18). Hari tanpa tugas
+/// bentrok, bagian "Seharian" (acara dan tugas tanpa jam mulai), lalu timeline
+/// tugas dan acara berjam dengan blok "Waktu tidur". Hari tanpa isi
 /// menampilkan keadaan kosong dengan aksi tambah (tanggal sudah terisi).
 class DayAgendaView extends ConsumerWidget {
   const DayAgendaView({
@@ -42,7 +43,11 @@ class DayAgendaView extends ConsumerWidget {
     this.embedded = false,
     this.isToday = false,
     this.onToday,
+    this.events = const <EventReminder>[],
   });
+
+  /// Acara pada hari ini: yang tanpa jam di "Seharian", sisanya di timeline.
+  final List<EventReminder> events;
 
   final DayAgenda agenda;
 
@@ -62,7 +67,7 @@ class DayAgendaView extends ConsumerWidget {
     final space = context.rbSpace;
     final VoidCallback? today = onToday;
 
-    if (agenda.isEmpty) {
+    if (agenda.isEmpty && events.isEmpty) {
       final Widget empty = Column(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
@@ -108,7 +113,7 @@ class DayAgendaView extends ConsumerWidget {
 
     void reschedule(Task task) => unawaited(openTaskForm(context, task: task));
 
-    Widget card(TimeBlock block, {bool compact = false}) => TimelineBlockCard(
+    Widget card(TimeBlock block) => TimelineBlockCard(
       block: block,
       category: categoryOf(block.task),
       onOpen: () =>
@@ -116,53 +121,47 @@ class DayAgendaView extends ConsumerWidget {
       onToggleDone: () => unawaited(toggleTaskDone(context, ref, block.task)),
       conflict: agenda.isConflict(block.task),
       pastBedtime: agenda.isPastBedtime(block.task),
-      compact: compact,
       onReschedule: () => reschedule(block.task),
+    );
+
+    Widget eventRow(EventReminder event) => ScheduleEventRow(
+      key: Key('schedule_event_${event.id}'),
+      event: event,
+      onTap: () => unawaited(
+        EventFormSheet.show(context, event: event, occurrence: agenda.date),
+      ),
     );
 
     final Map<String, TimeBlock> blockById = <String, TimeBlock>{
       for (final TimeBlock block in agenda.blocks) block.task.id: block,
     };
-    // Baris timeline beserta menit mulainya, untuk menyisipkan jam tidur.
-    // Kelompok bentrok ditumpuk dalam satu baris di bawah jam blok pertama
-    // (mockup 18).
-    final List<(int, Widget)> rows = <(int, Widget)>[];
-    final Set<String> grouped = <String>{};
-    for (final TimeBlock block in agenda.blocks) {
-      if (grouped.contains(block.task.id)) {
+    // Baris timeline beserta menit mulainya, untuk mengurutkan tugas, acara
+    // berjam, dan jam tidur.
+    final List<(int, Widget)> rows = <(int, Widget)>[
+      for (final TimeBlock block in agenda.blocks)
+        (
+          block.startMinutes,
+          TimelineRow(time: TaskLabels.time(block.start), child: card(block)),
+        ),
+    ];
+    final List<EventReminder> allDay = <EventReminder>[];
+    for (final EventReminder event in events) {
+      final String? start = event.startsAt;
+      final ({int hour, int minute})? time = FloatingTime.parseTime(start);
+      if (start == null || time == null) {
+        allDay.add(event);
         continue;
       }
-      final List<String>? group = agenda.conflictGroups
-          .where((List<String> ids) => ids.contains(block.task.id))
-          .firstOrNull;
-      final Widget child;
-      if (group == null) {
-        child = card(block);
-      } else {
-        grouped.addAll(group);
-        final List<TimeBlock> members = <TimeBlock>[
-          for (final TimeBlock b in agenda.blocks)
-            if (group.contains(b.task.id)) b,
-        ];
-        child = Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            for (int i = 0; i < members.length; i++) ...<Widget>[
-              if (i > 0) SizedBox(height: space.xs),
-              card(members[i], compact: true),
-            ],
-          ],
-        );
-      }
-      rows.add((
-        block.startMinutes,
-        TimelineRow(time: TaskLabels.time(block.start), child: child),
+      final int minutes = time.hour * 60 + time.minute;
+      final int found = rows.indexWhere(
+        ((int, Widget) row) => row.$1 > minutes,
+      );
+      rows.insert(found < 0 ? rows.length : found, (
+        minutes,
+        TimelineRow(time: TaskLabels.time(start), child: eventRow(event)),
       ));
     }
 
-    final Widget? todayButton = today == null
-        ? null
-        : TodayButton(onPressed: today);
     if (sleep != null) {
       final int bedtime = sleep.bedtimeMinutes;
       // Jam tidur lewat tengah malam (sebelum siang) berada di akhir hari.
@@ -177,11 +176,14 @@ class DayAgendaView extends ConsumerWidget {
       }
       rows.insert(index, (
         bedtime,
-        TimelineRow(
-          time: TaskLabels.time(
-            FloatingTime.formatTime(bedtime ~/ 60, bedtime % 60),
+        Padding(
+          padding: EdgeInsets.symmetric(vertical: space.sm),
+          child: TimelineRow(
+            time: TaskLabels.time(
+              FloatingTime.formatTime(bedtime ~/ 60, bedtime % 60),
+            ),
+            child: const SleepTimeRow(),
           ),
-          child: SleepTimeRow(trailing: todayButton),
         ),
       ));
     }
@@ -195,6 +197,7 @@ class DayAgendaView extends ConsumerWidget {
     final List<Widget> children = <Widget>[
       if (agenda.conflictGroups.isNotEmpty) ...<Widget>[
         ConflictBanner(
+          plain: true,
           count: agenda.conflictGroups.length,
           isToday: isToday,
           // Blok yang datang belakangan pada kelompok pertama.
@@ -202,21 +205,21 @@ class DayAgendaView extends ConsumerWidget {
           onReschedule: () =>
               reschedule(blockById[agenda.conflictGroups.first[1]]!.task),
         ),
-        SizedBox(height: space.md),
-      ],
-      for (final (int, Widget) row in rows) row.$2,
-      if (agenda.untimed.isNotEmpty) ...<Widget>[
         SizedBox(height: space.sm),
+      ],
+      if (allDay.isNotEmpty || agenda.untimed.isNotEmpty) ...<Widget>[
+        Divider(color: context.rbColors.hairline),
         Padding(
-          padding: EdgeInsets.only(bottom: space.sm),
+          padding: EdgeInsets.symmetric(vertical: space.xs),
           child: Semantics(
             header: true,
-            child: Text(AppTexts.scheduleAllDayTitle, style: text.h3),
+            child: Text(AppTexts.eventAllDay, style: text.caption),
           ),
         ),
+        for (final EventReminder event in allDay) eventRow(event),
         for (final Task task in agenda.untimed)
           Padding(
-            padding: EdgeInsets.only(bottom: space.cardGap),
+            padding: EdgeInsets.only(top: space.cardGap),
             child: TaskCard(
               task: task,
               category: categoryOf(task),
@@ -229,10 +232,16 @@ class DayAgendaView extends ConsumerWidget {
               onReschedule: () => reschedule(task),
             ),
           ),
+        SizedBox(height: space.sm),
       ],
-      // Tanpa baris "Waktu tidur", tombol "Hari ini" berdiri sendiri.
-      if (sleep == null && todayButton != null)
-        Align(alignment: AlignmentDirectional.centerEnd, child: todayButton),
+      for (final (int, Widget) row in rows) row.$2,
+      if (today != null) ...<Widget>[
+        SizedBox(height: space.sm),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: TodayButton(onPressed: today),
+        ),
+      ],
     ];
 
     if (embedded) {

@@ -9,16 +9,9 @@ import 'package:relaxplan/features/schedule/state/day_agenda.dart';
 import 'package:relaxplan/features/tasks/data/task_values.dart';
 import 'package:relaxplan/features/tasks/ui/task_checkbox.dart';
 import 'package:relaxplan/features/tasks/ui/task_labels.dart';
-import 'package:relaxplan/shared/widgets/app_chip.dart';
 
-/// Kartu satu blok waktu pada timeline (SCR-P24, FR-P021, mockup 13): latar
-/// pastel kategori dengan aksen kiri. Susunannya menurut jenis tugas:
-///
-/// * hasil AI: chip "Dari AI" dan porsi, kotak centang di kanan atas;
-/// * kategori istirahat: ikon kategori di kiri;
-/// * lainnya: judul dengan chip kategori;
-/// * [compact] (blok dalam kelompok bentrok, mockup 18): tanpa kotak centang,
-///   bendera prioritas di kanan.
+/// Baris satu blok waktu pada timeline (SCR-P24, FR-P021, mockup 18): kotak
+/// centang, judul dengan pil prioritas, jam dan titik kategori, lalu penanda.
 ///
 /// Makna tidak bergantung pada warna: selalu ada ikon atau teks (RULE-P052).
 class TimelineBlockCard extends StatelessWidget {
@@ -30,7 +23,6 @@ class TimelineBlockCard extends StatelessWidget {
     required this.onToggleDone,
     this.conflict = false,
     this.pastBedtime = false,
-    this.compact = false,
     this.onReschedule,
   });
 
@@ -52,9 +44,6 @@ class TimelineBlockCard extends StatelessWidget {
   /// bulan, teks `warning`, bukan merah) dan tautan "Atur ulang".
   final bool pastBedtime;
 
-  /// Blok dalam kelompok bentrok yang ditumpuk di satu baris jam.
-  final bool compact;
-
   /// Aksi tautan "Atur ulang" (membuka formulir ubah tugas).
   final VoidCallback? onReschedule;
 
@@ -67,37 +56,19 @@ class TimelineBlockCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.rbColors;
-    final space = context.rbSpace;
-    final Category? cat = category;
-
     return Material(
       key: Key('block_${block.task.id}'),
-      color: cat == null
-          ? colors.surfaceAlt
-          : colors.categoryBackground(cat.colorKey),
-      borderRadius: RbRadius.card,
-      clipBehavior: Clip.antiAlias,
+      type: MaterialType.transparency,
       child: Semantics(
         button: true,
         child: InkWell(
           onTap: onOpen,
-          child: Container(
-            decoration: BoxDecoration(
-              border: Border(
-                left: BorderSide(
-                  color: colors.primary,
-                  width: RbSize.timelineAccent,
-                ),
-              ),
-            ),
-            padding: EdgeInsets.fromLTRB(
-              space.md,
-              space.sm,
-              space.sm,
-              space.sm,
-            ),
-            child: _content(context),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              _checkbox(),
+              Expanded(child: _content(context)),
+            ],
           ),
         ),
       ),
@@ -105,164 +76,174 @@ class TimelineBlockCard extends StatelessWidget {
   }
 
   Widget _content(BuildContext context) {
+    final colors = context.rbColors;
+    final space = context.rbSpace;
     final Task task = block.task;
-    if (compact) {
-      return _compact(context);
-    }
-    if (task.source == TaskSource.ai) {
-      return _fromAi(context);
-    }
-    if (category?.iconKey == restIconKey) {
-      return _rest(context);
-    }
-    return _standard(context);
-  }
+    final bool rest = category?.iconKey == restIconKey;
+    final int? portion = task.portionPercent;
+    final List<Widget> marks = _marks(context);
 
-  Widget _standard(BuildContext context) {
-    final space = context.rbSpace;
-    final List<Widget> marks = _markChips(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        // Wrap: judul panjang mendorong chip kategori ke baris berikutnya.
-        Wrap(
-          alignment: WrapAlignment.spaceBetween,
-          spacing: space.sm,
-          runSpacing: space.xs,
-          children: <Widget>[_title(context), _categoryChip(context)],
-        ),
-        if (marks.isNotEmpty) ...<Widget>[
-          SizedBox(height: space.xs),
-          Wrap(spacing: space.xs, runSpacing: space.xs, children: marks),
-        ],
-        Row(
-          children: <Widget>[
-            Expanded(child: _time(context)),
-            _checkbox(),
-          ],
-        ),
-        ..._rescheduleLink(),
-      ],
-    );
-  }
-
-  Widget _fromAi(BuildContext context) {
-    final space = context.rbSpace;
-    final colors = context.rbColors;
-    final int? portion = block.task.portionPercent;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        Expanded(
-          child: Column(
+    return Container(
+      padding: EdgeInsets.symmetric(vertical: space.md),
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: colors.hairline)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              Wrap(
-                spacing: space.xs,
-                runSpacing: space.xs,
-                children: <Widget>[
-                  _aiChip(context),
-                  if (portion != null)
-                    AppChip(
-                      label: AppTexts.portionValue(portion),
-                      semanticsLabel: AppTexts.portionSemantics(portion),
-                      background: colors.card,
-                      dense: true,
-                    ),
-                  // Kategori tetap berupa teks, tidak hanya warna latar.
-                  _categoryChip(context),
-                  ..._markChips(context),
-                ],
-              ),
-              SizedBox(height: space.xs),
-              _title(context),
-              SizedBox(height: space.xs),
-              _time(context),
-              ..._rescheduleLink(),
-            ],
-          ),
-        ),
-        _checkbox(),
-      ],
-    );
-  }
-
-  Widget _rest(BuildContext context) {
-    final colors = context.rbColors;
-    final space = context.rbSpace;
-    final Category cat = category!;
-    final List<Widget> marks = _markChips(context);
-    return Row(
-      children: <Widget>[
-        Icon(
-          RbIcons.category(cat.iconKey),
-          size: RbSize.iconSmall,
-          color: colors.primary,
-          semanticLabel: cat.name,
-        ),
-        SizedBox(width: space.sm),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              _title(context),
-              if (marks.isNotEmpty) ...<Widget>[
-                SizedBox(height: space.xs),
-                Wrap(spacing: space.xs, runSpacing: space.xs, children: marks),
+              Expanded(child: _title(context)),
+              if (task.priority != TaskPriority.low) ...<Widget>[
+                SizedBox(width: space.sm),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    maxWidth: RbSize.priorityPillMaxWidth,
+                  ),
+                  child: _priorityPill(context),
+                ),
               ],
-              _time(context),
-              ..._rescheduleLink(),
             ],
           ),
-        ),
-        _checkbox(),
-      ],
-    );
-  }
-
-  Widget _compact(BuildContext context) {
-    final space = context.rbSpace;
-    final List<Widget> chips = <Widget>[
-      ..._markChips(context),
-      if (block.task.source == TaskSource.ai) _aiChip(context),
-      // Kategori tetap berupa teks, tidak hanya warna latar (RULE-P052).
-      _categoryChip(context),
-    ];
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          SizedBox(height: space.xs),
+          Wrap(
+            spacing: space.md,
+            runSpacing: space.xs,
             children: <Widget>[
-              _title(context),
-              SizedBox(height: space.xs),
-              _time(context),
-              SizedBox(height: space.xs),
-              Wrap(spacing: space.xs, runSpacing: space.xs, children: chips),
-              ..._rescheduleLink(),
+              _time(context, icon: rest ? RbIcons.breakTime : null),
+              // Kategori istirahat di barisnya sendiri (mockup 18).
+              if (rest)
+                SizedBox(width: double.infinity, child: _category(context))
+              else
+                _category(context),
+              if (task.source == TaskSource.ai)
+                _meta(context, AppTexts.fromAi, icon: RbIcons.ai),
+              if (portion != null)
+                Semantics(
+                  label: AppTexts.portionSemantics(portion),
+                  excludeSemantics: true,
+                  child: _meta(context, AppTexts.portionValue(portion)),
+                ),
             ],
           ),
-        ),
-        _priorityFlag(context),
-      ],
-    );
-  }
-
-  /// Bendera prioritas (pengganti kotak centang pada blok bentrok); makna
-  /// dibaca lewat label, bukan warna saja (RULE-P052).
-  Widget _priorityFlag(BuildContext context) {
-    final colors = context.rbColors;
-    final String label = TaskLabels.priority(block.task.priority);
-    return Padding(
-      padding: EdgeInsets.all(context.rbSpace.xs),
-      child: Icon(
-        RbIcons.flag,
-        size: RbSize.iconSmall,
-        color: colors.priorityStrip(block.task.priority),
-        semanticLabel: AppTexts.priorityChipSemantics(label),
+          if (marks.isNotEmpty) ...<Widget>[
+            SizedBox(height: space.xs),
+            Wrap(spacing: space.md, runSpacing: space.xs, children: marks),
+          ],
+          ..._rescheduleLink(),
+        ],
       ),
     );
+  }
+
+  Widget _priorityPill(BuildContext context) {
+    final colors = context.rbColors;
+    final space = context.rbSpace;
+    final String label = TaskLabels.priority(block.task.priority);
+    return Semantics(
+      label: AppTexts.priorityChipSemantics(label),
+      excludeSemantics: true,
+      child: Container(
+        padding: EdgeInsets.symmetric(horizontal: space.sm, vertical: space.xs),
+        decoration: BoxDecoration(
+          borderRadius: RbRadius.pill,
+          border: Border.all(color: colors.hairline),
+        ),
+        child: _meta(
+          context,
+          label,
+          icon: RbIcons.flagFilled,
+          iconColor: colors.priorityStrip(block.task.priority),
+        ),
+      ),
+    );
+  }
+
+  /// Ikon atau titik kecil diikuti teks keterangan.
+  Widget _meta(
+    BuildContext context,
+    String label, {
+    IconData? icon,
+    Color? iconColor,
+    Color? dot,
+    Color? ink,
+  }) {
+    final colors = context.rbColors;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        if (icon != null) ...<Widget>[
+          Icon(
+            icon,
+            size: RbSize.iconTiny,
+            color: iconColor ?? ink ?? colors.textSecondary,
+          ),
+          SizedBox(width: context.rbSpace.xs),
+        ],
+        if (dot != null) ...<Widget>[
+          Container(
+            width: RbSize.categoryDot,
+            height: RbSize.categoryDot,
+            decoration: BoxDecoration(color: dot, shape: BoxShape.circle),
+          ),
+          SizedBox(width: context.rbSpace.xs),
+        ],
+        Flexible(
+          child: Text(
+            label,
+            style: ink == null
+                ? context.rbText.caption
+                : context.rbText.caption.copyWith(color: ink),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _category(BuildContext context) {
+    final Category? cat = category;
+    return _meta(
+      context,
+      cat?.name ?? AppTexts.noCategory,
+      dot: cat == null
+          ? context.rbColors.textSecondary
+          : context.rbColors.categoryDot(cat.colorKey),
+    );
+  }
+
+  /// Penanda: bentrok, lewat jam tidur, dan status.
+  List<Widget> _marks(BuildContext context) {
+    final Color warning = context.rbColors.warning;
+    final Task task = block.task;
+    return <Widget>[
+      if (conflict)
+        Semantics(
+          label: AppTexts.conflictSemantics,
+          excludeSemantics: true,
+          child: _meta(
+            context,
+            AppTexts.conflict,
+            icon: RbIcons.clock,
+            ink: warning,
+          ),
+        ),
+      if (pastBedtime)
+        Semantics(
+          label: AppTexts.pastBedtimeSemantics,
+          excludeSemantics: true,
+          child: _meta(
+            context,
+            AppTexts.pastBedtime,
+            icon: RbIcons.sleep,
+            ink: warning,
+          ),
+        ),
+      if (task.status == TaskStatus.doing)
+        _meta(context, TaskLabels.status(task.status), icon: RbIcons.doing),
+      if (task.status == TaskStatus.done)
+        _meta(context, AppTexts.statusDone, icon: RbIcons.check),
+    ];
   }
 
   Widget _title(BuildContext context, {int maxLines = 2}) {
@@ -283,77 +264,8 @@ class TimelineBlockCard extends StatelessWidget {
     );
   }
 
-  Widget _time(BuildContext context) => Row(
-    mainAxisSize: MainAxisSize.min,
-    children: <Widget>[
-      ExcludeSemantics(
-        child: Icon(
-          RbIcons.clock,
-          size: RbSize.iconTiny,
-          color: context.rbColors.textSecondary,
-        ),
-      ),
-      SizedBox(width: context.rbSpace.xs),
-      Flexible(child: Text(rangeText, style: context.rbText.caption)),
-    ],
-  );
-
-  Widget _aiChip(BuildContext context) => AppChip(
-    label: AppTexts.fromAi,
-    icon: RbIcons.ai,
-    background: context.rbColors.card,
-    dense: true,
-  );
-
-  Widget _categoryChip(BuildContext context) {
-    final Category? cat = category;
-    return AppChip(
-      label: cat?.name ?? AppTexts.noCategory,
-      icon: cat == null ? RbIcons.uncategorized : RbIcons.category(cat.iconKey),
-      background: context.rbColors.card,
-      dense: true,
-    );
-  }
-
-  /// Chip penanda: bentrok, lewat jam tidur, dan status.
-  List<Widget> _markChips(BuildContext context) {
-    final colors = context.rbColors;
-    final Task task = block.task;
-    return <Widget>[
-      if (conflict)
-        AppChip(
-          label: AppTexts.conflict,
-          icon: RbIcons.clock,
-          background: colors.card,
-          foreground: colors.warning,
-          semanticsLabel: AppTexts.conflictSemantics,
-          dense: true,
-        ),
-      if (pastBedtime)
-        AppChip(
-          label: AppTexts.pastBedtime,
-          icon: RbIcons.sleep,
-          background: colors.card,
-          foreground: colors.warning,
-          semanticsLabel: AppTexts.pastBedtimeSemantics,
-          dense: true,
-        ),
-      if (task.status == TaskStatus.doing)
-        AppChip(
-          label: TaskLabels.status(task.status),
-          icon: RbIcons.doing,
-          background: colors.card,
-          dense: true,
-        ),
-      if (task.status == TaskStatus.done)
-        AppChip(
-          label: AppTexts.statusDone,
-          icon: RbIcons.check,
-          background: colors.card,
-          dense: true,
-        ),
-    ];
-  }
+  Widget _time(BuildContext context, {IconData? icon}) =>
+      _meta(context, rangeText, icon: icon);
 
   Widget _checkbox() {
     final Task task = block.task;

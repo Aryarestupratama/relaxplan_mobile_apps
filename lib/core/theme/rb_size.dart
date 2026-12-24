@@ -130,7 +130,9 @@ abstract final class RbSize {
 
   /// Jadwal minggu (CMP-P19): lebar kolom jam pada timeline dan titik
   /// penanda jumlah tugas di bawah tanggal.
-  static const double timelineTimeColumn = 56;
+  static const double timelineTimeColumn = 48;
+  static const double sleepBlockHeight = 72;
+  static const double priorityPillMaxWidth = 140;
   static const double weekDot = 6;
 
   /// Pil angka tanggal pada `WeekStrip` (CMP-P19).
