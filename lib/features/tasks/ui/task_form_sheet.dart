@@ -11,11 +11,13 @@ import 'package:relaxplan/core/router/app_routes.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
+import 'package:relaxplan/core/theme/rb_radius.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/core/time/floating_time.dart';
 import 'package:relaxplan/core/time/sleep_window.dart';
 import 'package:relaxplan/features/attachments/data/attachment_staging.dart';
 import 'package:relaxplan/features/attachments/data/attachment_values.dart';
+import 'package:relaxplan/features/attachments/ui/attachment_labels.dart';
 import 'package:relaxplan/features/attachments/state/attachment_form_actions.dart';
 import 'package:relaxplan/features/attachments/state/attachment_providers.dart';
 import 'package:relaxplan/features/attachments/ui/task_attachments_sheet.dart';
@@ -38,19 +40,23 @@ import 'package:relaxplan/features/tasks/data/task_draft.dart';
 import 'package:relaxplan/features/tasks/data/task_values.dart';
 import 'package:relaxplan/features/tasks/state/task_actions.dart';
 import 'package:relaxplan/features/tasks/state/task_form_validation.dart';
+import 'package:relaxplan/features/tasks/state/subtask_actions.dart';
 import 'package:relaxplan/features/tasks/state/task_providers.dart';
 import 'package:relaxplan/features/tasks/ui/repeat_field.dart';
+import 'package:relaxplan/features/tasks/ui/subtask_add_field.dart';
+import 'package:relaxplan/features/tasks/ui/subtask_row.dart';
 import 'package:relaxplan/features/tasks/ui/task_choice_sheet.dart';
 import 'package:relaxplan/features/tasks/ui/task_due_sheet.dart';
 import 'package:relaxplan/features/tasks/ui/task_estimate_sheet.dart';
 import 'package:relaxplan/features/tasks/ui/task_form_parts.dart';
 import 'package:relaxplan/features/tasks/ui/task_labels.dart';
+import 'package:relaxplan/features/tasks/ui/task_note_links_sheet.dart';
 import 'package:relaxplan/features/tasks/ui/task_note_sheet.dart';
 import 'package:relaxplan/features/tasks/ui/task_reminder_options.dart';
+import 'package:relaxplan/features/tasks/ui/task_sub_sheet.dart';
 import 'package:relaxplan/features/tasks/ui/task_subtasks_sheet.dart';
 import 'package:relaxplan/shared/widgets/app_bottom_sheet.dart';
 import 'package:relaxplan/shared/widgets/app_confirm_dialog.dart';
-import 'package:relaxplan/shared/widgets/app_segmented_control.dart';
 import 'package:relaxplan/shared/widgets/date_time_pill.dart';
 import 'package:relaxplan/shared/widgets/error_alert.dart';
 
@@ -105,7 +111,7 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
   late String? _startTime;
   late String? _endTime;
   late String? _reminderOffsets;
-  late int _status;
+
   /// Mode layar penuh; ubah tugas langsung penuh (ada status dan hapus).
   late bool _full;
   final ScrollController _iconScroll = ScrollController();
@@ -154,9 +160,9 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
     _startTime = task?.startTime ?? prefill?.startTime;
     _endTime = task?.endTime ?? prefill?.endTime;
     _reminderOffsets = task?.reminderOffsets;
-    _status = task?.status ?? TaskStatus.todo;
     _full = task != null;
-    _showBlock = _startTime != null || _endTime != null;
+    // Ubah tugas menampilkan jam blok di ringkasan; isiannya dibuka lewat ikon.
+    _showBlock = task == null && (_startTime != null || _endTime != null);
     _repeat = RepeatRule.parse(task?.repeatRule);
     // Menjaga pengaturan tetap termuat untuk dialog jam tidur (FR-P026).
     ref.listenManual<AsyncValue<SettingsRow>>(
@@ -486,7 +492,9 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
     final String? dueDate = _dueDate;
     final String? startTime = dueDate == null ? null : _startTime;
     final String? endTime = startTime == null ? null : _endTime;
-    if (_sleepAsked || startTime == null || _status == TaskStatus.done) {
+    if (_sleepAsked ||
+        startTime == null ||
+        widget.task?.status == TaskStatus.done) {
       return true;
     }
     // Dipantau sejak formulir dibuka (initState), jadi sudah termuat saat
@@ -597,6 +605,9 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
       setState(() {
         _errors = errors;
         _failed = false;
+        if (errors.timeBlock != null) {
+          _showBlock = true;
+        }
       });
       return;
     }
@@ -635,11 +646,7 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
     String? savedId = task?.id;
     final bool ok;
     if (task != null) {
-      ok = await actions.update(
-        task.id,
-        draft,
-        status: _status == task.status ? null : _status,
-      );
+      ok = await actions.update(task.id, draft);
     } else if (_sleepAsked ||
         _attachments.staged.isNotEmpty ||
         _noteLinks.isNotEmpty) {
@@ -749,6 +756,94 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
     setState(() => _failed = true);
   }
 
+  /// Subtugas tugas tersimpan langsung ditulis (seperti di Detail tugas).
+  Future<void> _addSavedSubtask(String taskId) {
+    return showTaskSubSheet<void>(
+      context,
+      builder: (sheetContext) => TaskSubSheetScaffold(
+        title: AppTexts.addSubtask,
+        onDone: () => Navigator.of(sheetContext).pop(),
+        backKey: const Key('task_edit_subtask_back'),
+        doneKey: const Key('task_edit_subtask_done'),
+        child: SubtaskAddField(taskId: taskId),
+      ),
+    );
+  }
+
+  Future<void> _toggleSubtask(Subtask subtask) async {
+    final bool ok = await ref
+        .read(subtaskActionsProvider)
+        .setDone(subtask.id, done: !subtask.done);
+    if (!ok && mounted) {
+      setState(() => _failed = true);
+    }
+  }
+
+  Future<void> _deleteSubtask(Subtask subtask) async {
+    final SubtaskActions actions = ref.read(subtaskActionsProvider);
+    final bool confirmed = await AppConfirmDialog.show(
+      context,
+      title: AppTexts.deleteSubtask(subtask.title),
+      message: AppTexts.deleteSubtaskBody,
+      confirmLabel: AppTexts.delete,
+      destructive: true,
+    );
+    if (!confirmed || !mounted) {
+      return;
+    }
+    final bool ok = await actions.delete(subtask.id);
+    if (!ok && mounted) {
+      setState(() => _failed = true);
+    }
+  }
+
+  void _removeSavedLink(String id) {
+    setState(() {
+      _attachments = AttachmentSelection(
+        staged: _attachments.staged,
+        removedIds: _attachments.removedIds,
+        stagedLinks: _attachments.stagedLinks,
+        removedLinkIds: <String>{..._attachments.removedLinkIds, id},
+      );
+    });
+  }
+
+  void _removeStagedLink(StagedLink link) {
+    setState(() {
+      _attachments = AttachmentSelection(
+        staged: _attachments.staged,
+        removedIds: _attachments.removedIds,
+        stagedLinks: <StagedLink>[
+          for (final StagedLink l in _attachments.stagedLinks)
+            if (l != link) l,
+        ],
+        removedLinkIds: _attachments.removedLinkIds,
+      );
+    });
+  }
+
+  Future<void> _changeStudyNotes() async {
+    final Map<String, bool>? result = await showTaskNoteLinksSheet(
+      context,
+      taskId: widget.task?.id,
+      changes: _noteLinks,
+    );
+    if (result != null && mounted) {
+      setState(() => _noteLinks = result);
+    }
+  }
+
+  void _unlinkStudyNote(Note note) {
+    final Map<String, bool> next = Map<String, bool>.of(_noteLinks);
+    if (note.taskId == widget.task?.id) {
+      next[note.id] = false;
+    } else {
+      // Tautan yang belum disimpan cukup dibatalkan.
+      next.remove(note.id);
+    }
+    setState(() => _noteLinks = next);
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = context.rbColors;
@@ -763,6 +858,29 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
     final String? blockError = _errors.timeBlock;
     final DateTime now = ref.watch(clockProvider)();
     final bool showSplit = !isEdit && widget.prefill == null;
+    final String? taskId = widget.task?.id;
+    final List<Subtask> savedSubtasks = taskId == null
+        ? const <Subtask>[]
+        : ref.watch(subtasksOfTaskProvider(taskId)).value ?? const <Subtask>[];
+    final List<AttachmentLink> savedLinks = <AttachmentLink>[
+      if (taskId != null)
+        for (final AttachmentLink l
+            in ref
+                    .watch(
+                      linksForOwnerProvider((
+                        type: AttachmentOwner.task,
+                        id: taskId,
+                      )),
+                    )
+                    .value ??
+                const <AttachmentLink>[])
+          if (!_attachments.removedLinkIds.contains(l.id)) l,
+    ];
+    final List<Note> studyNotes = <Note>[
+      if (taskId != null)
+        for (final Note n in ref.watch(notesProvider).value ?? const <Note>[])
+          if (_noteLinks[n.id] ?? (n.taskId == taskId)) n,
+    ];
     Category? category;
     for (final Category c in categories) {
       if (c.id == _categoryId) {
@@ -813,17 +931,16 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
         selected: category != null,
         onTap: _pickCategory,
       ),
-      if (!isEdit)
-        TaskFormIcon(
-          key: const Key('task_add_subtask_link'),
-          icon: RbIcons.subtasks,
-          label: _subtasks.isEmpty
-              ? AppTexts.chipSubtasks
-              : '${AppTexts.chipSubtasks}, '
-                    '${AppTexts.chipSubtasksCount(_subtasks.length)}',
-          selected: _subtasks.isNotEmpty,
-          onTap: _openSubtasks,
-        ),
+      TaskFormIcon(
+        key: const Key('task_add_subtask_link'),
+        icon: RbIcons.subtasks,
+        label: _subtasks.isEmpty
+            ? AppTexts.chipSubtasks
+            : '${AppTexts.chipSubtasks}, '
+                  '${AppTexts.chipSubtasksCount(_subtasks.length)}',
+        selected: _subtasks.isNotEmpty || savedSubtasks.isNotEmpty,
+        onTap: taskId == null ? _openSubtasks : () => _addSavedSubtask(taskId),
+      ),
       TaskFormIcon(
         key: const Key('task_attachments_chip'),
         icon: RbIcons.attachment,
@@ -889,6 +1006,18 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
         if (!_attachments.removedIds.contains(a.id)) a,
     ];
 
+    final String? whenTime = startTime != null
+        ? <String>[
+            TaskLabels.time(startTime),
+            if (endTime != null) TaskLabels.time(endTime),
+          ].join(' - ')
+        : (dueTime == null ? null : TaskLabels.time(dueTime));
+    final String editSummary = <String>[
+      if (dueDate != null) dateLabel,
+      if (dueDate != null && whenTime != null) whenTime,
+      if (remindOn) TaskReminderOptions.chipLabel(_reminderOffsets),
+    ].join(' · ');
+
     final Widget saveButton = FilledButton(
       key: const Key('task_save_button'),
       style: const ButtonStyle(
@@ -897,7 +1026,11 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
         ),
       ),
       onPressed: _saving ? null : _save,
-      child: Text(_saving ? AppTexts.processing : AppTexts.saveTask),
+      child: Text(
+        _saving
+            ? AppTexts.processing
+            : (isEdit ? AppTexts.saveTaskChanges : AppTexts.saveTask),
+      ),
     );
     // Tidak ditawarkan bila formulir ini dibuka dari Bagi dengan AI.
     Widget? splitButton;
@@ -940,7 +1073,7 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
           TaskFormHeader(
             title: isEdit ? AppTexts.editTask : AppTexts.addTask,
             full: _full,
-            onToggle: () => setState(() => _full = !_full),
+            onToggle: isEdit ? null : () => setState(() => _full = !_full),
           ),
           Flexible(
             fit: _full ? FlexFit.tight : FlexFit.loose,
@@ -992,14 +1125,32 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
                             );
                           }
                         },
-                        icon: Icon(
-                          RbIcons.chevronRight,
-                          color: colors.primary,
-                        ),
+                        icon: Icon(RbIcons.chevronRight, color: colors.primary),
                       ),
                     ],
                   ),
-                  if (meta.isNotEmpty) ...<Widget>[
+                  if (isEdit && editSummary.isNotEmpty) ...<Widget>[
+                    SizedBox(height: space.sm),
+                    Row(
+                      children: <Widget>[
+                        Icon(
+                          RbIcons.calendar,
+                          size: RbSize.iconSmall,
+                          color: colors.primary,
+                        ),
+                        SizedBox(width: space.xs),
+                        Expanded(
+                          child: Text(
+                            editSummary,
+                            style: context.rbText.small,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                  if (!isEdit && meta.isNotEmpty) ...<Widget>[
                     SizedBox(height: space.sm),
                     Wrap(
                       spacing: space.md,
@@ -1039,24 +1190,73 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
                       ),
                     ),
                   ],
+                  if (taskId != null) ...<Widget>[
+                    TaskFormSectionTitle(
+                      AppTexts.chipSubtasks,
+                      count: savedSubtasks.length,
+                    ),
+                    for (final Subtask s in savedSubtasks)
+                      DecoratedBox(
+                        key: ValueKey<String>('task_edit_subtask_${s.id}'),
+                        decoration: BoxDecoration(
+                          border: Border(
+                            bottom: BorderSide(color: colors.hairline),
+                          ),
+                        ),
+                        child: SubtaskRow(
+                          subtask: s,
+                          onToggle: () => _toggleSubtask(s),
+                          onDelete: () => _deleteSubtask(s),
+                        ),
+                      ),
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: TextButton.icon(
+                        key: const Key('task_inline_add_subtask'),
+                        onPressed: () => _addSavedSubtask(taskId),
+                        icon: const Icon(RbIcons.add),
+                        label: const Text(AppTexts.addSubtask),
+                      ),
+                    ),
+                  ],
                   if (_full &&
-                      (savedFiles.isNotEmpty ||
+                      (savedLinks.isNotEmpty ||
+                          _attachments.stagedLinks.isNotEmpty ||
+                          savedFiles.isNotEmpty ||
                           _attachments.staged.isNotEmpty)) ...<Widget>[
                     TaskFormSectionTitle(
                       AppTexts.chipAttachments,
-                      count: savedFiles.length + _attachments.staged.length,
+                      count:
+                          savedFiles.length +
+                          _attachments.staged.length +
+                          savedLinks.length +
+                          _attachments.stagedLinks.length,
                     ),
                     for (final Attachment a in savedFiles)
                       TaskFormFileRow(
                         name: a.originalName,
-                        sizeBytes: a.sizeBytes,
+                        detail: AttachmentLabels.size(a.sizeBytes),
                         onRemove: () => _removeSaved(a.id),
                       ),
                     for (final StagedAttachment f in _attachments.staged)
                       TaskFormFileRow(
                         name: f.name,
-                        sizeBytes: f.sizeBytes,
+                        detail: AttachmentLabels.size(f.sizeBytes),
                         onRemove: () => _removeStaged(f),
+                      ),
+                    for (final AttachmentLink l in savedLinks)
+                      TaskFormFileRow(
+                        icon: RbIcons.noteLink,
+                        name: l.description,
+                        detail: AttachmentLabels.linkDisplay(l.url),
+                        onRemove: () => _removeSavedLink(l.id),
+                      ),
+                    for (final StagedLink l in _attachments.stagedLinks)
+                      TaskFormFileRow(
+                        icon: RbIcons.noteLink,
+                        name: l.description,
+                        detail: AttachmentLabels.linkDisplay(l.url),
+                        onRemove: () => _removeStagedLink(l),
                       ),
                   ],
                   if (_full && estimateMinutes != null)
@@ -1073,6 +1273,58 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
                       value: description,
                       onEdit: _openNote,
                     ),
+                  if (studyNotes.isNotEmpty) ...<Widget>[
+                    const TaskFormSectionTitle(AppTexts.studyNotesSection),
+                    for (final Note n in studyNotes) ...<Widget>[
+                      Row(
+                        children: <Widget>[
+                          DecoratedBox(
+                            decoration: BoxDecoration(
+                              color: colors.soft,
+                              borderRadius: RbRadius.card,
+                            ),
+                            child: SizedBox.square(
+                              dimension: RbSize.touchTarget,
+                              child: Icon(
+                                RbIcons.navNotes,
+                                size: RbSize.iconSmall,
+                                color: colors.primary,
+                              ),
+                            ),
+                          ),
+                          SizedBox(width: space.md),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: <Widget>[
+                                Text(
+                                  n.topic,
+                                  style: context.rbText.body,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                                Text(
+                                  TaskLabels.dayMonth(n.noteDate),
+                                  style: context.rbText.caption,
+                                ),
+                              ],
+                            ),
+                          ),
+                          TextButton(
+                            onPressed: _changeStudyNotes,
+                            child: const Text(AppTexts.changeStudyNote),
+                          ),
+                        ],
+                      ),
+                      Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: TextButton(
+                          onPressed: () => _unlinkStudyNote(n),
+                          child: const Text(AppTexts.unlinkStudyNote),
+                        ),
+                      ),
+                    ],
+                  ],
                   if (dueDate != null && _showBlock) ...<Widget>[
                     SizedBox(height: space.lg),
                     const _FieldLabel(AppTexts.timeBlockLabel),
@@ -1097,7 +1349,9 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
                           icon: RbIcons.clock,
                           hint: AppTexts.pickEndTime,
                           semanticsLabel: AppTexts.endTimeSemantics,
-                          value: endTime == null ? null : TaskLabels.time(endTime),
+                          value: endTime == null
+                              ? null
+                              : TaskLabels.time(endTime),
                           onTap: () => _pickBlockTime(isStart: false),
                         ),
                       ],
@@ -1140,37 +1394,58 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
                         ),
                       ),
                   ],
-                  if (isEdit && _full) ...<Widget>[
-                    SizedBox(height: space.lg),
-                    const _FieldLabel(AppTexts.statusLabel),
-                    AppSegmentedControl<int>(
-                      segments: const <AppSegment<int>>[
-                        AppSegment<int>(
-                          value: TaskStatus.todo,
-                          label: AppTexts.statusTodo,
+                  if (isEdit) ...<Widget>[
+                    SizedBox(height: space.md),
+                    Divider(height: 1, color: colors.hairline),
+                    InkWell(
+                      key: const Key('task_repeat_row'),
+                      onTap: _openDueSheet,
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(
+                          minHeight: RbSize.touchTarget,
                         ),
-                        AppSegment<int>(
-                          value: TaskStatus.doing,
-                          label: AppTexts.statusDoing,
+                        child: Row(
+                          children: <Widget>[
+                            Icon(
+                              RbIcons.statCycle,
+                              size: RbSize.iconSmall,
+                              color: colors.primary,
+                            ),
+                            SizedBox(width: space.sm),
+                            Expanded(
+                              child: Text(
+                                AppTexts.repeatLabel,
+                                style: context.rbText.body,
+                              ),
+                            ),
+                            Text(
+                              repeat == null
+                                  ? AppTexts.repeatNone
+                                  : RepeatField.freqLabel(repeat.freq),
+                              style: context.rbText.small,
+                            ),
+                            Icon(
+                              RbIcons.chevronRight,
+                              size: RbSize.iconSmall,
+                              color: colors.primary,
+                            ),
+                          ],
                         ),
-                        AppSegment<int>(
-                          value: TaskStatus.done,
-                          label: AppTexts.statusDone,
-                        ),
-                      ],
-                      selected: _status,
-                      onChanged: (int value) => setState(() => _status = value),
-                    ),
-                  ],
-                  if (isEdit && _full) ...<Widget>[
-                    SizedBox(height: space.sm),
-                    TextButton(
-                      key: const Key('task_delete_button'),
-                      style: TextButton.styleFrom(
-                        foregroundColor: colors.danger,
                       ),
-                      onPressed: _saving ? null : _delete,
-                      child: const Text(AppTexts.deleteTask),
+                    ),
+                    Divider(height: 1, color: colors.hairline),
+                    SizedBox(height: space.sm),
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: TextButton.icon(
+                        key: const Key('task_delete_button'),
+                        style: TextButton.styleFrom(
+                          foregroundColor: colors.danger,
+                        ),
+                        onPressed: _saving ? null : _delete,
+                        icon: const Icon(RbIcons.delete),
+                        label: const Text(AppTexts.deleteTask),
+                      ),
                     ),
                   ],
                 ],
@@ -1179,7 +1454,19 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
           ),
           Padding(
             padding: side.copyWith(top: space.sm, bottom: space.md),
-            child: _full
+            child: isEdit
+                ? Row(
+                    children: <Widget>[
+                      TextButton(
+                        key: const Key('task_cancel_button'),
+                        onPressed: () => Navigator.of(context).pop(),
+                        child: const Text(AppTexts.cancel),
+                      ),
+                      SizedBox(width: space.md),
+                      Expanded(child: saveButton),
+                    ],
+                  )
+                : _full
                 ? Row(
                     children: <Widget>[
                       if (splitButton != null) ...<Widget>[

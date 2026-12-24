@@ -4,7 +4,6 @@ import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
 import 'package:relaxplan/core/theme/rb_radius.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
-import 'package:relaxplan/features/attachments/ui/attachment_labels.dart';
 
 /// Kepala formulir tugas (mockup 10). Ringkas: judul, perbesar, tutup.
 /// Penuh: tutup, judul, perkecil.
@@ -18,7 +17,9 @@ class TaskFormHeader extends StatelessWidget {
 
   final String title;
   final bool full;
-  final VoidCallback onToggle;
+
+  /// Null = tanpa tombol perbesar/perkecil (ubah tugas).
+  final VoidCallback? onToggle;
 
   @override
   Widget build(BuildContext context) {
@@ -54,7 +55,7 @@ class TaskFormHeader extends StatelessWidget {
               child: Text(title, style: context.rbText.h3),
             ),
           ),
-          toggle,
+          if (onToggle != null) toggle,
           if (!full) close,
         ],
       ),
@@ -279,13 +280,15 @@ class TaskFormFileRow extends StatelessWidget {
   const TaskFormFileRow({
     super.key,
     required this.name,
-    required this.sizeBytes,
+    required this.detail,
     required this.onRemove,
+    this.icon = RbIcons.terms,
   });
 
   final String name;
-  final int sizeBytes;
+  final String detail;
   final VoidCallback onRemove;
+  final IconData icon;
 
   @override
   Widget build(BuildContext context) {
@@ -302,11 +305,7 @@ class TaskFormFileRow extends StatelessWidget {
             ),
             child: SizedBox.square(
               dimension: RbSize.touchTarget,
-              child: Icon(
-                RbIcons.terms,
-                size: RbSize.iconSmall,
-                color: colors.primary,
-              ),
+              child: Icon(icon, size: RbSize.iconSmall, color: colors.primary),
             ),
           ),
           SizedBox(width: space.md),
@@ -314,10 +313,17 @@ class TaskFormFileRow extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                Text(name, style: context.rbText.body),
                 Text(
-                  AttachmentLabels.size(sizeBytes),
+                  name,
+                  style: context.rbText.body,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                Text(
+                  detail,
                   style: context.rbText.caption,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ],
             ),
@@ -351,6 +357,10 @@ class TaskFormValueSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final IconData? leading = icon;
+    final Widget edit = TextButton(
+      onPressed: onEdit,
+      child: const Text(AppTexts.formEdit),
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
@@ -366,15 +376,10 @@ class TaskFormValueSection extends StatelessWidget {
               SizedBox(width: context.rbSpace.sm),
             ],
             Expanded(child: Text(value, style: context.rbText.body)),
+            if (leading != null) edit,
           ],
         ),
-        Align(
-          alignment: AlignmentDirectional.centerEnd,
-          child: TextButton(
-            onPressed: onEdit,
-            child: const Text(AppTexts.formEdit),
-          ),
-        ),
+        if (leading == null) edit,
       ],
     );
   }

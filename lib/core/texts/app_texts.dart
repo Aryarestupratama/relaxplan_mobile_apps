@@ -181,7 +181,11 @@ abstract final class AppTexts {
   // Tugas (TASK-P032).
   static const String tasksTitle = 'Tugas';
   static const String addTask = 'Tambah tugas';
-  static const String editTask = 'Ubah tugas';
+  static const String editTask = 'Edit tugas';
+  static const String saveTaskChanges = 'Simpan perubahan';
+  static const String studyNotesSection = 'Catatan belajar';
+  static const String changeStudyNote = 'Ganti';
+  static const String unlinkStudyNote = 'Lepas';
   static const String tasksEmptyTitle = 'Belum ada tugas';
   static const String tasksEmptyMessage =
       'Santai dulu, atau tambahkan yang pertama.';
