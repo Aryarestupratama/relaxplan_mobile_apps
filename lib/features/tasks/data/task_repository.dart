@@ -189,7 +189,109 @@ class TaskRepository {
         ),
       );
       await _enqueueUpsert(id);
+      final TaskSeriesScope? scope = draft.seriesScope;
+      if (scope != null) {
+        await _updateSeries(old, draft, scope);
+      }
     });
+  }
+
+  /// Meneruskan isian yang baru berubah pada [old] ke kemunculan lain. Isian
+  /// yang tidak diubah dibiarkan agar kekhususan tiap kemunculan tidak hilang.
+  /// Aturan pengulangan hanya diteruskan ke depan; riwayat tidak ditulis
+  /// ulang.
+  Future<void> _updateSeries(
+    Task old,
+    TaskDraft draft,
+    TaskSeriesScope scope,
+  ) async {
+    final Task saved = await _requireLive(old.id);
+    Value<T> changed<T>(T before, T after) =>
+        before == after ? Value<T>.absent() : Value<T>(after);
+    final TasksCompanion shared = TasksCompanion(
+      title: changed(old.title, saved.title),
+      description: changed(old.description, saved.description),
+      categoryId: changed(old.categoryId, saved.categoryId),
+      priority: changed(old.priority, saved.priority),
+      dueTime: changed(old.dueTime, saved.dueTime),
+      startTime: changed(old.startTime, saved.startTime),
+      endTime: changed(old.endTime, saved.endTime),
+      estimateMinutes: changed(old.estimateMinutes, saved.estimateMinutes),
+      reminderOffsets: changed(old.reminderOffsets, saved.reminderOffsets),
+    );
+    final ({RepeatRule? rule})? repeat = draft.repeat;
+    final bool ruleChanged =
+        repeat != null &&
+        repeat.rule?.encode() != RepeatRule.parse(old.repeatRule)?.encode();
+    final ({List<Task> earlier, List<Task> later}) series = await _seriesOf(
+      old,
+    );
+    final List<Task> targets = <Task>[
+      if (scope == TaskSeriesScope.all) ...series.earlier,
+      ...series.later,
+    ];
+    for (final Task task in targets) {
+      final String? dueDate = task.dueDate;
+      final TasksCompanion changes =
+          ruleChanged && dueDate != null && series.later.contains(task)
+          ? shared.copyWith(
+              repeatRule: Value<String?>(
+                TaskRepeat.edited(
+                  rule: repeat.rule,
+                  previous: task.repeatRule,
+                  previousDueDate: dueDate,
+                  dueDate: dueDate,
+                ),
+              ),
+            )
+          : shared;
+      if (changes.toColumns(false).isEmpty) {
+        continue;
+      }
+      await (_db.update(_db.tasks)..where((t) => t.id.equals(task.id))).write(
+        changes.copyWith(updatedAt: Value(_now())),
+      );
+      await _enqueueUpsert(task.id);
+    }
+  }
+
+  /// Kemunculan hidup sebelum dan sesudah [task], dirunut lewat penanda
+  /// `from`. Kemunculan yang sudah dihapus tetap dipakai sebagai penghubung.
+  Future<({List<Task> earlier, List<Task> later})> _seriesOf(Task task) async {
+    final List<Task> rows = await (_db.select(
+      _db.tasks,
+    )..where((t) => t.repeatRule.isNotNull())).get();
+    final Map<String, Task> byId = <String, Task>{
+      for (final Task t in rows) t.id: t,
+    };
+    final Set<String> seen = <String>{task.id};
+
+    final List<Task> earlier = <Task>[];
+    Task? cursor = task;
+    while (cursor != null) {
+      final String? from = TaskRepeat.previousId(cursor.repeatRule);
+      cursor = from != null && seen.add(from) ? byId[from] : null;
+      if (cursor != null) {
+        earlier.add(cursor);
+      }
+    }
+
+    final List<Task> later = <Task>[];
+    final List<String> pending = <String>[task.id];
+    while (pending.isNotEmpty) {
+      final String parent = pending.removeLast();
+      for (final Task t in rows) {
+        if (TaskRepeat.previousId(t.repeatRule) == parent && seen.add(t.id)) {
+          later.add(t);
+          pending.add(t.id);
+        }
+      }
+    }
+    bool live(Task t) => !t.isDeleted;
+    return (
+      earlier: earlier.where(live).toList(),
+      later: later.where(live).toList(),
+    );
   }
 
   /// Menyimpan penilaian Penting dan Mendesak dan menurunkan prioritas level

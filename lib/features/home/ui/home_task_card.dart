@@ -265,7 +265,7 @@ class _MetaLine extends StatelessWidget {
               SizedBox(width: space.xs),
               Flexible(child: Text(cat.name, style: text.small)),
             ],
-          )
+          ),
       ],
     );
   }

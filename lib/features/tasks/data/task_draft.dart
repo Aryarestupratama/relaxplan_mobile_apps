@@ -1,6 +1,9 @@
 import 'package:relaxplan/core/notifications/repeat_rule.dart';
 import 'package:relaxplan/features/tasks/data/task_values.dart';
 
+/// Cakupan ubah tugas berulang.
+enum TaskSeriesScope { all, following }
+
 /// Isian formulir tugas. Validasi tampilan ada di layar (TASK-P032); server
 /// tetap memvalidasi (RULE-P023).
 class TaskDraft {
@@ -19,6 +22,7 @@ class TaskDraft {
     this.isImportant,
     this.isUrgent,
     this.subtasks = const <String>[],
+    this.seriesScope,
   });
 
   final String title;
@@ -58,4 +62,41 @@ class TaskDraft {
   /// oleh `TaskRepository.create`; `update` mengabaikannya (subtugas tugas
   /// yang ada dikelola di Detail tugas).
   final List<String> subtasks;
+
+  /// Kemunculan lain yang ikut diubah oleh `TaskRepository.update`; null =
+  /// hanya tugas ini.
+  final TaskSeriesScope? seriesScope;
+
+  /// True bila ada isian yang bisa diteruskan ke kemunculan lain. Tenggat,
+  /// penilaian, dan subtugas milik tiap kemunculan.
+  bool changesSeries({
+    required String title,
+    required String? description,
+    required String? categoryId,
+    required int priority,
+    required String? dueTime,
+    required String? startTime,
+    required String? endTime,
+    required int? estimateMinutes,
+    required String? reminderOffsets,
+    required String? repeatRule,
+  }) {
+    String? clean(String? text) {
+      final String? trimmed = text?.trim();
+      return trimmed == null || trimmed.isEmpty ? null : trimmed;
+    }
+
+    final ({RepeatRule? rule})? edited = repeat;
+    return this.title.trim() != title ||
+        clean(this.description) != description ||
+        this.categoryId != categoryId ||
+        this.priority != priority ||
+        this.dueTime != dueTime ||
+        this.startTime != startTime ||
+        this.endTime != endTime ||
+        this.estimateMinutes != estimateMinutes ||
+        clean(this.reminderOffsets) != reminderOffsets ||
+        (edited != null &&
+            edited.rule?.encode() != RepeatRule.parse(repeatRule)?.encode());
+  }
 }

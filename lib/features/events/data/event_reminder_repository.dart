@@ -81,9 +81,7 @@ class EventReminderRepository {
       if (id == null) {
         await _db
             .into(_db.eventReminders)
-            .insert(
-              row.copyWith(id: Value(eventId), createdAt: Value(now)),
-            );
+            .insert(row.copyWith(id: Value(eventId), createdAt: Value(now)));
       } else {
         final int changed =
             await (_db.update(_db.eventReminders)..where(
@@ -166,14 +164,14 @@ class EventReminderRepository {
   Future<void> delete(String id) {
     return _db.transaction(() async {
       final int changed =
-          await (_db.update(_db.eventReminders)
-                ..where((e) => e.id.equals(id) & e.isDeleted.equals(false)))
-              .write(
-                EventRemindersCompanion(
-                  isDeleted: const Value(true),
-                  updatedAt: Value(_clock().toUtc().toIso8601String()),
-                ),
-              );
+          await (_db.update(
+            _db.eventReminders,
+          )..where((e) => e.id.equals(id) & e.isDeleted.equals(false))).write(
+            EventRemindersCompanion(
+              isDeleted: const Value(true),
+              updatedAt: Value(_clock().toUtc().toIso8601String()),
+            ),
+          );
       if (changed == 0) {
         return;
       }

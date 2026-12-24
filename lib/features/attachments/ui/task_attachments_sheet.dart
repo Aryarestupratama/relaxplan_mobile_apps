@@ -519,7 +519,8 @@ class _DashedBorder extends CustomPainter {
       ..color = color
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1;
-    final Path path = Path()..addRRect(RbRadius.card.toRRect(Offset.zero & size));
+    final Path path = Path()
+      ..addRRect(RbRadius.card.toRRect(Offset.zero & size));
     for (final metric in path.computeMetrics()) {
       for (double d = 0; d < metric.length; d += _dash * 2) {
         canvas.drawPath(metric.extractPath(d, d + _dash), paint);
@@ -558,10 +559,7 @@ class _StorageBar extends StatelessWidget {
       key: const Key('task_attachments_storage'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        Text(
-          '${AppTexts.storageLabel} $amount',
-          style: context.rbText.caption,
-        ),
+        Text('${AppTexts.storageLabel} $amount', style: context.rbText.caption),
         SizedBox(height: context.rbSpace.xs),
         ClipRRect(
           borderRadius: RbRadius.pill,
@@ -701,7 +699,7 @@ class _LinkRow extends ConsumerWidget {
         child: Padding(
           padding: EdgeInsets.symmetric(vertical: space.xs),
           child: Row(
-          children: <Widget>[
+            children: <Widget>[
               DecoratedBox(
                 decoration: BoxDecoration(
                   color: colors.soft,
@@ -729,7 +727,9 @@ class _LinkRow extends ConsumerWidget {
                       ),
                       Text(
                         shown,
-                        style: text.caption.copyWith(color: colors.textSecondary),
+                        style: text.caption.copyWith(
+                          color: colors.textSecondary,
+                        ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),

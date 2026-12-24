@@ -4,12 +4,9 @@ import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
 import 'package:relaxplan/core/theme/rb_radius.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
+import 'package:relaxplan/features/tasks/data/task_draft.dart';
 
-/// Cakupan ubah tugas berulang.
-enum TaskSeriesScope { all, following }
-
-/// Dialog "Ubah tugas berulang". Null bila dibatalkan. Belum disambung ke
-/// penyimpanan: repository belum bisa mengubah semua kemunculan.
+/// Dialog "Ubah tugas berulang". Null bila dibatalkan.
 Future<TaskSeriesScope?> showTaskSeriesScopeDialog(BuildContext context) {
   return showDialog<TaskSeriesScope>(
     context: context,

@@ -53,6 +53,7 @@ import 'package:relaxplan/features/tasks/ui/task_labels.dart';
 import 'package:relaxplan/features/tasks/ui/task_note_links_sheet.dart';
 import 'package:relaxplan/features/tasks/ui/task_note_sheet.dart';
 import 'package:relaxplan/features/tasks/ui/task_reminder_options.dart';
+import 'package:relaxplan/features/tasks/ui/task_series_scope_dialog.dart';
 import 'package:relaxplan/features/tasks/ui/task_sub_sheet.dart';
 import 'package:relaxplan/features/tasks/ui/task_subtasks_sheet.dart';
 import 'package:relaxplan/shared/widgets/app_bottom_sheet.dart';
@@ -593,6 +594,28 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
     }
   }
 
+  TaskDraft _draft({TaskSeriesScope? seriesScope}) {
+    return TaskDraft(
+      title: _title.text,
+      description: _description.text,
+      categoryId: _categoryId,
+      priority: _priority,
+      isImportant: _assessmentDirty ? _important : null,
+      isUrgent: _assessmentDirty ? _urgent : null,
+      dueDate: _dueDate,
+      dueTime: _dueTime,
+      startTime: _dueDate == null ? null : _startTime,
+      endTime: _dueDate == null || _startTime == null ? null : _endTime,
+      estimateMinutes: TaskFormValidator.parseEstimate(_estimate.text),
+      reminderOffsets: _dueDate == null ? null : _reminderOffsets,
+      repeat: _repeatDirty ? (rule: _repeat) : null,
+      subtasks: widget.task == null
+          ? List<String>.unmodifiable(_subtasks)
+          : const <String>[],
+      seriesScope: seriesScope,
+    );
+  }
+
   Future<void> _save() async {
     final TaskFormErrors errors = TaskFormValidator.validate(
       title: _title.text,
@@ -617,31 +640,35 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
     if (!mounted) {
       return;
     }
+    final TaskDraft edited = _draft();
+    final Task? task = widget.task;
+    TaskSeriesScope? scope;
+    if (task != null &&
+        RepeatRule.parse(task.repeatRule) != null &&
+        edited.changesSeries(
+          title: task.title,
+          description: task.description,
+          categoryId: task.categoryId,
+          priority: task.priority,
+          dueTime: task.dueTime,
+          startTime: task.startTime,
+          endTime: task.endTime,
+          estimateMinutes: task.estimateMinutes,
+          reminderOffsets: task.reminderOffsets,
+          repeatRule: task.repeatRule,
+        )) {
+      scope = await showTaskSeriesScopeDialog(context);
+      if (scope == null || !mounted) {
+        return;
+      }
+    }
     setState(() {
       _errors = const TaskFormErrors();
       _saving = true;
       _failed = false;
     });
 
-    final TaskDraft draft = TaskDraft(
-      title: _title.text,
-      description: _description.text,
-      categoryId: _categoryId,
-      priority: _priority,
-      isImportant: _assessmentDirty ? _important : null,
-      isUrgent: _assessmentDirty ? _urgent : null,
-      dueDate: _dueDate,
-      dueTime: _dueTime,
-      startTime: _dueDate == null ? null : _startTime,
-      endTime: _dueDate == null || _startTime == null ? null : _endTime,
-      estimateMinutes: TaskFormValidator.parseEstimate(_estimate.text),
-      reminderOffsets: _dueDate == null ? null : _reminderOffsets,
-      repeat: _repeatDirty ? (rule: _repeat) : null,
-      subtasks: widget.task == null
-          ? List<String>.unmodifiable(_subtasks)
-          : const <String>[],
-    );
-    final Task? task = widget.task;
+    final TaskDraft draft = _draft(seriesScope: scope);
     final TaskActions actions = ref.read(taskActionsProvider);
     String? savedId = task?.id;
     final bool ok;

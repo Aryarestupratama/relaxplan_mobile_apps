@@ -186,11 +186,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             spacing: space.sm,
             children: <Widget>[
               for (final String q in recent)
-                SearchPill(
-                  label: q,
-                  icon: RbIcons.clock,
-                  onTap: () => _use(q),
-                ),
+                SearchPill(label: q, icon: RbIcons.clock, onTap: () => _use(q)),
             ],
           ),
           SizedBox(height: space.md),

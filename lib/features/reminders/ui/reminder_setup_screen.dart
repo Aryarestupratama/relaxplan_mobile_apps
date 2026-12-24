@@ -268,7 +268,9 @@ class _ReminderSetupScreenState extends ConsumerState<ReminderSetupScreen>
                       message: exactStatus == PermissionCardStatus.active
                           ? AppTexts.exactCardOn
                           : AppTexts.exactCardWhy,
-                      actionLabel: exactInactive ? AppTexts.exactCardOpen : null,
+                      actionLabel: exactInactive
+                          ? AppTexts.exactCardOpen
+                          : null,
                       onAction: exactInactive && !state.busy
                           ? () => unawaited(controller.requestExactAlarms())
                           : null,
@@ -279,7 +281,8 @@ class _ReminderSetupScreenState extends ConsumerState<ReminderSetupScreen>
                     BatteryGuideCard(
                       onOpenBattery: () =>
                           unawaited(controller.openBatterySettings()),
-                      onOpenAppInfo: () => unawaited(controller.openAppDetails()),
+                      onOpenAppInfo: () =>
+                          unawaited(controller.openAppDetails()),
                     ),
                   ],
                   if (state.openFailed) ...<Widget>[

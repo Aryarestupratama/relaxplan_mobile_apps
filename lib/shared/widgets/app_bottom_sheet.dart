@@ -47,31 +47,31 @@ class _SheetFrame extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           if (title != null)
-          Padding(
-            padding: EdgeInsets.only(
-              left: space.screenPadding,
-              right: space.sm,
-            ),
-            child: Row(
-              children: <Widget>[
-                Expanded(
-                  child: Semantics(
-                    header: true,
-                    child: Text(title!, style: context.rbText.h2),
+            Padding(
+              padding: EdgeInsets.only(
+                left: space.screenPadding,
+                right: space.sm,
+              ),
+              child: Row(
+                children: <Widget>[
+                  Expanded(
+                    child: Semantics(
+                      header: true,
+                      child: Text(title!, style: context.rbText.h2),
+                    ),
                   ),
-                ),
-                IconButton(
-                  tooltip: AppTexts.close,
-                  constraints: const BoxConstraints(
-                    minWidth: RbSize.touchTarget,
-                    minHeight: RbSize.touchTarget,
+                  IconButton(
+                    tooltip: AppTexts.close,
+                    constraints: const BoxConstraints(
+                      minWidth: RbSize.touchTarget,
+                      minHeight: RbSize.touchTarget,
+                    ),
+                    onPressed: () => Navigator.of(context).pop(),
+                    icon: Icon(RbIcons.close, color: colors.primary),
                   ),
-                  onPressed: () => Navigator.of(context).pop(),
-                  icon: Icon(RbIcons.close, color: colors.primary),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
           Flexible(child: Builder(builder: builder)),
         ],
       ),

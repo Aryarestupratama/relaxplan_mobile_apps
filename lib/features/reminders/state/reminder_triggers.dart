@@ -44,7 +44,10 @@ final Provider<ReminderTriggers> reminderTriggersProvider =
         debounce: AppConstants.reminderReplanDebounce,
       );
       ref.listen(tasksProvider, (previous, next) => triggers.request());
-      ref.listen(eventRemindersProvider, (previous, next) => triggers.request());
+      ref.listen(
+        eventRemindersProvider,
+        (previous, next) => triggers.request(),
+      );
       ref.listen(settingsProvider, (previous, next) => triggers.request());
       ref.onDispose(triggers.dispose);
       triggers.request();

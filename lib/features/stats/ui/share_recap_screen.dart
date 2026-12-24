@@ -360,9 +360,7 @@ class _ShareRecapScreenState extends ConsumerState<ShareRecapScreen> {
                       title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: text.caption.copyWith(
-                        color: colors.textSecondary,
-                      ),
+                      style: text.caption.copyWith(color: colors.textSecondary),
                     ),
                 ],
               ),
@@ -448,7 +446,9 @@ class _ShareRecapScreenState extends ConsumerState<ShareRecapScreen> {
             CustomPaint(
               size: const Size.square(128),
               painter: DonutPainter(
-                values: <int>[for (final entry in stats.byCategory) entry.value],
+                values: <int>[
+                  for (final entry in stats.byCategory) entry.value,
+                ],
                 fills: <Color>[colors.primary, colors.soft, colors.border],
                 track: colors.surfaceAlt,
                 stroke: 12,
@@ -519,7 +519,9 @@ class _ShareRecapScreenState extends ConsumerState<ShareRecapScreen> {
             CustomPaint(
               size: const Size.square(160),
               painter: DonutPainter(
-                values: <int>[for (final entry in stats.byCategory) entry.value],
+                values: <int>[
+                  for (final entry in stats.byCategory) entry.value,
+                ],
                 fills: fills,
                 track: colors.surfaceAlt,
                 stroke: 18,

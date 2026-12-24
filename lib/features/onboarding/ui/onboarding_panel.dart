@@ -147,11 +147,7 @@ class _OnboardingPanelState extends State<OnboardingPanel>
                   child: FadeTransition(
                     opacity: _scene.drive(
                       CurveTween(
-                        curve: const Interval(
-                          0.4,
-                          0.8,
-                          curve: Curves.easeOut,
-                        ),
+                        curve: const Interval(0.4, 0.8, curve: Curves.easeOut),
                       ),
                     ),
                     child: RepaintBoundary(

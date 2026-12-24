@@ -480,8 +480,7 @@ abstract final class AppTexts {
   static const String seriesDeleteTitle = 'Hapus acara berulang';
   static const String seriesFollowing = 'Ini dan seterusnya';
   static const String seriesAll = 'Semua kemunculan';
-  static String seriesMessage(String date) =>
-      '"Ini" adalah kemunculan $date.';
+  static String seriesMessage(String date) => '"Ini" adalah kemunculan $date.';
   static const String deleteRepeatingTaskBody =
       'Tugas ini dihapus dan pengulangannya berhenti. Kemunculan yang sudah '
       'selesai tetap ada.';
@@ -681,9 +680,8 @@ abstract final class AppTexts {
   static const String homeWeekSleep = 'Tidur';
   static const String homeWeekDone = 'Selesai';
   static const String homeWeekNone = '–';
-  static String homeWeekDuration(int minutes) => minutes < 60
-      ? '${minutes}m'
-      : '${minutes ~/ 60}j ${minutes % 60}m';
+  static String homeWeekDuration(int minutes) =>
+      minutes < 60 ? '${minutes}m' : '${minutes ~/ 60}j ${minutes % 60}m';
   static const String homeFilterEmpty = 'Tidak ada tugas yang cocok.';
   static const String homeCategoryAll = 'Semua';
   static const String homeReschedule = 'Geser';
@@ -840,8 +838,7 @@ abstract final class AppTexts {
   static const String linkSaveAction = 'Simpan tautan';
   static const String linkCancel = 'Batal';
   static const String linkOpenTitle = 'Buka tautan?';
-  static const String linkOpenBody =
-      'Tautan ini akan terbuka di browser.';
+  static const String linkOpenBody = 'Tautan ini akan terbuka di browser.';
   static const String linkOpenAction = 'Buka';
   static const String linkOpenFailed =
       'Tautan belum bisa dibuka. Coba lagi ya.';
@@ -901,8 +898,7 @@ abstract final class AppTexts {
   static const String editRepeatingTaskBody =
       'Tugas ini berulang. Mau mengubah yang mana?';
   static const String repeatScopeAll = 'Semua kemunculan';
-  static const String repeatScopeFollowing =
-      'Kemunculan ini dan seterusnya';
+  static const String repeatScopeFollowing = 'Kemunculan ini dan seterusnya';
   static const String repeatScopeContinue = 'Lanjut';
   static const String deleteTaskTitle = 'Hapus tugas ini?';
   static const String deleteTaskBody =

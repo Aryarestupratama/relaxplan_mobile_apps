@@ -97,6 +97,16 @@ abstract final class TaskRepeat {
     });
   }
 
+  /// ID kemunculan sebelumnya (`from`); null bila tidak ada.
+  static String? previousId(String? repeatRule) {
+    if (repeatRule == null || RepeatRule.parse(repeatRule) == null) {
+      return null;
+    }
+    final Object? from =
+        (jsonDecode(repeatRule) as Map<String, Object?>)['from'];
+    return from is String ? from : null;
+  }
+
   /// Potongan teks yang menandai tugas lanjutan dari [id].
   static String fromMarker(String id) => '"from":${jsonEncode(id)}';
 }

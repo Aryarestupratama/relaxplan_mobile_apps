@@ -92,8 +92,7 @@ class RepeatRule {
     // Batas putaran: sekitar 50 tahun untuk harian.
     for (int i = 0; i < 20000; i++) {
       final DateTime date = switch (freq) {
-        RepeatFreq.daily ||
-        RepeatFreq.weekly => first.add(Duration(days: i)),
+        RepeatFreq.daily || RepeatFreq.weekly => first.add(Duration(days: i)),
         RepeatFreq.monthly => _clamped(first.year, first.month + i, dayOfMonth),
         RepeatFreq.yearly => _clamped(first.year + i, first.month, dayOfMonth),
       };

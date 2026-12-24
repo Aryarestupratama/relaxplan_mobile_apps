@@ -33,17 +33,17 @@ Future<SharePermissionChoice?> showSharePermissionDialog(BuildContext context) {
         actions: <Widget>[
           TextButton(
             key: const Key('share_permission_settings'),
-            onPressed: () => Navigator.of(
-              dialogContext,
-            ).pop(SharePermissionChoice.openSettings),
+            onPressed: () =>
+                Navigator.of(dialogContext)
+                    .pop(SharePermissionChoice.openSettings),
             child: const Text(AppTexts.sharePermissionSettings),
           ),
           TextButton(
             key: const Key('share_permission_share'),
             autofocus: true,
-            onPressed: () => Navigator.of(
-              dialogContext,
-            ).pop(SharePermissionChoice.shareInstead),
+            onPressed: () =>
+                Navigator.of(dialogContext)
+                    .pop(SharePermissionChoice.shareInstead),
             child: const Text(AppTexts.sharePermissionShareInstead),
           ),
         ],

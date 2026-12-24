@@ -71,8 +71,7 @@ final Provider<HomeWeekSummary> homeWeekSummaryProvider =
       return HomeWeekSummary.from(
         monday: WeekStats.mondayOf(today),
         tasks: ref.watch(tasksProvider).value ?? const <Task>[],
-        focus:
-            ref.watch(statsFocusProvider).value ?? const <FocusSession>[],
+        focus: ref.watch(statsFocusProvider).value ?? const <FocusSession>[],
         sleep: ref.watch(sleepLogsProvider).value ?? const <SleepLog>[],
         notes: ref.watch(notesProvider).value ?? const <Note>[],
       );

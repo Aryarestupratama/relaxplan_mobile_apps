@@ -168,10 +168,7 @@ class SearchResultList extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     _Highlighted(a.originalName, terms, text.h3),
-                    Text(
-                      AttachmentLabels.size(a.sizeBytes),
-                      style: text.small,
-                    ),
+                    Text(AttachmentLabels.size(a.sizeBytes), style: text.small),
                   ],
                 ),
               ),
