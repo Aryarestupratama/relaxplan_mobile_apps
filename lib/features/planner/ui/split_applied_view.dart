@@ -168,7 +168,7 @@ class SplitAppliedView extends StatelessWidget {
   }
 }
 
-/// "Batalkan" (tautan bergaris bawah) dan keterangan sisa waktunya.
+/// "Batalkan" (tombol teks tenang) dan keterangan sisa waktunya.
 class _UndoBlock extends StatelessWidget {
   const _UndoBlock({required this.seconds, required this.onUndo});
 
@@ -187,13 +187,11 @@ class _UndoBlock extends StatelessWidget {
           key: const Key('split_undo'),
           style: TextButton.styleFrom(
             minimumSize: const Size(RbSize.touchTarget, RbSize.touchTarget),
-            foregroundColor: colors.primary,
+            foregroundColor: colors.textSecondary,
+            textStyle: text.small.copyWith(fontWeight: FontWeight.w600),
           ),
           onPressed: onUndo,
-          child: Text(
-            AppTexts.splitUndo,
-            style: const TextStyle(decoration: TextDecoration.underline),
-          ),
+          child: const Text(AppTexts.splitUndo),
         ),
         Text.rich(
           key: const Key('split_undo_hint'),
@@ -201,13 +199,7 @@ class _UndoBlock extends StatelessWidget {
             style: text.caption.copyWith(color: colors.textSecondary),
             children: <InlineSpan>[
               const TextSpan(text: AppTexts.splitUndoHintLead),
-              TextSpan(
-                text: AppTexts.splitUndoHintCountdown(seconds),
-                style: TextStyle(
-                  color: colors.primary,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
+              TextSpan(text: AppTexts.splitUndoHintCountdown(seconds)),
               const TextSpan(text: AppTexts.splitUndoHintTail),
             ],
           ),
@@ -254,7 +246,10 @@ class _AppliedList extends StatelessWidget {
                 children: <Widget>[
                   Text(
                     shown[i].title,
-                    style: text.small.copyWith(fontWeight: FontWeight.w600),
+                    style: text.small.copyWith(
+                      color: colors.primary,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                   SizedBox(height: space.xs / 2),
                   Text(

@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
+import 'package:relaxplan/core/theme/rb_radius.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/features/planner/state/split_draft.dart';
 import 'package:relaxplan/features/planner/state/split_state.dart';
 import 'package:relaxplan/features/planner/ui/split_labels.dart';
 import 'package:relaxplan/features/planner/ui/split_status_icon.dart';
 import 'package:relaxplan/shared/widgets/countdown_builder.dart';
-import 'package:relaxplan/shared/widgets/surface_card.dart';
 
 /// "AI belum bisa" (SCR-P17, mockup 17): isian tetap tersimpan; warna
 /// netral. Ikon awan, judul dan pesan rata kiri, kartu "Tugas yang kamu
@@ -93,8 +93,14 @@ class SplitFailureView extends StatelessWidget {
                   ),
                 ],
                 SizedBox(height: space.lg),
-                SurfaceCard(
+                // Kartu datar bertepi tipis, tanpa bayangan (mockup 17).
+                Container(
                   key: const Key('split_input_card'),
+                  padding: EdgeInsets.all(space.cardPadding),
+                  decoration: BoxDecoration(
+                    border: Border.all(color: colors.hairline),
+                    borderRadius: RbRadius.card,
+                  ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
@@ -115,7 +121,7 @@ class SplitFailureView extends StatelessWidget {
                           SplitLabels.approx(draft.minutes),
                         ),
                         key: const Key('split_input_summary'),
-                        style: text.small.copyWith(fontWeight: FontWeight.w600),
+                        style: text.small.copyWith(color: colors.primary),
                       ),
                       SizedBox(height: space.xs),
                       TextButton(

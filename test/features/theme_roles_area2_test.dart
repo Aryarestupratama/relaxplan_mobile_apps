@@ -59,7 +59,7 @@ void main() {
             )
             .any((DecoratedBox b) {
               final Decoration d = b.decoration;
-              return d is BoxDecoration && d.color == c.soft;
+              return d is BoxDecoration && d.color == c.tint;
             });
         expect(found, isTrue);
       });
