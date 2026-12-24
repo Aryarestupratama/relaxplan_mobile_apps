@@ -14,14 +14,15 @@ import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/features/search/data/task_search.dart';
 import 'package:relaxplan/features/search/state/search_providers.dart';
 import 'package:relaxplan/features/search/ui/search_result_list.dart';
+import 'package:relaxplan/features/search/ui/search_widgets.dart';
 import 'package:relaxplan/features/tasks/state/task_list_model.dart';
 import 'package:relaxplan/features/tasks/state/task_providers.dart';
 import 'package:relaxplan/shared/widgets/empty_state.dart';
 import 'package:relaxplan/shared/widgets/error_alert.dart';
 
-/// Pencarian tugas (SCR-P34, FR-P027): isian di atas, hasil di bawahnya
+/// Pencarian dari Beranda (SCR-P34, FR-P027): isian di atas, hasil di bawahnya
 /// langsung saat mengetik. Sepenuhnya lokal, jadi bekerja tanpa internet.
-/// Pencarian catatan dan lampiran menyusul di Fase 3.
+/// Mencakup tugas, catatan, dan lampiran.
 class SearchScreen extends ConsumerStatefulWidget {
   const SearchScreen({super.key});
 
@@ -123,24 +124,24 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                 ],
               ),
             ),
-            if (searching)
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                padding: EdgeInsets.symmetric(horizontal: space.screenPadding),
-                child: Row(
-                  children: <Widget>[
-                    for (final SearchFilter f in SearchFilter.values)
-                      Padding(
-                        padding: EdgeInsets.only(right: space.sm),
-                        child: ChoiceChip(
-                          label: Text(f.label),
-                          selected: _filter == f,
-                          onSelected: (_) => setState(() => _filter = f),
-                        ),
+            // Saringan selalu tampil, juga sebelum mengetik (mockup Pencarian).
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              padding: EdgeInsets.symmetric(horizontal: space.screenPadding),
+              child: Row(
+                children: <Widget>[
+                  for (final SearchFilter f in SearchFilter.values)
+                    Padding(
+                      padding: EdgeInsets.only(right: space.sm),
+                      child: SearchPill(
+                        label: f.label,
+                        selected: _filter == f,
+                        onTap: () => setState(() => _filter = f),
                       ),
-                  ],
-                ),
+                    ),
+                ],
               ),
+            ),
             Expanded(child: searching ? _results() : _start()),
           ],
         ),
@@ -159,7 +160,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         onTap: onTap,
         child: Row(
           children: <Widget>[
-            Icon(icon, color: context.rbColors.primary),
+            SearchIconBox(icon),
             SizedBox(width: space.md),
             Expanded(child: Text(label, style: text.h3)),
             const Icon(RbIcons.chevronRight, size: RbSize.iconSmall),
@@ -185,10 +186,10 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             spacing: space.sm,
             children: <Widget>[
               for (final String q in recent)
-                ActionChip(
-                  avatar: const Icon(RbIcons.clock, size: RbSize.iconSmall),
-                  label: Text(q),
-                  onPressed: () => _use(q),
+                SearchPill(
+                  label: q,
+                  icon: RbIcons.clock,
+                  onTap: () => _use(q),
                 ),
             ],
           ),
@@ -204,12 +205,12 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           () => context.go(AppRoutes.tasksPath(view: AppRoutes.viewList)),
         ),
         shortcut(
-          RbIcons.notePin,
+          RbIcons.navNotes,
           AppTexts.searchTryNotes,
           () => context.go(AppRoutes.notes),
         ),
         shortcut(
-          RbIcons.attachment,
+          RbIcons.terms,
           AppTexts.searchTryPdf,
           () => _use('pdf', SearchFilter.attachments),
         ),

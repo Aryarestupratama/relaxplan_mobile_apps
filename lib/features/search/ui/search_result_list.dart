@@ -9,6 +9,10 @@ import 'package:relaxplan/core/router/app_routes.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
+import 'package:relaxplan/core/theme/rb_size.dart';
+import 'package:relaxplan/core/time/day_clock.dart';
+import 'package:relaxplan/core/time/floating_time.dart';
+import 'package:relaxplan/features/search/ui/search_widgets.dart';
 import 'package:relaxplan/features/attachments/ui/attachment_labels.dart';
 import 'package:relaxplan/features/categories/state/category_providers.dart';
 import 'package:relaxplan/features/notes/state/note_providers.dart';
@@ -21,7 +25,6 @@ import 'package:relaxplan/features/tasks/data/task_values.dart';
 import 'package:relaxplan/features/tasks/ui/task_checkbox.dart';
 import 'package:relaxplan/features/tasks/ui/task_labels.dart';
 import 'package:relaxplan/features/tasks/ui/task_screen_actions.dart';
-import 'package:relaxplan/features/tasks/ui/task_meta_chips.dart';
 import 'package:relaxplan/shared/widgets/surface_card.dart';
 
 /// Saringan hasil pencarian (mockup Pencarian).
@@ -121,33 +124,17 @@ class SearchResultList extends ConsumerWidget {
       ),
     );
 
-    String noteMeta(Note n) => <String>[
-      ?categories[n.categoryId]?.name,
-      TaskLabels.dayShort(n.noteDate),
-    ].join('  ');
-
     final List<Widget Function()> rows = <Widget Function()>[
       if (tasks.isNotEmpty) () => section(AppTexts.tasksTitle, tasks.length),
       for (final Task t in tasks)
         () => card(AppRoutes.taskDetailPath(t.id), <Widget>[
-          Row(
-            children: <Widget>[
-              TaskCheckbox(
-                checked: t.status == TaskStatus.done,
-                label: t.status == TaskStatus.done
-                    ? AppTexts.markNotDone(t.title)
-                    : AppTexts.markDone(t.title),
-                onChanged: () => unawaited(toggleTaskDone(context, ref, t)),
-              ),
-              SizedBox(width: space.sm),
-              Expanded(child: _Highlighted(t.title, terms, text.h3)),
-            ],
-          ),
-          TaskMetaChips(
+          _TaskRow(
             task: t,
             category: categories[t.categoryId],
+            terms: terms,
             clock: clock,
             now: now,
+            onToggleDone: () => unawaited(toggleTaskDone(context, ref, t)),
           ),
         ]),
       if (notes.isNotEmpty)
@@ -155,9 +142,18 @@ class SearchResultList extends ConsumerWidget {
       for (final Note n in notes)
         () => card(AppRoutes.notePath(n.id), <Widget>[
           _Highlighted(n.topic, terms, text.h3),
-          Text(noteMeta(n), style: text.small),
           if ((n.body ?? '').isNotEmpty)
-            _Highlighted(n.body!, terms, text.small, maxLines: 2),
+            _Highlighted(n.body!, terms, text.small, maxLines: 1),
+          SizedBox(height: space.xs),
+          Wrap(
+            spacing: space.md,
+            runSpacing: space.xs,
+            children: <Widget>[
+              if (categories[n.categoryId] case final Category cat)
+                _CategoryLabel(cat),
+              Text(TaskLabels.dayMonth(n.noteDate), style: text.small),
+            ],
+          ),
         ]),
       if (files.isNotEmpty)
         () => section(AppTexts.searchFilterAttachments, files.length),
@@ -165,16 +161,21 @@ class SearchResultList extends ConsumerWidget {
         () => card(AppRoutes.attachmentPath(a.id), <Widget>[
           Row(
             children: <Widget>[
-              Icon(RbIcons.attachment, color: context.rbColors.primary),
-              SizedBox(width: space.sm),
-              Expanded(child: _Highlighted(a.originalName, terms, text.h3)),
+              const SearchIconBox(RbIcons.attachment),
+              SizedBox(width: space.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    _Highlighted(a.originalName, terms, text.h3),
+                    Text(
+                      AttachmentLabels.size(a.sizeBytes),
+                      style: text.small,
+                    ),
+                  ],
+                ),
+              ),
             ],
-          ),
-          Text(
-            '${AttachmentLabels.size(a.sizeBytes)} \u00b7 ${owners[a.ownerId]}',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: text.small,
           ),
         ]),
     ];
@@ -189,6 +190,165 @@ class SearchResultList extends ConsumerWidget {
       ),
       itemCount: rows.length,
       itemBuilder: (BuildContext context, int i) => rows[i](),
+    );
+  }
+}
+
+/// Kartu tugas hasil pencarian: centang, judul, prioritas berbendera, lalu
+/// tanggal dan kategori. Prioritas selalu ditulis (RULE-P052).
+class _TaskRow extends StatelessWidget {
+  const _TaskRow({
+    required this.task,
+    required this.category,
+    required this.terms,
+    required this.clock,
+    required this.now,
+    required this.onToggleDone,
+  });
+
+  final Task task;
+  final Category? category;
+  final List<String> terms;
+  final DayClock clock;
+  final DateTime now;
+  final VoidCallback onToggleDone;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.rbColors;
+    final text = context.rbText;
+    final space = context.rbSpace;
+    final bool isDone = task.status == TaskStatus.done;
+    final String? overdue = TaskLabels.taskOverdue(
+      task,
+      clock: clock,
+      now: now,
+    );
+    final String? dueDate = task.dueDate;
+    final String? dueTime = task.dueTime;
+    final String? dueText =
+        overdue ??
+        (dueDate == null
+            ? null
+            : FloatingTime.daysBetween(clock.displayDate(now), dueDate) == 0
+            ? TaskLabels.due(
+                dueDate: dueDate,
+                dueTime: dueTime,
+                clock: clock,
+                now: now,
+              )
+            : <String>[
+                TaskLabels.dayShort(dueDate),
+                if (dueTime != null) TaskLabels.time(dueTime),
+              ].join(', '));
+    final Widget title = _Highlighted(
+      task.title,
+      terms,
+      isDone
+          ? text.h3.copyWith(
+              decoration: TextDecoration.lineThrough,
+              color: colors.textSecondary,
+            )
+          : text.h3,
+    );
+    final Widget priority = Semantics(
+      label: AppTexts.homePriorityLabel(TaskLabels.priority(task.priority)),
+      excludeSemantics: true,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Icon(
+            RbIcons.flag,
+            size: RbSize.iconSmall,
+            color: colors.priorityStrip(task.priority),
+          ),
+          SizedBox(width: space.xs),
+          Text(TaskLabels.priority(task.priority), style: text.caption),
+        ],
+      ),
+    );
+    // Pada teks besar prioritas turun ke bawah agar judul tidak menyempit.
+    final bool stack = MediaQuery.textScalerOf(context).scale(16) >= 24;
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        TaskCheckbox(
+          checked: isDone,
+          label: isDone
+              ? AppTexts.markNotDone(task.title)
+              : AppTexts.markDone(task.title),
+          onChanged: onToggleDone,
+        ),
+        SizedBox(width: space.xs),
+        Expanded(
+          child: Padding(
+            padding: EdgeInsets.only(top: space.md),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                if (stack) ...<Widget>[
+                  title,
+                  SizedBox(height: space.xs),
+                  priority,
+                ] else
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Expanded(child: title),
+                      SizedBox(width: space.sm),
+                      priority,
+                    ],
+                  ),
+                SizedBox(height: space.xs),
+                Wrap(
+                  spacing: space.md,
+                  runSpacing: space.xs,
+                  children: <Widget>[
+                    if (dueText != null)
+                      Text(
+                        dueText,
+                        style: overdue == null
+                            ? text.small
+                            : text.small.copyWith(
+                                color: colors.warning,
+                                fontWeight: FontWeight.w700,
+                              ),
+                      ),
+                    if (category case final Category cat) _CategoryLabel(cat),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Titik warna dan nama kategori.
+class _CategoryLabel extends StatelessWidget {
+  const _CategoryLabel(this.category);
+
+  final Category category;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        Container(
+          width: RbSize.categoryDot,
+          height: RbSize.categoryDot,
+          decoration: BoxDecoration(
+            color: context.rbColors.categoryDot(category.colorKey),
+            shape: BoxShape.circle,
+          ),
+        ),
+        SizedBox(width: context.rbSpace.xs),
+        Flexible(child: Text(category.name, style: context.rbText.small)),
+      ],
     );
   }
 }
@@ -215,10 +375,7 @@ class _Highlighted extends StatelessWidget {
         spans.add(
           TextSpan(
             text: m[0],
-            style: TextStyle(
-              fontWeight: FontWeight.w800,
-              color: context.rbColors.primary,
-            ),
+            style: const TextStyle(fontWeight: FontWeight.w800),
           ),
         );
         return '';
