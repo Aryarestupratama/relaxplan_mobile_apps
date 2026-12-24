@@ -8,6 +8,9 @@ Prosedur kerja asisten pada setiap sesi. Dibaca sekali per sesi; prompt harian c
 
 ## 1. Hemat token
 
+- `Architecture` 6.x ada di `docs/arch/<nomor>.md`; buka hanya berkas yang dirujuk. OQ di `open-questions.md`, selisih di `selisih-mockup.md` (grep, jangan baca penuh).
+- Berkas Dart panjang: grep dulu, baca potongan yang diubah saja.
+
 - `progress.md`: baca bagian 1 (Status Proyek), baris task yang dikerjakan, dan OQ yang disebut task. Jangan baca `docs/archive/` kecuali perlu menelusuri keputusan lama.
 - `Rules.md`: cari RULE yang relevan dengan Grep (UI: bagian 6; pengingat: bagian 8; AI: bagian 9). Jangan baca penuh.
 - `Architecture`, `Design`, `PRD`, `Schema`: baca hanya bagian yang dirujuk task.
@@ -41,7 +44,7 @@ Task berstatus `Doing` karena menunggu uji founder belum `Done`. Tetap tetapkan 
 ## 4. Mode redesign UI (TASK-P083)
 
 - Satu kelompok = satu layar, atau beberapa layar yang terkait, dari mockup yang diserahkan. Tata letak, komposisi, urutan, dan teks mengikuti mockup; warna, ukuran, dan radius tetap dari token kode (RULE-P050, RULE-P056).
-- Bila mockup memuat fitur yang belum dibangun, atau bertentangan dengan perilaku yang sudah didokumentasikan: **laporkan langsung di obrolan**, jangan membangunnya diam-diam. Catat satu sampai dua kalimat di "Daftar Selisih Mockup" di `progress.md`, dan buat OQ bila perlu keputusan founder.
+- Bila mockup memuat fitur yang belum dibangun, atau bertentangan dengan perilaku yang sudah didokumentasikan: **laporkan langsung di obrolan**, jangan membangunnya diam-diam. Catat satu sampai dua kalimat di `selisih-mockup.md`, dan buat OQ bila perlu keputusan founder.
 - Tampilan yang sudah selaras tidak dirinci di dokumen. Cukup status kelompok dan satu baris Log Sesi.
 - Tanpa fitur di luar PRD (RULE-P003). Ide baru masuk `docs/TODO-LATER.md`.
 - Bila dokumen ambigu atau bertentangan, catat sebagai OQ; jangan menebak (RULE-P006).
@@ -82,7 +85,7 @@ Wajib setiap task:
 Hanya bila perlu:
 - Bagian `Architecture` 6.x: hanya bila struktur kode, rute, tabel Drift, provider, atau dependency berubah. Redesign tampilan murni tidak menulis bagian 6.x baru.
 - `Design`, `PRD`, `Schema`, Postman, docs web: hanya bila perilaku, data, atau endpoint berubah.
-- "Daftar Selisih Mockup" dan OQ: hanya fitur yang belum ada atau yang bertentangan dengan dokumen.
+- `selisih-mockup.md` dan `open-questions.md`: hanya fitur yang belum ada atau yang bertentangan dengan dokumen.
 
 Perawatan `progress.md` agar tetap kecil:
 - Log Sesi: simpan 5 entri terakhir. Saat lebih dari 5, pindahkan sisanya ke `docs/archive/log-sesi-<tanggal>.md` apa adanya.
