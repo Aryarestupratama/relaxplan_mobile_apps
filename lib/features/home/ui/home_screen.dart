@@ -234,16 +234,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           SizedBox(height: space.sm),
           WeekSummaryGrid(summary: ref.watch(homeWeekSummaryProvider)),
           SizedBox(height: space.sectionGap),
-          Row(
+          // Wrap: pada teks besar, tombol turun ke baris berikutnya.
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: <Widget>[
-              Expanded(
-                child: Semantics(
-                  header: true,
-                  child: Text(
-                    AppTexts.homeTodayTitle,
-                    style: context.rbText.h3,
-                  ),
-                ),
+              Semantics(
+                header: true,
+                child: Text(AppTexts.homeTodayTitle, style: context.rbText.h3),
               ),
               if (!blank)
                 TextButton(
