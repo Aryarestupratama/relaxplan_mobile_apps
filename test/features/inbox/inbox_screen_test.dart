@@ -234,7 +234,6 @@ void main() {
       findsOneWidget,
     );
     // Tanpa pengingat tidur, catatan gaya hidup tidak perlu.
-    expect(find.textContaining('bukan layanan medis'), findsNothing);
   });
 
   testWidgets('pukul 01.00 masih bagian hari sebelumnya (jam awal hari)', (
@@ -287,13 +286,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Laporan praktikum'), findsOneWidget);
     expect(find.text('Waktunya istirahat'), findsNothing);
-    expect(find.textContaining('bukan layanan medis'), findsNothing);
 
     await tester.tap(find.text('Istirahat'));
     await tester.pumpAndSettle();
     expect(find.text('Laporan praktikum'), findsNothing);
     expect(find.text('Waktunya istirahat'), findsOneWidget);
-    expect(find.textContaining('bukan layanan medis'), findsOneWidget);
 
     await tester.tap(find.text('Semua'));
     await tester.pumpAndSettle();
@@ -338,7 +335,6 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.textContaining('bukan layanan medis'), findsOneWidget);
   });
 
   testWidgets('ketuk baris menandai dibaca dan membuka Detail tugas', (

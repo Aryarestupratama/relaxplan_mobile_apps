@@ -4,7 +4,6 @@ import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/features/settings/state/pomodoro_values.dart';
 import 'package:relaxplan/features/settings/state/settings_choices.dart';
 import 'package:relaxplan/shared/widgets/app_bottom_sheet.dart';
-import 'package:relaxplan/shared/widgets/lifestyle_note.dart';
 import 'package:relaxplan/shared/widgets/stepper_row.dart';
 
 /// Sheet "Fokus dan jeda" (FR-P023: dapat diatur): empat nilai dengan
@@ -143,8 +142,6 @@ class _PomodoroBodyState extends State<_PomodoroBody> {
               ),
             ),
           ),
-          SizedBox(height: space.md),
-          const LifestyleNote(),
           SizedBox(height: space.md),
           FilledButton(
             key: const Key('pomodoro_save_button'),

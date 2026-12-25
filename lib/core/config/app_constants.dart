@@ -150,10 +150,6 @@ abstract final class AppConstants {
   static const int focusExtraStepMinutes = 5;
   static const int focusExtraMaxMinutes = 60;
 
-  /// Salinan kontak bantuan di `shared_preferences` (tidak sensitif) dan
-  /// daftar bawaan di aset, dipakai sebelum ada salinan (FR-P050).
-  static const String prefCrisisContacts = 'crisis_contacts';
-  static const String crisisFallbackAsset = 'assets/crisis/contacts.json';
 
   /// Penundaan sebelum jadwal pengingat dihitung ulang, agar beberapa
   /// perubahan beruntun digabung (Architecture 6.3).

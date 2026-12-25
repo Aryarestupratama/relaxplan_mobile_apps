@@ -15,7 +15,6 @@ import 'package:relaxplan/features/focus/ui/focus_summary_stats.dart';
 import 'package:relaxplan/features/focus/ui/focus_summary_task_card.dart';
 import 'package:relaxplan/shared/widgets/drawn_check.dart';
 import 'package:relaxplan/shared/widgets/land_in.dart';
-import 'package:relaxplan/shared/widgets/lifestyle_note.dart';
 import 'package:relaxplan/shared/widgets/staggered.dart';
 
 /// Fokus: ringkasan sesi (SCR-P30). Nada hangat tanpa rasa bersalah
@@ -137,11 +136,7 @@ class FocusSummaryView extends ConsumerWidget {
                                 ),
                               ),
                             ),
-                          ] else
-                            Padding(
-                              padding: EdgeInsets.only(top: space.sectionGap),
-                              child: const LifestyleNote(),
-                            ),
+                          ],
                         ],
                       ),
                     ],

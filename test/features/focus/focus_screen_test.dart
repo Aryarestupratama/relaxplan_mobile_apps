@@ -530,7 +530,6 @@ void main() {
     expect(find.text(AppTexts.focusBreakStretchTitle), findsOneWidget);
     expect(find.text(AppTexts.focusBreakEyesTitle), findsOneWidget);
     expect(find.text(AppTexts.focusBreakFree), findsOneWidget);
-    expect(find.text(AppTexts.lifestyleNote), findsNothing);
     expect(find.text('05:00'), findsOneWidget);
     await _dispose(tester);
   });
@@ -605,7 +604,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text(AppTexts.focusBreakDoneTitle), findsOneWidget);
-    expect(find.text(AppTexts.lifestyleNote), findsOneWidget);
     expect(find.byKey(const Key('focus_break_button')), findsNothing);
 
     await tester.tap(find.byKey(const Key('focus_continue_button')));

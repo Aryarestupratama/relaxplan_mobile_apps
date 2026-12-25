@@ -1,12 +1,12 @@
 # Ketentuan penggunaan Relaxplan
 
-Diperbarui: 8 Desember 2026
+Diperbarui: 25 Desember 2026
 
-Relaxplan adalah aplikasi pengatur tugas dan waktu belajar dari Relaxboss. Dengan membuat akun dan memakai Relaxplan, kamu menyetujui ketentuan berikut.
+Relaxplan adalah aplikasi daftar tugas dan jadwal belajar dari Relaxboss. Dengan membuat akun dan memakai Relaxplan, kamu menyetujui ketentuan berikut.
 
-## 1. Bukan layanan medis
+## 1. Penggunaan aplikasi
 
-Relaxplan adalah alat bantu mengatur tugas. Aplikasi ini bukan psikolog, bukan layanan medis, dan tidak memberi diagnosis. Pengingat istirahat dan tidur, bila tersedia, hanyalah saran gaya hidup. Kalau kamu butuh bantuan, hubungi orang terdekat atau tenaga profesional.
+Pakai Relaxplan untuk mencatat tugas, menyusun jadwal, mengatur waktu fokus, dan memasang pengingat sesuai kebutuhanmu.
 
 ## 2. Akunmu
 
@@ -17,7 +17,7 @@ Relaxplan adalah alat bantu mengatur tugas. Aplikasi ini bukan psikolog, bukan l
 
 ## 3. Tugas dan data di HP
 
-Tugas yang kamu buat disimpan di HP-mu dan disalin ke server Relaxboss saat ada internet, supaya bisa dipakai di perangkat lain. Kamu bisa memakai aplikasi tanpa internet; perubahan dikirim nanti. Saat kamu keluar dari akun, tugas di HP itu dihapus, dan salinan yang sudah tersinkron di server tetap ada, jadi muncul lagi saat kamu masuk.
+Tugas yang kamu buat disimpan di HP-mu dan disalin ke server Relaxboss saat ada internet, supaya bisa dipakai di perangkat lain. Kamu bisa memakai aplikasi tanpa internet; perubahan dikirim nanti. Saat kamu keluar dari akun, tugas di HP itu dihapus, dan salinan yang sudah tersinkron di server tetap ada.
 
 ## 4. Pemakaian yang wajar
 
@@ -27,12 +27,12 @@ Tugas yang kamu buat disimpan di HP-mu dan disalin ke server Relaxboss saat ada 
 
 ## 5. Saran AI
 
-Fitur Bagi dengan AI belum tersedia di versi ini. Setelah tersedia, hasilnya berupa saran yang bisa keliru. Saran itu tidak pernah diterapkan otomatis: tugas baru dibuat hanya setelah kamu menekan Terapkan, dan kamu bisa mengubahnya lebih dulu.
+Hasil Bagi dengan AI berupa saran yang bisa keliru. Saran itu tidak diterapkan otomatis: tugas baru dibuat hanya setelah kamu menekan Terapkan, dan kamu bisa mengubahnya lebih dulu.
 
 ## 6. Ketersediaan layanan
 
-Layanan dapat berubah, terhenti sementara, atau berhenti sewaktu-waktu. Kami berusaha menjaganya tetap berjalan, tetapi tidak menjanjikan layanan tanpa gangguan.
+Layanan dapat berubah atau terhenti sementara. Kami berusaha menjaganya tetap berjalan, tetapi tidak menjanjikan layanan tanpa gangguan.
 
 ## 7. Privasi dan perubahan
 
-Cara kami memperlakukan datamu dijelaskan di Kebijakan privasi, yang bisa dibuka dari aplikasi ini. Ketentuan ini dapat diperbarui, dan versi terbaru selalu ada di aplikasi.
+Cara kami memperlakukan datamu dijelaskan di Kebijakan privasi. Ketentuan ini dapat diperbarui, dan versi terbaru selalu ada di aplikasi.

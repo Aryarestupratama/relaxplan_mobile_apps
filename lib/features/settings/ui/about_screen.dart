@@ -8,11 +8,8 @@ import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/shared/widgets/app_logo.dart';
-import 'package:relaxplan/shared/widgets/snack.dart';
 
 /// Tentang Relaxplan (mockup): logo, nama, versi, empat baris tautan.
-/// "Beri nilai" belum berfungsi (OQ-P109); lisensi memakai halaman lisensi
-/// bawaan Flutter.
 class AboutScreen extends ConsumerWidget {
   const AboutScreen({super.key});
 
@@ -98,11 +95,6 @@ class AboutScreen extends ConsumerWidget {
                       applicationName: AppTexts.appName,
                       applicationVersion: version,
                     ),
-                  ),
-                  row(
-                    const Key('about_rate'),
-                    AppTexts.aboutRate,
-                    () => Snack.show(context, AppTexts.settingsSoon),
                     last: true,
                   ),
                 ],

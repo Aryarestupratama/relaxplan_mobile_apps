@@ -20,7 +20,6 @@ import 'package:relaxplan/features/reminders/ui/setup_row.dart';
 import 'package:relaxplan/features/settings/state/settings_providers.dart';
 import 'package:relaxplan/features/settings/ui/bedtime_picker.dart';
 import 'package:relaxplan/features/settings/ui/sleep_saver.dart';
-import 'package:relaxplan/shared/widgets/lifestyle_note.dart';
 import 'package:relaxplan/shared/widgets/surface_card.dart';
 
 /// Penyiapan pengingat (SCR-P07, FR-P011, mockup 7). Kunjungan pertama
@@ -257,8 +256,6 @@ class _ReminderSetupScreenState extends ConsumerState<ReminderSetupScreen>
                         AppTexts.setupSleepHint,
                         style: text.small.copyWith(color: colors.textSecondary),
                       ),
-                      SizedBox(height: space.sm),
-                      const LifestyleNote(),
                     ],
                     SizedBox(height: space.cardGap),
                     PermissionStatusCard(

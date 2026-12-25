@@ -20,7 +20,6 @@ import 'package:relaxplan/features/stats/ui/stats_tiles.dart';
 import 'package:relaxplan/features/sleep/data/sleep_stats.dart';
 import 'package:relaxplan/features/sleep/state/sleep_log_providers.dart';
 import 'package:relaxplan/features/tasks/state/task_providers.dart';
-import 'package:relaxplan/shared/widgets/snack.dart';
 
 /// Statistik: ringkasan (SCR-P39, mockup 43, FR-P033).
 class StatisticsScreen extends ConsumerStatefulWidget {
@@ -38,7 +37,6 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
   bool _month = false;
   int _monthOffset = 0;
 
-  void _soon() => Snack.show(context, AppTexts.settingsSoon);
 
   /// Rata-rata tidur, atau "–" bila periode itu belum ada catatan.
   static String _sleepValue(int? minutes) =>
@@ -204,7 +202,6 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
                 ),
                 now: now,
                 sleepValue: _sleepValue(monthSleep),
-                onSoon: _soon,
                 onSleep: () => unawaited(
                   context.push(
                     AppRoutes.statsSleepPath(month: true, offset: _monthOffset),
@@ -254,7 +251,7 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
                     icon: RbIcons.check,
                     label: AppTexts.statsDoneShort,
                     value: '${stats.done}',
-                    onTap: _soon,
+                    onTap: null,
                   ),
                   (
                     key: const Key('stats_metric_focus'),

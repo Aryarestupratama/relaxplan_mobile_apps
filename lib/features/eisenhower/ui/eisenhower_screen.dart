@@ -225,32 +225,6 @@ class _EisenhowerScreenState extends ConsumerState<EisenhowerScreen> {
             icon: const Icon(RbIcons.add, size: RbSize.iconSmall),
             label: Text(AppTexts.quadrantAdd(_name(q))),
           ),
-          if (q == Quadrant.doNow && tasks.length >= 3)
-            Padding(
-              padding: EdgeInsets.only(top: space.md),
-              child: SurfaceCard(
-                color: colors.tint,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Row(
-                      children: <Widget>[
-                        const Icon(RbIcons.ai, size: RbSize.iconSmall),
-                        SizedBox(width: space.sm),
-                        Text(AppTexts.heavyDayTitle, style: text.h3),
-                      ],
-                    ),
-                    Text(AppTexts.heavyDayBody(2), style: text.small),
-                    SizedBox(height: space.sm),
-                    OutlinedButton(
-                      onPressed: () =>
-                          Snack.show(context, AppTexts.settingsSoon),
-                      child: const Text(AppTexts.heavyDayAction),
-                    ),
-                  ],
-                ),
-              ),
-            ),
           TextButton(
             key: const Key('open_importance'),
             onPressed: () => showImportanceSheet(context),

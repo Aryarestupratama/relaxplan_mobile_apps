@@ -27,7 +27,6 @@ import 'package:relaxplan/features/settings/state/settings_providers.dart';
 import 'package:relaxplan/shared/widgets/app_segmented_control.dart';
 import 'package:relaxplan/shared/widgets/empty_state.dart';
 import 'package:relaxplan/shared/widgets/error_alert.dart';
-import 'package:relaxplan/shared/widgets/lifestyle_note.dart';
 import 'package:relaxplan/shared/widgets/snack.dart';
 
 /// Notifikasi (SCR-P33, FR-P027): riwayat pengingat lokal 30 hari terakhir
@@ -298,7 +297,6 @@ class _InboxScreenState extends ConsumerState<InboxScreen>
   Widget _buildList(List<InboxItem> shown, DateTime now, DayClock dayClock) {
     final space = context.rbSpace;
     final text = context.rbText;
-    final bool hasSleep = shown.any((InboxItem item) => item.isSleep);
     final List<InboxGroup> groups = InboxGroup.build(shown, now, dayClock);
 
     final List<Widget> children = <Widget>[];
@@ -334,14 +332,6 @@ class _InboxScreenState extends ConsumerState<InboxScreen>
           ),
         );
       }
-    }
-    if (hasSleep) {
-      children.add(
-        Padding(
-          padding: EdgeInsets.only(bottom: space.cardGap),
-          child: const LifestyleNote(),
-        ),
-      );
     }
     children.add(
       Padding(

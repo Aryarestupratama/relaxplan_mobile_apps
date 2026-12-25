@@ -15,7 +15,6 @@ import 'package:relaxplan/features/auth/ui/sign_up_screen.dart';
 import 'package:relaxplan/features/auth/ui/splash_screen.dart';
 import 'package:relaxplan/features/auth/ui/verify_email_screen.dart';
 import 'package:relaxplan/features/categories/ui/categories_screen.dart';
-import 'package:relaxplan/features/crisis/ui/crisis_contacts_screen.dart';
 import 'package:relaxplan/features/focus/ui/focus_screen.dart';
 import 'package:relaxplan/features/home/ui/home_screen.dart';
 import 'package:relaxplan/features/inbox/ui/inbox_screen.dart';
@@ -39,11 +38,8 @@ import 'package:relaxplan/features/search/ui/task_search_screen.dart';
 import 'package:relaxplan/features/eisenhower/ui/eisenhower_screen.dart';
 import 'package:relaxplan/features/kanban/ui/kanban_screen.dart';
 import 'package:relaxplan/features/settings/ui/about_screen.dart';
-import 'package:relaxplan/features/settings/ui/change_password_screen.dart';
-import 'package:relaxplan/features/settings/ui/feedback_screen.dart';
 import 'package:relaxplan/features/settings/ui/help_screen.dart';
 import 'package:relaxplan/features/settings/ui/priority_method_screen.dart';
-import 'package:relaxplan/features/settings/ui/edit_profile_screen.dart';
 import 'package:relaxplan/features/settings/ui/settings_screen.dart';
 import 'package:relaxplan/features/settings/ui/sleep_settings_screen.dart';
 import 'package:relaxplan/features/settings/ui/theme_screen.dart';
@@ -137,10 +133,6 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const LegalScreen(kind: LegalKind.privacy),
       ),
       GoRoute(
-        path: AppRoutes.crisisContacts,
-        builder: (context, state) => const CrisisContactsScreen(),
-      ),
-      GoRoute(
         path: AppRoutes.reminderScreen,
         builder: (context, state) =>
             ReminderScreen(taskId: state.pathParameters['id'] ?? ''),
@@ -162,20 +154,8 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const AboutScreen(),
       ),
       GoRoute(
-        path: AppRoutes.feedback,
-        builder: (context, state) => const FeedbackScreen(),
-      ),
-      GoRoute(
         path: AppRoutes.help,
         builder: (context, state) => const HelpScreen(),
-      ),
-      GoRoute(
-        path: AppRoutes.changePassword,
-        builder: (context, state) => const ChangePasswordScreen(),
-      ),
-      GoRoute(
-        path: AppRoutes.editProfile,
-        builder: (context, state) => const EditProfileScreen(),
       ),
       GoRoute(
         path: AppRoutes.events,

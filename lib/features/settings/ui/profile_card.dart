@@ -37,8 +37,8 @@ class ProfileCard extends StatelessWidget {
     final String initials = initialsOf(name);
 
     return Semantics(
-      button: true,
-      hint: AppTexts.settingsEditProfile,
+      button: onEdit != null,
+      hint: onEdit == null ? null : AppTexts.settingsEditProfile,
       child: InkWell(
         key: const Key('profile_edit'),
         onTap: onEdit,
@@ -80,12 +80,14 @@ class ProfileCard extends StatelessWidget {
                   ],
                 ),
               ),
+              if (onEdit != null) ...<Widget>[
               SizedBox(width: space.sm),
               Icon(
                 RbIcons.chevronRight,
                 size: RbSize.iconSmall,
                 color: colors.textMuted,
               ),
+              ],
             ],
           ),
         ),

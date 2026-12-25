@@ -148,10 +148,8 @@ Widget _app(_FakeActions actions, {Stream<SettingsRow>? settings}) {
         AppRoutes.help,
         AppRoutes.about,
         AppRoutes.categorySettings,
-        AppRoutes.editProfile,
         AppRoutes.terms,
         AppRoutes.privacy,
-        AppRoutes.crisisContacts,
         AppRoutes.deleteAccount,
       ])
         GoRoute(
@@ -205,31 +203,10 @@ void main() {
     expect(find.text('04.00'), findsOneWidget);
     expect(find.text(AppTexts.settingsDefaultViewRow), findsOneWidget);
     expect(find.text(AppTexts.deleteAccountAction), findsOneWidget);
-    expect(find.text(AppTexts.crisisTitle), findsOneWidget);
     expect(find.text('D'), findsOneWidget);
     expect(find.text(AppTexts.settingsFooter('0.1.0')), findsOneWidget);
     expect(find.byKey(const Key('profile_edit')), findsOneWidget);
     expect(find.text(AppTexts.settingsHelpRow), findsOneWidget);
-  });
-
-  testWidgets('baris mockup 36 yang belum berfungsi memberi kabar ramah', (
-    tester,
-  ) async {
-    _useTallScreen(tester);
-    final _FakeActions actions = _FakeActions();
-    await tester.pumpWidget(_app(actions));
-    await tester.pumpAndSettle();
-
-    for (final String label in <String>[AppTexts.settingsHealthRow]) {
-      await tester.ensureVisible(find.text(label));
-      await tester.tap(find.text(label));
-      await tester.pump();
-      expect(find.text(AppTexts.settingsSoon), findsOneWidget, reason: label);
-      ScaffoldMessenger.of(tester.element(find.byType(Scaffold).first))
-          .hideCurrentSnackBar();
-      await tester.pumpAndSettle();
-    }
-    expect(actions.calls, isEmpty);
   });
 
   testWidgets('baris Tampilan jadwal membuka sheet dan menyimpan pilihan', (
@@ -279,17 +256,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('layar:${AppRoutes.help}'), findsOneWidget);
-  });
-
-  testWidgets('Ubah profil membuka layar Ubah profil', (tester) async {
-    _useTallScreen(tester);
-    await tester.pumpWidget(_app(_FakeActions()));
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.byKey(const Key('profile_edit')));
-    await tester.pumpAndSettle();
-
-    expect(find.text('layar:${AppRoutes.editProfile}'), findsOneWidget);
   });
 
   testWidgets('baris Kategori saya membuka layarnya', (tester) async {
@@ -419,7 +385,6 @@ void main() {
     await tester.tap(find.text(AppTexts.settingsFocusRow));
     await tester.pumpAndSettle();
 
-    expect(find.text(AppTexts.lifestyleNote), findsOneWidget);
     await tester.tap(find.byKey(const Key('pomodoro_focus_increase')));
     await tester.tap(find.byKey(const Key('pomodoro_short_decrease')));
     await tester.tap(find.byKey(const Key('pomodoro_cycles_increase')));
@@ -570,17 +535,6 @@ void main() {
 
     expect(find.text(AppTexts.settingsLoadFailed), findsOneWidget);
     expect(find.text(AppTexts.retry), findsOneWidget);
-  });
-
-  testWidgets('baris Kontak bantuan membuka layarnya', (tester) async {
-    _useTallScreen(tester);
-    await tester.pumpWidget(_app(_FakeActions()));
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.text(AppTexts.crisisTitle));
-    await tester.pumpAndSettle();
-
-    expect(find.text('layar:${AppRoutes.crisisContacts}'), findsOneWidget);
   });
 
   testWidgets(

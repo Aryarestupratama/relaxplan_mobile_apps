@@ -20,7 +20,7 @@ void main() {
   test('hari tanpa tugas: kalimat tenang (mockup 7)', () {
     expect(
       HomeLabels.affirmation(done: 0, total: 0),
-      'Hari yang tenang. Mulai dari satu langkah kecil.',
+      'Jadwalmu masih lapang. Tambahkan tugas pertama.',
     );
   });
 

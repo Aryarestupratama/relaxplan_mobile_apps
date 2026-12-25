@@ -54,12 +54,6 @@ class SettingsScreen extends ConsumerWidget {
     }
   }
 
-  /// Baris dari mockup 36 yang belum punya fitur (OQ-P94): hanya memberi
-  /// kabar ramah, tanpa mengubah data.
-  void _soon(BuildContext context) {
-    Snack.show(context, AppTexts.settingsSoon);
-  }
-
   Future<void> _saveFailed(BuildContext context) async {
     if (context.mounted) {
       Snack.show(context, AppTexts.settingsSaveFailed);
@@ -169,7 +163,6 @@ class SettingsScreen extends ConsumerWidget {
               if (session is SignedIn) ...<Widget>[
                 ProfileCard(
                   profile: session.profile,
-                  onEdit: () => unawaited(context.push(AppRoutes.editProfile)),
                 ),
                 divider,
                 SizedBox(height: space.lg),
@@ -220,13 +213,6 @@ class SettingsScreen extends ConsumerWidget {
                       row.pomodoroShortBreakMinutes,
                     ),
                     onTap: () => unawaited(_editPomodoro(context, ref, row)),
-                  ),
-                  SettingsTile(
-                    plain: true,
-                    icon: RbIcons.water,
-                    title: AppTexts.settingsHealthRow,
-                    subtitle: AppTexts.settingsHealthValue,
-                    onTap: () => _soon(context),
                   ),
                 ],
               ),
@@ -313,13 +299,6 @@ class SettingsScreen extends ConsumerWidget {
                     title: AppTexts.settingsDayStartRow,
                     value: AppTexts.settingsDayStartValue(row.dayStartHour),
                     onTap: () => unawaited(_editDayStart(context, ref, row)),
-                  ),
-                  SettingsTile(
-                    plain: true,
-                    icon: RbIcons.crisis,
-                    title: AppTexts.crisisTitle,
-                    onTap: () =>
-                        unawaited(context.push(AppRoutes.crisisContacts)),
                   ),
                   SettingsTile(
                     plain: true,

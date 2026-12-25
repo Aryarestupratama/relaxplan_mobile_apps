@@ -56,7 +56,7 @@ abstract final class AppTexts {
   static const String feedbackSend = 'Kirim masukan';
 
   // Bantuan dan umpan balik (naskah awal, OQ-P108).
-  static const String helpTitle = 'Bantuan & umpan balik';
+  static const String helpTitle = 'Bantuan';
   static const String helpIntro = 'Ada yang bingung? Cari jawabannya di sini.';
   static const String helpFaqHeading = 'Pertanyaan umum';
   static const String helpContactHeading = 'Hubungi kami';
@@ -151,10 +151,6 @@ abstract final class AppTexts {
   static const String quadrantScheduleHint = 'Penting, belum mendesak';
   static const String quadrantQuickHint = 'Mendesak, kurang penting';
   static const String quadrantReduceHint = 'Kurang penting, belum mendesak';
-  static const String heavyDayTitle = 'Hari berat?';
-  static String heavyDayBody(int n) =>
-      'Fokus ke $n tugas ini dulu, sisanya bisa digeser.';
-  static const String heavyDayAction = 'Bagi dengan AI';
   static String quadrantAdd(String name) => 'Tambah ke $name';
   static String quadrantMove(String title) => 'Pindahkan tugas: $title';
   static String quadrantMoved(String name) => 'Dipindah ke $name.';
@@ -332,7 +328,7 @@ abstract final class AppTexts {
   static const String focusStart = 'Mulai fokus';
   static const String focusStop = 'Hentikan sesi';
   static const String focusRunningHint =
-      'Pelan-pelan saja, kamu sedang melangkah.';
+      'Terus lanjutkan, progresmu bertambah.';
   static const String focusStartFailed = 'Belum bisa memulai. Coba lagi, ya.';
   static const String focusStopFailed =
       'Belum bisa menyimpan sesi. Coba lagi, ya.';
@@ -671,7 +667,7 @@ abstract final class AppTexts {
   static const String homeTabEmptyDone = 'Belum ada yang selesai hari ini.';
   static const String homeAffirmationStart = 'Mulai dari satu langkah kecil.';
   static const String homeAffirmationCalm =
-      'Hari yang tenang. Mulai dari satu langkah kecil.';
+      'Jadwalmu masih lapang. Tambahkan tugas pertama.';
   static const String homeAffirmationProgress =
       'Kamu sudah melangkah jauh hari ini.';
   static const String homeAffirmationAllDone =
@@ -1049,7 +1045,6 @@ abstract final class AppTexts {
   static const String settingsGroupDisplay = 'Tampilan & tugas';
   static const String settingsGroupAccount = 'Akun';
   static const String settingsGroupOther = 'Lainnya';
-  static const String settingsSoon = 'Fitur ini segera hadir, ya.';
   static const String settingsEditProfile = 'Ubah profil';
   static const String profileChangePhoto = 'Ganti foto';
   static const String profileFullName = 'Nama lengkap';
@@ -1063,8 +1058,6 @@ abstract final class AppTexts {
   static const String profileMajorHint = 'Contoh: Teknik Kimia';
   static const String profileChangePassword = 'Ubah kata sandi';
   static const String profileSave = 'Simpan perubahan';
-  static const String settingsHealthRow = 'Kebiasaan sehat';
-  static const String settingsHealthValue = 'Segera hadir';
   static const String settingsThemeRow = 'Tema';
   static const String settingsPriorityRow = 'Cara menilai prioritas';
   static const String settingsPriorityValue = 'Prioritas biasa';
@@ -1081,7 +1074,7 @@ abstract final class AppTexts {
   static const String themeMint = 'Mint';
   static const String themeSky = 'Langit';
   static const String themePeach = 'Persik';
-  static const String settingsHelpRow = 'Bantuan & umpan balik';
+  static const String settingsHelpRow = 'Bantuan';
   static const String settingsNotificationsRow = 'Notifikasi';
   static const String settingsNotificationsOn = 'Aktif';
   static const String settingsNotificationsOff = 'Mati';
@@ -1117,27 +1110,6 @@ abstract final class AppTexts {
   static const String settingsAboutBody = 'Satu akun dengan Relaxboss.';
   static String settingsAboutVersion(String version) => 'Versi $version';
 
-  // Kontak bantuan (TASK-P054, SCR-P21). Catatan gaya hidup dari bank teks
-  // Design (FR-P050, RULE-P046).
-  static const String crisisTitle = 'Kontak bantuan';
-  static const String crisisIntro =
-      'Kalau kamu butuh teman bicara atau bantuan, hubungi kontak di bawah '
-      'ini. Kamu tidak harus menghadapinya sendirian.';
-  static const String crisisCall = 'Telepon';
-  static const String crisisOpenWeb = 'Buka situs';
-  static const String crisisDummyLabel =
-      'Contoh sementara, bukan kontak yang sebenarnya.';
-  static const String crisisLoadFailed = 'Kontak bantuan belum bisa dibuka.';
-  static String crisisExtensionHint(String extension) =>
-      'Setelah tersambung, tekan $extension bila tidak otomatis.';
-  static String crisisCallFailed(String phone) =>
-      'Aplikasi telepon tidak bisa dibuka. Hubungi $phone secara manual.';
-  static String crisisWebFailed(String url) =>
-      'Situs tidak bisa dibuka. Alamatnya: $url';
-  static const String lifestyleNote =
-      'Ini saran gaya hidup, bukan layanan medis atau diagnosis. Kalau kamu '
-      'butuh bantuan, hubungi orang terdekat atau tenaga profesional.';
-
   // Perbarui aplikasi (TASK-P023, SCR-P22).
   static const String updateTitle = 'Perbarui aplikasi';
   static const String updateMessage =
@@ -1169,7 +1141,7 @@ abstract final class AppTexts {
   static const String onboardingNext = 'Lanjut';
   static const String onboardingCreateAccount = 'Buat akun';
   static const String onboardingHaveAccount = 'Saya sudah punya akun';
-  static const String onboardingTasksTitle = 'Atur tugas, tetap tenang.';
+  static const String onboardingTasksTitle = 'Atur tugas, beres tepat waktu.';
   static const String onboardingTasksBody =
       'Semua tugas kuliah dan organisasimu ada di satu tempat, '
       'tanpa bikin pusing.';
@@ -1178,13 +1150,13 @@ abstract final class AppTexts {
       'Masukkan tugas dan batas waktunya. $appName membagi progresnya per '
       'hari, kamu tinggal klik Terapkan.';
   static const String onboardingFocusTitle =
-      'Fokus sebentar, istirahat dengan tenang';
+      'Fokus penuh, jeda terjadwal';
   static const String onboardingFocusBody =
       'Timer Pomodoro mengingatkan kamu minum air dan meregangkan badan. '
       'Hanya mengingatkan, tidak pernah memaksa.';
   static const String onboardingRestTitle = 'Tidurmu juga penting';
   static const String onboardingRestBody =
-      'Kami mengingatkanmu untuk istirahat dengan lembut, tanpa menghakimi.';
+      'Pengingat datang tepat waktu supaya tidak ada yang terlewat.';
 
   // Isi contoh pada ilustrasi Onboarding (TASK-P083, mockup O1 s.d. O4).
   // Dekoratif: tidak dibaca TalkBack dan bukan data pengguna.
@@ -1919,7 +1891,7 @@ abstract final class AppTexts {
       '${statsMonths[date.month - 1]}';
 
   // Rekap minggu (SCR-P42, mockup 44, FR-P033).
-  static const String recapTitleQuiet = 'Minggu ini boleh berjalan pelan';
+  static const String recapTitleQuiet = 'Minggu ini masih lapang';
   static const String recapDoneLabel = 'tugas selesai';
   static const String recapNone = 'Belum ada tugas selesai minggu ini.';
   static String recapDetail(int n, List<String> parts) =>
@@ -1971,7 +1943,7 @@ abstract final class AppTexts {
   static const String sharePermissionShareInstead = 'Bagikan saja';
   static const String shareOthers = 'Lainnya';
   static const String shareAppName = 'Relaxplan';
-  static const String shareTagline = 'Atur tugas, tetap tenang.';
+  static const String shareTagline = 'Atur tugas, beres tepat waktu.';
   static const String shareStyleTitle = 'Gaya kartu';
   static const List<String> shareStyles = <String>[
     'Ringkas',

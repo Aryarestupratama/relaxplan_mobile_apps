@@ -121,7 +121,6 @@ void main() {
     expect(find.byKey(const Key('sleep_conflict_hint_switch')), findsOneWidget);
     expect(find.text(AppTexts.sleepConflictHintRow), findsOneWidget);
     // RULE-P046, FR-P050.
-    expect(find.text(AppTexts.lifestyleNote), findsOneWidget);
   });
 
   testWidgets('saklar pengingat jam tidur memanggil aksi', (tester) async {
@@ -294,21 +293,6 @@ void main() {
 
     expect(find.text(AppTexts.settingsLoadFailed), findsOneWidget);
     expect(find.byKey(const Key('sleep_reminder_switch')), findsNothing);
-  });
-
-  testWidgets('Atur akhir pekan memberi kabar segera hadir (OQ-P96)', (
-    tester,
-  ) async {
-    _tall(tester);
-    final _Actions actions = _Actions();
-    await tester.pumpWidget(_app(actions));
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.byKey(const Key('sleep_weekend_row')));
-    await tester.pump();
-
-    expect(find.text(AppTexts.sleepWeekendRow), findsOneWidget);
-    expect(find.text(AppTexts.settingsSoon), findsOneWidget);
   });
 
   testWidgets('menampilkan jam bangun dan pratinjau pesan (mockup 26)', (

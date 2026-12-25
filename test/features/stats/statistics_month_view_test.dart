@@ -24,7 +24,6 @@ Future<void> _pump(WidgetTester tester, MonthStats stats) async {
             child: StatisticsMonthView(
               stats: stats,
               now: DateTime(2026, 12, 15),
-              onSoon: () {},
             ),
           ),
         ),

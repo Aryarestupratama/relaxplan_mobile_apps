@@ -4,7 +4,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:relaxplan/core/api/api_providers.dart';
 import 'package:relaxplan/core/router/app_routes.dart';
-import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_theme.dart';
 import 'package:relaxplan/features/settings/ui/about_screen.dart';
 
@@ -47,15 +46,4 @@ void main() {
     expect(find.text('layar:${AppRoutes.privacy}'), findsOneWidget);
   });
 
-  testWidgets('Beri nilai memberi kabar ramah', (tester) async {
-    tester.view.physicalSize = const Size(800, 2400);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(_app());
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.byKey(const Key('about_rate')));
-    await tester.pump();
-    expect(find.text(AppTexts.settingsSoon), findsOneWidget);
-  });
 }

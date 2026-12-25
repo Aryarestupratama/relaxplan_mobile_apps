@@ -27,16 +27,4 @@ void main() {
     expect(find.text(AppTexts.faqThemeA), findsNothing);
   });
 
-  testWidgets('Email dukungan memberi kabar ramah', (tester) async {
-    tester.view.physicalSize = const Size(800, 2400);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(
-      MaterialApp(theme: RbTheme.light(), home: const HelpScreen()),
-    );
-
-    await tester.tap(find.byKey(const Key('help_email')));
-    await tester.pump();
-    expect(find.text(AppTexts.settingsSoon), findsOneWidget);
-  });
 }

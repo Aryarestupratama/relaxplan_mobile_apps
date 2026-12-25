@@ -1,11 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
-import 'package:relaxplan/core/router/app_routes.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
-import 'package:relaxplan/shared/widgets/snack.dart';
 
 /// Bantuan & umpan balik (mockup): pertanyaan umum yang bisa dibuka dan
 /// ditutup, plus dua jalur menghubungi kami. Jalur menghubungi belum
@@ -27,8 +24,6 @@ class _HelpScreenState extends State<HelpScreen> {
     (AppTexts.faqSleepQ, AppTexts.faqSleepA),
     (AppTexts.faqDeleteQ, AppTexts.faqDeleteA),
   ];
-
-  void _soon() => Snack.show(context, AppTexts.settingsSoon);
 
   @override
   Widget build(BuildContext context) {
@@ -77,41 +72,6 @@ class _HelpScreenState extends State<HelpScreen> {
       );
     }
 
-    Widget contact(
-      Key key,
-      IconData icon,
-      String title,
-      String hint,
-      VoidCallback onTap,
-    ) => Column(
-      children: <Widget>[
-        InkWell(
-          key: key,
-          onTap: onTap,
-          child: Padding(
-            padding: EdgeInsets.symmetric(vertical: space.sm),
-            child: Row(
-              children: <Widget>[
-                Icon(icon, size: RbSize.iconSmall),
-                SizedBox(width: space.md),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Text(title, style: text.h3),
-                      Text(hint, style: text.small),
-                    ],
-                  ),
-                ),
-                const Icon(RbIcons.chevronRight, size: RbSize.iconSmall),
-              ],
-            ),
-          ),
-        ),
-        Divider(height: 1, color: colors.hairline),
-      ],
-    );
-
     return Scaffold(
       appBar: AppBar(),
       body: SafeArea(
@@ -131,26 +91,6 @@ class _HelpScreenState extends State<HelpScreen> {
             ),
             SizedBox(height: space.sm),
             for (int i = 0; i < _faq.length; i++) faq(i),
-            SizedBox(height: space.lg),
-            Semantics(
-              header: true,
-              child: Text(AppTexts.helpContactHeading, style: text.h3),
-            ),
-            SizedBox(height: space.sm),
-            contact(
-              const Key('help_feedback'),
-              RbIcons.feedback,
-              AppTexts.helpFeedback,
-              AppTexts.helpFeedbackHint,
-              () => context.push(AppRoutes.feedback),
-            ),
-            contact(
-              const Key('help_email'),
-              RbIcons.mail,
-              AppTexts.helpEmail,
-              AppTexts.helpEmailAddress,
-              _soon,
-            ),
           ],
         ),
       ),

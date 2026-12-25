@@ -99,7 +99,6 @@ flutter:
   # Teks hukum (RULE-P054) dan daftar kontak bantuan bawaan (FR-P050).
   assets:
     - assets/texts/
-    - assets/crisis/
     - assets/illustrations/
     - assets/brand/
 

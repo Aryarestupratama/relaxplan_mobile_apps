@@ -25,8 +25,6 @@ abstract final class AppRoutes {
   static const String terms = '/legal/terms';
   static const String privacy = '/legal/privacy';
 
-  /// Kontak bantuan (SCR-P21, FR-P050): terbuka di semua keadaan sesi.
-  static const String crisisContacts = '/crisis-contacts';
 
   /// Penyiapan pengingat (SCR-P07). `setup` hanya dipakai sekali setelah
   /// masuk (diarahkan router); `reminders` membukanya lagi dari Pengaturan
@@ -40,21 +38,14 @@ abstract final class AppRoutes {
   /// Pengaturan (SCR-P18, FR-P051).
   static const String settings = '/settings';
 
-  /// Ubah profil (sub-layar SCR-P18, mockup 39); baru halaman, belum menyimpan
-  /// (OQ-P25, OQ-P97).
-  static const String editProfile = '/settings/profile';
 
   /// Tentang Relaxplan.
   static const String about = '/settings/about';
 
-  /// Kirim masukan (hanya tampilan, OQ-P108).
-  static const String feedback = '/settings/feedback';
 
   /// Bantuan dan umpan balik (hanya tampilan, OQ-P108).
   static const String help = '/settings/help';
 
-  /// Ubah kata sandi (hanya tampilan, OQ-P107).
-  static const String changePassword = '/settings/password';
 
   /// Kategori saya (mockup 40 dan 41, FR-P034).
   static const String categorySettings = '/settings/categories';

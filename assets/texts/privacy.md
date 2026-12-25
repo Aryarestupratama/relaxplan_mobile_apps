@@ -1,6 +1,6 @@
 # Kebijakan privasi Relaxplan
 
-Diperbarui: 18 Desember 2026
+Diperbarui: 25 Desember 2026
 
 Halaman ini menjelaskan data apa yang disimpan Relaxplan dan bagaimana data itu diperlakukan, dengan bahasa sehari-hari.
 
@@ -28,12 +28,8 @@ Agar tugasmu bisa dipakai di perangkat lain, salinannya disimpan di server Relax
 
 ## 5. Bagi dengan AI
 
-Fitur Bagi dengan AI belum tersedia di versi ini. Setelah tersedia, fitur itu akan memakai penyedia AI pihak ketiga (Groq) yang servernya berada di luar Indonesia. Hanya isian formulirnya yang dikirim, dan hanya setelah kamu menekan tombolnya: nama tugas, kategori, tanggal, waktu per hari, hari yang dilewati, dan catatan. Daftar tugas lain tidak dikirim. Kamu akan diminta persetujuan terlebih dulu, dan teks ini akan diperbarui sebelum fitur itu dibuka.
+Saat kamu memakai Bagi dengan AI, isian formulirnya diproses oleh penyedia AI pihak ketiga (Groq) yang servernya berada di luar Indonesia: nama tugas, kategori, tanggal, waktu per hari, hari yang dilewati, dan catatan. Daftar tugas lain tidak dikirim, dan kamu diminta persetujuan terlebih dulu.
 
 ## 6. Menghapus akun
 
 Kamu bisa menghapus akun kapan saja dari aplikasi dengan memasukkan kata sandimu. Akun yang sama dipakai di semua produk Relaxboss, termasuk Relaxplan, jadi semua datamu di produk-produk itu ikut terhapus permanen dan tidak bisa dikembalikan. Salinan di cadangan basis data server bisa masih ada sampai masa simpan cadangan berakhir.
-
-## 7. Bukan layanan medis
-
-Relaxplan memberi saran gaya hidup, bukan layanan medis atau diagnosis.

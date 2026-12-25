@@ -30,7 +30,6 @@ String? authRedirect({
   const Set<String> publicRoutes = <String>{
     AppRoutes.terms,
     AppRoutes.privacy,
-    AppRoutes.crisisContacts,
   };
 
   switch (session) {

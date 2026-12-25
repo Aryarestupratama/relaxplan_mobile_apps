@@ -14,7 +14,6 @@ import 'package:relaxplan/features/settings/ui/sleep_reminder_card.dart';
 import 'package:relaxplan/features/settings/ui/sleep_saver.dart';
 import 'package:relaxplan/features/settings/ui/sleep_timing_card.dart';
 import 'package:relaxplan/shared/widgets/error_alert.dart';
-import 'package:relaxplan/shared/widgets/lifestyle_note.dart';
 import 'package:relaxplan/shared/widgets/snack.dart';
 
 /// Pengaturan tidur dan istirahat (SCR-P31, FR-P025, FR-P050): jam tidur,
@@ -131,8 +130,6 @@ class SleepSettingsScreen extends ConsumerWidget {
                           row.bedtime,
                           row.sleepTargetMinutes,
                         ),
-                        onWeekendTap: () =>
-                            Snack.show(context, AppTexts.settingsSoon),
                         onBedtimeChanged: (String value) => unawaited(
                           SleepSaver.saveBedtime(context, ref, value),
                         ),
@@ -201,8 +198,6 @@ class SleepSettingsScreen extends ConsumerWidget {
                           ),
                         ),
                       ),
-                      SizedBox(height: space.sectionGap),
-                      const LifestyleNote(),
                     ],
                   ),
                 ),

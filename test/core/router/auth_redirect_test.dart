@@ -104,16 +104,6 @@ void main() {
     );
   });
 
-  test('kontak bantuan dapat dibuka di semua keadaan sesi', () {
-    for (final SessionState session in <SessionState>[
-      const SignedOut(),
-      const SignedIn(_unverified),
-      const SignedIn(_verified),
-    ]) {
-      expect(_go(session, AppRoutes.crisisContacts), isNull);
-    }
-  });
-
   test('Onboarding tertunda: tamu dibawa ke slide lebih dulu', () {
     String? go(String location) => authRedirect(
       session: const SignedOut(),
@@ -126,10 +116,9 @@ void main() {
     expect(go(AppRoutes.signUp), AppRoutes.onboarding);
     expect(go(AppRoutes.splash), AppRoutes.onboarding);
     expect(go(AppRoutes.onboarding), isNull);
-    // Teks hukum dan Kontak bantuan tetap terbuka.
+    // Teks hukum tetap terbuka.
     expect(go(AppRoutes.terms), isNull);
     expect(go(AppRoutes.privacy), isNull);
-    expect(go(AppRoutes.crisisContacts), isNull);
   });
 
   test('Onboarding selesai: slide tidak dibuka lagi', () {

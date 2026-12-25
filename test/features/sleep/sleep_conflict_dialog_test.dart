@@ -69,8 +69,6 @@ void main() {
       find.text(AppTexts.sleepConflictBody('22.30')),
       findsOneWidget,
     );
-    // RULE-P046: layar yang menyentuh tidur memuat catatan gaya hidup.
-    expect(find.text(AppTexts.lifestyleNote), findsOneWidget);
   });
 
   testWidgets('tiga kartu pilihan, tombol Terapkan, dan Kembali tampil', (

@@ -13,7 +13,7 @@ typedef StatsMetric = ({
   IconData icon,
   String label,
   String value,
-  VoidCallback onTap,
+  VoidCallback? onTap,
 });
 
 /// Deretan angka ringkasan bergaris pemisah; dipakai tampilan Minggu ini dan

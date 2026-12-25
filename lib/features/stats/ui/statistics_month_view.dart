@@ -17,7 +17,6 @@ class StatisticsMonthView extends StatelessWidget {
   const StatisticsMonthView({
     required this.stats,
     required this.now,
-    required this.onSoon,
     this.sleepValue = '–',
     this.onFocus,
     this.onSleep,
@@ -26,15 +25,13 @@ class StatisticsMonthView extends StatelessWidget {
 
   final MonthStats stats;
   final DateTime now;
-  final VoidCallback onSoon;
-
   /// Teks rata-rata tidur bulan yang tampil.
   final String sleepValue;
 
-  /// Membuka rincian Waktu fokus; bawaan "segera hadir" ([onSoon]).
+  /// Membuka rincian Waktu fokus; null berarti tidak bisa diketuk.
   final VoidCallback? onFocus;
 
-  /// Membuka rincian Tidur & istirahat; bawaan "segera hadir" ([onSoon]).
+  /// Membuka rincian Tidur & istirahat; null berarti tidak bisa diketuk.
   final VoidCallback? onSleep;
 
   bool get _isCurrent =>
@@ -55,21 +52,21 @@ class StatisticsMonthView extends StatelessWidget {
               icon: RbIcons.check,
               label: AppTexts.statsDone,
               value: '${stats.done}',
-              onTap: onSoon,
+              onTap: null,
             ),
             (
               key: const Key('stats_month_metric_focus'),
               icon: RbIcons.focus,
               label: AppTexts.statsFocus,
               value: AppTexts.statsDuration(stats.focusSeconds),
-              onTap: onFocus ?? onSoon,
+              onTap: onFocus,
             ),
             (
               key: const Key('stats_month_metric_sleep'),
               icon: RbIcons.sleep,
               label: AppTexts.statsSleep,
               value: sleepValue,
-              onTap: onSleep ?? onSoon,
+              onTap: onSleep,
             ),
           ],
         ),
