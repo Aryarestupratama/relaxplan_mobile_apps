@@ -60,6 +60,7 @@ import 'package:relaxplan/shared/widgets/app_bottom_sheet.dart';
 import 'package:relaxplan/shared/widgets/app_confirm_dialog.dart';
 import 'package:relaxplan/shared/widgets/date_time_pill.dart';
 import 'package:relaxplan/shared/widgets/error_alert.dart';
+import 'package:relaxplan/shared/widgets/time_wheel_dialog.dart';
 
 /// Hasil formulir tugas yang ditutup dengan sukses.
 enum TaskFormOutcome { created, updated, deleted }
@@ -384,7 +385,7 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
     final TimeOfDay initial = current == null
         ? TimeOfDay.fromDateTime(ref.read(clockProvider)())
         : TimeOfDay(hour: current.hour, minute: current.minute);
-    final TimeOfDay? picked = await showTimePicker(
+    final TimeOfDay? picked = await showTimeWheel(
       context: context,
       initialTime: initial,
     );

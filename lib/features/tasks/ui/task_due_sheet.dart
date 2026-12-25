@@ -15,6 +15,7 @@ import 'package:relaxplan/features/tasks/ui/repeat_field.dart';
 import 'package:relaxplan/features/tasks/ui/task_labels.dart';
 import 'package:relaxplan/features/tasks/ui/task_reminder_options.dart';
 import 'package:relaxplan/shared/widgets/app_bottom_sheet.dart';
+import 'package:relaxplan/shared/widgets/time_wheel_dialog.dart';
 
 /// Hasil sheet Tenggat dan pengingat. [offsets] null berarti mengikuti
 /// pengaturan global (OQ-P77). [repeatChanged] benar bila pengguna mengubah
@@ -105,7 +106,7 @@ class _TaskDueSheetState extends ConsumerState<_TaskDueSheet> {
     final TimeOfDay initial = current == null
         ? TimeOfDay.fromDateTime(ref.read(clockProvider)())
         : TimeOfDay(hour: current.hour, minute: current.minute);
-    final TimeOfDay? picked = await showTimePicker(
+    final TimeOfDay? picked = await showTimeWheel(
       context: context,
       initialTime: initial,
     );

@@ -5,6 +5,7 @@ import 'package:relaxplan/core/theme/rb_radius.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/core/time/floating_time.dart';
 import 'package:relaxplan/features/tasks/ui/task_labels.dart';
+import 'package:relaxplan/shared/widgets/time_wheel_dialog.dart';
 
 /// Kolom jam di panel atur ulang pratinjau (mockup 15): label di atas,
 /// kotak bertepi berisi jam ("08.00") dan panah bawah. Ketukan membuka
@@ -25,7 +26,7 @@ class SplitTimeField extends StatelessWidget {
 
   Future<void> _pick(BuildContext context) async {
     final ({int hour, int minute})? parsed = FloatingTime.parseTime(value);
-    final TimeOfDay? picked = await showTimePicker(
+    final TimeOfDay? picked = await showTimeWheel(
       context: context,
       initialTime: TimeOfDay(
         hour: parsed?.hour ?? 8,

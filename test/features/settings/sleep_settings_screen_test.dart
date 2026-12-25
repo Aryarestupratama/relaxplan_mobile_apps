@@ -258,13 +258,13 @@ void main() {
 
     await tester.tap(find.byKey(const Key('sleep_bedtime_pill')));
     await tester.pumpAndSettle();
-    expect(find.byType(TimePickerDialog), findsOneWidget);
+    expect(find.byKey(const Key('time_wheel_dialog')), findsOneWidget);
 
     // Ketuk di luar dialog (penghalang) menutupnya tanpa pilihan.
     await tester.tapAt(const Offset(2, 2));
     await tester.pumpAndSettle();
 
-    expect(find.byType(TimePickerDialog), findsNothing);
+    expect(find.byKey(const Key('time_wheel_dialog')), findsNothing);
     expect(actions.calls, isEmpty);
   });
 

@@ -22,6 +22,7 @@ import 'package:relaxplan/features/tasks/ui/repeat_field.dart';
 import 'package:relaxplan/features/tasks/ui/task_labels.dart';
 import 'package:relaxplan/shared/widgets/app_chip.dart';
 import 'package:relaxplan/shared/widgets/snack.dart';
+import 'package:relaxplan/shared/widgets/time_wheel_dialog.dart';
 
 /// Layar penuh tambah atau ubah acara (mockup "Acara baru").
 abstract final class EventFormSheet {
@@ -124,7 +125,7 @@ class _EventFormState extends ConsumerState<_EventForm> {
 
   Future<void> _pickTime() async {
     final ({int hour, int minute})? current = FloatingTime.parseTime(_time);
-    final TimeOfDay? picked = await showTimePicker(
+    final TimeOfDay? picked = await showTimeWheel(
       context: context,
       initialTime: current == null
           ? TimeOfDay.fromDateTime(ref.read(clockProvider)())
