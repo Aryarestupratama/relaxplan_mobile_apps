@@ -3,71 +3,84 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:relaxplan/core/db/app_database.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
-import 'package:relaxplan/core/theme/rb_icons.dart';
 import 'package:relaxplan/core/theme/rb_radius.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/features/categories/state/category_providers.dart';
-import 'package:relaxplan/shared/widgets/surface_card.dart';
 
-/// Baris angka ringkasan (tugas selesai, waktu fokus, rata-rata tidur);
-/// dipakai tampilan Minggu ini dan Bulan ini.
-class StatsMetricTile extends StatelessWidget {
-  const StatsMetricTile({
-    required this.icon,
-    required this.tint,
-    required this.label,
-    required this.value,
-    required this.onTap,
-    super.key,
-  });
+/// Satu angka ringkasan pada [StatsMetricRow].
+typedef StatsMetric = ({
+  Key key,
+  IconData icon,
+  String label,
+  String value,
+  VoidCallback onTap,
+});
 
-  final IconData icon;
-  final Color tint;
-  final String label;
-  final String value;
-  final VoidCallback onTap;
+/// Deretan angka ringkasan bergaris pemisah; dipakai tampilan Minggu ini dan
+/// Bulan ini (mockup 43).
+class StatsMetricRow extends StatelessWidget {
+  const StatsMetricRow({required this.items, super.key});
+
+  final List<StatsMetric> items;
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.rbColors;
+    final text = context.rbText;
     final space = context.rbSpace;
-    return Padding(
-      padding: EdgeInsets.only(bottom: space.sm),
-      child: SurfaceCard(
-        onTap: onTap,
-        child: Row(
-          children: <Widget>[
-            Container(
-              padding: EdgeInsets.all(space.sm),
-              decoration: BoxDecoration(
-                color: tint,
-                borderRadius: RbRadius.card,
-              ),
-              child: Icon(icon, color: context.rbColors.primary),
-            ),
-            SizedBox(width: space.md),
-            Expanded(child: Text(label, style: context.rbText.small)),
-            Text(value, style: context.rbText.h3),
-            SizedBox(width: space.sm),
-            const Icon(RbIcons.chevronRight),
-          ],
+
+    return Column(
+      children: <Widget>[
+        Divider(height: 1, color: colors.border),
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              for (final (int i, StatsMetric m) in items.indexed) ...<Widget>[
+                if (i > 0) VerticalDivider(width: 1, color: colors.border),
+                Expanded(
+                  child: Semantics(
+                    button: true,
+                    child: InkWell(
+                      key: m.key,
+                      onTap: m.onTap,
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(vertical: space.md),
+                        child: Column(
+                          children: <Widget>[
+                            Icon(
+                              m.icon,
+                              size: RbSize.iconSmall,
+                              color: colors.primary,
+                            ),
+                            SizedBox(height: space.xs),
+                            FittedBox(child: Text(m.value, style: text.h3)),
+                            Text(
+                              m.label,
+                              textAlign: TextAlign.center,
+                              style: text.caption,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
         ),
-      ),
+        Divider(height: 1, color: colors.border),
+      ],
     );
   }
 }
 
-/// Kartu "Berdasarkan kategori": bar bersegmen dan daftar jumlah.
+/// "Berdasarkan kategori": bar bersegmen dan daftar jumlah (mockup 43).
 class StatsCategoryCard extends ConsumerWidget {
-  const StatsCategoryCard({
-    required this.entries,
-    this.flat = false,
-    super.key,
-  });
+  const StatsCategoryCard({required this.entries, super.key});
 
   final List<MapEntry<String?, int>> entries;
-
-  /// Tanpa kartu dan ikon kategori, baris dipisah garis (mockup 43).
-  final bool flat;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -76,7 +89,7 @@ class StatsCategoryCard extends ConsumerWidget {
     final space = context.rbSpace;
     final Map<String, Category> map = ref.watch(categoryMapProvider);
 
-    final Widget content = Column(
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         Text(AppTexts.statsPerCategory, style: text.h3),
@@ -99,11 +112,9 @@ class StatsCategoryCard extends ConsumerWidget {
         ),
         for (final (int i, MapEntry<String?, int> entry)
             in entries.indexed) ...<Widget>[
-          if (flat && i > 0) Divider(height: 1, color: colors.border),
+          if (i > 0) Divider(height: 1, color: colors.border),
           Padding(
-            padding: flat
-                ? EdgeInsets.symmetric(vertical: space.md)
-                : EdgeInsets.only(top: space.md),
+            padding: EdgeInsets.symmetric(vertical: space.md),
             child: Row(
               children: <Widget>[
                 Container(
@@ -117,15 +128,6 @@ class StatsCategoryCard extends ConsumerWidget {
                   ),
                 ),
                 SizedBox(width: space.sm),
-                if (!flat) ...<Widget>[
-                  Icon(
-                    map[entry.key] == null
-                        ? RbIcons.uncategorized
-                        : RbIcons.category(map[entry.key]!.iconKey),
-                    size: RbSize.iconSmall,
-                  ),
-                  SizedBox(width: space.sm),
-                ],
                 Expanded(
                   child: Text(
                     map[entry.key]?.name ?? AppTexts.statsNoCategory,
@@ -139,6 +141,5 @@ class StatsCategoryCard extends ConsumerWidget {
         ],
       ],
     );
-    return flat ? content : SurfaceCard(child: content);
   }
 }

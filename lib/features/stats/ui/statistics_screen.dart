@@ -247,47 +247,40 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
                 Text(AppTexts.statsEncourage, style: text.small),
               ],
               SizedBox(height: space.lg),
-              Divider(height: 1, color: colors.border),
-              IntrinsicHeight(
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: <Widget>[
-                    _metric(
-                      const Key('stats_metric_done'),
-                      icon: RbIcons.check,
-                      label: AppTexts.statsDoneShort,
-                      value: '${stats.done}',
-                      onTap: _soon,
+              StatsMetricRow(
+                items: <StatsMetric>[
+                  (
+                    key: const Key('stats_metric_done'),
+                    icon: RbIcons.check,
+                    label: AppTexts.statsDoneShort,
+                    value: '${stats.done}',
+                    onTap: _soon,
+                  ),
+                  (
+                    key: const Key('stats_metric_focus'),
+                    icon: RbIcons.focus,
+                    label: AppTexts.statsFocusShort,
+                    value: AppTexts.statsDuration(stats.focusSeconds),
+                    onTap: () => unawaited(
+                      context.push(AppRoutes.statsFocusPath(offset: _offset)),
                     ),
-                    VerticalDivider(width: 1, color: colors.border),
-                    _metric(
-                      const Key('stats_metric_focus'),
-                      icon: RbIcons.focus,
-                      label: AppTexts.statsFocusShort,
-                      value: AppTexts.statsDuration(stats.focusSeconds),
-                      onTap: () => unawaited(
-                        context.push(AppRoutes.statsFocusPath(offset: _offset)),
-                      ),
+                  ),
+                  (
+                    key: const Key('stats_metric_sleep'),
+                    icon: RbIcons.sleep,
+                    label: AppTexts.statsSleepShort,
+                    value: _sleepValue(weekSleep),
+                    onTap: () => unawaited(
+                      context.push(AppRoutes.statsSleepPath(offset: _offset)),
                     ),
-                    VerticalDivider(width: 1, color: colors.border),
-                    _metric(
-                      const Key('stats_metric_sleep'),
-                      icon: RbIcons.sleep,
-                      label: AppTexts.statsSleepShort,
-                      value: _sleepValue(weekSleep),
-                      onTap: () => unawaited(
-                        context.push(AppRoutes.statsSleepPath(offset: _offset)),
-                      ),
-                    ),
-                  ],
-                ),
+                  ),
+                ],
               ),
-              Divider(height: 1, color: colors.border),
               SizedBox(height: space.xl),
               _chart(stats, today),
               if (stats.byCategory.isNotEmpty) ...<Widget>[
                 SizedBox(height: space.xl),
-                StatsCategoryCard(entries: stats.byCategory, flat: true),
+                StatsCategoryCard(entries: stats.byCategory),
               ],
               SizedBox(height: space.lg),
               Divider(height: 1, color: colors.border),
@@ -311,43 +304,6 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
               Divider(height: 1, color: colors.border),
             ],
           ],
-        ),
-      ),
-    );
-  }
-
-  /// Satu dari tiga angka ringkasan di bawah judul (mockup 43).
-  Widget _metric(
-    Key key, {
-    required IconData icon,
-    required String label,
-    required String value,
-    required VoidCallback onTap,
-  }) {
-    final text = context.rbText;
-    final space = context.rbSpace;
-
-    return Expanded(
-      child: Semantics(
-        button: true,
-        child: InkWell(
-          key: key,
-          onTap: onTap,
-          child: Padding(
-            padding: EdgeInsets.symmetric(vertical: space.md),
-            child: Column(
-              children: <Widget>[
-                Icon(
-                  icon,
-                  size: RbSize.iconSmall,
-                  color: context.rbColors.primary,
-                ),
-                SizedBox(height: space.xs),
-                FittedBox(child: Text(value, style: text.h3)),
-                Text(label, textAlign: TextAlign.center, style: text.caption),
-              ],
-            ),
-          ),
         ),
       ),
     );

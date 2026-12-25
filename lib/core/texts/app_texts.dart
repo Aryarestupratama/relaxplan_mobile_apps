@@ -1793,12 +1793,6 @@ abstract final class AppTexts {
       '${statsMonthNames[month.month - 1]} ${month.year}';
   static const String statsPreviousMonth = 'Bulan sebelumnya';
   static const String statsNextMonth = 'Bulan berikutnya';
-  static const String statsMonthWarm = 'Bulan yang hangat.';
-  static String statsMonthPraiseNow(int n, int day) =>
-      'Sudah $n tugas kamu selesaikan sampai tanggal $day. '
-      'Terus pelan-pelan ya.';
-  static String statsMonthPraisePast(int n, String month) =>
-      '$n tugas kamu selesaikan sepanjang $month. Terus pelan-pelan ya.';
   static String statsMonthUp(int n, String previous) =>
       'Naik $n dari $previous';
   static const String statsMonthPerWeek = 'Tugas selesai per minggu';
@@ -1815,12 +1809,6 @@ abstract final class AppTexts {
   static const String statsMonthLegend = 'Ada tugas selesai';
   static String statsMonthDayLabel(int day, String month, bool done) =>
       done ? '$day $month, ada tugas selesai' : '$day $month';
-  static const String statsMonthHighlights = 'Sorotan bulan ini';
-  static String statsBestWeek(String week) => 'Minggu terbaikmu: $week';
-  static String statsBestWeekBody(int tasks, int focusSeconds) =>
-      '$tasks tugas dan ${statsDuration(focusSeconds)} fokus';
-  static const String statsLongestFocus = 'Sesi fokus terpanjang';
-  static String statsLongestFocusBody(int minutes) => '$minutes menit';
 
   // Rincian Waktu fokus (mockup Waktu fokus, FR-P033).
   static String focusTimeTotal(bool month) =>
@@ -1833,6 +1821,17 @@ abstract final class AppTexts {
   static const String focusTimePerDay = 'Fokus per hari';
   static const String focusTimePerWeek = 'Fokus per minggu';
   static String focusTimeWeekShort(int index) => 'M${index + 1}';
+
+  /// Angka ringkas di atas batang: "45m", "1j", "1j20".
+  static String focusTimeBarValue(int seconds) {
+    final int minutes = seconds ~/ 60;
+    if (minutes < 60) {
+      return '${minutes}m';
+    }
+    final int rest = minutes % 60;
+    return '${minutes ~/ 60}j${rest == 0 ? '' : rest}';
+  }
+
   static String focusTimeBarLabel(String label, int seconds) =>
       '$label: ${statsDuration(seconds)}';
   static String focusTimeLong(int seconds) {
@@ -1852,25 +1851,14 @@ abstract final class AppTexts {
   static String focusTimeWindow(int start) =>
       '${start.toString().padLeft(2, '0')}–'
       '${(start + 3).toString().padLeft(2, '0')}';
-  static String focusTimeBestWindow(String part) =>
-      'Kamu paling fokus di $part hari. Coba jadwalkan tugas berat di jam '
-      'itu.';
-  static const List<String> focusTimeDayParts = <String>[
-    'pagi',
-    'pagi',
-    'siang',
-    'sore',
-    'malam',
-    'malam',
-  ];
+  static String focusTimeBestWindow(String range) =>
+      'Paling fokus di $range. Coba jadwalkan tugas berat di jam itu.';
   static String focusTimeWindowTotal(String range, int seconds) => seconds == 0
       ? 'Belum ada sesi fokus di jam $range.'
       : 'Di jam $range kamu fokus ${focusTimeLong(seconds)}.';
   static const String focusTimePerTask = 'Per tugas';
   static String focusTimeTaskCaption(String title, int seconds) =>
       '$title – ${statsDuration(seconds)}';
-  static const String focusTimeThanks =
-      'Setiap sesi kecil itu berarti. Terima kasih sudah bertahan.';
 
   // Statistik, Tidur & istirahat (mockup Tidur & istirahat, FR-P033).
   static const String sleepStatsTitle = 'Tidur & istirahat';

@@ -88,11 +88,12 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('09–12'), findsOneWidget);
-    expect(find.text(AppTexts.focusTimeBestWindow('pagi')), findsOneWidget);
+    expect(find.text(AppTexts.focusTimeBestWindow('09–12')), findsOneWidget);
     expect(find.text(AppTexts.focusTimePerTask), findsOneWidget);
-    expect(find.text('Olah data – 1j 45m'), findsOneWidget);
-    expect(find.text('Proposal – 30m'), findsOneWidget);
-    expect(find.text(AppTexts.focusTimeThanks), findsOneWidget);
+    expect(find.text('Olah data'), findsOneWidget);
+    expect(find.text('1j 45m'), findsOneWidget);
+    expect(find.text('Proposal'), findsOneWidget);
+    expect(find.text('30m'), findsOneWidget);
   });
 
   testWidgets('memilih jendela jam lain mengganti kalimat jam', (tester) async {

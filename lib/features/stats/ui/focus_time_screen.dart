@@ -16,10 +16,8 @@ import 'package:relaxplan/features/stats/state/focus_stats.dart';
 import 'package:relaxplan/features/stats/state/stats_providers.dart';
 import 'package:relaxplan/features/stats/state/week_stats.dart';
 import 'package:relaxplan/features/tasks/state/task_providers.dart';
-import 'package:relaxplan/shared/widgets/app_chip.dart';
 import 'package:relaxplan/shared/widgets/app_segmented_control.dart';
 import 'package:relaxplan/shared/widgets/progress_bar.dart';
-import 'package:relaxplan/shared/widgets/surface_card.dart';
 
 /// Rincian Waktu fokus (mockup Waktu fokus, FR-P033): total, fokus per hari
 /// (per minggu pada tab bulan), jam paling fokus, dan fokus per tugas, dari
@@ -120,23 +118,23 @@ class _FocusTimeScreenState extends ConsumerState<FocusTimeScreen> {
               ..._taskCards(stats, tasks),
             ],
             SizedBox(height: space.lg),
-            SurfaceCard(
-              key: const Key('focus_time_thanks'),
-              color: colors.softMint,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(AppTexts.focusTimeThanks, style: text.body),
-                  SizedBox(height: space.md),
-                  SizedBox(
-                    width: double.infinity,
-                    child: FilledButton(
-                      key: const Key('focus_time_start'),
-                      onPressed: () => unawaited(context.push(AppRoutes.focus)),
-                      child: const Text(AppTexts.focusStart),
+            Divider(height: 1, color: colors.border),
+            InkWell(
+              key: const Key('focus_time_start'),
+              onTap: () => unawaited(context.push(AppRoutes.focus)),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(
+                  minHeight: RbSize.settingsRowHeight,
+                ),
+                child: Row(
+                  children: <Widget>[
+                    const Icon(RbIcons.play, size: RbSize.iconSmall),
+                    SizedBox(width: space.md),
+                    Expanded(
+                      child: Text(AppTexts.focusStart, style: text.body),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ],
@@ -212,7 +210,7 @@ class _FocusTimeScreenState extends ConsumerState<FocusTimeScreen> {
     final colors = context.rbColors;
     final text = context.rbText;
     final space = context.rbSpace;
-    return SurfaceCard(
+    return KeyedSubtree(
       key: const Key('focus_time_total'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -259,7 +257,7 @@ class _FocusTimeScreenState extends ConsumerState<FocusTimeScreen> {
     String label(int i) =>
         _month ? AppTexts.focusTimeWeekShort(i) : AppTexts.statsDays[i];
 
-    return SurfaceCard(
+    return KeyedSubtree(
       key: const Key('focus_time_chart'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -322,7 +320,9 @@ class _FocusTimeScreenState extends ConsumerState<FocusTimeScreen> {
           children: <Widget>[
             FittedBox(
               child: Text(
-                future || seconds == 0 ? '–' : AppTexts.statsDuration(seconds),
+                future || seconds == 0
+                    ? '–'
+                    : AppTexts.focusTimeBarValue(seconds),
                 style: text.caption,
               ),
             ),
@@ -337,7 +337,7 @@ class _FocusTimeScreenState extends ConsumerState<FocusTimeScreen> {
                         height: space.lg,
                         decoration: BoxDecoration(
                           border: Border.all(color: rb.border),
-                          borderRadius: RbRadius.pill,
+                          borderRadius: RbRadius.input,
                         ),
                       )
                     // Batang tumbuh dari 0 (350 ms); bila datanya berganti,
@@ -356,7 +356,7 @@ class _FocusTimeScreenState extends ConsumerState<FocusTimeScreen> {
                               height: h,
                               decoration: BoxDecoration(
                                 color: rb.primary,
-                                borderRadius: RbRadius.pill,
+                                borderRadius: RbRadius.input,
                               ),
                             ),
                       ),
@@ -375,33 +375,31 @@ class _FocusTimeScreenState extends ConsumerState<FocusTimeScreen> {
     final text = context.rbText;
     final space = context.rbSpace;
     final String range = AppTexts.focusTimeWindow(focusWindowStarts[selected]);
-    return SurfaceCard(
+    return KeyedSubtree(
       key: const Key('focus_time_hours'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Text(AppTexts.focusTimeHours, style: text.h3),
           SizedBox(height: space.md),
-          Wrap(
-            spacing: space.sm,
-            runSpacing: space.sm,
-            children: <Widget>[
-              for (int i = 0; i < focusWindowStarts.length; i++)
-                AppChip(
-                  key: Key('focus_time_window_$i'),
-                  label: AppTexts.focusTimeWindow(focusWindowStarts[i]),
-                  selected: i == selected,
-                  onTap: () => setState(() => _window = i),
-                ),
-            ],
-          ),
+          for (int row = 0; row < focusWindowStarts.length; row += 3)
+            Padding(
+              padding: EdgeInsets.only(top: row == 0 ? 0 : space.sm),
+              child: Row(
+                spacing: space.sm,
+                children: <Widget>[
+                  for (int i = row; i < row + 3; i++)
+                    Expanded(child: _windowBox(i, selected: i == selected)),
+                ],
+              ),
+            ),
           SizedBox(height: space.md),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
               ExcludeSemantics(
                 child: Icon(
-                  RbIcons.bestDay,
+                  RbIcons.ai,
                   size: RbSize.iconSmall,
                   color: colors.primary,
                 ),
@@ -410,9 +408,7 @@ class _FocusTimeScreenState extends ConsumerState<FocusTimeScreen> {
               Expanded(
                 child: Text(
                   selected == stats.bestWindow
-                      ? AppTexts.focusTimeBestWindow(
-                          AppTexts.focusTimeDayParts[selected],
-                        )
+                      ? AppTexts.focusTimeBestWindow(range)
                       : AppTexts.focusTimeWindowTotal(
                           range,
                           stats.perWindow[selected],
@@ -424,6 +420,58 @@ class _FocusTimeScreenState extends ConsumerState<FocusTimeScreen> {
             ],
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _windowBox(int index, {required bool selected}) {
+    final colors = context.rbColors;
+    final text = context.rbText;
+    final space = context.rbSpace;
+    final Color ink = selected ? colors.onPrimary : colors.primary;
+
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: Material(
+        color: selected ? colors.primary : colors.surfaceAlt,
+        borderRadius: RbRadius.card,
+        child: InkWell(
+          key: Key('focus_time_window_$index'),
+          borderRadius: RbRadius.card,
+          onTap: () => setState(() => _window = index),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: RbSize.touchTarget),
+            child: Padding(
+              padding: EdgeInsets.all(space.xs),
+              child: Center(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      if (selected) ...<Widget>[
+                        Icon(
+                          RbIcons.check,
+                          size: RbSize.iconStatus,
+                          color: ink,
+                        ),
+                        SizedBox(width: space.xs),
+                      ],
+                      Text(
+                        AppTexts.focusTimeWindow(focusWindowStarts[index]),
+                        style: text.small.copyWith(
+                          color: ink,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -450,37 +498,45 @@ class _FocusTimeScreenState extends ConsumerState<FocusTimeScreen> {
         child: Text(AppTexts.focusTimePerTask, style: text.h3),
       ),
       SizedBox(height: space.md),
-      for (final MapEntry<String, int> row in rows)
+      for (final (int i, MapEntry<String, int> row)
+          in rows.indexed) ...<Widget>[
+        if (i > 0) Divider(height: 1, color: context.rbColors.border),
         Padding(
-          padding: EdgeInsets.only(bottom: space.sm),
-          child: SurfaceCard(
-            key: Key('focus_time_task_${row.key}'),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(
+          key: Key('focus_time_task_${row.key}'),
+          padding: EdgeInsets.symmetric(vertical: space.md),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              ExcludeSemantics(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Expanded(
+                      child: Text(
+                        titles[row.key]!,
+                        style: text.small.copyWith(fontWeight: FontWeight.w700),
+                      ),
+                    ),
+                    SizedBox(width: space.sm),
+                    Text(
+                      AppTexts.statsDuration(row.value),
+                      style: text.caption,
+                    ),
+                  ],
+                ),
+              ),
+              SizedBox(height: space.sm),
+              ProgressBar(
+                value: row.value / top,
+                semanticsLabel: AppTexts.focusTimeTaskCaption(
                   titles[row.key]!,
-                  style: text.small.copyWith(fontWeight: FontWeight.w700),
+                  row.value,
                 ),
-                SizedBox(height: space.sm),
-                ProgressBar(
-                  value: row.value / top,
-                  semanticsLabel: AppTexts.focusTimeTaskCaption(
-                    titles[row.key]!,
-                    row.value,
-                  ),
-                ),
-                SizedBox(height: space.xs),
-                ExcludeSemantics(
-                  child: Text(
-                    AppTexts.focusTimeTaskCaption(titles[row.key]!, row.value),
-                    style: text.caption,
-                  ),
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
+      ],
     ];
   }
 }

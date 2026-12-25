@@ -44,7 +44,7 @@ MonthStats _stats(List<({DateTime day, String? categoryId})> done) =>
     );
 
 void main() {
-  testWidgets('menampilkan ringkasan, kalender, dan sorotan', (tester) async {
+  testWidgets('menampilkan ringkasan, angka, dan kalender', (tester) async {
     await _pump(
       tester,
       _stats(<({DateTime day, String? categoryId})>[
@@ -55,22 +55,18 @@ void main() {
       ]),
     );
 
-    expect(find.text(AppTexts.statsMonthWarm), findsOneWidget);
-    expect(find.text(AppTexts.statsMonthPraiseNow(3, 15)), findsOneWidget);
+    expect(find.text(AppTexts.statsDoneHeadline(3)), findsOneWidget);
     expect(find.byKey(const Key('stats_month_up')), findsOneWidget);
     expect(find.text('Naik 2 dari November'), findsOneWidget);
     expect(find.text(AppTexts.statsMonthDaysCount(2, 15)), findsOneWidget);
-    expect(find.text(AppTexts.statsMonthHighlights), findsOneWidget);
-    expect(find.text(AppTexts.statsLongestFocusBody(45)), findsOneWidget);
   });
 
-  testWidgets('bulan tanpa tugas: pesan lembut, tanpa sorotan tugas', (
+  testWidgets('bulan tanpa tugas: pesan lembut, tanpa kabar naik', (
     tester,
   ) async {
     await _pump(tester, _stats(const []));
 
     expect(find.text(AppTexts.statsEncourage), findsOneWidget);
-    expect(find.text(AppTexts.statsMonthWarm), findsNothing);
     expect(find.byKey(const Key('stats_month_up')), findsNothing);
     expect(find.text(AppTexts.statsMonthDaysCount(0, 15)), findsOneWidget);
   });
