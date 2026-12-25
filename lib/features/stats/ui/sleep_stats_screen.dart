@@ -3,10 +3,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:relaxplan/core/db/app_database.dart';
 import 'package:relaxplan/core/db/db_providers.dart';
-import 'package:relaxplan/core/router/app_routes.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
@@ -14,7 +12,6 @@ import 'package:relaxplan/core/theme/rb_motion.dart';
 import 'package:relaxplan/core/theme/rb_radius.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/features/settings/state/settings_providers.dart';
-import 'package:relaxplan/features/settings/ui/sleep_reminder_card.dart';
 import 'package:relaxplan/features/sleep/data/sleep_conflict_repository.dart';
 import 'package:relaxplan/features/sleep/data/sleep_log_values.dart';
 import 'package:relaxplan/features/sleep/data/sleep_stats.dart';
@@ -22,9 +19,7 @@ import 'package:relaxplan/features/sleep/state/sleep_conflict_providers.dart';
 import 'package:relaxplan/features/sleep/state/sleep_log_providers.dart';
 import 'package:relaxplan/features/sleep/ui/sleep_log_card.dart';
 import 'package:relaxplan/features/stats/state/week_stats.dart';
-import 'package:relaxplan/shared/widgets/app_segmented_control.dart';
 import 'package:relaxplan/shared/widgets/snack.dart';
-import 'package:relaxplan/shared/widgets/surface_card.dart';
 
 /// Rincian Tidur & istirahat (mockup Tidur & istirahat, FR-P033).
 ///
@@ -32,9 +27,9 @@ import 'package:relaxplan/shared/widgets/surface_card.dart';
 /// catatan di periode itu, nilai tampil "–", bukan nol, dan malam yang tidak
 /// dicatat tidak ditandai (RULE-P046). "Bentrok jam tidur" memakai riwayat
 /// pilihan pada dialog SCR-P32 (TASK-P125, OQ-P117); "–" bila belum ada.
-/// Target, jam tidur, dan saklar
-/// pengingat berasal dari Pengaturan. Kartu catat tidur ([SleepLogCard])
-/// ada di bagian atas (TASK-P124).
+/// Target dan saklar pengingat berasal dari Pengaturan. Kartu catat tidur
+/// ([SleepLogCard]) ada di bagian atas (TASK-P124). Periode (minggu atau
+/// bulan) dipilih di layar Statistik; layar ini tidak punya pemilih sendiri.
 class SleepStatsScreen extends ConsumerStatefulWidget {
   const SleepStatsScreen({
     this.initialMonth = false,
@@ -53,13 +48,14 @@ class SleepStatsScreen extends ConsumerStatefulWidget {
 }
 
 class _SleepStatsScreenState extends ConsumerState<SleepStatsScreen> {
-  static const double _barArea = 88;
+  static const double _barArea = 112;
 
-  /// Ruang di atas batang tertinggi atau garis target.
-  static const double _headroom = 1.25;
+  /// Tinggi batang tertinggi; sisanya ruang untuk angka di atasnya.
+  static const double _barMax = 80;
+  static const double _labelHeight = 20;
 
-  late bool _month = widget.initialMonth;
-  late int _offset = widget.initialOffset > 0 ? 0 : widget.initialOffset;
+  bool get _month => widget.initialMonth;
+  int get _offset => widget.initialOffset > 0 ? 0 : widget.initialOffset;
 
   Future<void> _setReminder(bool enabled) async {
     final bool ok = await ref
@@ -78,7 +74,6 @@ class _SleepStatsScreenState extends ConsumerState<SleepStatsScreen> {
     final DateTime now = ref.watch(clockProvider)();
     final SettingsRow? settings = ref.watch(settingsProvider).value;
     final int target = settings?.sleepTargetMinutes ?? 480;
-    final String bedtime = settings?.bedtime ?? '21:00';
     final bool reminder = settings?.sleepReminderEnabled ?? false;
     final List<SleepLog> logs =
         ref.watch(sleepLogsProvider).value ?? const <SleepLog>[];
@@ -93,9 +88,6 @@ class _SleepStatsScreenState extends ConsumerState<SleepStatsScreen> {
     final List<SleepConflictRecord> conflicts =
         ref.watch(sleepConflictsProvider).value ??
         const <SleepConflictRecord>[];
-    final int conflictCount = _month
-        ? SleepConflictStats.countMonth(conflicts, monthDate)
-        : SleepConflictStats.countWeek(conflicts, monday);
     final SleepSummary summary = _month
         ? SleepStats.summarizeMonth(logs, monthDate)
         : SleepStats.summarizeWeek(logs, monday);
@@ -114,120 +106,20 @@ class _SleepStatsScreenState extends ConsumerState<SleepStatsScreen> {
             SizedBox(height: space.md),
             const SleepLogCard(),
             SizedBox(height: space.lg),
-            _rangeRow(monday, monthDate),
+            Divider(height: 1, color: colors.border),
+            SizedBox(height: space.lg),
+            _average(target, summary, monday, monthDate),
+            SizedBox(height: space.xl),
+            _chart(target, monthDate, monday, now, logs, summary),
+            SizedBox(height: space.xl),
+            _habits(summary, conflicts),
             SizedBox(height: space.sm),
-            AppSegmentedControl<bool>(
-              segments: const <AppSegment<bool>>[
-                AppSegment<bool>(value: false, label: AppTexts.statsThisWeek),
-                AppSegment<bool>(value: true, label: AppTexts.statsThisMonth),
-              ],
-              selected: _month,
-              onChanged: (bool month) => setState(() {
-                _month = month;
-                _offset = 0;
-              }),
-            ),
-            SizedBox(height: space.lg),
-            _averageCard(target, summary),
-            SizedBox(height: space.lg),
-            _chartCard(target, monthDate, monday, logs, summary),
-            SizedBox(height: space.lg),
-            _habitsCard(summary, conflictCount),
-            SizedBox(height: space.lg),
-            SurfaceCard(
-              key: const Key('sleep_stats_step'),
-              color: colors.softPeach,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      ExcludeSemantics(
-                        child: Icon(RbIcons.sleep, color: colors.primary),
-                      ),
-                      SizedBox(width: space.sm),
-                      Expanded(
-                        child: Text(
-                          AppTexts.sleepStatsStepTitle,
-                          style: text.h3,
-                        ),
-                      ),
-                    ],
-                  ),
-                  SizedBox(height: space.sm),
-                  Text(AppTexts.sleepStatsStepBody(bedtime), style: text.small),
-                  SizedBox(height: space.md),
-                  SizedBox(
-                    width: double.infinity,
-                    child: OutlinedButton(
-                      key: const Key('sleep_stats_schedule'),
-                      onPressed: () => context.go(AppRoutes.tasks),
-                      child: const Text(AppTexts.sleepStatsStepAction),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            SizedBox(height: space.lg),
-            SleepReminderCard(
-              title: AppTexts.sleepStatsReminder,
-              value: reminder,
-              switchKey: const Key('sleep_stats_reminder_switch'),
-              caption: AppTexts.sleepStatsReminderCaption,
-              onChanged: (bool value) => unawaited(_setReminder(value)),
-            ),
+            Divider(height: 1, color: colors.border),
+            _reminderRow(reminder),
+            Divider(height: 1, color: colors.border),
           ],
         ),
       ),
-    );
-  }
-
-  Widget _rangeRow(DateTime monday, DateTime monthDate) {
-    final text = context.rbText;
-    final space = context.rbSpace;
-    final String title = _month
-        ? AppTexts.statsMonthTitle(monthDate)
-        : AppTexts.statsRange(
-            monday,
-            DateTime(monday.year, monday.month, monday.day + 6),
-          );
-    return Row(
-      children: <Widget>[
-        IconButton(
-          key: const Key('sleep_stats_previous'),
-          tooltip: _month
-              ? AppTexts.statsPreviousMonth
-              : AppTexts.statsPreviousWeek,
-          icon: const Icon(RbIcons.chevronLeft),
-          onPressed: () => setState(() => _offset--),
-        ),
-        Expanded(
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: <Widget>[
-              const ExcludeSemantics(
-                child: Icon(RbIcons.calendar, size: RbSize.iconSmall),
-              ),
-              SizedBox(width: space.sm),
-              Flexible(
-                child: Text(
-                  title,
-                  key: const Key('sleep_stats_title'),
-                  textAlign: TextAlign.center,
-                  style: text.h3,
-                ),
-              ),
-            ],
-          ),
-        ),
-        IconButton(
-          key: const Key('sleep_stats_next'),
-          tooltip: _month ? AppTexts.statsNextMonth : AppTexts.statsNextWeek,
-          icon: const Icon(RbIcons.chevronRight),
-          onPressed: _offset < 0 ? () => setState(() => _offset++) : null,
-        ),
-      ],
     );
   }
 
@@ -238,37 +130,59 @@ class _SleepStatsScreenState extends ConsumerState<SleepStatsScreen> {
       ? '–'
       : AppTexts.clockText(SleepLogValues.clockOfMinute(minute));
 
-  Widget _averageCard(int target, SleepSummary summary) {
+  Widget _average(
+    int target,
+    SleepSummary summary,
+    DateTime monday,
+    DateTime monthDate,
+  ) {
     final colors = context.rbColors;
     final text = context.rbText;
     final space = context.rbSpace;
-    return SurfaceCard(
+    // Periode yang sudah lewat disebut dengan tanggalnya, bukan "ini".
+    final String caption = _offset == 0
+        ? AppTexts.sleepStatsAverage(_month)
+        : AppTexts.sleepStatsAveragePast(
+            _month
+                ? AppTexts.statsMonthTitle(monthDate)
+                : AppTexts.statsRange(
+                    monday,
+                    DateTime(monday.year, monday.month, monday.day + 6),
+                  ),
+          );
+    return Column(
       key: const Key('sleep_stats_average'),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Text(
-            _duration(summary.averageMinutes),
-            key: const Key('sleep_stats_average_value'),
-            style: text.h1,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Text(
+          _duration(summary.averageMinutes),
+          key: const Key('sleep_stats_average_value'),
+          style: text.h1,
+        ),
+        SizedBox(height: space.xs),
+        Text(caption, style: text.small),
+        SizedBox(height: space.sm),
+        Container(
+          padding: EdgeInsets.symmetric(
+            horizontal: space.md,
+            vertical: space.xs,
           ),
-          SizedBox(height: space.xs),
-          Text(
-            AppTexts.sleepStatsAverage(_month),
-            style: text.small.copyWith(color: colors.textSecondary),
+          decoration: BoxDecoration(
+            color: colors.soft,
+            borderRadius: RbRadius.pill,
           ),
-          SizedBox(height: space.sm),
-          Wrap(
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              Container(
-                padding: EdgeInsets.symmetric(
-                  horizontal: space.md,
-                  vertical: space.xs,
+              ExcludeSemantics(
+                child: Icon(
+                  RbIcons.sleep,
+                  size: RbSize.iconTiny,
+                  color: colors.primary,
                 ),
-                decoration: BoxDecoration(
-                  color: colors.soft,
-                  borderRadius: RbRadius.pill,
-                ),
+              ),
+              SizedBox(width: space.xs),
+              Flexible(
                 child: Text(
                   AppTexts.sleepStatsTarget(target),
                   key: const Key('sleep_stats_target'),
@@ -277,17 +191,16 @@ class _SleepStatsScreenState extends ConsumerState<SleepStatsScreen> {
               ),
             ],
           ),
-          SizedBox(height: space.md),
-          Text(AppTexts.statsEncourage, style: text.small),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
-  Widget _chartCard(
+  Widget _chart(
     int target,
     DateTime monthDate,
     DateTime monday,
+    DateTime now,
     List<SleepLog> logs,
     SleepSummary summary,
   ) {
@@ -298,183 +211,278 @@ class _SleepStatsScreenState extends ConsumerState<SleepStatsScreen> {
         ? SleepStats.weeklyAverages(logs, monthDate)
         : SleepStats.dailyMinutes(logs, monday);
     final int count = values.length;
-    final List<String> labels = <String>[
-      for (int i = 0; i < count; i++)
-        _month ? AppTexts.focusTimeWeekShort(i) : AppTexts.statsDays[i],
-    ];
     int highest = target;
     for (final int? value in values) {
       if (value != null) {
         highest = math.max(highest, value);
       }
     }
-    final double scale = highest * _headroom;
-    final double targetFraction = 1 - target / scale;
+    final double targetY = _barArea - target / highest * _barMax;
+    // Hari ini disorot hanya pada minggu berjalan.
+    final int today = !_month && _offset == 0 ? now.weekday - 1 : -1;
     final String semantic = summary.nights == 0
         ? AppTexts.sleepStatsNoData
         : AppTexts.sleepStatsChartSummary(
             summary.nights,
             _duration(summary.averageMinutes),
           );
+    // Satu malam tercatat: sebut harinya.
+    final int only = !_month && summary.nights == 1
+        ? values.indexWhere((int? v) => v != null)
+        : -1;
 
-    return SurfaceCard(
-      key: const Key('sleep_stats_chart'),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Text(
-            _month ? AppTexts.sleepStatsPerWeek : AppTexts.sleepStatsPerNight,
-            style: text.h3,
-          ),
-          SizedBox(height: space.md),
-          // Malam tanpa catatan: kolom kosong bergaris (tanpa tanda).
-          Semantics(
-            label: semantic,
-            excludeSemantics: true,
-            child: Column(
-              children: <Widget>[
-                SizedBox(
-                  height: _barArea,
-                  child: Stack(
-                    children: <Widget>[
-                      Positioned.fill(
-                        child: CustomPaint(
-                          painter: _TargetLinePainter(
-                            color: colors.border,
-                            fraction: targetFraction,
-                          ),
-                        ),
+    Widget column(int i) {
+      final int? value = values[i];
+      return Container(
+        decoration: BoxDecoration(
+          color: i == today ? colors.soft : null,
+          borderRadius: RbRadius.card,
+        ),
+        child: Column(
+          children: <Widget>[
+            SizedBox(
+              height: _barArea,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: <Widget>[
+                  SizedBox(
+                    height: _labelHeight,
+                    child: FittedBox(
+                      child: Text(
+                        value == null
+                            ? '–'
+                            : AppTexts.focusTimeBarValue(value * 60),
+                        style: text.caption,
                       ),
-                      Positioned(
-                        right: 0,
-                        top: 0,
-                        child: Text(
-                          AppTexts.sleepStatsTarget(target),
-                          style: text.caption.copyWith(
-                            color: colors.textSecondary,
-                          ),
-                        ),
+                    ),
+                  ),
+                  if (value == null)
+                    Container(
+                      width: space.md,
+                      height: space.lg,
+                      decoration: BoxDecoration(
+                        border: Border.all(color: colors.border),
+                        borderRadius: RbRadius.input,
                       ),
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: <Widget>[
-                          for (int i = 0; i < count; i++)
-                            Expanded(
-                              child: Align(
-                                alignment: Alignment.bottomCenter,
-                                child: values[i] == null
-                                    ? Container(
-                                        width: space.md,
-                                        height: space.lg,
-                                        decoration: BoxDecoration(
-                                          border: Border.all(
-                                            color: colors.border,
-                                          ),
-                                          borderRadius: RbRadius.pill,
-                                        ),
-                                      )
-                                    : TweenAnimationBuilder<double>(
-                                        key: Key('sleep_stats_bar_$i'),
-                                        tween: Tween<double>(
-                                          begin: 0,
-                                          end: math.max(
-                                            values[i]! / scale * _barArea,
-                                            space.sm,
-                                          ),
-                                        ),
-                                        duration: RbMotion.resolve(
-                                          context,
-                                          RbMotion.fill,
-                                        ),
-                                        curve: RbMotion.appear,
-                                        builder:
-                                            (
-                                              BuildContext context,
-                                              double h,
-                                              Widget? _,
-                                            ) => Container(
-                                              width: space.md,
-                                              height: h,
-                                              decoration: BoxDecoration(
-                                                color: colors.primary,
-                                                borderRadius: RbRadius.pill,
-                                              ),
-                                            ),
-                                      ),
-                              ),
+                    )
+                  else
+                    TweenAnimationBuilder<double>(
+                      key: Key('sleep_stats_bar_$i'),
+                      tween: Tween<double>(
+                        begin: 0,
+                        end: math.max(value / highest * _barMax, space.sm),
+                      ),
+                      duration: RbMotion.resolve(context, RbMotion.fill),
+                      curve: RbMotion.appear,
+                      builder: (BuildContext context, double h, Widget? _) =>
+                          Container(
+                            width: space.md,
+                            height: h,
+                            decoration: BoxDecoration(
+                              color: colors.primary,
+                              borderRadius: RbRadius.input,
                             ),
-                        ],
-                      ),
-                    ],
+                          ),
+                    ),
+                ],
+              ),
+            ),
+            SizedBox(height: space.xs),
+            SizedBox(
+              height: _labelHeight,
+              child: FittedBox(
+                child: Text(
+                  _month
+                      ? AppTexts.focusTimeWeekShort(i)
+                      : AppTexts.statsDays[i],
+                  style: text.caption,
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return Column(
+      key: const Key('sleep_stats_chart'),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Text(
+          _month ? AppTexts.sleepStatsPerWeek : AppTexts.sleepStatsPerNight,
+          style: text.h3,
+        ),
+        SizedBox(height: space.md),
+        // Malam tanpa catatan: kolom kosong bergaris (tanpa tanda).
+        Semantics(
+          label: semantic,
+          excludeSemantics: true,
+          child: Stack(
+            children: <Widget>[
+              Row(
+                children: <Widget>[
+                  for (int i = 0; i < count; i++) Expanded(child: column(i)),
+                ],
+              ),
+              Positioned(
+                left: 0,
+                right: 0,
+                top: 0,
+                height: _barArea,
+                child: CustomPaint(
+                  painter: _TargetLinePainter(
+                    color: colors.textMuted,
+                    fraction: targetY / _barArea,
                   ),
                 ),
-                SizedBox(height: space.xs),
-                Row(
-                  children: <Widget>[
-                    for (final String label in labels)
-                      Expanded(
-                        child: Center(
-                          child: FittedBox(
-                            child: Text(label, style: text.caption),
-                          ),
-                        ),
-                      ),
-                  ],
+              ),
+              Positioned(
+                right: 0,
+                top: targetY - _labelHeight,
+                height: _labelHeight,
+                child: FittedBox(
+                  child: Text(
+                    AppTexts.sleepStatsTarget(target),
+                    style: text.caption,
+                  ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
-          SizedBox(height: space.md),
-          if (summary.nights == 0)
-            Text(
-              AppTexts.sleepStatsNoData,
-              key: const Key('sleep_stats_no_data'),
-              style: text.caption.copyWith(color: colors.textSecondary),
-            ),
-        ],
-      ),
+        ),
+        SizedBox(height: space.md),
+        if (summary.nights == 0)
+          Text(
+            AppTexts.sleepStatsNoData,
+            key: const Key('sleep_stats_no_data'),
+            style: text.caption.copyWith(color: colors.textSecondary),
+          )
+        else
+          Text(
+            only >= 0
+                ? AppTexts.sleepStatsOneNight(
+                    _duration(values[only]),
+                    AppTexts.statsDayNames[only],
+                  )
+                : semantic,
+            style: text.caption.copyWith(color: colors.textSecondary),
+          ),
+      ],
     );
   }
 
-  Widget _habitsCard(SleepSummary summary, int conflictCount) {
+  Widget _habits(SleepSummary summary, List<SleepConflictRecord> conflicts) {
+    final colors = context.rbColors;
     final text = context.rbText;
     final space = context.rbSpace;
-    Widget row(IconData icon, String label, String value) => Padding(
-      padding: EdgeInsets.symmetric(vertical: space.xs),
-      child: Row(
-        children: <Widget>[
-          ExcludeSemantics(child: Icon(icon, size: RbSize.iconSmall)),
-          SizedBox(width: space.md),
-          Expanded(child: Text(label, style: text.small)),
-          Text(value, style: text.h3),
-        ],
-      ),
+    final DateTime now = ref.watch(clockProvider)();
+    final DateTime thisMonday = WeekStats.mondayOf(now);
+    final DateTime monday = DateTime(
+      thisMonday.year,
+      thisMonday.month,
+      thisMonday.day + 7 * _offset,
     );
-    return SurfaceCard(
+    final DateTime monthDate = DateTime(now.year, now.month + _offset, 1);
+    int countOf(Iterable<SleepConflictRecord> records) => _month
+        ? SleepConflictStats.countMonth(records, monthDate)
+        : SleepConflictStats.countWeek(records, monday);
+    final int total = countOf(conflicts);
+    // "sudah diatur ulang" hanya bila semua bentrok memang digeser.
+    final bool allShifted =
+        total > 0 &&
+        countOf(conflicts.where((r) => r.action == 'shifted')) == total;
+
+    Widget row(IconData icon, String label, {String? value, String? caption}) =>
+        Padding(
+          padding: EdgeInsets.symmetric(vertical: space.md),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              ExcludeSemantics(child: Icon(icon, size: RbSize.iconSmall)),
+              SizedBox(width: space.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(label, style: text.small.copyWith(color: colors.text)),
+                    if (caption != null) Text(caption, style: text.caption),
+                  ],
+                ),
+              ),
+              if (value != null) Text(value, style: text.h3),
+            ],
+          ),
+        );
+
+    return Column(
       key: const Key('sleep_stats_habits'),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Text(AppTexts.sleepStatsHabits, style: text.h3),
-          SizedBox(height: space.sm),
-          row(
-            RbIcons.sleep,
-            AppTexts.sleepStatsAvgBed,
-            _clock(summary.averageBedtimeMinute),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Text(AppTexts.sleepStatsHabits, style: text.h3),
+        SizedBox(height: space.sm),
+        row(
+          RbIcons.sleep,
+          AppTexts.sleepStatsAvgBed,
+          value: _clock(summary.averageBedtimeMinute),
+        ),
+        Divider(height: 1, color: colors.border),
+        row(
+          RbIcons.periodNoon,
+          AppTexts.sleepStatsAvgWake,
+          value: _clock(summary.averageWakeMinute),
+        ),
+        Divider(height: 1, color: colors.border),
+        row(
+          RbIcons.clock,
+          AppTexts.sleepStatsConflicts,
+          caption: total == 0
+              ? '–'
+              : AppTexts.sleepStatsConflictCaption(
+                  total,
+                  rescheduled: allShifted,
+                ),
+        ),
+      ],
+    );
+  }
+
+  Widget _reminderRow(bool value) {
+    final text = context.rbText;
+    final space = context.rbSpace;
+    void change(bool enabled) => unawaited(_setReminder(enabled));
+
+    return MergeSemantics(
+      child: InkWell(
+        onTap: () => change(!value),
+        child: Padding(
+          padding: EdgeInsets.symmetric(vertical: space.md),
+          child: Row(
+            children: <Widget>[
+              const ExcludeSemantics(
+                child: Icon(RbIcons.sleep, size: RbSize.iconSmall),
+              ),
+              SizedBox(width: space.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(AppTexts.sleepStatsReminder, style: text.body),
+                    Text(
+                      AppTexts.sleepStatsReminderCaption,
+                      style: text.caption,
+                    ),
+                  ],
+                ),
+              ),
+              SizedBox(width: space.sm),
+              Switch(
+                key: const Key('sleep_stats_reminder_switch'),
+                value: value,
+                onChanged: change,
+              ),
+            ],
           ),
-          row(
-            RbIcons.sunrise,
-            AppTexts.sleepStatsAvgWake,
-            _clock(summary.averageWakeMinute),
-          ),
-          row(
-            RbIcons.clock,
-            AppTexts.sleepStatsConflicts,
-            conflictCount == 0
-                ? '–'
-                : AppTexts.sleepStatsConflictCount(conflictCount),
-          ),
-        ],
+        ),
       ),
     );
   }

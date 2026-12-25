@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import 'package:relaxplan/core/config/app_constants.dart';
 import 'package:relaxplan/core/db/app_database.dart';
 import 'package:relaxplan/core/db/db_providers.dart';
-import 'package:relaxplan/core/router/app_routes.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_theme.dart';
 import 'package:relaxplan/features/settings/state/settings_actions.dart';
@@ -64,13 +63,15 @@ Widget _app(
   bool reminder = true,
   List<SleepLog> logs = const <SleepLog>[],
   List<SleepConflictRecord> conflicts = const <SleepConflictRecord>[],
+  bool month = false,
+  int offset = 0,
 }) {
   final GoRouter router = GoRouter(
     routes: <RouteBase>[
-      GoRoute(path: '/', builder: (context, state) => const SleepStatsScreen()),
       GoRoute(
-        path: AppRoutes.tasks,
-        builder: (context, state) => const Scaffold(body: Text('jadwal')),
+        path: '/',
+        builder: (context, state) =>
+            SleepStatsScreen(initialMonth: month, initialOffset: offset),
       ),
     ],
   );
@@ -106,35 +107,32 @@ SleepConflictRecord _conflict(String id, String date) => SleepConflictRecord(
 );
 
 void main() {
-  testWidgets('Bentrok jam tidur menghitung riwayat periode yang dipilih', (
+  testWidgets('Bentrok jam tidur menghitung riwayat periode yang dibuka', (
     tester,
   ) async {
     _tall(tester);
-    await tester.pumpWidget(
-      _app(
-        _Actions(),
-        conflicts: <SleepConflictRecord>[
-          _conflict('a', '2026-12-01'),
-          _conflict('b', '2026-12-02'),
-          _conflict('c', '2026-12-20'),
-        ],
-      ),
-    );
-    await tester.pump();
+    final List<SleepConflictRecord> conflicts = <SleepConflictRecord>[
+      _conflict('a', '2026-12-01'),
+      _conflict('b', '2026-12-02'),
+      _conflict('c', '2026-12-20'),
+    ];
+    String caption(int n) =>
+        AppTexts.sleepStatsConflictCaption(n, rescheduled: true);
 
-    Finder inHabits(String value) => find.descendant(
-      of: find.byKey(const Key('sleep_stats_habits')),
-      matching: find.text(value),
-    );
     // Minggu 30 Nov sampai 6 Des memuat dua catatan.
-    expect(inHabits(AppTexts.sleepStatsConflictCount(2)), findsOneWidget);
-
-    await tester.tap(find.text(AppTexts.statsThisMonth));
+    await tester.pumpWidget(_app(_Actions(), conflicts: conflicts));
     await tester.pump();
-    expect(inHabits(AppTexts.sleepStatsConflictCount(3)), findsOneWidget);
+    expect(find.text(caption(2)), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpWidget(
+      _app(_Actions(), conflicts: conflicts, month: true),
+    );
+    await tester.pump();
+    expect(find.text(caption(3)), findsOneWidget);
   });
 
-  testWidgets('tanpa data tidur: tanda strip, target dan jam dari Pengaturan', (
+  testWidgets('tanpa data tidur: tanda strip, target dari Pengaturan', (
     tester,
   ) async {
     _tall(tester);
@@ -142,22 +140,19 @@ void main() {
     await tester.pump();
 
     expect(find.text(AppTexts.sleepStatsTitle), findsOneWidget);
-    expect(find.text('30 Nov - 6 Des'), findsOneWidget);
     expect(find.text(AppTexts.sleepStatsAverage(false)), findsOneWidget);
     expect(
       tester.widget<Text>(find.byKey(const Key('sleep_stats_target'))).data,
       'Target 7 jam 30 menit',
     );
-    expect(find.text(AppTexts.statsEncourage), findsOneWidget);
     expect(find.text(AppTexts.sleepStatsPerNight), findsOneWidget);
     expect(find.text(AppTexts.sleepStatsNoData), findsOneWidget);
     expect(find.text(AppTexts.sleepStatsHabits), findsOneWidget);
     expect(find.text(AppTexts.sleepStatsAvgBed), findsOneWidget);
     expect(find.text(AppTexts.sleepStatsAvgWake), findsOneWidget);
     expect(find.text(AppTexts.sleepStatsConflicts), findsOneWidget);
-    // Satu "–" untuk rata-rata dan tiga untuk kebiasaan.
-    expect(find.text('–'), findsNWidgets(4));
-    expect(find.text(AppTexts.sleepStatsStepBody('22:30')), findsOneWidget);
+    // Rata-rata, tujuh malam, dan tiga baris kebiasaan.
+    expect(find.text('–'), findsNWidgets(11));
   });
 
   testWidgets('dengan catatan: rata-rata, batang, dan kebiasaan nyata', (
@@ -190,38 +185,42 @@ void main() {
     expect(inHabits('22.30'), findsOneWidget);
     expect(inHabits('06.15'), findsOneWidget);
     // Tanpa riwayat bentrok, barisnya tetap "–" (OQ-P117).
-    expect(find.text('–'), findsOneWidget);
+    expect(inHabits('–'), findsOneWidget);
 
-    await tester.tap(find.text(AppTexts.statsThisMonth));
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpWidget(
+      _app(
+        _Actions(),
+        month: true,
+        logs: <SleepLog>[
+          _log('a', '2026-12-01', '22:00', '06:00'),
+          _log('b', '2026-12-02', '23:00', '06:30'),
+        ],
+      ),
+    );
     await tester.pump();
     expect(average(), '7j 45m');
     expect(find.byKey(const Key('sleep_stats_bar_0')), findsOneWidget);
     expect(find.byKey(const Key('sleep_stats_bar_1')), findsNothing);
   });
 
-  testWidgets('tab Bulan ini dan minggu sebelumnya mengganti rentang', (
+  testWidgets('periode dari Statistik: minggu lalu dan bulan ini', (
     tester,
   ) async {
     _tall(tester);
-    await tester.pumpWidget(_app(_Actions()));
+    await tester.pumpWidget(_app(_Actions(), offset: -1));
     await tester.pump();
+    expect(
+      find.text(AppTexts.sleepStatsAveragePast('23 Nov - 29 Nov')),
+      findsOneWidget,
+    );
 
-    await tester.tap(find.byKey(const Key('sleep_stats_previous')));
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpWidget(_app(_Actions(), month: true));
     await tester.pump();
-    expect(find.text('23 Nov - 29 Nov'), findsOneWidget);
-
-    await tester.tap(find.text(AppTexts.statsThisMonth));
-    await tester.pump();
-    expect(find.text('Desember 2026'), findsOneWidget);
     expect(find.text(AppTexts.sleepStatsAverage(true)), findsOneWidget);
     expect(find.text(AppTexts.sleepStatsPerWeek), findsOneWidget);
     expect(find.text('M5'), findsOneWidget);
-    expect(
-      tester
-          .widget<IconButton>(find.byKey(const Key('sleep_stats_next')))
-          .onPressed,
-      isNull,
-    );
   });
 
   testWidgets('saklar Pengingat tidur menyimpan pengaturan', (tester) async {
@@ -234,17 +233,6 @@ void main() {
     await tester.pump();
 
     expect(actions.calls, <String>['reminder:false']);
-  });
-
-  testWidgets('Lihat jadwal malam ini membuka Jadwal', (tester) async {
-    _tall(tester);
-    await tester.pumpWidget(_app(_Actions()));
-    await tester.pump();
-
-    await tester.tap(find.byKey(const Key('sleep_stats_schedule')));
-    await tester.pumpAndSettle();
-
-    expect(find.text('jadwal'), findsOneWidget);
   });
 
   testWidgets('aksesibilitas: target sentuh dan teks 200%', (tester) async {

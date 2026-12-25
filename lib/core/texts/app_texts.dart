@@ -1877,13 +1877,14 @@ abstract final class AppTexts {
   static const String sleepStatsAvgBed = 'Jam tidur rata-rata';
   static const String sleepStatsAvgWake = 'Bangun rata-rata';
   static const String sleepStatsConflicts = 'Bentrok jam tidur';
-  static String sleepStatsConflictCount(int count) => '$count kali';
-  static const String sleepStatsStepTitle =
-      'Satu langkah kecil untuk malam ini';
-  static String sleepStatsStepBody(String bedtime) =>
-      'Geser tugas yang melewati jam ${clockText(bedtime)} ke besok pagi. '
-      'Tidurmu juga penting.';
-  static const String sleepStatsStepAction = 'Lihat jadwal malam ini';
+  static String sleepStatsConflictCaption(
+    int count, {
+    required bool rescheduled,
+  }) => '$count kali${rescheduled ? ', sudah diatur ulang' : ''}';
+  static String sleepStatsAveragePast(String period) =>
+      'Rata-rata tidur, $period';
+  static String sleepStatsOneNight(String duration, String day) =>
+      'Tidur tercatat $duration di $day.';
   static const String sleepStatsReminder = 'Pengingat tidur';
   static const String sleepStatsReminderCaption = 'Atur di Pengaturan';
 
@@ -1900,6 +1901,7 @@ abstract final class AppTexts {
   static const String sleepCardDurationLabel = 'Durasi';
   static String sleepCardDuration(int minutes) =>
       '${minutes ~/ 60} j ${minutes % 60} m';
+  static const String sleepCardMoreDates = 'Tanggal lainnya';
   static const String sleepCardSave = 'Simpan';
   static const String sleepCardEdit = 'Ubah';
   static const String sleepCardDelete = 'Hapus';

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,6 +8,7 @@ import 'package:relaxplan/core/db/db_providers.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
+import 'package:relaxplan/core/theme/rb_motion.dart';
 import 'package:relaxplan/core/theme/rb_radius.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/core/time/day_clock.dart';
@@ -18,7 +20,6 @@ import 'package:relaxplan/features/sleep/state/sleep_log_providers.dart';
 import 'package:relaxplan/shared/widgets/app_chip.dart';
 import 'package:relaxplan/shared/widgets/app_confirm_dialog.dart';
 import 'package:relaxplan/shared/widgets/snack.dart';
-import 'package:relaxplan/shared/widgets/surface_card.dart';
 
 /// Kartu "Semalam tidur jam berapa?" (FR-P035): mencatat, mengubah, dan
 /// menghapus tidur satu malam, di atas rincian Tidur & istirahat.
@@ -42,6 +43,24 @@ class _SleepLogCardState extends ConsumerState<SleepLogCard> {
   String? _bed;
   String? _wake;
   bool _saving = false;
+  final ScrollController _chips = ScrollController();
+
+  @override
+  void dispose() {
+    _chips.dispose();
+    super.dispose();
+  }
+
+  void _scrollChips() {
+    final ScrollPosition position = _chips.position;
+    unawaited(
+      _chips.animateTo(
+        math.min(position.pixels + 160, position.maxScrollExtent),
+        duration: RbMotion.resolve(context, RbMotion.feedback),
+        curve: RbMotion.curve,
+      ),
+    );
+  }
 
   void _select(String date) {
     setState(() {
@@ -156,28 +175,41 @@ class _SleepLogCardState extends ConsumerState<SleepLogCard> {
               ? AppTexts.sleepCardTitle
               : AppTexts.sleepCardTitleFor(label));
 
-    return SurfaceCard(
+    return KeyedSubtree(
       key: const Key('sleep_card'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Semantics(header: true, child: Text(title, style: text.h3)),
           SizedBox(height: space.md),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: <Widget>[
-                for (int i = 0; i < dates.length; i++) ...<Widget>[
-                  if (i > 0) SizedBox(width: space.sm),
-                  AppChip(
-                    key: Key('sleep_card_chip_$i'),
-                    label: _label(dates[i], today),
-                    selected: dates[i] == date,
-                    onTap: () => _select(dates[i]),
+          Row(
+            children: <Widget>[
+              Expanded(
+                child: SingleChildScrollView(
+                  controller: _chips,
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: <Widget>[
+                      for (int i = 0; i < dates.length; i++) ...<Widget>[
+                        if (i > 0) SizedBox(width: space.sm),
+                        AppChip(
+                          key: Key('sleep_card_chip_$i'),
+                          label: _label(dates[i], today),
+                          selected: dates[i] == date,
+                          outlined: true,
+                          onTap: () => _select(dates[i]),
+                        ),
+                      ],
+                    ],
                   ),
-                ],
-              ],
-            ),
+                ),
+              ),
+              IconButton(
+                tooltip: AppTexts.sleepCardMoreDates,
+                icon: const Icon(RbIcons.chevronRight, size: RbSize.iconSmall),
+                onPressed: _scrollChips,
+              ),
+            ],
           ),
           SizedBox(height: space.md),
           if (shown != null)
@@ -209,6 +241,7 @@ class _SleepLogCardState extends ConsumerState<SleepLogCard> {
       label: AppTexts.sleepCardBed,
       icon: RbIcons.sleep,
       value: bed,
+      invalid: issue != null,
       onTap: () => unawaited(_pick(bed: true, current: bed)),
     );
     final Widget wakeField = _TimeField(
@@ -216,6 +249,7 @@ class _SleepLogCardState extends ConsumerState<SleepLogCard> {
       label: AppTexts.sleepCardWake,
       icon: RbIcons.periodNoon,
       value: wake,
+      invalid: issue != null,
       onTap: () => unawaited(_pick(bed: false, current: wake)),
     );
     // Teks besar (200%): kolom jam ditumpuk agar tidak terpotong.
@@ -237,61 +271,47 @@ class _SleepLogCardState extends ConsumerState<SleepLogCard> {
           ),
         SizedBox(height: space.md),
         if (issue == null && minutes != null)
-          Container(
+          Row(
             key: const Key('sleep_card_duration'),
-            padding: EdgeInsets.all(space.md),
-            decoration: BoxDecoration(
-              color: rc.tint,
-              borderRadius: RbRadius.input,
-            ),
-            child: Row(
-              children: <Widget>[
-                const ExcludeSemantics(
-                  child: Icon(RbIcons.clock, size: RbSize.iconSmall),
+            children: <Widget>[
+              const ExcludeSemantics(
+                child: Icon(RbIcons.clock, size: RbSize.iconSmall),
+              ),
+              SizedBox(width: space.sm),
+              Expanded(
+                child: Text(
+                  '${AppTexts.sleepCardDurationLabel}: '
+                  '${AppTexts.sleepCardDuration(minutes)}',
+                  style: text.small.copyWith(color: rc.text),
                 ),
-                SizedBox(width: space.sm),
-                Expanded(
-                  child: Text(
-                    '${AppTexts.sleepCardDurationLabel}: '
-                    '${AppTexts.sleepCardDuration(minutes)}',
-                    style: text.small,
-                  ),
-                ),
-              ],
-            ),
+              ),
+            ],
           )
         else
           Semantics(
             liveRegion: true,
             container: true,
-            child: Container(
+            child: Row(
               key: const Key('sleep_card_issue'),
-              padding: EdgeInsets.all(space.md),
-              decoration: BoxDecoration(
-                color: rc.warning.withValues(alpha: 0.08),
-                borderRadius: RbRadius.input,
-                border: Border.all(color: rc.warning),
-              ),
-              child: Row(
-                children: <Widget>[
-                  ExcludeSemantics(
-                    child: Icon(
-                      RbIcons.warning,
-                      size: RbSize.iconSmall,
-                      color: rc.warning,
-                    ),
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                ExcludeSemantics(
+                  child: Icon(
+                    RbIcons.warning,
+                    size: RbSize.iconSmall,
+                    color: rc.warning,
                   ),
-                  SizedBox(width: space.sm),
-                  Expanded(
-                    child: Text(
-                      issue == SleepTimeIssue.sameTime
-                          ? AppTexts.sleepCardIssueSame
-                          : AppTexts.sleepCardIssueRange,
-                      style: text.small,
-                    ),
+                ),
+                SizedBox(width: space.sm),
+                Expanded(
+                  child: Text(
+                    issue == SleepTimeIssue.sameTime
+                        ? AppTexts.sleepCardIssueSame
+                        : AppTexts.sleepCardIssueRange,
+                    style: text.small.copyWith(color: rc.warning),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         SizedBox(height: space.md),
@@ -299,6 +319,18 @@ class _SleepLogCardState extends ConsumerState<SleepLogCard> {
           width: double.infinity,
           child: FilledButton(
             key: const Key('sleep_card_save'),
+            // Saat isian tidak valid: putih bergaris (mockup varian galat).
+            style:
+                FilledButton.styleFrom(
+                  disabledBackgroundColor: rc.card,
+                  disabledForegroundColor: rc.textSecondary,
+                ).copyWith(
+                  side: WidgetStateProperty.resolveWith(
+                    (states) => states.contains(WidgetState.disabled)
+                        ? BorderSide(color: rc.inputBorder)
+                        : null,
+                  ),
+                ),
             onPressed: issue != null || _saving
                 ? null
                 : () => unawaited(_save(date, bed, wake)),
@@ -307,6 +339,7 @@ class _SleepLogCardState extends ConsumerState<SleepLogCard> {
         ),
         SizedBox(height: space.md),
         Row(
+          mainAxisAlignment: MainAxisAlignment.center,
           children: <Widget>[
             ExcludeSemantics(
               child: Icon(
@@ -316,7 +349,7 @@ class _SleepLogCardState extends ConsumerState<SleepLogCard> {
               ),
             ),
             SizedBox(width: space.sm),
-            Expanded(
+            Flexible(
               child: Text(
                 AppTexts.sleepCardPrivacy,
                 style: text.caption.copyWith(color: rc.textSecondary),
@@ -344,55 +377,67 @@ class _SleepLogCardState extends ConsumerState<SleepLogCard> {
         ],
       ),
     );
+    Widget action(Key key, IconData icon, String label, VoidCallback onTap) =>
+        Expanded(
+          child: TextButton.icon(
+            key: key,
+            onPressed: onTap,
+            icon: Icon(icon, size: RbSize.iconSmall),
+            label: Text(label),
+          ),
+        );
+    Widget divider() => VerticalDivider(width: space.lg, color: colors.border);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Container(
-          padding: EdgeInsets.all(space.md),
-          decoration: BoxDecoration(
-            color: colors.tint,
-            borderRadius: RbRadius.input,
-          ),
-          child: Row(
-            children: <Widget>[
-              cell(
-                AppTexts.sleepCardBed,
-                AppTexts.clockText(log.bedtime),
-                const Key('sleep_card_recorded_bed'),
-              ),
-              cell(
-                AppTexts.sleepCardWake,
-                AppTexts.clockText(log.wakeTime),
-                const Key('sleep_card_recorded_wake'),
-              ),
-              cell(
-                AppTexts.sleepCardDurationLabel,
-                AppTexts.sleepCardDuration(minutes),
-                const Key('sleep_card_recorded_duration'),
-              ),
-            ],
+        Divider(height: 1, color: colors.border),
+        Padding(
+          padding: EdgeInsets.symmetric(vertical: space.md),
+          child: IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                cell(
+                  AppTexts.sleepCardBed,
+                  AppTexts.clockText(log.bedtime),
+                  const Key('sleep_card_recorded_bed'),
+                ),
+                divider(),
+                cell(
+                  AppTexts.sleepCardWake,
+                  AppTexts.clockText(log.wakeTime),
+                  const Key('sleep_card_recorded_wake'),
+                ),
+                divider(),
+                cell(
+                  AppTexts.sleepCardDurationLabel,
+                  AppTexts.sleepCardDuration(minutes),
+                  const Key('sleep_card_recorded_duration'),
+                ),
+              ],
+            ),
           ),
         ),
+        Divider(height: 1, color: colors.border),
         SizedBox(height: space.sm),
-        Wrap(
-          alignment: WrapAlignment.center,
-          spacing: space.lg,
+        Row(
           children: <Widget>[
-            TextButton.icon(
-              key: const Key('sleep_card_edit'),
-              onPressed: () => setState(() {
+            action(
+              const Key('sleep_card_edit'),
+              RbIcons.edit,
+              AppTexts.sleepCardEdit,
+              () => setState(() {
                 _editing = true;
                 _bed = log.bedtime;
                 _wake = log.wakeTime;
               }),
-              icon: const Icon(RbIcons.edit, size: RbSize.iconSmall),
-              label: const Text(AppTexts.sleepCardEdit),
             ),
-            TextButton.icon(
-              key: const Key('sleep_card_delete'),
-              onPressed: () => unawaited(_delete(log.sleepDate, label)),
-              icon: const Icon(RbIcons.delete, size: RbSize.iconSmall),
-              label: const Text(AppTexts.sleepCardDelete),
+            action(
+              const Key('sleep_card_delete'),
+              RbIcons.delete,
+              AppTexts.sleepCardDelete,
+              () => unawaited(_delete(log.sleepDate, label)),
             ),
           ],
         ),
@@ -410,6 +455,7 @@ class _TimeField extends StatelessWidget {
     required this.icon,
     required this.value,
     required this.onTap,
+    this.invalid = false,
   });
 
   final Key fieldKey;
@@ -419,6 +465,9 @@ class _TimeField extends StatelessWidget {
   /// `HH:mm`.
   final String value;
   final VoidCallback onTap;
+
+  /// Tepi berwarna peringatan bila pasangan jamnya tidak valid.
+  final bool invalid;
 
   @override
   Widget build(BuildContext context) {
@@ -451,7 +500,9 @@ class _TimeField extends StatelessWidget {
               decoration: BoxDecoration(
                 color: colors.card,
                 borderRadius: RbRadius.input,
-                border: Border.all(color: colors.inputBorder),
+                border: Border.all(
+                  color: invalid ? colors.warning : colors.inputBorder,
+                ),
               ),
               child: Row(
                 children: <Widget>[
