@@ -11,6 +11,7 @@ import 'package:relaxplan/core/router/app_routes.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
+import 'package:relaxplan/core/theme/rb_motion.dart';
 import 'package:relaxplan/core/theme/rb_radius.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/core/time/floating_time.dart';
@@ -1092,7 +1093,12 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
       horizontal: space.screenPadding,
     );
 
-    return SizedBox(
+    // Tinggi sheet berubah mulus saat beralih ringkas dan layar penuh.
+    return AnimatedSize(
+      duration: RbMotion.resolve(context, RbMotion.appearShort),
+      curve: RbMotion.appear,
+      alignment: Alignment.topCenter,
+      child: SizedBox(
       // Dibatasi oleh tinggi sheet yang tersedia.
       height: _full ? MediaQuery.sizeOf(context).height : null,
       child: Column(
@@ -1515,6 +1521,7 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
           ),
         ],
       ),
+    ),
     );
   }
 }

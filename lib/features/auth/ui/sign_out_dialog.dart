@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_radius.dart';
+import 'package:relaxplan/shared/widgets/app_motion.dart';
 
 /// Dialog Keluar dari akun (mockup Dialog Keluar): ikon di lingkaran
 /// lavender, "Batal" sebagai aksi utama (fokus awal) dan "Keluar" sebagai
@@ -12,7 +13,7 @@ abstract final class SignOutDialog {
     BuildContext context, {
     required bool unsynced,
   }) async {
-    final bool? result = await showDialog<bool>(
+    final bool? result = await showAppDialog<bool>(
       context: context,
       // Pengurangan gerak: dialog langsung tampil (RULE-P055).
       animationStyle: MediaQuery.disableAnimationsOf(context)

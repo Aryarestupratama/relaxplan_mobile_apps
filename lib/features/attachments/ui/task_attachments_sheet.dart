@@ -16,6 +16,7 @@ import 'package:relaxplan/features/attachments/state/attachment_quota_provider.d
 import 'package:relaxplan/features/attachments/ui/attachment_labels.dart';
 import 'package:relaxplan/features/attachments/ui/link_form_sheet.dart';
 import 'package:relaxplan/features/attachments/ui/link_open_dialog.dart';
+import 'package:relaxplan/shared/widgets/app_motion.dart';
 
 /// Membuka sheet Lampiran (mockup P101) di atas formulir tugas.
 ///
@@ -738,6 +739,8 @@ class _LinkRow extends ConsumerWidget {
                 ),
               ),
               PopupMenuButton<String>(
+                popUpAnimationStyle: appMenuMotion(context),
+                shape: const RoundedRectangleBorder(borderRadius: RbRadius.card),
                 tooltip: AppTexts.linkMenu,
                 icon: Icon(RbIcons.more, color: colors.primary),
                 constraints: const BoxConstraints(minWidth: RbSize.touchTarget),

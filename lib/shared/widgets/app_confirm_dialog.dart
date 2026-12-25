@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_radius.dart';
+import 'package:relaxplan/shared/widgets/app_motion.dart';
 
 /// Dialog konfirmasi radius 24 (CMP-P09). Fokus awal pada aksi aman
 /// ([AppTexts.cancel]); aksi merusak berteks `danger`. Mengembalikan true
@@ -16,7 +17,7 @@ abstract final class AppConfirmDialog {
     bool destructive = false,
     bool stacked = false,
   }) async {
-    final bool? result = await showDialog<bool>(
+    final bool? result = await showAppDialog<bool>(
       context: context,
       // Pengurangan gerak: dialog langsung tampil (RULE-P055).
       animationStyle: MediaQuery.disableAnimationsOf(context)

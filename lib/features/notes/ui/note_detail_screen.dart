@@ -8,6 +8,7 @@ import 'package:relaxplan/core/router/app_routes.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
+import 'package:relaxplan/core/theme/rb_radius.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/features/attachments/data/attachment_values.dart';
 import 'package:relaxplan/features/attachments/ui/attachment_list_section.dart';
@@ -17,6 +18,7 @@ import 'package:relaxplan/features/notes/ui/note_detail_task_card.dart';
 import 'package:relaxplan/features/tasks/state/task_providers.dart';
 import 'package:relaxplan/features/tasks/ui/task_labels.dart';
 import 'package:relaxplan/shared/widgets/app_confirm_dialog.dart';
+import 'package:relaxplan/shared/widgets/app_motion.dart';
 import 'package:relaxplan/shared/widgets/empty_state.dart';
 
 /// Detail catatan (SCR-P37, FR-P030, mockup 34): kategori, topik, tanggal
@@ -71,6 +73,8 @@ class NoteDetailScreen extends ConsumerWidget {
               icon: Icon(RbIcons.edit, color: colors.primary),
             ),
             PopupMenuButton<String>(
+              popUpAnimationStyle: appMenuMotion(context),
+              shape: const RoundedRectangleBorder(borderRadius: RbRadius.card),
               key: const Key('note_detail_more_button'),
               tooltip: AppTexts.noteDetailMore,
               icon: Icon(RbIcons.more, color: colors.primary),

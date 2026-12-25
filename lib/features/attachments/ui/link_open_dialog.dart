@@ -6,6 +6,7 @@ import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/features/attachments/state/link_opener.dart';
 import 'package:relaxplan/features/attachments/ui/attachment_labels.dart';
+import 'package:relaxplan/shared/widgets/app_motion.dart';
 
 /// Dialog "Buka tautan?" (mockup tautan). Tautan hanya dibuka setelah
 /// pengguna menekan "Buka"; hanya http dan https (OQ-P81).
@@ -14,7 +15,7 @@ Future<void> showLinkOpenDialog(
   required String url,
   required String description,
 }) {
-  return showDialog<void>(
+  return showAppDialog<void>(
     context: context,
     builder: (_) => _LinkOpenDialog(url: url, description: description),
   );

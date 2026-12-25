@@ -5,10 +5,11 @@ import 'package:relaxplan/core/theme/rb_icons.dart';
 import 'package:relaxplan/core/theme/rb_radius.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/features/tasks/data/task_draft.dart';
+import 'package:relaxplan/shared/widgets/app_motion.dart';
 
 /// Dialog "Ubah tugas berulang". Null bila dibatalkan.
 Future<TaskSeriesScope?> showTaskSeriesScopeDialog(BuildContext context) {
-  return showDialog<TaskSeriesScope>(
+  return showAppDialog<TaskSeriesScope>(
     context: context,
     animationStyle: MediaQuery.disableAnimationsOf(context)
         ? AnimationStyle.noAnimation

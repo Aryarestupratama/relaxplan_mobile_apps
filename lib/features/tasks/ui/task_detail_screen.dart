@@ -30,6 +30,7 @@ import 'package:relaxplan/features/tasks/ui/task_detail_notes.dart';
 import 'package:relaxplan/features/tasks/ui/task_detail_when.dart';
 import 'package:relaxplan/features/tasks/ui/task_overdue_row.dart';
 import 'package:relaxplan/shared/widgets/app_confirm_dialog.dart';
+import 'package:relaxplan/shared/widgets/app_motion.dart';
 import 'package:relaxplan/shared/widgets/empty_state.dart';
 import 'package:relaxplan/shared/widgets/error_alert.dart';
 import 'package:relaxplan/shared/widgets/snack.dart';
@@ -186,6 +187,8 @@ class _StatusMenu extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return PopupMenuButton<int>(
+      popUpAnimationStyle: appMenuMotion(context),
+      shape: const RoundedRectangleBorder(borderRadius: RbRadius.card),
       key: const Key('task_detail_more_button'),
       tooltip: AppTexts.detailStatusMenu,
       icon: Icon(RbIcons.more, color: context.rbColors.primary),

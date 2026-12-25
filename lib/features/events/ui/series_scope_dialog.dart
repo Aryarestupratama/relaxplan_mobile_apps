@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_radius.dart';
+import 'package:relaxplan/shared/widgets/app_motion.dart';
 
 /// Cakupan ubah atau hapus acara berulang ("hanya yang ini" ditunda, TL-P45).
 enum SeriesScope { following, all }
@@ -14,7 +15,7 @@ Future<SeriesScope?> showSeriesScopeDialog(
   bool allowAll = true,
   bool destructive = false,
 }) {
-  return showDialog<SeriesScope>(
+  return showAppDialog<SeriesScope>(
     context: context,
     animationStyle: MediaQuery.disableAnimationsOf(context)
         ? AnimationStyle.noAnimation

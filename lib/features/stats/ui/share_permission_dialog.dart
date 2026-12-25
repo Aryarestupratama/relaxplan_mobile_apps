@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_radius.dart';
+import 'package:relaxplan/shared/widgets/app_motion.dart';
 
 /// Pilihan di dialog izin simpan yang ditolak (OQ-P152c).
 enum SharePermissionChoice { openSettings, shareInstead }
@@ -9,7 +10,7 @@ enum SharePermissionChoice { openSettings, shareInstead }
 /// Pesan tenang saat izin simpan ke galeri ditolak: buka pengaturan atau
 /// bagikan saja. `null` bila ditutup.
 Future<SharePermissionChoice?> showSharePermissionDialog(BuildContext context) {
-  return showDialog<SharePermissionChoice>(
+  return showAppDialog<SharePermissionChoice>(
     context: context,
     // Pengurangan gerak: dialog langsung tampil (RULE-P055).
     animationStyle: MediaQuery.disableAnimationsOf(context)

@@ -5,13 +5,14 @@ import 'package:flutter/services.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_radius.dart';
+import 'package:relaxplan/shared/widgets/app_motion.dart';
 
 /// Pemilih jam 24 jam berbentuk dua roda (jam dan menit), pengganti dial
 /// bawaan yang penanda pilihannya menimpa angka di sekitarnya.
 Future<TimeOfDay?> showTimeWheel({
   required BuildContext context,
   required TimeOfDay initialTime,
-}) => showDialog<TimeOfDay>(
+}) => showAppDialog<TimeOfDay>(
   context: context,
   animationStyle: MediaQuery.disableAnimationsOf(context)
       ? AnimationStyle.noAnimation

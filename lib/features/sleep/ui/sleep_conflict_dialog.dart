@@ -4,6 +4,7 @@ import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_radius.dart';
 import 'package:relaxplan/features/sleep/ui/sleep_choice_card.dart';
 import 'package:relaxplan/features/tasks/ui/task_labels.dart';
+import 'package:relaxplan/shared/widgets/app_motion.dart';
 
 /// Pilihan pengguna pada dialog bentrok jam tidur (FR-P026).
 enum SleepChoice {
@@ -35,7 +36,7 @@ Future<SleepChoice?> showSleepConflictDialog(
   String? shiftedStart,
   bool shiftedIsMorning = true,
 }) {
-  return showDialog<SleepChoice>(
+  return showAppDialog<SleepChoice>(
     context: context,
     // Pengurangan gerak: dialog langsung tampil (RULE-P055).
     animationStyle: MediaQuery.disableAnimationsOf(context)

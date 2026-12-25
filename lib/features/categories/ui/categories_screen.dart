@@ -7,6 +7,7 @@ import 'package:relaxplan/core/db/app_database.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
+import 'package:relaxplan/core/theme/rb_radius.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/features/categories/state/category_providers.dart';
 import 'package:relaxplan/features/categories/ui/category_form_sheet.dart';
@@ -14,6 +15,7 @@ import 'package:relaxplan/features/categories/ui/category_icon_box.dart';
 import 'package:relaxplan/features/home/state/category_task_counts.dart';
 import 'package:relaxplan/features/tasks/state/task_providers.dart';
 import 'package:relaxplan/shared/widgets/app_confirm_dialog.dart';
+import 'package:relaxplan/shared/widgets/app_motion.dart';
 import 'package:relaxplan/shared/widgets/snack.dart';
 
 /// Kategori saya (mockup 40, FR-P034): daftar kategori yang dapat diurutkan,
@@ -277,6 +279,8 @@ class _CategoryCard extends StatelessWidget {
             SizedBox(width: space.sm),
             if (!largeText) count,
             PopupMenuButton<VoidCallback>(
+              popUpAnimationStyle: appMenuMotion(context),
+              shape: const RoundedRectangleBorder(borderRadius: RbRadius.card),
               key: Key('category_menu_${category.id}'),
               tooltip: AppTexts.categoryOptions(category.name),
               icon: Icon(RbIcons.more, color: colors.primary),

@@ -20,6 +20,7 @@ import 'package:relaxplan/features/attachments/ui/attachment_labels.dart';
 import 'package:relaxplan/features/notes/state/note_providers.dart';
 import 'package:relaxplan/features/tasks/state/task_providers.dart';
 import 'package:relaxplan/shared/widgets/app_confirm_dialog.dart';
+import 'package:relaxplan/shared/widgets/app_motion.dart';
 import 'package:relaxplan/shared/widgets/snack.dart';
 
 enum _Menu { download, openExternal, detach }
@@ -235,6 +236,7 @@ class _AttachmentViewerScreenState
         actions: <Widget>[
           if (attachment != null)
             PopupMenuButton<_Menu>(
+              popUpAnimationStyle: appMenuMotion(context),
               key: const Key('attachment_viewer_menu'),
               tooltip: AppTexts.viewerMenu,
               position: PopupMenuPosition.under,

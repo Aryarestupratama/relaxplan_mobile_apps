@@ -20,6 +20,7 @@ import 'package:relaxplan/features/tasks/data/task_values.dart';
 import 'package:relaxplan/features/tasks/ui/task_labels.dart';
 import 'package:relaxplan/features/tasks/ui/task_row.dart';
 import 'package:relaxplan/features/tasks/ui/task_screen_actions.dart';
+import 'package:relaxplan/shared/widgets/app_motion.dart';
 import 'package:relaxplan/shared/widgets/empty_state.dart';
 import 'package:relaxplan/shared/widgets/error_alert.dart';
 
@@ -119,7 +120,7 @@ class _TaskListState extends ConsumerState<_TaskList> {
   Set<int> _statuses = <int>{TaskStatus.todo, TaskStatus.doing};
 
   Future<void> _openFilter(List<Task> tasks) async {
-    final Set<int>? chosen = await showDialog<Set<int>>(
+    final Set<int>? chosen = await showAppDialog<Set<int>>(
       context: context,
       builder: (_) => _StatusFilterDialog(
         initial: _statuses,

@@ -2,12 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_radius.dart';
+import 'package:relaxplan/shared/widgets/app_motion.dart';
 
 /// Dialog keluar dari sesi fokus (mockup 25): "Lanjut fokus" (utama) dan
 /// "Keluar" (teks). Mengembalikan true hanya bila pengguna memilih keluar.
 abstract final class FocusExitDialog {
   static Future<bool> show(BuildContext context) async {
-    final bool? leave = await showDialog<bool>(
+    final bool? leave = await showAppDialog<bool>(
       context: context,
       barrierColor: context.rbColors.primary.withValues(alpha: 0.4),
       // Pengurangan gerak: dialog langsung tampil (RULE-P055).
