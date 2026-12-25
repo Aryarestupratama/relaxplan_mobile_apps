@@ -6,10 +6,9 @@ import 'package:relaxplan/core/router/app_routes.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
+import 'package:relaxplan/core/theme/rb_radius.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
-import 'package:relaxplan/shared/widgets/app_logo.dart';
 import 'package:relaxplan/shared/widgets/snack.dart';
-import 'package:relaxplan/shared/widgets/surface_card.dart';
 
 /// Tentang Relaxplan (mockup): logo, nama, versi, empat baris tautan.
 /// "Beri nilai" belum berfungsi (OQ-P109); lisensi memakai halaman lisensi
@@ -34,8 +33,7 @@ class AboutScreen extends ConsumerWidget {
               constraints: const BoxConstraints(minHeight: 48),
               child: Padding(
                 padding: EdgeInsets.symmetric(
-                  horizontal: space.md,
-                  vertical: space.sm,
+                                    vertical: space.sm,
                 ),
                 child: Row(
                   children: <Widget>[
@@ -57,7 +55,18 @@ class AboutScreen extends ConsumerWidget {
         child: ListView(
           padding: EdgeInsets.all(space.screenPadding),
           children: <Widget>[
-            const Center(child: AppLogo(size: 88)),
+            Center(
+              child: Container(
+                key: const Key('app_logo'),
+                width: 72,
+                height: 72,
+                decoration: BoxDecoration(
+                  color: colors.soft,
+                  borderRadius: RbRadius.panel,
+                ),
+                child: Icon(RbIcons.calendar, size: 32, color: colors.primary),
+              ),
+            ),
             SizedBox(height: space.md),
             Semantics(
               header: true,
@@ -80,9 +89,7 @@ class AboutScreen extends ConsumerWidget {
                 textAlign: TextAlign.center,
               ),
             SizedBox(height: space.lg),
-            SurfaceCard(
-              padding: EdgeInsets.zero,
-              child: Column(
+            Column(
                 children: <Widget>[
                   row(
                     const Key('about_terms'),
@@ -111,7 +118,6 @@ class AboutScreen extends ConsumerWidget {
                   ),
                 ],
               ),
-            ),
             SizedBox(height: space.lg),
             Text(
               AppTexts.aboutEcosystem,

@@ -81,6 +81,7 @@ Simpan 5 entri terakhir, satu baris pendek tiap entri. Entri lama dipindah ke `a
 | Tanggal | Ringkasan |
 |---|---|
 | 2026-12-25 | Tidur & istirahat dan varian kartu catat tidur sesuai mockup (UI; pemilih periode ikut Statistik); belum di-analyze/test. |
+| 2026-12-25 | Redesign Ubah kata sandi, Bantuan, Kirim masukan, Tentang, Syarat, Privasi, dialog Keluar ikut mockup (UI saja); belum dijalankan, menunggu uji founder. |
 | 2026-12-25 | Statistik Bulan ini dan Waktu fokus sesuai mockup (UI); sorotan bulanan dihapus; belum di-analyze/test. |
 | 2026-12-25 | Rekap ringkasan dan Bagikan rekap sesuai mockup (UI, tanpa target fokus); belum di-analyze/test. |
 | 2026-12-25 | Statistik Minggu ini sesuai mockup 43 (UI); belum di-analyze/test. |

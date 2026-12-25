@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
-import 'package:relaxplan/core/theme/rb_icons.dart';
 import 'package:relaxplan/core/theme/rb_radius.dart';
-import 'package:relaxplan/core/theme/rb_size.dart';
 
 /// Dialog Keluar dari akun (mockup Dialog Keluar): ikon di lingkaran
 /// lavender, "Batal" sebagai aksi utama (fokus awal) dan "Keluar" sebagai
@@ -33,22 +31,6 @@ abstract final class SignOutDialog {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              Container(
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(
-                  color: colors.soft,
-                  shape: BoxShape.circle,
-                ),
-                child: ExcludeSemantics(
-                  child: Icon(
-                    RbIcons.signOut,
-                    size: RbSize.iconSmall,
-                    color: colors.primary,
-                  ),
-                ),
-              ),
-              SizedBox(height: space.lg),
               Semantics(
                 header: true,
                 child: Text(AppTexts.signOutTitle, style: text.h2),
@@ -71,7 +53,7 @@ abstract final class SignOutDialog {
               SizedBox(height: space.md),
               SizedBox(
                 width: double.infinity,
-                child: OutlinedButton(
+                child: TextButton(
                   key: const Key('signout_confirm'),
                   onPressed: () => Navigator.of(dialogContext).pop(true),
                   child: const Text(AppTexts.signOutAction),

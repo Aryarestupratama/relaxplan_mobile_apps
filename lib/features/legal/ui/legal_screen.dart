@@ -7,7 +7,6 @@ import 'package:relaxplan/features/legal/data/legal_document.dart';
 import 'package:relaxplan/features/legal/data/legal_kind.dart';
 import 'package:relaxplan/features/legal/state/legal_providers.dart';
 import 'package:relaxplan/shared/widgets/error_alert.dart';
-import 'package:relaxplan/shared/widgets/surface_card.dart';
 
 /// Ketentuan penggunaan dan Kebijakan privasi (FR-P003). Teks dibaca dari
 /// aset di perangkat, jadi layar ini bekerja tanpa internet dan sebelum
@@ -63,7 +62,7 @@ class _LegalBody extends StatelessWidget {
       switch (item) {
         case LegalHeading():
           return Padding(
-            padding: EdgeInsets.only(top: space.xl, bottom: space.sm),
+            padding: EdgeInsets.only(top: space.lg, bottom: space.sm),
             child: Semantics(
               header: true,
               child: Text(item.text, style: text.h3),
@@ -128,10 +127,11 @@ class _LegalBody extends StatelessWidget {
         if (kind == LegalKind.privacy)
           Padding(
             padding: EdgeInsets.only(top: space.lg),
-            child: SurfaceCard(
+            child: Column(
               key: const Key('legal_summary'),
-              color: colors.tint,
-              child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+              Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
                   Text(AppTexts.privacySummaryLabel, style: text.small),
@@ -142,6 +142,9 @@ class _LegalBody extends StatelessWidget {
                   ),
                 ],
               ),
+                  SizedBox(height: space.md),
+                  Divider(height: 1, color: colors.hairline),
+                ],
             ),
           ),
         ...rest.map(block),

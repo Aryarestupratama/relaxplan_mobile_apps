@@ -359,7 +359,8 @@ void main() {
       );
       await _tapVisible(tester, find.byKey(const Key('task_due_sheet_done')));
 
-      expect(find.text('30 menit sebelum'), findsOneWidget);
+      // Formulir ubah meringkas tanggal, jam, dan pengingat dalam satu baris.
+      expect(find.textContaining('30 menit sebelum'), findsOneWidget);
       await _tapVisible(tester, find.byKey(const Key('task_save_button')));
       expect(actions.lastDraft?.reminderOffsets, '30');
     });
@@ -373,7 +374,8 @@ void main() {
       await tester.pumpAndSettle();
 
       await _openForm(tester, task: task);
-      expect(find.text('1 jam sebelum'), findsOneWidget);
+      // Formulir ubah meringkas tanggal, jam, dan pengingat dalam satu baris.
+      expect(find.textContaining('1 jam sebelum'), findsOneWidget);
       await _tapVisible(tester, find.byKey(const Key('task_due_date_pill')));
       await _tapVisible(
         tester,
@@ -482,8 +484,8 @@ void main() {
       await tester.pumpAndSettle();
 
       await _openForm(tester, task: task);
-      expect(find.text('09.00'), findsOneWidget);
-      expect(find.text('10.30'), findsOneWidget);
+      expect(find.textContaining('· 09.00 - 10.30'), findsOneWidget);
+
 
       await _tapVisible(tester, find.byKey(const Key('task_save_button')));
 
@@ -526,6 +528,7 @@ void main() {
       await tester.pumpAndSettle();
 
       await _openForm(tester, task: task);
+      await _tapVisible(tester, find.byKey(const Key('task_block_chip')));
       await _tapVisible(
         tester,
         find.byKey(const Key('task_clear_block_button')),
@@ -582,8 +585,7 @@ void main() {
 
       await _openForm(tester, task: task);
 
-      expect(find.text('Rab, 9 Des'), findsOneWidget);
-      expect(find.text('16.00'), findsOneWidget);
+      expect(find.textContaining('Rab, 9 Des · 16.00'), findsOneWidget);
     });
 
     testWidgets('Tanpa kategori berada setelah kategori', (tester) async {
@@ -660,7 +662,7 @@ void main() {
       );
     });
 
-    testWidgets('Bagi dengan AI berada di atas Simpan', (tester) async {
+    testWidgets('Bagi dengan AI berada di kiri Simpan', (tester) async {
       await tester.pumpWidget(
         _app(
           _FakeActions(),
@@ -672,14 +674,14 @@ void main() {
       await _openForm(tester);
 
       expect(
-        tester.getTopLeft(find.byKey(const Key('task_split_button'))).dy,
+        tester.getTopLeft(find.byKey(const Key('task_split_button'))).dx,
         lessThan(
-          tester.getTopLeft(find.byKey(const Key('task_save_button'))).dy,
+          tester.getTopLeft(find.byKey(const Key('task_save_button'))).dx,
         ),
       );
     });
 
-    testWidgets('formulir ubah tidak menawarkan tambah subtugas', (
+    testWidgets('formulir ubah menawarkan tambah subtugas', (
       tester,
     ) async {
       final Task task = makeTask(id: 'a', title: 'Tugas aktif');
@@ -688,7 +690,7 @@ void main() {
 
       await _openForm(tester, task: task);
 
-      expect(find.byKey(const Key('task_add_subtask_link')), findsNothing);
+      expect(find.byKey(const Key('task_add_subtask_link')), findsOneWidget);
     });
 
     testWidgets(

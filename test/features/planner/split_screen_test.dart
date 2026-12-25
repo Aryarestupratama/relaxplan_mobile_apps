@@ -911,7 +911,7 @@ void main() {
         await tester.pumpAndSettle();
         await tester.tap(find.byKey(const Key('split_minutes_increase')));
         await tester.pumpAndSettle();
-        expect(find.text('1 jam 30 mnt'), findsOneWidget);
+        expect(find.text('1,5 jam'), findsOneWidget);
 
         await _fillAndSubmit(tester);
         expect(planner.requests.single.minutesPerDay, 90);
@@ -941,6 +941,11 @@ void main() {
       expect(find.text(AppTexts.splitIntro), findsOneWidget);
       expect(find.byKey(const Key('split_subtitle')), findsOneWidget);
       expect(find.text('Waktu per hari'), findsOneWidget);
+      // Catatan ada di dalam Opsi lanjutan.
+      final Finder advanced = find.byKey(const Key('split_advanced_toggle'));
+      await tester.ensureVisible(advanced);
+      await tester.tap(advanced);
+      await tester.pumpAndSettle();
       expect(find.text('Catatan (opsional)'), findsOneWidget);
       expect(find.text(AppTexts.splitNoteHint), findsOneWidget);
       expect(find.text(AppTexts.splitSubmit), findsOneWidget);

@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:relaxplan/core/db/app_database.dart';
 import 'package:relaxplan/core/db/db_providers.dart';
+import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_theme.dart';
 import 'package:relaxplan/core/time/day_clock.dart';
 import 'package:relaxplan/features/categories/state/category_providers.dart';
@@ -488,7 +489,7 @@ void main() {
     await tester.tap(find.byKey(const Key('task_detail_edit_button')));
     await tester.pumpAndSettle();
 
-    expect(find.text('Ubah tugas'), findsWidgets);
+    expect(find.text(AppTexts.editTask), findsWidgets);
     expect(
       tester.widget<TextField>(_field('task_title_field')).controller?.text,
       'Tugas aktif',
@@ -515,7 +516,9 @@ void main() {
     expect(find.text('Hapus tugas ini?'), findsOneWidget);
     expect(taskActions.calls, isEmpty);
 
-    await tester.tap(find.text('Hapus'));
+    await tester.tap(
+      find.widgetWithText(OutlinedButton, AppTexts.deleteTask),
+    );
     await tester.pumpAndSettle();
 
     expect(taskActions.calls, <String>['delete:t1']);

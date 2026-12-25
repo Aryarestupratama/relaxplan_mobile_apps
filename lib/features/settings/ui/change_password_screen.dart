@@ -92,8 +92,8 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                     autofillHints: const <String>[AutofillHints.newPassword],
                     onChanged: (_) => setState(() => _newError = null),
                   ),
-                  SizedBox(height: space.md),
-                  PasswordRules(password: _new.text),
+                  SizedBox(height: space.sm),
+                  PasswordRules(password: _new.text, flat: true),
                   SizedBox(height: space.md),
                   PasswordField(
                     key: const Key('password_repeat'),
@@ -109,6 +109,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                   Align(
                     alignment: Alignment.centerLeft,
                     child: TextButton(
+                      style: TextButton.styleFrom(padding: EdgeInsets.zero),
                       key: const Key('password_forgot'),
                       onPressed: () =>
                           Snack.show(context, AppTexts.settingsSoon),
@@ -118,6 +119,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                 ],
               ),
             ),
+            Divider(height: 1, color: context.rbColors.hairline),
             Padding(
               padding: EdgeInsets.all(space.screenPadding),
               child: SizedBox(

@@ -6,7 +6,6 @@ import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/shared/widgets/snack.dart';
-import 'package:relaxplan/shared/widgets/surface_card.dart';
 
 /// Bantuan & umpan balik (mockup): pertanyaan umum yang bisa dibuka dan
 /// ditutup, plus dua jalur menghubungi kami. Jalur menghubungi belum
@@ -53,8 +52,7 @@ class _HelpScreenState extends State<HelpScreen> {
                 constraints: const BoxConstraints(minHeight: 48),
                 child: Padding(
                   padding: EdgeInsets.symmetric(
-                    horizontal: space.md,
-                    vertical: space.sm,
+                                        vertical: space.sm,
                   ),
                   child: Row(
                     children: <Widget>[
@@ -72,7 +70,7 @@ class _HelpScreenState extends State<HelpScreen> {
           ),
           if (open)
             Padding(
-              padding: EdgeInsets.fromLTRB(space.md, 0, space.md, space.md),
+              padding: EdgeInsets.only(bottom: space.md),
               child: Text(_faq[i].$2, style: text.small),
             ),
         ],
@@ -85,35 +83,33 @@ class _HelpScreenState extends State<HelpScreen> {
       String title,
       String hint,
       VoidCallback onTap,
-    ) => Padding(
-      padding: EdgeInsets.only(bottom: space.sm),
-      child: SurfaceCard(
-        key: key,
-        onTap: onTap,
-        child: Row(
-          children: <Widget>[
-            Container(
-              padding: EdgeInsets.all(space.sm),
-              decoration: BoxDecoration(
-                color: colors.soft,
-                borderRadius: BorderRadius.circular(space.sm),
-              ),
-              child: Icon(icon, size: RbSize.iconSmall),
+    ) => Column(
+      children: <Widget>[
+        InkWell(
+          key: key,
+          onTap: onTap,
+          child: Padding(
+            padding: EdgeInsets.symmetric(vertical: space.sm),
+            child: Row(
+              children: <Widget>[
+                Icon(icon, size: RbSize.iconSmall),
+                SizedBox(width: space.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(title, style: text.h3),
+                      Text(hint, style: text.small),
+                    ],
+                  ),
+                ),
+                const Icon(RbIcons.chevronRight, size: RbSize.iconSmall),
+              ],
             ),
-            SizedBox(width: space.md),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(title, style: text.h3),
-                  Text(hint, style: text.small),
-                ],
-              ),
-            ),
-            const Icon(RbIcons.chevronRight, size: RbSize.iconSmall),
-          ],
+          ),
         ),
-      ),
+        Divider(height: 1, color: colors.hairline),
+      ],
     );
 
     return Scaffold(
@@ -131,21 +127,14 @@ class _HelpScreenState extends State<HelpScreen> {
             SizedBox(height: space.lg),
             Semantics(
               header: true,
-              child: Text(AppTexts.helpFaqHeading, style: text.h2),
+              child: Text(AppTexts.helpFaqHeading, style: text.h3),
             ),
             SizedBox(height: space.sm),
-            SurfaceCard(
-              padding: EdgeInsets.zero,
-              child: Column(
-                children: <Widget>[
-                  for (int i = 0; i < _faq.length; i++) faq(i),
-                ],
-              ),
-            ),
+            for (int i = 0; i < _faq.length; i++) faq(i),
             SizedBox(height: space.lg),
             Semantics(
               header: true,
-              child: Text(AppTexts.helpContactHeading, style: text.h2),
+              child: Text(AppTexts.helpContactHeading, style: text.h3),
             ),
             SizedBox(height: space.sm),
             contact(

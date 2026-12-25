@@ -12,7 +12,10 @@ import 'package:relaxplan/core/theme/rb_size.dart';
 /// (OQ-P76); server tetap acuan (RULE-P023). Tanpa pengumuman per ketukan
 /// agar pembaca layar tidak ramai.
 class PasswordRules extends StatelessWidget {
-  const PasswordRules({super.key, required this.password});
+  const PasswordRules({super.key, required this.password, this.flat = false});
+
+  /// Tanpa kotak, plus baris huruf dan angka (hanya petunjuk).
+  final bool flat;
 
   final String password;
 
@@ -23,8 +26,8 @@ class PasswordRules extends StatelessWidget {
 
     return Container(
       key: const Key('password_rules'),
-      padding: EdgeInsets.all(space.md),
-      decoration: BoxDecoration(
+      padding: flat ? EdgeInsets.zero : EdgeInsets.all(space.md),
+      decoration: flat ? null : BoxDecoration(
         color: colors.tint,
         borderRadius: RbRadius.card,
       ),
@@ -37,6 +40,13 @@ class PasswordRules extends StatelessWidget {
             ),
             met: password.length >= AppConstants.fallbackPasswordMinChars,
           ),
+          if (flat)
+            _RuleRow(
+              label: AppTexts.passwordRuleMix,
+              met:
+                  password.contains(RegExp('[A-Za-z]')) &&
+                  password.contains(RegExp('[0-9]')),
+            ),
         ],
       ),
     );

@@ -976,6 +976,7 @@ abstract final class AppTexts {
   // Syarat kata sandi di Daftar; hanya aturan yang benar-benar dipakai
   // server (OQ-P76).
   static String passwordRuleLength(int min) => 'Minimal $min karakter';
+  static const String passwordRuleMix = 'Ada huruf dan angka';
   static String passwordRuleSemantics(String rule, {required bool met}) =>
       met ? '$rule, terpenuhi' : '$rule, belum terpenuhi';
   static const String signUpButton = 'Buat akun';

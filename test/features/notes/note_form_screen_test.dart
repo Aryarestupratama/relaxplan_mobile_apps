@@ -69,6 +69,10 @@ void main() {
     String? noteId,
     bool missing = false,
   }) async {
+    // Layar tinggi: isi formulir di bawah tidak dibangun di layar bawaan.
+    tester.view.physicalSize = const Size(800, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     await tester.pumpWidget(app(noteId: noteId, missing: missing));
     await tester.pumpAndSettle();
     unawaited(GoRouter.of(tester.element(find.text('daftar'))).push('/form'));

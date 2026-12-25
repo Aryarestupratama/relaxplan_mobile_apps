@@ -222,6 +222,13 @@ class _CategoryCard extends StatelessWidget {
     final text = context.rbText;
     final colors = context.rbColors;
 
+    // Teks besar: jumlah tugas pindah ke bawah nama agar baris tidak meluap.
+    final bool largeText = MediaQuery.textScalerOf(context).scale(1) > 1.3;
+    final Widget count = Text(
+      AppTexts.categoriesTaskCount(taskCount),
+      style: text.small.copyWith(color: colors.textSecondary),
+    );
+
     // Material agar baris tetap berlatar saat diseret.
     return Material(
       color: colors.card,
@@ -263,14 +270,12 @@ class _CategoryCard extends StatelessWidget {
                       AppTexts.categoryDefaultChip,
                       style: text.caption.copyWith(color: colors.textSecondary),
                     ),
+                  if (largeText) count,
                 ],
               ),
             ),
             SizedBox(width: space.sm),
-            Text(
-              AppTexts.categoriesTaskCount(taskCount),
-              style: text.small.copyWith(color: colors.textSecondary),
-            ),
+            if (!largeText) count,
             PopupMenuButton<VoidCallback>(
               key: Key('category_menu_${category.id}'),
               tooltip: AppTexts.categoryOptions(category.name),

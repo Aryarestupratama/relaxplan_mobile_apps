@@ -4,7 +4,6 @@ import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/shared/widgets/input_field.dart';
 import 'package:relaxplan/shared/widgets/snack.dart';
-import 'package:relaxplan/shared/widgets/surface_card.dart';
 
 /// Batas panjang masukan (mockup: 0/500).
 const int kFeedbackMaxChars = 500;
@@ -82,6 +81,7 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
                           label: Text(k.label),
                           selected: _kind == k,
                           showCheckmark: true,
+                          shape: const StadiumBorder(),
                           onSelected: (_) => setState(() => _kind = k),
                         ),
                     ],
@@ -112,7 +112,9 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
                     ),
                   ),
                   SizedBox(height: space.md),
-                  SurfaceCard(
+                  Divider(height: 1, color: context.rbColors.hairline),
+                  Padding(
+                    padding: EdgeInsets.symmetric(vertical: space.md),
                     child: Row(
                       children: <Widget>[
                         Expanded(
@@ -136,9 +138,11 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
                       ],
                     ),
                   ),
+                  Divider(height: 1, color: context.rbColors.hairline),
                 ],
               ),
             ),
+            Divider(height: 1, color: context.rbColors.hairline),
             Padding(
               padding: EdgeInsets.all(space.screenPadding),
               child: SizedBox(

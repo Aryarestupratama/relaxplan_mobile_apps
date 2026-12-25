@@ -6,6 +6,8 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:relaxplan/core/db/app_database.dart';
 import 'package:relaxplan/core/db/db_providers.dart';
+import 'package:relaxplan/core/texts/app_texts.dart';
+import 'package:relaxplan/core/theme/rb_icons.dart';
 import 'package:relaxplan/core/theme/rb_theme.dart';
 import 'package:relaxplan/core/time/day_clock.dart';
 import 'package:relaxplan/core/time/sleep_window.dart';
@@ -20,6 +22,7 @@ import 'package:relaxplan/features/tasks/data/task_draft.dart';
 import 'package:relaxplan/features/tasks/state/task_actions.dart';
 import 'package:relaxplan/features/tasks/state/task_providers.dart';
 import 'package:relaxplan/features/tasks/ui/task_checkbox.dart';
+import 'package:relaxplan/features/tasks/ui/task_form_parts.dart';
 import 'package:relaxplan/shared/widgets/week_strip.dart';
 
 import '../../a11y/a11y_helpers.dart';
@@ -187,7 +190,7 @@ void main() {
     expect(find.byKey(const Key('task_title_field')), findsOneWidget);
     expect(
       find.descendant(
-        of: find.byKey(const Key('task_due_date_pill')),
+        of: find.byType(TaskFormMeta),
         matching: find.textContaining('7 Des'),
       ),
       findsOneWidget,
@@ -225,7 +228,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Tanpa jam tertentu'), findsOneWidget);
+    expect(find.text(AppTexts.eventAllDay), findsOneWidget);
     expect(find.text('08.00 - 09.40'), findsOneWidget);
     expect(find.text('14.00 - 15.30'), findsOneWidget);
     expect(find.text('Tugas besok'), findsNothing);
@@ -234,7 +237,8 @@ void main() {
     final double late = tester.getTopLeft(find.text('Rapat sore')).dy;
     final double free = tester.getTopLeft(find.text('Baca bab 3')).dy;
     expect(early, lessThan(late));
-    expect(late, lessThan(free));
+    // Tugas tanpa jam ada di bagian "Seharian", di atas lini masa.
+    expect(free, lessThan(early));
   });
 
   testWidgets('blok hasil AI berlabel Dari AI', (tester) async {
@@ -255,7 +259,13 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Dari AI'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('block_ai')),
+        matching: find.byIcon(RbIcons.ai),
+      ),
+      findsOneWidget,
+    );
     // Hanya jam mulai: rentang menampilkan satu jam.
     expect(find.text('10.00'), findsWidgets);
   });
@@ -393,7 +403,7 @@ void main() {
     expect(find.byKey(const Key('week_today')), findsNothing);
   });
 
-  testWidgets('tombol Hari ini berada di baris Waktu tidur', (tester) async {
+  testWidgets('tombol Hari ini tampil di hari lain', (tester) async {
     _tallScreen(tester);
     await tester.pumpWidget(
       _app(
@@ -407,13 +417,7 @@ void main() {
     await tester.tap(find.byKey(const Key('week_day_1')));
     await tester.pumpAndSettle();
 
-    expect(
-      find.descendant(
-        of: find.byKey(const Key('sleep_time_row')),
-        matching: find.byKey(const Key('week_today')),
-      ),
-      findsOneWidget,
-    );
+    expect(find.byKey(const Key('week_today')), findsOneWidget);
   });
 
   testWidgets('blok AI menampilkan porsi dan kategori', (tester) async {
@@ -438,7 +442,13 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Dari AI'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('block_ai')),
+        matching: find.byIcon(RbIcons.ai),
+      ),
+      findsOneWidget,
+    );
     expect(find.text('20%'), findsOneWidget);
     expect(find.text('Kuliah'), findsOneWidget);
     expect(find.text('10.30 - 12.30'), findsOneWidget);
@@ -510,7 +520,10 @@ void main() {
     await tester.tap(find.byKey(const Key('view_apply')));
     await tester.pumpAndSettle();
     // Tampilan Daftar: judul Tugas, pemilih tetap ada.
-    expect(find.text('Tugas'), findsOneWidget);
+    expect(
+      find.widgetWithText(AppBar, AppTexts.listTitle),
+      findsOneWidget,
+    );
     expect(find.text('Belum ada tugas'), findsOneWidget);
     expect(find.byKey(const Key('view_picker_button')), findsOneWidget);
     expect(find.byKey(const Key('week_day_0')), findsNothing);
@@ -521,7 +534,10 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('view_apply')));
     await tester.pumpAndSettle();
-    expect(find.text('Jadwal'), findsOneWidget);
+    expect(
+      find.widgetWithText(AppBar, AppTexts.scheduleTitle),
+      findsOneWidget,
+    );
     expect(find.byKey(const Key('week_day_0')), findsOneWidget);
   });
 
@@ -564,7 +580,10 @@ void main() {
     await tester.pumpWidget(_app(_FakeActions(), initial: '/tasks?view=list'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Tugas'), findsOneWidget);
+    expect(
+      find.widgetWithText(AppBar, AppTexts.listTitle),
+      findsOneWidget,
+    );
     expect(find.byKey(const Key('week_day_0')), findsNothing);
   });
 
@@ -644,9 +663,8 @@ void main() {
       final Offset second = tester.getTopLeft(find.byKey(const Key('block_b')));
       expect(second.dx, first.dx);
       expect(second.dy, greaterThan(first.dy));
-      // Kartu bentrok bertanda bendera prioritas, tanpa kotak centang; blok
-      // bersih tetap punya.
-      expect(find.byType(TaskCheckbox), findsOneWidget);
+      // Semua blok punya kotak centang, termasuk yang bentrok.
+      expect(find.byType(TaskCheckbox), findsNWidgets(3));
 
       // "Atur ulang" membuka blok yang datang belakangan.
       await tester.tap(find.byKey(const Key('conflict_reschedule')));
@@ -670,7 +688,7 @@ void main() {
     final Offset first = tester.getTopLeft(find.byKey(const Key('block_a')));
     final Offset second = tester.getTopLeft(find.byKey(const Key('block_b')));
     expect(second.dx, first.dx);
-    expect(find.byType(TaskCheckbox), findsNothing);
+    expect(find.byType(TaskCheckbox), findsNWidgets(2));
     await expectAccessibleTargets(tester);
   });
 

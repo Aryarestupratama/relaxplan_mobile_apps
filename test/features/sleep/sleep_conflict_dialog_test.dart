@@ -66,10 +66,7 @@ void main() {
     await _open(tester);
     expect(find.text(AppTexts.sleepConflictTitle), findsOneWidget);
     expect(
-      find.text(
-        'Tugas ini dijadwalkan pukul 22.30. '
-        'Mau digeser supaya kamu tetap cukup istirahat?',
-      ),
+      find.text(AppTexts.sleepConflictBody('22.30')),
       findsOneWidget,
     );
     // RULE-P046: layar yang menyentuh tidur memuat catatan gaya hidup.
