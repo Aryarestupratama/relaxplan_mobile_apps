@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-/// Logo Relaxplan (`assets/brand/logo.png`, kotak bulat biru tua dengan jam
-/// berdaun). Gambar tetap, tidak mengikuti tema (identitas merek, sama
+/// Logo Relaxplan (`assets/brand/logo.png`, kotak bulat biru tua dengan lingkaran
+/// dan centang). Gambar tetap, tidak mengikuti tema (identitas merek, sama
 /// dengan ikon aplikasi). Dekoratif bila [label] kosong.
 class AppLogo extends StatelessWidget {
   const AppLogo({super.key, this.size = 72, this.label});
