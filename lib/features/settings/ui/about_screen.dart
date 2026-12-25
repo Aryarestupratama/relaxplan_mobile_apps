@@ -6,8 +6,10 @@ import 'package:relaxplan/core/router/app_routes.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
+import 'package:relaxplan/core/theme/rb_motion.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/shared/widgets/app_logo.dart';
+import 'package:relaxplan/shared/widgets/staggered.dart';
 
 /// Tentang Relaxplan (mockup): logo, nama, versi, empat baris tautan.
 class AboutScreen extends ConsumerWidget {
@@ -52,6 +54,10 @@ class AboutScreen extends ConsumerWidget {
         child: ListView(
           padding: EdgeInsets.all(space.screenPadding),
           children: <Widget>[
+ Staggered(
+ duration: RbMotion.appearLong,
+ crossAxisAlignment: CrossAxisAlignment.stretch,
+ children: <Widget>[
             const Center(child: AppLogo(size: 88)),
             SizedBox(height: space.md),
             Semantics(
@@ -106,6 +112,8 @@ class AboutScreen extends ConsumerWidget {
               textAlign: TextAlign.center,
             ),
           ],
+ ),
+ ],
         ),
       ),
     );

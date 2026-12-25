@@ -13,8 +13,13 @@ class ScheduleViewSwitch extends StatelessWidget {
 
   final ScheduleView current;
 
+  // Minggu dan Bulan adalah layar berbeda: diingat agar pil bisa bergeser.
+  static ScheduleView? _last;
+
   @override
   Widget build(BuildContext context) {
+    final ScheduleView? from = _last;
+    _last = current;
     return ConstrainedBox(
       constraints: const BoxConstraints(minWidth: RbSize.scheduleSwitchWidth),
       child: IntrinsicWidth(
@@ -30,6 +35,7 @@ class ScheduleViewSwitch extends StatelessWidget {
             ),
           ],
           selected: current,
+          from: from,
           onChanged: (ScheduleView view) {
             if (view != current) {
               context.replace(AppRoutes.tasksPath(view: view.query));

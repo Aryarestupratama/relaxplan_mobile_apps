@@ -10,6 +10,7 @@ import 'package:relaxplan/core/router/app_routes.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
+import 'package:relaxplan/core/theme/rb_motion.dart';
 import 'package:relaxplan/core/theme/rb_radius.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/features/stats/state/month_stats.dart';
@@ -20,6 +21,7 @@ import 'package:relaxplan/features/stats/ui/stats_tiles.dart';
 import 'package:relaxplan/features/sleep/data/sleep_stats.dart';
 import 'package:relaxplan/features/sleep/state/sleep_log_providers.dart';
 import 'package:relaxplan/features/tasks/state/task_providers.dart';
+import 'package:relaxplan/shared/widgets/staggered.dart';
 
 /// Statistik: ringkasan (SCR-P39, mockup 43, FR-P033).
 class StatisticsScreen extends ConsumerStatefulWidget {
@@ -88,6 +90,10 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
         child: ListView(
           padding: EdgeInsets.all(space.screenPadding),
           children: <Widget>[
+ Staggered(
+ duration: RbMotion.appearLong,
+ crossAxisAlignment: CrossAxisAlignment.stretch,
+ children: <Widget>[
             Semantics(
               header: true,
               child: Text(AppTexts.statsTitle, style: text.h1),
@@ -301,6 +307,8 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
               Divider(height: 1, color: colors.border),
             ],
           ],
+ ),
+ ],
         ),
       ),
     );

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
+import 'package:relaxplan/core/theme/rb_motion.dart';
 import 'package:relaxplan/core/theme/rb_radius.dart';
 import 'package:relaxplan/core/theme/rb_shadow.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
@@ -21,7 +22,12 @@ class AppSegmentedControl<T> extends StatelessWidget {
     required this.selected,
     required this.onChanged,
     this.filled = false,
+    this.from,
   });
+
+  /// Pilihan sebelumnya bila kontrol baru dibuat (layar berganti), agar pil
+  /// tetap terlihat bergeser dari sana.
+  final T? from;
 
   final List<AppSegment<T>> segments;
   final T selected;
@@ -42,19 +48,60 @@ class AppSegmentedControl<T> extends StatelessWidget {
         color: filled ? colors.tint : colors.surfaceAlt,
         borderRadius: RbRadius.pill,
       ),
-      child: Row(
+      child: Stack(
         children: <Widget>[
-          for (final AppSegment<T> segment in segments)
-            Expanded(
-              child: _SegmentButton<T>(
-                segment: segment,
-                isSelected: segment.value == selected,
-                onTap: () => onChanged(segment.value),
-                textStyle: text.small,
-                filled: filled,
-              ),
-            ),
+          Positioned.fill(child: _pill(context)),
+          Row(
+            children: <Widget>[
+              for (final AppSegment<T> segment in segments)
+                Expanded(
+                  child: _SegmentButton<T>(
+                    segment: segment,
+                    isSelected: segment.value == selected,
+                    onTap: () => onChanged(segment.value),
+                    textStyle: text.small,
+                    filled: filled,
+                  ),
+                ),
+            ],
+          ),
         ],
+      ),
+    );
+  }
+
+  Widget _pill(BuildContext context) {
+    final colors = context.rbColors;
+    int indexOf(T? v) => segments.indexWhere((AppSegment<T> s) => s.value == v);
+    final int to = indexOf(selected);
+    if (to < 0) {
+      return const SizedBox.shrink();
+    }
+    final int start = indexOf(from);
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(
+        begin: (start < 0 ? to : start).toDouble(),
+        end: to.toDouble(),
+      ),
+      duration: RbMotion.resolve(context, RbMotion.screen),
+      curve: RbMotion.appear,
+      builder: (BuildContext context, double t, Widget? child) => Align(
+        alignment: Alignment(
+          segments.length < 2 ? 0 : -1 + 2 * t / (segments.length - 1),
+          0,
+        ),
+        child: child,
+      ),
+      child: FractionallySizedBox(
+        widthFactor: 1 / segments.length,
+        heightFactor: 1,
+        child: Container(
+          decoration: BoxDecoration(
+            color: filled ? colors.primary : colors.card,
+            borderRadius: RbRadius.pill,
+            boxShadow: filled ? null : RbShadow.card(colors),
+          ),
+        ),
       ),
     );
   }
@@ -92,15 +139,6 @@ class _SegmentButton<T> extends StatelessWidget {
           constraints: const BoxConstraints(minHeight: RbSize.touchTarget),
           alignment: Alignment.center,
           padding: EdgeInsets.symmetric(horizontal: context.rbSpace.sm),
-          decoration: BoxDecoration(
-            color: !isSelected
-                ? null
-                : filled
-                ? colors.primary
-                : colors.card,
-            borderRadius: RbRadius.pill,
-            boxShadow: isSelected && !filled ? RbShadow.card(colors) : null,
-          ),
           child: Text(
             segment.label,
             textAlign: TextAlign.center,

@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_radius.dart';
@@ -184,7 +185,10 @@ class _WheelState extends State<_Wheel> {
         itemExtent: widget.extent,
         physics: const FixedExtentScrollPhysics(),
         diameterRatio: 100,
-        onSelectedItemChanged: (int i) => widget.onChanged(i % widget.count),
+        onSelectedItemChanged: (int i) {
+          HapticFeedback.selectionClick();
+          widget.onChanged(i % widget.count);
+        },
         childDelegate: ListWheelChildBuilderDelegate(
           builder: (BuildContext context, int i) {
             final bool selected = i % widget.count == widget.value;

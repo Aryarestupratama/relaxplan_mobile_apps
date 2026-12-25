@@ -9,6 +9,7 @@ import 'package:relaxplan/core/router/app_routes.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
+import 'package:relaxplan/core/theme/rb_motion.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/core/theme/rb_theme_id.dart';
 import 'package:relaxplan/features/auth/state/session_controller.dart';
@@ -31,6 +32,7 @@ import 'package:relaxplan/shared/widgets/error_alert.dart';
 import 'package:relaxplan/shared/widgets/settings_group.dart';
 import 'package:relaxplan/shared/widgets/settings_tile.dart';
 import 'package:relaxplan/shared/widgets/snack.dart';
+import 'package:relaxplan/shared/widgets/staggered.dart';
 
 /// Pengaturan (SCR-P18, FR-P051), bagian Fase 1: profil (hanya baca),
 /// pengingat, tampilan dan tugas, akun (termasuk Kontak bantuan, FR-P050),
@@ -155,6 +157,10 @@ class SettingsScreen extends ConsumerWidget {
           data: (SettingsRow row) => ListView(
             padding: EdgeInsets.all(space.screenPadding),
             children: <Widget>[
+ Staggered(
+ duration: RbMotion.appearLong,
+ crossAxisAlignment: CrossAxisAlignment.stretch,
+ children: <Widget>[
               Semantics(
                 header: true,
                 child: Text(AppTexts.settingsTitle, style: text.h1),
@@ -361,6 +367,8 @@ class SettingsScreen extends ConsumerWidget {
                 ),
               ),
             ],
+ ),
+ ],
           ),
         ),
       ),

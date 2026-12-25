@@ -3,9 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:relaxplan/core/db/app_database.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
+import 'package:relaxplan/core/theme/rb_motion.dart';
 import 'package:relaxplan/core/theme/rb_radius.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/features/categories/state/category_providers.dart';
+import 'package:relaxplan/shared/widgets/count_up.dart';
 
 /// Satu angka ringkasan pada [StatsMetricRow].
 typedef StatsMetric = ({
@@ -54,7 +56,14 @@ class StatsMetricRow extends StatelessWidget {
                               color: colors.primary,
                             ),
                             SizedBox(height: space.xs),
-                            FittedBox(child: Text(m.value, style: text.h3)),
+                            FittedBox(
+                              child: int.tryParse(m.value) == null
+                                  ? Text(m.value, style: text.h3)
+                                  : CountUp(
+                                      value: int.parse(m.value),
+                                      style: text.h3,
+                                    ),
+                            ),
                             Text(
                               m.label,
                               textAlign: TextAlign.center,
@@ -94,7 +103,19 @@ class StatsCategoryCard extends ConsumerWidget {
       children: <Widget>[
         Text(AppTexts.statsPerCategory, style: text.h3),
         SizedBox(height: space.md),
-        Row(
+        // Batang tumbuh dari kiri saat kartu muncul.
+        TweenAnimationBuilder<double>(
+          tween: Tween<double>(begin: 0, end: 1),
+          duration: RbMotion.resolve(context, RbMotion.appearLong),
+          curve: RbMotion.appear,
+          builder: (BuildContext context, double t, Widget? child) => ClipRect(
+            child: Align(
+              alignment: Alignment.centerLeft,
+              widthFactor: t,
+              child: child,
+            ),
+          ),
+          child: Row(
           children: <Widget>[
             for (final entry in entries)
               Expanded(
@@ -109,6 +130,7 @@ class StatsCategoryCard extends ConsumerWidget {
                 ),
               ),
           ],
+        ),
         ),
         for (final (int i, MapEntry<String?, int> entry)
             in entries.indexed) ...<Widget>[

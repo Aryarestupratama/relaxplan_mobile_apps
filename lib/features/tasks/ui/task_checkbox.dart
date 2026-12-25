@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
 import 'package:relaxplan/core/theme/rb_motion.dart';
@@ -45,6 +46,13 @@ class _TaskCheckboxState extends State<TaskCheckbox>
     ],
   ).animate(CurvedAnimation(parent: _pop, curve: RbMotion.curve));
 
+  void _tap() {
+    if (!widget.checked) {
+      HapticFeedback.lightImpact();
+    }
+    widget.onChanged();
+  }
+
   @override
   void didUpdateWidget(TaskCheckbox oldWidget) {
     super.didUpdateWidget(oldWidget);
@@ -72,9 +80,9 @@ class _TaskCheckboxState extends State<TaskCheckbox>
       checked: checked,
       label: widget.label,
       excludeSemantics: true,
-      onTap: widget.onChanged,
+      onTap: _tap,
       child: InkResponse(
-        onTap: widget.onChanged,
+        onTap: _tap,
         radius: RbSize.touchTarget / 2,
         child: SizedBox(
           width: RbSize.touchTarget,
@@ -96,10 +104,31 @@ class _TaskCheckboxState extends State<TaskCheckbox>
                   ),
                 ),
                 child: checked
-                    ? Icon(
-                        RbIcons.check,
-                        size: RbSize.iconSmall,
-                        color: colors.onPrimary,
+                    // Centang tersingkap dari kiri ke kanan.
+                    ? AnimatedBuilder(
+                        animation: _pop,
+                        builder: (BuildContext context, Widget? child) =>
+                            ShaderMask(
+                              blendMode: BlendMode.dstIn,
+                              shaderCallback: (Rect bounds) {
+                                final double t = _pop.isAnimating
+                                    ? _pop.value
+                                    : 1;
+                                return LinearGradient(
+                                  colors: const <Color>[
+                                    Color(0xFF000000),
+                                    Color(0x00000000),
+                                  ],
+                                  stops: <double>[t, t],
+                                ).createShader(bounds);
+                              },
+                              child: child,
+                            ),
+                        child: Icon(
+                          RbIcons.check,
+                          size: RbSize.iconSmall,
+                          color: colors.onPrimary,
+                        ),
                       )
                     : null,
               ),

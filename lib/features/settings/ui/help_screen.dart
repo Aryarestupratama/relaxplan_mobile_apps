@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
+import 'package:relaxplan/core/theme/rb_motion.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
+import 'package:relaxplan/shared/widgets/staggered.dart';
 
 /// Bantuan & umpan balik (mockup): pertanyaan umum yang bisa dibuka dan
 /// ditutup, plus dua jalur menghubungi kami. Jalur menghubungi belum
@@ -78,6 +80,10 @@ class _HelpScreenState extends State<HelpScreen> {
         child: ListView(
           padding: EdgeInsets.all(space.screenPadding),
           children: <Widget>[
+ Staggered(
+ duration: RbMotion.appearLong,
+ crossAxisAlignment: CrossAxisAlignment.stretch,
+ children: <Widget>[
             Semantics(
               header: true,
               child: Text(AppTexts.helpTitle, style: text.h1),
@@ -92,6 +98,8 @@ class _HelpScreenState extends State<HelpScreen> {
             SizedBox(height: space.sm),
             for (int i = 0; i < _faq.length; i++) faq(i),
           ],
+ ),
+ ],
         ),
       ),
     );

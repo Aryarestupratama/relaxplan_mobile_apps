@@ -128,6 +128,7 @@ class _WeekScreenState extends ConsumerState<WeekScreen> {
                 ),
               ),
               WeekStrip(
+                weekStart: week.days.first.date,
                 days: _stripDays(week, today, tasks, categories),
                 onSelected: (int index) => _select(week.days[index].date),
                 onPrevious: () =>

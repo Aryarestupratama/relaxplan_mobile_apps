@@ -5,6 +5,7 @@ import 'package:relaxplan/core/router/app_routes.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
+import 'package:relaxplan/core/theme/rb_motion.dart';
 import 'package:relaxplan/features/categories/state/category_providers.dart';
 import 'package:relaxplan/features/home/ui/home_category_chips.dart';
 import 'package:relaxplan/features/notes/state/note_groups.dart';
@@ -16,6 +17,7 @@ import 'package:relaxplan/features/tasks/state/task_providers.dart';
 import 'package:relaxplan/features/tasks/ui/task_labels.dart';
 import 'package:relaxplan/shared/widgets/app_segmented_control.dart';
 import 'package:relaxplan/shared/widgets/empty_state.dart';
+import 'package:relaxplan/shared/widgets/staggered.dart';
 
 /// Catatan: daftar (FR-P030, mockup 32). Membaca data lokal saja, jadi bekerja
 /// tanpa internet.
@@ -43,6 +45,10 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
         child: ListView(
           padding: EdgeInsets.all(space.screenPadding),
           children: <Widget>[
+ Staggered(
+ duration: RbMotion.appearLong,
+ crossAxisAlignment: CrossAxisAlignment.stretch,
+ children: <Widget>[
             Semantics(
               header: true,
               child: FittedBox(
@@ -74,6 +80,8 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
             SizedBox(height: space.md),
             if (_tracker) const StudyTrackerView() else ..._notes(context),
           ],
+ ),
+ ],
         ),
       ),
     );

@@ -11,6 +11,7 @@ import 'package:relaxplan/core/sync/sync_report.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
+import 'package:relaxplan/core/theme/rb_motion.dart';
 import 'package:relaxplan/core/time/day_clock.dart';
 import 'package:relaxplan/features/auth/state/session_controller.dart';
 import 'package:relaxplan/features/categories/state/category_providers.dart';
@@ -42,6 +43,7 @@ import 'package:relaxplan/features/tasks/state/task_providers.dart';
 import 'package:relaxplan/features/tasks/ui/task_screen_actions.dart';
 import 'package:relaxplan/shared/widgets/error_alert.dart';
 import 'package:relaxplan/shared/widgets/snack.dart';
+import 'package:relaxplan/shared/widgets/staggered.dart';
 
 /// Beranda (SCR-P09, FR-P007; mockup 8): sapaan, kolom cari, kartu "Hari
 /// ini", ringkasan minggu, dan daftar tugas hari ini. Semua data dibaca dari basis data lokal, jadi layar
@@ -186,6 +188,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           space.xl,
         ),
         children: <Widget>[
+ Staggered(
+ duration: RbMotion.appearLong,
+ crossAxisAlignment: CrossAxisAlignment.stretch,
+ children: <Widget>[
           _Header(
             displayDate: clock.displayDate(now),
             name: ref.watch(userDisplayNameProvider),
@@ -268,6 +274,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             ],
           if (!blank && offline) const AiOfflineCard(),
         ],
+ ),
+ ],
       ),
     );
   }
