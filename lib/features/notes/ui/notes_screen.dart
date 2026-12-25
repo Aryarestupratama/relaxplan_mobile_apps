@@ -1,8 +1,5 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:relaxplan/core/db/app_database.dart';
 import 'package:relaxplan/core/router/app_routes.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
@@ -14,6 +11,7 @@ import 'package:relaxplan/features/notes/state/note_groups.dart';
 import 'package:relaxplan/features/notes/state/note_providers.dart';
 import 'package:relaxplan/features/notes/ui/note_card.dart';
 import 'package:relaxplan/features/notes/ui/study_tracker_view.dart';
+import 'package:relaxplan/features/schedule/ui/schedule_search_field.dart';
 import 'package:relaxplan/features/tasks/state/task_providers.dart';
 import 'package:relaxplan/features/tasks/ui/task_labels.dart';
 import 'package:relaxplan/shared/widgets/app_segmented_control.dart';
@@ -55,14 +53,10 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
             ),
             SizedBox(height: space.md),
             // Di atas segmen pada kedua tab (mockup 35); membuka layar cari.
-            TextField(
-              key: const Key('note_search_field'),
-              readOnly: true,
-              onTap: () => unawaited(context.push(AppRoutes.noteSearch)),
-              decoration: const InputDecoration(
-                hintText: AppTexts.noteSearchHint,
-                prefixIcon: Icon(RbIcons.search),
-              ),
+            const ScheduleSearchField(
+              fieldKey: Key('note_search_field'),
+              hint: AppTexts.noteSearchHint,
+              route: AppRoutes.noteSearch,
             ),
             SizedBox(height: space.sm),
             AppSegmentedControl<bool>(

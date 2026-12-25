@@ -123,7 +123,7 @@ class EventFormRow extends StatelessWidget {
               Expanded(child: Text(label, style: text.body)),
               if (shown != null) ...<Widget>[
                 SizedBox(width: space.sm),
-                Flexible(
+                Expanded(
                   child: Text(
                     shown,
                     textAlign: TextAlign.end,

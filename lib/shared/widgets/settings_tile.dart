@@ -106,20 +106,31 @@ class SettingsTile extends StatelessWidget {
             ),
             if (side != null) ...<Widget>[
               SizedBox(width: space.sm),
-              if (dot != null) ...<Widget>[
-                Container(
-                  width: RbSize.categoryDot,
-                  height: RbSize.categoryDot,
-                  decoration: BoxDecoration(color: dot, shape: BoxShape.circle),
-                ),
-                SizedBox(width: space.xs),
-              ],
-              Flexible(
+              // Expanded agar nilai dan panah selalu menempel di tepi kanan.
+              Expanded(
                 flex: 2,
-                child: Text(
-                  side,
-                  textAlign: TextAlign.end,
-                  style: text.small.copyWith(color: colors.textSecondary),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: <Widget>[
+                    if (dot != null) ...<Widget>[
+                      Container(
+                        width: RbSize.categoryDot,
+                        height: RbSize.categoryDot,
+                        decoration: BoxDecoration(
+                          color: dot,
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                      SizedBox(width: space.xs),
+                    ],
+                    Flexible(
+                      child: Text(
+                        side,
+                        textAlign: TextAlign.end,
+                        style: text.small.copyWith(color: colors.textSecondary),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],

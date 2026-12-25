@@ -11,7 +11,16 @@ import 'package:relaxplan/core/theme/rb_size.dart';
 
 /// Kolom "Cari tugas" di atas Jadwal minggu; ketuk untuk membuka Pencarian Tugas.
 class ScheduleSearchField extends StatelessWidget {
-  const ScheduleSearchField({super.key});
+  const ScheduleSearchField({
+    super.key,
+    this.fieldKey = const Key('search_button'),
+    this.hint = AppTexts.searchOpen,
+    this.route = AppRoutes.taskSearch,
+  });
+
+  final Key fieldKey;
+  final String hint;
+  final String route;
 
   @override
   Widget build(BuildContext context) {
@@ -21,9 +30,9 @@ class ScheduleSearchField extends StatelessWidget {
     return Semantics(
       button: true,
       child: InkWell(
-        key: const Key('search_button'),
+        key: fieldKey,
         borderRadius: RbRadius.card,
-        onTap: () => unawaited(context.push(AppRoutes.taskSearch)),
+        onTap: () => unawaited(context.push(route)),
         child: Container(
           constraints: const BoxConstraints(minHeight: RbSize.touchTarget),
           padding: EdgeInsets.symmetric(horizontal: space.md),
@@ -36,7 +45,7 @@ class ScheduleSearchField extends StatelessWidget {
               const Icon(RbIcons.search, size: RbSize.iconSmall),
               SizedBox(width: space.sm),
               Expanded(
-                child: Text(AppTexts.searchOpen, style: context.rbText.caption),
+                child: Text(hint, style: context.rbText.caption),
               ),
             ],
           ),

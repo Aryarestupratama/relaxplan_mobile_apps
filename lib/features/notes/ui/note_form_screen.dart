@@ -552,7 +552,7 @@ class _ActionRow extends StatelessWidget {
                   children: <Widget>[
                     Icon(icon, size: RbSize.iconSmall, color: colors.primary),
                     SizedBox(width: space.sm),
-                    Flexible(
+                    Expanded(
                       flex: 3,
                       child: Text(
                         label,
