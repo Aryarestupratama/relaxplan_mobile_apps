@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:relaxplan/core/theme/rb_radius.dart';
 import 'package:relaxplan/core/db/app_database.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
@@ -95,46 +96,91 @@ class _ReminderSheetBody extends StatelessWidget {
               onPressed: () => pick(ReminderSheetAction.focus),
               child: const Text(AppTexts.focusOpen),
             ),
-            SizedBox(height: space.xs),
-            Row(
-              children: <Widget>[
-                if (canComplete)
-                  Expanded(
-                    child: TextButton(
+            SizedBox(height: space.sm),
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  if (canComplete) ...<Widget>[
+                    _Tile(
                       key: const Key('reminder_sheet_done'),
-                      onPressed: () => pick(ReminderSheetAction.done),
-                      child: const Text(
-                        AppTexts.statusDone,
-                        textAlign: TextAlign.center,
-                        style: TextStyle(fontWeight: FontWeight.w700),
-                      ),
+                      icon: RbIcons.check,
+                      label: AppTexts.statusDone,
+                      onTap: () => pick(ReminderSheetAction.done),
                     ),
-                  ),
-                Expanded(
-                  child: TextButton(
+                    SizedBox(width: space.sm),
+                  ],
+                  _Tile(
                     key: const Key('reminder_sheet_snooze'),
-                    onPressed: () => pick(ReminderSheetAction.snooze),
-                    child: const Text(
-                      AppTexts.inboxSnooze,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(fontWeight: FontWeight.w700),
-                    ),
+                    icon: RbIcons.clock,
+                    label: AppTexts.inboxSnooze,
+                    onTap: () => pick(ReminderSheetAction.snooze),
                   ),
-                ),
-                Expanded(
-                  child: TextButton(
+                  SizedBox(width: space.sm),
+                  _Tile(
                     key: const Key('reminder_sheet_open'),
-                    onPressed: () => pick(ReminderSheetAction.openTask),
-                    child: const Text(
-                      AppTexts.focusOpenTask,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(fontWeight: FontWeight.w700),
-                    ),
+                    icon: RbIcons.openUp,
+                    label: AppTexts.focusOpenTask,
+                    onTap: () => pick(ReminderSheetAction.openTask),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Tombol aksi kecil: ikon di atas label.
+class _Tile extends StatelessWidget {
+  const _Tile({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.rbColors;
+    final space = context.rbSpace;
+    return Expanded(
+      child: Semantics(
+        button: true,
+        child: Material(
+          color: colors.surfaceAlt,
+          borderRadius: RbRadius.card,
+          child: InkWell(
+            borderRadius: RbRadius.card,
+            onTap: onTap,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: RbSize.touchTarget),
+              child: Padding(
+                padding: EdgeInsets.all(space.sm),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: <Widget>[
+                    Icon(icon, size: RbSize.iconSmall, color: colors.primary),
+                    SizedBox(height: space.xs),
+                    Text(
+                      label,
+                      textAlign: TextAlign.center,
+                      style: context.rbText.small.copyWith(
+                        color: colors.text,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
         ),
       ),
     );

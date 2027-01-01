@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import 'package:relaxplan/core/config/app_constants.dart';
 import 'package:relaxplan/core/notifications/reminder_channel.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
+import 'package:relaxplan/core/theme/rb_colors.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
 import 'package:relaxplan/core/time/floating_time.dart';
 import 'package:relaxplan/features/inbox/data/inbox_group.dart';
@@ -83,6 +84,22 @@ abstract final class InboxLabels {
         return RbIcons.calendar;
       case null:
         return RbIcons.bell;
+    }
+  }
+
+  /// Warna kotak ikon per saluran.
+  static Color iconBackground(String kind, RbColors colors) {
+    switch (ReminderChannel.fromId(kind)) {
+      case ReminderChannel.deadline:
+        return colors.softPeach;
+      case ReminderChannel.focus:
+        return colors.surfaceAlt;
+      case ReminderChannel.sleepAffirmation:
+        return colors.softSky;
+      case ReminderChannel.sleep:
+      case ReminderChannel.event:
+      case null:
+        return colors.soft;
     }
   }
 }

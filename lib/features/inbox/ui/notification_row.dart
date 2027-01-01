@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:relaxplan/core/theme/rb_radius.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
@@ -51,7 +52,7 @@ class NotificationRow extends StatelessWidget {
           )
         : null;
 
-    // Baris datar tanpa kartu; garis pemisah mulai sejajar teks.
+    // Baris di dalam kartu grup; garis pemisah digambar kartunya.
     return Material(
       color: colors.card,
       child: Semantics(
@@ -62,108 +63,103 @@ class NotificationRow extends StatelessWidget {
             builder: (BuildContext context, BoxConstraints constraints) {
               final bool wide =
                   constraints.maxWidth >= RbSize.inboxRowTrailingMin;
-              return Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  ExcludeSemantics(
-                    child: Container(
-                      margin: EdgeInsets.only(top: space.sm),
-                      width: RbSize.settingsIconBox,
-                      height: RbSize.settingsIconBox,
-                      decoration: BoxDecoration(
-                        color: colors.soft,
-                        shape: BoxShape.circle,
-                      ),
-                      child: Icon(
-                        InboxLabels.icon(item.kind),
-                        size: RbSize.iconSmall,
-                        color: colors.primary,
-                      ),
-                    ),
-                  ),
-                  SizedBox(width: space.sm),
-                  Expanded(
-                    child: Container(
-                      padding: EdgeInsets.symmetric(vertical: space.sm),
-                      decoration: BoxDecoration(
-                        border: Border(
-                          bottom: BorderSide(
-                            color: colors.hairline,
-                            width: RbSize.borderWidth,
-                          ),
+              return Padding(
+                padding: EdgeInsets.symmetric(horizontal: space.md),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    ExcludeSemantics(
+                      child: Container(
+                        margin: EdgeInsets.only(top: space.sm),
+                        width: RbSize.settingsIconBox,
+                        height: RbSize.settingsIconBox,
+                        decoration: BoxDecoration(
+                          color: InboxLabels.iconBackground(item.kind, colors),
+                          borderRadius: RbRadius.card,
+                        ),
+                        child: Icon(
+                          InboxLabels.icon(item.kind),
+                          size: RbSize.iconSmall,
+                          color: colors.primary,
                         ),
                       ),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: <Widget>[
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: <Widget>[
-                                Text(
-                                  item.title,
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: text.body.copyWith(
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                                Text(
-                                  item.body,
-                                  maxLines: large ? 3 : 2,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: text.small.copyWith(
-                                    color: colors.textSecondary,
-                                  ),
-                                ),
-                                if (large) ...<Widget>[
-                                  SizedBox(height: space.xs),
-                                  time,
-                                ],
-                                if (until != null && snoozed)
-                                  Padding(
-                                    padding: EdgeInsets.only(top: space.xs),
-                                    child: Row(
-                                      children: <Widget>[
-                                        Icon(
-                                          RbIcons.alarm,
-                                          size: RbSize.iconSmall,
-                                          color: colors.primary,
-                                        ),
-                                        SizedBox(width: space.sm),
-                                        Expanded(
-                                          child: Text(
-                                            InboxLabels.snoozedUntil(
-                                              until,
-                                              now,
-                                            ),
-                                            style: text.small,
-                                          ),
-                                        ),
-                                      ],
+                    ),
+                    SizedBox(width: space.sm),
+                    Expanded(
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(vertical: space.sm),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: <Widget>[
+                                  Text(
+                                    item.title,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: text.body.copyWith(
+                                      fontWeight: FontWeight.w600,
                                     ),
                                   ),
-                              ],
-                            ),
-                          ),
-                          if (wide && (!large || dot != null)) ...<Widget>[
-                            SizedBox(width: space.sm),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.end,
-                              children: <Widget>[
-                                if (!large) time,
-                                if (dot != null) ...<Widget>[
-                                  SizedBox(height: space.xs),
-                                  dot,
+                                  Text(
+                                    item.body,
+                                    maxLines: large ? 3 : 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: text.small.copyWith(
+                                      color: colors.textSecondary,
+                                    ),
+                                  ),
+                                  if (large) ...<Widget>[
+                                    SizedBox(height: space.xs),
+                                    time,
+                                  ],
+                                  if (until != null && snoozed)
+                                    Padding(
+                                      padding: EdgeInsets.only(top: space.xs),
+                                      child: Row(
+                                        children: <Widget>[
+                                          Icon(
+                                            RbIcons.alarm,
+                                            size: RbSize.iconSmall,
+                                            color: colors.primary,
+                                          ),
+                                          SizedBox(width: space.sm),
+                                          Expanded(
+                                            child: Text(
+                                              InboxLabels.snoozedUntil(
+                                                until,
+                                                now,
+                                              ),
+                                              style: text.small,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
                                 ],
-                              ],
+                              ),
                             ),
+                            if (wide && (!large || dot != null)) ...<Widget>[
+                              SizedBox(width: space.sm),
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.end,
+                                children: <Widget>[
+                                  if (!large) time,
+                                  if (dot != null) ...<Widget>[
+                                    SizedBox(height: space.xs),
+                                    dot,
+                                  ],
+                                ],
+                              ),
+                            ],
                           ],
-                        ],
+                        ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               );
             },
           ),

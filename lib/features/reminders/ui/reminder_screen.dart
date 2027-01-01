@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:relaxplan/core/theme/rb_radius.dart';
+import 'package:relaxplan/core/theme/rb_shadow.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:relaxplan/core/db/app_database.dart';
@@ -111,68 +113,94 @@ class _ReminderScreenState extends ConsumerState<ReminderScreen> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: <Widget>[
                       Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: <Widget>[
-                          // Judul mulai agak di bawah atas layar (mockup 29).
-                          SizedBox(height: constraints.maxHeight * 0.12),
-                          Text(
-                            AppTexts.remindersTitle,
-                            style: text.small.copyWith(
-                              color: colors.textSecondary,
+                          SizedBox(height: constraints.maxHeight * 0.04),
+                          Container(
+                            padding: EdgeInsets.all(space.xl),
+                            decoration: BoxDecoration(
+                              color: colors.card,
+                              borderRadius: RbRadius.bubble,
+                              boxShadow: RbShadow.card(colors),
                             ),
-                          ),
-                          SizedBox(height: space.xs),
-                          Semantics(
-                            header: true,
-                            child: Text(task?.title ?? '', style: text.h1),
-                          ),
-                          if (when.isNotEmpty) ...<Widget>[
-                            SizedBox(height: space.xs),
-                            Row(
-                              children: <Widget>[
-                                Icon(
-                                  RbIcons.clock,
-                                  size: RbSize.iconSmall,
-                                  color: colors.warning,
-                                ),
-                                SizedBox(width: space.xs),
-                                Expanded(
-                                  child: Text(
-                                    when,
-                                    style: text.body.copyWith(
-                                      color: colors.warning,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
-                          if (category != null) ...<Widget>[
-                            SizedBox(height: space.xs),
-                            Row(
+                            child: Column(
                               children: <Widget>[
                                 Container(
-                                  width: RbSize.categoryDot,
-                                  height: RbSize.categoryDot,
+                                  width: RbSize.stoppedIconCircle,
+                                  height: RbSize.stoppedIconCircle,
                                   decoration: BoxDecoration(
-                                    color: colors.categoryDot(
-                                      category.colorKey,
-                                    ),
+                                    color: colors.soft,
                                     shape: BoxShape.circle,
                                   ),
-                                ),
-                                SizedBox(width: space.xs),
-                                Expanded(
-                                  child: Text(
-                                    category.name,
-                                    style: text.small.copyWith(
-                                      color: colors.textSecondary,
-                                    ),
+                                  child: Icon(
+                                    RbIcons.bell,
+                                    color: colors.primary,
                                   ),
                                 ),
+                                SizedBox(height: space.lg),
+                                Text(
+                                  AppTexts.remindersTitle,
+                                  style: text.small,
+                                ),
+                                SizedBox(height: space.xs),
+                                Semantics(
+                                  header: true,
+                                  child: Text(
+                                    task?.title ?? '',
+                                    style: text.h2,
+                                    textAlign: TextAlign.center,
+                                  ),
+                                ),
+                                if (when.isNotEmpty) ...<Widget>[
+                                  SizedBox(height: space.sm),
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: <Widget>[
+                                      Icon(
+                                        RbIcons.clock,
+                                        size: RbSize.iconStatus,
+                                        color: colors.warning,
+                                      ),
+                                      SizedBox(width: space.xs),
+                                      Flexible(
+                                        child: Text(
+                                          when,
+                                          style: text.small.copyWith(
+                                            color: colors.warning,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                                if (category != null) ...<Widget>[
+                                  SizedBox(height: space.xs),
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: <Widget>[
+                                      Container(
+                                        width: RbSize.categoryDot,
+                                        height: RbSize.categoryDot,
+                                        decoration: BoxDecoration(
+                                          color: colors.categoryDot(
+                                            category.colorKey,
+                                          ),
+                                          shape: BoxShape.circle,
+                                        ),
+                                      ),
+                                      SizedBox(width: space.xs),
+                                      Flexible(
+                                        child: Text(
+                                          category.name,
+                                          style: text.small,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
                               ],
                             ),
-                          ],
+                          ),
                         ],
                       ),
                       Column(

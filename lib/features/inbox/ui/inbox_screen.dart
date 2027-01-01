@@ -9,6 +9,7 @@ import 'package:relaxplan/core/router/app_routes.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
+import 'package:relaxplan/core/theme/rb_radius.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/core/time/day_clock.dart';
 import 'package:relaxplan/features/inbox/data/inbox_filter.dart';
@@ -24,10 +25,10 @@ import 'package:relaxplan/features/inbox/ui/notifications_off_view.dart';
 import 'package:relaxplan/features/inbox/ui/snooze_sheet.dart';
 import 'package:relaxplan/features/reminders/state/setup_providers.dart';
 import 'package:relaxplan/features/settings/state/settings_providers.dart';
-import 'package:relaxplan/shared/widgets/app_segmented_control.dart';
 import 'package:relaxplan/shared/widgets/empty_state.dart';
 import 'package:relaxplan/shared/widgets/error_alert.dart';
 import 'package:relaxplan/shared/widgets/snack.dart';
+import 'package:relaxplan/shared/widgets/task_group_card.dart';
 
 /// Notifikasi (SCR-P33, FR-P027): riwayat pengingat lokal 30 hari terakhir
 /// dengan aksi Tunda dan Hapus. Sepenuhnya lokal (dibaca dari basis data
@@ -186,7 +187,7 @@ class _InboxScreenState extends ConsumerState<InboxScreen>
     }
 
     return Scaffold(
-      backgroundColor: context.rbColors.card,
+      backgroundColor: context.rbColors.surfaceAlt,
       body: SafeArea(
         child: items.when(
           // Data lokal tampil seketika; tanpa spinner penuh layar.
@@ -255,21 +256,7 @@ class _InboxScreenState extends ConsumerState<InboxScreen>
             space.screenPadding,
             space.sm,
           ),
-          child: AppSegmentedControl<InboxFilter>(
-            segments: const <AppSegment<InboxFilter>>[
-              AppSegment<InboxFilter>(
-                value: InboxFilter.all,
-                label: AppTexts.inboxTabAll,
-              ),
-              AppSegment<InboxFilter>(
-                value: InboxFilter.tasks,
-                label: AppTexts.inboxTabTasks,
-              ),
-              AppSegment<InboxFilter>(
-                value: InboxFilter.rest,
-                label: AppTexts.inboxTabRest,
-              ),
-            ],
+          child: _Tabs(
             selected: _filter,
             onChanged: (InboxFilter value) => setState(() {
               _filter = value;
@@ -308,30 +295,36 @@ class _InboxScreenState extends ConsumerState<InboxScreen>
             header: true,
             child: Text(
               InboxLabels.groupTitle(group),
-              style: text.small.copyWith(color: context.rbColors.textSecondary),
+              style: text.caption.copyWith(color: context.rbColors.primary),
             ),
           ),
         ),
       );
-      for (final InboxItem item in group.items) {
-        children.add(
-          NotificationSwipe(
-            flat: true,
-            key: ValueKey<String>('inbox_row_${item.id}'),
-            revealed: _openId == item.id,
-            onRevealedChanged: (bool value) => _setRevealed(item, value),
-            onSnooze: () => unawaited(_snooze(item)),
-            onDelete: () => unawaited(_delete(item)),
-            snoozeSemantics: AppTexts.inboxSnoozeItem(item.title),
-            deleteSemantics: AppTexts.inboxDeleteItem(item.title),
-            child: NotificationRow(
-              item: item,
-              now: now,
-              onOpen: () => unawaited(_open(item)),
-            ),
-          ),
-        );
-      }
+      children.add(
+        TaskGroupCard(
+          children: <Widget>[
+            for (final InboxItem item in group.items)
+              NotificationSwipe(
+                flat: true,
+                key: ValueKey<String>('inbox_row_${item.id}'),
+                revealed: _openId == item.id,
+                onRevealedChanged: (bool value) => _setRevealed(item, value),
+                onSnooze: () => unawaited(_snooze(item)),
+                onDelete: () => unawaited(_delete(item)),
+                snoozeSemantics: AppTexts.inboxSnoozeItem(item.title),
+                deleteSemantics: AppTexts.inboxDeleteItem(item.title),
+                primaryBackground: context.rbColors.surfaceAlt,
+                deleteBackground: context.rbColors.danger,
+                deleteColor: context.rbColors.onPrimary,
+                child: NotificationRow(
+                  item: item,
+                  now: now,
+                  onOpen: () => unawaited(_open(item)),
+                ),
+              ),
+          ],
+        ),
+      );
     }
     children.add(
       Padding(
@@ -366,9 +359,8 @@ class _InboxScreenState extends ConsumerState<InboxScreen>
   }
 }
 
-/// Kepala layar (mockup 31): panah kembali, lalu judul dengan "Tandai semua
-/// dibaca" di kanan (hanya bila ada yang belum dibaca). Memakai `Wrap`
-/// supaya tautan turun ke baris berikutnya pada teks besar.
+/// Kepala layar (mockup 31): panah kembali dengan "Tandai semua dibaca" di
+/// kanan (hanya bila ada yang belum dibaca), lalu judul di bawahnya.
 class _Header extends StatelessWidget {
   const _Header({required this.unread, required this.onMarkAllRead});
 
@@ -385,47 +377,109 @@ class _Header extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: IconButton(
-              key: const Key('inbox_back_button'),
-              tooltip: AppTexts.back,
-              constraints: const BoxConstraints(
-                minWidth: RbSize.touchTarget,
-                minHeight: RbSize.touchTarget,
+          Row(
+            children: <Widget>[
+              IconButton(
+                key: const Key('inbox_back_button'),
+                tooltip: AppTexts.back,
+                constraints: const BoxConstraints(
+                  minWidth: RbSize.touchTarget,
+                  minHeight: RbSize.touchTarget,
+                ),
+                onPressed: () => Navigator.of(context).maybePop(),
+                icon: Icon(RbIcons.back, color: colors.primary),
               ),
-              onPressed: () => Navigator.of(context).maybePop(),
-              icon: Icon(RbIcons.back, color: colors.primary),
-            ),
+              Expanded(
+                child: Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: unread
+                      ? TextButton(
+                          key: const Key('inbox_mark_all_read'),
+                          onPressed: onMarkAllRead,
+                          child: Text(
+                            AppTexts.inboxMarkAllRead,
+                            style: context.rbText.small.copyWith(
+                              color: colors.primary,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        )
+                      : const SizedBox.shrink(),
+                ),
+              ),
+            ],
           ),
           Padding(
             padding: EdgeInsets.only(left: space.screenPadding - space.sm),
-            child: Wrap(
-              alignment: WrapAlignment.spaceBetween,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: <Widget>[
-                Semantics(
-                  header: true,
+            child: Semantics(
+              header: true,
+              child: Text(AppTexts.inboxTitle, style: context.rbText.h2),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Tab Semua, Tugas, Istirahat dalam pil putih; yang aktif berlatar navy.
+class _Tabs extends StatelessWidget {
+  const _Tabs({required this.selected, required this.onChanged});
+
+  final InboxFilter selected;
+  final ValueChanged<InboxFilter> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.rbColors;
+
+    Widget tab(InboxFilter value, String label) {
+      final bool active = value == selected;
+      return Expanded(
+        child: Semantics(
+          button: true,
+          selected: active,
+          inMutuallyExclusiveGroup: true,
+          child: Material(
+            color: active ? colors.primary : Colors.transparent,
+            shape: const StadiumBorder(),
+            child: InkWell(
+              customBorder: const StadiumBorder(),
+              onTap: () => onChanged(value),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(
+                  minHeight: RbSize.touchTarget,
+                ),
+                child: Center(
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
-                    child: Text(AppTexts.inboxTitle, style: context.rbText.h1),
-                  ),
-                ),
-                if (unread)
-                  TextButton(
-                    key: const Key('inbox_mark_all_read'),
-                    onPressed: onMarkAllRead,
                     child: Text(
-                      AppTexts.inboxMarkAllRead,
+                      label,
                       style: context.rbText.small.copyWith(
-                        color: colors.primary,
-                        fontWeight: FontWeight.w700,
+                        color: active ? colors.onPrimary : colors.text,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
-              ],
+                ),
+              ),
             ),
           ),
+        ),
+      );
+    }
+
+    return Container(
+      padding: EdgeInsets.all(context.rbSpace.xs),
+      decoration: BoxDecoration(
+        color: colors.card,
+        borderRadius: RbRadius.pill,
+      ),
+      child: Row(
+        children: <Widget>[
+          tab(InboxFilter.all, AppTexts.inboxTabAll),
+          tab(InboxFilter.tasks, AppTexts.inboxTabTasks),
+          tab(InboxFilter.rest, AppTexts.inboxTabRest),
         ],
       ),
     );

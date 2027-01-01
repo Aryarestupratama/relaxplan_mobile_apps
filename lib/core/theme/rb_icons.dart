@@ -75,6 +75,7 @@ abstract final class RbIcons {
   static const IconData feedback = LucideIcons.messageCircle;
   static const IconData alarm = LucideIcons.alarmClock;
   static const IconData search = LucideIcons.search;
+  static const IconData openUp = LucideIcons.arrowUpRight;
   static const IconData filter = LucideIcons.slidersHorizontal;
 
   /// Pintasan "Acara saya" di bar atas Jadwal.
