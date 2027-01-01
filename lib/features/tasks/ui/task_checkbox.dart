@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
@@ -57,7 +59,7 @@ class _TaskCheckboxState extends State<TaskCheckbox>
     HapticFeedback.lightImpact();
     if (RbMotion.reduced(context)) return onChanged();
     setState(() => _pending = true);
-    _pop.forward(from: 0);
+    unawaited(_pop.forward(from: 0));
     await Future<void>.delayed(RbMotion.slow);
     onChanged();
     await Future<void>.delayed(RbMotion.slow);
