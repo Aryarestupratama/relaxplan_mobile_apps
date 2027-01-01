@@ -9,7 +9,14 @@ import 'package:relaxplan/features/tasks/ui/task_labels.dart';
 /// Baris acara pada Jadwal minggu (mockup 18): ikon kalender dalam lingkaran,
 /// judul, dan jam atau "Seharian".
 class ScheduleEventRow extends StatelessWidget {
-  const ScheduleEventRow({super.key, required this.event, required this.onTap});
+  const ScheduleEventRow({
+    super.key,
+    required this.event,
+    required this.onTap,
+    this.divider = true,
+  });
+
+  final bool divider;
 
   final EventReminder event;
   final VoidCallback onTap;
@@ -50,7 +57,9 @@ class ScheduleEventRow extends StatelessWidget {
               child: Container(
                 padding: EdgeInsets.symmetric(vertical: space.md),
                 decoration: BoxDecoration(
-                  border: Border(bottom: BorderSide(color: colors.hairline)),
+                  border: divider
+                      ? Border(bottom: BorderSide(color: colors.hairline))
+                      : null,
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

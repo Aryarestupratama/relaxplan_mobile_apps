@@ -19,11 +19,10 @@ import 'package:relaxplan/features/schedule/state/schedule_providers.dart';
 import 'package:relaxplan/features/schedule/state/schedule_view.dart';
 import 'package:relaxplan/features/schedule/ui/day_title_row.dart';
 import 'package:relaxplan/features/schedule/ui/month_day_list.dart';
-import 'package:relaxplan/features/schedule/ui/month_picker_button.dart';
 import 'package:relaxplan/features/schedule/ui/schedule_app_bar.dart';
+import 'package:relaxplan/features/schedule/ui/schedule_header_row.dart';
 import 'package:relaxplan/features/schedule/ui/schedule_labels.dart';
-import 'package:relaxplan/features/schedule/ui/schedule_search_field.dart';
-import 'package:relaxplan/features/schedule/ui/schedule_view_switch.dart';
+import 'package:relaxplan/features/schedule/ui/timeline_row.dart';
 import 'package:relaxplan/features/settings/state/settings_providers.dart';
 import 'package:relaxplan/features/tasks/state/task_providers.dart';
 import 'package:relaxplan/shared/widgets/error_alert.dart';
@@ -106,36 +105,22 @@ class _MonthScreenState extends ConsumerState<MonthScreen> {
         ),
         data: (MonthData month) => ListView(
           children: <Widget>[
-            Padding(
-              padding: EdgeInsets.fromLTRB(
-                space.screenPadding,
-                space.xs,
-                space.screenPadding,
-                0,
-              ),
-              child: const ScheduleSearchField(),
+            ScheduleHeaderRow(
+              label: ScheduleLabels.monthTitle(month.month),
+              onPickDate: () => unawaited(_pickDate(month.selected)),
+              current: ScheduleView.month,
+              today:
+                  FloatingTime.formatDate(month.selected) ==
+                      FloatingTime.formatDate(today)
+                  ? null
+                  : TextButton(
+                      key: const Key('month_today'),
+                      onPressed: () => setState(() => _picked = null),
+                      child: const Text(AppTexts.today),
+                    ),
             ),
             Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: space.screenPadding,
-                vertical: space.xs,
-              ),
-              // Wrap: pada teks 200% pemilih turun ke baris berikutnya.
-              child: Wrap(
-                alignment: WrapAlignment.spaceBetween,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                runSpacing: space.xs,
-                children: <Widget>[
-                  MonthPickerButton(
-                    label: ScheduleLabels.monthTitle(month.month),
-                    onPressed: () => unawaited(_pickDate(month.selected)),
-                  ),
-                  const ScheduleViewSwitch(current: ScheduleView.month),
-                ],
-              ),
-            ),
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: space.sm),
+              padding: EdgeInsets.symmetric(horizontal: space.screenPadding),
               // Geser mendatar mengganti bulan; TalkBack lewat aksi khusus.
               child: Semantics(
                 customSemanticsActions: <CustomSemanticsAction, VoidCallback>{
@@ -156,18 +141,25 @@ class _MonthScreenState extends ConsumerState<MonthScreen> {
                       _shiftMonth(month.selected, today, velocity < 0 ? 1 : -1);
                     }
                   },
-                  child: MonthGrid(
-                    weekdayLabels: _weekdayLabels(month),
-                    weeks: _gridWeeks(month, today, tasks, categories, events),
-                    onSelected: (int week, int day) =>
-                        _select(month.weeks[week][day].date),
+                  child: ScheduleCard(
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(vertical: space.sm),
+                      child: MonthGrid(
+                        weekdayLabels: _weekdayLabels(month),
+                        weeks: _gridWeeks(
+                          month,
+                          today,
+                          tasks,
+                          categories,
+                          events,
+                        ),
+                        onSelected: (int week, int day) =>
+                            _select(month.weeks[week][day].date),
+                      ),
+                    ),
                   ),
                 ),
               ),
-            ),
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: space.screenPadding),
-              child: Divider(color: context.rbColors.hairline),
             ),
             DayTitleRow(
               todayKey: const Key('month_today'),
@@ -177,9 +169,7 @@ class _MonthScreenState extends ConsumerState<MonthScreen> {
                     month.agenda.untimed.length +
                     eventsOn(events, month.agenda.date).length,
               ),
-              showToday:
-                  FloatingTime.formatDate(month.selected) !=
-                  FloatingTime.formatDate(today),
+              showToday: false,
               onToday: () => setState(() => _picked = null),
             ),
             MonthDayList(

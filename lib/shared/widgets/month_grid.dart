@@ -136,7 +136,7 @@ class _MonthCell extends StatelessWidget {
           child: Center(
             child: Text(
               data.dayNumber,
-              style: text.body.copyWith(color: colors.textSecondary),
+              style: text.body.copyWith(color: colors.textMuted),
             ),
           ),
         ),

@@ -25,6 +25,12 @@ AppBar buildScheduleAppBar(BuildContext context, ScheduleView current) {
     title: Semantics(header: true, child: const Text(AppTexts.scheduleTitle)),
     actions: <Widget>[
       IconButton(
+        key: const Key('search_button'),
+        tooltip: AppTexts.searchOpen,
+        onPressed: () => unawaited(context.push(AppRoutes.taskSearch)),
+        icon: const Icon(RbIcons.search),
+      ),
+      IconButton(
         key: const Key('schedule_events_button'),
         tooltip: AppTexts.eventsTitle,
         onPressed: () => unawaited(context.push(AppRoutes.events)),

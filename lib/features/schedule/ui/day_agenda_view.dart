@@ -10,6 +10,7 @@ import 'package:relaxplan/core/router/app_routes.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
+import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/core/time/day_clock.dart';
 import 'package:relaxplan/core/time/floating_time.dart';
 import 'package:relaxplan/core/time/sleep_window.dart';
@@ -63,7 +64,6 @@ class DayAgendaView extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final text = context.rbText;
     final space = context.rbSpace;
     final VoidCallback? today = onToday;
 
@@ -124,11 +124,13 @@ class DayAgendaView extends ConsumerWidget {
       conflict: agenda.isConflict(block.task),
       pastBedtime: agenda.isPastBedtime(block.task),
       onReschedule: () => reschedule(block.task),
+      divider: false,
     );
 
     Widget eventRow(EventReminder event) => ScheduleEventRow(
       key: Key('schedule_event_${event.id}'),
       event: event,
+      divider: false,
       onTap: () => unawaited(
         EventFormSheet.show(context, event: event, occurrence: agenda.date),
       ),
@@ -137,15 +139,65 @@ class DayAgendaView extends ConsumerWidget {
     final Map<String, TimeBlock> blockById = <String, TimeBlock>{
       for (final TimeBlock block in agenda.blocks) block.task.id: block,
     };
+    Widget slot(Widget child) => Padding(
+      padding: EdgeInsets.only(bottom: space.cardGap),
+      child: child,
+    );
+
+    // Blok yang bentrok satu kelompok berbagi satu kartu bertepi oranye.
+    Widget group(List<TimeBlock> blocks) => slot(
+      Stack(
+        children: <Widget>[
+          const Positioned.fill(
+            left: RbSize.timelineTimeColumn,
+            child: ScheduleCard(warning: true, child: SizedBox.expand()),
+          ),
+          Column(
+            children: <Widget>[
+              for (final TimeBlock block in blocks)
+                TimelineRow(
+                  time: TaskLabels.time(block.start),
+                  child: card(block),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+
     // Baris timeline beserta menit mulainya, untuk mengurutkan tugas, acara
     // berjam, dan jam tidur.
-    final List<(int, Widget)> rows = <(int, Widget)>[
-      for (final TimeBlock block in agenda.blocks)
-        (
+    final List<(int, Widget)> rows = <(int, Widget)>[];
+    final Set<String> grouped = <String>{};
+    for (final TimeBlock block in agenda.blocks) {
+      if (grouped.contains(block.task.id)) {
+        continue;
+      }
+      final List<String> ids = agenda.conflictGroups.firstWhere(
+        (List<String> g) => g.contains(block.task.id),
+        orElse: () => const <String>[],
+      );
+      if (ids.isEmpty) {
+        rows.add((
           block.startMinutes,
-          TimelineRow(time: TaskLabels.time(block.start), child: card(block)),
-        ),
-    ];
+          slot(
+            TimelineRow(
+              time: TaskLabels.time(block.start),
+              child: ScheduleCard(child: card(block)),
+            ),
+          ),
+        ));
+        continue;
+      }
+      grouped.addAll(ids);
+      rows.add((
+        block.startMinutes,
+        group(<TimeBlock>[
+          for (final TimeBlock other in agenda.blocks)
+            if (ids.contains(other.task.id)) other,
+        ]),
+      ));
+    }
     final List<EventReminder> allDay = <EventReminder>[];
     for (final EventReminder event in events) {
       final String? start = event.startsAt;
@@ -160,7 +212,12 @@ class DayAgendaView extends ConsumerWidget {
       );
       rows.insert(found < 0 ? rows.length : found, (
         minutes,
-        TimelineRow(time: TaskLabels.time(start), child: eventRow(event)),
+        slot(
+          TimelineRow(
+            time: TaskLabels.time(start),
+            child: ScheduleCard(child: eventRow(event)),
+          ),
+        ),
       ));
     }
 
@@ -199,7 +256,6 @@ class DayAgendaView extends ConsumerWidget {
     final List<Widget> children = <Widget>[
       if (agenda.conflictGroups.isNotEmpty) ...<Widget>[
         ConflictBanner(
-          plain: true,
           count: agenda.conflictGroups.length,
           isToday: isToday,
           // Blok yang datang belakangan pada kelompok pertama.
@@ -210,15 +266,16 @@ class DayAgendaView extends ConsumerWidget {
         SizedBox(height: space.sm),
       ],
       if (allDay.isNotEmpty || agenda.untimed.isNotEmpty) ...<Widget>[
-        Divider(color: context.rbColors.hairline),
-        Padding(
-          padding: EdgeInsets.symmetric(vertical: space.xs),
-          child: Semantics(
-            header: true,
-            child: Text(AppTexts.eventAllDay, style: text.caption),
+        for (final EventReminder event in allDay)
+          slot(ScheduleCard(child: eventRow(event))),
+        if (agenda.untimed.isNotEmpty)
+          Padding(
+            padding: EdgeInsets.only(bottom: space.xs),
+            child: Semantics(
+              header: true,
+              child: Text(AppTexts.eventAllDay, style: context.rbText.caption),
+            ),
           ),
-        ),
-        for (final EventReminder event in allDay) eventRow(event),
         for (final Task task in agenda.untimed)
           Padding(
             padding: EdgeInsets.only(top: space.cardGap),

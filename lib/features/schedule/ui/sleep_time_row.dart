@@ -19,7 +19,7 @@ class SleepTimeRow extends StatelessWidget {
       constraints: const BoxConstraints(minHeight: RbSize.sleepBlockHeight),
       padding: EdgeInsets.symmetric(horizontal: space.md, vertical: space.sm),
       decoration: BoxDecoration(
-        color: colors.tint,
+        color: colors.soft,
         borderRadius: RbRadius.card,
       ),
       alignment: Alignment.topLeft,

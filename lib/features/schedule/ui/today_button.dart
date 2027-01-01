@@ -17,10 +17,11 @@ class TodayButton extends StatelessWidget {
       key: const Key('week_today'),
       onPressed: onPressed,
       style: TextButton.styleFrom(
-        backgroundColor: colors.soft,
+        backgroundColor: colors.tint,
         foregroundColor: colors.primary,
         shape: const StadiumBorder(),
-        padding: EdgeInsets.symmetric(horizontal: context.rbSpace.lg),
+        textStyle: context.rbText.small.copyWith(fontWeight: FontWeight.w600),
+        padding: EdgeInsets.symmetric(horizontal: context.rbSpace.sm),
       ),
       child: const Text(AppTexts.today),
     );

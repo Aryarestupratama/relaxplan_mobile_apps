@@ -25,7 +25,11 @@ class TimelineBlockCard extends StatelessWidget {
     this.conflict = false,
     this.pastBedtime = false,
     this.onReschedule,
+    this.divider = true,
   });
+
+  /// Garis pemisah bawah (daftar datar Jadwal bulan).
+  final bool divider;
 
   /// `icon_key` kategori bawaan "Istirahat dan Kesehatan" (Schema ENT-P01).
   static const String restIconKey = 'moon';
@@ -87,9 +91,15 @@ class TimelineBlockCard extends StatelessWidget {
     final List<Widget> marks = _marks(context);
 
     return Container(
-      padding: EdgeInsets.symmetric(vertical: space.md),
+      padding: EdgeInsets.only(
+        top: space.md,
+        bottom: space.md,
+        right: space.sm,
+      ),
       decoration: BoxDecoration(
-        border: Border(bottom: BorderSide(color: colors.hairline)),
+        border: divider
+            ? Border(bottom: BorderSide(color: colors.hairline))
+            : null,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -150,7 +160,7 @@ class TimelineBlockCard extends StatelessWidget {
         padding: EdgeInsets.symmetric(horizontal: space.sm, vertical: space.xs),
         decoration: BoxDecoration(
           borderRadius: RbRadius.pill,
-          border: Border.all(color: colors.hairline),
+          color: colors.tint,
         ),
         child: _meta(
           context,

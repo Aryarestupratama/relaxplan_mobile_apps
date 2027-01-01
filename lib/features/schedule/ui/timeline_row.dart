@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
+import 'package:relaxplan/core/theme/rb_radius.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 
 /// Satu baris timeline hari (mockup 13): jam di kolom
@@ -35,6 +36,28 @@ class TimelineRow extends StatelessWidget {
         ),
         Expanded(child: child),
       ],
+    );
+  }
+}
+
+/// Kartu putih Jadwal; [warning] memberi tepi oranye untuk kelompok bentrok.
+class ScheduleCard extends StatelessWidget {
+  const ScheduleCard({super.key, required this.child, this.warning = false});
+
+  final Widget child;
+  final bool warning;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.rbColors;
+    return Material(
+      color: colors.card,
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        borderRadius: RbRadius.card,
+        side: warning ? BorderSide(color: colors.warning) : BorderSide.none,
+      ),
+      child: child,
     );
   }
 }

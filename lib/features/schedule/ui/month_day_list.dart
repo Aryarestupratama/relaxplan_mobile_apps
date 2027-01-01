@@ -8,6 +8,7 @@ import 'package:relaxplan/core/router/app_routes.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
+import 'package:relaxplan/core/theme/rb_radius.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/features/categories/state/category_providers.dart';
 import 'package:relaxplan/features/events/ui/event_form_sheet.dart';
@@ -16,6 +17,7 @@ import 'package:relaxplan/features/schedule/state/day_events.dart';
 import 'package:relaxplan/features/schedule/ui/conflict_banner.dart';
 import 'package:relaxplan/features/schedule/ui/schedule_event_row.dart';
 import 'package:relaxplan/features/schedule/ui/timeline_block_card.dart';
+import 'package:relaxplan/features/schedule/ui/timeline_row.dart';
 import 'package:relaxplan/features/tasks/data/task_draft.dart';
 import 'package:relaxplan/features/tasks/ui/task_screen_actions.dart';
 import 'package:relaxplan/shared/widgets/empty_state.dart';
@@ -108,8 +110,7 @@ class MonthDayList extends ConsumerWidget {
 
     return Padding(
       padding: EdgeInsets.fromLTRB(
-        // Lingkaran centang (di dalam area sentuh 48dp) sejajar tepi layar.
-        space.sm,
+        space.screenPadding,
         space.xs,
         space.screenPadding,
         space.xl,
@@ -119,7 +120,6 @@ class MonthDayList extends ConsumerWidget {
         children: <Widget>[
           if (agenda.conflictGroups.isNotEmpty) ...<Widget>[
             ConflictBanner(
-              plain: true,
               count: agenda.conflictGroups.length,
               isToday: isToday,
               // Blok yang datang belakangan pada kelompok pertama.
@@ -129,23 +129,31 @@ class MonthDayList extends ConsumerWidget {
                   reschedule(blockById[agenda.conflictGroups.first[1]]!.task),
             ),
           ],
-          for (final EventReminder event in events)
-            if (eventStartMinutes(event) == null) eventRow(event),
-          for (final (int, Widget) item in timed) item.$2,
-          for (final Task task in agenda.untimed) row(task),
-          TextButton(
-            key: const Key('month_add_task'),
-            onPressed: addTask,
-            style: TextButton.styleFrom(padding: EdgeInsets.zero),
-            child: Row(
+          SizedBox(height: space.xs),
+          ScheduleCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
-                const SizedBox(
-                  width: RbSize.touchTarget,
-                  child: Icon(RbIcons.add, size: RbSize.iconSmall),
-                ),
-                Expanded(child: Text(AppTexts.monthAddTask(isToday: isToday))),
+                for (final EventReminder event in events)
+                  if (eventStartMinutes(event) == null) eventRow(event),
+                for (final (int, Widget) item in timed) item.$2,
+                for (final Task task in agenda.untimed) row(task),
               ],
             ),
+          ),
+          SizedBox(height: space.sm),
+          TextButton.icon(
+            key: const Key('month_add_task'),
+            onPressed: addTask,
+            style: TextButton.styleFrom(
+              backgroundColor: context.rbColors.tint,
+              foregroundColor: context.rbColors.primary,
+              minimumSize: const Size(0, RbSize.touchTarget),
+              alignment: AlignmentDirectional.centerStart,
+              shape: const RoundedRectangleBorder(borderRadius: RbRadius.card),
+            ),
+            icon: const Icon(RbIcons.add, size: RbSize.iconSmall),
+            label: Text(AppTexts.monthAddTask(isToday: isToday)),
           ),
         ],
       ),

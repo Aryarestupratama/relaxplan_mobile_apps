@@ -17,11 +17,10 @@ import 'package:relaxplan/features/schedule/state/schedule_providers.dart';
 import 'package:relaxplan/features/schedule/state/schedule_view.dart';
 import 'package:relaxplan/features/schedule/state/week_model.dart';
 import 'package:relaxplan/features/schedule/ui/day_agenda_view.dart';
-import 'package:relaxplan/features/schedule/ui/month_picker_button.dart';
 import 'package:relaxplan/features/schedule/ui/schedule_app_bar.dart';
+import 'package:relaxplan/features/schedule/ui/schedule_header_row.dart';
 import 'package:relaxplan/features/schedule/ui/schedule_labels.dart';
-import 'package:relaxplan/features/schedule/ui/schedule_search_field.dart';
-import 'package:relaxplan/features/schedule/ui/schedule_view_switch.dart';
+import 'package:relaxplan/features/schedule/ui/today_button.dart';
 import 'package:relaxplan/features/settings/state/settings_providers.dart';
 import 'package:relaxplan/features/tasks/state/task_providers.dart';
 import 'package:relaxplan/shared/widgets/error_alert.dart';
@@ -99,33 +98,15 @@ class _WeekScreenState extends ConsumerState<WeekScreen> {
           // Seluruh layar menggulir, jadi teks besar tidak meluap.
           return ListView(
             children: <Widget>[
-              Padding(
-                padding: EdgeInsets.fromLTRB(
-                  space.screenPadding,
-                  space.xs,
-                  space.screenPadding,
-                  0,
-                ),
-                child: const ScheduleSearchField(),
-              ),
-              Padding(
-                padding: EdgeInsets.symmetric(
-                  horizontal: space.screenPadding,
-                  vertical: space.xs,
-                ),
-                // Wrap: pada teks 200% pemilih turun ke baris berikutnya.
-                child: Wrap(
-                  alignment: WrapAlignment.spaceBetween,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  runSpacing: space.xs,
-                  children: <Widget>[
-                    MonthPickerButton(
-                      label: ScheduleLabels.monthTitle(week.selected),
-                      onPressed: () => unawaited(_pickDate(week.selected)),
-                    ),
-                    const ScheduleViewSwitch(current: ScheduleView.week),
-                  ],
-                ),
+              ScheduleHeaderRow(
+                label: ScheduleLabels.monthTitle(week.selected),
+                onPickDate: () => unawaited(_pickDate(week.selected)),
+                current: ScheduleView.week,
+                today: isToday
+                    ? null
+                    : TodayButton(
+                        onPressed: () => setState(() => _picked = null),
+                      ),
               ),
               WeekStrip(
                 weekStart: week.days.first.date,
@@ -140,7 +121,6 @@ class _WeekScreenState extends ConsumerState<WeekScreen> {
                 agenda: week.agenda,
                 events: eventsOn(events, week.agenda.date),
                 isToday: isToday,
-                onToday: isToday ? null : () => setState(() => _picked = null),
               ),
             ],
           );
