@@ -12,7 +12,6 @@ import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
 import 'package:relaxplan/core/theme/rb_motion.dart';
-import 'package:relaxplan/core/theme/rb_radius.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/core/time/floating_time.dart';
 import 'package:relaxplan/core/time/sleep_window.dart';
@@ -77,6 +76,7 @@ Future<TaskFormOutcome?> showTaskFormSheet(
 }) {
   return AppBottomSheet.show<TaskFormOutcome>(
     context,
+    showDragHandle: false,
     builder: (sheetContext) => TaskFormSheet(task: task, prefill: prefill),
   );
 }
@@ -863,17 +863,6 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
     }
   }
 
-  void _unlinkStudyNote(Note note) {
-    final Map<String, bool> next = Map<String, bool>.of(_noteLinks);
-    if (note.taskId == widget.task?.id) {
-      next[note.id] = false;
-    } else {
-      // Tautan yang belum disimpan cukup dibatalkan.
-      next.remove(note.id);
-    }
-    setState(() => _noteLinks = next);
-  }
-
   @override
   Widget build(BuildContext context) {
     final colors = context.rbColors;
@@ -907,9 +896,9 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
           if (!_attachments.removedLinkIds.contains(l.id)) l,
     ];
     final List<Note> studyNotes = <Note>[
-      if (taskId != null)
+      if (taskId != null || _noteLinks.isNotEmpty)
         for (final Note n in ref.watch(notesProvider).value ?? const <Note>[])
-          if (_noteLinks[n.id] ?? (n.taskId == taskId)) n,
+          if (_noteLinks[n.id] ?? (taskId != null && n.taskId == taskId)) n,
     ];
     Category? category;
     for (final Category c in categories) {
@@ -1036,17 +1025,12 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
         if (!_attachments.removedIds.contains(a.id)) a,
     ];
 
-    final String? whenTime = startTime != null
-        ? <String>[
-            TaskLabels.time(startTime),
-            if (endTime != null) TaskLabels.time(endTime),
-          ].join(' - ')
-        : (dueTime == null ? null : TaskLabels.time(dueTime));
-    final String editSummary = <String>[
-      if (dueDate != null) dateLabel,
-      if (dueDate != null && whenTime != null) whenTime,
-      if (remindOn) TaskReminderOptions.chipLabel(_reminderOffsets),
-    ].join(' · ');
+    final String notSet = AppTexts.dueSheetNoTime;
+    final int attachmentTotal =
+        savedFiles.length +
+        _attachments.staged.length +
+        savedLinks.length +
+        _attachments.stagedLinks.length;
 
     final Widget saveButton = FilledButton(
       key: const Key('task_save_button'),
@@ -1072,9 +1056,15 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
       splitButton = _full
           ? OutlinedButton.icon(
               key: key,
-              style: const ButtonStyle(
-                minimumSize: WidgetStatePropertyAll<Size>(
+              style: ButtonStyle(
+                minimumSize: const WidgetStatePropertyAll<Size>(
                   Size(RbSize.touchTarget, RbSize.touchTarget),
+                ),
+                padding: WidgetStatePropertyAll<EdgeInsetsGeometry>(
+                  EdgeInsets.symmetric(horizontal: space.md),
+                ),
+                side: WidgetStatePropertyAll<BorderSide>(
+                  BorderSide(color: colors.inputBorder),
                 ),
               ),
               onPressed: onPressed,
@@ -1093,435 +1083,449 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
       horizontal: space.screenPadding,
     );
 
+    final List<Widget> blockSection = <Widget>[
+      const _FieldLabel(AppTexts.timeBlockLabel),
+      Text(AppTexts.timeBlockHint, style: context.rbText.small),
+      SizedBox(height: space.sm),
+      Wrap(
+        spacing: space.sm,
+        runSpacing: space.sm,
+        children: <Widget>[
+          DateTimePill(
+            key: const Key('task_start_time_pill'),
+            icon: RbIcons.clock,
+            hint: AppTexts.pickStartTime,
+            semanticsLabel: AppTexts.startTimeSemantics,
+            value: startTime == null ? null : TaskLabels.time(startTime),
+            onTap: () => _pickBlockTime(isStart: true),
+          ),
+          DateTimePill(
+            key: const Key('task_end_time_pill'),
+            icon: RbIcons.clock,
+            hint: AppTexts.pickEndTime,
+            semanticsLabel: AppTexts.endTimeSemantics,
+            value: endTime == null ? null : TaskLabels.time(endTime),
+            onTap: () => _pickBlockTime(isStart: false),
+          ),
+        ],
+      ),
+      if (blockError != null)
+        Semantics(
+          liveRegion: true,
+          container: true,
+          child: Padding(
+            key: const Key('task_time_block_error'),
+            padding: EdgeInsets.only(top: space.xs),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Icon(
+                  RbIcons.errorField,
+                  size: RbSize.iconSmall,
+                  color: colors.danger,
+                ),
+                SizedBox(width: space.xs),
+                Expanded(
+                  child: Text(
+                    blockError,
+                    style: context.rbText.small.copyWith(color: colors.danger),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      if (startTime != null || endTime != null)
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: TextButton(
+            key: const Key('task_clear_block_button'),
+            onPressed: _clearBlock,
+            child: const Text(AppTexts.clearTimeBlock),
+          ),
+        ),
+    ];
+
+    final Widget? errorAlert = !_failed
+        ? null
+        : Padding(
+            padding: EdgeInsets.only(bottom: space.lg),
+            child: ErrorAlert(
+              icon: RbIcons.errorField,
+              message: AppTexts.errorGeneric,
+              onRetry: isEdit ? null : _save,
+            ),
+          );
+
+    final Widget titleField = TaskFormTitleField(
+      key: const Key('task_title_field'),
+      controller: _title,
+      large: _full,
+      autofocus: !isEdit && widget.prefill == null,
+      errorText: _errors.title,
+    );
+
+    // Mode ringkas: deretan ikon dan ringkasan isian.
+    final Widget compactBody = SingleChildScrollView(
+      padding: side.copyWith(top: space.sm, bottom: space.md),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          ?errorAlert,
+          titleField,
+          SizedBox(height: space.md),
+          Row(
+            children: <Widget>[
+              Expanded(
+                child: SingleChildScrollView(
+                  controller: _iconScroll,
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: <Widget>[
+                      for (final Widget icon in icons)
+                        Padding(
+                          padding: EdgeInsets.only(right: space.xs),
+                          child: icon,
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+              IconButton(
+                key: const Key('task_icons_more'),
+                tooltip: AppTexts.formMoreDetails,
+                onPressed: () {
+                  if (_iconScroll.hasClients) {
+                    _iconScroll.jumpTo(_iconScroll.position.maxScrollExtent);
+                  }
+                },
+                icon: Icon(RbIcons.chevronRight, color: colors.primary),
+              ),
+            ],
+          ),
+          if (meta.isNotEmpty) ...<Widget>[
+            SizedBox(height: space.sm),
+            Wrap(spacing: space.md, runSpacing: space.xs, children: meta),
+          ],
+          if (dueDate != null && _showBlock) ...<Widget>[
+            SizedBox(height: space.lg),
+            ...blockSection,
+          ],
+        ],
+      ),
+    );
+
+    // Mode penuh: nama tugas di atas putih, sisanya kartu di atas abu muda.
+    Widget fullBody() {
+      final String? due = dueDate == null
+          ? null
+          : <String>[
+              dateLabel,
+              if (dueTime != null) TaskLabels.time(dueTime),
+            ].join(', ');
+      final String? block = startTime == null
+          ? null
+          : <String>[
+              TaskLabels.time(startTime),
+              if (endTime != null) TaskLabels.time(endTime),
+            ].join(' - ');
+      final Category? picked = category;
+
+      return ColoredBox(
+        color: colors.surfaceAlt,
+        child: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              ColoredBox(
+                color: colors.card,
+                child: Padding(
+                  padding: side.copyWith(bottom: space.sm),
+                  child: titleField,
+                ),
+              ),
+              Padding(
+                padding: EdgeInsets.all(space.md),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    ?errorAlert,
+                    TaskFormGroup(
+                      divided: true,
+                      children: <Widget>[
+                        TaskFormOptionRow(
+                          key: const Key('task_due_date_pill'),
+                          icon: RbIcons.calendar,
+                          label: AppTexts.dueLabel,
+                          value: due ?? notSet,
+                          onTap: _openDueSheet,
+                        ),
+                        TaskFormOptionRow(
+                          key: const Key('task_reminder_row'),
+                          icon: RbIcons.bell,
+                          label: AppTexts.formReminderLabel,
+                          value: dueDate == null
+                              ? notSet
+                              : remindOn
+                              ? TaskReminderOptions.chipLabel(_reminderOffsets)
+                              : AppTexts.formReminderDefault,
+                          onTap: _openDueSheet,
+                        ),
+                        TaskFormOptionRow(
+                          key: const Key('task_repeat_row'),
+                          icon: RbIcons.repeat,
+                          label: AppTexts.repeatLabel,
+                          value: repeat == null
+                              ? AppTexts.repeatNone
+                              : RepeatField.freqLabel(repeat.freq),
+                          onTap: _openDueSheet,
+                        ),
+                        TaskFormOptionRow(
+                          key: const Key('task_priority_chip'),
+                          icon: RbIcons.flag,
+                          label: AppTexts.priorityLabel,
+                          value: priorityLabel,
+                          leading: Icon(
+                            RbIcons.flagFilled,
+                            size: RbSize.iconStatus,
+                            color: _priorityColor(_priority),
+                          ),
+                          onTap: _pickPriority,
+                        ),
+                        TaskFormOptionRow(
+                          key: const Key('task_category_chip'),
+                          icon: RbIcons.uncategorized,
+                          label: AppTexts.categoryLabel,
+                          value: picked?.name ?? notSet,
+                          leading: picked == null
+                              ? null
+                              : Icon(
+                                  Icons.circle,
+                                  size: RbSize.categoryDot,
+                                  color: colors.categoryDot(picked.colorKey),
+                                ),
+                          onTap: _pickCategory,
+                        ),
+                        KeyedSubtree(
+                          key: estimateMinutes == null
+                              ? null
+                              : const Key('task_estimate_section'),
+                          child: TaskFormOptionRow(
+                            key: const Key('task_estimate_chip'),
+                            icon: RbIcons.estimate,
+                            label: AppTexts.chipEstimate,
+                            value: estimateMinutes == null
+                                ? notSet
+                                : TaskLabels.estimate(estimateMinutes),
+                            onTap: _openEstimate,
+                          ),
+                        ),
+                        if (dueDate != null)
+                          TaskFormOptionRow(
+                            key: const Key('task_block_chip'),
+                            icon: RbIcons.clock,
+                            label: AppTexts.chipTimeBlock,
+                            value: block ?? notSet,
+                            onTap: () => setState(() => _showBlock = true),
+                          ),
+                      ],
+                    ),
+                    if (dueDate != null && _showBlock)
+                      TaskFormGroup(
+                        children: <Widget>[
+                          Padding(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: space.lg,
+                              vertical: space.sm,
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: blockSection,
+                            ),
+                          ),
+                        ],
+                      ),
+                    TaskFormGroup(
+                      title: AppTexts.chipSubtasks,
+                      count: taskId == null
+                          ? _subtasks.length
+                          : savedSubtasks.length,
+                      children: <Widget>[
+                        if (taskId == null && _subtasks.isNotEmpty)
+                          ReorderableListView.builder(
+                            shrinkWrap: true,
+                            physics: const NeverScrollableScrollPhysics(),
+                            buildDefaultDragHandles: false,
+                            itemCount: _subtasks.length,
+                            onReorderItem: (int from, int to) => setState(() {
+                              final String item = _subtasks.removeAt(from);
+                              _subtasks.insert(to, item);
+                            }),
+                            itemBuilder: (context, i) => TaskFormSubtaskRow(
+                              key: ValueKey<String>('subtask_$i'),
+                              index: i,
+                              title: _subtasks[i],
+                              onTap: _openSubtasks,
+                            ),
+                          ),
+                        for (final Subtask s in savedSubtasks)
+                          Padding(
+                            key: ValueKey<String>('task_edit_subtask_${s.id}'),
+                            padding: EdgeInsets.symmetric(horizontal: space.sm),
+                            child: SubtaskRow(
+                              subtask: s,
+                              onToggle: () => _toggleSubtask(s),
+                              onDelete: () => _deleteSubtask(s),
+                            ),
+                          ),
+                        TaskFormAddRow(
+                          key: const Key('task_inline_add_subtask'),
+                          label: AppTexts.addSubtask,
+                          onTap: taskId == null
+                              ? _openSubtasks
+                              : () => _addSavedSubtask(taskId),
+                        ),
+                      ],
+                    ),
+                    TaskFormGroup(
+                      title: AppTexts.chipAttachments,
+                      count: attachmentTotal,
+                      children: <Widget>[
+                        for (final Attachment a in savedFiles)
+                          TaskFormFileRow(
+                            name: a.originalName,
+                            detail: AttachmentLabels.size(a.sizeBytes),
+                            onRemove: () => _removeSaved(a.id),
+                          ),
+                        for (final StagedAttachment f in _attachments.staged)
+                          TaskFormFileRow(
+                            name: f.name,
+                            detail: AttachmentLabels.size(f.sizeBytes),
+                            onRemove: () => _removeStaged(f),
+                          ),
+                        for (final AttachmentLink l in savedLinks)
+                          TaskFormFileRow(
+                            icon: RbIcons.noteLink,
+                            name: l.description,
+                            detail: AttachmentLabels.linkDisplay(l.url),
+                            onRemove: () => _removeSavedLink(l.id),
+                          ),
+                        for (final StagedLink l in _attachments.stagedLinks)
+                          TaskFormFileRow(
+                            icon: RbIcons.noteLink,
+                            name: l.description,
+                            detail: AttachmentLabels.linkDisplay(l.url),
+                            onRemove: () => _removeStagedLink(l),
+                          ),
+                        TaskFormAddRow(
+                          key: const Key('task_attachments_chip'),
+                          label: AppTexts.formAddAttachment,
+                          onTap: _openAttachments,
+                        ),
+                      ],
+                    ),
+                    TaskFormGroup(
+                      title: AppTexts.chipNote,
+                      children: <Widget>[
+                        TaskFormNoteRow(
+                          key: const Key('task_note_chip'),
+                          text: description,
+                          onTap: _openNote,
+                        ),
+                      ],
+                    ),
+                    if (studyNotes.isNotEmpty)
+                      TaskFormGroup(
+                        title: AppTexts.studyNotesSection,
+                        children: <Widget>[
+                          for (final Note n in studyNotes)
+                            TaskFormStudyNoteRow(
+                              topic: n.topic,
+                              date: TaskLabels.dayMonth(n.noteDate),
+                              onTap: _changeStudyNotes,
+                            ),
+                        ],
+                      ),
+                    if (isEdit)
+                      Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: TextButton.icon(
+                          key: const Key('task_delete_button'),
+                          style: TextButton.styleFrom(
+                            foregroundColor: colors.danger,
+                          ),
+                          onPressed: _saving ? null : _delete,
+                          icon: const Icon(RbIcons.delete),
+                          label: const Text(AppTexts.deleteTask),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
     // Tinggi sheet berubah mulus saat beralih ringkas dan layar penuh.
     return AnimatedSize(
       duration: RbMotion.resolve(context, RbMotion.appearShort),
       curve: RbMotion.appear,
       alignment: Alignment.topCenter,
       child: SizedBox(
-      // Dibatasi oleh tinggi sheet yang tersedia.
-      height: _full ? MediaQuery.sizeOf(context).height : null,
-      child: Column(
-        mainAxisSize: _full ? MainAxisSize.max : MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          TaskFormHeader(
-            title: isEdit ? AppTexts.editTask : AppTexts.addTask,
-            full: _full,
-            onToggle: isEdit ? null : () => setState(() => _full = !_full),
-          ),
-          Flexible(
-            fit: _full ? FlexFit.tight : FlexFit.loose,
-            child: SingleChildScrollView(
-              padding: side.copyWith(top: space.sm, bottom: space.md),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: <Widget>[
-                  if (_failed) ...<Widget>[
-                    ErrorAlert(
-                      icon: RbIcons.errorField,
-                      message: AppTexts.errorGeneric,
-                      onRetry: isEdit ? null : _save,
-                    ),
-                    SizedBox(height: space.lg),
-                  ],
-                  TaskFormTitleField(
-                    key: const Key('task_title_field'),
-                    controller: _title,
-                    large: _full,
-                    autofocus: !isEdit && widget.prefill == null,
-                    errorText: _errors.title,
-                  ),
-                  SizedBox(height: space.md),
-                  Row(
-                    children: <Widget>[
-                      Expanded(
-                        child: SingleChildScrollView(
-                          controller: _iconScroll,
-                          scrollDirection: Axis.horizontal,
-                          child: Row(
-                            children: <Widget>[
-                              for (final Widget icon in icons)
-                                Padding(
-                                  padding: EdgeInsets.only(right: space.xs),
-                                  child: icon,
-                                ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      IconButton(
-                        key: const Key('task_icons_more'),
-                        tooltip: AppTexts.formMoreDetails,
-                        onPressed: () {
-                          if (_iconScroll.hasClients) {
-                            _iconScroll.jumpTo(
-                              _iconScroll.position.maxScrollExtent,
-                            );
-                          }
-                        },
-                        icon: Icon(RbIcons.chevronRight, color: colors.primary),
-                      ),
-                    ],
-                  ),
-                  if (isEdit && editSummary.isNotEmpty) ...<Widget>[
-                    SizedBox(height: space.sm),
-                    Row(
-                      children: <Widget>[
-                        Icon(
-                          RbIcons.calendar,
-                          size: RbSize.iconSmall,
-                          color: colors.primary,
-                        ),
-                        SizedBox(width: space.xs),
-                        Expanded(
-                          child: Text(
-                            editSummary,
-                            style: context.rbText.small,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                  if (!isEdit && meta.isNotEmpty) ...<Widget>[
-                    SizedBox(height: space.sm),
-                    Wrap(
-                      spacing: space.md,
-                      runSpacing: space.xs,
-                      children: meta,
-                    ),
-                  ],
-                  if (_full && !isEdit) ...<Widget>[
-                    TaskFormSectionTitle(
-                      AppTexts.chipSubtasks,
-                      count: _subtasks.length,
-                    ),
-                    if (_subtasks.isNotEmpty)
-                      ReorderableListView.builder(
-                        shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
-                        buildDefaultDragHandles: false,
-                        itemCount: _subtasks.length,
-                        onReorderItem: (int from, int to) => setState(() {
-                          final String item = _subtasks.removeAt(from);
-                          _subtasks.insert(to, item);
-                        }),
-                        itemBuilder: (context, i) => TaskFormSubtaskRow(
-                          key: ValueKey<String>('subtask_$i'),
-                          index: i,
-                          title: _subtasks[i],
-                          onTap: _openSubtasks,
-                        ),
-                      ),
-                    Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: TextButton.icon(
-                        key: const Key('task_inline_add_subtask'),
-                        onPressed: _openSubtasks,
-                        icon: const Icon(RbIcons.add),
-                        label: const Text(AppTexts.addSubtask),
-                      ),
-                    ),
-                  ],
-                  if (taskId != null) ...<Widget>[
-                    TaskFormSectionTitle(
-                      AppTexts.chipSubtasks,
-                      count: savedSubtasks.length,
-                    ),
-                    for (final Subtask s in savedSubtasks)
-                      DecoratedBox(
-                        key: ValueKey<String>('task_edit_subtask_${s.id}'),
-                        decoration: BoxDecoration(
-                          border: Border(
-                            bottom: BorderSide(color: colors.hairline),
-                          ),
-                        ),
-                        child: SubtaskRow(
-                          subtask: s,
-                          onToggle: () => _toggleSubtask(s),
-                          onDelete: () => _deleteSubtask(s),
-                        ),
-                      ),
-                    Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: TextButton.icon(
-                        key: const Key('task_inline_add_subtask'),
-                        onPressed: () => _addSavedSubtask(taskId),
-                        icon: const Icon(RbIcons.add),
-                        label: const Text(AppTexts.addSubtask),
-                      ),
-                    ),
-                  ],
-                  if (_full &&
-                      (savedLinks.isNotEmpty ||
-                          _attachments.stagedLinks.isNotEmpty ||
-                          savedFiles.isNotEmpty ||
-                          _attachments.staged.isNotEmpty)) ...<Widget>[
-                    TaskFormSectionTitle(
-                      AppTexts.chipAttachments,
-                      count:
-                          savedFiles.length +
-                          _attachments.staged.length +
-                          savedLinks.length +
-                          _attachments.stagedLinks.length,
-                    ),
-                    for (final Attachment a in savedFiles)
-                      TaskFormFileRow(
-                        name: a.originalName,
-                        detail: AttachmentLabels.size(a.sizeBytes),
-                        onRemove: () => _removeSaved(a.id),
-                      ),
-                    for (final StagedAttachment f in _attachments.staged)
-                      TaskFormFileRow(
-                        name: f.name,
-                        detail: AttachmentLabels.size(f.sizeBytes),
-                        onRemove: () => _removeStaged(f),
-                      ),
-                    for (final AttachmentLink l in savedLinks)
-                      TaskFormFileRow(
-                        icon: RbIcons.noteLink,
-                        name: l.description,
-                        detail: AttachmentLabels.linkDisplay(l.url),
-                        onRemove: () => _removeSavedLink(l.id),
-                      ),
-                    for (final StagedLink l in _attachments.stagedLinks)
-                      TaskFormFileRow(
-                        icon: RbIcons.noteLink,
-                        name: l.description,
-                        detail: AttachmentLabels.linkDisplay(l.url),
-                        onRemove: () => _removeStagedLink(l),
-                      ),
-                  ],
-                  if (_full && estimateMinutes != null)
-                    TaskFormValueSection(
-                      key: const Key('task_estimate_section'),
-                      title: AppTexts.chipEstimate,
-                      icon: RbIcons.estimate,
-                      value: TaskLabels.estimate(estimateMinutes),
-                      onEdit: _openEstimate,
-                    ),
-                  if (_full && description.isNotEmpty)
-                    TaskFormValueSection(
-                      title: AppTexts.chipNote,
-                      value: description,
-                      onEdit: _openNote,
-                    ),
-                  if (studyNotes.isNotEmpty) ...<Widget>[
-                    const TaskFormSectionTitle(AppTexts.studyNotesSection),
-                    for (final Note n in studyNotes) ...<Widget>[
-                      Row(
-                        children: <Widget>[
-                          DecoratedBox(
-                            decoration: BoxDecoration(
-                              color: colors.soft,
-                              borderRadius: RbRadius.card,
-                            ),
-                            child: SizedBox.square(
-                              dimension: RbSize.touchTarget,
-                              child: Icon(
-                                RbIcons.navNotes,
-                                size: RbSize.iconSmall,
-                                color: colors.primary,
-                              ),
-                            ),
-                          ),
-                          SizedBox(width: space.md),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: <Widget>[
-                                Text(
-                                  n.topic,
-                                  style: context.rbText.body,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                                Text(
-                                  TaskLabels.dayMonth(n.noteDate),
-                                  style: context.rbText.caption,
-                                ),
-                              ],
-                            ),
-                          ),
-                          TextButton(
-                            onPressed: _changeStudyNotes,
-                            child: const Text(AppTexts.changeStudyNote),
-                          ),
-                        ],
-                      ),
-                      Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: TextButton(
-                          onPressed: () => _unlinkStudyNote(n),
-                          child: const Text(AppTexts.unlinkStudyNote),
-                        ),
-                      ),
-                    ],
-                  ],
-                  if (dueDate != null && _showBlock) ...<Widget>[
-                    SizedBox(height: space.lg),
-                    const _FieldLabel(AppTexts.timeBlockLabel),
-                    Text(AppTexts.timeBlockHint, style: context.rbText.small),
-                    SizedBox(height: space.sm),
-                    Wrap(
-                      spacing: space.sm,
-                      runSpacing: space.sm,
-                      children: <Widget>[
-                        DateTimePill(
-                          key: const Key('task_start_time_pill'),
-                          icon: RbIcons.clock,
-                          hint: AppTexts.pickStartTime,
-                          semanticsLabel: AppTexts.startTimeSemantics,
-                          value: startTime == null
-                              ? null
-                              : TaskLabels.time(startTime),
-                          onTap: () => _pickBlockTime(isStart: true),
-                        ),
-                        DateTimePill(
-                          key: const Key('task_end_time_pill'),
-                          icon: RbIcons.clock,
-                          hint: AppTexts.pickEndTime,
-                          semanticsLabel: AppTexts.endTimeSemantics,
-                          value: endTime == null
-                              ? null
-                              : TaskLabels.time(endTime),
-                          onTap: () => _pickBlockTime(isStart: false),
-                        ),
-                      ],
-                    ),
-                    if (blockError != null)
-                      Semantics(
-                        liveRegion: true,
-                        container: true,
-                        child: Padding(
-                          key: const Key('task_time_block_error'),
-                          padding: EdgeInsets.only(top: space.xs),
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: <Widget>[
-                              Icon(
-                                RbIcons.errorField,
-                                size: RbSize.iconSmall,
-                                color: colors.danger,
-                              ),
-                              SizedBox(width: space.xs),
-                              Expanded(
-                                child: Text(
-                                  blockError,
-                                  style: context.rbText.small.copyWith(
-                                    color: colors.danger,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    if (startTime != null || endTime != null)
-                      Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: TextButton(
-                          key: const Key('task_clear_block_button'),
-                          onPressed: _clearBlock,
-                          child: const Text(AppTexts.clearTimeBlock),
-                        ),
-                      ),
-                  ],
-                  if (isEdit) ...<Widget>[
-                    SizedBox(height: space.md),
-                    Divider(height: 1, color: colors.hairline),
-                    InkWell(
-                      key: const Key('task_repeat_row'),
-                      onTap: _openDueSheet,
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(
-                          minHeight: RbSize.touchTarget,
-                        ),
-                        child: Row(
-                          children: <Widget>[
-                            Icon(
-                              RbIcons.statCycle,
-                              size: RbSize.iconSmall,
-                              color: colors.primary,
-                            ),
-                            SizedBox(width: space.sm),
-                            Expanded(
-                              child: Text(
-                                AppTexts.repeatLabel,
-                                style: context.rbText.body,
-                              ),
-                            ),
-                            Text(
-                              repeat == null
-                                  ? AppTexts.repeatNone
-                                  : RepeatField.freqLabel(repeat.freq),
-                              style: context.rbText.small,
-                            ),
-                            Icon(
-                              RbIcons.chevronRight,
-                              size: RbSize.iconSmall,
-                              color: colors.primary,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    Divider(height: 1, color: colors.hairline),
-                    SizedBox(height: space.sm),
-                    Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: TextButton.icon(
-                        key: const Key('task_delete_button'),
-                        style: TextButton.styleFrom(
-                          foregroundColor: colors.danger,
-                        ),
-                        onPressed: _saving ? null : _delete,
-                        icon: const Icon(RbIcons.delete),
-                        label: const Text(AppTexts.deleteTask),
-                      ),
-                    ),
-                  ],
-                ],
-              ),
+        // Dibatasi oleh tinggi sheet yang tersedia.
+        height: _full ? MediaQuery.sizeOf(context).height : null,
+        child: Column(
+          mainAxisSize: _full ? MainAxisSize.max : MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            if (!_full) const TaskFormDragHandle(),
+            if (_full) SizedBox(height: space.sm),
+            TaskFormHeader(
+              title: isEdit ? AppTexts.editTask : AppTexts.addTask,
+              full: _full,
+              onToggle: isEdit ? null : () => setState(() => _full = !_full),
             ),
-          ),
-          Padding(
-            padding: side.copyWith(top: space.sm, bottom: space.md),
-            child: isEdit
-                ? Row(
-                    children: <Widget>[
-                      TextButton(
-                        key: const Key('task_cancel_button'),
-                        onPressed: () => Navigator.of(context).pop(),
-                        child: const Text(AppTexts.cancel),
-                      ),
-                      SizedBox(width: space.md),
-                      Expanded(child: saveButton),
-                    ],
-                  )
-                : _full
-                ? Row(
-                    children: <Widget>[
-                      if (splitButton != null) ...<Widget>[
-                        Expanded(child: splitButton),
+            Flexible(
+              fit: _full ? FlexFit.tight : FlexFit.loose,
+              child: _full ? fullBody() : compactBody,
+            ),
+            Padding(
+              padding: side.copyWith(top: space.sm, bottom: space.md),
+              child: isEdit
+                  ? Row(
+                      children: <Widget>[
+                        TextButton(
+                          key: const Key('task_cancel_button'),
+                          onPressed: () => Navigator.of(context).pop(),
+                          child: const Text(AppTexts.cancel),
+                        ),
                         SizedBox(width: space.md),
+                        Expanded(child: saveButton),
                       ],
-                      Expanded(child: saveButton),
-                    ],
-                  )
-                : Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: <Widget>[
-                      Flexible(child: splitButton ?? const SizedBox.shrink()),
-                      saveButton,
-                    ],
-                  ),
-          ),
-        ],
+                    )
+                  : _full
+                  ? Row(
+                      children: <Widget>[
+                        if (splitButton != null) ...<Widget>[
+                          Expanded(child: splitButton),
+                          SizedBox(width: space.md),
+                        ],
+                        Expanded(child: saveButton),
+                      ],
+                    )
+                  : Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: <Widget>[
+                        Flexible(child: splitButton ?? const SizedBox.shrink()),
+                        saveButton,
+                      ],
+                    ),
+            ),
+          ],
+        ),
       ),
-    ),
     );
   }
 }

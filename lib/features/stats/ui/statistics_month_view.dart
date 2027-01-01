@@ -25,6 +25,7 @@ class StatisticsMonthView extends StatelessWidget {
 
   final MonthStats stats;
   final DateTime now;
+
   /// Teks rata-rata tidur bulan yang tampil.
   final String sleepValue;
 

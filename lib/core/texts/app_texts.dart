@@ -747,6 +747,10 @@ abstract final class AppTexts {
   static const String formExpand = 'Perbesar formulir';
   static const String formShrink = 'Perkecil formulir';
   static const String formEdit = 'Ubah';
+  static const String formReminderLabel = 'Pengingat';
+  static const String formReminderDefault = 'Sesuai pengaturan';
+  static const String formAddAttachment = 'Tambah lampiran';
+  static const String formAddNote = 'Tambah catatan';
   static const String formMoreDetails = 'Detail tambahan';
   static const String formMoreDetailsHint =
       'Subtugas, estimasi, catatan, dan blok waktu';

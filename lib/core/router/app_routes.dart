@@ -25,7 +25,6 @@ abstract final class AppRoutes {
   static const String terms = '/legal/terms';
   static const String privacy = '/legal/privacy';
 
-
   /// Penyiapan pengingat (SCR-P07). `setup` hanya dipakai sekali setelah
   /// masuk (diarahkan router); `reminders` membukanya lagi dari Pengaturan
   /// (TASK-P053).
@@ -38,14 +37,11 @@ abstract final class AppRoutes {
   /// Pengaturan (SCR-P18, FR-P051).
   static const String settings = '/settings';
 
-
   /// Tentang Relaxplan.
   static const String about = '/settings/about';
 
-
   /// Bantuan dan umpan balik (hanya tampilan, OQ-P108).
   static const String help = '/settings/help';
-
 
   /// Kategori saya (mockup 40 dan 41, FR-P034).
   static const String categorySettings = '/settings/categories';

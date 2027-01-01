@@ -157,218 +157,221 @@ class SettingsScreen extends ConsumerWidget {
           data: (SettingsRow row) => ListView(
             padding: EdgeInsets.all(space.screenPadding),
             children: <Widget>[
- Staggered(
- duration: RbMotion.appearLong,
- crossAxisAlignment: CrossAxisAlignment.stretch,
- children: <Widget>[
-              Semantics(
-                header: true,
-                child: Text(AppTexts.settingsTitle, style: text.h1),
-              ),
-              SizedBox(height: space.lg),
-              if (session is SignedIn) ...<Widget>[
-                ProfileCard(
-                  profile: session.profile,
-                ),
-                divider,
-                SizedBox(height: space.lg),
-              ],
-              SettingsGroup(
-                plain: true,
-                label: AppTexts.settingsGroupReminders,
-                rows: <Widget>[
-                  SettingsTile(
+              Staggered(
+                duration: RbMotion.appearLong,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  Semantics(
+                    header: true,
+                    child: Text(AppTexts.settingsTitle, style: text.h1),
+                  ),
+                  SizedBox(height: space.lg),
+                  if (session is SignedIn) ...<Widget>[
+                    ProfileCard(profile: session.profile),
+                    divider,
+                    SizedBox(height: space.lg),
+                  ],
+                  SettingsGroup(
                     plain: true,
-                    icon: RbIcons.bell,
-                    title: AppTexts.settingsNotificationsRow,
-                    value: switch (notificationsOn) {
-                      true => AppTexts.settingsNotificationsOn,
-                      false => AppTexts.settingsNotificationsOff,
-                      null => null,
-                    },
-                    // Status dibaca ulang sepulang dari layar pengingat.
-                    onTap: () => unawaited(
-                      context.push(AppRoutes.reminders).then((_) {
-                        if (context.mounted) {
-                          ref.invalidate(notificationsEnabledProvider);
-                        }
-                      }),
+                    label: AppTexts.settingsGroupReminders,
+                    rows: <Widget>[
+                      SettingsTile(
+                        plain: true,
+                        icon: RbIcons.bell,
+                        title: AppTexts.settingsNotificationsRow,
+                        value: switch (notificationsOn) {
+                          true => AppTexts.settingsNotificationsOn,
+                          false => AppTexts.settingsNotificationsOff,
+                          null => null,
+                        },
+                        // Status dibaca ulang sepulang dari layar pengingat.
+                        onTap: () => unawaited(
+                          context.push(AppRoutes.reminders).then((_) {
+                            if (context.mounted) {
+                              ref.invalidate(notificationsEnabledProvider);
+                            }
+                          }),
+                        ),
+                      ),
+                      SettingsTile(
+                        plain: true,
+                        icon: RbIcons.sleep,
+                        title: AppTexts.settingsSleepRow,
+                        value:
+                            row.sleepReminderEnabled ||
+                                row.midsleepAffirmationEnabled
+                            ? AppTexts.settingsSleepValue(
+                                row.bedtime,
+                                row.sleepTargetMinutes,
+                              )
+                            : AppTexts.settingsSleepOff,
+                        onTap: () =>
+                            unawaited(context.push(AppRoutes.sleepSettings)),
+                      ),
+                      SettingsTile(
+                        plain: true,
+                        icon: RbIcons.focus,
+                        title: AppTexts.settingsFocusRow,
+                        value: AppTexts.settingsFocusValue(
+                          row.pomodoroFocusMinutes,
+                          row.pomodoroShortBreakMinutes,
+                        ),
+                        onTap: () =>
+                            unawaited(_editPomodoro(context, ref, row)),
+                      ),
+                    ],
+                  ),
+                  SizedBox(height: space.lg),
+                  SettingsGroup(
+                    plain: true,
+                    label: AppTexts.settingsGroupDisplay,
+                    rows: <Widget>[
+                      SettingsTile(
+                        plain: true,
+                        icon: RbIcons.theme,
+                        title: AppTexts.settingsThemeRow,
+                        value: themeLabel(RbThemeId.fromId(row.theme)),
+                        valueDot: colors.primary,
+                        onTap: () =>
+                            unawaited(context.push(AppRoutes.themeSettings)),
+                      ),
+                      SettingsTile(
+                        plain: true,
+                        icon: RbIcons.viewPicker,
+                        title: AppTexts.settingsDefaultViewRow,
+                        value: defaultViewLabel(
+                          ViewOption.fromDefaultView(row.defaultView),
+                        ),
+                        onTap: () => unawaited(showDefaultViewSheet(context)),
+                      ),
+                      SettingsTile(
+                        plain: true,
+                        icon: RbIcons.flag,
+                        title: AppTexts.settingsPriorityRow,
+                        subtitle: AppTexts.settingsPriorityValue,
+                        onTap: () =>
+                            unawaited(context.push(AppRoutes.priorityMethod)),
+                      ),
+                      SettingsTile(
+                        plain: true,
+                        icon: RbIcons.uncategorized,
+                        title: AppTexts.settingsCategoriesRow,
+                        onTap: () =>
+                            unawaited(context.push(AppRoutes.categorySettings)),
+                      ),
+                    ],
+                  ),
+                  SizedBox(height: space.sectionGap),
+                  // Pengaturan yang sudah ada tetapi tidak digambar di mockup 36
+                  // (OQ-P94): tetap terjangkau di sini.
+                  SettingsGroup(
+                    plain: true,
+                    label: AppTexts.settingsGroupOther,
+                    rows: <Widget>[
+                      SettingsTile(
+                        plain: true,
+                        key: const Key('settings_events'),
+                        icon: RbIcons.calendar,
+                        title: AppTexts.eventsTitle,
+                        onTap: () => unawaited(context.push(AppRoutes.events)),
+                      ),
+                      SettingsTile(
+                        plain: true,
+                        key: const Key('settings_statistics'),
+                        icon: RbIcons.check,
+                        title: AppTexts.statsTitle,
+                        onTap: () =>
+                            unawaited(context.push(AppRoutes.statistics)),
+                      ),
+                      SettingsTile(
+                        plain: true,
+                        icon: RbIcons.alarm,
+                        title: AppTexts.settingsOffsetsRow,
+                        subtitle: SettingsChoices.offsetsSummary(
+                          row.reminderOffsets,
+                        ),
+                        onTap: () => unawaited(_editOffsets(context, ref, row)),
+                      ),
+                      SettingsTile(
+                        plain: true,
+                        icon: RbIcons.lockKeyhole,
+                        title: AppTexts.reminderFullScreenRow,
+                        subtitle: AppTexts.reminderFullScreenValue,
+                        onTap: () => unawaited(_allowFullScreen(context, ref)),
+                      ),
+                      SettingsTile(
+                        plain: true,
+                        icon: RbIcons.sunrise,
+                        title: AppTexts.settingsDayStartRow,
+                        value: AppTexts.settingsDayStartValue(row.dayStartHour),
+                        onTap: () =>
+                            unawaited(_editDayStart(context, ref, row)),
+                      ),
+                      SettingsTile(
+                        plain: true,
+                        icon: RbIcons.terms,
+                        title: AppTexts.termsLink,
+                        onTap: () => unawaited(context.push(AppRoutes.terms)),
+                      ),
+                      SettingsTile(
+                        plain: true,
+                        icon: RbIcons.privacy,
+                        title: AppTexts.privacyLink,
+                        onTap: () => unawaited(context.push(AppRoutes.privacy)),
+                      ),
+                    ],
+                  ),
+                  SizedBox(height: space.lg),
+                  SettingsGroup(
+                    plain: true,
+                    label: AppTexts.settingsGroupAccount,
+                    rows: <Widget>[
+                      SettingsTile(
+                        plain: true,
+                        icon: RbIcons.feedback,
+                        title: AppTexts.settingsHelpRow,
+                        onTap: () => unawaited(context.push(AppRoutes.help)),
+                      ),
+                      SettingsTile(
+                        plain: true,
+                        icon: RbIcons.info,
+                        title: AppTexts.settingsAboutRow,
+                        onTap: () => unawaited(context.push(AppRoutes.about)),
+                      ),
+                      SettingsTile(
+                        plain: true,
+                        icon: RbIcons.signOut,
+                        title: AppTexts.signOutAction,
+                        onTap: () => unawaited(confirmAndSignOut(context, ref)),
+                      ),
+                    ],
+                  ),
+                  SizedBox(height: space.sectionGap),
+                  if (version != null) ...<Widget>[
+                    Text(
+                      AppTexts.settingsFooter(version),
+                      textAlign: TextAlign.center,
+                      style: text.caption.copyWith(color: colors.textSecondary),
+                    ),
+                    SizedBox(height: space.sm),
+                  ],
+                  divider,
+                  SizedBox(height: space.xs),
+                  Center(
+                    child: TextButton.icon(
+                      key: const Key('settings_delete_account'),
+                      style: TextButton.styleFrom(
+                        foregroundColor: colors.danger,
+                      ),
+                      onPressed: () =>
+                          unawaited(context.push(AppRoutes.deleteAccount)),
+                      icon: const Icon(RbIcons.delete, size: RbSize.iconSmall),
+                      label: const Text(AppTexts.deleteAccountAction),
                     ),
                   ),
-                  SettingsTile(
-                    plain: true,
-                    icon: RbIcons.sleep,
-                    title: AppTexts.settingsSleepRow,
-                    value:
-                        row.sleepReminderEnabled ||
-                            row.midsleepAffirmationEnabled
-                        ? AppTexts.settingsSleepValue(
-                            row.bedtime,
-                            row.sleepTargetMinutes,
-                          )
-                        : AppTexts.settingsSleepOff,
-                    onTap: () =>
-                        unawaited(context.push(AppRoutes.sleepSettings)),
-                  ),
-                  SettingsTile(
-                    plain: true,
-                    icon: RbIcons.focus,
-                    title: AppTexts.settingsFocusRow,
-                    value: AppTexts.settingsFocusValue(
-                      row.pomodoroFocusMinutes,
-                      row.pomodoroShortBreakMinutes,
-                    ),
-                    onTap: () => unawaited(_editPomodoro(context, ref, row)),
-                  ),
                 ],
-              ),
-              SizedBox(height: space.lg),
-              SettingsGroup(
-                plain: true,
-                label: AppTexts.settingsGroupDisplay,
-                rows: <Widget>[
-                  SettingsTile(
-                    plain: true,
-                    icon: RbIcons.theme,
-                    title: AppTexts.settingsThemeRow,
-                    value: themeLabel(RbThemeId.fromId(row.theme)),
-                    valueDot: colors.primary,
-                    onTap: () =>
-                        unawaited(context.push(AppRoutes.themeSettings)),
-                  ),
-                  SettingsTile(
-                    plain: true,
-                    icon: RbIcons.viewPicker,
-                    title: AppTexts.settingsDefaultViewRow,
-                    value: defaultViewLabel(
-                      ViewOption.fromDefaultView(row.defaultView),
-                    ),
-                    onTap: () => unawaited(showDefaultViewSheet(context)),
-                  ),
-                  SettingsTile(
-                    plain: true,
-                    icon: RbIcons.flag,
-                    title: AppTexts.settingsPriorityRow,
-                    subtitle: AppTexts.settingsPriorityValue,
-                    onTap: () =>
-                        unawaited(context.push(AppRoutes.priorityMethod)),
-                  ),
-                  SettingsTile(
-                    plain: true,
-                    icon: RbIcons.uncategorized,
-                    title: AppTexts.settingsCategoriesRow,
-                    onTap: () =>
-                        unawaited(context.push(AppRoutes.categorySettings)),
-                  ),
-                ],
-              ),
-              SizedBox(height: space.sectionGap),
-              // Pengaturan yang sudah ada tetapi tidak digambar di mockup 36
-              // (OQ-P94): tetap terjangkau di sini.
-              SettingsGroup(
-                plain: true,
-                label: AppTexts.settingsGroupOther,
-                rows: <Widget>[
-                  SettingsTile(
-                    plain: true,
-                    key: const Key('settings_events'),
-                    icon: RbIcons.calendar,
-                    title: AppTexts.eventsTitle,
-                    onTap: () => unawaited(context.push(AppRoutes.events)),
-                  ),
-                  SettingsTile(
-                    plain: true,
-                    key: const Key('settings_statistics'),
-                    icon: RbIcons.check,
-                    title: AppTexts.statsTitle,
-                    onTap: () => unawaited(context.push(AppRoutes.statistics)),
-                  ),
-                  SettingsTile(
-                    plain: true,
-                    icon: RbIcons.alarm,
-                    title: AppTexts.settingsOffsetsRow,
-                    subtitle: SettingsChoices.offsetsSummary(
-                      row.reminderOffsets,
-                    ),
-                    onTap: () => unawaited(_editOffsets(context, ref, row)),
-                  ),
-                  SettingsTile(
-                    plain: true,
-                    icon: RbIcons.lockKeyhole,
-                    title: AppTexts.reminderFullScreenRow,
-                    subtitle: AppTexts.reminderFullScreenValue,
-                    onTap: () => unawaited(_allowFullScreen(context, ref)),
-                  ),
-                  SettingsTile(
-                    plain: true,
-                    icon: RbIcons.sunrise,
-                    title: AppTexts.settingsDayStartRow,
-                    value: AppTexts.settingsDayStartValue(row.dayStartHour),
-                    onTap: () => unawaited(_editDayStart(context, ref, row)),
-                  ),
-                  SettingsTile(
-                    plain: true,
-                    icon: RbIcons.terms,
-                    title: AppTexts.termsLink,
-                    onTap: () => unawaited(context.push(AppRoutes.terms)),
-                  ),
-                  SettingsTile(
-                    plain: true,
-                    icon: RbIcons.privacy,
-                    title: AppTexts.privacyLink,
-                    onTap: () => unawaited(context.push(AppRoutes.privacy)),
-                  ),
-                ],
-              ),
-              SizedBox(height: space.lg),
-              SettingsGroup(
-                plain: true,
-                label: AppTexts.settingsGroupAccount,
-                rows: <Widget>[
-                  SettingsTile(
-                    plain: true,
-                    icon: RbIcons.feedback,
-                    title: AppTexts.settingsHelpRow,
-                    onTap: () => unawaited(context.push(AppRoutes.help)),
-                  ),
-                  SettingsTile(
-                    plain: true,
-                    icon: RbIcons.info,
-                    title: AppTexts.settingsAboutRow,
-                    onTap: () => unawaited(context.push(AppRoutes.about)),
-                  ),
-                  SettingsTile(
-                    plain: true,
-                    icon: RbIcons.signOut,
-                    title: AppTexts.signOutAction,
-                    onTap: () => unawaited(confirmAndSignOut(context, ref)),
-                  ),
-                ],
-              ),
-              SizedBox(height: space.sectionGap),
-              if (version != null) ...<Widget>[
-                Text(
-                  AppTexts.settingsFooter(version),
-                  textAlign: TextAlign.center,
-                  style: text.caption.copyWith(color: colors.textSecondary),
-                ),
-                SizedBox(height: space.sm),
-              ],
-              divider,
-              SizedBox(height: space.xs),
-              Center(
-                child: TextButton.icon(
-                  key: const Key('settings_delete_account'),
-                  style: TextButton.styleFrom(foregroundColor: colors.danger),
-                  onPressed: () =>
-                      unawaited(context.push(AppRoutes.deleteAccount)),
-                  icon: const Icon(RbIcons.delete, size: RbSize.iconSmall),
-                  label: const Text(AppTexts.deleteAccountAction),
-                ),
               ),
             ],
- ),
- ],
           ),
         ),
       ),

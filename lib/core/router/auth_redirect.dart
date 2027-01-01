@@ -27,10 +27,7 @@ String? authRedirect({
     AppRoutes.signUp,
     AppRoutes.forgotPassword,
   };
-  const Set<String> publicRoutes = <String>{
-    AppRoutes.terms,
-    AppRoutes.privacy,
-  };
+  const Set<String> publicRoutes = <String>{AppRoutes.terms, AppRoutes.privacy};
 
   switch (session) {
     case SessionLoading():

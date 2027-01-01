@@ -116,21 +116,21 @@ class StatsCategoryCard extends ConsumerWidget {
             ),
           ),
           child: Row(
-          children: <Widget>[
-            for (final entry in entries)
-              Expanded(
-                flex: entry.value,
-                child: Container(
-                  height: space.sm,
-                  margin: EdgeInsets.only(right: space.xs),
-                  decoration: BoxDecoration(
-                    color: colors.primary,
-                    borderRadius: RbRadius.pill,
+            children: <Widget>[
+              for (final entry in entries)
+                Expanded(
+                  flex: entry.value,
+                  child: Container(
+                    height: space.sm,
+                    margin: EdgeInsets.only(right: space.xs),
+                    decoration: BoxDecoration(
+                      color: colors.primary,
+                      borderRadius: RbRadius.pill,
+                    ),
                   ),
                 ),
-              ),
-          ],
-        ),
+            ],
+          ),
         ),
         for (final (int i, MapEntry<String?, int> entry)
             in entries.indexed) ...<Widget>[

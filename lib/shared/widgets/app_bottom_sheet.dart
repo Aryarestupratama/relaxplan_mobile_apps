@@ -12,13 +12,15 @@ abstract final class AppBottomSheet {
   static Future<T?> show<T>(
     BuildContext context, {
     String? title,
+    bool showDragHandle = true,
     required WidgetBuilder builder,
   }) {
     return showModalBottomSheet<T>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      showDragHandle: true,
+      showDragHandle: showDragHandle,
+      clipBehavior: Clip.antiAlias,
       // Pengurangan gerak: sheet langsung tampil (RULE-P055).
       sheetAnimationStyle: MediaQuery.disableAnimationsOf(context)
           ? AnimationStyle.noAnimation

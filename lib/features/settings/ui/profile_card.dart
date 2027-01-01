@@ -81,12 +81,12 @@ class ProfileCard extends StatelessWidget {
                 ),
               ),
               if (onEdit != null) ...<Widget>[
-              SizedBox(width: space.sm),
-              Icon(
-                RbIcons.chevronRight,
-                size: RbSize.iconSmall,
-                color: colors.textMuted,
-              ),
+                SizedBox(width: space.sm),
+                Icon(
+                  RbIcons.chevronRight,
+                  size: RbSize.iconSmall,
+                  color: colors.textMuted,
+                ),
               ],
             ],
           ),

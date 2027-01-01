@@ -8,6 +8,9 @@ abstract final class RbRadius {
   /// Kartu.
   static const BorderRadius card = BorderRadius.all(Radius.circular(12));
 
+  /// Kartu kelompok di formulir tugas.
+  static const BorderRadius group = BorderRadius.all(Radius.circular(16));
+
   /// Gelembung.
   static const BorderRadius bubble = BorderRadius.all(Radius.circular(20));
 

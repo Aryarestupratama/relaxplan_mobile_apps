@@ -131,20 +131,20 @@ class _LegalBody extends StatelessWidget {
               key: const Key('legal_summary'),
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(AppTexts.privacySummaryLabel, style: text.small),
-                  SizedBox(height: space.xs),
-                  Text(
-                    AppTexts.privacySummary,
-                    style: text.body.copyWith(fontWeight: FontWeight.w600),
-                  ),
-                ],
-              ),
-                  SizedBox(height: space.md),
-                  Divider(height: 1, color: colors.hairline),
-                ],
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(AppTexts.privacySummaryLabel, style: text.small),
+                    SizedBox(height: space.xs),
+                    Text(
+                      AppTexts.privacySummary,
+                      style: text.body.copyWith(fontWeight: FontWeight.w600),
+                    ),
+                  ],
+                ),
+                SizedBox(height: space.md),
+                Divider(height: 1, color: colors.hairline),
+              ],
             ),
           ),
         ...rest.map(block),

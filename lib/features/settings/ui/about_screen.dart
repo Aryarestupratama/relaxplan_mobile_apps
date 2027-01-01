@@ -31,9 +31,7 @@ class AboutScreen extends ConsumerWidget {
             child: ConstrainedBox(
               constraints: const BoxConstraints(minHeight: 48),
               child: Padding(
-                padding: EdgeInsets.symmetric(
-                                    vertical: space.sm,
-                ),
+                padding: EdgeInsets.symmetric(vertical: space.sm),
                 child: Row(
                   children: <Widget>[
                     Expanded(child: Text(title, style: text.h3)),
@@ -54,66 +52,66 @@ class AboutScreen extends ConsumerWidget {
         child: ListView(
           padding: EdgeInsets.all(space.screenPadding),
           children: <Widget>[
- Staggered(
- duration: RbMotion.appearLong,
- crossAxisAlignment: CrossAxisAlignment.stretch,
- children: <Widget>[
-            const Center(child: AppLogo(size: 88)),
-            SizedBox(height: space.md),
-            Semantics(
-              header: true,
-              child: Text(
-                AppTexts.appName,
-                style: text.h1,
-                textAlign: TextAlign.center,
-              ),
-            ),
-            Text(
-              AppTexts.shareTagline,
-              style: text.small,
-              textAlign: TextAlign.center,
-            ),
-            if (version != null)
-              Text(
-                AppTexts.settingsAboutVersion(version),
-                key: const Key('about_version'),
-                style: text.small,
-                textAlign: TextAlign.center,
-              ),
-            SizedBox(height: space.lg),
-            Column(
-                children: <Widget>[
-                  row(
-                    const Key('about_terms'),
-                    AppTexts.aboutTerms,
-                    () => context.push(AppRoutes.terms),
+            Staggered(
+              duration: RbMotion.appearLong,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                const Center(child: AppLogo(size: 88)),
+                SizedBox(height: space.md),
+                Semantics(
+                  header: true,
+                  child: Text(
+                    AppTexts.appName,
+                    style: text.h1,
+                    textAlign: TextAlign.center,
                   ),
-                  row(
-                    const Key('about_privacy'),
-                    AppTexts.aboutPrivacy,
-                    () => context.push(AppRoutes.privacy),
+                ),
+                Text(
+                  AppTexts.shareTagline,
+                  style: text.small,
+                  textAlign: TextAlign.center,
+                ),
+                if (version != null)
+                  Text(
+                    AppTexts.settingsAboutVersion(version),
+                    key: const Key('about_version'),
+                    style: text.small,
+                    textAlign: TextAlign.center,
                   ),
-                  row(
-                    const Key('about_licenses'),
-                    AppTexts.aboutLicenses,
-                    () => showLicensePage(
-                      context: context,
-                      applicationName: AppTexts.appName,
-                      applicationVersion: version,
+                SizedBox(height: space.lg),
+                Column(
+                  children: <Widget>[
+                    row(
+                      const Key('about_terms'),
+                      AppTexts.aboutTerms,
+                      () => context.push(AppRoutes.terms),
                     ),
-                    last: true,
-                  ),
-                ],
-              ),
-            SizedBox(height: space.lg),
-            Text(
-              AppTexts.aboutEcosystem,
-              style: text.small,
-              textAlign: TextAlign.center,
+                    row(
+                      const Key('about_privacy'),
+                      AppTexts.aboutPrivacy,
+                      () => context.push(AppRoutes.privacy),
+                    ),
+                    row(
+                      const Key('about_licenses'),
+                      AppTexts.aboutLicenses,
+                      () => showLicensePage(
+                        context: context,
+                        applicationName: AppTexts.appName,
+                        applicationVersion: version,
+                      ),
+                      last: true,
+                    ),
+                  ],
+                ),
+                SizedBox(height: space.lg),
+                Text(
+                  AppTexts.aboutEcosystem,
+                  style: text.small,
+                  textAlign: TextAlign.center,
+                ),
+              ],
             ),
           ],
- ),
- ],
         ),
       ),
     );

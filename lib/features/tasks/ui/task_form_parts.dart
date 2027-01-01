@@ -81,7 +81,7 @@ class TaskFormTitleField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.rbColors;
-    final TextStyle style = large ? context.rbText.h1 : context.rbText.body;
+    final TextStyle style = large ? context.rbText.h2 : context.rbText.body;
     final InputBorder line = large
         ? InputBorder.none
         : UnderlineInputBorder(borderSide: BorderSide(color: colors.hairline));
@@ -190,39 +190,6 @@ class TaskFormMeta extends StatelessWidget {
   }
 }
 
-/// Judul bagian mode penuh dengan jumlah di kanan.
-class TaskFormSectionTitle extends StatelessWidget {
-  const TaskFormSectionTitle(this.title, {super.key, this.count});
-
-  final String title;
-  final int? count;
-
-  @override
-  Widget build(BuildContext context) {
-    final space = context.rbSpace;
-    return Padding(
-      padding: EdgeInsets.only(top: space.lg, bottom: space.xs),
-      child: Row(
-        children: <Widget>[
-          Expanded(
-            child: Semantics(
-              header: true,
-              child: Text(
-                title,
-                style: context.rbText.small.copyWith(
-                  color: context.rbColors.primary,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
-          ),
-          if (count != null) Text('$count', style: context.rbText.small),
-        ],
-      ),
-    );
-  }
-}
-
 /// Baris subtugas yang belum disimpan: seret untuk mengurutkan, ketuk untuk
 /// mengelola di sheet Subtugas.
 class TaskFormSubtaskRow extends StatelessWidget {
@@ -244,30 +211,30 @@ class TaskFormSubtaskRow extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            border: Border(bottom: BorderSide(color: colors.hairline)),
-          ),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: RbSize.touchTarget),
-            child: Row(
-              children: <Widget>[
-                ReorderableDragStartListener(
-                  index: index,
-                  child: SizedBox.square(
-                    dimension: RbSize.touchTarget,
-                    child: Icon(
-                      RbIcons.dragHandle,
-                      size: RbSize.iconSmall,
-                      color: colors.textMuted,
-                    ),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: RbSize.touchTarget),
+          child: Row(
+            children: <Widget>[
+              ReorderableDragStartListener(
+                index: index,
+                child: SizedBox.square(
+                  dimension: RbSize.touchTarget,
+                  child: Icon(
+                    RbIcons.dragHandle,
+                    size: RbSize.iconSmall,
+                    color: colors.textMuted,
                   ),
                 ),
-                Icon(RbIcons.radioOff, color: colors.border),
-                SizedBox(width: context.rbSpace.sm),
-                Expanded(child: Text(title, style: context.rbText.body)),
-              ],
-            ),
+              ),
+              Icon(RbIcons.radioOff, color: colors.inputBorder),
+              SizedBox(width: context.rbSpace.sm),
+              Expanded(
+                child: Text(
+                  title,
+                  style: context.rbText.small.copyWith(color: colors.text),
+                ),
+              ),
+            ],
           ),
         ),
       ),
@@ -295,7 +262,7 @@ class TaskFormFileRow extends StatelessWidget {
     final colors = context.rbColors;
     final space = context.rbSpace;
     return Padding(
-      padding: EdgeInsets.symmetric(vertical: space.xs),
+      padding: EdgeInsets.fromLTRB(space.lg, space.xs, space.xs, space.xs),
       child: Row(
         children: <Widget>[
           DecoratedBox(
@@ -339,48 +306,305 @@ class TaskFormFileRow extends StatelessWidget {
   }
 }
 
-/// Bagian bernilai tunggal (Estimasi, Catatan) dengan tombol "Ubah".
-class TaskFormValueSection extends StatelessWidget {
-  const TaskFormValueSection({
-    super.key,
-    required this.title,
-    required this.value,
-    required this.onEdit,
-    this.icon,
-  });
-
-  final String title;
-  final String value;
-  final VoidCallback onEdit;
-  final IconData? icon;
+/// Pegangan seret mode ringkas (layar penuh tidak memakainya).
+class TaskFormDragHandle extends StatelessWidget {
+  const TaskFormDragHandle({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final IconData? leading = icon;
-    final Widget edit = TextButton(
-      onPressed: onEdit,
-      child: const Text(AppTexts.formEdit),
+    return Padding(
+      padding: EdgeInsets.symmetric(vertical: context.rbSpace.md),
+      child: Center(
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: context.rbColors.border,
+            borderRadius: RbRadius.pill,
+          ),
+          child: const SizedBox(
+            width: RbSize.dragHandleWidth,
+            height: RbSize.dragHandleHeight,
+          ),
+        ),
+      ),
     );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        TaskFormSectionTitle(title),
-        Row(
-          children: <Widget>[
-            if (leading != null) ...<Widget>[
-              Icon(
-                leading,
-                size: RbSize.iconSmall,
-                color: context.rbColors.primary,
-              ),
-              SizedBox(width: context.rbSpace.sm),
+  }
+}
+
+/// Kartu putih mode penuh: judul dan jumlah opsional di atas isinya.
+/// [divided] memberi garis tipis antar baris.
+class TaskFormGroup extends StatelessWidget {
+  const TaskFormGroup({
+    super.key,
+    this.title,
+    this.count,
+    this.divided = false,
+    required this.children,
+  });
+
+  final String? title;
+  final int? count;
+  final bool divided;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.rbColors;
+    final space = context.rbSpace;
+    final String? heading = title;
+
+    return Padding(
+      padding: EdgeInsets.only(bottom: space.md),
+      child: Material(
+        color: colors.card,
+        borderRadius: RbRadius.group,
+        clipBehavior: Clip.antiAlias,
+        child: Padding(
+          padding: EdgeInsets.symmetric(vertical: space.xs),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              if (heading != null)
+                Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    space.lg,
+                    space.md,
+                    space.lg,
+                    space.xs,
+                  ),
+                  child: Row(
+                    children: <Widget>[
+                      Expanded(
+                        child: Semantics(
+                          header: true,
+                          child: Text(
+                            heading,
+                            style: context.rbText.body.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ),
+                      if (count != null)
+                        Text('$count', style: context.rbText.small),
+                    ],
+                  ),
+                ),
+              for (int i = 0; i < children.length; i++) ...<Widget>[
+                if (divided && i > 0)
+                  Divider(
+                    height: 1,
+                    indent: space.lg,
+                    endIndent: space.lg,
+                    color: colors.hairline,
+                  ),
+                children[i],
+              ],
             ],
-            Expanded(child: Text(value, style: context.rbText.body)),
-            if (leading != null) edit,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Baris pilihan: ikon, nama, nilai di kanan, dan panah.
+class TaskFormOptionRow extends StatelessWidget {
+  const TaskFormOptionRow({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.value,
+    required this.onTap,
+    this.leading,
+  });
+
+  final IconData icon;
+  final String label;
+  final String value;
+  final VoidCallback onTap;
+
+  /// Penanda kecil di depan nilai (bendera prioritas, titik kategori).
+  final Widget? leading;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.rbColors;
+    final space = context.rbSpace;
+    final TextStyle style = context.rbText.small.copyWith(color: colors.text);
+    final Widget? mark = leading;
+
+    return Semantics(
+      button: true,
+      child: InkWell(
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: RbSize.touchTarget),
+          child: Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: space.lg,
+              vertical: space.xs,
+            ),
+            child: Row(
+              children: <Widget>[
+                Icon(icon, size: RbSize.iconSmall, color: colors.primary),
+                SizedBox(width: space.md),
+                Expanded(
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: <Widget>[
+                      Flexible(child: Text(label, style: style)),
+                      SizedBox(width: space.sm),
+                      Flexible(
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: <Widget>[
+                            if (mark != null) ...<Widget>[
+                              mark,
+                              SizedBox(width: space.xs),
+                            ],
+                            Flexible(
+                              child: Text(
+                                value,
+                                style: style,
+                                textAlign: TextAlign.end,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                SizedBox(width: space.xs),
+                Icon(
+                  RbIcons.chevronRight,
+                  size: RbSize.iconStatus,
+                  color: colors.primary,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Tautan \"+ Tambah ...\" di kaki kartu.
+class TaskFormAddRow extends StatelessWidget {
+  const TaskFormAddRow({super.key, required this.label, required this.onTap});
+
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: context.rbSpace.xs),
+        child: TextButton.icon(
+          onPressed: onTap,
+          icon: const Icon(RbIcons.add, size: RbSize.iconStatus),
+          label: Text(
+            label,
+            style: context.rbText.small.copyWith(
+              color: context.rbColors.primary,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Isi kartu Catatan; ketuk untuk menulis atau mengubah.
+class TaskFormNoteRow extends StatelessWidget {
+  const TaskFormNoteRow({super.key, required this.text, required this.onTap});
+
+  final String text;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final space = context.rbSpace;
+    return InkWell(
+      onTap: onTap,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: RbSize.touchTarget),
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(space.lg, space.xs, space.lg, space.md),
+          child: Text(
+            text.isEmpty ? AppTexts.formAddNote : text,
+            style: context.rbText.small,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Catatan belajar tertaut; ketuk untuk mengganti atau melepas.
+class TaskFormStudyNoteRow extends StatelessWidget {
+  const TaskFormStudyNoteRow({
+    super.key,
+    required this.topic,
+    required this.date,
+    required this.onTap,
+  });
+
+  final String topic;
+  final String date;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.rbColors;
+    final space = context.rbSpace;
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: space.lg, vertical: space.sm),
+        child: Row(
+          children: <Widget>[
+            DecoratedBox(
+              decoration: BoxDecoration(
+                color: colors.soft,
+                borderRadius: RbRadius.card,
+              ),
+              child: SizedBox.square(
+                dimension: RbSize.touchTarget,
+                child: Icon(
+                  RbIcons.noteLink,
+                  size: RbSize.iconSmall,
+                  color: colors.primary,
+                ),
+              ),
+            ),
+            SizedBox(width: space.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(
+                    topic,
+                    style: context.rbText.small.copyWith(color: colors.text),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  Text(date, style: context.rbText.caption),
+                ],
+              ),
+            ),
+            Icon(
+              RbIcons.chevronRight,
+              size: RbSize.iconStatus,
+              color: colors.primary,
+            ),
           ],
         ),
-        if (leading == null) edit,
-      ],
+      ),
     );
   }
 }

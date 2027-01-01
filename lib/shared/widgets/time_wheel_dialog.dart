@@ -104,9 +104,9 @@ class _TimeWheelDialogState extends State<_TimeWheelDialog> {
               ),
               SizedBox(height: space.lg),
               FilledButton(
-                onPressed: () => Navigator.of(
-                  context,
-                ).pop(TimeOfDay(hour: _hour, minute: _minute)),
+                onPressed: () =>
+                    Navigator.of(context)
+                        .pop(TimeOfDay(hour: _hour, minute: _minute)),
                 child: Text(MaterialLocalizations.of(context).okButtonLabel),
               ),
               SizedBox(height: space.xs),

@@ -228,57 +228,58 @@ class _DayCell extends StatelessWidget {
               child: TweenAnimationBuilder<Color?>(
                 tween: ColorTween(end: selected ? ink : text.caption.color),
                 duration: RbMotion.resolve(context, RbMotion.screen),
-                builder: (BuildContext context, Color? shown, Widget? _) => Column(
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(
-                      day.weekdayLabel,
-                      style: text.caption.copyWith(
-                        color: shown,
-                        fontWeight: weight,
-                      ),
-                    ),
-                  ),
-                  SizedBox(height: space.xs),
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(
-                      day.dayNumber,
-                      style: text.body.copyWith(
-                        color: shown,
-                        fontWeight: weight,
-                      ),
-                    ),
-                  ),
-                  SizedBox(height: space.xs),
-                  SizedBox(
-                    height: RbSize.weekDot,
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
+                builder: (BuildContext context, Color? shown, Widget? _) =>
+                    Column(
+                      mainAxisSize: MainAxisSize.min,
                       children: <Widget>[
-                        for (int i = 0; i < dots; i++)
-                          Container(
-                            width: RbSize.weekDot,
-                            height: RbSize.weekDot,
-                            margin: EdgeInsets.symmetric(
-                              horizontal: space.xs / 4,
-                            ),
-                            decoration: BoxDecoration(
-                              color: selected
-                                  ? colors.onPrimary
-                                  : (i < day.dotColors.length
-                                        ? day.dotColors[i]
-                                        : colors.primary),
-                              shape: BoxShape.circle,
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            day.weekdayLabel,
+                            style: text.caption.copyWith(
+                              color: shown,
+                              fontWeight: weight,
                             ),
                           ),
+                        ),
+                        SizedBox(height: space.xs),
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            day.dayNumber,
+                            style: text.body.copyWith(
+                              color: shown,
+                              fontWeight: weight,
+                            ),
+                          ),
+                        ),
+                        SizedBox(height: space.xs),
+                        SizedBox(
+                          height: RbSize.weekDot,
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: <Widget>[
+                              for (int i = 0; i < dots; i++)
+                                Container(
+                                  width: RbSize.weekDot,
+                                  height: RbSize.weekDot,
+                                  margin: EdgeInsets.symmetric(
+                                    horizontal: space.xs / 4,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: selected
+                                        ? colors.onPrimary
+                                        : (i < day.dotColors.length
+                                              ? day.dotColors[i]
+                                              : colors.primary),
+                                    shape: BoxShape.circle,
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
                       ],
                     ),
-                  ),
-                ],
-              ),
               ),
             ),
           ),

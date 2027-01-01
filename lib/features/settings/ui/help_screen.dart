@@ -48,9 +48,7 @@ class _HelpScreenState extends State<HelpScreen> {
               child: ConstrainedBox(
                 constraints: const BoxConstraints(minHeight: 48),
                 child: Padding(
-                  padding: EdgeInsets.symmetric(
-                                        vertical: space.sm,
-                  ),
+                  padding: EdgeInsets.symmetric(vertical: space.sm),
                   child: Row(
                     children: <Widget>[
                       Expanded(child: Text(_faq[i].$1, style: text.h3)),
@@ -80,26 +78,26 @@ class _HelpScreenState extends State<HelpScreen> {
         child: ListView(
           padding: EdgeInsets.all(space.screenPadding),
           children: <Widget>[
- Staggered(
- duration: RbMotion.appearLong,
- crossAxisAlignment: CrossAxisAlignment.stretch,
- children: <Widget>[
-            Semantics(
-              header: true,
-              child: Text(AppTexts.helpTitle, style: text.h1),
+            Staggered(
+              duration: RbMotion.appearLong,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                Semantics(
+                  header: true,
+                  child: Text(AppTexts.helpTitle, style: text.h1),
+                ),
+                SizedBox(height: space.sm),
+                Text(AppTexts.helpIntro, style: text.small),
+                SizedBox(height: space.lg),
+                Semantics(
+                  header: true,
+                  child: Text(AppTexts.helpFaqHeading, style: text.h3),
+                ),
+                SizedBox(height: space.sm),
+                for (int i = 0; i < _faq.length; i++) faq(i),
+              ],
             ),
-            SizedBox(height: space.sm),
-            Text(AppTexts.helpIntro, style: text.small),
-            SizedBox(height: space.lg),
-            Semantics(
-              header: true,
-              child: Text(AppTexts.helpFaqHeading, style: text.h3),
-            ),
-            SizedBox(height: space.sm),
-            for (int i = 0; i < _faq.length; i++) faq(i),
           ],
- ),
- ],
         ),
       ),
     );

@@ -150,7 +150,6 @@ abstract final class AppConstants {
   static const int focusExtraStepMinutes = 5;
   static const int focusExtraMaxMinutes = 60;
 
-
   /// Penundaan sebelum jadwal pengingat dihitung ulang, agar beberapa
   /// perubahan beruntun digabung (Architecture 6.3).
   static const Duration reminderReplanDebounce = Duration(milliseconds: 600);

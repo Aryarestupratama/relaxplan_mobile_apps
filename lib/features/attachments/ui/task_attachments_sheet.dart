@@ -740,7 +740,9 @@ class _LinkRow extends ConsumerWidget {
               ),
               PopupMenuButton<String>(
                 popUpAnimationStyle: appMenuMotion(context),
-                shape: const RoundedRectangleBorder(borderRadius: RbRadius.card),
+                shape: const RoundedRectangleBorder(
+                  borderRadius: RbRadius.card,
+                ),
                 tooltip: AppTexts.linkMenu,
                 icon: Icon(RbIcons.more, color: colors.primary),
                 constraints: const BoxConstraints(minWidth: RbSize.touchTarget),

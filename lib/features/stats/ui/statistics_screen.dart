@@ -39,7 +39,6 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
   bool _month = false;
   int _monthOffset = 0;
 
-
   /// Rata-rata tidur, atau "–" bila periode itu belum ada catatan.
   static String _sleepValue(int? minutes) =>
       minutes == null ? '–' : AppTexts.statsDuration(minutes * 60);
@@ -90,225 +89,243 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
         child: ListView(
           padding: EdgeInsets.all(space.screenPadding),
           children: <Widget>[
- Staggered(
- duration: RbMotion.appearLong,
- crossAxisAlignment: CrossAxisAlignment.stretch,
- children: <Widget>[
-            Semantics(
-              header: true,
-              child: Text(AppTexts.statsTitle, style: text.h1),
-            ),
-            SizedBox(height: space.md),
-            Row(
+            Staggered(
+              duration: RbMotion.appearLong,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
-                IconButton(
-                  key: const Key('stats_previous'),
-                  tooltip: _month
-                      ? AppTexts.statsPreviousMonth
-                      : AppTexts.statsPreviousWeek,
-                  icon: const Icon(RbIcons.chevronLeft),
-                  onPressed: () => setState(() {
-                    if (_month) {
-                      _monthOffset--;
-                    } else {
-                      _offset--;
-                    }
-                  }),
+                Semantics(
+                  header: true,
+                  child: Text(AppTexts.statsTitle, style: text.h1),
                 ),
-                Expanded(
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: <Widget>[
-                      const ExcludeSemantics(
-                        child: Icon(RbIcons.calendar, size: RbSize.iconSmall),
+                SizedBox(height: space.md),
+                Row(
+                  children: <Widget>[
+                    IconButton(
+                      key: const Key('stats_previous'),
+                      tooltip: _month
+                          ? AppTexts.statsPreviousMonth
+                          : AppTexts.statsPreviousWeek,
+                      icon: const Icon(RbIcons.chevronLeft),
+                      onPressed: () => setState(() {
+                        if (_month) {
+                          _monthOffset--;
+                        } else {
+                          _offset--;
+                        }
+                      }),
+                    ),
+                    Expanded(
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: <Widget>[
+                          const ExcludeSemantics(
+                            child: Icon(
+                              RbIcons.calendar,
+                              size: RbSize.iconSmall,
+                            ),
+                          ),
+                          SizedBox(width: space.sm),
+                          Flexible(
+                            child: Text(
+                              _month
+                                  ? AppTexts.statsMonthTitle(monthDate)
+                                  : AppTexts.statsRange(
+                                      monday,
+                                      DateTime(
+                                        monday.year,
+                                        monday.month,
+                                        monday.day + 6,
+                                      ),
+                                    ),
+                              key: _month
+                                  ? const Key('stats_month_title')
+                                  : null,
+                              textAlign: TextAlign.center,
+                              style: text.h3,
+                            ),
+                          ),
+                        ],
                       ),
-                      SizedBox(width: space.sm),
-                      Flexible(
-                        child: Text(
-                          _month
-                              ? AppTexts.statsMonthTitle(monthDate)
-                              : AppTexts.statsRange(
-                                  monday,
-                                  DateTime(
-                                    monday.year,
-                                    monday.month,
-                                    monday.day + 6,
-                                  ),
-                                ),
-                          key: _month ? const Key('stats_month_title') : null,
-                          textAlign: TextAlign.center,
-                          style: text.h3,
+                    ),
+                    IconButton(
+                      key: const Key('stats_next'),
+                      tooltip: _month
+                          ? AppTexts.statsNextMonth
+                          : AppTexts.statsNextWeek,
+                      icon: const Icon(RbIcons.chevronRight),
+                      onPressed: (_month ? _monthOffset : _offset) < 0
+                          ? () => setState(() {
+                              if (_month) {
+                                _monthOffset++;
+                              } else {
+                                _offset++;
+                              }
+                            })
+                          : null,
+                    ),
+                  ],
+                ),
+                SizedBox(height: space.sm),
+                Container(
+                  padding: EdgeInsets.all(space.xs),
+                  decoration: BoxDecoration(
+                    color: colors.surfaceAlt,
+                    borderRadius: RbRadius.pill,
+                  ),
+                  child: Row(
+                    children: <Widget>[
+                      Expanded(
+                        child: _segment(
+                          const Key('stats_week'),
+                          AppTexts.statsThisWeek,
+                          selected: !_month,
+                          onTap: () => setState(() {
+                            _month = false;
+                            _offset = 0;
+                          }),
+                        ),
+                      ),
+                      Expanded(
+                        child: _segment(
+                          const Key('stats_month'),
+                          AppTexts.statsThisMonth,
+                          selected: _month,
+                          onTap: () => setState(() {
+                            _month = true;
+                            _monthOffset = 0;
+                          }),
                         ),
                       ),
                     ],
                   ),
                 ),
-                IconButton(
-                  key: const Key('stats_next'),
-                  tooltip: _month
-                      ? AppTexts.statsNextMonth
-                      : AppTexts.statsNextWeek,
-                  icon: const Icon(RbIcons.chevronRight),
-                  onPressed: (_month ? _monthOffset : _offset) < 0
-                      ? () => setState(() {
-                          if (_month) {
-                            _monthOffset++;
-                          } else {
-                            _offset++;
-                          }
-                        })
-                      : null,
-                ),
-              ],
-            ),
-            SizedBox(height: space.sm),
-            Container(
-              padding: EdgeInsets.all(space.xs),
-              decoration: BoxDecoration(
-                color: colors.surfaceAlt,
-                borderRadius: RbRadius.pill,
-              ),
-              child: Row(
-                children: <Widget>[
-                  Expanded(
-                    child: _segment(
-                      const Key('stats_week'),
-                      AppTexts.statsThisWeek,
-                      selected: !_month,
-                      onTap: () => setState(() {
-                        _month = false;
-                        _offset = 0;
-                      }),
+                SizedBox(height: space.lg),
+                if (_month)
+                  StatisticsMonthView(
+                    stats: MonthStats.from(
+                      month: monthDate,
+                      now: now,
+                      tasks: ref.watch(tasksProvider).value ?? const <Task>[],
+                      focus:
+                          ref.watch(statsFocusProvider).value ??
+                          const <FocusSession>[],
                     ),
-                  ),
-                  Expanded(
-                    child: _segment(
-                      const Key('stats_month'),
-                      AppTexts.statsThisMonth,
-                      selected: _month,
-                      onTap: () => setState(() {
-                        _month = true;
-                        _monthOffset = 0;
-                      }),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            SizedBox(height: space.lg),
-            if (_month)
-              StatisticsMonthView(
-                stats: MonthStats.from(
-                  month: monthDate,
-                  now: now,
-                  tasks: ref.watch(tasksProvider).value ?? const <Task>[],
-                  focus:
-                      ref.watch(statsFocusProvider).value ??
-                      const <FocusSession>[],
-                ),
-                now: now,
-                sleepValue: _sleepValue(monthSleep),
-                onSleep: () => unawaited(
-                  context.push(
-                    AppRoutes.statsSleepPath(month: true, offset: _monthOffset),
-                  ),
-                ),
-                onFocus: () => unawaited(
-                  context.push(
-                    AppRoutes.statsFocusPath(month: true, offset: _monthOffset),
-                  ),
-                ),
-              )
-            else ...<Widget>[
-              Text(AppTexts.statsDoneHeadline(stats.done), style: text.h2),
-              if (up > 0) ...<Widget>[
-                SizedBox(height: space.xs),
-                Row(
-                  key: const Key('stats_week_up'),
-                  children: <Widget>[
-                    ExcludeSemantics(
-                      child: Icon(
-                        RbIcons.arrowUp,
-                        size: RbSize.iconStatus,
-                        color: colors.textSecondary,
+                    now: now,
+                    sleepValue: _sleepValue(monthSleep),
+                    onSleep: () => unawaited(
+                      context.push(
+                        AppRoutes.statsSleepPath(
+                          month: true,
+                          offset: _monthOffset,
+                        ),
                       ),
                     ),
-                    SizedBox(width: space.xs),
-                    Expanded(
-                      child: Text(
-                        _offset == 0
-                            ? AppTexts.statsWeekUp(up)
-                            : AppTexts.statsWeekUpPast(up),
-                        style: text.small,
+                    onFocus: () => unawaited(
+                      context.push(
+                        AppRoutes.statsFocusPath(
+                          month: true,
+                          offset: _monthOffset,
+                        ),
                       ),
+                    ),
+                  )
+                else ...<Widget>[
+                  Text(AppTexts.statsDoneHeadline(stats.done), style: text.h2),
+                  if (up > 0) ...<Widget>[
+                    SizedBox(height: space.xs),
+                    Row(
+                      key: const Key('stats_week_up'),
+                      children: <Widget>[
+                        ExcludeSemantics(
+                          child: Icon(
+                            RbIcons.arrowUp,
+                            size: RbSize.iconStatus,
+                            color: colors.textSecondary,
+                          ),
+                        ),
+                        SizedBox(width: space.xs),
+                        Expanded(
+                          child: Text(
+                            _offset == 0
+                                ? AppTexts.statsWeekUp(up)
+                                : AppTexts.statsWeekUpPast(up),
+                            style: text.small,
+                          ),
+                        ),
+                      ],
                     ),
                   ],
-                ),
-              ],
-              if (stats.done == 0) ...<Widget>[
-                SizedBox(height: space.xs),
-                Text(AppTexts.statsEncourage, style: text.small),
-              ],
-              SizedBox(height: space.lg),
-              StatsMetricRow(
-                items: <StatsMetric>[
-                  (
-                    key: const Key('stats_metric_done'),
-                    icon: RbIcons.check,
-                    label: AppTexts.statsDoneShort,
-                    value: '${stats.done}',
-                    onTap: null,
-                  ),
-                  (
-                    key: const Key('stats_metric_focus'),
-                    icon: RbIcons.focus,
-                    label: AppTexts.statsFocusShort,
-                    value: AppTexts.statsDuration(stats.focusSeconds),
-                    onTap: () => unawaited(
-                      context.push(AppRoutes.statsFocusPath(offset: _offset)),
-                    ),
-                  ),
-                  (
-                    key: const Key('stats_metric_sleep'),
-                    icon: RbIcons.sleep,
-                    label: AppTexts.statsSleepShort,
-                    value: _sleepValue(weekSleep),
-                    onTap: () => unawaited(
-                      context.push(AppRoutes.statsSleepPath(offset: _offset)),
-                    ),
-                  ),
-                ],
-              ),
-              SizedBox(height: space.xl),
-              _chart(stats, today),
-              if (stats.byCategory.isNotEmpty) ...<Widget>[
-                SizedBox(height: space.xl),
-                StatsCategoryCard(entries: stats.byCategory),
-              ],
-              SizedBox(height: space.lg),
-              Divider(height: 1, color: colors.border),
-              InkWell(
-                key: const Key('stats_recap'),
-                onTap: () => unawaited(context.push(AppRoutes.statsRecap)),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(
-                    minHeight: RbSize.settingsRowHeight,
-                  ),
-                  child: Row(
-                    children: <Widget>[
-                      Expanded(
-                        child: Text(AppTexts.statsRecap, style: text.body),
+                  if (stats.done == 0) ...<Widget>[
+                    SizedBox(height: space.xs),
+                    Text(AppTexts.statsEncourage, style: text.small),
+                  ],
+                  SizedBox(height: space.lg),
+                  StatsMetricRow(
+                    items: <StatsMetric>[
+                      (
+                        key: const Key('stats_metric_done'),
+                        icon: RbIcons.check,
+                        label: AppTexts.statsDoneShort,
+                        value: '${stats.done}',
+                        onTap: null,
                       ),
-                      const Icon(RbIcons.arrowRight, size: RbSize.iconSmall),
+                      (
+                        key: const Key('stats_metric_focus'),
+                        icon: RbIcons.focus,
+                        label: AppTexts.statsFocusShort,
+                        value: AppTexts.statsDuration(stats.focusSeconds),
+                        onTap: () => unawaited(
+                          context.push(
+                            AppRoutes.statsFocusPath(offset: _offset),
+                          ),
+                        ),
+                      ),
+                      (
+                        key: const Key('stats_metric_sleep'),
+                        icon: RbIcons.sleep,
+                        label: AppTexts.statsSleepShort,
+                        value: _sleepValue(weekSleep),
+                        onTap: () => unawaited(
+                          context.push(
+                            AppRoutes.statsSleepPath(offset: _offset),
+                          ),
+                        ),
+                      ),
                     ],
                   ),
-                ),
-              ),
-              Divider(height: 1, color: colors.border),
-            ],
+                  SizedBox(height: space.xl),
+                  _chart(stats, today),
+                  if (stats.byCategory.isNotEmpty) ...<Widget>[
+                    SizedBox(height: space.xl),
+                    StatsCategoryCard(entries: stats.byCategory),
+                  ],
+                  SizedBox(height: space.lg),
+                  Divider(height: 1, color: colors.border),
+                  InkWell(
+                    key: const Key('stats_recap'),
+                    onTap: () => unawaited(context.push(AppRoutes.statsRecap)),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(
+                        minHeight: RbSize.settingsRowHeight,
+                      ),
+                      child: Row(
+                        children: <Widget>[
+                          Expanded(
+                            child: Text(AppTexts.statsRecap, style: text.body),
+                          ),
+                          const Icon(
+                            RbIcons.arrowRight,
+                            size: RbSize.iconSmall,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  Divider(height: 1, color: colors.border),
+                ],
+              ],
+            ),
           ],
- ),
- ],
         ),
       ),
     );

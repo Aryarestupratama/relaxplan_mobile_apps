@@ -45,43 +45,43 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
         child: ListView(
           padding: EdgeInsets.all(space.screenPadding),
           children: <Widget>[
- Staggered(
- duration: RbMotion.appearLong,
- crossAxisAlignment: CrossAxisAlignment.stretch,
- children: <Widget>[
-            Semantics(
-              header: true,
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: AlignmentDirectional.centerStart,
-                child: Text(AppTexts.notesTitle, style: context.rbText.h1),
-              ),
-            ),
-            SizedBox(height: space.md),
-            // Di atas segmen pada kedua tab (mockup 35); membuka layar cari.
-            const ScheduleSearchField(
-              fieldKey: Key('note_search_field'),
-              hint: AppTexts.noteSearchHint,
-              route: AppRoutes.noteSearch,
-            ),
-            SizedBox(height: space.sm),
-            AppSegmentedControl<bool>(
-              filled: true,
-              segments: const <AppSegment<bool>>[
-                AppSegment<bool>(value: false, label: AppTexts.notesTitle),
-                AppSegment<bool>(value: true, label: AppTexts.noteTracker),
+            Staggered(
+              duration: RbMotion.appearLong,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                Semantics(
+                  header: true,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Text(AppTexts.notesTitle, style: context.rbText.h1),
+                  ),
+                ),
+                SizedBox(height: space.md),
+                // Di atas segmen pada kedua tab (mockup 35); membuka layar cari.
+                const ScheduleSearchField(
+                  fieldKey: Key('note_search_field'),
+                  hint: AppTexts.noteSearchHint,
+                  route: AppRoutes.noteSearch,
+                ),
+                SizedBox(height: space.sm),
+                AppSegmentedControl<bool>(
+                  filled: true,
+                  segments: const <AppSegment<bool>>[
+                    AppSegment<bool>(value: false, label: AppTexts.notesTitle),
+                    AppSegment<bool>(value: true, label: AppTexts.noteTracker),
+                  ],
+                  selected: _tracker,
+                  onChanged: (value) => setState(() {
+                    _tracker = value;
+                    _openId = null;
+                  }),
+                ),
+                SizedBox(height: space.md),
+                if (_tracker) const StudyTrackerView() else ..._notes(context),
               ],
-              selected: _tracker,
-              onChanged: (value) => setState(() {
-                _tracker = value;
-                _openId = null;
-              }),
             ),
-            SizedBox(height: space.md),
-            if (_tracker) const StudyTrackerView() else ..._notes(context),
           ],
- ),
- ],
         ),
       ),
     );

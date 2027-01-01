@@ -44,9 +44,7 @@ class ScheduleSearchField extends StatelessWidget {
             children: <Widget>[
               const Icon(RbIcons.search, size: RbSize.iconSmall),
               SizedBox(width: space.sm),
-              Expanded(
-                child: Text(hint, style: context.rbText.caption),
-              ),
+              Expanded(child: Text(hint, style: context.rbText.caption)),
             ],
           ),
         ),
