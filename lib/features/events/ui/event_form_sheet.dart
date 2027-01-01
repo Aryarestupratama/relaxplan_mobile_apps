@@ -202,7 +202,8 @@ class _EventFormState extends ConsumerState<_EventForm> {
       final SeriesScope? picked = await showSeriesScopeDialog(
         context,
         title: AppTexts.seriesEditTitle,
-        message: AppTexts.seriesMessage(
+        message: AppTexts.seriesEditBody,
+        followingNote: AppTexts.seriesMessage(
           TaskLabels.formDate(_initialDate, now: ref.read(clockProvider)()),
         ),
         allowAll: !moved,

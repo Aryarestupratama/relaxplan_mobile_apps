@@ -434,6 +434,7 @@ abstract final class AppTexts {
       'Catat rapat, seminar, atau acara lain.';
   static const String eventsPast = 'Sudah lewat';
   static const String eventsUpcoming = 'Akan datang';
+  static const String eventsToday = 'Hari ini';
   static const String eventsCreate = 'Buat acara';
   static const String eventsSwipeHint = 'Geser ke kiri untuk menghapus';
   static String eventDeleteSemantics(String title) => 'Hapus: $title';
@@ -491,9 +492,13 @@ abstract final class AppTexts {
   static const String repeatLabel = 'Ulangi';
   static const String seriesEditTitle = 'Ubah acara berulang';
   static const String seriesDeleteTitle = 'Hapus acara berulang';
-  static const String seriesFollowing = 'Ini dan seterusnya';
+  static const String seriesFollowing = 'Kemunculan ini dan seterusnya';
+  static const String seriesEditBody =
+      'Acara ini berulang. Mau mengubah yang mana?';
+  static const String seriesDeleteBody =
+      'Acara ini berulang. Mau menghapus yang mana?';
   static const String seriesAll = 'Semua kemunculan';
-  static String seriesMessage(String date) => '"Ini" adalah kemunculan $date.';
+  static String seriesMessage(String date) => 'Mulai $date';
   static const String deleteRepeatingTaskBody =
       'Tugas ini dihapus dan pengulangannya berhenti. Kemunculan yang sudah '
       'selesai tetap ada.';

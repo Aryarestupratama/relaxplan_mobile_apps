@@ -15,7 +15,11 @@ class EmptyState extends StatelessWidget {
     this.onAction,
     this.animateIcon = false,
     this.iconBackground,
+    this.titleStyle,
   });
+
+  /// Gaya judul; bawaan `h2`.
+  final TextStyle? titleStyle;
 
   /// Warna lingkaran ikon; bawaan `soft`.
   final Color? iconBackground;
@@ -57,7 +61,11 @@ class EmptyState extends StatelessWidget {
           SizedBox(height: space.lg),
           Semantics(
             header: true,
-            child: Text(title, style: text.h2, textAlign: TextAlign.center),
+            child: Text(
+              title,
+              style: titleStyle ?? text.h2,
+              textAlign: TextAlign.center,
+            ),
           ),
           SizedBox(height: space.sm),
           Text(message, style: text.small, textAlign: TextAlign.center),

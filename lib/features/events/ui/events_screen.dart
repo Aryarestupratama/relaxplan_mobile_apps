@@ -8,6 +8,8 @@ import 'package:relaxplan/core/notifications/repeat_rule.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
+import 'package:relaxplan/core/theme/rb_radius.dart';
+import 'package:relaxplan/core/theme/rb_shadow.dart';
 import 'package:relaxplan/core/time/floating_time.dart';
 import 'package:relaxplan/features/events/state/event_reminder_providers.dart';
 import 'package:relaxplan/features/events/ui/event_delete.dart';
@@ -71,6 +73,17 @@ class _EventsScreenState extends ConsumerState<EventsScreen> {
         if (shown[e.id]!.compareTo(today) < 0) e,
     ];
 
+    String whenLabel(String date, String? time) {
+      final String year = date.substring(0, 4);
+      final String day = date == today
+          ? AppTexts.eventsToday
+          : year == today.substring(0, 4)
+          ? TaskLabels.dayShort(date)
+          : '${TaskLabels.dayShort(date)} $year';
+      return '$day, '
+          '${time == null ? AppTexts.eventAllDay : TaskLabels.time(time)}';
+    }
+
     Widget row(EventReminder event, {bool isPast = false}) {
       final String date = shown[event.id]!;
       final String? time = event.startsAt;
@@ -85,12 +98,14 @@ class _EventsScreenState extends ConsumerState<EventsScreen> {
         deleteSemantics: AppTexts.eventDeleteSemantics(event.title),
         deleteKey: Key('event_swipe_delete_${event.id}'),
         hint: AppTexts.eventsSwipeHint,
+        flat: true,
+        deleteBackground: colors.danger,
+        deleteColor: colors.onPrimary,
         child: EventListRow(
           key: Key('event_${event.id}'),
           title: event.title,
-          when:
-              '${TaskLabels.formDate(date, now: now)} \u00b7 '
-              '${time == null ? AppTexts.eventAllDay : TaskLabels.time(time)}',
+          date: date,
+          when: whenLabel(date, time),
           repeats: event.repeatRule != null,
           muted: isPast,
           onTap: () {
@@ -111,10 +126,37 @@ class _EventsScreenState extends ConsumerState<EventsScreen> {
       child: Semantics(header: true, child: Text(title, style: text.caption)),
     );
 
+    // Satu kartu per bagian; baris dipisah garis tipis.
+    Widget group(List<EventReminder> items, {bool isPast = false}) =>
+        DecoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: RbRadius.bubble,
+            boxShadow: isPast ? null : RbShadow.card(colors),
+          ),
+          child: Material(
+            color: isPast ? colors.card.withValues(alpha: 0.7) : colors.card,
+            borderRadius: RbRadius.bubble,
+            clipBehavior: Clip.antiAlias,
+            child: Column(
+              children: <Widget>[
+                for (final (int i, EventReminder event) in items.indexed) ...[
+                  if (i > 0)
+                    Divider(height: 1, thickness: 1, color: colors.hairline),
+                  row(event, isPast: isPast),
+                ],
+              ],
+            ),
+          ),
+        );
+
     void create() => unawaited(EventFormSheet.show(context));
 
     return Scaffold(
+      backgroundColor: colors.surfaceAlt,
       appBar: AppBar(
+        backgroundColor: colors.card,
+        surfaceTintColor: Colors.transparent,
+        scrolledUnderElevation: 0,
         automaticallyImplyLeading: false,
         leading: Navigator.of(context).canPop()
             ? IconButton(
@@ -146,7 +188,8 @@ class _EventsScreenState extends ConsumerState<EventsScreen> {
                 child: SingleChildScrollView(
                   child: EmptyState(
                     icon: RbIcons.calendar,
-                    iconBackground: colors.tint,
+                    iconBackground: colors.soft,
+                    titleStyle: text.h3,
                     title: AppTexts.eventsEmptyTitle,
                     message: AppTexts.eventsEmptyMessage,
                     actionLabel: AppTexts.eventsCreate,
@@ -158,10 +201,9 @@ class _EventsScreenState extends ConsumerState<EventsScreen> {
                 padding: EdgeInsets.all(space.screenPadding),
                 children: <Widget>[
                   if (upcoming.isNotEmpty) section(AppTexts.eventsUpcoming),
-                  for (final EventReminder event in upcoming) row(event),
+                  if (upcoming.isNotEmpty) group(upcoming),
                   if (past.isNotEmpty) section(AppTexts.eventsPast),
-                  for (final EventReminder event in past)
-                    row(event, isPast: true),
+                  if (past.isNotEmpty) group(past, isPast: true),
                 ],
               ),
       ),

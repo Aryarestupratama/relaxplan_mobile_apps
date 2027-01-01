@@ -33,7 +33,13 @@ class NotificationSwipe extends StatefulWidget {
     this.hint = AppTexts.inboxSwipeHint,
     this.flat = false,
     this.primaryBackground,
+    this.deleteBackground,
+    this.deleteColor,
   });
+
+  /// Warna tombol Hapus; bawaan `card` dengan teks `danger`.
+  final Color? deleteBackground;
+  final Color? deleteColor;
 
   /// Latar tombol pertama pada mode [flat]; bawaan `tint`.
   final Color? primaryBackground;
@@ -166,8 +172,9 @@ class _NotificationSwipeState extends State<NotificationSwipe> {
                           icon: RbIcons.delete,
                           label: AppTexts.delete,
                           semanticsLabel: widget.deleteSemantics,
-                          background: context.rbColors.card,
-                          color: context.rbColors.danger,
+                          background:
+                              widget.deleteBackground ?? context.rbColors.card,
+                          color: widget.deleteColor ?? context.rbColors.danger,
                           onTap: _delete,
                           flat: widget.flat,
                         ),

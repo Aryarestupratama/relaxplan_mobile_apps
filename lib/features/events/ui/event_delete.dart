@@ -28,7 +28,8 @@ Future<bool> confirmAndDeleteEvent(
     final SeriesScope? picked = await showSeriesScopeDialog(
       context,
       title: AppTexts.seriesDeleteTitle,
-      message: AppTexts.seriesMessage(
+      message: AppTexts.seriesDeleteBody,
+      followingNote: AppTexts.seriesMessage(
         TaskLabels.formDate(occurrence, now: ref.read(clockProvider)()),
       ),
       destructive: true,
