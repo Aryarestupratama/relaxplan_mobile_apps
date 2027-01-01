@@ -1,3 +1,5 @@
+import 'package:relaxplan/features/stats/ui/stats_cards.dart';
+
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -83,8 +85,8 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
     final int today = _offset == 0 ? now.weekday - 1 : 7;
 
     return Scaffold(
-      backgroundColor: colors.pageBg,
-      appBar: AppBar(backgroundColor: colors.pageBg),
+      backgroundColor: colors.surfaceAlt,
+      appBar: AppBar(backgroundColor: colors.surfaceAlt),
       body: SafeArea(
         child: ListView(
           padding: EdgeInsets.all(space.screenPadding),
@@ -98,78 +100,81 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
                   child: Text(AppTexts.statsTitle, style: text.h1),
                 ),
                 SizedBox(height: space.md),
-                Row(
-                  children: <Widget>[
-                    IconButton(
-                      key: const Key('stats_previous'),
-                      tooltip: _month
-                          ? AppTexts.statsPreviousMonth
-                          : AppTexts.statsPreviousWeek,
-                      icon: const Icon(RbIcons.chevronLeft),
-                      onPressed: () => setState(() {
-                        if (_month) {
-                          _monthOffset--;
-                        } else {
-                          _offset--;
-                        }
-                      }),
-                    ),
-                    Expanded(
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: <Widget>[
-                          const ExcludeSemantics(
-                            child: Icon(
-                              RbIcons.calendar,
-                              size: RbSize.iconSmall,
-                            ),
-                          ),
-                          SizedBox(width: space.sm),
-                          Flexible(
-                            child: Text(
-                              _month
-                                  ? AppTexts.statsMonthTitle(monthDate)
-                                  : AppTexts.statsRange(
-                                      monday,
-                                      DateTime(
-                                        monday.year,
-                                        monday.month,
-                                        monday.day + 6,
-                                      ),
-                                    ),
-                              key: _month
-                                  ? const Key('stats_month_title')
-                                  : null,
-                              textAlign: TextAlign.center,
-                              style: text.h3,
-                            ),
-                          ),
-                        ],
+                StatsPanel(
+                  padding: EdgeInsets.zero,
+                  child: Row(
+                    children: <Widget>[
+                      IconButton(
+                        key: const Key('stats_previous'),
+                        tooltip: _month
+                            ? AppTexts.statsPreviousMonth
+                            : AppTexts.statsPreviousWeek,
+                        icon: const Icon(RbIcons.chevronLeft),
+                        onPressed: () => setState(() {
+                          if (_month) {
+                            _monthOffset--;
+                          } else {
+                            _offset--;
+                          }
+                        }),
                       ),
-                    ),
-                    IconButton(
-                      key: const Key('stats_next'),
-                      tooltip: _month
-                          ? AppTexts.statsNextMonth
-                          : AppTexts.statsNextWeek,
-                      icon: const Icon(RbIcons.chevronRight),
-                      onPressed: (_month ? _monthOffset : _offset) < 0
-                          ? () => setState(() {
-                              if (_month) {
-                                _monthOffset++;
-                              } else {
-                                _offset++;
-                              }
-                            })
-                          : null,
-                    ),
-                  ],
+                      Expanded(
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: <Widget>[
+                            const ExcludeSemantics(
+                              child: Icon(
+                                RbIcons.calendar,
+                                size: RbSize.iconSmall,
+                              ),
+                            ),
+                            SizedBox(width: space.sm),
+                            Flexible(
+                              child: Text(
+                                _month
+                                    ? AppTexts.statsMonthTitle(monthDate)
+                                    : AppTexts.statsRange(
+                                        monday,
+                                        DateTime(
+                                          monday.year,
+                                          monday.month,
+                                          monday.day + 6,
+                                        ),
+                                      ),
+                                key: _month
+                                    ? const Key('stats_month_title')
+                                    : null,
+                                textAlign: TextAlign.center,
+                                style: text.h3,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      IconButton(
+                        key: const Key('stats_next'),
+                        tooltip: _month
+                            ? AppTexts.statsNextMonth
+                            : AppTexts.statsNextWeek,
+                        icon: const Icon(RbIcons.chevronRight),
+                        onPressed: (_month ? _monthOffset : _offset) < 0
+                            ? () => setState(() {
+                                if (_month) {
+                                  _monthOffset++;
+                                } else {
+                                  _offset++;
+                                }
+                              })
+                            : null,
+                      ),
+                    ],
+                  ),
                 ),
                 SizedBox(height: space.sm),
                 Container(
                   padding: EdgeInsets.all(space.xs),
                   decoration: BoxDecoration(
-                    color: colors.surfaceAlt,
+                    color: colors.card,
                     borderRadius: RbRadius.pill,
                   ),
                   child: Row(
@@ -177,7 +182,7 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
                       Expanded(
                         child: _segment(
                           const Key('stats_week'),
-                          AppTexts.statsThisWeek,
+                          AppTexts.statsWeekly,
                           selected: !_month,
                           onTap: () => setState(() {
                             _month = false;
@@ -188,7 +193,7 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
                       Expanded(
                         child: _segment(
                           const Key('stats_month'),
-                          AppTexts.statsThisMonth,
+                          AppTexts.statsMonthly,
                           selected: _month,
                           onTap: () => setState(() {
                             _month = true;
@@ -293,35 +298,53 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
                       ),
                     ],
                   ),
-                  SizedBox(height: space.xl),
-                  _chart(stats, today),
+                  SizedBox(height: space.md),
+                  StatsPanel(child: _chart(stats, today)),
                   if (stats.byCategory.isNotEmpty) ...<Widget>[
-                    SizedBox(height: space.xl),
-                    StatsCategoryCard(entries: stats.byCategory),
+                    SizedBox(height: space.md),
+                    StatsPanel(
+                      child: StatsCategoryCard(entries: stats.byCategory),
+                    ),
                   ],
                   SizedBox(height: space.lg),
-                  Divider(height: 1, color: colors.border),
-                  InkWell(
-                    key: const Key('stats_recap'),
-                    onTap: () => unawaited(context.push(AppRoutes.statsRecap)),
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(
-                        minHeight: RbSize.settingsRowHeight,
-                      ),
-                      child: Row(
-                        children: <Widget>[
-                          Expanded(
-                            child: Text(AppTexts.statsRecap, style: text.body),
-                          ),
-                          const Icon(
-                            RbIcons.arrowRight,
-                            size: RbSize.iconSmall,
-                          ),
-                        ],
+                  StatsPanel(
+                    padding: EdgeInsets.zero,
+                    child: InkWell(
+                      key: const Key('stats_recap'),
+                      onTap: () =>
+                          unawaited(context.push(AppRoutes.statsRecap)),
+                      child: Padding(
+                        padding: EdgeInsets.all(space.md),
+                        child: Row(
+                          children: <Widget>[
+                            Container(
+                              width: RbSize.settingsIconBox,
+                              height: RbSize.settingsIconBox,
+                              decoration: BoxDecoration(
+                                color: colors.soft,
+                                borderRadius: RbRadius.input,
+                              ),
+                              child: const Icon(
+                                RbIcons.focus,
+                                size: RbSize.iconSmall,
+                              ),
+                            ),
+                            SizedBox(width: space.md),
+                            Expanded(
+                              child: Text(
+                                AppTexts.statsRecap,
+                                style: text.body,
+                              ),
+                            ),
+                            const Icon(
+                              RbIcons.chevronRight,
+                              size: RbSize.iconSmall,
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
-                  Divider(height: 1, color: colors.border),
                 ],
               ],
             ),
@@ -387,10 +410,9 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
                                   ? space.lg
                                   : 88 * stats.perDay[i] / top,
                               decoration: BoxDecoration(
-                                color: i > today ? null : colors.primary,
-                                border: i > today
-                                    ? Border.all(color: colors.border)
-                                    : null,
+                                color: i > today
+                                    ? colors.surfaceAlt
+                                    : colors.primary,
                                 borderRadius: RbRadius.input,
                               ),
                             ),

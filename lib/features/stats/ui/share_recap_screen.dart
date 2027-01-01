@@ -1,3 +1,5 @@
+import 'package:relaxplan/features/stats/ui/stats_cards.dart';
+
 import 'dart:async';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -13,6 +15,7 @@ import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
 import 'package:relaxplan/core/theme/rb_radius.dart';
+import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/features/auth/state/session_controller.dart';
 import 'package:relaxplan/features/auth/state/session_state.dart';
 import 'package:relaxplan/features/categories/state/category_providers.dart';
@@ -25,9 +28,7 @@ import 'package:relaxplan/features/stats/ui/donut_painter.dart';
 import 'package:relaxplan/features/stats/ui/share_permission_dialog.dart';
 import 'package:relaxplan/features/tasks/data/task_values.dart';
 import 'package:relaxplan/features/tasks/state/task_providers.dart';
-import 'package:relaxplan/shared/widgets/app_chip.dart';
 import 'package:relaxplan/shared/widgets/snack.dart';
-import 'package:relaxplan/shared/widgets/surface_card.dart';
 
 /// Bagikan rekap: pratinjau kartu rekap dan pilihannya (lanjutan SCR-P42,
 /// FR-P054). Pratinjau adalah gambar yang dibagikan: kartu yang sama direkam
@@ -135,9 +136,9 @@ class _ShareRecapScreenState extends ConsumerState<ShareRecapScreen> {
     final space = context.rbSpace;
 
     return Scaffold(
-      backgroundColor: colors.pageBg,
+      backgroundColor: colors.surfaceAlt,
       appBar: AppBar(
-        backgroundColor: colors.pageBg,
+        backgroundColor: colors.surfaceAlt,
         centerTitle: false,
         leading: IconButton(
           key: const Key('share_close'),
@@ -158,40 +159,58 @@ class _ShareRecapScreenState extends ConsumerState<ShareRecapScreen> {
               child: _preview(),
             ),
           ),
-          SizedBox(height: space.sectionGap),
-          Text(AppTexts.shareStyleTitle, style: text.h3),
-          SizedBox(height: space.sm),
-          Wrap(
-            spacing: space.sm,
-            runSpacing: space.sm,
-            children: <Widget>[
-              for (int i = 0; i < AppTexts.shareStyles.length; i++)
-                AppChip(
-                  key: Key('share_style_$i'),
-                  label: AppTexts.shareStyles[i],
-                  selected: _style == i,
-                  outlined: true,
-                  onTap: () => setState(() => _style = i),
+          SizedBox(height: space.lg),
+          StatsPanel(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(AppTexts.shareStyleTitle, style: text.h3),
+                SizedBox(height: space.sm),
+                Row(
+                  spacing: space.sm,
+                  children: <Widget>[
+                    for (int i = 0; i < AppTexts.shareStyles.length; i++)
+                      Expanded(
+                        child: StatsPill(
+                          key: Key('share_style_$i'),
+                          label: AppTexts.shareStyles[i],
+                          selected: _style == i,
+                          onTap: () => setState(() => _style = i),
+                        ),
+                      ),
+                  ],
                 ),
-            ],
-          ),
-          SizedBox(height: space.sectionGap),
-          Text(AppTexts.shareShowTitle, style: text.h3),
-          SizedBox(height: space.sm),
-          for (int i = 0; i < AppTexts.shareOptions.length; i++) ...<Widget>[
-            if (i > 0) Divider(height: 1, color: colors.hairline),
-            SwitchListTile(
-              key: Key('share_option_$i'),
-              contentPadding: EdgeInsets.zero,
-              title: Text(AppTexts.shareOptions[i], style: text.body),
-              value: _show[i],
-              onChanged: (bool value) => setState(() => _show[i] = value),
+              ],
             ),
-          ],
+          ),
+          SizedBox(height: space.md),
+          StatsPanel(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(AppTexts.shareShowTitle, style: text.h3),
+                SizedBox(height: space.sm),
+                for (
+                  int i = 0;
+                  i < AppTexts.shareOptions.length;
+                  i++
+                ) ...<Widget>[
+                  if (i > 0) Divider(height: 1, color: colors.hairline),
+                  SwitchListTile(
+                    key: Key('share_option_$i'),
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(AppTexts.shareOptions[i], style: text.body),
+                    value: _show[i],
+                    onChanged: (bool value) => setState(() => _show[i] = value),
+                  ),
+                ],
+              ],
+            ),
+          ),
         ],
       ),
       bottomNavigationBar: Material(
-        color: colors.card,
+        color: colors.surfaceAlt,
         child: SafeArea(
           child: Padding(
             padding: EdgeInsets.fromLTRB(
@@ -215,6 +234,10 @@ class _ShareRecapScreenState extends ConsumerState<ShareRecapScreen> {
                 SizedBox(height: space.xs),
                 TextButton(
                   key: const Key('share_save'),
+                  style: TextButton.styleFrom(
+                    backgroundColor: colors.card,
+                    minimumSize: const Size.fromHeight(RbSize.touchTarget),
+                  ),
                   onPressed: _busy
                       ? null
                       : () => unawaited(_run(RecapShareAction.gallery)),
@@ -271,7 +294,7 @@ class _ShareRecapScreenState extends ConsumerState<ShareRecapScreen> {
       _ => <String>[for (final int i in best) AppTexts.statsDays[i]].join(', '),
     };
 
-    final Widget card = SurfaceCard(
+    final Widget card = KeyedSubtree(
       key: const Key('share_preview'),
       child: Column(
         children: <Widget>[
@@ -355,13 +378,16 @@ class _ShareRecapScreenState extends ConsumerState<ShareRecapScreen> {
     );
     // Gambar yang dibagikan tidak ikut skala teks sistem; pratinjau sama
     // dengan gambar itu.
-    return RepaintBoundary(
-      key: _cardKey,
-      child: ColoredBox(
-        color: colors.pageBg,
-        child: Padding(
-          padding: EdgeInsets.all(space.md),
-          child: MediaQuery.withNoTextScaling(child: card),
+    return ClipRRect(
+      borderRadius: RbRadius.card,
+      child: RepaintBoundary(
+        key: _cardKey,
+        child: ColoredBox(
+          color: colors.card,
+          child: Padding(
+            padding: EdgeInsets.all(space.md),
+            child: MediaQuery.withNoTextScaling(child: card),
+          ),
         ),
       ),
     );
@@ -402,28 +428,15 @@ class _ShareRecapScreenState extends ConsumerState<ShareRecapScreen> {
         height: 128,
         child: Stack(
           alignment: Alignment.center,
-          clipBehavior: Clip.none,
           children: <Widget>[
             // Hiasan lavender di belakang donat (mockup).
-            Positioned(
-              right: -36,
-              top: 4,
-              child: Container(
-                width: 80,
-                height: 80,
-                decoration: BoxDecoration(
-                  color: colors.soft,
-                  shape: BoxShape.circle,
-                ),
-              ),
-            ),
             CustomPaint(
               size: const Size.square(128),
               painter: DonutPainter(
                 values: <int>[
                   for (final entry in stats.byCategory) entry.value,
                 ],
-                fills: <Color>[colors.primary, colors.soft, colors.border],
+                fills: colors.chartFills,
                 track: colors.surfaceAlt,
                 stroke: 12,
               ),
@@ -459,11 +472,7 @@ class _ShareRecapScreenState extends ConsumerState<ShareRecapScreen> {
     final text = context.rbText;
     final space = context.rbSpace;
     final Map<String, Category> map = ref.watch(categoryMapProvider);
-    final List<Color> fills = <Color>[
-      colors.primary,
-      colors.soft,
-      colors.border,
-    ];
+    final List<Color> fills = colors.chartFills;
     final List<MapEntry<String, int>> rows = <MapEntry<String, int>>[];
     for (int i = 0; i < stats.byCategory.length; i++) {
       final MapEntry<String?, int> e = stats.byCategory[i];
@@ -623,7 +632,7 @@ class _ShareRecapScreenState extends ConsumerState<ShareRecapScreen> {
       child: Container(
         padding: EdgeInsets.all(context.rbSpace.xs),
         decoration: BoxDecoration(
-          border: Border.all(color: colors.border),
+          color: colors.surfaceAlt,
           borderRadius: RbRadius.input,
         ),
         child: Column(

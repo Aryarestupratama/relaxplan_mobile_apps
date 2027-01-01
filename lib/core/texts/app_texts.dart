@@ -1692,6 +1692,8 @@ abstract final class AppTexts {
   static const String statsTitle = 'Statistik';
   static const String statsThisWeek = 'Minggu ini';
   static const String statsThisMonth = 'Bulan ini';
+  static const String statsWeekly = 'Mingguan';
+  static const String statsMonthly = 'Bulanan';
   static const String statsPreviousWeek = 'Minggu sebelumnya';
   static const String statsNextWeek = 'Minggu berikutnya';
   static const String statsDone = 'Tugas selesai';

@@ -1,3 +1,6 @@
+import 'dart:math' as math;
+
+import 'package:relaxplan/features/stats/ui/stats_cards.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:relaxplan/core/db/app_database.dart';
@@ -27,65 +30,85 @@ class StatsMetricRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final space = context.rbSpace;
+    // Kartu pertama tinggi di kiri, sisanya bertumpuk di kanan (mockup 43).
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: space.sm,
+        children: <Widget>[
+          Expanded(child: _tile(context, items.first, tall: true)),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: space.sm,
+              children: <Widget>[
+                for (final StatsMetric m in items.skip(1))
+                  _tile(context, m, tall: false),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _tile(BuildContext context, StatsMetric m, {required bool tall}) {
     final colors = context.rbColors;
     final text = context.rbText;
     final space = context.rbSpace;
+    final Widget icon = Container(
+      width: RbSize.settingsIconBox,
+      height: RbSize.settingsIconBox,
+      decoration: BoxDecoration(
+        color: tall ? colors.soft : colors.surfaceAlt,
+        borderRadius: RbRadius.input,
+      ),
+      child: Icon(m.icon, size: RbSize.iconSmall, color: colors.primary),
+    );
+    final Widget value = FittedBox(
+      fit: BoxFit.scaleDown,
+      child: int.tryParse(m.value) == null
+          ? Text(m.value, style: text.h3)
+          : CountUp(value: int.parse(m.value), style: tall ? text.h1 : text.h3),
+    );
+    final Widget label = Text(m.label, style: text.caption);
+    final Widget words = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[value, label],
+    );
 
-    return Column(
-      children: <Widget>[
-        Divider(height: 1, color: colors.border),
-        IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              for (final (int i, StatsMetric m) in items.indexed) ...<Widget>[
-                if (i > 0) VerticalDivider(width: 1, color: colors.border),
-                Expanded(
-                  child: Semantics(
-                    button: true,
-                    child: InkWell(
-                      key: m.key,
-                      onTap: m.onTap,
-                      child: Padding(
-                        padding: EdgeInsets.symmetric(vertical: space.md),
-                        child: Column(
-                          children: <Widget>[
-                            Icon(
-                              m.icon,
-                              size: RbSize.iconSmall,
-                              color: colors.primary,
-                            ),
-                            SizedBox(height: space.xs),
-                            FittedBox(
-                              child: int.tryParse(m.value) == null
-                                  ? Text(m.value, style: text.h3)
-                                  : CountUp(
-                                      value: int.parse(m.value),
-                                      style: text.h3,
-                                    ),
-                            ),
-                            Text(
-                              m.label,
-                              textAlign: TextAlign.center,
-                              style: text.caption,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
+    return Semantics(
+      button: m.onTap != null,
+      child: StatsPanel(
+        padding: EdgeInsets.zero,
+        child: InkWell(
+          key: m.key,
+          onTap: m.onTap,
+          child: Padding(
+            padding: EdgeInsets.all(space.md),
+            child: tall
+                ? Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    spacing: space.md,
+                    children: <Widget>[icon, words],
+                  )
+                : Row(
+                    spacing: space.sm,
+                    children: <Widget>[
+                      icon,
+                      Expanded(child: words),
+                    ],
                   ),
-                ),
-              ],
-            ],
           ),
         ),
-        Divider(height: 1, color: colors.border),
-      ],
+      ),
     );
   }
 }
 
-/// "Berdasarkan kategori": bar bersegmen dan daftar jumlah (mockup 43).
 class StatsCategoryCard extends ConsumerWidget {
   const StatsCategoryCard({required this.entries, super.key});
 
@@ -124,7 +147,8 @@ class StatsCategoryCard extends ConsumerWidget {
                     height: space.sm,
                     margin: EdgeInsets.only(right: space.xs),
                     decoration: BoxDecoration(
-                      color: colors.primary,
+                      color: colors
+                          .chartFills[math.min(entries.indexOf(entry), 2)],
                       borderRadius: RbRadius.pill,
                     ),
                   ),
@@ -144,9 +168,7 @@ class StatsCategoryCard extends ConsumerWidget {
                   height: space.sm,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: map[entry.key] == null
-                        ? colors.textMuted
-                        : colors.categoryDot(map[entry.key]!.colorKey),
+                    color: colors.chartFills[math.min(i, 2)],
                   ),
                 ),
                 SizedBox(width: space.sm),

@@ -310,6 +310,13 @@ class RbColors extends ThemeExtension<RbColors> {
 
   // Satu instans per tema (terang), tanpa animasi antar tema, sehingga
   // copyWith dan lerp sengaja sederhana.
+  /// Warna urutan kategori pada grafik Statistik dan Rekap (mockup 43).
+  List<Color> get chartFills => <Color>[
+    primary,
+    const Color(0xFF7C6CF0),
+    const Color(0xFF5BA3E6),
+  ];
+
   @override
   RbColors copyWith() => this;
 
