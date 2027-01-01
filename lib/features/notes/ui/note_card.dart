@@ -6,6 +6,8 @@ import 'package:relaxplan/core/router/app_routes.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
+import 'package:relaxplan/core/theme/rb_radius.dart';
+import 'package:relaxplan/core/theme/rb_shadow.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/features/categories/state/category_providers.dart';
 import 'package:relaxplan/features/inbox/ui/notification_swipe.dart';
@@ -14,9 +16,9 @@ import 'package:relaxplan/features/search/state/search_providers.dart';
 import 'package:relaxplan/features/tasks/state/task_providers.dart';
 import 'package:relaxplan/shared/widgets/app_confirm_dialog.dart';
 
-/// Baris catatan (mockup 32): topik, cuplikan isi, lalu kategori, tugas
-/// tertaut, dan jumlah lampiran, dibatasi garis tipis. Geser ke kiri (atau tekan lama) menampilkan "Sematkan" dan
-/// "Hapus"; keduanya juga aksi TalkBack.
+/// Kartu catatan (mockup 32): topik, cuplikan isi, lalu kategori, tugas
+/// tertaut, dan jumlah lampiran. Geser ke kiri (atau tekan lama) menampilkan
+/// "Sematkan" dan "Hapus"; keduanya juga aksi TalkBack.
 class NoteCard extends ConsumerWidget {
   const NoteCard({
     super.key,
@@ -88,13 +90,13 @@ class NoteCard extends ConsumerWidget {
         Flexible(
           child: Text(
             label,
-            style: text.small.copyWith(color: colors.textSecondary),
+            style: text.caption.copyWith(color: colors.textSecondary),
           ),
         ),
       ],
     );
 
-    return NotificationSwipe(
+    final Widget swipe = NotificationSwipe(
       revealed: open,
       onRevealedChanged: onOpenChanged,
       onSnooze: () => _pin(ref),
@@ -103,6 +105,8 @@ class NoteCard extends ConsumerWidget {
       deleteSemantics: AppTexts.delete,
       flat: true,
       primaryBackground: colors.soft,
+      deleteBackground: colors.danger,
+      deleteColor: colors.onPrimary,
       primaryIcon: RbIcons.notePin,
       primaryLabel: pinLabel,
       primaryKey: Key('note_pin_${note.id}'),
@@ -124,31 +128,30 @@ class NoteCard extends ConsumerWidget {
               },
               child: Container(
                 width: double.infinity,
-                padding: EdgeInsets.symmetric(vertical: space.sm),
-                decoration: BoxDecoration(
-                  border: Border(
-                    bottom: BorderSide(
-                      color: colors.hairline,
-                      width: RbSize.borderWidth,
-                    ),
-                  ),
-                ),
+                padding: EdgeInsets.all(space.lg),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     Text(
                       note.topic,
-                      style: text.body.copyWith(fontWeight: FontWeight.w600),
+                      style: text.small.copyWith(
+                        color: colors.text,
+                        fontWeight: FontWeight.w700,
+                      ),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    if (body != null && body.isNotEmpty)
+                    if (body != null && body.isNotEmpty) ...<Widget>[
+                      SizedBox(height: space.xs),
                       Text(
                         body,
-                        style: text.small.copyWith(color: colors.textSecondary),
+                        style: text.caption.copyWith(
+                          color: colors.textSecondary,
+                        ),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                       ),
+                    ],
                     SizedBox(height: space.sm),
                     Wrap(
                       spacing: space.sm,
@@ -186,19 +189,33 @@ class NoteCard extends ConsumerWidget {
                           ),
                       ],
                     ),
-                    if (task != null && minutes > 0)
+                    if (task != null && minutes > 0) ...<Widget>[
+                      SizedBox(height: space.xs),
                       Text(
                         AppTexts.noteFocusMinutes(minutes),
                         style: text.caption.copyWith(
                           color: colors.textSecondary,
                         ),
                       ),
+                    ],
                   ],
                 ),
               ),
             ),
           ),
         ),
+      ),
+    );
+
+    return Padding(
+      padding: EdgeInsets.only(top: space.md),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: RbRadius.group,
+          boxShadow: RbShadow.card(colors),
+        ),
+        // Tombol geser ikut terpotong di sudut kartu.
+        child: ClipRRect(borderRadius: RbRadius.group, child: swipe),
       ),
     );
   }

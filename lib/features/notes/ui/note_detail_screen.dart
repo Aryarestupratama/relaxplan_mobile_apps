@@ -9,6 +9,7 @@ import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
 import 'package:relaxplan/core/theme/rb_radius.dart';
+import 'package:relaxplan/core/theme/rb_shadow.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/features/attachments/data/attachment_values.dart';
 import 'package:relaxplan/features/attachments/ui/attachment_list_section.dart';
@@ -20,6 +21,7 @@ import 'package:relaxplan/features/tasks/ui/task_labels.dart';
 import 'package:relaxplan/shared/widgets/app_confirm_dialog.dart';
 import 'package:relaxplan/shared/widgets/app_motion.dart';
 import 'package:relaxplan/shared/widgets/empty_state.dart';
+import 'package:relaxplan/shared/widgets/soft_panel.dart';
 
 /// Detail catatan (SCR-P37, FR-P030, mockup 34): kategori, topik, tanggal
 /// dan menit fokus, baris tugas terhubung, isi catatan, subtugas selesai,
@@ -57,7 +59,9 @@ class NoteDetailScreen extends ConsumerWidget {
     final colors = context.rbColors;
 
     return Scaffold(
+      backgroundColor: colors.surfaceAlt,
       appBar: AppBar(
+        backgroundColor: colors.surfaceAlt,
         leading: IconButton(
           tooltip: AppTexts.back,
           onPressed: () => Navigator.of(context).maybePop(),
@@ -149,7 +153,8 @@ class _DetailBody extends ConsumerWidget {
     final String subtitle = minutes > 0
         ? '$date · ${AppTexts.noteFocusMinutes(minutes)}'
         : date;
-    final String? body = note.body?.trim();
+    final String body = note.body?.trim() ?? '';
+    final bool hasBody = body.isNotEmpty;
     final List<Subtask> doneSteps = linked == null
         ? const <Subtask>[]
         : (ref.watch(subtasksOfTaskProvider(linked.id)).value ??
@@ -190,7 +195,7 @@ class _DetailBody extends ConsumerWidget {
               Flexible(
                 child: Text(
                   category?.name ?? AppTexts.noCategory,
-                  style: text.small,
+                  style: text.caption,
                 ),
               ),
             ],
@@ -208,32 +213,37 @@ class _DetailBody extends ConsumerWidget {
           Text(
             subtitle,
             key: const Key('note_detail_subtitle'),
-            style: text.small.copyWith(color: colors.textSecondary),
+            style: text.caption.copyWith(color: colors.textSecondary),
           ),
-          SizedBox(height: space.lg),
-          divider,
           if (linked != null) ...<Widget>[
-            NoteDetailTaskCard(task: linked),
-            divider,
-          ],
-          if (body != null && body.isNotEmpty) ...<Widget>[
             SizedBox(height: space.lg),
-            _NoteBody(key: const Key('note_detail_body'), body: body),
+            SoftPanel(child: NoteDetailTaskCard(task: linked)),
           ],
-          if (doneSteps.isNotEmpty) ...<Widget>[
-            SizedBox(height: space.md),
-            for (final Subtask step in doneSteps) ...<Widget>[
-              _DoneStep(title: step.title),
-              divider,
-            ],
+          if (hasBody || doneSteps.isNotEmpty) ...<Widget>[
+            SizedBox(height: space.lg),
+            SoftPanel(
+              padding: EdgeInsets.all(space.lg),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  if (hasBody)
+                    _NoteBody(key: const Key('note_detail_body'), body: body),
+                  for (final (int i, Subtask step)
+                      in doneSteps.indexed) ...<Widget>[
+                    if (hasBody || i > 0) divider,
+                    _DoneStep(title: step.title),
+                  ],
+                ],
+              ),
+            ),
           ],
           SizedBox(height: space.sectionGap),
           AttachmentsListSection(
             key: const Key('note_detail_attachments'),
             ownerType: AttachmentOwner.note,
             ownerId: note.id,
+            boxed: true,
             detailStyle: true,
-            showCount: false,
             typeIcons: true,
           ),
         ],
@@ -252,7 +262,9 @@ class _NoteBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final TextStyle style = context.rbText.body;
+    final TextStyle style = context.rbText.small.copyWith(
+      color: context.rbColors.text,
+    );
     final space = context.rbSpace;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -294,19 +306,19 @@ class _DoneStep extends StatelessWidget {
       checked: true,
       excludeSemantics: true,
       child: Padding(
-        padding: EdgeInsets.symmetric(vertical: space.md),
+        padding: EdgeInsets.symmetric(vertical: space.sm),
         child: Row(
           children: <Widget>[
             Container(
-              width: RbSize.checkbox,
-              height: RbSize.checkbox,
+              width: RbSize.iconSmall,
+              height: RbSize.iconSmall,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: colors.primary,
               ),
               child: Icon(
                 RbIcons.check,
-                size: RbSize.iconStatus,
+                size: RbSize.iconTiny,
                 color: colors.card,
               ),
             ),
@@ -314,7 +326,7 @@ class _DoneStep extends StatelessWidget {
             Expanded(
               child: Text(
                 title,
-                style: context.rbText.body.copyWith(
+                style: context.rbText.small.copyWith(
                   color: colors.textSecondary,
                   decoration: TextDecoration.lineThrough,
                 ),
@@ -338,31 +350,27 @@ class _FocusBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final space = context.rbSpace;
     return Material(
-      color: context.rbColors.card,
+      color: context.rbColors.surfaceAlt,
       child: SafeArea(
         top: false,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            Divider(
-              height: RbSize.borderWidth,
-              thickness: RbSize.borderWidth,
-              color: context.rbColors.hairline,
-            ),
-            Padding(
-              padding: EdgeInsets.all(space.screenPadding),
-              child: SizedBox(
-                width: double.infinity,
-                child: FilledButton(
-                  key: const Key('note_detail_focus_button'),
-                  onPressed: () => unawaited(
-                    context.push(AppRoutes.focusPath(taskId: taskId)),
-                  ),
-                  child: const Text(AppTexts.focusOpen),
+        child: Padding(
+          padding: EdgeInsets.all(space.screenPadding),
+          child: SizedBox(
+            width: double.infinity,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                borderRadius: RbRadius.pill,
+                boxShadow: RbShadow.panel(context.rbColors),
+              ),
+              child: FilledButton(
+                key: const Key('note_detail_focus_button'),
+                onPressed: () => unawaited(
+                  context.push(AppRoutes.focusPath(taskId: taskId)),
                 ),
+                child: const Text(AppTexts.focusOpen),
               ),
             ),
-          ],
+          ),
         ),
       ),
     );

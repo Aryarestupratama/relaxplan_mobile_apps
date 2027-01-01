@@ -45,7 +45,7 @@ class NoteDetailTaskCard extends ConsumerWidget {
         key: const Key('note_detail_task_card'),
         onTap: open,
         child: Padding(
-          padding: EdgeInsets.symmetric(vertical: space.md),
+          padding: EdgeInsets.all(space.lg),
           child: Row(
             children: <Widget>[
               Expanded(
@@ -58,7 +58,10 @@ class NoteDetailTaskCard extends ConsumerWidget {
                     ),
                     Text(
                       task.title,
-                      style: text.body.copyWith(fontWeight: FontWeight.w700),
+                      style: text.small.copyWith(
+                        color: colors.text,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ],
                 ),
@@ -66,7 +69,7 @@ class NoteDetailTaskCard extends ConsumerWidget {
               if (showProgress) ...<Widget>[
                 SizedBox(width: space.sm),
                 SizedBox(
-                  width: RbSize.categoryIconCircle * 2,
+                  width: RbSize.categoryTileIconCircle * 2,
                   child: ProgressBar(
                     value: progress.fraction,
                     semanticsLabel: AppTexts.subtaskProgressLabel(
@@ -79,7 +82,7 @@ class NoteDetailTaskCard extends ConsumerWidget {
                 Text(
                   AppTexts.noteDetailPercent((progress.fraction * 100).round()),
                   key: const Key('note_detail_percent'),
-                  style: text.small,
+                  style: text.caption,
                 ),
               ],
               SizedBox(width: space.sm),

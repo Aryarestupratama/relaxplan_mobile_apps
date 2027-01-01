@@ -3,6 +3,7 @@ import 'package:relaxplan/core/db/app_database.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_radius.dart';
+import 'package:relaxplan/core/theme/rb_shadow.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 
 /// Baris chip filter kategori Beranda (mockup 8): "Semua" lalu satu chip
@@ -15,12 +16,12 @@ class HomeCategoryChips extends StatelessWidget {
     required this.categories,
     required this.selectedId,
     required this.onSelected,
-    this.wrap = false,
+    this.floating = false,
   });
 
-  /// Chip turun ke baris berikutnya (daftar Catatan, mockup 32) alih-alih
-  /// digeser mendatar.
-  final bool wrap;
+  /// Chip putih berbayang tanpa garis; yang terpilih bertepi navy (daftar
+  /// Catatan, mockup 32).
+  final bool floating;
 
   final List<Category> categories;
 
@@ -36,7 +37,7 @@ class HomeCategoryChips extends StatelessWidget {
       _Chip(
         label: AppTexts.homeCategoryAll,
         selected: selectedId == null,
-        outlined: wrap,
+        floating: floating,
         onTap: () => onSelected(null),
       ),
       for (final Category category in categories)
@@ -44,16 +45,15 @@ class HomeCategoryChips extends StatelessWidget {
           label: category.name,
           dot: context.rbColors.categoryDot(category.colorKey),
           selected: selectedId == category.id,
-          outlined: wrap,
+          floating: floating,
           onTap: () => onSelected(category.id),
         ),
     ];
 
-    if (wrap) {
-      return Wrap(spacing: space.sm, children: chips);
-    }
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
+      // Bayangan chip tidak terpotong.
+      clipBehavior: floating ? Clip.none : Clip.hardEdge,
       child: Row(spacing: space.sm, children: chips),
     );
   }
@@ -64,12 +64,11 @@ class _Chip extends StatelessWidget {
     required this.label,
     required this.selected,
     required this.onTap,
-    required this.outlined,
+    required this.floating,
     this.dot,
   });
 
-  /// Chip terpilih bertepi navy (mockup 32).
-  final bool outlined;
+  final bool floating;
 
   final String label;
   final bool selected;
@@ -107,12 +106,13 @@ class _Chip extends StatelessWidget {
                 borderRadius: RbRadius.pill,
                 border: Border.all(
                   color: !selected
-                      ? colors.border
-                      : outlined
+                      ? (floating ? Colors.transparent : colors.border)
+                      : floating
                       ? colors.primary
                       : colors.soft,
                   width: RbSize.borderWidth,
                 ),
+                boxShadow: floating ? RbShadow.card(colors) : null,
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,

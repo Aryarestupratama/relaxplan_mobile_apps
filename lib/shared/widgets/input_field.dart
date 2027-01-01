@@ -29,6 +29,8 @@ class InputField extends StatelessWidget {
     this.autofillHints,
     this.suffix,
     this.filled = false,
+    this.showLabel = true,
+    this.borderRadius,
   });
 
   final String label;
@@ -55,6 +57,12 @@ class InputField extends StatelessWidget {
   /// Latar abu muda tanpa garis tepi (kartu Bagi dengan AI).
   final bool filled;
 
+  /// `false`: label tidak digambar, tetapi tetap dibaca pembaca layar.
+  final bool showLabel;
+
+  /// Mengganti radius tepi isian.
+  final BorderRadius? borderRadius;
+
   @override
   Widget build(BuildContext context) {
     final colors = context.rbColors;
@@ -66,7 +74,7 @@ class InputField extends StatelessWidget {
 
     OutlineInputBorder border(Color color, double width) {
       return OutlineInputBorder(
-        borderRadius: soft ? RbRadius.card : RbRadius.input,
+        borderRadius: borderRadius ?? (soft ? RbRadius.card : RbRadius.input),
         borderSide: BorderSide(color: color, width: width),
       );
     }
@@ -76,16 +84,18 @@ class InputField extends StatelessWidget {
       children: <Widget>[
         // Label terlihat disembunyikan dari pembaca layar dan dipasang pada
         // isiannya, supaya TalkBack menyebut nama kolom saat fokus (NFR-P03).
-        ExcludeSemantics(
-          child: Text(
-            label,
-            style: text.small.copyWith(
-              color: colors.primary,
-              fontWeight: soft ? FontWeight.w700 : null,
+        if (showLabel) ...<Widget>[
+          ExcludeSemantics(
+            child: Text(
+              label,
+              style: text.small.copyWith(
+                color: colors.primary,
+                fontWeight: soft ? FontWeight.w700 : null,
+              ),
             ),
           ),
-        ),
-        SizedBox(height: space.xs),
+          SizedBox(height: space.xs),
+        ],
         Semantics(
           label: label,
           child: TextField(

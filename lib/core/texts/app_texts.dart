@@ -1490,7 +1490,7 @@ abstract final class AppTexts {
   static const String noteEmptyBody = 'Catatan belajarmu akan tampil di sini.';
   static const String noteErrorTitle = 'Catatan belum bisa dibuka';
   static const String noteErrorBody = 'Coba tutup lalu buka lagi aplikasinya.';
-  static String noteToday(String date) => 'Hari ini · $date';
+  static String noteToday(String date) => 'Hari ini, $date';
   static String noteFocusMinutes(int minutes) => '$minutes menit fokus';
 
   // Catatan baru dan ubah (TASK-P093; SCR catatan, mockup 22).

@@ -23,6 +23,7 @@ class AppSegmentedControl<T> extends StatelessWidget {
     required this.onChanged,
     this.filled = false,
     this.from,
+    this.trackColor,
   });
 
   /// Pilihan sebelumnya bila kontrol baru dibuat (layar berganti), agar pil
@@ -36,6 +37,9 @@ class AppSegmentedControl<T> extends StatelessWidget {
   /// Segmen aktif berisi `primary` di atas `tint` (mockup 35).
   final bool filled;
 
+  /// Mengganti warna lintasan (mis. putih di atas latar abu, mockup 32).
+  final Color? trackColor;
+
   @override
   Widget build(BuildContext context) {
     final colors = context.rbColors;
@@ -45,7 +49,7 @@ class AppSegmentedControl<T> extends StatelessWidget {
     return Container(
       padding: EdgeInsets.all(space.xs),
       decoration: BoxDecoration(
-        color: filled ? colors.tint : colors.surfaceAlt,
+        color: trackColor ?? (filled ? colors.tint : colors.surfaceAlt),
         borderRadius: RbRadius.pill,
       ),
       child: Stack(

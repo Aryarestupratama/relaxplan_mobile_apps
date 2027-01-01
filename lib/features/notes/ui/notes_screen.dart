@@ -1,18 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:relaxplan/core/db/app_database.dart';
 import 'package:relaxplan/core/router/app_routes.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
 import 'package:relaxplan/core/theme/rb_motion.dart';
+import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/features/categories/state/category_providers.dart';
 import 'package:relaxplan/features/home/ui/home_category_chips.dart';
 import 'package:relaxplan/features/notes/state/note_groups.dart';
 import 'package:relaxplan/features/notes/state/note_providers.dart';
 import 'package:relaxplan/features/notes/ui/note_card.dart';
 import 'package:relaxplan/features/notes/ui/study_tracker_view.dart';
-import 'package:relaxplan/features/schedule/ui/schedule_search_field.dart';
 import 'package:relaxplan/features/tasks/state/task_providers.dart';
 import 'package:relaxplan/features/tasks/ui/task_labels.dart';
 import 'package:relaxplan/shared/widgets/app_segmented_control.dart';
@@ -38,8 +39,10 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
   @override
   Widget build(BuildContext context) {
     final space = context.rbSpace;
+    final colors = context.rbColors;
     return Scaffold(
-      backgroundColor: context.rbColors.card,
+      // Daftar berlatar abu (mockup 32); Tracker tetap putih (mockup 35).
+      backgroundColor: _tracker ? colors.card : colors.surfaceAlt,
       body: SafeArea(
         bottom: false,
         child: ListView(
@@ -49,24 +52,37 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
               duration: RbMotion.appearLong,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
-                Semantics(
-                  header: true,
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: AlignmentDirectional.centerStart,
-                    child: Text(AppTexts.notesTitle, style: context.rbText.h1),
-                  ),
-                ),
-                SizedBox(height: space.md),
-                // Di atas segmen pada kedua tab (mockup 35); membuka layar cari.
-                const ScheduleSearchField(
-                  fieldKey: Key('note_search_field'),
-                  hint: AppTexts.noteSearchHint,
-                  route: AppRoutes.noteSearch,
+                Row(
+                  children: <Widget>[
+                    Expanded(
+                      child: Semantics(
+                        header: true,
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: AlignmentDirectional.centerStart,
+                          child: Text(
+                            AppTexts.notesTitle,
+                            style: context.rbText.h1,
+                          ),
+                        ),
+                      ),
+                    ),
+                    IconButton(
+                      key: const Key('note_search_field'),
+                      tooltip: AppTexts.noteSearchHint,
+                      constraints: const BoxConstraints(
+                        minWidth: RbSize.touchTarget,
+                        minHeight: RbSize.touchTarget,
+                      ),
+                      onPressed: () => context.push(AppRoutes.noteSearch),
+                      icon: Icon(RbIcons.search, color: colors.primary),
+                    ),
+                  ],
                 ),
                 SizedBox(height: space.sm),
                 AppSegmentedControl<bool>(
                   filled: true,
+                  trackColor: _tracker ? null : colors.card,
                   segments: const <AppSegment<bool>>[
                     AppSegment<bool>(value: false, label: AppTexts.notesTitle),
                     AppSegment<bool>(value: true, label: AppTexts.noteTracker),
@@ -112,7 +128,7 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
 
     return <Widget>[
       HomeCategoryChips(
-        wrap: true,
+        floating: true,
         categories: categories,
         selectedId: _categoryId,
         onSelected: (String? id) => setState(() {
@@ -135,12 +151,15 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
           message: AppTexts.noteEmptyBody,
         ),
       for (final NoteGroup group in groups) ...<Widget>[
-        SizedBox(height: space.sectionGap),
+        SizedBox(height: space.lg),
         Semantics(
           header: true,
           child: Text(
             title(group.date),
-            style: text.small.copyWith(color: colors.textSecondary),
+            style: text.small.copyWith(
+              color: colors.text,
+              fontWeight: FontWeight.w700,
+            ),
           ),
         ),
         for (final Note note in group.notes)

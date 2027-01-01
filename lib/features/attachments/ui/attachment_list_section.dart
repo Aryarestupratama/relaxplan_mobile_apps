@@ -15,6 +15,7 @@ import 'package:relaxplan/features/attachments/state/attachment_view_providers.d
 import 'package:relaxplan/features/attachments/ui/attachment_labels.dart';
 import 'package:relaxplan/features/attachments/ui/link_open_dialog.dart';
 import 'package:relaxplan/features/tasks/ui/task_form_parts.dart';
+import 'package:relaxplan/shared/widgets/soft_panel.dart';
 
 /// Daftar lampiran satu pemilik (tugas atau catatan): satu baris per berkas
 /// (ikon, nama, ukuran, "Buka") yang membuka Penampil Dokumen. Tidak tampil
@@ -30,6 +31,7 @@ class AttachmentsListSection extends ConsumerWidget {
     this.showCount = true,
     this.typeIcons = false,
     this.carded = false,
+    this.boxed = false,
   });
 
   final String ownerType;
@@ -53,6 +55,9 @@ class AttachmentsListSection extends ConsumerWidget {
 
   /// Daftar di dalam kartu putih berjudul (Detail tugas).
   final bool carded;
+
+  /// Judul kecil di luar, baris di dalam panel putih (Detail catatan).
+  final bool boxed;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -101,6 +106,46 @@ class AttachmentsListSection extends ConsumerWidget {
               ),
               child: row,
             ),
+        ],
+      );
+    }
+
+    if (boxed) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Semantics(
+            header: true,
+            child: Text(
+              AppTexts.detailAttachmentsTitle,
+              style: text.small.copyWith(
+                color: context.rbColors.text,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+          SizedBox(height: space.sm),
+          SoftPanel(
+            child: Column(
+              children: <Widget>[
+                for (final (int i, Widget row) in rows.indexed) ...<Widget>[
+                  if (i > 0)
+                    Divider(
+                      height: RbSize.borderWidth,
+                      thickness: RbSize.borderWidth,
+                      color: context.rbColors.hairline,
+                    ),
+                  Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: space.md,
+                      vertical: space.sm,
+                    ),
+                    child: row,
+                  ),
+                ],
+              ],
+            ),
+          ),
         ],
       );
     }
