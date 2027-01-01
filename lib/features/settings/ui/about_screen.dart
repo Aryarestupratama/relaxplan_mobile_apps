@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:relaxplan/shared/widgets/surface_card.dart';
 import 'package:relaxplan/core/api/api_providers.dart';
 import 'package:relaxplan/core/router/app_routes.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
@@ -47,7 +48,8 @@ class AboutScreen extends ConsumerWidget {
     }
 
     return Scaffold(
-      appBar: AppBar(),
+      backgroundColor: colors.surfaceAlt,
+      appBar: AppBar(backgroundColor: colors.surfaceAlt),
       body: SafeArea(
         child: ListView(
           padding: EdgeInsets.all(space.screenPadding),
@@ -68,7 +70,7 @@ class AboutScreen extends ConsumerWidget {
                 ),
                 Text(
                   AppTexts.shareTagline,
-                  style: text.small,
+                  style: text.small.copyWith(color: colors.textSecondary),
                   textAlign: TextAlign.center,
                 ),
                 if (version != null)
@@ -79,29 +81,33 @@ class AboutScreen extends ConsumerWidget {
                     textAlign: TextAlign.center,
                   ),
                 SizedBox(height: space.lg),
-                Column(
-                  children: <Widget>[
-                    row(
-                      const Key('about_terms'),
-                      AppTexts.aboutTerms,
-                      () => context.push(AppRoutes.terms),
-                    ),
-                    row(
-                      const Key('about_privacy'),
-                      AppTexts.aboutPrivacy,
-                      () => context.push(AppRoutes.privacy),
-                    ),
-                    row(
-                      const Key('about_licenses'),
-                      AppTexts.aboutLicenses,
-                      () => showLicensePage(
-                        context: context,
-                        applicationName: AppTexts.appName,
-                        applicationVersion: version,
+                SurfaceCard(
+                  borderColor: Colors.transparent,
+                  padding: EdgeInsets.symmetric(horizontal: space.md),
+                  child: Column(
+                    children: <Widget>[
+                      row(
+                        const Key('about_terms'),
+                        AppTexts.aboutTerms,
+                        () => context.push(AppRoutes.terms),
                       ),
-                      last: true,
-                    ),
-                  ],
+                      row(
+                        const Key('about_privacy'),
+                        AppTexts.aboutPrivacy,
+                        () => context.push(AppRoutes.privacy),
+                      ),
+                      row(
+                        const Key('about_licenses'),
+                        AppTexts.aboutLicenses,
+                        () => showLicensePage(
+                          context: context,
+                          applicationName: AppTexts.appName,
+                          applicationVersion: version,
+                        ),
+                        last: true,
+                      ),
+                    ],
+                  ),
                 ),
                 SizedBox(height: space.lg),
                 Text(

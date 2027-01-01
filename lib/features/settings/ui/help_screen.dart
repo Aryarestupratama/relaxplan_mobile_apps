@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:relaxplan/shared/widgets/surface_card.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
@@ -73,7 +74,8 @@ class _HelpScreenState extends State<HelpScreen> {
     }
 
     return Scaffold(
-      appBar: AppBar(),
+      backgroundColor: colors.surfaceAlt,
+      appBar: AppBar(backgroundColor: colors.surfaceAlt),
       body: SafeArea(
         child: ListView(
           padding: EdgeInsets.all(space.screenPadding),
@@ -87,14 +89,25 @@ class _HelpScreenState extends State<HelpScreen> {
                   child: Text(AppTexts.helpTitle, style: text.h1),
                 ),
                 SizedBox(height: space.sm),
-                Text(AppTexts.helpIntro, style: text.small),
+                Text(
+                  AppTexts.helpIntro,
+                  style: text.small.copyWith(color: colors.textSecondary),
+                ),
                 SizedBox(height: space.lg),
                 Semantics(
                   header: true,
                   child: Text(AppTexts.helpFaqHeading, style: text.h3),
                 ),
                 SizedBox(height: space.sm),
-                for (int i = 0; i < _faq.length; i++) faq(i),
+                SurfaceCard(
+                  borderColor: Colors.transparent,
+                  padding: EdgeInsets.symmetric(horizontal: space.md),
+                  child: Column(
+                    children: <Widget>[
+                      for (int i = 0; i < _faq.length; i++) faq(i),
+                    ],
+                  ),
+                ),
               ],
             ),
           ],
