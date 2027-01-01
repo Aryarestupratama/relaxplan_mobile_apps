@@ -1009,6 +1009,7 @@ void main() {
       );
       expect(find.byType(CircularProgressIndicator), findsNothing);
       expect(find.text('Langkah 1 dari 3'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 1));
       expect(find.byKey(const Key('split_submit')), findsNothing);
     });
 

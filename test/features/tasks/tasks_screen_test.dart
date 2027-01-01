@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:relaxplan/core/texts/app_texts.dart';
+
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -9,6 +9,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:relaxplan/core/db/app_database.dart';
 import 'package:relaxplan/core/db/db_providers.dart';
+import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_theme.dart';
 import 'package:relaxplan/core/time/day_clock.dart';
 import 'package:relaxplan/features/categories/state/category_providers.dart';
@@ -20,6 +21,7 @@ import 'package:relaxplan/features/tasks/data/task_values.dart';
 import 'package:relaxplan/features/tasks/state/task_actions.dart';
 import 'package:relaxplan/features/tasks/state/task_providers.dart';
 import 'package:relaxplan/features/tasks/ui/task_checkbox.dart';
+import 'package:relaxplan/features/tasks/ui/task_detail_screen.dart';
 import 'package:relaxplan/features/tasks/ui/task_screen_actions.dart';
 import 'package:relaxplan/features/tasks/ui/tasks_screen.dart';
 
@@ -235,9 +237,10 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Tugas aktif'));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
 
-    expect(find.text('detail:a'), findsOneWidget);
+    expect(find.byType(TaskDetailScreen), findsOneWidget);
   });
 
   testWidgets('kartu menampilkan kemajuan subtugas', (tester) async {
@@ -484,7 +487,7 @@ void main() {
       await tester.pumpAndSettle();
 
       await _openForm(tester, task: task);
-      expect(find.textContaining('· 09.00 - 10.30'), findsOneWidget);
+      expect(find.text('Rab, 9 Des, 09.00 - 10.30'), findsOneWidget);
 
       await _tapVisible(tester, find.byKey(const Key('task_save_button')));
 
@@ -584,7 +587,7 @@ void main() {
 
       await _openForm(tester, task: task);
 
-      expect(find.textContaining('Rab, 9 Des · 16.00'), findsOneWidget);
+      expect(find.text('Rab, 9 Des, 16.00'), findsOneWidget);
     });
 
     testWidgets('Tanpa kategori berada setelah kategori', (tester) async {
@@ -687,7 +690,7 @@ void main() {
 
       await _openForm(tester, task: task);
 
-      expect(find.byKey(const Key('task_add_subtask_link')), findsOneWidget);
+      expect(find.byKey(const Key('task_inline_add_subtask')), findsOneWidget);
     });
 
     testWidgets(

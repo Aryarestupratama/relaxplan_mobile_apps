@@ -80,7 +80,7 @@ class _AnimatedRowsState extends State<AnimatedRows>
     children: <Widget>[
       for (final (int i, _Row row) in _rows.indexed)
         SizeTransition(
-          key: row.key,
+          key: ObjectKey(row),
           sizeFactor: row.c,
           child: FadeTransition(
             opacity: row.c,

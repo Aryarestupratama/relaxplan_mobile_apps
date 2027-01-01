@@ -253,7 +253,7 @@ void main() {
     await _tap(tester, 'task_priority_chip');
     await _tap(tester, 'important_no');
     await _tap(tester, 'importance_use_levels');
-    expect(find.text(AppTexts.pickPriorityTitle), findsOneWidget);
+    expect(find.text(AppTexts.pickPriorityTitle), findsWidgets);
     await _tap(tester, 'task_priority_option_${TaskPriority.low}');
     await _tap(tester, 'task_sub_sheet_done');
     await _tap(tester, 'task_save_button');

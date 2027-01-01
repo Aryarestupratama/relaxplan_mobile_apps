@@ -56,7 +56,7 @@ class _TaskCheckboxState extends State<TaskCheckbox>
     if (_pending) return;
     final VoidCallback onChanged = widget.onChanged;
     if (widget.checked) return onChanged();
-    HapticFeedback.lightImpact();
+    unawaited(HapticFeedback.lightImpact());
     if (RbMotion.reduced(context)) return onChanged();
     setState(() => _pending = true);
     unawaited(_pop.forward(from: 0));

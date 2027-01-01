@@ -41,23 +41,9 @@ class TaskDetailBottomBar extends StatelessWidget {
             space.screenPadding,
             space.sm,
           ),
-          child: Row(
-            children: <Widget>[
-              if (!isDone) ...<Widget>[
-                Expanded(
-                  child: TapShrink(
-                    child: FilledButton.icon(
-                      key: const Key('task_detail_focus_button'),
-                      onPressed: onFocus,
-                      icon: const Icon(RbIcons.focus),
-                      label: const Text(AppTexts.focusOpen),
-                    ),
-                  ),
-                ),
-                SizedBox(width: space.sm),
-              ] else
-                const Spacer(),
-              Semantics(
+          child: Builder(
+            builder: (BuildContext context) {
+              final Widget done = Semantics(
                 button: true,
                 label: label,
                 excludeSemantics: true,
@@ -80,8 +66,42 @@ class TaskDetailBottomBar extends StatelessWidget {
                     label: const Text(AppTexts.statusDone),
                   ),
                 ),
-              ),
-            ],
+              );
+              final Widget? focus = isDone
+                  ? null
+                  : TapShrink(
+                      child: FilledButton.icon(
+                        key: const Key('task_detail_focus_button'),
+                        onPressed: onFocus,
+                        icon: const Icon(RbIcons.focus),
+                        label: const Text(AppTexts.focusOpen),
+                      ),
+                    );
+              // Teks besar: tombol ditumpuk agar keduanya tetap lebar.
+              if (MediaQuery.textScalerOf(context).scale(16) >= 24) {
+                return Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    if (focus != null) ...<Widget>[
+                      focus,
+                      SizedBox(height: space.sm),
+                    ],
+                    done,
+                  ],
+                );
+              }
+              return Row(
+                children: <Widget>[
+                  if (focus != null) ...<Widget>[
+                    Expanded(child: focus),
+                    SizedBox(width: space.sm),
+                  ] else
+                    const Spacer(),
+                  IntrinsicWidth(child: done),
+                ],
+              );
+            },
           ),
         ),
       ),

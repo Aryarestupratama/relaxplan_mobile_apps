@@ -168,6 +168,9 @@ void main() {
     );
 
     await tester.tap(find.byType(TaskCheckbox));
+    // Perubahan disimpan setelah animasi centang.
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 1));
     expect(toggles, 1);
     expect(opens, 0);
 

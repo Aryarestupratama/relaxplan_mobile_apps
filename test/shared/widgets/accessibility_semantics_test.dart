@@ -121,6 +121,7 @@ void main() {
       ),
     );
 
+    await tester.pumpAndSettle();
     expect(
       tester.getSemantics(find.text('Belum ada tugas')),
       isSemantics(isHeader: true),
