@@ -168,7 +168,7 @@ class _InboxScreenState extends ConsumerState<InboxScreen>
 
     if (notificationsOff) {
       return Scaffold(
-        backgroundColor: context.rbColors.card,
+        backgroundColor: context.rbColors.surfaceAlt,
         body: SafeArea(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,

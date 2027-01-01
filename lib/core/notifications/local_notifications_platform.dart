@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui' show Color;
 
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
@@ -9,6 +10,7 @@ import 'package:relaxplan/core/notifications/reminder_payload.dart';
 import 'package:relaxplan/core/notifications/reminder_platform.dart';
 import 'package:relaxplan/core/notifications/repeat_rule.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
+import 'package:relaxplan/core/theme/rb_colors.dart';
 import 'package:timezone/data/latest.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
 
@@ -25,6 +27,9 @@ class LocalNotificationsPlatform
 
   /// Ikon kecil notifikasi: `android/app/src/main/res/drawable`.
   static const String _smallIcon = 'ic_stat_reminder';
+
+  /// Warna lingkaran ikon dan nama aplikasi di notifikasi sistem.
+  static final Color _accent = RbColors.light.primary;
 
   final FlutterLocalNotificationsPlugin _plugin;
   final StreamController<String> _taps = StreamController<String>.broadcast();
@@ -193,6 +198,7 @@ class LocalNotificationsPlatform
           AppTexts.sleepChannelName,
           channelDescription: AppTexts.sleepChannelDescription,
           icon: _smallIcon,
+          color: _accent,
           importance: Importance.defaultImportance,
           priority: Priority.defaultPriority,
           category: AndroidNotificationCategory.reminder,
@@ -204,6 +210,7 @@ class LocalNotificationsPlatform
           AppTexts.sleepAffirmationChannelName,
           channelDescription: AppTexts.sleepAffirmationChannelDescription,
           icon: _smallIcon,
+          color: _accent,
           importance: Importance.low,
           priority: Priority.low,
           playSound: false,
@@ -218,6 +225,7 @@ class LocalNotificationsPlatform
           AppTexts.eventChannelName,
           channelDescription: AppTexts.eventChannelDescription,
           icon: _smallIcon,
+          color: _accent,
           importance: Importance.high,
           priority: Priority.high,
           category: AndroidNotificationCategory.reminder,
@@ -232,6 +240,7 @@ class LocalNotificationsPlatform
           AppTexts.reminderChannelDeadlineName,
           channelDescription: AppTexts.reminderChannelDeadlineDescription,
           icon: _smallIcon,
+          color: _accent,
           importance: Importance.high,
           priority: Priority.high,
           category: AndroidNotificationCategory.reminder,
@@ -281,6 +290,7 @@ class LocalNotificationsPlatform
       AppTexts.focusChannelName,
       channelDescription: AppTexts.focusChannelDescription,
       icon: _smallIcon,
+      color: _accent,
       importance: Importance.high,
       priority: Priority.high,
       category: AndroidNotificationCategory.reminder,

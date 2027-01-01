@@ -4,6 +4,8 @@ import 'package:relaxplan/core/router/app_routes.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
+import 'package:relaxplan/core/theme/rb_radius.dart';
+import 'package:relaxplan/core/theme/rb_shadow.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/shared/widgets/floating.dart';
 import 'package:relaxplan/shared/widgets/land_in.dart';
@@ -56,80 +58,109 @@ class ServerErrorScreen extends StatelessWidget {
               ),
             ),
             Expanded(
-              child: SingleChildScrollView(
-                padding: EdgeInsets.fromLTRB(
-                  space.screenPadding,
-                  space.xl,
-                  space.screenPadding,
-                  space.md,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    // Awan melayang pelan: loop tak hingga ke-3 (Design 9,
-                    // OQ-P144), berhenti saat pengurangan gerak (P149).
-                    LandIn(
-                      child: Floating(
-                        key: const Key('server_error_cloud'),
-                        child: Container(
-                          width: RbSize.summaryIconCircle,
-                          height: RbSize.summaryIconCircle,
-                          decoration: BoxDecoration(
-                            color: colors.tint,
-                            shape: BoxShape.circle,
-                          ),
-                          child: ExcludeSemantics(
-                            child: Icon(
-                              RbIcons.cloudOff,
-                              size: RbSize.icon,
-                              color: colors.primary,
+              // Isi di tengah layar (mockup 47); tetap bisa digulir saat
+              // teks diperbesar.
+              child: LayoutBuilder(
+                builder: (BuildContext context, BoxConstraints constraints) {
+                  return SingleChildScrollView(
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        minHeight: constraints.maxHeight,
+                      ),
+                      child: Padding(
+                        // Bawah = tinggi baris tombol kembali, agar isi
+                        // berada di tengah layar, bukan di tengah sisa ruang.
+                        padding: EdgeInsets.fromLTRB(
+                          space.screenPadding,
+                          space.md,
+                          space.screenPadding,
+                          RbSize.touchTarget + 2 * space.sm,
+                        ),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: <Widget>[
+                            // Awan melayang pelan: loop tak hingga ke-3
+                            // (Design 9, OQ-P144), berhenti saat pengurangan
+                            // gerak (P149).
+                            Center(
+                              child: LandIn(
+                                child: Floating(
+                                  key: const Key('server_error_cloud'),
+                                  child: Container(
+                                    width: RbSize.stoppedIconCircle,
+                                    height: RbSize.stoppedIconCircle,
+                                    decoration: BoxDecoration(
+                                      color: colors.soft,
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: ExcludeSemantics(
+                                      child: Icon(
+                                        RbIcons.cloudOff,
+                                        size: RbSize.icon,
+                                        color: colors.primary,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
                             ),
-                          ),
+                            SizedBox(height: space.xl),
+                            Semantics(
+                              header: true,
+                              child: Text(
+                                AppTexts.serverErrorTitle,
+                                textAlign: TextAlign.center,
+                                style: text.h2,
+                              ),
+                            ),
+                            SizedBox(height: space.sm),
+                            Padding(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: space.sm,
+                              ),
+                              child: Text(
+                                AppTexts.serverErrorMessage,
+                                textAlign: TextAlign.center,
+                                style: text.small.copyWith(
+                                  color: colors.textSecondary,
+                                ),
+                              ),
+                            ),
+                            SizedBox(height: space.xl),
+                            DecoratedBox(
+                              decoration: BoxDecoration(
+                                borderRadius: RbRadius.pill,
+                                boxShadow: RbShadow.panel(colors),
+                              ),
+                              child: FilledButton(
+                                key: const Key('server_error_retry'),
+                                onPressed: () => _retry(context),
+                                child: const Text(AppTexts.retry),
+                              ),
+                            ),
+                            SizedBox(height: space.sm),
+                            TextButton(
+                              key: const Key('server_error_home'),
+                              onPressed: () => context.go(AppRoutes.home),
+                              child: const Text(AppTexts.serverErrorBackHome),
+                            ),
+                            if (errorCode != null) ...<Widget>[
+                              SizedBox(height: space.xs),
+                              Text(
+                                AppTexts.serverErrorCode(errorCode),
+                                textAlign: TextAlign.center,
+                                style: text.caption.copyWith(
+                                  color: colors.textMuted,
+                                ),
+                              ),
+                            ],
+                          ],
                         ),
                       ),
                     ),
-                    SizedBox(height: space.lg),
-                    Semantics(
-                      header: true,
-                      child: Text(AppTexts.serverErrorTitle, style: text.h1),
-                    ),
-                    SizedBox(height: space.sm),
-                    Text(
-                      AppTexts.serverErrorMessage,
-                      style: text.small.copyWith(color: colors.textSecondary),
-                    ),
-                    SizedBox(height: space.lg),
-                    SizedBox(
-                      width: double.infinity,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: <Widget>[
-                          FilledButton(
-                            key: const Key('server_error_retry'),
-                            onPressed: () => _retry(context),
-                            child: const Text(AppTexts.retry),
-                          ),
-                          SizedBox(height: space.sm),
-                          TextButton(
-                            key: const Key('server_error_home'),
-                            onPressed: () => context.go(AppRoutes.home),
-                            child: const Text(AppTexts.serverErrorBackHome),
-                          ),
-                          if (errorCode != null) ...<Widget>[
-                            SizedBox(height: space.xs),
-                            Text(
-                              AppTexts.serverErrorCode(errorCode),
-                              textAlign: TextAlign.center,
-                              style: text.caption.copyWith(
-                                color: colors.textMuted,
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
+                  );
+                },
               ),
             ),
           ],

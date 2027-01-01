@@ -1459,7 +1459,7 @@ abstract final class AppTexts {
   static const String notifOffHint = 'Aktifkan notifikasi untuk memakai ini.';
   static const String serverErrorTitle = 'Ada yang belum berjalan';
   static const String serverErrorMessage =
-      'Bukan salahmu. Coba lagi sebentar, tugasmu aman.';
+      'Bukan salahmu. Coba lagi sebentar lagi, tugasmu aman.';
   static const String serverErrorBackHome = 'Kembali ke Beranda';
   static String serverErrorCode(String code) => 'Kode: $code';
 

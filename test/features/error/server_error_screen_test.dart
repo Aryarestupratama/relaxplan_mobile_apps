@@ -60,7 +60,7 @@ void main() {
 
     expect(find.text('Ada yang belum berjalan'), findsOneWidget);
     expect(
-      find.text('Bukan salahmu. Coba lagi sebentar, tugasmu aman.'),
+      find.text('Bukan salahmu. Coba lagi sebentar lagi, tugasmu aman.'),
       findsOneWidget,
     );
     expect(find.text('Coba lagi'), findsOneWidget);
