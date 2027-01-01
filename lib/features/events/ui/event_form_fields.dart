@@ -19,11 +19,6 @@ class EventTitleField extends StatelessWidget {
     final text = context.rbText;
     final space = context.rbSpace;
     final String? error = errorText;
-    final UnderlineInputBorder line = UnderlineInputBorder(
-      borderSide: BorderSide(
-        color: error == null ? colors.hairline : colors.danger,
-      ),
-    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -41,14 +36,9 @@ class EventTitleField extends StatelessWidget {
               hintStyle: text.h2.copyWith(color: colors.textMuted),
               filled: false,
               contentPadding: EdgeInsets.symmetric(vertical: space.sm),
-              border: line,
-              enabledBorder: line,
-              focusedBorder: UnderlineInputBorder(
-                borderSide: BorderSide(
-                  color: error == null ? colors.primary : colors.danger,
-                  width: RbSize.borderWidthSelected,
-                ),
-              ),
+              border: InputBorder.none,
+              enabledBorder: InputBorder.none,
+              focusedBorder: InputBorder.none,
             ),
           ),
         ),
@@ -91,7 +81,10 @@ class EventFormRow extends StatelessWidget {
     required this.onTap,
     this.value,
     this.trailing,
+    this.divider = true,
   });
+
+  final bool divider;
 
   final IconData icon;
   final String label;
@@ -113,8 +106,11 @@ class EventFormRow extends StatelessWidget {
           constraints: const BoxConstraints(
             minHeight: RbSize.settingsRowHeight,
           ),
+          padding: EdgeInsets.symmetric(horizontal: space.md),
           decoration: BoxDecoration(
-            border: Border(bottom: BorderSide(color: colors.hairline)),
+            border: divider
+                ? Border(bottom: BorderSide(color: colors.hairline))
+                : null,
           ),
           child: Row(
             children: <Widget>[
@@ -146,7 +142,79 @@ class EventFormRow extends StatelessWidget {
   }
 }
 
-/// Kotak catatan dengan judul berikon dan keterangan di bawahnya.
+/// Kartu putih pada form acara.
+class EventFormCard extends StatelessWidget {
+  const EventFormCard({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Material(
+    color: context.rbColors.card,
+    borderRadius: RbRadius.card,
+    clipBehavior: Clip.antiAlias,
+    child: child,
+  );
+}
+
+/// Pilihan pengingat selebar setengah kartu; terpilih = `soft` dan centang.
+class EventOffsetChip extends StatelessWidget {
+  const EventOffsetChip({
+    super.key,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.rbColors;
+    final space = context.rbSpace;
+
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: Material(
+        color: selected ? colors.soft : colors.pageBg,
+        borderRadius: RbRadius.input,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: RbRadius.input,
+          child: Container(
+            constraints: const BoxConstraints(minHeight: RbSize.touchTarget),
+            padding: EdgeInsets.all(space.xs),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: <Widget>[
+                if (selected) ...<Widget>[
+                  Icon(
+                    RbIcons.check,
+                    size: RbSize.iconSmall,
+                    color: colors.primary,
+                  ),
+                  SizedBox(width: space.xs),
+                ],
+                Flexible(
+                  child: Text(
+                    label,
+                    textAlign: TextAlign.center,
+                    style: context.rbText.small,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Catatan dalam kotak berlatar abu dengan keterangan di bawahnya.
 class EventNoteField extends StatelessWidget {
   const EventNoteField({super.key, required this.controller});
 
@@ -166,16 +234,9 @@ class EventNoteField extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         ExcludeSemantics(
-          child: Row(
-            children: <Widget>[
-              Icon(
-                RbIcons.terms,
-                size: RbSize.iconSmall,
-                color: colors.primary,
-              ),
-              SizedBox(width: space.sm),
-              Text(AppTexts.eventNoteTitle, style: text.body),
-            ],
+          child: Text(
+            AppTexts.eventNoteTitle,
+            style: text.body.copyWith(fontWeight: FontWeight.w600),
           ),
         ),
         SizedBox(height: space.sm),
@@ -184,13 +245,14 @@ class EventNoteField extends StatelessWidget {
           child: TextField(
             key: const Key('event_note'),
             controller: controller,
-            minLines: 3,
+            minLines: 2,
             maxLines: 6,
             style: text.body,
             decoration: InputDecoration(
               hintText: AppTexts.eventNoteHint,
               hintStyle: text.body.copyWith(color: colors.textMuted),
-              filled: false,
+              filled: true,
+              fillColor: colors.pageBg,
               contentPadding: EdgeInsets.all(space.md),
               enabledBorder: border,
               focusedBorder: border.copyWith(

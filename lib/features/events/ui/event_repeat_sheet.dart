@@ -161,19 +161,23 @@ class _RepeatSheetState extends State<_RepeatSheet> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
-                _Option(
-                  key: const Key('repeat_none'),
-                  label: AppTexts.eventRepeatNone,
-                  selected: current == null,
-                  onTap: () => _setFreq(null),
+                _Group(
+                  children: <Widget>[
+                    _Option(
+                      key: const Key('repeat_none'),
+                      label: AppTexts.eventRepeatNone,
+                      selected: current == null,
+                      onTap: () => _setFreq(null),
+                    ),
+                    for (final RepeatFreq freq in RepeatFreq.values)
+                      _Option(
+                        key: Key('repeat_${freq.name}'),
+                        label: RepeatField.freqLabel(freq),
+                        selected: current?.freq == freq,
+                        onTap: () => _setFreq(freq),
+                      ),
+                  ],
                 ),
-                for (final RepeatFreq freq in RepeatFreq.values)
-                  _Option(
-                    key: Key('repeat_${freq.name}'),
-                    label: RepeatField.freqLabel(freq),
-                    selected: current?.freq == freq,
-                    onTap: () => _setFreq(freq),
-                  ),
                 if (current != null &&
                     current.freq == RepeatFreq.weekly) ...<Widget>[
                   SizedBox(height: space.md),
@@ -185,20 +189,34 @@ class _RepeatSheetState extends State<_RepeatSheet> {
                   SizedBox(height: space.md),
                   Text(AppTexts.repeatEndLabel, style: text.small),
                   SizedBox(height: space.xs),
-                  _Option(
-                    key: const Key('repeat_end_never'),
-                    label: AppTexts.repeatEndNever,
-                    selected: !current.isBounded,
-                    onTap: () => _setEnd(current),
-                  ),
-                  _Option(
-                    key: const Key('repeat_end_date'),
-                    label: AppTexts.repeatEndDate,
-                    selected: until != null,
-                    onTap: () => _setEnd(
-                      current,
-                      until: until ?? _defaultUntil(current),
-                    ),
+                  _Group(
+                    children: <Widget>[
+                      _Option(
+                        key: const Key('repeat_end_never'),
+                        label: AppTexts.repeatEndNever,
+                        selected: !current.isBounded,
+                        onTap: () => _setEnd(current),
+                      ),
+                      _Option(
+                        key: const Key('repeat_end_date'),
+                        label: AppTexts.repeatEndDate,
+                        selected: until != null,
+                        chevron: true,
+                        onTap: () => _setEnd(
+                          current,
+                          until: until ?? _defaultUntil(current),
+                        ),
+                      ),
+                      _Option(
+                        key: const Key('repeat_end_count'),
+                        label: AppTexts.repeatEndCount,
+                        selected: until == null && count != null,
+                        onTap: () => _setEnd(
+                          current,
+                          count: count ?? AppConstants.repeatCountDefault,
+                        ),
+                      ),
+                    ],
                   ),
                   if (until != null)
                     Padding(
@@ -215,15 +233,6 @@ class _RepeatSheetState extends State<_RepeatSheet> {
                         ),
                       ),
                     ),
-                  _Option(
-                    key: const Key('repeat_end_count'),
-                    label: AppTexts.repeatEndCount,
-                    selected: until == null && count != null,
-                    onTap: () => _setEnd(
-                      current,
-                      count: count ?? AppConstants.repeatCountDefault,
-                    ),
-                  ),
                   if (until == null && count != null)
                     StepperRow(
                       keyPrefix: 'repeat_count',
@@ -245,7 +254,6 @@ class _RepeatSheetState extends State<_RepeatSheet> {
             ),
           ),
         ),
-        Divider(height: RbSize.borderWidth, color: colors.hairline),
         SafeArea(
           top: false,
           child: Padding(
@@ -255,6 +263,10 @@ class _RepeatSheetState extends State<_RepeatSheet> {
             ),
             child: FilledButton(
               key: const Key('repeat_done'),
+              style: FilledButton.styleFrom(
+                minimumSize: const Size.fromHeight(RbSize.touchTarget),
+                shape: const StadiumBorder(),
+              ),
               onPressed: () => Navigator.of(context).pop((rule: _rule)),
               child: const Text(AppTexts.repeatDone),
             ),
@@ -293,19 +305,18 @@ class _RepeatSheetState extends State<_RepeatSheet> {
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: days.contains(day) ? colors.soft : null,
-                        border: Border.all(
-                          color: days.contains(day)
-                              ? colors.primary
-                              : colors.hairline,
-                        ),
+                        color: days.contains(day)
+                            ? colors.primary
+                            : colors.pageBg,
                       ),
                       child: FittedBox(
                         fit: BoxFit.scaleDown,
                         child: Text(
                           AppTexts.repeatWeekdayShort[day - 1],
                           style: context.rbText.caption.copyWith(
-                            color: colors.primary,
+                            color: days.contains(day)
+                                ? colors.onPrimary
+                                : colors.primary,
                           ),
                         ),
                       ),
@@ -320,6 +331,21 @@ class _RepeatSheetState extends State<_RepeatSheet> {
   }
 }
 
+/// Kotak abu berisi deretan pilihan.
+class _Group extends StatelessWidget {
+  const _Group({required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Material(
+    color: context.rbColors.pageBg,
+    borderRadius: RbRadius.card,
+    clipBehavior: Clip.antiAlias,
+    child: Column(children: children),
+  );
+}
+
 /// Baris pilihan: yang terpilih berlatar `soft` dan bercentang.
 class _Option extends StatelessWidget {
   const _Option({
@@ -327,34 +353,30 @@ class _Option extends StatelessWidget {
     required this.label,
     required this.selected,
     required this.onTap,
+    this.chevron = false,
   });
 
   final String label;
   final bool selected;
   final VoidCallback onTap;
 
+  /// Panah pada pilihan yang membuka isian lanjutan.
+  final bool chevron;
+
   @override
   Widget build(BuildContext context) {
     final colors = context.rbColors;
-    final space = context.rbSpace;
 
     return Semantics(
       button: true,
       selected: selected,
       child: Material(
         color: selected ? colors.soft : Colors.transparent,
-        borderRadius: selected ? RbRadius.input : null,
         child: InkWell(
           onTap: onTap,
-          borderRadius: RbRadius.input,
           child: Container(
             constraints: const BoxConstraints(minHeight: RbSize.touchTarget),
-            padding: EdgeInsets.symmetric(horizontal: space.md),
-            decoration: selected
-                ? null
-                : BoxDecoration(
-                    border: Border(bottom: BorderSide(color: colors.hairline)),
-                  ),
+            padding: EdgeInsets.symmetric(horizontal: context.rbSpace.md),
             child: Row(
               children: <Widget>[
                 Expanded(
@@ -365,9 +387,9 @@ class _Option extends StatelessWidget {
                     ),
                   ),
                 ),
-                if (selected)
+                if (selected || chevron)
                   Icon(
-                    RbIcons.check,
+                    selected ? RbIcons.check : RbIcons.chevronRight,
                     size: RbSize.iconSmall,
                     color: colors.primary,
                   ),
