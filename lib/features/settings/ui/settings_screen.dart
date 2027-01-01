@@ -32,6 +32,7 @@ import 'package:relaxplan/shared/widgets/error_alert.dart';
 import 'package:relaxplan/shared/widgets/settings_group.dart';
 import 'package:relaxplan/shared/widgets/settings_tile.dart';
 import 'package:relaxplan/shared/widgets/snack.dart';
+import 'package:relaxplan/shared/widgets/soft_panel.dart';
 import 'package:relaxplan/shared/widgets/staggered.dart';
 
 /// Pengaturan (SCR-P18, FR-P051), bagian Fase 1: profil (hanya baca),
@@ -135,14 +136,10 @@ class SettingsScreen extends ConsumerWidget {
     final AsyncValue<SettingsRow> settings = ref.watch(settingsProvider);
     final SessionState session = ref.watch(sessionControllerProvider);
     final bool? notificationsOn = ref.watch(notificationsEnabledProvider).value;
-    final Widget divider = Divider(
-      height: RbSize.borderWidth,
-      thickness: RbSize.borderWidth,
-      color: colors.hairline,
-    );
 
     return Scaffold(
-      appBar: AppBar(),
+      backgroundColor: context.rbColors.surfaceAlt,
+      appBar: AppBar(backgroundColor: context.rbColors.surfaceAlt),
       body: SafeArea(
         child: settings.when(
           loading: () => const SizedBox.shrink(),
@@ -163,12 +160,11 @@ class SettingsScreen extends ConsumerWidget {
                 children: <Widget>[
                   Semantics(
                     header: true,
-                    child: Text(AppTexts.settingsTitle, style: text.h1),
+                    child: Text(AppTexts.settingsTitle, style: text.h2),
                   ),
                   SizedBox(height: space.lg),
                   if (session is SignedIn) ...<Widget>[
-                    ProfileCard(profile: session.profile),
-                    divider,
+                    SoftPanel(child: ProfileCard(profile: session.profile)),
                     SizedBox(height: space.lg),
                   ],
                   SettingsGroup(
@@ -355,8 +351,6 @@ class SettingsScreen extends ConsumerWidget {
                     ),
                     SizedBox(height: space.sm),
                   ],
-                  divider,
-                  SizedBox(height: space.xs),
                   Center(
                     child: TextButton.icon(
                       key: const Key('settings_delete_account'),

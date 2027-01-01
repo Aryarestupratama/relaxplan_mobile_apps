@@ -6,6 +6,8 @@ import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_colors.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
+import 'package:relaxplan/core/theme/rb_radius.dart';
+import 'package:relaxplan/core/theme/rb_shadow.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/core/theme/rb_theme_id.dart';
 import 'package:relaxplan/features/settings/state/settings_providers.dart';
@@ -13,6 +15,7 @@ import 'package:relaxplan/features/settings/state/theme_labels.dart';
 import 'package:relaxplan/features/settings/state/theme_providers.dart';
 import 'package:relaxplan/shared/widgets/app_chip.dart';
 import 'package:relaxplan/shared/widgets/snack.dart';
+import 'package:relaxplan/shared/widgets/soft_panel.dart';
 
 /// Tema (SCR-P48, mockup 37): pratinjau dan enam pilihan warna. Memilih hanya
 /// mengubah kartu pratinjau; "Terapkan tema" menyimpan dan menyinkronkan
@@ -52,9 +55,13 @@ class _ThemeScreenState extends ConsumerState<ThemeScreen> {
     final text = context.rbText;
     final RbThemeId active = ref.watch(activeThemeProvider);
     final RbThemeId selected = _choice ?? active;
+    // Dua kolom (mockup 37); satu kolom saat teks diperbesar.
+    final int columns = MediaQuery.textScalerOf(context).scale(1) > 1.3 ? 1 : 2;
+    const List<RbThemeId> options = RbThemeId.values;
 
     return Scaffold(
-      appBar: AppBar(),
+      backgroundColor: context.rbColors.surfaceAlt,
+      appBar: AppBar(backgroundColor: context.rbColors.surfaceAlt),
       body: SafeArea(
         child: Column(
           children: <Widget>[
@@ -64,42 +71,56 @@ class _ThemeScreenState extends ConsumerState<ThemeScreen> {
                 children: <Widget>[
                   Semantics(
                     header: true,
-                    child: Text(AppTexts.themeTitle, style: text.h1),
+                    child: Text(AppTexts.themeTitle, style: text.h2),
                   ),
                   SizedBox(height: space.lg),
-                  _Preview(theme: selected),
-                  SizedBox(height: space.lg),
-                  for (final RbThemeId option in RbThemeId.values) ...<Widget>[
-                    _ThemeOption(
-                      theme: option,
-                      label: themeLabel(option),
-                      selected: option == selected,
-                      onTap: () => setState(() => _choice = option),
-                    ),
-                    if (option != RbThemeId.values.last)
-                      Divider(
-                        height: RbSize.borderWidth,
-                        thickness: RbSize.borderWidth,
-                        indent: RbSize.checkbox + space.md,
-                        color: context.rbColors.hairline,
+                  SoftPanel(
+                    padding: EdgeInsets.all(space.lg),
+                    child: _Preview(theme: selected),
+                  ),
+                  SizedBox(height: space.md),
+                  for (int i = 0; i < options.length; i += columns) ...<Widget>[
+                    if (i > 0) SizedBox(height: space.sm),
+                    IntrinsicHeight(
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        spacing: space.sm,
+                        children: <Widget>[
+                          for (int j = i; j < i + columns; j++)
+                            Expanded(
+                              child: j < options.length
+                                  ? _ThemeOption(
+                                      theme: options[j],
+                                      label: themeLabel(options[j]),
+                                      selected: options[j] == selected,
+                                      onTap: () =>
+                                          setState(() => _choice = options[j]),
+                                    )
+                                  : const SizedBox.shrink(),
+                            ),
+                        ],
                       ),
+                    ),
                   ],
                 ],
               ),
-            ),
-            Divider(
-              height: RbSize.borderWidth,
-              thickness: RbSize.borderWidth,
-              color: context.rbColors.hairline,
             ),
             Padding(
               padding: EdgeInsets.all(space.screenPadding),
               child: SizedBox(
                 width: double.infinity,
-                child: FilledButton(
-                  key: const Key('theme_apply'),
-                  onPressed: _saving ? null : () => unawaited(_apply(selected)),
-                  child: const Text(AppTexts.themeApply),
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    borderRadius: RbRadius.pill,
+                    boxShadow: RbShadow.panel(context.rbColors),
+                  ),
+                  child: FilledButton(
+                    key: const Key('theme_apply'),
+                    onPressed: _saving
+                        ? null
+                        : () => unawaited(_apply(selected)),
+                    child: const Text(AppTexts.themeApply),
+                  ),
                 ),
               ),
             ),
@@ -136,21 +157,29 @@ class _Preview extends StatelessWidget {
           children: <Widget>[
             ExcludeSemantics(
               child: Container(
-                width: RbSize.checkbox,
-                height: RbSize.checkbox,
+                width: RbSize.iconSmall,
+                height: RbSize.iconSmall,
                 decoration: BoxDecoration(
                   color: palette.primary,
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
                   RbIcons.check,
-                  size: RbSize.iconStatus,
+                  size: RbSize.iconTiny,
                   color: palette.onPrimary,
                 ),
               ),
             ),
             SizedBox(width: space.sm),
-            Expanded(child: Text(AppTexts.themePreviewTask, style: text.body)),
+            Expanded(
+              child: Text(
+                AppTexts.themePreviewTask,
+                style: text.small.copyWith(
+                  color: colors.text,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
             SizedBox(width: space.sm),
             AppChip(
               label: AppTexts.themePreviewChip,
@@ -174,7 +203,8 @@ class _Preview extends StatelessWidget {
   }
 }
 
-/// Satu pilihan tema: titik warna, nama, dan centang bila terpilih.
+/// Kartu satu pilihan tema: dua titik warna, nama, dan bila terpilih tepi
+/// serta centang.
 class _ThemeOption extends StatelessWidget {
   const _ThemeOption({
     required this.theme,
@@ -193,6 +223,13 @@ class _ThemeOption extends StatelessWidget {
     final colors = context.rbColors;
     final text = context.rbText;
     final space = context.rbSpace;
+    final RbColors palette = RbColors.of(theme);
+
+    Widget dot(Color color) => Container(
+      width: RbSize.iconSmall,
+      height: RbSize.iconSmall,
+      decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+    );
 
     return Semantics(
       button: true,
@@ -201,39 +238,65 @@ class _ThemeOption extends StatelessWidget {
       label: label,
       excludeSemantics: true,
       onTap: onTap,
-      child: InkWell(
-        key: Key('theme_option_${theme.id}'),
-        onTap: onTap,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(
-            minHeight: RbSize.settingsRowHeight,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: RbRadius.group,
+          boxShadow: RbShadow.card(colors),
+        ),
+        child: Material(
+          color: colors.card,
+          shape: RoundedRectangleBorder(
+            borderRadius: RbRadius.group,
+            side: BorderSide(
+              color: selected ? colors.primary : Colors.transparent,
+              width: RbSize.borderWidthSelected,
+            ),
           ),
-          child: Row(
-            children: <Widget>[
-              Container(
-                width: RbSize.checkbox,
-                height: RbSize.checkbox,
-                decoration: BoxDecoration(
-                  color: RbColors.of(theme).primary,
-                  shape: BoxShape.circle,
-                ),
-              ),
-              SizedBox(width: space.md),
-              Expanded(
-                child: Text(
-                  label,
-                  style: text.body.copyWith(
-                    fontWeight: selected ? FontWeight.w700 : null,
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            key: Key('theme_option_${theme.id}'),
+            onTap: onTap,
+            child: Padding(
+              padding: EdgeInsets.all(space.md),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Row(
+                    children: <Widget>[
+                      dot(palette.primary),
+                      SizedBox(width: space.xs),
+                      dot(palette.soft),
+                      const Spacer(),
+                      // Tempatnya selalu ada agar tinggi kartu tetap.
+                      Visibility.maintain(
+                        visible: selected,
+                        child: Container(
+                          width: RbSize.iconSmall,
+                          height: RbSize.iconSmall,
+                          decoration: BoxDecoration(
+                            color: colors.primary,
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            RbIcons.check,
+                            size: RbSize.iconTiny,
+                            color: colors.onPrimary,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                ),
+                  SizedBox(height: space.lg),
+                  Text(
+                    label,
+                    style: text.small.copyWith(
+                      color: colors.text,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
               ),
-              if (selected)
-                Icon(
-                  RbIcons.check,
-                  size: RbSize.iconSmall,
-                  color: colors.primary,
-                ),
-            ],
+            ),
           ),
         ),
       ),

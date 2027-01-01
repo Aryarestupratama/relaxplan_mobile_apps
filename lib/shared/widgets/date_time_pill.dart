@@ -18,6 +18,7 @@ class DateTimePill extends StatelessWidget {
     this.showChevron = true,
     this.fieldStyle = false,
     this.showIcon = true,
+    this.soft = false,
   });
 
   final IconData icon;
@@ -45,6 +46,9 @@ class DateTimePill extends StatelessWidget {
   /// Ikon di depan nilai (mockup 38 tidak memakainya).
   final bool showIcon;
 
+  /// Latar abu muda tanpa garis tepi (mockup 38).
+  final bool soft;
+
   @override
   Widget build(BuildContext context) {
     final colors = context.rbColors;
@@ -56,7 +60,9 @@ class DateTimePill extends StatelessWidget {
     final BorderRadius radius = fieldStyle ? RbRadius.input : RbRadius.pill;
     final Widget valueText = Text(
       shown ?? hint,
-      style: text.body.copyWith(color: shown == null ? colors.textMuted : ink),
+      style: (soft ? text.small : text.body).copyWith(
+        color: shown == null ? colors.textMuted : ink,
+      ),
     );
 
     return Semantics(
@@ -73,10 +79,13 @@ class DateTimePill extends StatelessWidget {
           padding: EdgeInsets.symmetric(horizontal: space.lg),
           decoration: BoxDecoration(
             borderRadius: radius,
-            border: Border.all(
-              color: enabled ? colors.inputBorder : colors.border,
-              width: RbSize.borderWidth,
-            ),
+            color: soft ? colors.surfaceAlt : null,
+            border: soft
+                ? null
+                : Border.all(
+                    color: enabled ? colors.inputBorder : colors.border,
+                    width: RbSize.borderWidth,
+                  ),
           ),
           child: fieldStyle
               ? Row(

@@ -55,12 +55,15 @@ class SleepReminderCard extends StatelessWidget {
         ?captionText,
         ?previewText,
         ?descriptionText,
-      ].join(' · ');
+      ].join('. ').replaceAll('..', '.');
       return MergeSemantics(
         child: InkWell(
           onTap: () => onChanged(!value),
           child: Padding(
-            padding: EdgeInsets.symmetric(vertical: space.md),
+            padding: EdgeInsets.symmetric(
+              horizontal: space.lg,
+              vertical: space.md,
+            ),
             child: Row(
               spacing: space.sm,
               children: <Widget>[
@@ -70,12 +73,15 @@ class SleepReminderCard extends StatelessWidget {
                     children: <Widget>[
                       Text(
                         title,
-                        style: text.body.copyWith(fontWeight: FontWeight.w700),
+                        style: text.small.copyWith(
+                          color: colors.text,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                       if (below.isNotEmpty)
                         Text(
                           below,
-                          style: text.small.copyWith(
+                          style: text.caption.copyWith(
                             color: colors.textSecondary,
                           ),
                         ),

@@ -43,7 +43,7 @@ class ProfileCard extends StatelessWidget {
         key: const Key('profile_edit'),
         onTap: onEdit,
         child: Padding(
-          padding: EdgeInsets.symmetric(vertical: space.md),
+          padding: EdgeInsets.all(space.lg),
           child: Row(
             children: <Widget>[
               Container(
@@ -72,10 +72,17 @@ class ProfileCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    if (name.isNotEmpty) Text(name, style: text.h3),
+                    if (name.isNotEmpty)
+                      Text(
+                        name,
+                        style: text.small.copyWith(
+                          color: colors.text,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
                     Text(
                       profile.email,
-                      style: text.small.copyWith(color: colors.textSecondary),
+                      style: text.caption.copyWith(color: colors.textSecondary),
                     ),
                   ],
                 ),

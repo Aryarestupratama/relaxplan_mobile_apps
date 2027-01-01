@@ -8,6 +8,7 @@ import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/features/settings/state/settings_choices.dart';
 import 'package:relaxplan/features/settings/ui/bedtime_picker.dart';
 import 'package:relaxplan/shared/widgets/date_time_pill.dart';
+import 'package:relaxplan/shared/widgets/soft_panel.dart';
 
 /// Jam tidur dan target tidur (FR-P025): satu pil jam dan satu stepper
 /// setengah jam, dipakai Pengaturan tidur (SCR-P31). Penyiapan (SCR-P07)
@@ -72,8 +73,13 @@ class SleepTimingCard extends StatelessWidget {
       color: colors.hairline,
     );
 
+    final TextStyle label = text.small.copyWith(
+      color: colors.text,
+      fontWeight: FontWeight.w600,
+    );
+
     Widget row(Widget child) => Padding(
-      padding: EdgeInsets.symmetric(vertical: space.sm),
+      padding: EdgeInsets.symmetric(horizontal: space.lg, vertical: space.sm),
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: RbSize.touchTarget),
         child: child,
@@ -84,7 +90,10 @@ class SleepTimingCard extends StatelessWidget {
         IconButton.outlined(
           key: Key('sleep_target_$suffix'),
           tooltip: tooltip,
-          style: IconButton.styleFrom(side: BorderSide(color: colors.hairline)),
+          style: IconButton.styleFrom(
+            side: BorderSide.none,
+            backgroundColor: colors.surfaceAlt,
+          ),
           constraints: const BoxConstraints(
             minWidth: RbSize.touchTarget,
             minHeight: RbSize.touchTarget,
@@ -103,112 +112,116 @@ class SleepTimingCard extends StatelessWidget {
             style: text.caption.copyWith(color: colors.textSecondary),
           ),
         ),
-        row(
-          Row(
-            spacing: space.sm,
+        SizedBox(height: space.sm),
+        SoftPanel(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              Expanded(
-                child: Text(AppTexts.sleepBedtimeLabel, style: text.body),
+              row(
+                Row(
+                  spacing: space.sm,
+                  children: <Widget>[
+                    Expanded(
+                      child: Text(AppTexts.sleepBedtimeLabel, style: label),
+                    ),
+                    DateTimePill(
+                      key: const Key('sleep_bedtime_pill'),
+                      icon: RbIcons.sleep,
+                      showIcon: false,
+                      soft: true,
+                      hint: AppTexts.sleepBedtimeHint,
+                      value: AppTexts.clockText(bedtime),
+                      semanticsLabel: AppTexts.sleepBedtimeLabel,
+                      onTap: () => unawaited(_pickBedtime(context)),
+                    ),
+                  ],
+                ),
               ),
-              DateTimePill(
-                key: const Key('sleep_bedtime_pill'),
-                icon: RbIcons.sleep,
-                showIcon: false,
-                hint: AppTexts.sleepBedtimeHint,
-                value: AppTexts.clockText(bedtime),
-                semanticsLabel: AppTexts.sleepBedtimeLabel,
-                onTap: () => unawaited(_pickBedtime(context)),
+              divider,
+              row(
+                Row(
+                  spacing: space.sm,
+                  children: <Widget>[
+                    Expanded(
+                      child: Text(AppTexts.sleepTargetLabel, style: label),
+                    ),
+                    step(
+                      'decrease',
+                      RbIcons.minus,
+                      AppTexts.settingsFocusDecrease(AppTexts.sleepTargetLabel),
+                      -SettingsChoices.sleepTargetStep,
+                    ),
+                    Text(
+                      AppTexts.sleepTargetValue(targetMinutes),
+                      key: const Key('sleep_target_value'),
+                      style: label,
+                    ),
+                    step(
+                      'increase',
+                      RbIcons.add,
+                      AppTexts.settingsFocusIncrease(AppTexts.sleepTargetLabel),
+                      SettingsChoices.sleepTargetStep,
+                    ),
+                  ],
+                ),
               ),
-            ],
-          ),
-        ),
-        divider,
-        row(
-          Row(
-            spacing: space.sm,
-            children: <Widget>[
-              Expanded(
-                child: Text(AppTexts.sleepTargetLabel, style: text.body),
-              ),
-              step(
-                'decrease',
-                RbIcons.minus,
-                AppTexts.settingsFocusDecrease(AppTexts.sleepTargetLabel),
-                -SettingsChoices.sleepTargetStep,
-              ),
-              Text(
-                AppTexts.sleepTargetValue(targetMinutes),
-                key: const Key('sleep_target_value'),
-                style: text.body,
-              ),
-              step(
-                'increase',
-                RbIcons.add,
-                AppTexts.settingsFocusIncrease(AppTexts.sleepTargetLabel),
-                SettingsChoices.sleepTargetStep,
-              ),
-            ],
-          ),
-        ),
-        divider,
-        if (wake != null) ...<Widget>[
-          MergeSemantics(
-            child: row(
-              Row(
-                spacing: space.sm,
-                children: <Widget>[
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+              divider,
+              if (wake != null) ...<Widget>[
+                MergeSemantics(
+                  child: row(
+                    Row(
+                      spacing: space.sm,
                       children: <Widget>[
-                        Text(
-                          AppTexts.sleepWakeLabel,
-                          style: text.body.copyWith(
-                            fontWeight: FontWeight.w700,
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: <Widget>[
+                              Text(AppTexts.sleepWakeLabel, style: label),
+                              Text(
+                                AppTexts.sleepWakeHint,
+                                style: text.caption.copyWith(
+                                  color: colors.textSecondary,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                         Text(
-                          AppTexts.sleepWakeHint,
-                          style: text.small.copyWith(
+                          AppTexts.clockText(wake),
+                          key: const Key('sleep_wake_time'),
+                          style: label,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                divider,
+              ],
+              if (onWeekendTap != null)
+                InkWell(
+                  key: const Key('sleep_weekend_row'),
+                  onTap: onWeekendTap,
+                  child: row(
+                    Row(
+                      spacing: space.sm,
+                      children: <Widget>[
+                        Expanded(
+                          child: Text(AppTexts.sleepWeekendRow, style: label),
+                        ),
+                        ExcludeSemantics(
+                          child: Icon(
+                            RbIcons.chevronRight,
+                            size: RbSize.iconSmall,
                             color: colors.textSecondary,
                           ),
                         ),
                       ],
                     ),
                   ),
-                  Text(
-                    AppTexts.clockText(wake),
-                    key: const Key('sleep_wake_time'),
-                    style: text.body,
-                  ),
-                ],
-              ),
-            ),
+                ),
+            ],
           ),
-          divider,
-        ],
-        if (onWeekendTap != null)
-          InkWell(
-            key: const Key('sleep_weekend_row'),
-            onTap: onWeekendTap,
-            child: row(
-              Row(
-                spacing: space.sm,
-                children: <Widget>[
-                  Expanded(
-                    child: Text(AppTexts.sleepWeekendRow, style: text.body),
-                  ),
-                  ExcludeSemantics(
-                    child: Icon(
-                      RbIcons.chevronRight,
-                      size: RbSize.iconSmall,
-                      color: colors.textSecondary,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
+        ),
       ],
     );
   }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
+import 'package:relaxplan/shared/widgets/soft_panel.dart';
 import 'package:relaxplan/shared/widgets/surface_card.dart';
 
 /// Kelompok pengaturan (CMP-P13): label keterangan di atas, lalu kartu putih
@@ -16,7 +17,7 @@ class SettingsGroup extends StatelessWidget {
   final String label;
   final List<Widget> rows;
 
-  /// Tanpa kartu; baris langsung di latar dengan garis tipis (mockup 36).
+  /// Panel putih berbayang tanpa garis tepi (mockup 36).
   final bool plain;
 
   @override
@@ -54,7 +55,7 @@ class SettingsGroup extends StatelessWidget {
           ),
         ),
         if (plain)
-          Column(children: children)
+          SoftPanel(child: Column(children: children))
         else
           SurfaceCard(
             padding: EdgeInsets.zero,

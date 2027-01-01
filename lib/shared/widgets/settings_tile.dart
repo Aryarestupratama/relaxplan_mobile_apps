@@ -72,7 +72,7 @@ class SettingsTile extends StatelessWidget {
       constraints: const BoxConstraints(minHeight: RbSize.settingsRowHeight),
       child: Padding(
         padding: EdgeInsets.symmetric(
-          horizontal: plain ? 0 : space.cardPadding,
+          horizontal: space.cardPadding,
           vertical: space.sm,
         ),
         child: Row(
@@ -95,11 +95,21 @@ class SettingsTile extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  Text(title, style: text.body.copyWith(color: accent)),
+                  Text(
+                    title,
+                    style: plain
+                        ? text.small.copyWith(
+                            color: danger ? accent : colors.text,
+                            fontWeight: FontWeight.w600,
+                          )
+                        : text.body.copyWith(color: accent),
+                  ),
                   if (below != null)
                     Text(
                       below,
-                      style: text.small.copyWith(color: colors.textSecondary),
+                      style: (plain ? text.caption : text.small).copyWith(
+                        color: colors.textSecondary,
+                      ),
                     ),
                 ],
               ),
@@ -127,7 +137,9 @@ class SettingsTile extends StatelessWidget {
                       child: Text(
                         side,
                         textAlign: TextAlign.end,
-                        style: text.small.copyWith(color: colors.textSecondary),
+                        style: text.caption.copyWith(
+                          color: colors.textSecondary,
+                        ),
                       ),
                     ),
                   ],
