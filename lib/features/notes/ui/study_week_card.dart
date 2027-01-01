@@ -30,12 +30,18 @@ class StudyWeekCard extends StatelessWidget {
             Expanded(
               child: Semantics(
                 header: true,
-                child: Text(AppTexts.trackerWeekTitle, style: text.h3),
+                child: Text(
+                  AppTexts.trackerWeekTitle,
+                  style: text.small.copyWith(
+                    color: colors.text,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
               ),
             ),
             Text(
               TrackerLabels.weekRange(tracker.weekStart, tracker.weekEnd),
-              style: text.small.copyWith(color: colors.textSecondary),
+              style: text.caption.copyWith(color: colors.textSecondary),
             ),
           ],
         ),
@@ -51,7 +57,7 @@ class StudyWeekCard extends StatelessWidget {
           studied == 0
               ? AppTexts.trackerDaysNone
               : AppTexts.trackerDaysSummary(studied),
-          style: text.small.copyWith(color: colors.textSecondary),
+          style: text.caption.copyWith(color: colors.textSecondary),
         ),
       ],
     );
@@ -71,7 +77,7 @@ class _DayCell extends StatelessWidget {
     final DateTime date = FloatingTime.parseDate(day.date) ?? DateTime.now();
     final Color background = day.isToday || day.studied
         ? colors.soft
-        : colors.card;
+        : colors.surfaceAlt;
     return Semantics(
       label: AppTexts.trackerDaySemantics(
         TrackerLabels.fullDate(date),
@@ -96,11 +102,7 @@ class _DayCell extends StatelessWidget {
               shape: BoxShape.circle,
               color: background,
               border: Border.all(
-                color: day.isToday
-                    ? colors.primary
-                    : day.studied
-                    ? background
-                    : colors.border,
+                color: day.isToday ? colors.primary : background,
                 width: RbSize.borderWidth,
               ),
             ),

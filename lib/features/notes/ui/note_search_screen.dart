@@ -8,6 +8,8 @@ import 'package:relaxplan/core/router/app_routes.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
+import 'package:relaxplan/core/theme/rb_radius.dart';
+import 'package:relaxplan/core/theme/rb_shadow.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/features/categories/state/category_providers.dart';
 import 'package:relaxplan/features/notes/state/note_groups.dart';
@@ -20,6 +22,7 @@ import 'package:relaxplan/features/search/ui/search_widgets.dart';
 import 'package:relaxplan/features/tasks/state/task_providers.dart';
 import 'package:relaxplan/features/tasks/ui/task_labels.dart';
 import 'package:relaxplan/shared/widgets/empty_state.dart';
+import 'package:relaxplan/shared/widgets/soft_panel.dart';
 
 /// Pencarian dari tab Catatan (mockup Pencarian Catatan): topik atau judul
 /// tugas terhubung. Lokal saja; pencarian terakhir dipakai bersama layar
@@ -48,11 +51,40 @@ class _NoteSearchScreenState extends ConsumerState<NoteSearchScreen> {
 
   void _remember() => ref.read(recentSearchesProvider.notifier).add(_query);
 
+  /// Catatan yang cocok; null selama kata kunci kosong atau data belum ada.
+  List<Note>? _matches() {
+    if (TaskSearch.terms(_query).isEmpty) {
+      return null;
+    }
+    final AsyncValue<List<Note>> notes = ref.watch(notesProvider);
+    if (notes.hasError || !notes.hasValue) {
+      return null;
+    }
+    final List<Task> tasks = ref.watch(tasksProvider).value ?? const <Task>[];
+    return <Note>[
+      for (final NoteGroup group in groupNotes(
+        notes.requireValue,
+        taskTitles: <String, String>{for (final Task t in tasks) t.id: t.title},
+        query: _query,
+      ))
+        ...group.notes,
+    ];
+  }
+
+  OutlineInputBorder _fieldBorder(double width) => OutlineInputBorder(
+    borderRadius: RbRadius.pill,
+    borderSide: BorderSide(color: context.rbColors.inputBorder, width: width),
+  );
+
   @override
   Widget build(BuildContext context) {
     final space = context.rbSpace;
+    final colors = context.rbColors;
+    final List<Note>? found = _matches();
+    // Latar abu hanya saat ada hasil (mockup Pencarian Catatan).
+    final bool hasResults = found != null && found.isNotEmpty;
     return Scaffold(
-      backgroundColor: context.rbColors.card,
+      backgroundColor: hasResults ? colors.surfaceAlt : colors.card,
       body: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -90,6 +122,14 @@ class _NoteSearchScreenState extends ConsumerState<NoteSearchScreen> {
                         onSubmitted: (_) => _remember(),
                         decoration: InputDecoration(
                           hintText: AppTexts.noteSearchHint,
+                          filled: true,
+                          fillColor: hasResults
+                              ? colors.card
+                              : colors.surfaceAlt,
+                          enabledBorder: _fieldBorder(RbSize.borderWidth),
+                          focusedBorder: _fieldBorder(
+                            RbSize.borderWidthSelected,
+                          ),
                           prefixIcon: const Icon(
                             RbIcons.search,
                             size: RbSize.iconSmall,
@@ -113,7 +153,9 @@ class _NoteSearchScreenState extends ConsumerState<NoteSearchScreen> {
               ),
             ),
             Expanded(
-              child: TaskSearch.terms(_query).isEmpty ? _recent() : _results(),
+              child: TaskSearch.terms(_query).isEmpty
+                  ? _recent()
+                  : _results(found),
             ),
           ],
         ),
@@ -132,15 +174,16 @@ class _NoteSearchScreenState extends ConsumerState<NoteSearchScreen> {
       children: <Widget>[
         Row(
           children: <Widget>[
-            Expanded(
-              child: Text(
-                AppTexts.searchRecent,
-                style: context.rbText.h3.copyWith(fontSize: 16),
-              ),
-            ),
+            Expanded(child: Text(AppTexts.searchRecent, style: _section())),
             TextButton(
               onPressed: ref.read(recentSearchesProvider.notifier).clear,
-              child: const Text(AppTexts.delete),
+              child: Text(
+                AppTexts.delete,
+                style: context.rbText.caption.copyWith(
+                  color: context.rbColors.primary,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
             ),
           ],
         ),
@@ -155,10 +198,14 @@ class _NoteSearchScreenState extends ConsumerState<NoteSearchScreen> {
     );
   }
 
-  Widget _results() {
+  TextStyle _section() => context.rbText.small.copyWith(
+    color: context.rbColors.text,
+    fontWeight: FontWeight.w700,
+  );
+
+  Widget _results(List<Note>? found) {
     final space = context.rbSpace;
-    final AsyncValue<List<Note>> notes = ref.watch(notesProvider);
-    if (notes.hasError) {
+    if (ref.watch(notesProvider).hasError) {
       return const Center(
         child: SingleChildScrollView(
           child: EmptyState(
@@ -169,41 +216,41 @@ class _NoteSearchScreenState extends ConsumerState<NoteSearchScreen> {
         ),
       );
     }
-    if (!notes.hasValue) {
+    if (found == null) {
       return const SizedBox.shrink();
     }
-    final List<Task> tasks = ref.watch(tasksProvider).value ?? const <Task>[];
-    final List<Note> found = <Note>[
-      for (final NoteGroup group in groupNotes(
-        notes.requireValue,
-        taskTitles: <String, String>{for (final Task t in tasks) t.id: t.title},
-        query: _query,
-      ))
-        ...group.notes,
-    ];
     if (found.isEmpty) {
       return _empty();
     }
-    return ListView.separated(
+    return ListView(
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       padding: EdgeInsets.all(space.screenPadding),
-      itemCount: found.length + 1,
-      separatorBuilder: (BuildContext context, int i) => i == 0
-          ? const SizedBox.shrink()
-          : Divider(
-              height: RbSize.borderWidth,
-              thickness: RbSize.borderWidth,
-              color: context.rbColors.hairline,
-            ),
-      itemBuilder: (BuildContext context, int i) => i == 0
-          ? Semantics(
-              header: true,
-              child: Text(
-                '${AppTexts.notesTitle} (${found.length})',
-                style: context.rbText.h3.copyWith(fontSize: 16),
-              ),
-            )
-          : _row(found[i - 1]),
+      children: <Widget>[
+        Semantics(
+          header: true,
+          child: Text(
+            '${AppTexts.notesTitle} (${found.length})',
+            style: _section(),
+          ),
+        ),
+        SizedBox(height: space.sm),
+        SoftPanel(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              for (final (int i, Note note) in found.indexed) ...<Widget>[
+                if (i > 0)
+                  Divider(
+                    height: RbSize.borderWidth,
+                    thickness: RbSize.borderWidth,
+                    color: context.rbColors.hairline,
+                  ),
+                _row(note),
+              ],
+            ],
+          ),
+        ),
+      ],
     );
   }
 
@@ -212,7 +259,7 @@ class _NoteSearchScreenState extends ConsumerState<NoteSearchScreen> {
     final text = context.rbText;
     final space = context.rbSpace;
     final Category? category = ref.watch(categoryMapProvider)[note.categoryId];
-    final TextStyle meta = text.small.copyWith(color: colors.textSecondary);
+    final TextStyle meta = text.caption.copyWith(color: colors.textSecondary);
     return InkWell(
       key: ValueKey<String>('note_search_result_${note.id}'),
       onTap: () {
@@ -220,11 +267,18 @@ class _NoteSearchScreenState extends ConsumerState<NoteSearchScreen> {
         context.push(AppRoutes.notePath(note.id));
       },
       child: Padding(
-        padding: EdgeInsets.symmetric(vertical: space.md),
+        padding: EdgeInsets.symmetric(horizontal: space.lg, vertical: space.md),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            HighlightedText(note.topic, TaskSearch.terms(_query), text.body),
+            HighlightedText(
+              note.topic,
+              TaskSearch.terms(_query),
+              text.small.copyWith(
+                color: colors.text,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
             SizedBox(height: space.xs),
             Wrap(
               spacing: space.md,
@@ -256,6 +310,7 @@ class _NoteSearchScreenState extends ConsumerState<NoteSearchScreen> {
   }
 
   Widget _empty() {
+    final colors = context.rbColors;
     return Center(
       child: SingleChildScrollView(
         child: Semantics(
@@ -267,14 +322,22 @@ class _NoteSearchScreenState extends ConsumerState<NoteSearchScreen> {
             children: <Widget>[
               EmptyState(
                 icon: RbIcons.search,
-                iconBackground: context.rbColors.tint,
                 title: AppTexts.noteLinkNoMatchTitle,
                 message: AppTexts.noteLinkNoMatchBody,
+                titleStyle: context.rbText.body.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
               ),
-              TextButton(
-                key: const Key('note_search_create'),
-                onPressed: () => context.push(AppRoutes.noteNew),
-                child: const Text(AppTexts.noteSearchCreate),
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  borderRadius: RbRadius.pill,
+                  boxShadow: RbShadow.panel(colors),
+                ),
+                child: FilledButton(
+                  key: const Key('note_search_create'),
+                  onPressed: () => context.push(AppRoutes.noteNew),
+                  child: const Text(AppTexts.noteSearchCreate),
+                ),
               ),
             ],
           ),

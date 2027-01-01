@@ -11,11 +11,15 @@ class ProgressBar extends StatelessWidget {
     super.key,
     required this.value,
     required this.semanticsLabel,
+    this.trackColor,
   });
 
   /// Bagian terisi, 0..1.
   final double value;
   final String semanticsLabel;
+
+  /// Mengganti warna lintasan (bawaan `surfaceAlt`).
+  final Color? trackColor;
 
   @override
   Widget build(BuildContext context) {
@@ -37,7 +41,7 @@ class ProgressBar extends StatelessWidget {
               LinearProgressIndicator(
                 value: animated,
                 minHeight: RbSize.progressBarHeight,
-                backgroundColor: colors.surfaceAlt,
+                backgroundColor: trackColor ?? colors.surfaceAlt,
                 color: colors.primary,
               ),
         ),

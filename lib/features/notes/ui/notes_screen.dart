@@ -41,8 +41,7 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
     final space = context.rbSpace;
     final colors = context.rbColors;
     return Scaffold(
-      // Daftar berlatar abu (mockup 32); Tracker tetap putih (mockup 35).
-      backgroundColor: _tracker ? colors.card : colors.surfaceAlt,
+      backgroundColor: colors.surfaceAlt,
       body: SafeArea(
         bottom: false,
         child: ListView(
@@ -82,7 +81,7 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
                 SizedBox(height: space.sm),
                 AppSegmentedControl<bool>(
                   filled: true,
-                  trackColor: _tracker ? null : colors.card,
+                  trackColor: colors.card,
                   segments: const <AppSegment<bool>>[
                     AppSegment<bool>(value: false, label: AppTexts.notesTitle),
                     AppSegment<bool>(value: true, label: AppTexts.noteTracker),

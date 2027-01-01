@@ -27,13 +27,16 @@ class StudyTaskRow extends StatelessWidget {
       ),
       excludeSemantics: true,
       child: Padding(
-        padding: EdgeInsets.symmetric(vertical: space.md),
+        padding: EdgeInsets.symmetric(horizontal: space.lg, vertical: space.md),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
             Text(
               progress.title,
-              style: text.body.copyWith(fontWeight: FontWeight.w700),
+              style: text.small.copyWith(
+                color: colors.text,
+                fontWeight: FontWeight.w600,
+              ),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
             ),
@@ -45,12 +48,16 @@ class StudyTaskRow extends StatelessWidget {
                   Expanded(
                     child: ProgressBar(
                       value: fraction,
+                      trackColor: colors.soft,
                       semanticsLabel: AppTexts.trackerPercent(percent ?? 0),
                     ),
                   ),
                   Text(
                     AppTexts.trackerPercent(percent ?? 0),
-                    style: text.small,
+                    style: text.caption.copyWith(
+                      color: colors.text,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ],
               ),
