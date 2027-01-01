@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
-import 'package:relaxplan/core/theme/rb_icons.dart';
 import 'package:relaxplan/core/theme/rb_motion.dart';
 import 'package:relaxplan/core/theme/rb_theme.dart';
 import 'package:relaxplan/features/onboarding/data/onboarding_preferences.dart';
@@ -69,8 +68,7 @@ Widget _app(
   );
 }
 
-/// Slide terakhir punya loop bintang (P146) sehingga `pumpAndSettle` tidak
-/// pernah selesai di sana; pindah slide dan masuknya diputar dengan `pump`.
+/// Pindah sampai slide terakhir.
 Future<void> _toLastSlide(WidgetTester tester) async {
   for (int i = 1; i < onboardingSlides.length; i++) {
     await tester.tap(find.byKey(const Key('onboarding_next')));
@@ -78,18 +76,6 @@ Future<void> _toLastSlide(WidgetTester tester) async {
     await tester.pump(RbMotion.screen);
     await tester.pump(const Duration(seconds: 1));
   }
-}
-
-List<double> _starOpacities(WidgetTester tester) {
-  return tester
-      .widgetList<Opacity>(
-        find.descendant(
-          of: find.byKey(const Key('onboarding_stars')),
-          matching: find.byType(Opacity),
-        ),
-      )
-      .map((Opacity o) => o.opacity)
-      .toList();
 }
 
 void main() {
@@ -132,8 +118,8 @@ void main() {
     await tester.tap(find.byKey(const Key('onboarding_next')));
     await tester.pumpAndSettle();
     expect(find.byType(OnboardingSplitIllustration), findsOneWidget);
-    expect(find.text(AppTexts.splitApply), findsOneWidget);
-    expect(find.text(AppTexts.onboardingDemoPercent), findsNWidgets(5));
+    expect(find.text(AppTexts.onboardingDemoStep1), findsOneWidget);
+    expect(find.text(AppTexts.onboardingDemoStep3), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('onboarding_next')));
     await tester.pumpAndSettle();
@@ -145,7 +131,7 @@ void main() {
     await tester.pump(RbMotion.screen);
     await tester.pump(const Duration(seconds: 2));
     expect(find.byType(OnboardingRestIllustration), findsOneWidget);
-    expect(find.text(AppTexts.onboardingDemoKind), findsOneWidget);
+    expect(find.text(AppTexts.sleepReminderTitle), findsOneWidget);
   });
 
   testWidgets('panel tanpa keterangan placeholder "[ilustrasi: ...]"', (
@@ -222,7 +208,7 @@ void main() {
 
     expect(tester.hasRunningAnimations, isFalse);
     expect(find.text(AppTexts.onboardingDemoDone), findsOneWidget);
-    expect(find.text(AppTexts.onboardingDemoTask3), findsOneWidget);
+    expect(find.text(AppTexts.onboardingDemoTask2), findsOneWidget);
   });
 
   testWidgets('geser berpindah slide', (tester) async {
@@ -310,58 +296,6 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(find.text(AppTexts.onboardingTasksTitle), findsOneWidget);
-  });
-
-  testWidgets('bintang hanya di slide terakhir dan berkedip tanpa henti', (
-    tester,
-  ) async {
-    await tester.pumpWidget(_app(_FakeOnboardingPreferences()));
-    await tester.pumpAndSettle();
-    expect(find.byKey(const Key('onboarding_stars')), findsNothing);
-
-    await _toLastSlide(tester);
-    expect(find.byKey(const Key('onboarding_stars')), findsOneWidget);
-    expect(find.byIcon(RbIcons.onboardingStar), findsNWidgets(3));
-    expect(tester.hasRunningAnimations, isTrue);
-
-    final List<double> before = _starOpacities(tester);
-    await tester.pump(const Duration(milliseconds: 700));
-    expect(_starOpacities(tester), isNot(equals(before)));
-  });
-
-  testWidgets('pengurangan gerak: bintang tampil diam dan loop mati', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      _app(_FakeOnboardingPreferences(), reduceMotion: true),
-    );
-    await tester.pumpAndSettle();
-    for (int i = 1; i < onboardingSlides.length; i++) {
-      await tester.tap(find.byKey(const Key('onboarding_next')));
-      await tester.pumpAndSettle();
-    }
-
-    expect(find.byIcon(RbIcons.onboardingStar), findsNWidgets(3));
-    expect(tester.hasRunningAnimations, isFalse);
-    expect(_starOpacities(tester), everyElement(1.0));
-  });
-
-  testWidgets('kembali dari slide terakhir menghentikan loop bintang', (
-    tester,
-  ) async {
-    await tester.pumpWidget(_app(_FakeOnboardingPreferences()));
-    await tester.pumpAndSettle();
-    await _toLastSlide(tester);
-
-    await tester.fling(
-      find.byKey(const Key('onboarding_pages')),
-      const Offset(400, 0),
-      1000,
-    );
-    await tester.pumpAndSettle();
-
-    expect(find.text(AppTexts.onboardingFocusTitle), findsOneWidget);
-    expect(find.byKey(const Key('onboarding_stars')), findsNothing);
   });
 
   testWidgets(

@@ -1141,43 +1141,33 @@ abstract final class AppTexts {
   static const String onboardingNext = 'Lanjut';
   static const String onboardingCreateAccount = 'Buat akun';
   static const String onboardingHaveAccount = 'Saya sudah punya akun';
-  static const String onboardingTasksTitle = 'Atur tugas, beres tepat waktu.';
+  static const String onboardingTasksTitle = 'Atur tugas,\ntetap tenang';
   static const String onboardingTasksBody =
-      'Semua tugas kuliah dan organisasimu ada di satu tempat, '
-      'tanpa bikin pusing.';
-  static const String onboardingSplitTitle = 'Biar AI yang membagi tugasnya';
+      'Semua tugas kuliah dan organisasimu ada di satu tempat, tanpa bikin pusing.';
+  static const String onboardingSplitTitle = 'Biar AI yang\nmembagi tugasnya';
   static const String onboardingSplitBody =
-      'Masukkan tugas dan batas waktunya. $appName membagi progresnya per '
-      'hari, kamu tinggal klik Terapkan.';
+      'Masukkan tugas dan batas waktunya. $appName membagi progresnya per hari lengkap dengan jamnya, kamu tinggal klik Terapkan.';
   static const String onboardingFocusTitle =
-      'Fokus penuh, jeda terjadwal';
+      'Fokus sebentar,\nistirahat dengan tenang';
   static const String onboardingFocusBody =
-      'Timer Pomodoro mengingatkan kamu minum air dan meregangkan badan. '
-      'Hanya mengingatkan, tidak pernah memaksa.';
-  static const String onboardingRestTitle = 'Tidurmu juga penting';
+      'Timer Pomodoro mengingatkan kamu minum air dan meregangkan badan. Hanya mengingatkan, tidak pernah memaksa.';
+  static const String onboardingRestTitle = 'Tidurmu\njuga penting';
   static const String onboardingRestBody =
-      'Pengingat datang tepat waktu supaya tidak ada yang terlewat.';
-
-  // Isi contoh pada ilustrasi Onboarding (TASK-P083, mockup O1 s.d. O4).
-  // Dekoratif: tidak dibaca TalkBack dan bukan data pengguna.
-  static const String onboardingDemoTask1 = 'Laporan Praktikum';
-  static const String onboardingDemoTask2 = 'Rapat Himpunan';
-  static const String onboardingDemoTask3 = 'Baca Bab 3';
-  static const String onboardingDemoDone = 'Kirim tugas';
-  static const String onboardingDemoTag1 = 'Penting';
-  static const String onboardingDemoTag2 = 'Organisasi';
-  static const String onboardingDemoTag3 = 'Santai';
-  static const String onboardingDemoPlanTitle = 'Laporan Praktikum · 5 hari';
-  static const String onboardingDemoPercent = '20%';
-  static const String onboardingDemoStep1 = 'Sen: Kerangka & data';
-  static const String onboardingDemoStep2 = 'Sel: Bab Pendahuluan';
-  static const String onboardingDemoTimer = '25:00';
-  static const String onboardingDemoWater = 'Minum air dulu';
-  static const String onboardingDemoStretch = 'Regangkan badan';
-  static const String onboardingDemoRest =
-      'Yuk istirahat, biar kualitas tidur terjaga.';
-  static const String onboardingDemoKind =
-      'Kamu sudah melakukan yang terbaik hari ini.';
+      'Kami mengingatkanmu untuk istirahat dengan lembut, tanpa menghakimi.';
+  static const String onboardingDemoTask1 = 'Laporan praktikum';
+  static const String onboardingDemoInfo1 = 'Tenggat Jumat';
+  static const String onboardingDemoTask2 = 'Rapat himpunan';
+  static const String onboardingDemoInfo2 = 'Besok, 15.00';
+  static const String onboardingDemoDone = 'Baca materi statistik';
+  static const String onboardingDemoDoneInfo = 'Selesai';
+  static const String onboardingDemoTime1 = 'Senin, 19.00';
+  static const String onboardingDemoStep1 = 'Kumpulkan referensi';
+  static const String onboardingDemoTime2 = 'Rabu, 16.00';
+  static const String onboardingDemoStep2 = 'Tulis pembahasan';
+  static const String onboardingDemoTime3 = 'Kamis, 19.00';
+  static const String onboardingDemoStep3 = 'Rapikan dan cek ulang';
+  static const String onboardingDemoTimer = '24:18';
+  static const String onboardingDemoClock = '22.30';
 
   /// Teks tersembunyi `PageIndicator` (CMP-P17) untuk TalkBack.
   static String pageIndicatorLabel(int current, int total) =>

@@ -28,10 +28,10 @@ abstract final class RbSize {
 
   /// Panel ilustrasi slide Onboarding (SCR-P02): perbandingan lebar dibagi
   /// tinggi, jarak isi dari tepi panel, dan cincin timer pada slide fokus.
-  static const double onboardingPanelAspect = 1;
-  static const double onboardingPanelInset = 16;
-  static const double onboardingDial = 112;
-  static const double onboardingDialStroke = 8;
+  static const double onboardingPanelAspect = 0.76;
+  static const double onboardingPanelInset = 24;
+  static const double onboardingDial = 168;
+  static const double onboardingDialStroke = 6;
 
   /// Lingkaran putih berisi ikon penanda di panel slide Onboarding (mockup
   /// Onboarding ulang; pengganti sementara ilustrasi).

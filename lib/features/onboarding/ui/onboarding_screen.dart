@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -174,47 +176,47 @@ class _SlideView extends StatelessWidget {
     final text = context.rbText;
     final space = context.rbSpace;
 
-    // Panel di atas, teks di tengah sisa ruang. Dapat digulir bila ruang
+    // Panel tinggi di atas, teks tepat di bawahnya. Dapat digulir bila ruang
     // kurang (teks 200%, layar pendek) agar teks tetap utuh (RULE-P055).
-    return CustomScrollView(
-      slivers: <Widget>[
-        SliverFillRemaining(
-          hasScrollBody: false,
-          child: Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: space.guestPadding,
-              vertical: space.lg,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: <Widget>[
-                OnboardingPanel(kind: slide.kind),
-                Expanded(
-                  child: Center(
-                    child: Padding(
-                      padding: EdgeInsets.symmetric(vertical: space.lg),
-                      // Judul lalu keterangan muncul bergantian tiap slide
-                      // dibangun (P146); pengurangan gerak: langsung tampil.
-                      child: Staggered(
-                        children: <Widget>[
-                          Semantics(
-                            header: true,
-                            child: Text(slide.title, style: text.h1),
-                          ),
-                          Padding(
-                            padding: EdgeInsets.only(top: space.sm),
-                            child: Text(slide.body, style: text.body),
-                          ),
-                        ],
-                      ),
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints box) {
+        final double height = math.min(
+          (box.maxWidth - space.guestPadding * 2) /
+              RbSize.onboardingPanelAspect,
+          box.maxHeight * 0.66,
+        );
+        return SingleChildScrollView(
+          padding: EdgeInsets.symmetric(
+            horizontal: space.guestPadding,
+            vertical: space.sm,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              SizedBox(
+                height: height,
+                child: OnboardingPanel(kind: slide.kind),
+              ),
+              SizedBox(height: space.lg),
+              Staggered(
+                children: <Widget>[
+                  Semantics(
+                    header: true,
+                    child: Text(
+                      slide.title,
+                      style: text.h2.copyWith(fontWeight: text.h1.fontWeight),
                     ),
                   ),
-                ),
-              ],
-            ),
+                  Padding(
+                    padding: EdgeInsets.only(top: space.sm),
+                    child: Text(slide.body, style: text.body),
+                  ),
+                ],
+              ),
+            ],
           ),
-        ),
-      ],
+        );
+      },
     );
   }
 }
