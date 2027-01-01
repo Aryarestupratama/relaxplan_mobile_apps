@@ -15,6 +15,7 @@ import 'package:relaxplan/features/tasks/ui/repeat_field.dart';
 import 'package:relaxplan/features/tasks/ui/task_labels.dart';
 import 'package:relaxplan/features/tasks/ui/task_reminder_options.dart';
 import 'package:relaxplan/shared/widgets/app_bottom_sheet.dart';
+import 'package:relaxplan/shared/widgets/grouped_card.dart';
 import 'package:relaxplan/shared/widgets/time_wheel_dialog.dart';
 
 /// Hasil sheet Tenggat dan pengingat. [offsets] null berarti mengikuti
@@ -185,6 +186,9 @@ class _TaskDueSheetState extends ConsumerState<_TaskDueSheet> {
     final bool hasDate = date != null;
     final List<int> chosen = TaskReminderOptions.parse(_offsets);
     final RepeatRule? repeat = _repeat;
+    const List<int> presets = TaskReminderOptions.presets;
+    // Teks besar: satu kolom agar label tidak terpotong.
+    final int columns = MediaQuery.textScalerOf(context).scale(1) > 1.3 ? 1 : 2;
 
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
@@ -229,37 +233,38 @@ class _TaskDueSheetState extends ConsumerState<_TaskDueSheet> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
-                  _DueRow(
-                    key: const Key('task_due_sheet_date'),
-                    icon: RbIcons.calendar,
-                    label: AppTexts.dueSheetDate,
-                    value: date == null
-                        ? AppTexts.dueSheetNoTime
-                        : TaskLabels.shortFormDate(date, now: now),
-                    onTap: _pickDate,
+                  GroupedCard(
+                    children: <Widget>[
+                      _DueRow(
+                        key: const Key('task_due_sheet_date'),
+                        icon: RbIcons.calendar,
+                        label: AppTexts.dueSheetDate,
+                        value: date == null
+                            ? AppTexts.dueSheetNoTime
+                            : TaskLabels.shortFormDate(date, now: now),
+                        onTap: _pickDate,
+                      ),
+                      _DueRow(
+                        key: const Key('task_due_sheet_time'),
+                        icon: RbIcons.clock,
+                        label: AppTexts.dueSheetTime,
+                        value: time == null
+                            ? AppTexts.dueSheetNoTime
+                            : TaskLabels.time(time),
+                        // Jam hanya berarti bila tanggal ada (Schema ENT-P03).
+                        onTap: hasDate ? _pickTime : null,
+                      ),
+                      _DueRow(
+                        key: const Key('task_due_sheet_repeat'),
+                        icon: RbIcons.statCycle,
+                        label: AppTexts.repeatLabel,
+                        value: repeat == null
+                            ? AppTexts.repeatOff
+                            : RepeatField.freqLabel(repeat.freq),
+                        onTap: date == null ? null : () => _pickRepeat(date),
+                      ),
+                    ],
                   ),
-                  Divider(height: 1, color: colors.hairline),
-                  _DueRow(
-                    key: const Key('task_due_sheet_time'),
-                    icon: RbIcons.clock,
-                    label: AppTexts.dueSheetTime,
-                    value: time == null
-                        ? AppTexts.dueSheetNoTime
-                        : TaskLabels.time(time),
-                    // Jam hanya berarti bila tanggal ada (Schema ENT-P03).
-                    onTap: hasDate ? _pickTime : null,
-                  ),
-                  Divider(height: 1, color: colors.hairline),
-                  _DueRow(
-                    key: const Key('task_due_sheet_repeat'),
-                    icon: RbIcons.statCycle,
-                    label: AppTexts.repeatLabel,
-                    value: repeat == null
-                        ? AppTexts.repeatOff
-                        : RepeatField.freqLabel(repeat.freq),
-                    onTap: date == null ? null : () => _pickRepeat(date),
-                  ),
-                  Divider(height: 1, color: colors.hairline),
                   if (_repeatError case final String error)
                     Padding(
                       padding: EdgeInsets.only(top: space.xs),
@@ -277,22 +282,43 @@ class _TaskDueSheetState extends ConsumerState<_TaskDueSheet> {
                         child: const Text(AppTexts.clearDue),
                       ),
                     ),
-                  SizedBox(height: space.lg),
+                  SizedBox(height: space.md),
                   Padding(
-                    padding: EdgeInsets.only(bottom: space.xs),
+                    padding: EdgeInsets.only(bottom: space.sm),
                     child: Text(
                       AppTexts.dueSheetRemind,
-                      style: text.small.copyWith(color: colors.primary),
+                      style: text.small.copyWith(
+                        color: colors.primary,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
-                  for (final int minutes in TaskReminderOptions.presets)
+                  for (int i = 0; i < presets.length; i += columns)
                     Padding(
                       padding: EdgeInsets.only(bottom: space.sm),
-                      child: _ReminderOption(
-                        key: Key('task_reminder_option_$minutes'),
-                        label: TaskReminderOptions.label(minutes),
-                        selected: chosen.length == 1 && chosen.first == minutes,
-                        onTap: hasDate ? () => _toggleOffset(minutes) : null,
+                      child: IntrinsicHeight(
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: <Widget>[
+                            for (int j = i; j < i + columns; j++) ...<Widget>[
+                              if (j > i) SizedBox(width: space.sm),
+                              Expanded(
+                                child: _ReminderOption(
+                                  key: Key(
+                                    'task_reminder_option_${presets[j]}',
+                                  ),
+                                  label: TaskReminderOptions.label(presets[j]),
+                                  selected:
+                                      chosen.length == 1 &&
+                                      chosen.first == presets[j],
+                                  onTap: hasDate
+                                      ? () => _toggleOffset(presets[j])
+                                      : null,
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
                       ),
                     ),
                   if (!hasDate)
@@ -301,12 +327,13 @@ class _TaskDueSheetState extends ConsumerState<_TaskDueSheet> {
               ),
             ),
           ),
+          Divider(height: 1, color: colors.hairline),
           Padding(
             padding: EdgeInsets.fromLTRB(
               space.screenPadding,
-              space.sm,
-              space.screenPadding,
               space.md,
+              space.screenPadding,
+              space.lg,
             ),
             child: FilledButton(
               key: const Key('task_due_sheet_done'),
@@ -403,7 +430,7 @@ class _DueRow extends StatelessWidget {
     final text = context.rbText;
     final space = context.rbSpace;
     final bool enabled = onTap != null;
-    final Color ink = enabled ? colors.primary : colors.textMuted;
+    final Color ink = enabled ? colors.text : colors.textMuted;
 
     return Semantics(
       button: true,
@@ -416,12 +443,15 @@ class _DueRow extends StatelessWidget {
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: RbSize.touchTarget),
           child: Padding(
-            padding: EdgeInsets.symmetric(vertical: space.xs),
+            padding: EdgeInsets.symmetric(
+              horizontal: space.md,
+              vertical: space.xs,
+            ),
             child: Row(
               children: <Widget>[
                 Icon(icon, size: RbSize.iconSmall, color: ink),
                 SizedBox(width: space.sm),
-                Text(label, style: text.body.copyWith(color: ink)),
+                Text(label, style: text.small.copyWith(color: ink)),
                 SizedBox(width: space.md),
                 Expanded(
                   child: Text(
@@ -441,7 +471,7 @@ class _DueRow extends StatelessWidget {
   }
 }
 
-/// Satu pilihan pengingat: kotak bersudut dengan centang saat terpilih.
+/// Satu pilihan pengingat: kotak abu, lavender dengan centang saat terpilih.
 class _ReminderOption extends StatelessWidget {
   const _ReminderOption({
     super.key,
@@ -460,7 +490,7 @@ class _ReminderOption extends StatelessWidget {
     final text = context.rbText;
     final space = context.rbSpace;
     final bool enabled = onTap != null;
-    final Color ink = enabled ? colors.primary : colors.textMuted;
+    final Color ink = enabled ? colors.text : colors.textMuted;
 
     return Semantics(
       button: true,
@@ -470,13 +500,10 @@ class _ReminderOption extends StatelessWidget {
       excludeSemantics: true,
       onTap: onTap,
       child: Material(
-        color: selected ? colors.soft : colors.card,
-        shape: RoundedRectangleBorder(
-          borderRadius: RbRadius.card,
-          side: BorderSide(color: selected ? colors.primary : colors.border),
-        ),
+        color: selected ? colors.soft : colors.surfaceAlt,
+        borderRadius: RbRadius.card,
         child: InkWell(
-          customBorder: RoundedRectangleBorder(borderRadius: RbRadius.card),
+          borderRadius: RbRadius.card,
           onTap: onTap,
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: RbSize.touchTarget),
