@@ -26,11 +26,11 @@ class SubtaskRow extends StatelessWidget {
     final text = context.rbText;
     final bool done = subtask.done;
     final TextStyle style = done
-        ? text.body.copyWith(
+        ? text.small.copyWith(
             decoration: TextDecoration.lineThrough,
             color: colors.textSecondary,
           )
-        : text.body;
+        : text.small.copyWith(color: colors.text);
 
     return Row(
       children: <Widget>[

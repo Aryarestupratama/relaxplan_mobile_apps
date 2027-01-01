@@ -282,7 +282,7 @@ class TaskFormFileRow extends StatelessWidget {
               children: <Widget>[
                 Text(
                   name,
-                  style: context.rbText.body,
+                  style: context.rbText.small.copyWith(color: colors.text),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -535,9 +535,34 @@ class TaskFormNoteRow extends StatelessWidget {
         constraints: const BoxConstraints(minHeight: RbSize.touchTarget),
         child: Padding(
           padding: EdgeInsets.fromLTRB(space.lg, space.xs, space.lg, space.md),
-          child: Text(
-            text.isEmpty ? AppTexts.formAddNote : text,
-            style: context.rbText.small,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Padding(
+                padding: EdgeInsets.symmetric(vertical: space.sm),
+                child: Row(
+                  children: <Widget>[
+                    Expanded(
+                      child: Text(
+                        AppTexts.chipNote,
+                        style: context.rbText.body.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    Icon(
+                      RbIcons.chevronRight,
+                      size: RbSize.iconStatus,
+                      color: context.rbColors.primary,
+                    ),
+                  ],
+                ),
+              ),
+              Text(
+                text.isEmpty ? AppTexts.formAddNote : text,
+                style: context.rbText.small,
+              ),
+            ],
           ),
         ),
       ),

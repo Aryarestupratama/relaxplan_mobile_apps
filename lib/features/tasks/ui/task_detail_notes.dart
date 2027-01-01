@@ -10,6 +10,7 @@ import 'package:relaxplan/core/theme/rb_radius.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/features/notes/state/note_providers.dart';
 import 'package:relaxplan/features/tasks/ui/task_labels.dart';
+import 'package:relaxplan/features/tasks/ui/task_form_parts.dart';
 
 /// Bagian "Catatan belajar" di Detail tugas (mockup 12): catatan yang
 /// terhubung ke tugas ini (ikon, topik, tanggal di bawahnya) dan tautan
@@ -28,15 +29,10 @@ class TaskDetailNotes extends ConsumerWidget {
         .where((Note n) => n.taskId == taskId)
         .toList();
 
-    return Column(
+    return TaskFormGroup(
       key: const Key('task_detail_notes'),
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+      title: AppTexts.detailNotesTitle,
       children: <Widget>[
-        Semantics(
-          header: true,
-          child: Text(AppTexts.detailNotesTitle, style: text.h3),
-        ),
-        SizedBox(height: space.sm),
         for (final Note note in notes) ...<Widget>[
           InkWell(
             key: ValueKey<String>('task_detail_note_${note.id}'),
@@ -44,7 +40,10 @@ class TaskDetailNotes extends ConsumerWidget {
             child: ConstrainedBox(
               constraints: const BoxConstraints(minHeight: RbSize.touchTarget),
               child: Padding(
-                padding: EdgeInsets.symmetric(vertical: space.xs),
+                padding: EdgeInsets.symmetric(
+                  horizontal: space.lg,
+                  vertical: space.xs,
+                ),
                 child: Row(
                   children: <Widget>[
                     Container(
@@ -65,7 +64,10 @@ class TaskDetailNotes extends ConsumerWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
-                          Text(note.topic, style: text.body),
+                          Text(
+                            note.topic,
+                            style: text.small.copyWith(color: colors.text),
+                          ),
                           Text(
                             TaskLabels.dayMonth(note.noteDate),
                             style: text.caption.copyWith(
@@ -86,20 +88,11 @@ class TaskDetailNotes extends ConsumerWidget {
               ),
             ),
           ),
-          Divider(
-            height: RbSize.borderWidth,
-            thickness: RbSize.borderWidth,
-            color: colors.hairline,
-          ),
         ],
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: TextButton.icon(
-            key: const Key('task_detail_add_note'),
-            onPressed: () => context.push(AppRoutes.noteNewForTask(taskId)),
-            icon: const Icon(RbIcons.add, size: RbSize.iconSmall),
-            label: const Text(AppTexts.noteAdd),
-          ),
+        TaskFormAddRow(
+          key: const Key('task_detail_add_note'),
+          label: AppTexts.noteAdd,
+          onTap: () => context.push(AppRoutes.noteNewForTask(taskId)),
         ),
       ],
     );

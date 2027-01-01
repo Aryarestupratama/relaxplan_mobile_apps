@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/features/attachments/data/attachment_values.dart';
 import 'package:relaxplan/features/attachments/ui/attachment_list_section.dart';
 
@@ -16,8 +15,8 @@ class TaskDetailAttachments extends StatelessWidget {
       key: const Key('task_detail_attachments'),
       ownerType: AttachmentOwner.task,
       ownerId: taskId,
-      trailingGap: context.rbSpace.lg,
       detailStyle: true,
+      carded: true,
     );
   }
 }

@@ -14,6 +14,7 @@ import 'package:relaxplan/features/attachments/state/attachment_providers.dart'
 import 'package:relaxplan/features/attachments/state/attachment_view_providers.dart';
 import 'package:relaxplan/features/attachments/ui/attachment_labels.dart';
 import 'package:relaxplan/features/attachments/ui/link_open_dialog.dart';
+import 'package:relaxplan/features/tasks/ui/task_form_parts.dart';
 
 /// Daftar lampiran satu pemilik (tugas atau catatan): satu baris per berkas
 /// (ikon, nama, ukuran, "Buka") yang membuka Penampil Dokumen. Tidak tampil
@@ -28,6 +29,7 @@ class AttachmentsListSection extends ConsumerWidget {
     this.detailStyle = false,
     this.showCount = true,
     this.typeIcons = false,
+    this.carded = false,
   });
 
   final String ownerType;
@@ -49,6 +51,9 @@ class AttachmentsListSection extends ConsumerWidget {
   /// Ikon berkas dibedakan menurut jenis: gambar atau dokumen (mockup 34).
   final bool typeIcons;
 
+  /// Daftar di dalam kartu putih berjudul (Detail tugas).
+  final bool carded;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final List<Attachment> files =
@@ -66,6 +71,39 @@ class AttachmentsListSection extends ConsumerWidget {
     }
     final text = context.rbText;
     final space = context.rbSpace;
+
+    final List<Widget> rows = <Widget>[
+      for (final Attachment file in files)
+        _AttachmentRow(
+          file: file,
+          detailStyle: detailStyle,
+          icon: !typeIcons
+              ? RbIcons.file
+              : file.mime.startsWith('image/')
+              ? RbIcons.fileImage
+              : RbIcons.fileText,
+        ),
+      for (final AttachmentLink link in links)
+        _LinkListRow(link: link, detailStyle: detailStyle),
+    ];
+
+    if (carded) {
+      return TaskFormGroup(
+        title: AppTexts.detailAttachmentsTitle,
+        count: files.length + links.length,
+        divided: true,
+        children: <Widget>[
+          for (final Widget row in rows)
+            Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: space.lg,
+                vertical: space.xs,
+              ),
+              child: row,
+            ),
+        ],
+      );
+    }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -85,20 +123,7 @@ class AttachmentsListSection extends ConsumerWidget {
           ),
           SizedBox(height: space.sm),
         ],
-        for (final Widget row in <Widget>[
-          for (final Attachment file in files)
-            _AttachmentRow(
-              file: file,
-              detailStyle: detailStyle,
-              icon: !typeIcons
-                  ? RbIcons.file
-                  : file.mime.startsWith('image/')
-                  ? RbIcons.fileImage
-                  : RbIcons.fileText,
-            ),
-          for (final AttachmentLink link in links)
-            _LinkListRow(link: link, detailStyle: detailStyle),
-        ]) ...<Widget>[
+        for (final Widget row in rows) ...<Widget>[
           if (detailStyle) ...<Widget>[
             Padding(
               padding: EdgeInsets.symmetric(vertical: space.xs),
@@ -174,7 +199,9 @@ class _AttachmentRow extends StatelessWidget {
                   children: <Widget>[
                     Text(
                       file.originalName,
-                      style: text.body,
+                      style: detailStyle
+                          ? text.small.copyWith(color: colors.text)
+                          : text.body,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -248,7 +275,9 @@ class _LinkListRow extends StatelessWidget {
                   children: <Widget>[
                     Text(
                       link.description,
-                      style: text.body,
+                      style: detailStyle
+                          ? text.small.copyWith(color: colors.text)
+                          : text.body,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),

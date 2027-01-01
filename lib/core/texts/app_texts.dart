@@ -723,6 +723,7 @@ abstract final class AppTexts {
   static const String priorityMedium = 'Sedang';
   static const String priorityLow = 'Rendah';
   static const String dueLabel = 'Tenggat';
+  static const String formScheduleLabel = 'Jadwal';
   static const String pickDate = 'Pilih tanggal';
   static const String pickTime = 'Pilih jam';
   static const String clearDue = 'Hapus tenggat';

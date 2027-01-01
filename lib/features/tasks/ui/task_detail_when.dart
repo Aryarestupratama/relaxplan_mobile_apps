@@ -8,6 +8,7 @@ import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/features/tasks/data/task_values.dart';
 import 'package:relaxplan/features/tasks/ui/task_labels.dart';
 import 'package:relaxplan/features/tasks/ui/task_reminder_options.dart';
+import 'package:relaxplan/features/tasks/ui/task_form_parts.dart';
 
 /// Daftar baris info Detail tugas (mockup 12): tanggal dan waktu, ingatkan,
 /// ulangi, prioritas, estimasi; ikon dan teks, dipisah garis tipis. Baris
@@ -45,7 +46,7 @@ class TaskDetailInfo extends StatelessWidget {
     final String when = <String>[
       if (date != null) TaskLabels.shortFormDate(date, now: now),
       ?time,
-    ].join(' · ');
+    ].join(', ');
 
     final List<Widget> rows = <Widget>[
       if (when.isNotEmpty)
@@ -102,19 +103,7 @@ class TaskDetailInfo extends StatelessWidget {
         ),
     ];
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        for (final Widget row in rows) ...<Widget>[
-          row,
-          Divider(
-            height: RbSize.borderWidth,
-            thickness: RbSize.borderWidth,
-            color: colors.hairline,
-          ),
-        ],
-      ],
-    );
+    return TaskFormGroup(divided: true, children: rows);
   }
 }
 
@@ -146,7 +135,10 @@ class _InfoRow extends StatelessWidget {
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: RbSize.touchTarget),
         child: Padding(
-          padding: EdgeInsets.symmetric(vertical: space.sm),
+          padding: EdgeInsets.symmetric(
+            horizontal: space.lg,
+            vertical: space.sm,
+          ),
           child: Row(
             children: <Widget>[
               Icon(
@@ -155,7 +147,12 @@ class _InfoRow extends StatelessWidget {
                 color: iconColor ?? colors.primary,
               ),
               SizedBox(width: space.md),
-              Expanded(child: Text(value, style: context.rbText.body)),
+              Expanded(
+                child: Text(
+                  value,
+                  style: context.rbText.small.copyWith(color: colors.text),
+                ),
+              ),
             ],
           ),
         ),

@@ -34,6 +34,7 @@ import 'package:relaxplan/shared/widgets/app_motion.dart';
 import 'package:relaxplan/shared/widgets/empty_state.dart';
 import 'package:relaxplan/shared/widgets/error_alert.dart';
 import 'package:relaxplan/shared/widgets/snack.dart';
+import 'package:relaxplan/features/tasks/ui/task_form_parts.dart';
 
 /// Detail tugas (SCR-P11; mockup 12): kepala (kategori, judul, "Bagian dari"),
 /// baris info, checklist subtugas (FR-P005), catatan, lampiran, catatan belajar yang terhubung ke tugas, dan bilah bawah
@@ -51,7 +52,11 @@ class TaskDetailScreen extends ConsumerWidget {
     final Task? task = async.value;
 
     return Scaffold(
+      backgroundColor: context.rbColors.surfaceAlt,
       appBar: AppBar(
+        backgroundColor: context.rbColors.card,
+        surfaceTintColor: Colors.transparent,
+        scrolledUnderElevation: 0,
         leading: IconButton(
           tooltip: AppTexts.back,
           onPressed: () => Navigator.of(context).maybePop(),
@@ -134,44 +139,70 @@ class _DetailBody extends ConsumerWidget {
     final String? description = task.description?.trim();
 
     return SingleChildScrollView(
-      padding: EdgeInsets.fromLTRB(
-        space.screenPadding,
-        space.sm,
-        space.screenPadding,
-        space.xl,
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          TaskDetailHero(
-            task: task,
-            category: categoryId == null ? null : categories[categoryId],
-            planTitle: planId == null
-                ? null
-                : ref.watch(planTitleProvider(planId)).value,
-          ),
-          SizedBox(height: space.md),
-          TaskDetailInfo(task: task, now: now),
-          TaskOverdueRow(
-            task: task,
-            clock: clock,
-            now: now,
-            onReschedule: () => _openForm(context, task),
-          ),
-          SizedBox(height: space.lg),
-          _SubtasksSection(taskId: task.id),
-          SizedBox(height: space.lg),
-          if (description != null && description.isNotEmpty) ...<Widget>[
-            Semantics(
-              header: true,
-              child: Text(AppTexts.chipNote, style: text.h3),
+          ColoredBox(
+            color: context.rbColors.card,
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(
+                space.screenPadding,
+                space.sm,
+                space.screenPadding,
+                space.md,
+              ),
+              child: TaskDetailHero(
+                task: task,
+                category: categoryId == null ? null : categories[categoryId],
+                planTitle: planId == null
+                    ? null
+                    : ref.watch(planTitleProvider(planId)).value,
+              ),
             ),
-            SizedBox(height: space.sm),
-            Text(description, style: text.body),
-            SizedBox(height: space.lg),
-          ],
-          TaskDetailAttachments(taskId: task.id),
-          TaskDetailNotes(taskId: task.id),
+          ),
+          Padding(
+            padding: EdgeInsets.fromLTRB(
+              space.md,
+              space.md,
+              space.md,
+              space.xl,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                TaskDetailInfo(task: task, now: now),
+                TaskOverdueRow(
+                  task: task,
+                  clock: clock,
+                  now: now,
+                  onReschedule: () => _openForm(context, task),
+                ),
+                _SubtasksSection(taskId: task.id),
+                if (description != null && description.isNotEmpty)
+                  TaskFormGroup(
+                    title: AppTexts.chipNote,
+                    children: <Widget>[
+                      Padding(
+                        padding: EdgeInsets.fromLTRB(
+                          space.lg,
+                          space.xs,
+                          space.lg,
+                          space.md,
+                        ),
+                        child: Text(
+                          description,
+                          style: text.small.copyWith(
+                            color: context.rbColors.text,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                TaskDetailAttachments(taskId: task.id),
+                TaskDetailNotes(taskId: task.id),
+              ],
+            ),
+          ),
         ],
       ),
     );
@@ -253,69 +284,94 @@ class _SubtasksSectionState extends ConsumerState<_SubtasksSection> {
         final bool atLimit =
             subtasks.length >= AppConstants.fallbackSubtasksMax;
 
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+        final EdgeInsets inset = EdgeInsets.symmetric(horizontal: space.lg);
+
+        return TaskFormGroup(
           children: <Widget>[
-            Row(
-              children: <Widget>[
-                Expanded(
-                  child: Semantics(
-                    header: true,
-                    child: Text(AppTexts.subtasksTitle, style: text.h3),
-                  ),
-                ),
-                if (!progress.isEmpty) ...<Widget>[
-                  ExcludeSemantics(
-                    child: SizedBox(
-                      width: _barWidth,
-                      child: LinearProgressIndicator(
-                        value: progress.done / progress.total,
-                        minHeight: _barHeight,
-                        borderRadius: RbRadius.pill,
-                        color: colors.primary,
-                        backgroundColor: colors.soft,
+            Padding(
+              padding: EdgeInsets.fromLTRB(
+                space.lg,
+                space.md,
+                space.lg,
+                space.xs,
+              ),
+              child: Row(
+                children: <Widget>[
+                  Expanded(
+                    child: Semantics(
+                      header: true,
+                      child: Text(
+                        AppTexts.subtasksTitle,
+                        style: text.body.copyWith(fontWeight: FontWeight.w700),
                       ),
                     ),
                   ),
-                  SizedBox(width: space.sm),
-                  Text('${progress.done}/${progress.total}', style: text.small),
+                  if (!progress.isEmpty) ...<Widget>[
+                    ExcludeSemantics(
+                      child: SizedBox(
+                        width: _barWidth,
+                        child: LinearProgressIndicator(
+                          value: progress.done / progress.total,
+                          minHeight: _barHeight,
+                          borderRadius: RbRadius.pill,
+                          color: colors.primary,
+                          backgroundColor: colors.soft,
+                        ),
+                      ),
+                    ),
+                    SizedBox(width: space.sm),
+                    Text(
+                      '${progress.done}/${progress.total}',
+                      style: text.small,
+                    ),
+                  ],
                 ],
-              ],
+              ),
             ),
-            SizedBox(height: space.sm),
             if (subtasks.isEmpty)
-              Text(AppTexts.subtasksEmpty, style: text.small)
+              Padding(
+                padding: inset,
+                child: Text(AppTexts.subtasksEmpty, style: text.small),
+              )
             else
-              for (final Subtask subtask in subtasks) ...<Widget>[
-                SubtaskRow(
-                  key: ValueKey<String>(subtask.id),
-                  subtask: subtask,
-                  onToggle: () => _toggleSubtask(context, ref, subtask),
-                  onDelete: () => _deleteSubtask(context, ref, subtask),
-                ),
-                Divider(
-                  height: RbSize.borderWidth,
-                  thickness: RbSize.borderWidth,
-                  color: colors.hairline,
+              for (int i = 0; i < subtasks.length; i++) ...<Widget>[
+                if (i > 0)
+                  Divider(
+                    height: RbSize.borderWidth,
+                    indent: space.lg,
+                    endIndent: space.lg,
+                    color: colors.hairline,
+                  ),
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: space.sm),
+                  child: SubtaskRow(
+                    key: ValueKey<String>(subtasks[i].id),
+                    subtask: subtasks[i],
+                    onToggle: () => _toggleSubtask(context, ref, subtasks[i]),
+                    onDelete: () => _deleteSubtask(context, ref, subtasks[i]),
+                  ),
                 ),
               ],
             if (atLimit)
-              Text(
-                AppTexts.subtaskLimitReached(AppConstants.fallbackSubtasksMax),
-                style: text.small,
-              )
-            else if (_adding) ...<Widget>[
-              SizedBox(height: space.md),
-              SubtaskAddField(taskId: taskId),
-            ] else
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: TextButton.icon(
-                  key: const Key('task_detail_add_subtask'),
-                  onPressed: () => setState(() => _adding = true),
-                  icon: const Icon(RbIcons.add, size: RbSize.iconSmall),
-                  label: const Text(AppTexts.addSubtask),
+              Padding(
+                padding: inset,
+                child: Text(
+                  AppTexts.subtaskLimitReached(
+                    AppConstants.fallbackSubtasksMax,
+                  ),
+                  style: text.small,
                 ),
+              )
+            else if (_adding)
+              Padding(
+                padding: EdgeInsets.all(space.md),
+                child: SubtaskAddField(taskId: taskId),
+              )
+            else
+              TaskFormAddRow(
+                key: const Key('task_detail_add_subtask'),
+                label: AppTexts.addSubtask,
+                onTap: () => setState(() => _adding = true),
               ),
           ],
         );

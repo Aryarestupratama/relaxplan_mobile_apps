@@ -42,7 +42,7 @@ class TaskDetailBottomBar extends StatelessWidget {
           ),
           child: Row(
             children: <Widget>[
-              if (!isDone)
+              if (!isDone) ...<Widget>[
                 Expanded(
                   child: FilledButton.icon(
                     key: const Key('task_detail_focus_button'),
@@ -50,30 +50,28 @@ class TaskDetailBottomBar extends StatelessWidget {
                     icon: const Icon(RbIcons.focus),
                     label: const Text(AppTexts.focusOpen),
                   ),
-                )
-              else
+                ),
+                SizedBox(width: space.sm),
+              ] else
                 const Spacer(),
-              SizedBox(width: space.sm),
               Semantics(
                 button: true,
                 label: label,
                 excludeSemantics: true,
                 onTap: onToggleDone,
-                child: IconButton.outlined(
+                child: OutlinedButton.icon(
                   key: const Key('task_detail_done_button'),
-                  tooltip: label,
-                  constraints: const BoxConstraints(
-                    minWidth: RbSize.touchTarget,
-                    minHeight: RbSize.touchTarget,
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(
+                      RbSize.touchTarget,
+                      RbSize.touchTarget,
+                    ),
+                    backgroundColor: isDone ? colors.primary : null,
+                    foregroundColor: isDone ? colors.onPrimary : colors.primary,
                   ),
-                  style: isDone
-                      ? IconButton.styleFrom(
-                          backgroundColor: colors.primary,
-                          foregroundColor: colors.onPrimary,
-                        )
-                      : null,
                   onPressed: onToggleDone,
-                  icon: const Icon(RbIcons.check),
+                  icon: const Icon(RbIcons.check, size: RbSize.iconSmall),
+                  label: const Text(AppTexts.statusDone),
                 ),
               ),
             ],

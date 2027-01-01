@@ -1256,8 +1256,12 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
                         TaskFormOptionRow(
                           key: const Key('task_due_date_pill'),
                           icon: RbIcons.calendar,
-                          label: AppTexts.dueLabel,
-                          value: due ?? notSet,
+                          label: AppTexts.formScheduleLabel,
+                          value: due == null
+                              ? notSet
+                              : block == null
+                              ? due
+                              : '$dateLabel, $block',
                           onTap: _openDueSheet,
                         ),
                         TaskFormOptionRow(
@@ -1346,6 +1350,7 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
                         ],
                       ),
                     TaskFormGroup(
+                      divided: true,
                       title: AppTexts.chipSubtasks,
                       count: taskId == null
                           ? _subtasks.length
@@ -1388,6 +1393,7 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
                       ],
                     ),
                     TaskFormGroup(
+                      divided: true,
                       title: AppTexts.chipAttachments,
                       count: attachmentTotal,
                       children: <Widget>[
@@ -1425,7 +1431,6 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
                       ],
                     ),
                     TaskFormGroup(
-                      title: AppTexts.chipNote,
                       children: <Widget>[
                         TaskFormNoteRow(
                           key: const Key('task_note_chip'),
@@ -1436,6 +1441,7 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
                     ),
                     if (studyNotes.isNotEmpty)
                       TaskFormGroup(
+                        divided: true,
                         title: AppTexts.studyNotesSection,
                         children: <Widget>[
                           for (final Note n in studyNotes)
@@ -1447,17 +1453,29 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
                         ],
                       ),
                     if (isEdit)
-                      Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: TextButton.icon(
-                          key: const Key('task_delete_button'),
-                          style: TextButton.styleFrom(
-                            foregroundColor: colors.danger,
+                      TaskFormGroup(
+                        children: <Widget>[
+                          TextButton.icon(
+                            key: const Key('task_delete_button'),
+                            style: TextButton.styleFrom(
+                              foregroundColor: colors.danger,
+                              alignment: AlignmentDirectional.centerStart,
+                              padding: EdgeInsets.symmetric(
+                                horizontal: space.lg,
+                              ),
+                              minimumSize: const Size.fromHeight(
+                                RbSize.touchTarget,
+                              ),
+                              shape: const RoundedRectangleBorder(),
+                            ),
+                            onPressed: _saving ? null : _delete,
+                            icon: const Icon(
+                              RbIcons.delete,
+                              size: RbSize.iconSmall,
+                            ),
+                            label: const Text(AppTexts.deleteTask),
                           ),
-                          onPressed: _saving ? null : _delete,
-                          icon: const Icon(RbIcons.delete),
-                          label: const Text(AppTexts.deleteTask),
-                        ),
+                        ],
                       ),
                   ],
                 ),
@@ -1496,8 +1514,14 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
               child: isEdit
                   ? Row(
                       children: <Widget>[
-                        TextButton(
+                        OutlinedButton(
                           key: const Key('task_cancel_button'),
+                          style: OutlinedButton.styleFrom(
+                            minimumSize: const Size(
+                              RbSize.touchTarget * 2,
+                              RbSize.touchTarget,
+                            ),
+                          ),
                           onPressed: () => Navigator.of(context).pop(),
                           child: const Text(AppTexts.cancel),
                         ),

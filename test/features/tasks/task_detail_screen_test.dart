@@ -388,7 +388,7 @@ void main() {
         ),
       );
       expect(find.byKey(const Key('task_detail_date')), findsOneWidget);
-      expect(find.text('Jum, 4 Des · 10.30 - 12.30'), findsOneWidget);
+      expect(find.text('Jum, 4 Des, 10.30 - 12.30'), findsOneWidget);
       expect(find.byKey(const Key('task_detail_priority')), findsOneWidget);
       expect(find.text('Sedang'), findsOneWidget);
     });
