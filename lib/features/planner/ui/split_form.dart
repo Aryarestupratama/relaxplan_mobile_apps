@@ -29,12 +29,11 @@ import 'package:relaxplan/features/planner/ui/split_weekday_row.dart';
 import 'package:relaxplan/features/settings/state/settings_providers.dart';
 import 'package:relaxplan/features/tasks/ui/task_estimate_sheet.dart';
 import 'package:relaxplan/features/tasks/ui/task_labels.dart';
-import 'package:relaxplan/shared/widgets/date_time_pill.dart';
 import 'package:relaxplan/shared/widgets/error_alert.dart';
 import 'package:relaxplan/shared/widgets/input_field.dart';
 
 /// Formulir Bagi dengan AI (SCR-P13, FR-P012). Hanya isian di sini yang
-/// dikirim (FR-P018). Urutan: nama, kategori, dua tanggal sebaris, estimasi,
+/// dikirim (FR-P018). Urutan: nama, kategori, dua baris tanggal, estimasi,
 /// stepper waktu per hari, lingkaran hari, lalu "Opsi lanjutan" (jam belajar,
 /// pengingat, catatan). Tombol "Buat pembagian" menempel di bawah layar.
 class SplitForm extends ConsumerStatefulWidget {
@@ -161,27 +160,25 @@ class _SplitFormState extends ConsumerState<SplitForm> {
     final String? deadline = draft.deadline;
     final String? notice = state.notice;
     final SplitEstimateStatus? estimate = _controller.estimateStatus();
-    final EdgeInsets inset = EdgeInsets.symmetric(
-      horizontal: space.screenPadding,
-    );
+    final EdgeInsets inset = EdgeInsets.symmetric(horizontal: space.lg);
 
     return Column(
       children: <Widget>[
         Expanded(
-          child: SingleChildScrollView(
-            padding: EdgeInsets.symmetric(vertical: space.screenPadding),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: <Widget>[
-                Padding(
-                  padding: inset,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
+          child: ColoredBox(
+            color: colors.surfaceAlt,
+            child: SingleChildScrollView(
+              padding: EdgeInsets.all(space.md),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  if (notice != null) ...<Widget>[
+                    ErrorAlert(icon: RbIcons.errorField, message: notice),
+                    SizedBox(height: space.md),
+                  ],
+                  _Card(
+                    padding: EdgeInsets.all(space.lg),
                     children: <Widget>[
-                      if (notice != null) ...<Widget>[
-                        ErrorAlert(icon: RbIcons.errorField, message: notice),
-                        SizedBox(height: space.lg),
-                      ],
                       InputField(
                         key: const Key('split_title_field'),
                         label: AppTexts.taskNameLabel,
@@ -189,6 +186,7 @@ class _SplitFormState extends ConsumerState<SplitForm> {
                         controller: _title,
                         errorText: state.errors.title,
                         textInputAction: TextInputAction.next,
+                        filled: true,
                         onChanged: (String v) =>
                             _controller.edit(_draft.copyWith(title: v)),
                       ),
@@ -216,93 +214,111 @@ class _SplitFormState extends ConsumerState<SplitForm> {
                         ],
                       ),
                       _FieldError(state.errors.category),
-                      SizedBox(height: space.lg),
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: <Widget>[
-                          Expanded(
-                            child: _DateField(
-                              label: AppTexts.splitStartLabel,
-                              pillKey: const Key('split_start_pill'),
-                              value: TaskLabels.shortFormDate(
-                                draft.startDate,
-                                now: now,
-                              ),
-                              error: state.errors.startDate,
-                              onTap: () => unawaited(_pickStart()),
-                            ),
-                          ),
-                          SizedBox(width: space.md),
-                          Expanded(
-                            child: _DateField(
-                              label: AppTexts.splitDeadlineLabel,
-                              pillKey: const Key('split_deadline_pill'),
-                              value: deadline == null
-                                  ? null
-                                  : TaskLabels.shortFormDate(
-                                      deadline,
-                                      now: now,
-                                    ),
-                              error: state.errors.deadline,
-                              onTap: () => unawaited(_pickDeadline()),
-                            ),
-                          ),
-                        ],
+                    ],
+                  ),
+                  _Card(
+                    padding: EdgeInsets.symmetric(vertical: space.xs),
+                    children: <Widget>[
+                      _DateRow(
+                        rowKey: const Key('split_start_pill'),
+                        icon: RbIcons.calendar,
+                        label: AppTexts.splitStartLabel,
+                        value: TaskLabels.shortFormDate(
+                          draft.startDate,
+                          now: now,
+                        ),
+                        onTap: () => unawaited(_pickStart()),
                       ),
-                      SizedBox(height: space.lg),
-                      const _Label(AppTexts.splitEstimateFieldLabel),
+                      Padding(
+                        padding: inset,
+                        child: _FieldError(state.errors.startDate),
+                      ),
+                      Divider(height: 1, color: colors.hairline),
+                      _DateRow(
+                        rowKey: const Key('split_deadline_pill'),
+                        icon: RbIcons.calendar,
+                        label: AppTexts.splitDeadlineLabel,
+                        value: deadline == null
+                            ? null
+                            : TaskLabels.shortFormDate(deadline, now: now),
+                        onTap: () => unawaited(_pickDeadline()),
+                      ),
+                      Padding(
+                        padding: inset,
+                        child: _FieldError(state.errors.deadline),
+                      ),
+                      Divider(height: 1, color: colors.hairline),
                       SplitEstimateField(
                         key: const Key('split_estimate_field'),
                         minutes: draft.estimateMinutes,
                         onTap: () => unawaited(_pickEstimate()),
                       ),
-                      _FieldError(state.errors.estimate),
-                      SizedBox(height: space.lg),
-                      Focus(
-                        key: _minutesKey,
-                        focusNode: _minutesFocus,
-                        onFocusChange: (bool focused) =>
-                            setState(() => _minutesFocused = focused),
-                        child: DecoratedBox(
-                          key: const Key('split_minutes_area'),
-                          decoration: BoxDecoration(
-                            color: _minutesFocused ? colors.tint : null,
-                            borderRadius: RbRadius.input,
-                          ),
-                          child: SplitMinutesStepper(
-                            minutes: draft.minutes,
-                            onChanged: (int v) =>
-                                _controller.edit(_draft.copyWith(minutes: v)),
-                          ),
+                      Padding(
+                        padding: inset,
+                        child: _FieldError(state.errors.estimate),
+                      ),
+                      Divider(height: 1, color: colors.hairline),
+                      Padding(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: space.lg,
+                          vertical: space.sm,
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: <Widget>[
+                            Focus(
+                              key: _minutesKey,
+                              focusNode: _minutesFocus,
+                              onFocusChange: (bool focused) =>
+                                  setState(() => _minutesFocused = focused),
+                              child: DecoratedBox(
+                                key: const Key('split_minutes_area'),
+                                decoration: BoxDecoration(
+                                  color: _minutesFocused ? colors.tint : null,
+                                  borderRadius: RbRadius.input,
+                                ),
+                                child: SplitMinutesStepper(
+                                  minutes: draft.minutes,
+                                  onChanged: (int v) => _controller.edit(
+                                    _draft.copyWith(minutes: v),
+                                  ),
+                                ),
+                              ),
+                            ),
+                            _FieldError(state.errors.minutes),
+                            if (estimate != null)
+                              SplitEstimateHint(
+                                status: estimate,
+                                minutes: draft.minutes,
+                                onUseSuggested: _controller.useSuggestedMinutes,
+                              ),
+                          ],
                         ),
                       ),
-                      _FieldError(state.errors.minutes),
-                      if (estimate != null)
-                        SplitEstimateHint(
-                          status: estimate,
-                          minutes: draft.minutes,
-                          onUseSuggested: _controller.useSuggestedMinutes,
+                      Divider(height: 1, color: colors.hairline),
+                      Padding(
+                        padding: EdgeInsets.fromLTRB(
+                          space.lg,
+                          space.md,
+                          space.lg,
+                          space.xs,
                         ),
-                      SizedBox(height: space.lg),
-                      const _Label(AppTexts.splitSkipLabel),
+                        child: const _Label(AppTexts.splitSkipLabel),
+                      ),
+                      // Selebar kartu: tujuh sel perlu >= 48dp (RULE-P055).
+                      SplitWeekdayRow(
+                        skipped: draft.skipWeekdays,
+                        onToggle: _toggleDay,
+                      ),
+                      Padding(
+                        padding: inset,
+                        child: _FieldError(state.errors.skipWeekdays),
+                      ),
                     ],
                   ),
-                ),
-                // Hampir selebar layar: tujuh sel perlu >= 48dp (RULE-P055).
-                Padding(
-                  padding: EdgeInsets.symmetric(horizontal: space.sm),
-                  child: SplitWeekdayRow(
-                    skipped: draft.skipWeekdays,
-                    onToggle: _toggleDay,
-                  ),
-                ),
-                Padding(
-                  padding: inset,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                  _Card(
+                    padding: inset,
                     children: <Widget>[
-                      _FieldError(state.errors.skipWeekdays),
-                      SizedBox(height: space.lg),
                       SplitAdvancedSection(
                         // Galat catatan tidak boleh tersembunyi.
                         expanded: _advanced || state.errors.note != null,
@@ -332,6 +348,7 @@ class _SplitFormState extends ConsumerState<SplitForm> {
                               controller: _note,
                               errorText: state.errors.note,
                               maxLines: 4,
+                              filled: true,
                               keyboardType: TextInputType.multiline,
                               onChanged: (String v) =>
                                   _controller.edit(_draft.copyWith(note: v)),
@@ -339,12 +356,14 @@ class _SplitFormState extends ConsumerState<SplitForm> {
                           ],
                         ),
                       ),
-                      SizedBox(height: space.lg),
-                      Text(AppTexts.splitPrivacyNote, style: text.small),
                     ],
                   ),
-                ),
-              ],
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: space.xs),
+                    child: Text(AppTexts.splitPrivacyNote, style: text.small),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -379,42 +398,90 @@ class _SplitFormState extends ConsumerState<SplitForm> {
   }
 }
 
-/// Label di atas pil tanggal, pil selebar kolom (mockup 9), dan galat di
-/// bawahnya.
-class _DateField extends StatelessWidget {
-  const _DateField({
+/// Kartu putih berisi satu kelompok isian.
+class _Card extends StatelessWidget {
+  const _Card({required this.padding, required this.children});
+
+  final EdgeInsets padding;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.only(bottom: context.rbSpace.md),
+      child: Material(
+        color: context.rbColors.card,
+        borderRadius: RbRadius.group,
+        child: Padding(
+          padding: padding,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: children,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Baris tanggal: ikon, nama, nilai, dan panah.
+class _DateRow extends StatelessWidget {
+  const _DateRow({
+    required this.rowKey,
+    required this.icon,
     required this.label,
-    required this.pillKey,
     required this.value,
-    required this.error,
     required this.onTap,
   });
 
+  final Key rowKey;
+  final IconData icon;
   final String label;
-  final Key pillKey;
   final String? value;
-  final String? error;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        _Label(label),
-        DateTimePill(
-          key: pillKey,
-          icon: RbIcons.calendar,
-          hint: AppTexts.pickDate,
-          semanticsLabel: label,
-          value: value,
-          stretch: true,
-          showChevron: false,
-          fieldStyle: true,
-          onTap: onTap,
+    final colors = context.rbColors;
+    final space = context.rbSpace;
+    final TextStyle style = context.rbText.small.copyWith(color: colors.text);
+    final String shown = value ?? AppTexts.pickDate;
+
+    return Semantics(
+      key: rowKey,
+      button: true,
+      label: '$label, $shown',
+      excludeSemantics: true,
+      onTap: onTap,
+      child: InkWell(
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: RbSize.touchTarget),
+          child: Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: space.lg,
+              vertical: space.xs,
+            ),
+            child: Row(
+              children: <Widget>[
+                Icon(icon, size: RbSize.iconSmall, color: colors.primary),
+                SizedBox(width: space.md),
+                Expanded(child: Text(label, style: style)),
+                SizedBox(width: space.sm),
+                Flexible(
+                  child: Text(shown, textAlign: TextAlign.end, style: style),
+                ),
+                SizedBox(width: space.xs),
+                Icon(
+                  RbIcons.chevronRight,
+                  size: RbSize.iconStatus,
+                  color: colors.primary,
+                ),
+              ],
+            ),
+          ),
         ),
-        _FieldError(error),
-      ],
+      ),
     );
   }
 }

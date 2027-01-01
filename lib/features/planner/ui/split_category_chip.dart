@@ -45,14 +45,8 @@ class SplitCategoryChip extends StatelessWidget {
                 vertical: space.xs,
               ),
               decoration: BoxDecoration(
-                color: selected ? colors.soft : colors.card,
+                color: selected ? colors.soft : colors.surfaceAlt,
                 borderRadius: RbRadius.pill,
-                border: Border.all(
-                  color: selected ? colors.primary : colors.border,
-                  width: selected
-                      ? RbSize.borderWidthSelected
-                      : RbSize.borderWidth,
-                ),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,

@@ -1239,7 +1239,7 @@ abstract final class AppTexts {
   static const String splitIntro =
       'Ceritakan tugasmu, nanti AI membagi progresnya per hari.';
   static const String splitStartLabel = 'Mulai';
-  static const String splitDeadlineLabel = 'Deadline';
+  static const String splitDeadlineLabel = 'Tenggat';
   static const String splitMinutesLabel = 'Waktu per hari';
   static const String splitMinutesDecrease = 'Kurangi waktu per hari';
   static const String splitMinutesIncrease = 'Tambah waktu per hari';

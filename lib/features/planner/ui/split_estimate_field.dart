@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
-import 'package:relaxplan/core/theme/rb_radius.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/features/planner/ui/split_labels.dart';
 
@@ -36,39 +35,45 @@ class SplitEstimateField extends StatelessWidget {
       onTap: onTap,
       child: InkWell(
         onTap: onTap,
-        borderRadius: RbRadius.input,
-        child: Container(
+        child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: RbSize.touchTarget),
-          padding: EdgeInsets.symmetric(
-            horizontal: space.md,
-            vertical: space.sm,
-          ),
-          decoration: BoxDecoration(
-            borderRadius: RbRadius.input,
-            border: Border.all(color: colors.border),
-          ),
-          child: Row(
-            children: <Widget>[
-              Icon(
-                RbIcons.estimate,
-                size: RbSize.iconSmall,
-                color: colors.primary,
-              ),
-              SizedBox(width: space.md),
-              Expanded(
-                child: Text(
-                  value,
-                  style: text.body.copyWith(
-                    color: current == null ? colors.textMuted : colors.primary,
+          child: Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: space.lg,
+              vertical: space.xs,
+            ),
+            child: Row(
+              children: <Widget>[
+                Icon(
+                  RbIcons.estimate,
+                  size: RbSize.iconSmall,
+                  color: colors.primary,
+                ),
+                SizedBox(width: space.md),
+                Expanded(
+                  child: Text(
+                    AppTexts.splitEstimateFieldLabel,
+                    style: text.small.copyWith(color: colors.text),
                   ),
                 ),
-              ),
-              Icon(
-                RbIcons.chevronRight,
-                size: RbSize.iconSmall,
-                color: colors.textSecondary,
-              ),
-            ],
+                SizedBox(width: space.sm),
+                Flexible(
+                  child: Text(
+                    value,
+                    textAlign: TextAlign.end,
+                    style: text.small.copyWith(
+                      color: current == null ? colors.textMuted : colors.text,
+                    ),
+                  ),
+                ),
+                SizedBox(width: space.xs),
+                Icon(
+                  RbIcons.chevronRight,
+                  size: RbSize.iconStatus,
+                  color: colors.primary,
+                ),
+              ],
+            ),
           ),
         ),
       ),

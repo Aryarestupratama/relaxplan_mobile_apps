@@ -28,6 +28,7 @@ class InputField extends StatelessWidget {
     this.autofocus = false,
     this.autofillHints,
     this.suffix,
+    this.filled = false,
   });
 
   final String label;
@@ -50,6 +51,9 @@ class InputField extends StatelessWidget {
 
   /// Widget di ujung kanan isian (mis. tombol tampilkan kata sandi).
   final Widget? suffix;
+
+  /// Latar abu muda tanpa garis tepi (kartu Bagi dengan AI).
+  final bool filled;
 
   @override
   Widget build(BuildContext context) {
@@ -103,6 +107,8 @@ class InputField extends StatelessWidget {
               hintStyle: text.body.copyWith(color: colors.textMuted),
               suffixIcon: suffix,
               isDense: false,
+              filled: filled ? true : null,
+              fillColor: filled ? colors.surfaceAlt : null,
               contentPadding: EdgeInsets.symmetric(
                 horizontal: space.md,
                 vertical: space.md,
@@ -111,6 +117,8 @@ class InputField extends StatelessWidget {
               enabledBorder: border(
                 hasError
                     ? colors.danger
+                    : filled
+                    ? Colors.transparent
                     : (soft ? colors.border : colors.inputBorder),
                 RbSize.borderWidth,
               ),

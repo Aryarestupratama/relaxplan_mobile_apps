@@ -26,7 +26,6 @@ class SplitAdvancedSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        Divider(height: RbSize.borderWidth, color: colors.hairline),
         Semantics(
           button: true,
           expanded: expanded,
@@ -76,7 +75,7 @@ class SplitAdvancedSection extends StatelessWidget {
         ),
         if (expanded)
           Padding(
-            padding: EdgeInsets.only(top: space.xs),
+            padding: EdgeInsets.only(top: space.xs, bottom: space.lg),
             child: child,
           ),
       ],

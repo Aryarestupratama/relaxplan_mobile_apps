@@ -873,7 +873,7 @@ void main() {
     });
 
     testWidgets(
-      'pil tanggal singkat dan sebaris: "Min, 6 Des" dan "Sel, 8 Des"',
+      'baris tanggal singkat berurutan: "Min, 6 Des" dan "Sel, 8 Des"',
       (tester) async {
         await _pump(tester, _Planner(), _Consent());
 
@@ -895,7 +895,9 @@ void main() {
         expect(find.text(AppTexts.splitDeadlineLabel), findsOneWidget);
         expect(
           tester.getTopLeft(find.byKey(const Key('split_start_pill'))).dy,
-          tester.getTopLeft(find.byKey(const Key('split_deadline_pill'))).dy,
+          lessThan(
+            tester.getTopLeft(find.byKey(const Key('split_deadline_pill'))).dy,
+          ),
         );
       },
     );

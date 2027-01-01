@@ -100,16 +100,10 @@ class _PeriodCard extends StatelessWidget {
       excludeSemantics: true,
       onTap: onTap,
       child: Material(
-        color: selected ? colors.soft : colors.card,
-        shape: RoundedRectangleBorder(
-          borderRadius: RbRadius.card,
-          side: BorderSide(
-            color: selected ? colors.primary : colors.border,
-            width: selected ? RbSize.borderWidthSelected : RbSize.borderWidth,
-          ),
-        ),
+        color: selected ? colors.soft : colors.surfaceAlt,
+        borderRadius: RbRadius.card,
         child: InkWell(
-          customBorder: RoundedRectangleBorder(borderRadius: RbRadius.card),
+          borderRadius: RbRadius.card,
           onTap: onTap,
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: RbSize.touchTarget),
@@ -177,6 +171,7 @@ class SplitReminderList extends StatelessWidget {
             key: Key('split_remind_$minutes'),
             label: TaskReminderOptions.label(minutes),
             background: context.rbColors.surfaceAlt,
+            borderless: true,
             selected: selected.contains(minutes),
             onTap: () => onChanged(
               selected.contains(minutes) ? <int>{} : <int>{minutes},

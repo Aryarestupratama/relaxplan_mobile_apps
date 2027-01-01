@@ -22,11 +22,15 @@ class AppChip extends StatelessWidget {
     this.semanticsLabel,
     this.dense = false,
     this.outlined = false,
+    this.borderless = false,
   });
 
   /// Gaya pilihan pada formulir acara: tanpa latar bila belum dipilih,
   /// dengan tepi tipis pada kedua keadaan.
   final bool outlined;
+
+  /// Tanpa garis tepi saat terpilih.
+  final bool borderless;
 
   final String label;
   final IconData? icon;
@@ -70,7 +74,7 @@ class AppChip extends StatelessWidget {
             ? colors.soft
             : background ?? (outlined ? colors.card : colors.surfaceAlt),
         borderRadius: RbRadius.pill,
-        border: selected
+        border: selected && !borderless
             ? Border.all(
                 color: colors.primary,
                 width: outlined

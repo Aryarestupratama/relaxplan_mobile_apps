@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:relaxplan/core/db/db_providers.dart';
 import 'package:relaxplan/core/router/app_routes.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
+import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_motion.dart';
 import 'package:relaxplan/core/time/floating_time.dart';
 import 'package:relaxplan/features/consent/ui/ai_consent_gate.dart';
@@ -142,6 +143,8 @@ class _SplitScreenState extends ConsumerState<SplitScreen> {
         }
       },
       child: Scaffold(
+        // Kepala formulir putih di atas isi abu muda.
+        backgroundColor: body is SplitForm ? context.rbColors.card : null,
         body: SafeArea(
           child: Column(
             children: <Widget>[
