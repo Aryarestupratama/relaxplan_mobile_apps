@@ -107,20 +107,8 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
     );
 
     return Scaffold(
-      appBar: AppBar(
-        actions: <Widget>[
-          TextButton.icon(
-            key: const Key('category_new'),
-            onPressed: _create,
-            style: TextButton.styleFrom(
-              minimumSize: const Size(RbSize.touchTarget, RbSize.touchTarget),
-            ),
-            icon: const Icon(RbIcons.add, size: RbSize.iconSmall),
-            label: const Text(AppTexts.categoriesNewShort),
-          ),
-          SizedBox(width: space.sm),
-        ],
-      ),
+      backgroundColor: colors.surfaceAlt,
+      appBar: AppBar(backgroundColor: colors.surfaceAlt),
       body: SafeArea(
         child: categories.isLoading && !categories.hasValue
             ? const Center(child: CircularProgressIndicator())
@@ -144,29 +132,49 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
                     ],
                   ),
                 ),
-                footer: InkWell(
-                  key: const Key('category_add_card'),
-                  onTap: _create,
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(
-                      minHeight: RbSize.settingsRowHeight,
-                    ),
-                    child: Row(
-                      children: <Widget>[
-                        SizedBox(
-                          width: RbSize.touchTarget,
-                          child: Icon(RbIcons.add, color: colors.primary),
+                footer: Padding(
+                  padding: EdgeInsets.only(top: space.md),
+                  child: Material(
+                    color: colors.card,
+                    borderRadius: RbRadius.group,
+                    clipBehavior: Clip.antiAlias,
+                    child: InkWell(
+                      key: const Key('category_add_card'),
+                      onTap: _create,
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(
+                          minHeight: RbSize.settingsRowHeight,
                         ),
-                        SizedBox(width: space.sm),
-                        Expanded(
-                          child: Text(
-                            AppTexts.categoriesAdd,
-                            style: text.body.copyWith(
-                              fontWeight: FontWeight.w700,
-                            ),
+                        child: Padding(
+                          padding: EdgeInsets.all(space.md),
+                          child: Row(
+                            children: <Widget>[
+                              Container(
+                                width: RbSize.settingsIconBox,
+                                height: RbSize.settingsIconBox,
+                                decoration: BoxDecoration(
+                                  color: colors.soft,
+                                  shape: BoxShape.circle,
+                                ),
+                                child: Icon(
+                                  RbIcons.add,
+                                  size: RbSize.iconSmall,
+                                  color: colors.primary,
+                                ),
+                              ),
+                              SizedBox(width: space.md),
+                              Expanded(
+                                child: Text(
+                                  AppTexts.categoriesAdd,
+                                  style: text.body.copyWith(
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                      ],
+                      ),
                     ),
                   ),
                 ),
@@ -175,26 +183,20 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
                     unawaited(_reorder(items, from, to)),
                 itemBuilder: (context, index) {
                   final Category category = items[index];
-                  return DecoratedBox(
+                  return _CategoryCard(
                     key: ValueKey<String>(category.id),
-                    decoration: BoxDecoration(
-                      border: Border(
-                        bottom: BorderSide(color: colors.hairline),
+                    index: index,
+                    isLast: index == items.length - 1,
+                    category: category,
+                    taskCount: counts[category.id] ?? 0,
+                    onEdit: () => unawaited(
+                      CategoryFormSheet.show(
+                        context,
+                        category: category,
+                        taskCount: counts[category.id] ?? 0,
                       ),
                     ),
-                    child: _CategoryCard(
-                      index: index,
-                      category: category,
-                      taskCount: counts[category.id] ?? 0,
-                      onEdit: () => unawaited(
-                        CategoryFormSheet.show(
-                          context,
-                          category: category,
-                          taskCount: counts[category.id] ?? 0,
-                        ),
-                      ),
-                      onDelete: () => unawaited(_delete(category)),
-                    ),
+                    onDelete: () => unawaited(_delete(category)),
                   );
                 },
               ),
@@ -206,13 +208,16 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
 class _CategoryCard extends StatelessWidget {
   const _CategoryCard({
     required this.index,
+    required this.isLast,
     required this.category,
     required this.taskCount,
     required this.onEdit,
     required this.onDelete,
+    super.key,
   });
 
   final int index;
+  final bool isLast;
   final Category category;
   final int taskCount;
   final VoidCallback onEdit;
@@ -223,84 +228,76 @@ class _CategoryCard extends StatelessWidget {
     final space = context.rbSpace;
     final text = context.rbText;
     final colors = context.rbColors;
+    final Radius corner = RbRadius.group.topLeft;
 
-    // Teks besar: jumlah tugas pindah ke bawah nama agar baris tidak meluap.
-    final bool largeText = MediaQuery.textScalerOf(context).scale(1) > 1.3;
-    final Widget count = Text(
-      AppTexts.categoriesTaskCount(taskCount),
-      style: text.small.copyWith(color: colors.textSecondary),
-    );
-
-    // Material agar baris tetap berlatar saat diseret.
-    return Material(
-      color: colors.card,
-      child: Padding(
-        padding: EdgeInsets.symmetric(vertical: space.sm),
-        child: Row(
-          children: <Widget>[
-            ReorderableDragStartListener(
-              index: index,
-              child: Semantics(
-                label: AppTexts.categoryMoveHandle(category.name),
-                child: SizedBox(
-                  width: RbSize.touchTarget,
-                  height: RbSize.touchTarget,
-                  child: Icon(
-                    RbIcons.dragHandle,
-                    size: RbSize.iconSmall,
-                    color: colors.textSecondary,
-                  ),
-                ),
+    // Tekan lama pada baris untuk mengurutkan (tanpa pegangan, mockup 40).
+    return ReorderableDelayedDragStartListener(
+      index: index,
+      child: Material(
+        color: colors.card,
+        borderRadius: BorderRadius.vertical(
+          top: index == 0 ? corner : Radius.zero,
+          bottom: isLast ? corner : Radius.zero,
+        ),
+        child: Container(
+          margin: EdgeInsets.symmetric(horizontal: space.md),
+          padding: EdgeInsets.symmetric(vertical: space.md),
+          decoration: BoxDecoration(
+            border: Border(
+              bottom: BorderSide(
+                color: isLast ? Colors.transparent : colors.hairline,
               ),
             ),
-            CategoryIconBox(
-              colorKey: category.colorKey,
-              iconKey: category.iconKey,
-              tinted: true,
-            ),
-            SizedBox(width: space.md),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(
-                    category.name,
-                    style: text.body.copyWith(fontWeight: FontWeight.w700),
-                  ),
-                  if (category.isDefault)
+          ),
+          child: Row(
+            children: <Widget>[
+              CategoryIconBox(
+                colorKey: category.colorKey,
+                iconKey: category.iconKey,
+              ),
+              SizedBox(width: space.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
                     Text(
-                      AppTexts.categoryDefaultChip,
-                      style: text.caption.copyWith(color: colors.textSecondary),
+                      category.name,
+                      style: text.body.copyWith(fontWeight: FontWeight.w700),
                     ),
-                  if (largeText) count,
+                    Text(
+                      AppTexts.categoriesTaskCount(taskCount),
+                      style: text.small.copyWith(color: colors.textSecondary),
+                    ),
+                  ],
+                ),
+              ),
+              SizedBox(width: space.sm),
+              PopupMenuButton<VoidCallback>(
+                popUpAnimationStyle: appMenuMotion(context),
+                shape: const RoundedRectangleBorder(
+                  borderRadius: RbRadius.card,
+                ),
+                key: Key('category_menu_${category.id}'),
+                tooltip: AppTexts.categoryOptions(category.name),
+                icon: Icon(RbIcons.more, color: colors.primary),
+                onSelected: (action) => action(),
+                itemBuilder: (_) => <PopupMenuEntry<VoidCallback>>[
+                  PopupMenuItem<VoidCallback>(
+                    value: onEdit,
+                    child: const Text(AppTexts.categoryEditAction),
+                  ),
+                  if (!category.isDefault)
+                    PopupMenuItem<VoidCallback>(
+                      value: onDelete,
+                      child: Text(
+                        AppTexts.categoryDeleteAction,
+                        style: text.body.copyWith(color: colors.danger),
+                      ),
+                    ),
                 ],
               ),
-            ),
-            SizedBox(width: space.sm),
-            if (!largeText) count,
-            PopupMenuButton<VoidCallback>(
-              popUpAnimationStyle: appMenuMotion(context),
-              shape: const RoundedRectangleBorder(borderRadius: RbRadius.card),
-              key: Key('category_menu_${category.id}'),
-              tooltip: AppTexts.categoryOptions(category.name),
-              icon: Icon(RbIcons.more, color: colors.primary),
-              onSelected: (action) => action(),
-              itemBuilder: (_) => <PopupMenuEntry<VoidCallback>>[
-                PopupMenuItem<VoidCallback>(
-                  value: onEdit,
-                  child: const Text(AppTexts.categoryEditAction),
-                ),
-                if (!category.isDefault)
-                  PopupMenuItem<VoidCallback>(
-                    value: onDelete,
-                    child: Text(
-                      AppTexts.categoryDeleteAction,
-                      style: text.body.copyWith(color: colors.danger),
-                    ),
-                  ),
-              ],
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

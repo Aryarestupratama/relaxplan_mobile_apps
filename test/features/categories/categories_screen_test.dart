@@ -71,7 +71,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text(AppTexts.categoriesTitle), findsOneWidget);
-    expect(find.text(AppTexts.categoryDefaultChip), findsOneWidget);
     expect(find.text(AppTexts.categoriesTaskCount(0)), findsNWidgets(2));
 
     await tester.tap(find.byKey(const Key('category_menu_a')));
@@ -88,7 +87,7 @@ void main() {
     await tester.pumpWidget(_app(repository));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byKey(const Key('category_new')));
+    await tester.tap(find.byKey(const Key('category_add_card')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('category_save')));
     await tester.pump();
@@ -111,7 +110,7 @@ void main() {
     await tester.pumpAndSettle();
     await expectAccessibleTargets(tester);
 
-    await tester.tap(find.byKey(const Key('category_new')));
+    await tester.tap(find.byKey(const Key('category_add_card')));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
   });

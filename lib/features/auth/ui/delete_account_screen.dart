@@ -88,83 +88,87 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
         // Elevasi 0 agar Material 3 tidak menambah tint pada latar putih.
         elevation: 0,
         shape: const RoundedRectangleBorder(borderRadius: RbRadius.panel),
-        insetPadding: EdgeInsets.all(space.xl),
+        insetPadding: EdgeInsets.all(space.lg),
         child: SingleChildScrollView(
-          padding: EdgeInsets.all(space.xl),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              Semantics(
-                header: true,
-                child: Text(AppTexts.deleteAccountTitle, style: text.h3),
-              ),
-              SizedBox(height: space.sm),
-              Text(
-                AppTexts.deleteAccountBody,
-                style: text.small.copyWith(color: colors.textSecondary),
-              ),
-              SizedBox(height: space.lg),
-              if (message != null) ...<Widget>[
-                ErrorAlert(icon: RbIcons.errorField, message: message),
+          padding: EdgeInsets.all(space.lg),
+          child: SoftFields(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                Semantics(
+                  header: true,
+                  child: Text(AppTexts.deleteAccountTitle, style: text.h3),
+                ),
+                SizedBox(height: space.sm),
+                Text(
+                  AppTexts.deleteAccountBody,
+                  style: text.small.copyWith(color: colors.textSecondary),
+                ),
                 SizedBox(height: space.lg),
-              ],
-              InputField(
-                key: const Key('delete_confirm_field'),
-                label: AppTexts.deleteAccountConfirmLabel,
-                hint: AppConstants.deleteAccountConfirmWord,
-                controller: _confirm,
-                autocorrect: false,
-                textInputAction: TextInputAction.next,
-                onChanged: (_) => setState(() {}),
-              ),
-              SizedBox(height: space.lg),
-              PasswordField(
-                key: const Key('delete_password_field'),
-                controller: _password,
-                errorText: _passwordError,
-                textInputAction: TextInputAction.done,
-                autofillHints: const <String>[AutofillHints.password],
-                onChanged: (_) => setState(() {}),
-                onSubmitted: (_) => _submit(),
-              ),
-              SizedBox(height: space.xl),
-              FilledButton(
-                key: const Key('delete_cancel_button'),
-                onPressed: _submitting
-                    ? null
-                    : () => Navigator.of(context).maybePop(),
-                child: const Text(AppTexts.cancel),
-              ),
-              SizedBox(height: space.sm),
-              OutlinedButton(
-                key: const Key('delete_account_button'),
-                style:
-                    OutlinedButton.styleFrom(
-                      foregroundColor: colors.danger,
-                      disabledForegroundColor: colors.danger.withValues(
-                        alpha: 0.6,
-                      ),
-                      minimumSize: const Size.fromHeight(RbSize.touchTarget),
-                    ).copyWith(
-                      side: WidgetStateProperty.resolveWith(
-                        (states) => BorderSide(
-                          color: colors.danger.withValues(
-                            alpha: states.contains(WidgetState.disabled)
-                                ? 0.3
-                                : 0.6,
+                if (message != null) ...<Widget>[
+                  ErrorAlert(icon: RbIcons.errorField, message: message),
+                  SizedBox(height: space.lg),
+                ],
+                InputField(
+                  key: const Key('delete_confirm_field'),
+                  label: AppTexts.deleteAccountConfirmLabel,
+                  hint: AppConstants.deleteAccountConfirmWord,
+                  controller: _confirm,
+                  filled: true,
+                  autocorrect: false,
+                  textInputAction: TextInputAction.next,
+                  onChanged: (_) => setState(() {}),
+                ),
+                SizedBox(height: space.lg),
+                PasswordField(
+                  key: const Key('delete_password_field'),
+                  controller: _password,
+                  filled: true,
+                  errorText: _passwordError,
+                  textInputAction: TextInputAction.done,
+                  autofillHints: const <String>[AutofillHints.password],
+                  onChanged: (_) => setState(() {}),
+                  onSubmitted: (_) => _submit(),
+                ),
+                SizedBox(height: space.xl),
+                FilledButton(
+                  key: const Key('delete_cancel_button'),
+                  onPressed: _submitting
+                      ? null
+                      : () => Navigator.of(context).maybePop(),
+                  child: const Text(AppTexts.cancel),
+                ),
+                SizedBox(height: space.sm),
+                OutlinedButton(
+                  key: const Key('delete_account_button'),
+                  style:
+                      OutlinedButton.styleFrom(
+                        foregroundColor: colors.danger,
+                        disabledForegroundColor: colors.danger.withValues(
+                          alpha: 0.6,
+                        ),
+                        minimumSize: const Size.fromHeight(RbSize.touchTarget),
+                      ).copyWith(
+                        side: WidgetStateProperty.resolveWith(
+                          (states) => BorderSide(
+                            color: colors.danger.withValues(
+                              alpha: states.contains(WidgetState.disabled)
+                                  ? 0.3
+                                  : 0.6,
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                onPressed: (_ready && !_submitting) ? _submit : null,
-                child: Text(
-                  _submitting
-                      ? AppTexts.processing
-                      : AppTexts.deleteAccountAction,
+                  onPressed: (_ready && !_submitting) ? _submit : null,
+                  child: Text(
+                    _submitting
+                        ? AppTexts.processing
+                        : AppTexts.deleteAccountAction,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

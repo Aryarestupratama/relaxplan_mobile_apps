@@ -153,6 +153,8 @@ class _CategoryFormSheetState extends ConsumerState<CategoryFormSheet> {
                     hint: AppTexts.categoryNameHint,
                     controller: _name,
                     errorText: _nameError,
+                    filled: true,
+                    borderRadius: RbRadius.card,
                     textInputAction: TextInputAction.done,
                     inputFormatters: <TextInputFormatter>[
                       LengthLimitingTextInputFormatter(60),
@@ -194,10 +196,13 @@ class _CategoryFormSheetState extends ConsumerState<CategoryFormSheet> {
                 SizedBox(height: space.md),
                 Text(AppTexts.categoryPreviewLabel, style: label),
                 SizedBox(height: space.xs),
-                divider,
-                Padding(
+                Container(
                   key: const Key('category_preview'),
-                  padding: EdgeInsets.symmetric(vertical: space.md),
+                  padding: EdgeInsets.all(space.md),
+                  decoration: BoxDecoration(
+                    color: colors.surfaceAlt,
+                    borderRadius: RbRadius.card,
+                  ),
                   child: Row(
                     children: <Widget>[
                       CategoryIconBox(colorKey: _colorKey, iconKey: _iconKey),
@@ -218,7 +223,6 @@ class _CategoryFormSheetState extends ConsumerState<CategoryFormSheet> {
                     ],
                   ),
                 ),
-                divider,
               ],
             ),
           ),
@@ -324,8 +328,16 @@ class _IconOption extends StatelessWidget {
         selected: selected,
         label: AppTexts.categoryIconNames[iconKey],
         child: Material(
-          color: selected ? colors.soft : colors.card,
-          shape: RoundedRectangleBorder(borderRadius: RbRadius.input),
+          color: selected ? colors.soft : colors.surfaceAlt,
+          shape: RoundedRectangleBorder(
+            borderRadius: RbRadius.input,
+            side: BorderSide(
+              color: selected
+                  ? colors.categoryDot('lavender')
+                  : Colors.transparent,
+              width: RbSize.borderWidthSelected,
+            ),
+          ),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             key: Key('category_icon_$iconKey'),
