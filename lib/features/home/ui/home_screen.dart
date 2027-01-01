@@ -38,12 +38,13 @@ import 'package:relaxplan/features/sync/ui/offline_banner.dart';
 import 'package:relaxplan/features/sync/ui/sync_status_chip.dart';
 import 'package:relaxplan/features/tasks/data/subtask_progress.dart';
 import 'package:relaxplan/features/tasks/data/task_values.dart';
-import 'package:relaxplan/features/tasks/ui/task_labels.dart';
 import 'package:relaxplan/features/tasks/state/task_providers.dart';
+import 'package:relaxplan/features/tasks/ui/task_labels.dart';
 import 'package:relaxplan/features/tasks/ui/task_screen_actions.dart';
 import 'package:relaxplan/shared/widgets/error_alert.dart';
 import 'package:relaxplan/shared/widgets/snack.dart';
 import 'package:relaxplan/shared/widgets/staggered.dart';
+import 'package:relaxplan/shared/widgets/surface_card.dart';
 
 /// Beranda (SCR-P09, FR-P007; mockup 8): sapaan, kolom cari, kartu "Hari
 /// ini", ringkasan minggu, dan daftar tugas hari ini. Semua data dibaca dari basis data lokal, jadi layar
@@ -188,97 +189,110 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           space.xl,
         ),
         children: <Widget>[
- Staggered(
- duration: RbMotion.appearLong,
- crossAxisAlignment: CrossAxisAlignment.stretch,
- children: <Widget>[
-          _Header(
-            displayDate: clock.displayDate(now),
-            name: ref.watch(userDisplayNameProvider),
-            onOpenSettings: () => context.push(AppRoutes.settings),
-          ),
-          SizedBox(height: space.sectionGap),
-          if (banner) ...<Widget>[
-            OfflineBanner(
-              onDismiss: () =>
-                  ref.read(offlineBannerDismissedProvider.notifier).dismiss(),
-            ),
-            SizedBox(height: space.md),
-          ],
-          // "Tersimpan" disembunyikan; "Offline" tidak diulang selama banner
-          // masih tampil.
-          if (syncDisplay != SyncDisplay.saved &&
-              !(banner && offline)) ...<Widget>[
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: SyncStatusChip(display: syncDisplay),
-            ),
-            SizedBox(height: space.md),
-          ],
-          if (ref.watch(reminderHintVisibleProvider)) ...<Widget>[
-            ReminderHintCard(
-              onAction: () => context.push(AppRoutes.reminders),
-              onClose: () =>
-                  ref.read(reminderHintDismissedProvider.notifier).dismiss(),
-            ),
-            SizedBox(height: space.sectionGap),
-          ],
-          const HomeSearchField(),
-          SizedBox(height: space.md),
-          ProgressCard(model: model, footer: _footer(model, clock, now)),
-          SizedBox(height: space.sectionGap),
-          Semantics(
-            header: true,
-            child: Text(AppTexts.homeWeekTitle, style: context.rbText.h3),
-          ),
-          SizedBox(height: space.sm),
-          WeekSummaryGrid(summary: ref.watch(homeWeekSummaryProvider)),
-          SizedBox(height: space.sectionGap),
-          // Wrap: pada teks besar, tombol turun ke baris berikutnya.
-          Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
+          Staggered(
+            duration: RbMotion.appearLong,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              Semantics(
-                header: true,
-                child: Text(AppTexts.homeTodayTitle, style: context.rbText.h3),
+              _Header(
+                displayDate: clock.displayDate(now),
+                name: ref.watch(userDisplayNameProvider),
+                onOpenSettings: () => context.push(AppRoutes.settings),
               ),
-              if (!blank)
-                TextButton(
-                  key: const Key('home_see_all'),
-                  onPressed: () => context.go(AppRoutes.tasks),
-                  child: const Text(AppTexts.homeSeeAll),
+              SizedBox(height: space.sectionGap),
+              if (banner) ...<Widget>[
+                OfflineBanner(
+                  onDismiss: () => ref
+                      .read(offlineBannerDismissedProvider.notifier)
+                      .dismiss(),
                 ),
+                SizedBox(height: space.md),
+              ],
+              // "Tersimpan" disembunyikan; "Offline" tidak diulang selama banner
+              // masih tampil.
+              if (syncDisplay != SyncDisplay.saved &&
+                  !(banner && offline)) ...<Widget>[
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: SyncStatusChip(display: syncDisplay),
+                ),
+                SizedBox(height: space.md),
+              ],
+              if (ref.watch(reminderHintVisibleProvider)) ...<Widget>[
+                ReminderHintCard(
+                  onAction: () => context.push(AppRoutes.reminders),
+                  onClose: () => ref
+                      .read(reminderHintDismissedProvider.notifier)
+                      .dismiss(),
+                ),
+                SizedBox(height: space.sectionGap),
+              ],
+              if (blank)
+                HomeEmptyView(
+                  onAddTask: () => openTaskForm(context),
+                  onSplit: () => context.push(AppRoutes.split),
+                )
+              else ...<Widget>[
+                ProgressCard(model: model, footer: _footer(model, clock, now)),
+                SizedBox(height: space.sectionGap),
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: <Widget>[
+                    Semantics(
+                      header: true,
+                      child: Text(
+                        AppTexts.homeTodayTitle,
+                        style: context.rbText.h3,
+                      ),
+                    ),
+                    TextButton(
+                      key: const Key('home_see_all'),
+                      onPressed: () => context.go(AppRoutes.tasks),
+                      child: const Text(AppTexts.homeSeeAll),
+                    ),
+                  ],
+                ),
+                SurfaceCard(
+                  padding: EdgeInsets.zero,
+                  child: Material(
+                    type: MaterialType.transparency,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: <Widget>[
+                        if (shown.isEmpty)
+                          Padding(
+                            padding: EdgeInsets.all(space.lg),
+                            child: Text(
+                              AppTexts.homeAllOpenDone,
+                              textAlign: TextAlign.center,
+                              style: context.rbText.small,
+                            ),
+                          ),
+                        for (int i = 0; i < shown.length; i++) ...<Widget>[
+                          if (i > 0)
+                            Divider(height: 1, color: context.rbColors.border),
+                          card(shown[i]),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+                if (offline) const AiOfflineCard(),
+                SizedBox(height: space.sectionGap),
+                Semantics(
+                  header: true,
+                  child: Text(AppTexts.homeWeekTitle, style: context.rbText.h3),
+                ),
+                SizedBox(height: space.sm),
+                WeekSummaryGrid(summary: ref.watch(homeWeekSummaryProvider)),
+              ],
             ],
           ),
-          if (blank)
-            HomeEmptyView(
-              onAddTask: () => openTaskForm(context),
-              onSplit: () => context.push(AppRoutes.split),
-            )
-          else if (shown.isEmpty)
-            Padding(
-              padding: EdgeInsets.symmetric(vertical: space.lg),
-              child: Text(
-                AppTexts.homeAllOpenDone,
-                textAlign: TextAlign.center,
-                style: context.rbText.small,
-              ),
-            )
-          else
-            for (final Task task in shown) ...<Widget>[
-              card(task),
-              Divider(height: space.sm, color: context.rbColors.border),
-            ],
-          if (!blank && offline) const AiOfflineCard(),
         ],
- ),
- ],
       ),
     );
   }
 
-  /// Baris bawah kartu "Hari ini".
   String _footer(TodayModel model, DayClock clock, DateTime now) {
     if (model.dueTodayTotal == 0) {
       return AppTexts.homeNoTaskToday;
@@ -354,15 +368,12 @@ class _Header extends StatelessWidget {
             ],
           ),
         ),
-        if (HomeAvatar.initialOf(userName) != null)
-          HomeAvatar(name: userName, onTap: onOpenSettings),
-        IconButton(
-          key: const Key('settings_button'),
-          tooltip: AppTexts.settingsOpen,
-          onPressed: onOpenSettings,
-          icon: const Icon(RbIcons.settings),
-        ),
+        const HomeSearchField(),
         const InboxBellButton(),
+        KeyedSubtree(
+          key: const Key('settings_button'),
+          child: HomeAvatar(name: userName, onTap: onOpenSettings),
+        ),
       ],
     );
   }

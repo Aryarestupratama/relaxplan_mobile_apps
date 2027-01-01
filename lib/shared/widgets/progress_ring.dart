@@ -11,7 +11,10 @@ class ProgressRing extends StatelessWidget {
     required this.value,
     required this.percent,
     required this.semanticsLabel,
+    this.trackColor,
   });
+
+  final Color? trackColor;
 
   /// Bagian terisi, 0..1.
   final double value;
@@ -39,7 +42,7 @@ class ProgressRing extends StatelessWidget {
               child: CircularProgressIndicator(
                 value: value.clamp(0.0, 1.0).toDouble(),
                 strokeWidth: RbSize.progressRingStroke,
-                backgroundColor: colors.border,
+                backgroundColor: trackColor ?? colors.border,
                 color: colors.primary,
               ),
             ),

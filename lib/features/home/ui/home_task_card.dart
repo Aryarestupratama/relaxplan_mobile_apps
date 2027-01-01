@@ -3,6 +3,7 @@ import 'package:relaxplan/core/db/app_database.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
+import 'package:relaxplan/core/theme/rb_radius.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/core/time/day_clock.dart';
 import 'package:relaxplan/features/tasks/data/subtask_progress.dart';
@@ -47,11 +48,12 @@ class HomeTaskCard extends StatelessWidget {
         : TaskLabels.taskOverdue(task, clock: clock, now: now);
     final SubtaskProgress? progress = subtaskProgress;
     final TextStyle titleStyle = isDone
-        ? text.h3.copyWith(
+        ? text.body.copyWith(
+            fontWeight: FontWeight.w700,
             decoration: TextDecoration.lineThrough,
             color: colors.textSecondary,
           )
-        : text.h3;
+        : text.body.copyWith(fontWeight: FontWeight.w700);
     final bool fromAi = task.source == TaskSource.ai;
     final Widget priorityChip = _PriorityChip(priority: task.priority);
     // Pada teks besar chip turun ke bawah judul agar judul tidak menyempit.
@@ -85,7 +87,10 @@ class HomeTaskCard extends StatelessWidget {
       child: InkWell(
         onTap: onOpen,
         child: Padding(
-          padding: EdgeInsets.symmetric(vertical: space.sm),
+          padding: EdgeInsets.symmetric(
+            horizontal: space.sm,
+            vertical: space.sm,
+          ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
@@ -174,17 +179,24 @@ class _PriorityChip extends StatelessWidget {
     return Semantics(
       label: AppTexts.homePriorityLabel(TaskLabels.priority(priority)),
       excludeSemantics: true,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          Icon(
-            RbIcons.flag,
-            size: RbSize.iconSmall,
-            color: colors.priorityStrip(priority),
-          ),
-          SizedBox(width: space.xs),
-          Text(TaskLabels.priority(priority), style: context.rbText.caption),
-        ],
+      child: Container(
+        padding: EdgeInsets.symmetric(horizontal: space.sm, vertical: space.xs),
+        decoration: BoxDecoration(
+          color: colors.surfaceAlt,
+          borderRadius: RbRadius.pill,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            Icon(
+              RbIcons.flag,
+              size: RbSize.iconSmall,
+              color: colors.priorityStrip(priority),
+            ),
+            SizedBox(width: space.xs),
+            Text(TaskLabels.priority(priority), style: context.rbText.caption),
+          ],
+        ),
       ),
     );
   }

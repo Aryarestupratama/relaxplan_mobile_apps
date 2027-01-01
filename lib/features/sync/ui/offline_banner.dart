@@ -22,8 +22,8 @@ class OfflineBanner extends StatelessWidget {
       key: const Key('offline_banner'),
       padding: EdgeInsets.only(left: space.md),
       decoration: BoxDecoration(
-        color: colors.tint,
-        borderRadius: RbRadius.card,
+        color: colors.softPeach,
+        borderRadius: RbRadius.bubble,
       ),
       child: Row(
         children: <Widget>[

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
+import 'package:relaxplan/core/theme/rb_radius.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 
 /// Keadaan kosong "Tugas hari ini" (SCR-P09, mockup 9): ikon tambah dalam
@@ -22,51 +23,58 @@ class HomeEmptyView extends StatelessWidget {
     final text = context.rbText;
     final space = context.rbSpace;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        SizedBox(height: space.lg),
-        Center(
-          child: ExcludeSemantics(
-            child: Container(
-              width: RbSize.setupIconCircle,
-              height: RbSize.setupIconCircle,
-              decoration: BoxDecoration(
-                color: colors.tint,
-                shape: BoxShape.circle,
+    return Container(
+      padding: EdgeInsets.all(space.lg),
+      decoration: BoxDecoration(
+        color: colors.softLavender,
+        borderRadius: RbRadius.panel,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          SizedBox(height: space.lg),
+          Center(
+            child: ExcludeSemantics(
+              child: Container(
+                width: RbSize.setupIconCircle,
+                height: RbSize.setupIconCircle,
+                decoration: BoxDecoration(
+                  color: colors.card,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(RbIcons.homeEmpty, color: colors.primary),
               ),
-              child: Icon(RbIcons.add, color: colors.primary),
             ),
           ),
-        ),
-        SizedBox(height: space.md),
-        Semantics(
-          header: true,
-          child: Text(
-            AppTexts.homeEmptyTitle,
-            style: text.h3,
+          SizedBox(height: space.md),
+          Semantics(
+            header: true,
+            child: Text(
+              AppTexts.homeEmptyTitle,
+              style: text.h3,
+              textAlign: TextAlign.center,
+            ),
+          ),
+          SizedBox(height: space.xs),
+          Text(
+            AppTexts.homeEmptyMessage,
+            style: text.small,
             textAlign: TextAlign.center,
           ),
-        ),
-        SizedBox(height: space.xs),
-        Text(
-          AppTexts.homeEmptyMessage,
-          style: text.small,
-          textAlign: TextAlign.center,
-        ),
-        SizedBox(height: space.lg),
-        FilledButton(
-          key: const Key('home_empty_add_button'),
-          onPressed: onAddTask,
-          child: const Text(AppTexts.addTask),
-        ),
-        SizedBox(height: space.sm),
-        TextButton(
-          key: const Key('home_empty_ai_button'),
-          onPressed: onSplit,
-          child: const Text(AppTexts.splitTitle),
-        ),
-      ],
+          SizedBox(height: space.lg),
+          FilledButton(
+            key: const Key('home_empty_add_button'),
+            onPressed: onAddTask,
+            child: const Text(AppTexts.addTask),
+          ),
+          SizedBox(height: space.sm),
+          TextButton(
+            key: const Key('home_empty_ai_button'),
+            onPressed: onSplit,
+            child: const Text(AppTexts.splitTitle),
+          ),
+        ],
+      ),
     );
   }
 }

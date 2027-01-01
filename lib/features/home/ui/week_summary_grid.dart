@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
+import 'package:relaxplan/core/theme/rb_radius.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/features/home/state/home_week_summary.dart';
 
@@ -15,10 +16,7 @@ class WeekSummaryGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.rbColors;
-    final BorderSide line = BorderSide(
-      color: colors.border,
-      width: RbSize.borderWidth,
-    );
+    final space = context.rbSpace;
     final int? sleep = summary.averageSleepMinutes;
     const String none = AppTexts.homeWeekNone;
 
@@ -26,12 +24,8 @@ class WeekSummaryGrid extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          Expanded(
-            child: DecoratedBox(
-              decoration: BoxDecoration(border: Border(right: line)),
-              child: a,
-            ),
-          ),
+          Expanded(child: a),
+          SizedBox(width: space.sm),
           Expanded(child: b),
         ],
       ),
@@ -44,6 +38,7 @@ class WeekSummaryGrid extends StatelessWidget {
           _Cell(
             icon: RbIcons.focus,
             label: AppTexts.navFocus,
+            background: colors.softMint,
             value: summary.focusSeconds < 60
                 ? none
                 : AppTexts.homeWeekDuration(summary.focusSeconds ~/ 60),
@@ -51,19 +46,24 @@ class WeekSummaryGrid extends StatelessWidget {
           _Cell(
             icon: RbIcons.sleep,
             label: AppTexts.homeWeekSleep,
+            background: colors.softSky,
             value: sleep == null ? none : AppTexts.homeWeekDuration(sleep),
           ),
         ),
-        Divider(height: RbSize.borderWidth, color: colors.border),
+        SizedBox(height: space.sm),
         row(
           _Cell(
             icon: RbIcons.check,
             label: AppTexts.homeWeekDone,
+            background: colors.surfaceAlt,
+            compact: true,
             value: summary.done == 0 ? none : '${summary.done}',
           ),
           _Cell(
             icon: RbIcons.navNotes,
             label: AppTexts.navNotes,
+            background: colors.surfaceAlt,
+            compact: true,
             value: summary.notes == 0 ? none : '${summary.notes}',
           ),
         ),
@@ -73,30 +73,58 @@ class WeekSummaryGrid extends StatelessWidget {
 }
 
 class _Cell extends StatelessWidget {
-  const _Cell({required this.icon, required this.label, required this.value});
+  const _Cell({
+    required this.icon,
+    required this.label,
+    required this.value,
+    required this.background,
+    this.compact = false,
+  });
 
   final IconData icon;
   final String label;
   final String value;
+  final Color background;
+
+  /// Satu baris: ikon, label, angka di kanan.
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.rbColors;
     final text = context.rbText;
     final space = context.rbSpace;
+    final Widget mark = Icon(
+      icon,
+      size: RbSize.iconSmall,
+      color: colors.primary,
+    );
 
     return MergeSemantics(
-      child: Padding(
+      child: Container(
         padding: EdgeInsets.all(space.md),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Icon(icon, size: RbSize.iconSmall, color: colors.primary),
-            SizedBox(height: space.xs),
-            Text(value, style: text.h2),
-            Text(label, style: text.caption),
-          ],
+        decoration: BoxDecoration(
+          color: background,
+          borderRadius: RbRadius.bubble,
         ),
+        child: compact
+            ? Row(
+                children: <Widget>[
+                  mark,
+                  SizedBox(width: space.sm),
+                  Expanded(child: Text(label, style: text.small)),
+                  Text(value, style: text.h3),
+                ],
+              )
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  mark,
+                  SizedBox(height: space.md),
+                  Text(value, style: text.h2),
+                  Text(label, style: text.caption),
+                ],
+              ),
       ),
     );
   }

@@ -175,27 +175,24 @@ void main() {
     await initializeDateFormatting('id');
   });
 
-  testWidgets(
-    'kosong: sapaan, kartu progres 0 tugas, ilustrasi, dan dua tombol',
-    (tester) async {
-      _useTallScreen(tester);
-      await tester.pumpWidget(_app(_FakeActions()));
-      await tester.pumpAndSettle();
+  testWidgets('kosong: sapaan dan kartu ajakan dengan dua tombol', (
+    tester,
+  ) async {
+    _useTallScreen(tester);
+    await tester.pumpWidget(_app(_FakeActions()));
+    await tester.pumpAndSettle();
 
-      expect(find.text('Halo!'), findsOneWidget);
-      expect(find.text('Minggu, 6 Desember'), findsOneWidget);
-      expect(find.text('0 dari 0'), findsOneWidget);
-      expect(find.text('Belum ada tugas hari ini.'), findsOneWidget);
-      expect(find.text('Ringkasan minggu ini'), findsOneWidget);
-      expect(find.text('–'), findsNWidgets(4));
-      expect(find.byKey(const Key('home_see_all')), findsNothing);
-      expect(find.byType(ProgressRing), findsOneWidget);
-      expect(find.text('Belum ada tugas'), findsOneWidget);
-      expect(find.byKey(const Key('home_empty_add_button')), findsOneWidget);
-      expect(find.byKey(const Key('home_empty_ai_button')), findsOneWidget);
-      expect(find.byKey(const Key('home_search_field')), findsOneWidget);
-    },
-  );
+    expect(find.text('Halo!'), findsOneWidget);
+    expect(find.text('Minggu, 6 Desember'), findsOneWidget);
+    // Mockup 9: saat kosong hanya kartu ajakan.
+    expect(find.byType(ProgressRing), findsNothing);
+    expect(find.text('Ringkasan minggu ini'), findsNothing);
+    expect(find.byKey(const Key('home_see_all')), findsNothing);
+    expect(find.text('Belum ada tugas'), findsOneWidget);
+    expect(find.byKey(const Key('home_empty_add_button')), findsOneWidget);
+    expect(find.byKey(const Key('home_empty_ai_button')), findsOneWidget);
+    expect(find.byKey(const Key('home_search_field')), findsOneWidget);
+  });
 
   testWidgets('kosong: tombol Bagi dengan AI membuka Bagi dengan AI', (
     tester,
@@ -351,7 +348,7 @@ void main() {
     expect(find.text('pencarian'), findsOneWidget);
   });
 
-  testWidgets('judul memakai nama pengguna dan gerigi membuka Pengaturan', (
+  testWidgets('judul memakai nama pengguna dan avatar membuka Pengaturan', (
     tester,
   ) async {
     _useTallScreen(tester);

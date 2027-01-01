@@ -27,8 +27,8 @@ class ProgressCard extends StatelessWidget {
     return Container(
       padding: EdgeInsets.all(space.cardPadding),
       decoration: BoxDecoration(
-        color: colors.tint,
-        borderRadius: RbRadius.card,
+        color: colors.softLavender,
+        borderRadius: RbRadius.bubble,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -50,6 +50,7 @@ class ProgressCard extends StatelessWidget {
               ),
               SizedBox(width: space.lg),
               ProgressRing(
+                trackColor: colors.card,
                 value: model.fraction,
                 percent: model.percent,
                 semanticsLabel: AppTexts.homeProgressSemantics(
@@ -61,21 +62,26 @@ class ProgressCard extends StatelessWidget {
             ],
           ),
           SizedBox(height: space.md),
-          Divider(height: RbSize.borderWidth, color: colors.border),
-          SizedBox(height: space.md),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              if (total > 0) ...<Widget>[
-                Icon(
-                  RbIcons.clock,
-                  size: RbSize.iconSmall,
-                  color: colors.primary,
-                ),
-                SizedBox(width: space.sm),
+          Container(
+            padding: EdgeInsets.all(space.md),
+            decoration: BoxDecoration(
+              color: colors.card,
+              borderRadius: RbRadius.card,
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                if (total > 0) ...<Widget>[
+                  Icon(
+                    RbIcons.clock,
+                    size: RbSize.iconSmall,
+                    color: colors.primary,
+                  ),
+                  SizedBox(width: space.sm),
+                ],
+                Expanded(child: Text(footer, style: text.small)),
               ],
-              Expanded(child: Text(footer, style: text.small)),
-            ],
+            ),
           ),
         ],
       ),
