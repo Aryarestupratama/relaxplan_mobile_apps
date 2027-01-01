@@ -11,6 +11,7 @@ import 'package:relaxplan/core/router/app_routes.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
+import 'package:relaxplan/core/theme/rb_radius.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/core/time/day_clock.dart';
 import 'package:relaxplan/features/categories/state/category_providers.dart';
@@ -29,7 +30,7 @@ import 'package:relaxplan/features/tasks/ui/task_labels.dart';
 import 'package:relaxplan/features/tasks/ui/task_screen_actions.dart';
 import 'package:relaxplan/shared/widgets/empty_state.dart';
 import 'package:relaxplan/shared/widgets/error_alert.dart';
-import 'package:relaxplan/shared/widgets/surface_card.dart';
+import 'package:relaxplan/shared/widgets/task_group_card.dart';
 
 /// Pencarian tugas dari tab Jadwal (mockup Pencarian Tugas): hanya tugas,
 /// tanpa saringan jenis. Pencarian terakhir dipakai bersama Pencarian umum.
@@ -56,6 +57,11 @@ class _TaskSearchScreenState extends ConsumerState<TaskSearchScreen> {
   }
 
   void _remember() => ref.read(recentSearchesProvider.notifier).add(_query);
+
+  OutlineInputBorder _border(Color color) => OutlineInputBorder(
+    borderRadius: RbRadius.pill,
+    borderSide: BorderSide(color: color),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -99,6 +105,11 @@ class _TaskSearchScreenState extends ConsumerState<TaskSearchScreen> {
                         onSubmitted: (_) => _remember(),
                         decoration: InputDecoration(
                           hintText: AppTexts.searchOpen,
+                          filled: true,
+                          fillColor: context.rbColors.surfaceAlt,
+                          border: _border(Colors.transparent),
+                          enabledBorder: _border(Colors.transparent),
+                          focusedBorder: _border(context.rbColors.border),
                           prefixIcon: const Icon(
                             RbIcons.search,
                             size: RbSize.iconSmall,
@@ -196,7 +207,7 @@ class _TaskSearchScreenState extends ConsumerState<TaskSearchScreen> {
                 ),
               );
             }
-            return ListView.builder(
+            return ListView(
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
               padding: EdgeInsets.fromLTRB(
                 space.screenPadding,
@@ -204,25 +215,27 @@ class _TaskSearchScreenState extends ConsumerState<TaskSearchScreen> {
                 space.screenPadding,
                 space.xxxl,
               ),
-              itemCount: tasks.length + 1,
-              itemBuilder: (BuildContext context, int i) => i == 0
-                  ? Padding(
-                      padding: EdgeInsets.only(bottom: space.md),
-                      child: Semantics(
-                        header: true,
-                        child: Text(
-                          '${AppTexts.tasksTitle} (${tasks.length})',
-                          style: context.rbText.h3.copyWith(fontSize: 16),
-                        ),
-                      ),
-                    )
-                  : _card(tasks[i - 1]),
+              children: <Widget>[
+                Padding(
+                  padding: EdgeInsets.only(bottom: space.md),
+                  child: Semantics(
+                    header: true,
+                    child: Text(
+                      '${AppTexts.tasksTitle} (${tasks.length})',
+                      style: context.rbText.h3.copyWith(fontSize: 16),
+                    ),
+                  ),
+                ),
+                TaskGroupCard(
+                  children: <Widget>[for (final Task t in tasks) _row(t)],
+                ),
+              ],
             );
           },
         );
   }
 
-  Widget _card(Task task) {
+  Widget _row(Task task) {
     final colors = context.rbColors;
     final text = context.rbText;
     final space = context.rbSpace;
@@ -253,82 +266,83 @@ class _TaskSearchScreenState extends ConsumerState<TaskSearchScreen> {
       TaskSearch.terms(_query),
       text.body.copyWith(decoration: done ? TextDecoration.lineThrough : null),
     );
-    final Widget priority = PriorityPill(priority: task.priority);
+    final Widget priority = PriorityPill(priority: task.priority, filled: true);
     // Teks besar: pil turun ke bawah judul agar judul tidak menyempit.
     final bool stack = MediaQuery.textScalerOf(context).scale(16) >= 24;
 
-    return Padding(
-      padding: EdgeInsets.only(bottom: space.cardGap),
-      child: SurfaceCard(
-        borderColor: colors.hairline,
-        padding: EdgeInsets.fromLTRB(space.xs, space.xs, space.md, space.md),
+    return Material(
+      type: MaterialType.transparency,
+      child: InkWell(
         onTap: () {
           _remember();
           context.push(AppRoutes.taskDetailPath(task.id));
         },
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            TaskCheckbox(
-              checked: done,
-              label: done
-                  ? AppTexts.markNotDone(task.title)
-                  : AppTexts.markDone(task.title),
-              onChanged: () => unawaited(toggleTaskDone(context, ref, task)),
-            ),
-            SizedBox(width: space.xs),
-            Expanded(
-              child: Padding(
-                padding: EdgeInsets.only(top: space.md),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    if (stack) ...<Widget>[title, priority] else
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(space.xs, space.xs, space.md, space.md),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              TaskCheckbox(
+                checked: done,
+                label: done
+                    ? AppTexts.markNotDone(task.title)
+                    : AppTexts.markDone(task.title),
+                onChanged: () => unawaited(toggleTaskDone(context, ref, task)),
+              ),
+              SizedBox(width: space.xs),
+              Expanded(
+                child: Padding(
+                  padding: EdgeInsets.only(top: space.md),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      if (stack) ...<Widget>[title, priority] else
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Expanded(child: title),
+                            SizedBox(width: space.sm),
+                            priority,
+                          ],
+                        ),
+                      SizedBox(height: space.xs),
+                      Wrap(
+                        spacing: space.md,
+                        crossAxisAlignment: WrapCrossAlignment.center,
                         children: <Widget>[
-                          Expanded(child: title),
-                          SizedBox(width: space.sm),
-                          priority,
+                          if (when != null)
+                            Text(
+                              when,
+                              style: overdue == null
+                                  ? text.small
+                                  : text.small.copyWith(color: colors.warning),
+                            ),
+                          if (cat != null)
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: <Widget>[
+                                Container(
+                                  width: RbSize.categoryDot,
+                                  height: RbSize.categoryDot,
+                                  decoration: BoxDecoration(
+                                    color: colors.categoryDot(cat.colorKey),
+                                    shape: BoxShape.circle,
+                                  ),
+                                ),
+                                SizedBox(width: space.xs),
+                                Flexible(
+                                  child: Text(cat.name, style: text.small),
+                                ),
+                              ],
+                            ),
                         ],
                       ),
-                    SizedBox(height: space.xs),
-                    Wrap(
-                      spacing: space.md,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: <Widget>[
-                        if (when != null)
-                          Text(
-                            when,
-                            style: overdue == null
-                                ? text.small
-                                : text.small.copyWith(color: colors.warning),
-                          ),
-                        if (cat != null)
-                          Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: <Widget>[
-                              Container(
-                                width: RbSize.categoryDot,
-                                height: RbSize.categoryDot,
-                                decoration: BoxDecoration(
-                                  color: colors.categoryDot(cat.colorKey),
-                                  shape: BoxShape.circle,
-                                ),
-                              ),
-                              SizedBox(width: space.xs),
-                              Flexible(
-                                child: Text(cat.name, style: text.small),
-                              ),
-                            ],
-                          ),
-                      ],
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

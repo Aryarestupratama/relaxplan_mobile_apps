@@ -392,7 +392,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('view_option_schedule')), findsOneWidget);
 
-    await tester.tap(find.byKey(const Key('view_apply')));
+    await tester.tap(find.byKey(const Key('view_option_schedule')));
     await tester.pumpAndSettle();
     expect(find.text('Desember 2026'), findsOneWidget);
     expect(find.byKey(const Key('month_day_1_0')), findsOneWidget);

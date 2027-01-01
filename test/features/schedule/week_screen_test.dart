@@ -509,15 +509,10 @@ void main() {
 
     await tester.tap(find.byKey(const Key('view_picker_button')));
     await tester.pumpAndSettle();
-    expect(find.text('Pilih tampilan'), findsWidgets);
     expect(find.byKey(const Key('view_option_schedule')), findsOneWidget);
     expect(find.byKey(const Key('view_option_list')), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('view_option_list')));
-    await tester.pumpAndSettle();
-    // Memilih hanya menyorot; tampilan belum berganti sebelum diterapkan.
-    expect(find.byKey(const Key('week_day_0')), findsOneWidget);
-    await tester.tap(find.byKey(const Key('view_apply')));
     await tester.pumpAndSettle();
     // Tampilan Daftar: judul Tugas, pemilih tetap ada.
     expect(find.widgetWithText(AppBar, AppTexts.listTitle), findsOneWidget);
@@ -528,8 +523,6 @@ void main() {
     await tester.tap(find.byKey(const Key('view_picker_button')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('view_option_schedule')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('view_apply')));
     await tester.pumpAndSettle();
     expect(find.widgetWithText(AppBar, AppTexts.scheduleTitle), findsOneWidget);
     expect(find.byKey(const Key('week_day_0')), findsOneWidget);
@@ -544,7 +537,7 @@ void main() {
 
     await tester.tap(find.byKey(const Key('view_picker_button')));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('view_apply')));
+    await tester.tap(find.byKey(const Key('view_option_schedule')));
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('view_option_schedule')), findsNothing);
@@ -558,9 +551,7 @@ void main() {
 
     await tester.tap(find.byKey(const Key('view_picker_button')));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('view_option_list')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Tutup'));
+    await tester.tapAt(const Offset(10, 500));
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('view_option_list')), findsNothing);
@@ -696,11 +687,11 @@ void main() {
     expect(find.byKey(const Key('view_option_schedule')), findsOneWidget);
     expect(find.byKey(const Key('view_option_eisenhower')), findsOneWidget);
     expect(find.byKey(const Key('view_option_kanban')), findsOneWidget);
-    expect(find.text('Terapkan tampilan'), findsOneWidget);
+    expect(find.text('Terapkan tampilan'), findsNothing);
     expect(find.text('Segera hadir'), findsNothing);
 
     // Jadwal tetap di Minggu bila diterapkan dari Minggu.
-    await tester.tap(find.byKey(const Key('view_apply')));
+    await tester.tap(find.byKey(const Key('view_option_schedule')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('week_day_0')), findsOneWidget);
   });
