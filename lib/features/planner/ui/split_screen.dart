@@ -83,6 +83,7 @@ class _SplitScreenState extends ConsumerState<SplitScreen> {
     if (state.submitting ||
         (_finishing && result != null && preview != null && applied == null)) {
       body = SplitLoadingView(
+        title: state.draft.title,
         onCancel: controller.cancel,
         ready: !state.submitting,
         onFinished: () => setState(() => _finishing = false),
@@ -144,7 +145,12 @@ class _SplitScreenState extends ConsumerState<SplitScreen> {
       },
       child: Scaffold(
         // Kepala formulir putih di atas isi abu muda.
-        backgroundColor: body is SplitForm ? context.rbColors.card : null,
+        backgroundColor:
+            body is SplitForm ||
+                body is SplitLoadingView ||
+                body is SplitPreviewView
+            ? context.rbColors.card
+            : null,
         body: SafeArea(
           child: Column(
             children: <Widget>[
@@ -162,7 +168,9 @@ class _SplitScreenState extends ConsumerState<SplitScreen> {
                 subtitle: body is SplitForm ? AppTexts.splitIntro : null,
                 showBack: body is! SplitAppliedView,
                 showTitle:
-                    body is! SplitAppliedView && body is! SplitFailureView,
+                    body is! SplitAppliedView &&
+                    body is! SplitFailureView &&
+                    body is! SplitLoadingView,
               ),
               Expanded(
                 child: AiConsentGate(

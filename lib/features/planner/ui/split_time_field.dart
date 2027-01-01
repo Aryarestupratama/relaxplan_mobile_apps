@@ -45,53 +45,33 @@ class SplitTimeField extends StatelessWidget {
     final text = context.rbText;
     final space = context.rbSpace;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        Text(
-          label,
-          style: text.small.copyWith(
-            fontWeight: FontWeight.w700,
-            color: colors.textSecondary,
-          ),
-        ),
-        SizedBox(height: space.xs),
-        Semantics(
-          button: true,
-          label: '$label, ${TaskLabels.time(value)}',
-          excludeSemantics: true,
-          child: InkWell(
-            onTap: () => _pick(context),
+    return Semantics(
+      button: true,
+      label: '$label, ${TaskLabels.time(value)}',
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: () => _pick(context),
+        borderRadius: RbRadius.input,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: RbSize.touchTarget),
+          padding: EdgeInsets.symmetric(horizontal: space.md),
+          decoration: BoxDecoration(
+            color: colors.pageBg,
             borderRadius: RbRadius.input,
-            child: Container(
-              constraints: const BoxConstraints(minHeight: RbSize.touchTarget),
-              padding: EdgeInsets.symmetric(horizontal: space.md),
-              decoration: BoxDecoration(
-                color: colors.card,
-                borderRadius: RbRadius.input,
-                border: Border.all(color: colors.inputBorder),
+            border: Border.all(color: colors.hairline),
+          ),
+          child: Row(
+            children: <Widget>[
+              Expanded(child: Text(TaskLabels.time(value), style: text.body)),
+              Icon(
+                RbIcons.clock,
+                size: RbSize.iconSmall,
+                color: colors.textSecondary,
               ),
-              child: Row(
-                children: <Widget>[
-                  Expanded(
-                    child: Text(
-                      TaskLabels.time(value),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: text.body,
-                    ),
-                  ),
-                  Icon(
-                    RbIcons.expand,
-                    size: RbSize.iconSmall,
-                    color: colors.textSecondary,
-                  ),
-                ],
-              ),
-            ),
+            ],
           ),
         ),
-      ],
+      ),
     );
   }
 }

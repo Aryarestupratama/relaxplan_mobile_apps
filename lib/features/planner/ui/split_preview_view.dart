@@ -3,7 +3,8 @@ import 'package:relaxplan/core/config/app_constants.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
-import 'package:relaxplan/core/theme/rb_shadow.dart';
+import 'package:relaxplan/core/theme/rb_radius.dart';
+import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/features/planner/data/split_result.dart';
 import 'package:relaxplan/features/planner/state/split_conflicts.dart';
 import 'package:relaxplan/features/planner/state/split_preview.dart';
@@ -19,8 +20,8 @@ import 'package:relaxplan/shared/widgets/error_alert.dart';
 /// metode, lalu bilah bawah dengan "Terapkan" dan "Susun ulang".
 ///
 /// Tugas baru dibuat hanya saat pengguna menekan Terapkan, dan hanya bila
-/// total porsi 100% (FR-P015, RULE-P081). Satu kartu terbuka pada satu
-/// waktu; porsi, pindah hari, dan hapus hari ada di kartu yang terbuka.
+/// total porsi 100% (FR-P015, RULE-P081). Jam, porsi, pindah, dan hapus
+/// hari diubah lewat lembar bawah.
 class SplitPreviewView extends StatefulWidget {
   const SplitPreviewView({
     required this.result,
@@ -88,43 +89,84 @@ class SplitPreviewView extends StatefulWidget {
 }
 
 class _SplitPreviewViewState extends State<SplitPreviewView> {
-  /// Tanggal kartu yang terbuka; null bila semua tertutup. Dikunci pada
-  /// tanggal (bukan urutan) supaya tetap benar saat hari dihapus.
-  String? _expandedDate;
-
-  /// Hari bentrok pertama dibuka sekali saja (mockup 15), supaya penyebab
-  /// bentrok dan kontrol "Atur ulang" langsung terlihat.
-  bool _conflictOpened = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _openFirstConflict();
-  }
-
-  void _openFirstConflict() {
-    if (_conflictOpened || widget.conflicts.isEmpty) {
-      return;
-    }
-    _conflictOpened = true;
-    final List<String> dates = widget.conflicts.keys.toList()..sort();
-    _expandedDate = dates.first;
-  }
+  /// Lembar ubah yang sedang terbuka; dikunci pada tanggal harinya.
+  ModalBottomSheetRoute<void>? _sheet;
+  final ValueNotifier<int> _revision = ValueNotifier<int>(0);
 
   @override
   void didUpdateWidget(SplitPreviewView oldWidget) {
     super.didUpdateWidget(oldWidget);
-    final String? open = _expandedDate;
-    if (open != null &&
-        !widget.preview.items.any((SplitItem i) => i.date == open)) {
-      // Hari yang terbuka dihapus atau dipindah: tutup.
-      _expandedDate = null;
-    }
-    _openFirstConflict();
+    // Lembar ada di rute lain: segarkan setelah frame ini.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        _revision.value++;
+      }
+    });
   }
 
-  void _toggle(String date) {
-    setState(() => _expandedDate = _expandedDate == date ? null : date);
+  @override
+  void dispose() {
+    final ModalBottomSheetRoute<void>? sheet = _sheet;
+    if (sheet != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (sheet.isActive) {
+          sheet.navigator?.removeRoute(sheet);
+        }
+      });
+    }
+    super.dispose();
+  }
+
+  Future<void> _openSheet(String date) async {
+    final NavigatorState navigator = Navigator.of(context);
+    final ModalBottomSheetRoute<void> route = ModalBottomSheetRoute<void>(
+      isScrollControlled: true,
+      showDragHandle: true,
+      useSafeArea: true,
+      backgroundColor: context.rbColors.card,
+      builder: (BuildContext sheetContext) => ValueListenableBuilder<int>(
+        valueListenable: _revision,
+        builder: (BuildContext _, int _, Widget? _) {
+          if (!mounted) {
+            return const SizedBox.shrink();
+          }
+          final SplitPreview preview = widget.preview;
+          final int i = preview.items.indexWhere(
+            (SplitItem item) => item.date == date,
+          );
+          if (i < 0) {
+            return const SizedBox.shrink();
+          }
+          void close() => Navigator.of(sheetContext).pop();
+          return DayPlanSheet(
+            index: i,
+            item: preview.items[i],
+            now: widget.now,
+            canStepUp: preview.canStep(i, AppConstants.splitPortionStep),
+            canStepDown: preview.canStep(i, -AppConstants.splitPortionStep),
+            canRemove: preview.canRemoveDay,
+            onStep: (int delta) => widget.onStep(i, delta),
+            onMove: () {
+              close();
+              widget.onMove(i);
+            },
+            onRemove: () {
+              close();
+              widget.onRemove(i);
+            },
+            onStart: (String time) => widget.onStart(i, time),
+            onEnd: (String time) => widget.onEnd(i, time),
+            onClose: close,
+            conflict: widget.conflicts[date],
+          );
+        },
+      ),
+    );
+    _sheet = route;
+    await navigator.push(route);
+    if (_sheet == route) {
+      _sheet = null;
+    }
   }
 
   /// Hari bersama hari istirahat, menurut tanggal. Hari istirahat yang
@@ -156,127 +198,151 @@ class _SplitPreviewViewState extends State<SplitPreviewView> {
     }
     final int perDay = items.isEmpty ? 0 : (minutesSum / items.length).round();
 
-    return Column(
-      children: <Widget>[
-        Expanded(
-          child: ListView(
-            padding: EdgeInsets.all(space.screenPadding),
-            children: <Widget>[
-              // Jumlah menit rencana tetap selama pratinjau disunting
-              // (porsi hanya membagi ulang `totalMinutes`), jadi kekurangan
-              // dari server tetap benar.
-              SplitSummaryPanel(
-                days: items.length,
-                perDayMinutes: perDay,
-                aiText: widget.result.aiText,
-                planMinutes: preview.totalMinutes,
-                shortfallMinutes: shortfall,
-                onAddTime: widget.applying
-                    ? null
-                    : widget.onAddTime ?? widget.onEdit,
-              ),
-              SizedBox(height: space.md),
-              Text(AppTexts.splitPreviewIntro, style: text.small),
-              SizedBox(height: space.md),
-              for (int e = 0; e < entries.length; e++)
-                SplitTimelineRow(
-                  isFirst: e == 0,
-                  isLast: e == entries.length - 1,
-                  muted: entries[e].index == null,
-                  icon: entries[e].index == null ? RbIcons.sleep : null,
-                  alert: _alert(entries[e]),
-                  child: _card(entries[e]),
+    return ColoredBox(
+      color: colors.pageBg,
+      child: Column(
+        children: <Widget>[
+          Expanded(
+            child: ListView(
+              padding: EdgeInsets.all(space.screenPadding),
+              children: <Widget>[
+                // Jumlah menit rencana tetap selama pratinjau disunting.
+                SplitSummaryPanel(
+                  days: items.length,
+                  perDayMinutes: perDay,
+                  aiText: widget.result.aiText,
+                  planMinutes: preview.totalMinutes,
+                  shortfallMinutes: shortfall,
+                  onAddTime: widget.applying
+                      ? null
+                      : widget.onAddTime ?? widget.onEdit,
                 ),
-              SizedBox(height: space.sm),
-              // Status total hanya tampil bila belum 100%, dengan ikon dan
-              // teks, bukan warna saja (RULE-P052); mockup 15 tidak memuat
-              // baris "Total 100%" (`[Assumption]`, OQ-P98c).
-              if (!preview.isBalanced) ...<Widget>[
-                Semantics(
-                  liveRegion: true,
-                  child: Row(
-                    key: const Key('split_total'),
+                SizedBox(height: space.md),
+                Text(AppTexts.splitPreviewIntro, style: text.small),
+                SizedBox(height: space.md),
+                Container(
+                  padding: EdgeInsets.fromLTRB(space.sm, space.md, space.xs, 0),
+                  decoration: BoxDecoration(
+                    color: colors.card,
+                    borderRadius: RbRadius.card,
+                  ),
+                  child: Column(
                     children: <Widget>[
-                      const Icon(RbIcons.info),
-                      SizedBox(width: space.sm),
-                      Expanded(
-                        child: Text(
-                          AppTexts.splitTotalOff(
-                            preview.totalPercent,
-                            preview.difference,
-                          ),
-                          style: text.body,
+                      for (int e = 0; e < entries.length; e++)
+                        SplitTimelineRow(
+                          isFirst: e == 0,
+                          isLast: e == entries.length - 1,
+                          muted: entries[e].index == null,
+                          icon: entries[e].index == null ? RbIcons.sleep : null,
+                          alert: _alert(entries[e]),
+                          child: _card(entries[e]),
                         ),
-                      ),
                     ],
                   ),
                 ),
-                SizedBox(height: space.xs),
-                Text(AppTexts.splitTotalHint, style: text.small),
-                if (items.length > 1)
-                  Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: TextButton(
-                      key: const Key('split_even'),
-                      onPressed: widget.onEvenOut,
-                      child: const Text(AppTexts.splitEvenOut),
+                SizedBox(height: space.sm),
+                // Status total hanya tampil bila belum 100%, dengan ikon dan
+                // teks, bukan warna saja (RULE-P052); mockup 15 tidak memuat
+                // baris "Total 100%" (`[Assumption]`, OQ-P98c).
+                if (!preview.isBalanced) ...<Widget>[
+                  Semantics(
+                    liveRegion: true,
+                    child: Row(
+                      key: const Key('split_total'),
+                      children: <Widget>[
+                        const Icon(RbIcons.info),
+                        SizedBox(width: space.sm),
+                        Expanded(
+                          child: Text(
+                            AppTexts.splitTotalOff(
+                              preview.totalPercent,
+                              preview.difference,
+                            ),
+                            style: text.body,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-              ],
-              SizedBox(height: space.sm),
-              Text(
-                AppTexts.splitMethodNote,
-                key: const Key('split_method_note'),
-                style: text.small.copyWith(color: colors.textSecondary),
-              ),
-              SizedBox(height: space.xs),
-              Text(
-                AppTexts.splitQuotaLeft(widget.result.remainingToday),
-                key: const Key('split_quota'),
-                style: text.small.copyWith(color: colors.textSecondary),
-              ),
-            ],
-          ),
-        ),
-        Container(
-          decoration: BoxDecoration(
-            color: colors.card,
-            boxShadow: RbShadow.navBar(colors),
-          ),
-          padding: EdgeInsets.fromLTRB(
-            space.screenPadding,
-            space.md,
-            space.screenPadding,
-            space.xs,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              if (error != null) ...<Widget>[
-                ErrorAlert(icon: RbIcons.info, message: error),
+                  SizedBox(height: space.xs),
+                  Text(AppTexts.splitTotalHint, style: text.small),
+                  if (items.length > 1)
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: TextButton(
+                        key: const Key('split_even'),
+                        onPressed: widget.onEvenOut,
+                        child: const Text(AppTexts.splitEvenOut),
+                      ),
+                    ),
+                ],
                 SizedBox(height: space.sm),
-              ],
-              FilledButton(
-                key: const Key('split_apply'),
-                onPressed: (preview.isBalanced && !widget.applying)
-                    ? widget.onApply
-                    : null,
-                child: const Text(AppTexts.splitApply),
-              ),
-              TextButton(
-                key: const Key('split_edit'),
-                style: TextButton.styleFrom(
-                  foregroundColor: colors.primary,
-                  textStyle: text.button,
+                Text(
+                  AppTexts.splitMethodNote,
+                  key: const Key('split_method_note'),
+                  style: text.small.copyWith(color: colors.textSecondary),
                 ),
-                onPressed: widget.applying ? null : widget.onEdit,
-                child: const Text(AppTexts.splitRearrange),
-              ),
-            ],
+                SizedBox(height: space.xs),
+                Text(
+                  AppTexts.splitQuotaLeft(widget.result.remainingToday),
+                  key: const Key('split_quota'),
+                  style: text.small.copyWith(color: colors.textSecondary),
+                ),
+              ],
+            ),
           ),
-        ),
-      ],
+          Padding(
+            padding: EdgeInsets.fromLTRB(
+              space.screenPadding,
+              space.sm,
+              space.screenPadding,
+              space.md,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                if (error != null) ...<Widget>[
+                  ErrorAlert(icon: RbIcons.info, message: error),
+                  SizedBox(height: space.sm),
+                ],
+                Row(
+                  children: <Widget>[
+                    Expanded(
+                      flex: 2,
+                      child: OutlinedButton(
+                        key: const Key('split_edit'),
+                        style: OutlinedButton.styleFrom(
+                          minimumSize: const Size(0, RbSize.touchTarget),
+                          shape: const StadiumBorder(),
+                          foregroundColor: colors.primary,
+                          backgroundColor: colors.card,
+                        ),
+                        onPressed: widget.applying ? null : widget.onEdit,
+                        child: const Text(AppTexts.splitRearrange),
+                      ),
+                    ),
+                    SizedBox(width: space.sm),
+                    Expanded(
+                      flex: 3,
+                      child: FilledButton(
+                        key: const Key('split_apply'),
+                        style: FilledButton.styleFrom(
+                          minimumSize: const Size(0, RbSize.touchTarget),
+                          shape: const StadiumBorder(),
+                        ),
+                        onPressed: (preview.isBalanced && !widget.applying)
+                            ? widget.onApply
+                            : null,
+                        child: const Text(AppTexts.splitApply),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -285,22 +351,12 @@ class _SplitPreviewViewState extends State<SplitPreviewView> {
     if (i == null) {
       return SplitRestDayCard(date: entry.date, now: widget.now);
     }
-    final SplitPreview preview = widget.preview;
     return DayPlanCard(
       index: i,
-      item: preview.items[i],
+      item: widget.preview.items[i],
       now: widget.now,
-      expanded: _expandedDate == entry.date,
-      onToggle: () => _toggle(entry.date),
-      canStepUp: preview.canStep(i, AppConstants.splitPortionStep),
-      canStepDown: preview.canStep(i, -AppConstants.splitPortionStep),
-      canRemove: preview.canRemoveDay,
-      onStep: (int delta) => widget.onStep(i, delta),
-      onMove: () => widget.onMove(i),
-      onRemove: () => widget.onRemove(i),
-      onStart: (String time) => widget.onStart(i, time),
-      onEnd: (String time) => widget.onEnd(i, time),
-      isDeadline: preview.items[i].date == widget.deadline,
+      onEdit: () => _openSheet(entry.date),
+      isDeadline: widget.preview.items[i].date == widget.deadline,
       reminderOffsets: widget.reminderOffsets.toList()..sort(),
       conflict: widget.conflicts[entry.date],
     );

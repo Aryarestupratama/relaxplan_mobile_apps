@@ -36,7 +36,6 @@ class SplitTimelineRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.rbColors;
     final space = context.rbSpace;
-    final Color line = colors.border;
     // Titik sejajar dengan baris pertama kartu.
     final double dotTop = space.xs;
 
@@ -50,23 +49,13 @@ class SplitTimelineRow extends StatelessWidget {
               child: Stack(
                 alignment: AlignmentDirectional.topCenter,
                 children: <Widget>[
-                  if (!(isFirst && isLast))
-                    Positioned(
-                      top: isFirst ? dotTop : 0,
-                      bottom: isLast ? null : 0,
-                      height: isLast ? dotTop : null,
-                      child: Container(
-                        width: RbSize.borderWidthSelected,
-                        color: line,
-                      ),
-                    ),
                   if (icon != null)
                     Positioned(
                       top:
                           dotTop -
                           (RbSize.splitRailIcon - RbSize.splitRailDot) / 2,
                       child: Container(
-                        color: colors.pageBg,
+                        color: colors.card,
                         child: Icon(
                           icon,
                           size: RbSize.splitRailIcon,

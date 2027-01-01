@@ -5,7 +5,6 @@ import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
 import 'package:relaxplan/core/theme/rb_radius.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
-import 'package:relaxplan/features/planner/ui/split_labels.dart';
 import 'package:relaxplan/shared/widgets/app_chip.dart';
 
 /// Ringkasan di atas pratinjau (mockup 15): satu kartu berisi "Tersisa n
@@ -56,13 +55,16 @@ class SplitSummaryPanel extends StatelessWidget {
     final int? shortfall = shortfallMinutes;
 
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         if (aiText) ...<Widget>[
-          AppChip(
-            label: AppTexts.splitAiLabel,
-            icon: RbIcons.ai,
-            background: colors.soft,
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: AppChip(
+              label: AppTexts.splitAiLabel,
+              icon: RbIcons.ai,
+              background: colors.soft,
+            ),
           ),
           SizedBox(height: space.sm),
         ],
@@ -70,113 +72,94 @@ class SplitSummaryPanel extends StatelessWidget {
           key: const Key('split_summary'),
           padding: EdgeInsets.all(space.md),
           decoration: BoxDecoration(
-            color: colors.tint,
+            color: colors.soft,
             borderRadius: RbRadius.card,
-            border: Border.all(
-              color: colors.hairline,
-              width: RbSize.borderWidth,
-            ),
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+          child: Row(
             children: <Widget>[
-              LayoutBuilder(
-                builder: (BuildContext context, BoxConstraints box) => Row(
-                  children: <Widget>[
-                    Icon(
-                      RbIcons.clock,
-                      size: RbSize.iconSmall,
-                      color: colors.primary,
-                    ),
-                    SizedBox(width: space.sm),
-                    Expanded(
-                      child: Text(
-                        AppTexts.splitPreviewMeta(
-                          days,
-                          SplitLabels.approx(perDayMinutes),
-                        ),
-                        key: const Key('split_summary_meta'),
-                        style: text.small.copyWith(
-                          color: colors.primary,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                    SizedBox(width: space.sm),
-                    ConstrainedBox(
-                      constraints: BoxConstraints(maxWidth: box.maxWidth * 0.4),
-                      child: AppChip(
-                        key: const Key('split_status'),
-                        label: status,
-                        icon: dense ? RbIcons.clock : null,
-                        background: colors.card,
-                        foreground: dense ? colors.warning : colors.primary,
-                        dense: true,
-                      ),
-                    ),
-                  ],
+              Icon(
+                RbIcons.clock,
+                size: RbSize.iconSmall,
+                color: colors.primary,
+              ),
+              SizedBox(width: space.sm),
+              Expanded(
+                child: Text(
+                  AppTexts.splitPreviewMeta(days, '$perDayMinutes menit'),
+                  key: const Key('split_summary_meta'),
+                  style: text.small.copyWith(
+                    color: colors.primary,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
-              if (shortfall != null) ...<Widget>[
-                Divider(height: space.xl, color: colors.hairline),
-                Semantics(
-                  key: const Key('split_preview_shortfall'),
-                  container: true,
-                  liveRegion: true,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: <Widget>[
-                          ExcludeSemantics(
-                            child: Icon(
-                              RbIcons.clock,
-                              size: RbSize.iconStatus,
-                              color: colors.warning,
-                            ),
-                          ),
-                          SizedBox(width: space.sm),
-                          Expanded(
-                            child: Text(
-                              AppTexts.splitShortfallTitle(
-                                planMinutes,
-                                planMinutes + shortfall,
-                              ),
-                              style: text.small.copyWith(
-                                color: colors.warning,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      SizedBox(height: space.xs),
-                      Text(AppTexts.splitShortfallHint, style: text.small),
-                      TextButton(
-                        key: const Key('split_preview_add_time'),
-                        style: TextButton.styleFrom(
-                          foregroundColor: colors.primary,
-                          textStyle: text.small.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
-                          minimumSize: const Size(
-                            RbSize.touchTarget,
-                            RbSize.touchTarget,
-                          ),
-                          padding: EdgeInsets.zero,
-                          alignment: AlignmentDirectional.centerStart,
-                        ),
-                        onPressed: onAddTime,
-                        child: const Text(AppTexts.splitShortfallAddTime),
-                      ),
-                    ],
-                  ),
+              // Status hanya ditampilkan bila perlu diwaspadai.
+              if (dense) ...<Widget>[
+                SizedBox(width: space.sm),
+                AppChip(
+                  key: const Key('split_status'),
+                  label: status,
+                  background: colors.card,
+                  foreground: colors.warning,
+                  dense: true,
                 ),
               ],
             ],
           ),
         ),
+        if (shortfall != null) ...<Widget>[
+          SizedBox(height: space.sm),
+          Semantics(
+            key: const Key('split_preview_shortfall'),
+            container: true,
+            liveRegion: true,
+            child: Container(
+              padding: EdgeInsets.all(space.md),
+              decoration: BoxDecoration(
+                color: colors.softPeach,
+                borderRadius: RbRadius.card,
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Icon(
+                    RbIcons.info,
+                    size: RbSize.iconSmall,
+                    color: colors.primary,
+                  ),
+                  SizedBox(width: space.sm),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(
+                          AppTexts.splitShortfallTitle(
+                            planMinutes,
+                            planMinutes + shortfall,
+                          ),
+                          style: text.small.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        Text(AppTexts.splitShortfallHint, style: text.small),
+                        SizedBox(height: space.sm),
+                        FilledButton(
+                          key: const Key('split_preview_add_time'),
+                          style: FilledButton.styleFrom(
+                            minimumSize: const Size(0, RbSize.touchTarget),
+                            shape: const StadiumBorder(),
+                          ),
+                          onPressed: onAddTime,
+                          child: const Text(AppTexts.splitShortfallAddTime),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
         if (!aiText) ...<Widget>[
           SizedBox(height: space.sm),
           Text(AppTexts.splitFallbackNote, style: text.small),

@@ -1318,17 +1318,17 @@ abstract final class AppTexts {
   static const String splitMethodNote =
       'Metode: dicicil bertahap, supaya tugas tidak menumpuk di hari terakhir.';
   static String splitPreviewMeta(int days, String perDay) =>
-      'Tersisa $days hari · rata-rata $perDay per hari';
+      'Tersisa $days hari, rata-rata $perDay per hari';
   static const String splitRelaxed = 'Longgar';
   static const String splitDense = 'Padat';
   static const String splitTight = 'Mepet';
-  static String splitDayWhen(String date, String detail) => '$date · $detail';
+  static String splitDayWhen(String date, String detail) => '$date, $detail';
   static String splitConflictWith(String title, String? time) =>
       time == null ? 'Bentrok dengan $title' : 'Bentrok dengan $title $time';
   static const String splitAdjust = 'Atur ulang';
   static const String splitEndLabel = 'Selesai';
   static const String splitPortionLabel = 'Porsi';
-  static String splitDeadlineChip(String date) => 'Deadline · $date';
+  static const String splitDone = 'Selesai';
   static const String splitRestTitle = 'Hari istirahat';
   static const String splitRestNote = 'Dilewati sesuai pilihanmu.';
   static String splitEditDay(String date) => 'Ubah porsi atau hari $date';
