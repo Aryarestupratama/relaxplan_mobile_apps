@@ -58,10 +58,11 @@ class InputField extends StatelessWidget {
     final space = context.rbSpace;
     final String? error = errorText;
     final bool hasError = error != null;
+    final bool soft = SoftFields.of(context);
 
     OutlineInputBorder border(Color color, double width) {
       return OutlineInputBorder(
-        borderRadius: RbRadius.input,
+        borderRadius: soft ? RbRadius.card : RbRadius.input,
         borderSide: BorderSide(color: color, width: width),
       );
     }
@@ -72,7 +73,13 @@ class InputField extends StatelessWidget {
         // Label terlihat disembunyikan dari pembaca layar dan dipasang pada
         // isiannya, supaya TalkBack menyebut nama kolom saat fokus (NFR-P03).
         ExcludeSemantics(
-          child: Text(label, style: text.small.copyWith(color: colors.primary)),
+          child: Text(
+            label,
+            style: text.small.copyWith(
+              color: colors.primary,
+              fontWeight: soft ? FontWeight.w700 : null,
+            ),
+          ),
         ),
         SizedBox(height: space.xs),
         Semantics(
@@ -102,7 +109,9 @@ class InputField extends StatelessWidget {
               ),
               constraints: const BoxConstraints(minHeight: RbSize.touchTarget),
               enabledBorder: border(
-                hasError ? colors.danger : colors.inputBorder,
+                hasError
+                    ? colors.danger
+                    : (soft ? colors.border : colors.inputBorder),
                 RbSize.borderWidth,
               ),
               focusedBorder: border(
@@ -140,4 +149,16 @@ class InputField extends StatelessWidget {
       ],
     );
   }
+}
+
+/// Gaya kolom lembut (mockup Daftar dan Masuk): garis tipis, sudut lebih
+/// bulat, label tebal. Berlaku untuk semua [InputField] di bawahnya.
+class SoftFields extends InheritedWidget {
+  const SoftFields({required super.child, super.key});
+
+  static bool of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<SoftFields>() != null;
+
+  @override
+  bool updateShouldNotify(SoftFields oldWidget) => false;
 }

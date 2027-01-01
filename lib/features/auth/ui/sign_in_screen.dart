@@ -91,6 +91,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
       title: AppTexts.signInTitle,
       subtitle: AppTexts.signInSubtitle,
       showBrand: false,
+      hero: true,
       footer: const _SignUpPrompt(),
       children: <Widget>[
         if (banner != null) ...<Widget>[

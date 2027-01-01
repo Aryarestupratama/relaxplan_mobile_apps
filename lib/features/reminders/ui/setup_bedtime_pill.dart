@@ -38,10 +38,7 @@ class SetupBedtimePill extends StatelessWidget {
           padding: EdgeInsets.symmetric(horizontal: space.lg),
           decoration: BoxDecoration(
             borderRadius: RbRadius.pill,
-            border: Border.all(
-              color: colors.inputBorder,
-              width: RbSize.borderWidth,
-            ),
+            border: Border.all(color: colors.border, width: RbSize.borderWidth),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,

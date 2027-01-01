@@ -119,6 +119,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
       title: AppTexts.signUpTitle,
       subtitle: AppTexts.signUpSubtitle,
       showBrand: false,
+      hero: true,
       footer: const _SignInPrompt(),
       children: <Widget>[
         if (message != null) ...<Widget>[
@@ -161,7 +162,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
           ),
         ),
         SizedBox(height: space.md),
-        PasswordRules(password: _password.text),
+        PasswordRules(password: _password.text, boxed: false),
         SizedBox(height: space.md),
         _termsConsent(context),
         if (termsError != null)

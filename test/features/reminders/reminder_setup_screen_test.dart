@@ -152,7 +152,14 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text(AppTexts.sleepBedtimeLabel), findsOneWidget);
-    expect(find.text('21.00'), findsOneWidget);
+    // Jam juga tampil di contoh notifikasi, jadi dicari di dalam pil.
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('setup_bedtime_pill')),
+        matching: find.text('21.00'),
+      ),
+      findsOneWidget,
+    );
     expect(find.text(AppTexts.setupSleepTarget(480)), findsOneWidget);
     expect(find.text(AppTexts.setupSleepHint), findsNothing);
     // Target tidak diubah di sini lagi (mockup O5); ada di Pengaturan tidur.
@@ -166,7 +173,7 @@ void main() {
     expect(actions.calls, isEmpty);
   });
 
-  testWidgets('mockup 7: saklar dan jam tidur di dua kartu terpisah', (
+  testWidgets('mockup 7: saklar dan jam tidur dalam satu kartu berpembatas', (
     tester,
   ) async {
     _tall(tester);
@@ -191,10 +198,8 @@ void main() {
     );
     expect(notifCard, findsOneWidget);
     expect(sleepCard, findsOneWidget);
-    expect(
-      tester.getTopLeft(sleepCard).dy,
-      greaterThan(tester.getBottomLeft(notifCard).dy),
-    );
+    // Satu kartu berpembatas: kedua baris berbagi kartu yang sama.
+    expect(tester.widget(sleepCard), same(tester.widget(notifCard)));
   });
 
   testWidgets('kalimat "diubah di Pengaturan" tepat di bawah kartu', (

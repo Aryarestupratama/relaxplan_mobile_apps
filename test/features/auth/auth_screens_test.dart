@@ -133,7 +133,7 @@ void main() {
       expect(find.text(AppTexts.errorUnauthenticated), findsOneWidget);
     });
 
-    testWidgets('tampilan mockup 6: tanpa nama aplikasi, tautan Daftar', (
+    testWidgets('tampilan mockup 6: kepala nama aplikasi, tautan Daftar', (
       tester,
     ) async {
       final _FakeSession fake = _FakeSession(const SignedOut());
@@ -141,7 +141,7 @@ void main() {
 
       expect(find.text(AppTexts.signInTitle), findsOneWidget);
       expect(find.text(AppTexts.signInSubtitle), findsOneWidget);
-      expect(find.text(AppTexts.appName), findsNothing);
+      expect(find.text(AppTexts.appName), findsOneWidget);
       expect(find.byKey(const Key('forgot_password_link')), findsOneWidget);
       expect(find.byKey(const Key('sign_up_link')), findsOneWidget);
       // Lanjutkan dengan Google belum dibangun (abaikan, permintaan founder).
@@ -163,14 +163,14 @@ void main() {
   });
 
   group('Daftar', () {
-    testWidgets('tampilan mockup 5: tanpa nama aplikasi, label, tautan', (
+    testWidgets('tampilan mockup 5: kepala nama aplikasi, label, tautan', (
       tester,
     ) async {
       final _FakeSession fake = _FakeSession(const SignedOut());
       await _pump(tester, fake, const SignUpScreen());
 
       expect(find.text(AppTexts.signUpTitle), findsOneWidget);
-      expect(find.text(AppTexts.appName), findsNothing);
+      expect(find.text(AppTexts.appName), findsOneWidget);
       expect(find.text(AppTexts.nameLabel), findsOneWidget);
       expect(find.text(AppTexts.termsConsentSemantics), findsOneWidget);
       expect(find.byKey(const Key('back_to_sign_in_link')), findsOneWidget);

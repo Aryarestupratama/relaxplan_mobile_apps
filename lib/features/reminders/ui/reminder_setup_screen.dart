@@ -9,6 +9,7 @@ import 'package:relaxplan/core/router/app_routes.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
+import 'package:relaxplan/core/theme/rb_radius.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/features/reminders/state/reminder_setup_controller.dart';
 import 'package:relaxplan/features/reminders/state/reminder_setup_state.dart';
@@ -146,19 +147,8 @@ class _ReminderSetupScreenState extends ConsumerState<ReminderSetupScreen>
               sliver: SliverList(
                 delegate: SliverChildListDelegate(<Widget>[
                   if (widget.firstRun) ...<Widget>[
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: ExcludeSemantics(
-                        child: Container(
-                          width: RbSize.setupIconCircle,
-                          height: RbSize.setupIconCircle,
-                          decoration: BoxDecoration(
-                            color: colors.surfaceAlt,
-                            shape: BoxShape.circle,
-                          ),
-                          child: Icon(RbIcons.bell, color: colors.primary),
-                        ),
-                      ),
+                    _SamplePanel(
+                      time: AppTexts.clockText(sleep?.bedtime ?? '21:00'),
                     ),
                     SizedBox(height: space.lg),
                     Semantics(
@@ -220,29 +210,26 @@ class _ReminderSetupScreenState extends ConsumerState<ReminderSetupScreen>
                               ],
                             ),
                           ),
+                        if (sleep != null) ...<Widget>[
+                          Divider(height: 1, color: colors.border),
+                          SetupRow(
+                            icon: RbIcons.sleep,
+                            iconBackground: colors.soft,
+                            title: AppTexts.sleepBedtimeLabel,
+                            hint: AppTexts.setupSleepTarget(
+                              sleep.sleepTargetMinutes,
+                            ),
+                            trailing: SetupBedtimePill(
+                              key: const Key('setup_bedtime_pill'),
+                              bedtime: sleep.bedtime,
+                              onTap: () =>
+                                  unawaited(_pickBedtime(sleep.bedtime)),
+                            ),
+                          ),
+                        ],
                       ],
                     ),
                   ),
-                  if (sleep != null) ...<Widget>[
-                    SizedBox(height: space.cardGap),
-                    // Kartu terpisah, bukan satu kartu berpembatas (mockup 7).
-                    SurfaceCard(
-                      padding: EdgeInsets.zero,
-                      child: SetupRow(
-                        icon: RbIcons.sleep,
-                        iconBackground: colors.soft,
-                        title: AppTexts.sleepBedtimeLabel,
-                        hint: AppTexts.setupSleepTarget(
-                          sleep.sleepTargetMinutes,
-                        ),
-                        trailing: SetupBedtimePill(
-                          key: const Key('setup_bedtime_pill'),
-                          bedtime: sleep.bedtime,
-                          onTap: () => unawaited(_pickBedtime(sleep.bedtime)),
-                        ),
-                      ),
-                    ),
-                  ],
                   if (widget.firstRun) ...<Widget>[
                     SizedBox(height: space.md),
                     Text(
@@ -331,6 +318,69 @@ class _ReminderSetupScreenState extends ConsumerState<ReminderSetupScreen>
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Contoh notifikasi istirahat (dekoratif, bukan notifikasi sungguhan).
+class _SamplePanel extends StatelessWidget {
+  const _SamplePanel({required this.time});
+
+  final String time;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.rbColors;
+    final text = context.rbText;
+    final space = context.rbSpace;
+
+    return ExcludeSemantics(
+      child: MediaQuery.withClampedTextScaling(
+        maxScaleFactor: 1,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 168),
+          alignment: Alignment.center,
+          padding: EdgeInsets.all(space.lg),
+          decoration: BoxDecoration(
+            color: colors.surfaceAlt,
+            borderRadius: RbRadius.panel,
+          ),
+          child: Container(
+            padding: EdgeInsets.all(space.md),
+            decoration: BoxDecoration(
+              color: colors.card,
+              borderRadius: RbRadius.card,
+              boxShadow: <BoxShadow>[
+                BoxShadow(
+                  color: colors.primary.withValues(alpha: 0.10),
+                  blurRadius: 16,
+                  offset: const Offset(0, 6),
+                ),
+              ],
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Row(
+                  children: <Widget>[
+                    Icon(
+                      RbIcons.bell,
+                      size: RbSize.iconSmall,
+                      color: colors.primary,
+                    ),
+                    SizedBox(width: space.sm),
+                    Expanded(child: Text(AppTexts.appName, style: text.small)),
+                    Text(time, style: text.caption),
+                  ],
+                ),
+                SizedBox(height: space.xs),
+                Text(AppTexts.sleepReminderBody, style: text.small),
+              ],
+            ),
+          ),
         ),
       ),
     );
