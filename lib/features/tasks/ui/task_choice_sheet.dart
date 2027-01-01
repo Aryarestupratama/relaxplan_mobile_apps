@@ -4,7 +4,6 @@ import 'package:relaxplan/core/db/app_database.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
-import 'package:relaxplan/core/theme/rb_radius.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/features/categories/state/category_providers.dart';
 import 'package:relaxplan/features/categories/ui/category_form_sheet.dart';
@@ -12,6 +11,7 @@ import 'package:relaxplan/features/categories/ui/category_icon_box.dart';
 import 'package:relaxplan/features/tasks/data/task_values.dart';
 import 'package:relaxplan/features/tasks/ui/task_labels.dart';
 import 'package:relaxplan/features/tasks/ui/task_sub_sheet.dart';
+import 'package:relaxplan/shared/widgets/grouped_card.dart';
 
 /// Hasil sheet Prioritas. [assess] benar bila pengguna memilih menilai lewat
 /// Penting dan Mendesak.
@@ -66,32 +66,38 @@ class _PrioritySheetState extends State<_PrioritySheet> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          for (final (int p, Color color) in <(int, Color)>[
-            (TaskPriority.high, colors.priorityHigh),
-            (TaskPriority.medium, colors.priorityMedium),
-            (TaskPriority.low, colors.priorityLow),
-          ])
-            _ChoiceRow(
-              key: Key('task_priority_option_$p'),
-              label: TaskLabels.priority(p),
-              selected: p == _selected,
-              leading: Icon(
-                RbIcons.flagFilled,
-                size: RbSize.iconSmall,
-                color: color,
-              ),
-              onTap: () => setState(() => _selected = p),
-            ),
+          GroupedCard(
+            children: <Widget>[
+              for (final (int p, Color color) in <(int, Color)>[
+                (TaskPriority.high, colors.priorityHigh),
+                (TaskPriority.medium, colors.priorityMedium),
+                (TaskPriority.low, colors.priorityLow),
+              ])
+                _ChoiceRow(
+                  key: Key('task_priority_option_$p'),
+                  label: TaskLabels.priority(p),
+                  selected: p == _selected,
+                  leading: Icon(
+                    RbIcons.flagFilled,
+                    size: RbSize.iconSmall,
+                    color: color,
+                  ),
+                  onTap: () => setState(() => _selected = p),
+                ),
+            ],
+          ),
           SizedBox(height: space.sm),
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: TextButton(
-              key: const Key('task_priority_assess'),
-              onPressed: () =>
-                  Navigator.of(context)
-                      .pop((priority: _selected, assess: true)),
-              child: const Text(AppTexts.priorityUseMatrix),
-            ),
+          GroupedCard(
+            children: <Widget>[
+              _ActionRow(
+                key: const Key('task_priority_assess'),
+                label: AppTexts.priorityUseMatrix,
+                trailing: RbIcons.chevronRight,
+                onTap: () =>
+                    Navigator.of(context)
+                        .pop((priority: _selected, assess: true)),
+              ),
+            ],
           ),
         ],
       ),
@@ -113,7 +119,6 @@ class _CategorySheetState extends ConsumerState<_CategorySheet> {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.rbColors;
     final space = context.rbSpace;
     final List<Category> categories =
         ref.watch(categoriesProvider).value ?? const <Category>[];
@@ -125,48 +130,36 @@ class _CategorySheetState extends ConsumerState<_CategorySheet> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          for (final Category c in categories)
-            _ChoiceRow(
-              key: Key('task_category_option_${c.id}'),
-              label: c.name,
-              selected: c.id == _selected,
-              leading: CategoryIconBox(
-                colorKey: c.colorKey,
-                iconKey: c.iconKey,
-              ),
-              // Kategori opsional (OQ-P49): ketuk lagi untuk melepas.
-              onTap: () =>
-                  setState(() => _selected = c.id == _selected ? null : c.id),
-            ),
-          InkWell(
-            key: const Key('task_category_new'),
-            borderRadius: RbRadius.input,
-            onTap: () => CategoryFormSheet.show(context),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: RbSize.touchTarget),
-              child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: space.sm),
-                child: Row(
-                  children: <Widget>[
-                    SizedBox(
-                      width: RbSize.settingsIconBox,
-                      child: Icon(
-                        RbIcons.add,
-                        size: RbSize.iconSmall,
-                        color: colors.primary,
-                      ),
+          if (categories.isNotEmpty) ...<Widget>[
+            GroupedCard(
+              children: <Widget>[
+                for (final Category c in categories)
+                  _ChoiceRow(
+                    key: Key('task_category_option_${c.id}'),
+                    label: c.name,
+                    selected: c.id == _selected,
+                    leading: CategoryIconBox(
+                      colorKey: c.colorKey,
+                      iconKey: c.iconKey,
                     ),
-                    SizedBox(width: space.md),
-                    Expanded(
-                      child: Text(
-                        AppTexts.categoryNewTitle,
-                        style: context.rbText.body,
-                      ),
+                    // Kategori opsional (OQ-P49): ketuk lagi untuk melepas.
+                    onTap: () => setState(
+                      () => _selected = c.id == _selected ? null : c.id,
                     ),
-                  ],
-                ),
-              ),
+                  ),
+              ],
             ),
+            SizedBox(height: space.sm),
+          ],
+          GroupedCard(
+            children: <Widget>[
+              _ActionRow(
+                key: const Key('task_category_new'),
+                icon: RbIcons.add,
+                label: AppTexts.categoryNewTitle,
+                onTap: () => CategoryFormSheet.show(context),
+              ),
+            ],
           ),
         ],
       ),
@@ -174,8 +167,7 @@ class _CategorySheetState extends ConsumerState<_CategorySheet> {
   }
 }
 
-/// Baris pilihan: latar lembut dan centang bila terpilih, garis pemisah di
-/// bawahnya bila tidak.
+/// Baris pilihan: latar lembut dan centang bila terpilih.
 class _ChoiceRow extends StatelessWidget {
   const _ChoiceRow({
     super.key,
@@ -201,44 +193,92 @@ class _ChoiceRow extends StatelessWidget {
       label: label,
       excludeSemantics: true,
       onTap: onTap,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          border: Border(
-            bottom: BorderSide(
-              color: selected ? Colors.transparent : colors.border,
+      child: Material(
+        // Sedikit tembus agar kotak ikon lavender tetap terlihat.
+        color: selected
+            ? colors.soft.withValues(alpha: 0.7)
+            : Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: RbSize.touchTarget),
+            child: Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: space.md,
+                vertical: space.xs,
+              ),
+              child: Row(
+                children: <Widget>[
+                  leading,
+                  SizedBox(width: space.md),
+                  Expanded(
+                    child: Text(
+                      label,
+                      style: context.rbText.small.copyWith(color: colors.text),
+                    ),
+                  ),
+                  if (selected)
+                    Icon(
+                      RbIcons.check,
+                      size: RbSize.iconSmall,
+                      color: colors.primary,
+                    ),
+                ],
+              ),
             ),
           ),
         ),
-        child: Material(
-          // Sedikit tembus agar kotak ikon lavender tetap terlihat.
-          color: selected
-              ? colors.soft.withValues(alpha: 0.7)
-              : Colors.transparent,
-          borderRadius: RbRadius.input,
-          child: InkWell(
-            borderRadius: RbRadius.input,
-            onTap: onTap,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: RbSize.touchTarget),
-              child: Padding(
-                padding: EdgeInsets.symmetric(
-                  horizontal: space.sm,
-                  vertical: space.xs,
+      ),
+    );
+  }
+}
+
+/// Baris aksi di kartu terpisah (penilaian, kategori baru).
+class _ActionRow extends StatelessWidget {
+  const _ActionRow({
+    super.key,
+    required this.label,
+    required this.onTap,
+    this.icon,
+    this.trailing,
+  });
+
+  final String label;
+  final VoidCallback onTap;
+  final IconData? icon;
+  final IconData? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.rbColors;
+    final space = context.rbSpace;
+
+    return Semantics(
+      button: true,
+      child: InkWell(
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: RbSize.touchTarget),
+          child: Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: space.md,
+              vertical: space.sm,
+            ),
+            child: Row(
+              children: <Widget>[
+                if (icon != null) ...<Widget>[
+                  Icon(icon, size: RbSize.iconSmall, color: colors.primary),
+                  SizedBox(width: space.md),
+                ],
+                Expanded(
+                  child: Text(
+                    label,
+                    style: context.rbText.small.copyWith(color: colors.text),
+                  ),
                 ),
-                child: Row(
-                  children: <Widget>[
-                    leading,
-                    SizedBox(width: space.md),
-                    Expanded(child: Text(label, style: context.rbText.body)),
-                    if (selected)
-                      Icon(
-                        RbIcons.check,
-                        size: RbSize.iconSmall,
-                        color: colors.primary,
-                      ),
-                  ],
-                ),
-              ),
+                if (trailing != null)
+                  Icon(trailing, size: RbSize.iconSmall, color: colors.primary),
+              ],
             ),
           ),
         ),

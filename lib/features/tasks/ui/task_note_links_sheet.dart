@@ -15,6 +15,7 @@ import 'package:relaxplan/features/tasks/ui/task_labels.dart';
 import 'package:relaxplan/features/tasks/ui/task_sub_sheet.dart';
 import 'package:relaxplan/shared/widgets/app_confirm_dialog.dart';
 import 'package:relaxplan/shared/widgets/empty_state.dart';
+import 'package:relaxplan/shared/widgets/grouped_card.dart';
 
 /// Memilih catatan belajar untuk sebuah tugas (FR-P004a). [changes] berisi
 /// hanya pilihan yang diubah pengguna: ID catatan ke terhubung atau tidak.
@@ -146,27 +147,15 @@ class _TaskNoteLinksSheetState extends ConsumerState<_TaskNoteLinksSheet> {
       categoryId: _categoryId,
     );
 
-    final List<Widget> list = <Widget>[];
-    String? previous;
+    // Kelompok berurutan dengan label sama disatukan dalam satu kartu.
+    final List<(String, List<Widget>)> sections = <(String, List<Widget>)>[];
     for (final NoteGroup group in groups) {
       final String label = _groupLabel(group.date, today);
-      if (label != previous) {
-        previous = label;
-        list.add(
-          Padding(
-            padding: EdgeInsets.only(top: space.md, bottom: space.xs),
-            child: Semantics(
-              header: true,
-              child: Text(
-                label,
-                style: text.small.copyWith(color: colors.textSecondary),
-              ),
-            ),
-          ),
-        );
+      if (sections.isEmpty || sections.last.$1 != label) {
+        sections.add((label, <Widget>[]));
       }
       for (final Note note in group.notes) {
-        list.add(
+        sections.last.$2.add(
           _NoteRow(
             key: Key('task_note_link_${note.id}'),
             note: note,
@@ -178,6 +167,22 @@ class _TaskNoteLinksSheetState extends ConsumerState<_TaskNoteLinksSheet> {
         );
       }
     }
+    final List<Widget> list = <Widget>[
+      for (final (String label, List<Widget> rows) in sections) ...<Widget>[
+        Padding(
+          padding: EdgeInsets.only(top: space.md, bottom: space.xs),
+          child: Semantics(
+            header: true,
+            child: Text(label, style: text.caption),
+          ),
+        ),
+        GroupedCard(children: rows),
+      ],
+    ];
+    OutlineInputBorder line(Color color) => OutlineInputBorder(
+      borderRadius: RbRadius.card,
+      borderSide: BorderSide(color: color),
+    );
 
     return TaskSubSheetScaffold(
       title: AppTexts.noteLinkPickTitle,
@@ -186,6 +191,7 @@ class _TaskNoteLinksSheetState extends ConsumerState<_TaskNoteLinksSheet> {
       secondaryLabel: linked.isEmpty ? null : AppTexts.noteLinkClear,
       onSecondary: () => _unlink(linked),
       secondaryKey: const Key('task_note_links_clear'),
+      footerDivider: true,
       backKey: const Key('task_note_links_back'),
       doneKey: const Key('task_note_links_done'),
       // Tinggi minimum agar sheet tidak melompat saat daftar disaring.
@@ -204,9 +210,20 @@ class _TaskNoteLinksSheetState extends ConsumerState<_TaskNoteLinksSheet> {
                     key: const Key('task_note_links_search'),
                     controller: _search,
                     onChanged: (_) => setState(() {}),
+                    style: text.small.copyWith(color: colors.text),
                     decoration: InputDecoration(
                       hintText: AppTexts.noteLinkSearchHint,
-                      prefixIcon: const Icon(RbIcons.search),
+                      hintStyle: text.small.copyWith(color: colors.textMuted),
+                      filled: true,
+                      fillColor: colors.surfaceAlt,
+                      contentPadding: EdgeInsets.symmetric(vertical: space.md),
+                      border: line(Colors.transparent),
+                      enabledBorder: line(Colors.transparent),
+                      focusedBorder: line(colors.primary),
+                      prefixIcon: const Icon(
+                        RbIcons.search,
+                        size: RbSize.iconSmall,
+                      ),
                       suffixIcon: _search.text.isEmpty
                           ? null
                           : IconButton(
@@ -268,78 +285,81 @@ class _NoteRow extends StatelessWidget {
       children: <Widget>[
         leading,
         SizedBox(width: space.xs),
-        Flexible(child: Text(label, style: text.small)),
+        Flexible(child: Text(label, style: text.caption)),
       ],
     );
 
     return Semantics(
       button: true,
       selected: selected,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          border: Border(bottom: BorderSide(color: colors.hairline)),
-        ),
-        child: Material(
-          color: selected ? colors.soft : Colors.transparent,
-          borderRadius: RbRadius.input,
-          child: InkWell(
-            borderRadius: RbRadius.input,
-            onTap: onTap,
-            child: Padding(
-              padding: EdgeInsets.all(space.sm),
-              child: Row(
-                children: <Widget>[
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        Text(
-                          note.topic,
-                          style: text.button,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
+      child: Material(
+        color: selected ? colors.soft : Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: space.md,
+              vertical: space.sm,
+            ),
+            child: Row(
+              children: <Widget>[
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(
+                        note.topic,
+                        style: text.small.copyWith(
+                          color: colors.text,
+                          fontWeight: FontWeight.w600,
                         ),
-                        SizedBox(height: space.xs),
-                        Wrap(
-                          spacing: space.sm,
-                          runSpacing: space.xs,
-                          children: <Widget>[
-                            if (c != null)
-                              meta(
-                                Container(
-                                  width: RbSize.categoryDot,
-                                  height: RbSize.categoryDot,
-                                  decoration: BoxDecoration(
-                                    color: colors.categoryDot(c.colorKey),
-                                    shape: BoxShape.circle,
-                                  ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      SizedBox(height: space.xs),
+                      Wrap(
+                        spacing: space.sm,
+                        runSpacing: space.xs,
+                        children: <Widget>[
+                          if (c != null)
+                            meta(
+                              Container(
+                                width: RbSize.categoryDot,
+                                height: RbSize.categoryDot,
+                                decoration: BoxDecoration(
+                                  color: colors.categoryDot(c.colorKey),
+                                  shape: BoxShape.circle,
                                 ),
-                                c.name,
                               ),
-                            if (task != null)
-                              meta(
-                                Icon(
-                                  RbIcons.noteLink,
-                                  size: RbSize.iconTiny,
-                                  color: colors.primary,
-                                ),
-                                task,
-                              ),
-                            Text(
-                              TaskLabels.dayMonth(note.noteDate),
-                              style: text.small,
+                              c.name,
                             ),
-                          ],
-                        ),
-                      ],
-                    ),
+                          if (task != null)
+                            meta(
+                              Icon(
+                                RbIcons.noteLink,
+                                size: RbSize.iconTiny,
+                                color: colors.primary,
+                              ),
+                              task,
+                            ),
+                          Text(
+                            TaskLabels.dayMonth(note.noteDate),
+                            style: text.caption,
+                          ),
+                        ],
+                      ),
+                    ],
                   ),
-                  if (selected) ...<Widget>[
-                    SizedBox(width: space.sm),
-                    Icon(RbIcons.check, color: colors.primary),
-                  ],
+                ),
+                if (selected) ...<Widget>[
+                  SizedBox(width: space.sm),
+                  Icon(
+                    RbIcons.check,
+                    size: RbSize.iconSmall,
+                    color: colors.primary,
+                  ),
                 ],
-              ),
+              ],
             ),
           ),
         ),
@@ -410,12 +430,15 @@ class _CategoryFilterState extends State<_CategoryFilter> {
       child: ChoiceChip(
         label: Text(label),
         selected: selected,
-        showCheckmark: true,
-        checkmarkColor: colors.primary,
-        selectedColor: colors.soft,
-        backgroundColor: colors.card,
+        showCheckmark: false,
+        selectedColor: colors.primary,
+        backgroundColor: colors.surfaceAlt,
+        labelStyle: context.rbText.caption.copyWith(
+          color: selected ? colors.onPrimary : colors.text,
+          fontWeight: FontWeight.w600,
+        ),
         shape: const StadiumBorder(),
-        side: BorderSide(color: selected ? colors.primary : colors.border),
+        side: BorderSide.none,
         onSelected: (_) => widget.onSelected(id),
       ),
     );

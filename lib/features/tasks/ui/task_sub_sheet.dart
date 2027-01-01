@@ -118,7 +118,7 @@ class TaskSubSheetScaffold extends StatelessWidget {
             ),
           ),
           if (footerDivider) ...<Widget>[
-            Divider(height: 1, color: colors.border),
+            Divider(height: 1, color: colors.hairline),
             SizedBox(height: space.md),
           ],
           Padding(
