@@ -47,7 +47,7 @@ Status: `Next`, `Todo`, `Doing`, `Done`, `Blocked`. Satu task `Doing` pada satu 
 | TASK-P163b | Ubah atau hapus seri "ini dan seterusnya"; termasuk pindah tanggal tugas berulang (ADR-P20) | Done (2026-12-23) |
 | TASK-P163 | Selaraskan UI acara dan pengulangan dengan mockup (form, daftar, pintu masuk) | Next (menunggu mockup) |
 | TASK-P082 | Uji akhir semua fase, beberapa penguji: `flutter test` penuh, pengingat di perangkat nyata, `privacy_audit`, aksesibilitas | Todo (setelah P163) |
-| TASK-P062 | Persiapan rilis: keystore di luar repo, keamanan data, kebijakan toko, ukuran unduhan, nomor bantuan ditelepon, `1.0.0`; tinjau OQ-P14 dan P21 | Todo (paling akhir; butuh P017 Done, isi `RELAXPLAN_MIN_APP_VERSION` di hosting lalu `config:cache`) |
+| TASK-P062 | Persiapan rilis: keystore di luar repo, keamanan data, distribusi APK lewat website (`docs/rilis-website.md`), ukuran unduhan, nomor bantuan ditelepon, `1.0.0`; tinjau OQ-P14 dan P21 | Todo (paling akhir; butuh P017 Done, isi `RELAXPLAN_MIN_APP_VERSION` di hosting lalu `config:cache`) |
 | TASK-P153, P155 | Logo aplikasi; ilustrasi Onboarding | Done (2026-12-23) |
 | TASK-P161b, P161c | Tugas berulang; mode pengulangan bawaan | Done (2026-12-23) |
 | TASK-P164 | Rapikan `progress.md` di bawah 12 KB | Done (2026-12-23) |

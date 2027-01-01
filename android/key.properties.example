@@ -1,0 +1,5 @@
+# Salin menjadi android/key.properties lalu isi. Jangan di-commit.
+storeFile=C:/kunci/relaxplan-release.jks
+storePassword=ISI_PASSWORD
+keyAlias=relaxplan
+keyPassword=ISI_PASSWORD
