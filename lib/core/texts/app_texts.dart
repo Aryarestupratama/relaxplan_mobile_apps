@@ -693,6 +693,7 @@ abstract final class AppTexts {
   static const String homeAllOpenDone = 'Tidak ada tugas yang menunggu.';
   static String homeProgressCount(int done, int total) => '$done dari $total';
   static const String homeProgressCaption = 'tugas selesai';
+  static const String homeAllDone = 'Semua selesai. Saatnya istirahat.';
   static const String homeNoTaskToday = 'Belum ada tugas hari ini.';
   static String homeNextTask(String title, String? time) =>
       time == null ? 'Berikutnya: $title' : 'Berikutnya: $title, $time';

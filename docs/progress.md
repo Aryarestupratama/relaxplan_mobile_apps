@@ -80,6 +80,7 @@ Simpan 5 entri terakhir, satu baris pendek tiap entri. Entri lama dipindah ke `a
 
 | Tanggal | Ringkasan |
 |---|---|
+| 2027-01-01 | Animasi mikro (sebagian) dengan bawaan Flutter: tekan kartu, cincin dan angka progres, mint semua selesai, segmented, chip, shared axis (package animations), galat, keadaan kosong, batang grafik, hasil AI, napas istirahat; belum di-analyze/test. |
 | 2026-12-25 | Home: perbaiki overflow baris "Tugas hari ini" pada teks 200% (Row → Wrap), menunggu uji. |
 | 2026-12-25 | Tidur & istirahat dan varian kartu catat tidur sesuai mockup (UI; pemilih periode ikut Statistik); belum di-analyze/test. |
 | 2026-12-25 | Permintaan founder: kontak bantuan, catatan gaya hidup, dan fitur "segera hadir" (ubah profil/kata sandi, umpan balik, email dukungan, beri nilai, dll.) dihapus; teks hukum ditulis ulang. Aturan dan docs lain belum diselaraskan. |

@@ -1,3 +1,4 @@
+import 'package:relaxplan/shared/widgets/grow_bar.dart';
 import 'package:relaxplan/features/stats/ui/stats_cards.dart';
 
 import 'dart:async';
@@ -171,38 +172,18 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
                   ),
                 ),
                 SizedBox(height: space.sm),
-                Container(
-                  padding: EdgeInsets.all(space.xs),
-                  decoration: BoxDecoration(
-                    color: colors.card,
-                    borderRadius: RbRadius.pill,
-                  ),
-                  child: Row(
-                    children: <Widget>[
-                      Expanded(
-                        child: _segment(
-                          const Key('stats_week'),
-                          AppTexts.statsWeekly,
-                          selected: !_month,
-                          onTap: () => setState(() {
-                            _month = false;
-                            _offset = 0;
-                          }),
-                        ),
-                      ),
-                      Expanded(
-                        child: _segment(
-                          const Key('stats_month'),
-                          AppTexts.statsMonthly,
-                          selected: _month,
-                          onTap: () => setState(() {
-                            _month = true;
-                            _monthOffset = 0;
-                          }),
-                        ),
-                      ),
-                    ],
-                  ),
+                StatsPeriodSwitch(
+                  weekKey: const Key('stats_week'),
+                  monthKey: const Key('stats_month'),
+                  month: _month,
+                  onChanged: (bool month) => setState(() {
+                    _month = month;
+                    if (month) {
+                      _monthOffset = 0;
+                    } else {
+                      _offset = 0;
+                    }
+                  }),
                 ),
                 SizedBox(height: space.lg),
                 if (_month)
@@ -354,17 +335,6 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
     );
   }
 
-  Widget _segment(
-    Key key,
-    String label, {
-    required bool selected,
-    required VoidCallback onTap,
-  }) {
-    return selected
-        ? FilledButton(key: key, onPressed: onTap, child: Text(label))
-        : TextButton(key: key, onPressed: onTap, child: Text(label));
-  }
-
   Widget _chart(WeekStats stats, int today) {
     final colors = context.rbColors;
     final text = context.rbText;
@@ -404,7 +374,7 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
                           height: 88,
                           child: Align(
                             alignment: Alignment.bottomCenter,
-                            child: Container(
+                            child: GrowBar(child: Container(
                               width: space.md,
                               height: i > today
                                   ? space.lg
@@ -415,7 +385,7 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
                                     : colors.primary,
                                 borderRadius: RbRadius.input,
                               ),
-                            ),
+                            )),
                           ),
                         ),
                         SizedBox(height: space.xs),

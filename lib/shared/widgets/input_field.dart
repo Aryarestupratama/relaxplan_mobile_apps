@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:relaxplan/core/theme/rb_motion.dart';
+import 'package:relaxplan/shared/widgets/staggered.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
 import 'package:relaxplan/core/theme/rb_radius.dart';
@@ -140,6 +142,9 @@ class InputField extends StatelessWidget {
           ),
         ),
         if (error != null)
+          Staggered(
+            duration: RbMotion.normal,
+            children: <Widget>[
           Semantics(
             liveRegion: true,
             container: true,
@@ -163,6 +168,8 @@ class InputField extends StatelessWidget {
                 ],
               ),
             ),
+          ),
+            ],
           ),
       ],
     );

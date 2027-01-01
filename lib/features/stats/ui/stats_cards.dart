@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:relaxplan/core/theme/rb_motion.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
@@ -90,41 +91,72 @@ class StatsPill extends StatelessWidget {
   }
 }
 
-/// Pil Mingguan atau Bulanan (mockup Statistik dan Waktu fokus).
+/// Pil Mingguan atau Bulanan; penanda aktif bergeser.
 class StatsPeriodSwitch extends StatelessWidget {
   const StatsPeriodSwitch({
     required this.month,
     required this.onChanged,
+    this.weekKey,
+    this.monthKey,
     super.key,
   });
 
   final bool month;
   final ValueChanged<bool> onChanged;
+  final Key? weekKey;
+  final Key? monthKey;
 
   @override
   Widget build(BuildContext context) {
-    Widget segment(bool value, String label) => Expanded(
+    final colors = context.rbColors;
+    final Duration duration = RbMotion.resolve(context, RbMotion.normal);
+
+    Widget segment(bool value, String label, Key? key) => Expanded(
       child: Semantics(
         selected: month == value,
-        child: month == value
-            ? FilledButton(
-                onPressed: () => onChanged(value),
-                child: Text(label),
-              )
-            : TextButton(onPressed: () => onChanged(value), child: Text(label)),
+        child: TextButton(
+          key: key,
+          style: TextButton.styleFrom(
+            foregroundColor: month == value ? colors.onPrimary : colors.primary,
+            minimumSize: const Size.fromHeight(RbSize.touchTarget),
+          ),
+          onPressed: () => onChanged(value),
+          child: Text(label),
+        ),
       ),
     );
 
     return Container(
       padding: EdgeInsets.all(context.rbSpace.xs),
       decoration: BoxDecoration(
-        color: context.rbColors.card,
+        color: colors.card,
         borderRadius: RbRadius.pill,
       ),
-      child: Row(
+      child: Stack(
         children: <Widget>[
-          segment(false, AppTexts.statsWeekly),
-          segment(true, AppTexts.statsMonthly),
+          Positioned.fill(
+            child: AnimatedAlign(
+              alignment: month ? Alignment.centerRight : Alignment.centerLeft,
+              duration: duration,
+              curve: RbMotion.appear,
+              child: FractionallySizedBox(
+                widthFactor: 0.5,
+                heightFactor: 1,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: colors.primary,
+                    borderRadius: RbRadius.pill,
+                  ),
+                ),
+              ),
+            ),
+          ),
+          Row(
+            children: <Widget>[
+              segment(false, AppTexts.statsWeekly, weekKey),
+              segment(true, AppTexts.statsMonthly, monthKey),
+            ],
+          ),
         ],
       ),
     );

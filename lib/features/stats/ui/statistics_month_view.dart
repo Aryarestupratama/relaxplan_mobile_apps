@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:relaxplan/shared/widgets/grow_bar.dart';
 import 'package:relaxplan/features/stats/ui/stats_cards.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
@@ -185,7 +186,7 @@ class StatisticsMonthView extends StatelessWidget {
                               height: 88,
                               child: Align(
                                 alignment: Alignment.bottomCenter,
-                                child: Container(
+                                child: GrowBar(child: Container(
                                   width: space.md,
                                   height: future
                                       ? space.lg
@@ -199,7 +200,7 @@ class StatisticsMonthView extends StatelessWidget {
                                         : colors.primary,
                                     borderRadius: RbRadius.input,
                                   ),
-                                ),
+                                )),
                               ),
                             ),
                             SizedBox(height: space.xs),

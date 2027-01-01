@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:relaxplan/core/theme/rb_motion.dart';
+import 'package:relaxplan/shared/widgets/staggered.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_radius.dart';
@@ -25,7 +27,11 @@ class ErrorAlert extends StatelessWidget {
     final space = context.rbSpace;
     final VoidCallback? retry = onRetry;
 
-    return Semantics(
+    return Staggered(
+      duration: RbMotion.normal,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+            Semantics(
       liveRegion: true,
       container: true,
       child: Container(
@@ -44,6 +50,8 @@ class ErrorAlert extends StatelessWidget {
           ],
         ),
       ),
+    ),
+      ],
     );
   }
 }

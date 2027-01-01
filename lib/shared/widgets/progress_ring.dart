@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:relaxplan/core/theme/rb_motion.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 
@@ -28,6 +29,14 @@ class ProgressRing extends StatelessWidget {
     final colors = context.rbColors;
     final text = context.rbText;
 
+    final double target = value.clamp(0.0, 1.0).toDouble();
+
+    // Tanpa `begin`: tampil langsung, lalu bergerak dari nilai lama ke baru.
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(end: target),
+      duration: RbMotion.resolve(context, RbMotion.slow),
+      curve: RbMotion.appear,
+      builder: (BuildContext context, double t, Widget? _) {
     return Semantics(
       container: true,
       label: semanticsLabel,
@@ -40,7 +49,7 @@ class ProgressRing extends StatelessWidget {
           children: <Widget>[
             SizedBox.expand(
               child: CircularProgressIndicator(
-                value: value.clamp(0.0, 1.0).toDouble(),
+                value: t,
                 strokeWidth: RbSize.progressRingStroke,
                 backgroundColor: trackColor ?? colors.border,
                 color: colors.primary,
@@ -52,7 +61,7 @@ class ProgressRing extends StatelessWidget {
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Text(
-                  '$percent%',
+                  '${t == target ? percent : (t * 100).round()}%',
                   style: text.small.copyWith(
                     color: colors.primary,
                     fontWeight: FontWeight.w700,
@@ -63,6 +72,8 @@ class ProgressRing extends StatelessWidget {
           ],
         ),
       ),
+    );
+      },
     );
   }
 }

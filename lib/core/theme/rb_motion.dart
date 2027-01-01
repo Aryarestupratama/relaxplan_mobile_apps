@@ -2,6 +2,11 @@ import 'package:flutter/widgets.dart';
 
 /// Token gerak (Design bagian 2, RULE-P055).
 abstract final class RbMotion {
+  /// Token gerak mikro: cepat, normal, pelan.
+  static const Duration fast = Duration(milliseconds: 150);
+  static const Duration normal = Duration(milliseconds: 250);
+  static const Duration slow = Duration(milliseconds: 400);
+
   /// Umpan balik singkat.
   static const Duration feedback = Duration(milliseconds: 150);
 

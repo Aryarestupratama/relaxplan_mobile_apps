@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:animations/animations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -175,7 +176,25 @@ class _SplitScreenState extends ConsumerState<SplitScreen> {
               Expanded(
                 child: AiConsentGate(
                   onDeclined: () => context.pop(),
-                  child: body,
+                  child: PageTransitionSwitcher(
+                    duration: RbMotion.resolve(context, RbMotion.slow),
+                    transitionBuilder:
+                        (
+                          Widget child,
+                          Animation<double> animation,
+                          Animation<double> secondary,
+                        ) => SharedAxisTransition(
+                          animation: animation,
+                          secondaryAnimation: secondary,
+                          transitionType: SharedAxisTransitionType.horizontal,
+                          fillColor: Colors.transparent,
+                          child: child,
+                        ),
+                    child: KeyedSubtree(
+                      key: ValueKey<Type>(body.runtimeType),
+                      child: body,
+                    ),
+                  ),
                 ),
               ),
             ],

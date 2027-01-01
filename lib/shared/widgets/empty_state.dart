@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:relaxplan/core/theme/rb_motion.dart';
+import 'package:relaxplan/shared/widgets/staggered.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/shared/widgets/land_in.dart';
@@ -54,8 +56,10 @@ class EmptyState extends StatelessWidget {
 
     return Padding(
       padding: EdgeInsets.all(space.screenPadding),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
+      // Ikon dan teks muncul bertahap sekali.
+      child: Staggered(
+        duration: RbMotion.slow,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: <Widget>[
           animateIcon ? LandIn(child: iconCircle) : iconCircle,
           SizedBox(height: space.lg),

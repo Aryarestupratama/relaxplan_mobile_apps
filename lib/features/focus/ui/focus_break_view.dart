@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:relaxplan/shared/widgets/breathing.dart';
 import 'package:relaxplan/core/db/db_providers.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
@@ -95,13 +96,18 @@ class _FocusBreakViewState extends ConsumerState<FocusBreakView> {
                               }
                             });
                           }
-                          return FocusTimerDial(
+                          return Breathing(
+                            amount: 0.03,
+                            period: const Duration(seconds: 8),
+                            cycles: 3,
+                            child: FocusTimerDial(
                             plate: true,
                             remaining: remaining,
                             plannedSeconds: session.plannedSeconds,
                             caption: AppTexts.focusBreakCaption,
                             depleting: true,
                             track: colors.softMint,
+                          ),
                           );
                         },
                       ),

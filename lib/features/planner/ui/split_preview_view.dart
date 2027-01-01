@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:relaxplan/shared/widgets/staggered.dart';
 import 'package:relaxplan/core/config/app_constants.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
@@ -226,7 +227,10 @@ class _SplitPreviewViewState extends State<SplitPreviewView> {
                     color: colors.card,
                     borderRadius: RbRadius.card,
                   ),
-                  child: Column(
+                  // Hari hasil pembagian muncul berurutan (jeda 60 ms).
+                  child: Staggered(
+                    duration: const Duration(milliseconds: 500),
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: <Widget>[
                       for (int e = 0; e < entries.length; e++)
                         SplitTimelineRow(

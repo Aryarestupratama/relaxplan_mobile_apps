@@ -83,7 +83,11 @@ class AppChip extends StatelessWidget {
               )
             : (outlined ? Border.all(color: colors.hairline) : null),
       ),
-      child: Row(
+      child: AnimatedSize(
+        duration: RbMotion.resolve(context, RbMotion.normal),
+        curve: RbMotion.appear,
+        alignment: Alignment.centerLeft,
+        child: Row(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
           if (leading != null) ...<Widget>[
@@ -104,6 +108,7 @@ class AppChip extends StatelessWidget {
             ),
           ),
         ],
+        ),
       ),
     );
 

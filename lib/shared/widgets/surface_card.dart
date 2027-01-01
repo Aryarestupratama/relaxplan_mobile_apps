@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:relaxplan/shared/widgets/press_scale.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_radius.dart';
 import 'package:relaxplan/core/theme/rb_shadow.dart';
@@ -40,7 +41,7 @@ class SurfaceCard extends StatelessWidget {
       child: child,
     );
 
-    return Container(
+    Widget card(ValueChanged<bool>? onPressed) => Container(
       decoration: BoxDecoration(
         borderRadius: RbRadius.card,
         border: Border.all(
@@ -57,9 +58,17 @@ class SurfaceCard extends StatelessWidget {
             ? content
             : Semantics(
                 button: true,
-                child: InkWell(onTap: tap, child: content),
+                child: InkWell(
+                  onTap: tap,
+                  onHighlightChanged: onPressed,
+                  child: content,
+                ),
               ),
       ),
     );
+
+    return tap == null
+        ? card(null)
+        : PressScale(builder: (_, ValueChanged<bool> set) => card(set));
   }
 }

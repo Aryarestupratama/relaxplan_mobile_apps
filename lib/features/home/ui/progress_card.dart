@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:relaxplan/core/theme/rb_motion.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
@@ -24,10 +25,14 @@ class ProgressCard extends StatelessWidget {
     final int done = model.dueTodayDone;
     final int total = model.dueTodayTotal;
 
-    return Container(
+    final bool allDone = total > 0 && done >= total;
+
+    return AnimatedContainer(
+      duration: RbMotion.resolve(context, RbMotion.slow),
+      curve: RbMotion.appear,
       padding: EdgeInsets.all(space.cardPadding),
       decoration: BoxDecoration(
-        color: colors.softLavender,
+        color: allDone ? colors.softMint : colors.softLavender,
         borderRadius: RbRadius.bubble,
       ),
       child: Column(
@@ -40,11 +45,22 @@ class ProgressCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     Text(AppTexts.today, style: text.small),
-                    Text(
-                      AppTexts.homeProgressCount(done, total),
-                      style: text.h1,
+                    TweenAnimationBuilder<double>(
+                      tween: Tween<double>(end: done.toDouble()),
+                      duration: RbMotion.resolve(context, RbMotion.slow),
+                      curve: RbMotion.appear,
+                      builder: (BuildContext context, double v, Widget? _) =>
+                          Text(
+                            AppTexts.homeProgressCount(v.round(), total),
+                            style: text.h1,
+                          ),
                     ),
-                    Text(AppTexts.homeProgressCaption, style: text.small),
+                    Text(
+                      allDone
+                          ? AppTexts.homeAllDone
+                          : AppTexts.homeProgressCaption,
+                      style: text.small,
+                    ),
                   ],
                 ),
               ),

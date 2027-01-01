@@ -13,6 +13,7 @@ class Breathing extends StatefulWidget {
     this.amount = 0.025,
     this.period = const Duration(milliseconds: 4000),
     this.enabled = true,
+    this.cycles,
   });
 
   final Widget child;
@@ -26,12 +27,18 @@ class Breathing extends StatefulWidget {
   /// False menghentikan gerak dan mengembalikan [child] ke ukuran asli.
   final bool enabled;
 
+  /// Berhenti setelah sekian siklus; `null` berarti terus berulang.
+  final int? cycles;
+
   @override
   State<Breathing> createState() => _BreathingState();
 }
 
 class _BreathingState extends State<Breathing>
     with SingleTickerProviderStateMixin {
+  /// Agar siklus terbatas tidak diulang saat rebuild.
+  bool _started = false;
+
   late final AnimationController _controller = AnimationController(
     vsync: this,
     duration: widget.period ~/ 2,
@@ -55,8 +62,13 @@ class _BreathingState extends State<Breathing>
   void _sync() {
     final bool run = widget.enabled && !RbMotion.reduced(context);
     if (run) {
-      if (!_controller.isAnimating) {
-        _controller.repeat(reverse: true);
+      final int? cycles = widget.cycles;
+      if (!_controller.isAnimating && (cycles == null || !_started)) {
+        _started = true;
+        _controller.repeat(
+          reverse: true,
+          count: cycles == null ? null : cycles * 2,
+        );
       }
     } else {
       _controller.stop();
