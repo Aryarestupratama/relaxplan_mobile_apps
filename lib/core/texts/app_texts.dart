@@ -1361,14 +1361,16 @@ abstract final class AppTexts {
   static const String splitAppliedTitle = 'Jadwal berhasil ditambahkan';
   static String splitAppliedMessage(int count) =>
       '$count bagian tugas sudah masuk ke daftar dan jadwalmu.';
-  static String splitAppliedWhen(String date, String range) => '$date · $range';
+  static String splitAppliedWhen(String date, String range) => '$date, $range';
   static String splitAppliedMore(int count) => '+$count lainnya';
   static const String splitSeeSchedule = 'Lihat jadwal';
   static const String splitBackHome = 'Kembali ke Beranda';
   static const String splitUndo = 'Batalkan';
-  static const String splitUndoHintLead = 'Kamu bisa membatalkan ';
+  static const String splitUndoHintLead = 'Bisa dibatalkan ';
   static String splitUndoHintCountdown(int seconds) => 'dalam $seconds detik';
-  static const String splitUndoHintTail = '.';
+  static const String splitUndoHintTail = '';
+  static String splitInputDetail(String range, String perDay) =>
+      '$range, $perDay per hari';
   static const String splitUndone =
       'Pembagian dibatalkan. Tugasnya sudah dihapus lagi.';
   static const String splitUndoBlocked =

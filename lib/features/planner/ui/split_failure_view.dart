@@ -50,157 +50,184 @@ class SplitFailureView extends StatelessWidget {
         ? failure.retryAfter
         : null;
 
-    return Column(
-      children: <Widget>[
-        Expanded(
-          child: SingleChildScrollView(
-            padding: EdgeInsetsDirectional.only(
-              start: space.xs + space.md,
-              end: space.screenPadding,
-              top: space.lg,
-              bottom: space.md,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: <Widget>[
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: SplitStatusIcon(
-                    icon: failure.kind == SplitFailureKind.offline
-                        ? RbIcons.offline
-                        : RbIcons.cloud,
+    return ColoredBox(
+      color: colors.pageBg,
+      child: Column(
+        children: <Widget>[
+          Expanded(
+            child: SingleChildScrollView(
+              padding: EdgeInsets.all(space.screenPadding),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  Container(
+                    padding: EdgeInsets.symmetric(vertical: space.lg),
+                    decoration: BoxDecoration(
+                      color: colors.softPeach,
+                      borderRadius: RbRadius.panel,
+                    ),
+                    child: Center(
+                      child: SplitStatusIcon(
+                        icon: failure.kind == SplitFailureKind.offline
+                            ? RbIcons.offline
+                            : RbIcons.cloud,
+                      ),
+                    ),
                   ),
-                ),
-                SizedBox(height: space.md),
-                Semantics(
-                  header: true,
-                  child: Text(AppTexts.splitFailedTitle, style: text.h2),
-                ),
-                SizedBox(height: space.xs),
-                Semantics(
-                  liveRegion: true,
-                  child: Text(
-                    failure.message,
-                    style: text.small.copyWith(color: colors.textSecondary),
+                  SizedBox(height: space.md),
+                  Semantics(
+                    header: true,
+                    child: Text(AppTexts.splitFailedTitle, style: text.h2),
                   ),
-                ),
-                if (dailyWait != null) ...<Widget>[
                   SizedBox(height: space.xs),
-                  Text(
-                    AppTexts.splitDailyBack(SplitLabels.wait(dailyWait)),
-                    key: const Key('split_daily_back'),
-                    style: text.caption.copyWith(color: colors.textSecondary),
+                  Semantics(
+                    liveRegion: true,
+                    child: Text(
+                      failure.message,
+                      style: text.small.copyWith(color: colors.textSecondary),
+                    ),
+                  ),
+                  if (dailyWait != null) ...<Widget>[
+                    SizedBox(height: space.xs),
+                    Text(
+                      AppTexts.splitDailyBack(SplitLabels.wait(dailyWait)),
+                      key: const Key('split_daily_back'),
+                      style: text.caption.copyWith(color: colors.textSecondary),
+                    ),
+                  ],
+                  SizedBox(height: space.lg),
+                  Container(
+                    key: const Key('split_input_card'),
+                    padding: EdgeInsets.all(space.md),
+                    decoration: BoxDecoration(
+                      color: colors.card,
+                      borderRadius: RbRadius.card,
+                    ),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: <Widget>[
+                              Text(
+                                AppTexts.splitInputTitle,
+                                style: text.caption.copyWith(
+                                  color: colors.textSecondary,
+                                ),
+                              ),
+                              Text(
+                                draft.title,
+                                style: text.body.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              Text(
+                                AppTexts.splitInputDetail(
+                                  SplitLabels.dateRange(
+                                    draft.startDate,
+                                    draft.deadline,
+                                  ),
+                                  SplitLabels.approx(draft.minutes),
+                                ),
+                                key: const Key('split_input_summary'),
+                                style: text.small.copyWith(
+                                  color: colors.textSecondary,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        TextButton(
+                          key: const Key('split_edit'),
+                          style: TextButton.styleFrom(
+                            minimumSize: const Size(
+                              RbSize.touchTarget,
+                              RbSize.touchTarget,
+                            ),
+                            foregroundColor: colors.primary,
+                            textStyle: text.small.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          onPressed: onEdit,
+                          child: Semantics(
+                            label: AppTexts.splitEditInput,
+                            excludeSemantics: true,
+                            child: const Text(AppTexts.splitInputEdit),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ],
-                SizedBox(height: space.lg),
-                // Kartu datar bertepi tipis, tanpa bayangan (mockup 17).
-                Container(
-                  key: const Key('split_input_card'),
-                  padding: EdgeInsets.all(space.cardPadding),
-                  decoration: BoxDecoration(
-                    border: Border.all(color: colors.hairline),
-                    borderRadius: RbRadius.card,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Text(
-                        AppTexts.splitInputTitle,
-                        style: text.caption.copyWith(
-                          color: colors.textSecondary,
-                        ),
-                      ),
-                      SizedBox(height: space.xs),
-                      Text(
-                        AppTexts.splitInputSummary(
-                          draft.title,
-                          SplitLabels.dateRange(
-                            draft.startDate,
-                            draft.deadline,
-                          ),
-                          SplitLabels.approx(draft.minutes),
-                        ),
-                        key: const Key('split_input_summary'),
-                        style: text.small.copyWith(color: colors.primary),
-                      ),
-                      SizedBox(height: space.xs),
-                      TextButton(
-                        key: const Key('split_edit'),
-                        style: TextButton.styleFrom(
-                          minimumSize: const Size(
-                            RbSize.touchTarget,
-                            RbSize.touchTarget,
-                          ),
-                          padding: EdgeInsets.zero,
-                          alignment: AlignmentDirectional.centerStart,
-                        ),
-                        onPressed: onEdit,
-                        child: Semantics(
-                          label: AppTexts.splitEditInput,
-                          excludeSemantics: true,
+              ),
+            ),
+          ),
+          Padding(
+            padding: EdgeInsets.fromLTRB(
+              space.screenPadding,
+              space.xs,
+              space.screenPadding,
+              space.md,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                if (failure.canRetry) ...<Widget>[
+                  if (retryAt == null)
+                    FilledButton(
+                      key: const Key('split_retry'),
+                      style: _filled,
+                      onPressed: onRetry,
+                      child: const Text(AppTexts.retry),
+                    )
+                  else
+                    // Batas per menit: tombol menunggu `Retry-After`; tidak ada
+                    // percobaan ulang otomatis (RULE-P044).
+                    CountdownBuilder(
+                      until: retryAt,
+                      now: now,
+                      builder: (BuildContext context, Duration remaining) {
+                        final bool waiting = remaining > Duration.zero;
+                        final int seconds = (remaining.inMilliseconds / 1000)
+                            .ceil();
+                        return FilledButton(
+                          key: const Key('split_retry'),
+                          style: _filled,
+                          onPressed: waiting ? null : onRetry,
                           child: Text(
-                            AppTexts.splitInputEdit,
-                            style: const TextStyle(fontWeight: FontWeight.w700),
+                            waiting
+                                ? AppTexts.splitRetryIn(seconds)
+                                : AppTexts.retry,
                           ),
-                        ),
-                      ),
-                    ],
+                        );
+                      },
+                    ),
+                  SizedBox(height: space.sm),
+                ],
+                OutlinedButton(
+                  key: const Key('split_manual'),
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(0, RbSize.touchTarget),
+                    shape: const StadiumBorder(),
+                    foregroundColor: colors.primary,
+                    backgroundColor: colors.card,
                   ),
+                  onPressed: onManual,
+                  child: const Text(AppTexts.splitManual),
                 ),
               ],
             ),
           ),
-        ),
-        Padding(
-          padding: EdgeInsets.fromLTRB(
-            space.screenPadding,
-            space.xs,
-            space.screenPadding,
-            space.md,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              if (failure.canRetry) ...<Widget>[
-                if (retryAt == null)
-                  FilledButton(
-                    key: const Key('split_retry'),
-                    onPressed: onRetry,
-                    child: const Text(AppTexts.retry),
-                  )
-                else
-                  // Batas per menit: tombol menunggu `Retry-After`; tidak ada
-                  // percobaan ulang otomatis (RULE-P044).
-                  CountdownBuilder(
-                    until: retryAt,
-                    now: now,
-                    builder: (BuildContext context, Duration remaining) {
-                      final bool waiting = remaining > Duration.zero;
-                      final int seconds = (remaining.inMilliseconds / 1000)
-                          .ceil();
-                      return FilledButton(
-                        key: const Key('split_retry'),
-                        onPressed: waiting ? null : onRetry,
-                        child: Text(
-                          waiting
-                              ? AppTexts.splitRetryIn(seconds)
-                              : AppTexts.retry,
-                        ),
-                      );
-                    },
-                  ),
-                SizedBox(height: space.sm),
-              ],
-              OutlinedButton(
-                key: const Key('split_manual'),
-                onPressed: onManual,
-                child: const Text(AppTexts.splitManual),
-              ),
-            ],
-          ),
-        ),
-      ],
+        ],
+      ),
     );
   }
+
+  static final ButtonStyle _filled = FilledButton.styleFrom(
+    minimumSize: const Size(0, RbSize.touchTarget),
+    shape: const StadiumBorder(),
+  );
 }

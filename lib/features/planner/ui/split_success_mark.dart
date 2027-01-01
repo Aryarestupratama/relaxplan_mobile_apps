@@ -95,7 +95,7 @@ class _SplitSuccessMarkState extends State<SplitSuccessMark>
                 width: RbSize.splitSuccessCircle,
                 height: RbSize.splitSuccessCircle,
                 decoration: BoxDecoration(
-                  color: colors.tint,
+                  color: colors.card,
                   shape: BoxShape.circle,
                 ),
                 alignment: Alignment.center,

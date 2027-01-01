@@ -148,18 +148,18 @@ class _SplitScreenState extends ConsumerState<SplitScreen> {
         backgroundColor:
             body is SplitForm ||
                 body is SplitLoadingView ||
-                body is SplitPreviewView
+                body is SplitPreviewView ||
+                body is SplitAppliedView ||
+                body is SplitFailureView
             ? context.rbColors.card
             : null,
         body: SafeArea(
           child: Column(
             children: <Widget>[
               SplitHeader(
-                // Gagal (mockup 17) berada di langkah 2; sukses dan gagal
+                // Memuat dan gagal tetap di langkah 1; sukses dan gagal
                 // tanpa judul kepala, sukses juga tanpa tombol kembali.
-                step: body is SplitFailureView
-                    ? 2
-                    : body is SplitLoadingView
+                step: body is SplitLoadingView || body is SplitFailureView
                     ? 1
                     : _step(applied, result, preview),
                 title: body is SplitPreviewView
