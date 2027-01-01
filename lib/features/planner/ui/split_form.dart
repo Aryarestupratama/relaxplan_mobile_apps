@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:relaxplan/core/db/app_database.dart';
 import 'package:relaxplan/core/db/db_providers.dart';
@@ -31,6 +32,7 @@ import 'package:relaxplan/features/tasks/ui/task_estimate_sheet.dart';
 import 'package:relaxplan/features/tasks/ui/task_labels.dart';
 import 'package:relaxplan/shared/widgets/error_alert.dart';
 import 'package:relaxplan/shared/widgets/input_field.dart';
+import 'package:relaxplan/shared/widgets/tap_shrink.dart';
 
 /// Formulir Bagi dengan AI (SCR-P13, FR-P012). Hanya isian di sini yang
 /// dikirim (FR-P018). Urutan: nama, kategori, dua baris tanggal, estimasi,
@@ -384,11 +386,13 @@ class _SplitFormState extends ConsumerState<SplitForm> {
                 ),
                 SizedBox(height: space.md),
               ],
-              FilledButton.icon(
-                key: const Key('split_submit'),
-                onPressed: () => unawaited(_controller.submit()),
-                icon: const Icon(RbIcons.ai),
-                label: const Text(AppTexts.splitSubmit),
+              TapShrink(
+                child: FilledButton.icon(
+                  key: const Key('split_submit'),
+                  onPressed: () => unawaited(_controller.submit()),
+                  icon: const Icon(RbIcons.ai),
+                  label: const Text(AppTexts.splitSubmit),
+                ),
               ),
             ],
           ),

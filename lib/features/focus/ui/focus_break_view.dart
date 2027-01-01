@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:relaxplan/shared/widgets/breathing.dart';
 import 'package:relaxplan/core/db/db_providers.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
@@ -14,9 +14,11 @@ import 'package:relaxplan/features/focus/state/focus_controller.dart';
 import 'package:relaxplan/features/focus/state/focus_state.dart';
 import 'package:relaxplan/features/focus/ui/break_reminder_card.dart';
 import 'package:relaxplan/features/focus/ui/focus_timer_dial.dart';
+import 'package:relaxplan/shared/widgets/breathing.dart';
 import 'package:relaxplan/shared/widgets/countdown_builder.dart';
 import 'package:relaxplan/shared/widgets/snack.dart';
 import 'package:relaxplan/shared/widgets/staggered.dart';
+import 'package:relaxplan/shared/widgets/tap_shrink.dart';
 
 /// Fokus: istirahat (SCR-P29, FR-P024; mockup 27: cincin yang menyusut di
 /// latar lavender muda, lalu tiga baris). Tiga baris pengingat (minum, regang,
@@ -101,13 +103,13 @@ class _FocusBreakViewState extends ConsumerState<FocusBreakView> {
                             period: const Duration(seconds: 8),
                             cycles: 3,
                             child: FocusTimerDial(
-                            plate: true,
-                            remaining: remaining,
-                            plannedSeconds: session.plannedSeconds,
-                            caption: AppTexts.focusBreakCaption,
-                            depleting: true,
-                            track: colors.softMint,
-                          ),
+                              plate: true,
+                              remaining: remaining,
+                              plannedSeconds: session.plannedSeconds,
+                              caption: AppTexts.focusBreakCaption,
+                              depleting: true,
+                              track: colors.softMint,
+                            ),
                           );
                         },
                       ),
@@ -195,14 +197,16 @@ class _FocusBreakViewState extends ConsumerState<FocusBreakView> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
-                FilledButton(
-                  key: const Key('focus_continue_button'),
-                  style: FilledButton.styleFrom(
-                    elevation: 4,
-                    shadowColor: colors.primary,
+                TapShrink(
+                  child: FilledButton(
+                    key: const Key('focus_continue_button'),
+                    style: FilledButton.styleFrom(
+                      elevation: 4,
+                      shadowColor: colors.primary,
+                    ),
+                    onPressed: _continue,
+                    child: const Text(AppTexts.focusContinue),
                   ),
-                  onPressed: _continue,
-                  child: const Text(AppTexts.focusContinue),
                 ),
                 TextButton(
                   key: const Key('focus_extend_button'),

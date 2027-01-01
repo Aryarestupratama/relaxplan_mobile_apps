@@ -3,6 +3,7 @@ import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
+import 'package:relaxplan/shared/widgets/tap_shrink.dart';
 
 /// Bilah bawah Detail tugas (mockup 15): "Mulai fokus" dan tombol bulat
 /// centang yang menyelesaikan tugas (atau membatalkan selesai). "Mulai
@@ -44,11 +45,13 @@ class TaskDetailBottomBar extends StatelessWidget {
             children: <Widget>[
               if (!isDone) ...<Widget>[
                 Expanded(
-                  child: FilledButton.icon(
-                    key: const Key('task_detail_focus_button'),
-                    onPressed: onFocus,
-                    icon: const Icon(RbIcons.focus),
-                    label: const Text(AppTexts.focusOpen),
+                  child: TapShrink(
+                    child: FilledButton.icon(
+                      key: const Key('task_detail_focus_button'),
+                      onPressed: onFocus,
+                      icon: const Icon(RbIcons.focus),
+                      label: const Text(AppTexts.focusOpen),
+                    ),
                   ),
                 ),
                 SizedBox(width: space.sm),
@@ -59,19 +62,23 @@ class TaskDetailBottomBar extends StatelessWidget {
                 label: label,
                 excludeSemantics: true,
                 onTap: onToggleDone,
-                child: OutlinedButton.icon(
-                  key: const Key('task_detail_done_button'),
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: const Size(
-                      RbSize.touchTarget,
-                      RbSize.touchTarget,
+                child: TapShrink(
+                  child: OutlinedButton.icon(
+                    key: const Key('task_detail_done_button'),
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size(
+                        RbSize.touchTarget,
+                        RbSize.touchTarget,
+                      ),
+                      backgroundColor: isDone ? colors.primary : null,
+                      foregroundColor: isDone
+                          ? colors.onPrimary
+                          : colors.primary,
                     ),
-                    backgroundColor: isDone ? colors.primary : null,
-                    foregroundColor: isDone ? colors.onPrimary : colors.primary,
+                    onPressed: onToggleDone,
+                    icon: const Icon(RbIcons.check, size: RbSize.iconSmall),
+                    label: const Text(AppTexts.statusDone),
                   ),
-                  onPressed: onToggleDone,
-                  icon: const Icon(RbIcons.check, size: RbSize.iconSmall),
-                  label: const Text(AppTexts.statusDone),
                 ),
               ),
             ],

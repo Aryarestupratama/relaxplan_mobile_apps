@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:relaxplan/core/db/app_database.dart';
@@ -22,6 +23,7 @@ import 'package:relaxplan/features/settings/state/settings_providers.dart';
 import 'package:relaxplan/features/settings/ui/bedtime_picker.dart';
 import 'package:relaxplan/features/settings/ui/sleep_saver.dart';
 import 'package:relaxplan/shared/widgets/surface_card.dart';
+import 'package:relaxplan/shared/widgets/tap_shrink.dart';
 
 /// Penyiapan pengingat (SCR-P07, FR-P011, mockup 7). Kunjungan pertama
 /// hanya berisi dua kartu (saklar izin notifikasi; jam tidur) dan catatan
@@ -296,10 +298,12 @@ class _ReminderSetupScreenState extends ConsumerState<ReminderSetupScreen>
                           mainAxisSize: MainAxisSize.min,
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: <Widget>[
-                            FilledButton(
-                              key: const Key('setup_start'),
-                              onPressed: () => unawaited(_finish()),
-                              child: const Text(AppTexts.setupStart),
+                            TapShrink(
+                              child: FilledButton(
+                                key: const Key('setup_start'),
+                                onPressed: () => unawaited(_finish()),
+                                child: const Text(AppTexts.setupStart),
+                              ),
                             ),
                             SizedBox(height: space.sm),
                             TextButton(
@@ -309,10 +313,12 @@ class _ReminderSetupScreenState extends ConsumerState<ReminderSetupScreen>
                             ),
                           ],
                         )
-                      : FilledButton(
-                          key: const Key('setup_finish'),
-                          onPressed: () => unawaited(_finish()),
-                          child: const Text(AppTexts.setupFinish),
+                      : TapShrink(
+                          child: FilledButton(
+                            key: const Key('setup_finish'),
+                            onPressed: () => unawaited(_finish()),
+                            child: const Text(AppTexts.setupFinish),
+                          ),
                         ),
                 ),
               ),

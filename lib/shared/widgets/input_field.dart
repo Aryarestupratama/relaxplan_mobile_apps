@@ -145,30 +145,30 @@ class InputField extends StatelessWidget {
           Staggered(
             duration: RbMotion.normal,
             children: <Widget>[
-          Semantics(
-            liveRegion: true,
-            container: true,
-            child: Padding(
-              padding: EdgeInsets.only(top: space.xs),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Icon(
-                    RbIcons.errorField,
-                    size: RbSize.iconSmall,
-                    color: colors.danger,
+              Semantics(
+                liveRegion: true,
+                container: true,
+                child: Padding(
+                  padding: EdgeInsets.only(top: space.xs),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Icon(
+                        RbIcons.errorField,
+                        size: RbSize.iconSmall,
+                        color: colors.danger,
+                      ),
+                      SizedBox(width: space.xs),
+                      Expanded(
+                        child: Text(
+                          error,
+                          style: text.small.copyWith(color: colors.danger),
+                        ),
+                      ),
+                    ],
                   ),
-                  SizedBox(width: space.xs),
-                  Expanded(
-                    child: Text(
-                      error,
-                      style: text.small.copyWith(color: colors.danger),
-                    ),
-                  ),
-                ],
+                ),
               ),
-            ),
-          ),
             ],
           ),
       ],

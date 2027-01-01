@@ -13,6 +13,7 @@ import 'package:relaxplan/shared/widgets/error_alert.dart';
 import 'package:relaxplan/shared/widgets/input_field.dart';
 import 'package:relaxplan/shared/widgets/land_in.dart';
 import 'package:relaxplan/shared/widgets/surface_card.dart';
+import 'package:relaxplan/shared/widgets/tap_shrink.dart';
 
 /// Lupa kata sandi (SCR-P05, FR-P001). Aplikasi hanya meminta tautan;
 /// kata sandi baru dibuat di halaman web yang dibuka dari email.
@@ -101,10 +102,12 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
             ),
           ),
           SizedBox(height: space.xl),
-          FilledButton(
-            key: const Key('forgot_back_button'),
-            onPressed: () => Navigator.of(context).maybePop(),
-            child: const Text(AppTexts.backToSignIn),
+          TapShrink(
+            child: FilledButton(
+              key: const Key('forgot_back_button'),
+              onPressed: () => Navigator.of(context).maybePop(),
+              child: const Text(AppTexts.backToSignIn),
+            ),
           ),
         ],
       );
@@ -129,10 +132,14 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
           onSubmitted: (_) => _submit(),
         ),
         SizedBox(height: space.xl),
-        FilledButton(
-          key: const Key('forgot_send_button'),
-          onPressed: _submitting ? null : _submit,
-          child: Text(_submitting ? AppTexts.processing : AppTexts.forgotSend),
+        TapShrink(
+          child: FilledButton(
+            key: const Key('forgot_send_button'),
+            onPressed: _submitting ? null : _submit,
+            child: Text(
+              _submitting ? AppTexts.processing : AppTexts.forgotSend,
+            ),
+          ),
         ),
       ],
     );

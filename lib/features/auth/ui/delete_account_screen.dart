@@ -13,6 +13,7 @@ import 'package:relaxplan/features/auth/ui/auth_errors.dart';
 import 'package:relaxplan/shared/widgets/error_alert.dart';
 import 'package:relaxplan/shared/widgets/input_field.dart';
 import 'package:relaxplan/shared/widgets/password_field.dart';
+import 'package:relaxplan/shared/widgets/tap_shrink.dart';
 
 /// Dialog Hapus akun (mockup 42, SCR-P20, FR-P003, API-M017). Tombol baru aktif setelah
 /// pengguna mengetik kata konfirmasi dan mengisi kata sandi; server tetap
@@ -132,39 +133,45 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
                   onSubmitted: (_) => _submit(),
                 ),
                 SizedBox(height: space.xl),
-                FilledButton(
-                  key: const Key('delete_cancel_button'),
-                  onPressed: _submitting
-                      ? null
-                      : () => Navigator.of(context).maybePop(),
-                  child: const Text(AppTexts.cancel),
+                TapShrink(
+                  child: FilledButton(
+                    key: const Key('delete_cancel_button'),
+                    onPressed: _submitting
+                        ? null
+                        : () => Navigator.of(context).maybePop(),
+                    child: const Text(AppTexts.cancel),
+                  ),
                 ),
                 SizedBox(height: space.sm),
-                OutlinedButton(
-                  key: const Key('delete_account_button'),
-                  style:
-                      OutlinedButton.styleFrom(
-                        foregroundColor: colors.danger,
-                        disabledForegroundColor: colors.danger.withValues(
-                          alpha: 0.6,
-                        ),
-                        minimumSize: const Size.fromHeight(RbSize.touchTarget),
-                      ).copyWith(
-                        side: WidgetStateProperty.resolveWith(
-                          (states) => BorderSide(
-                            color: colors.danger.withValues(
-                              alpha: states.contains(WidgetState.disabled)
-                                  ? 0.3
-                                  : 0.6,
+                TapShrink(
+                  child: OutlinedButton(
+                    key: const Key('delete_account_button'),
+                    style:
+                        OutlinedButton.styleFrom(
+                          foregroundColor: colors.danger,
+                          disabledForegroundColor: colors.danger.withValues(
+                            alpha: 0.6,
+                          ),
+                          minimumSize: const Size.fromHeight(
+                            RbSize.touchTarget,
+                          ),
+                        ).copyWith(
+                          side: WidgetStateProperty.resolveWith(
+                            (states) => BorderSide(
+                              color: colors.danger.withValues(
+                                alpha: states.contains(WidgetState.disabled)
+                                    ? 0.3
+                                    : 0.6,
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                  onPressed: (_ready && !_submitting) ? _submit : null,
-                  child: Text(
-                    _submitting
-                        ? AppTexts.processing
-                        : AppTexts.deleteAccountAction,
+                    onPressed: (_ready && !_submitting) ? _submit : null,
+                    child: Text(
+                      _submitting
+                          ? AppTexts.processing
+                          : AppTexts.deleteAccountAction,
+                    ),
                   ),
                 ),
               ],

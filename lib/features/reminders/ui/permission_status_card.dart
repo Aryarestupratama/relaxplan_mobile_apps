@@ -5,6 +5,7 @@ import 'package:relaxplan/core/theme/rb_icons.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/shared/widgets/app_chip.dart';
 import 'package:relaxplan/shared/widgets/surface_card.dart';
+import 'package:relaxplan/shared/widgets/tap_shrink.dart';
 
 /// Keadaan satu izin pada [PermissionStatusCard].
 enum PermissionCardStatus { checking, active, inactive }
@@ -100,15 +101,19 @@ class PermissionStatusCard extends StatelessWidget {
             SizedBox(
               width: double.infinity,
               child: prominent
-                  ? FilledButton(
-                      key: actionKey,
-                      onPressed: tap,
-                      child: Text(label),
+                  ? TapShrink(
+                      child: FilledButton(
+                        key: actionKey,
+                        onPressed: tap,
+                        child: Text(label),
+                      ),
                     )
-                  : OutlinedButton(
-                      key: actionKey,
-                      onPressed: tap,
-                      child: Text(label),
+                  : TapShrink(
+                      child: OutlinedButton(
+                        key: actionKey,
+                        onPressed: tap,
+                        child: Text(label),
+                      ),
                     ),
             ),
           ],

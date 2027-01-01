@@ -8,6 +8,7 @@ import 'package:relaxplan/features/eisenhower/state/quadrant.dart';
 import 'package:relaxplan/shared/widgets/app_bottom_sheet.dart';
 import 'package:relaxplan/shared/widgets/app_chip.dart';
 import 'package:relaxplan/shared/widgets/surface_card.dart';
+import 'package:relaxplan/shared/widgets/tap_shrink.dart';
 
 /// Alternatif aksesibel untuk seret kartu antar kuadran (FR-P040b), pola yang
 /// sama dengan "Pindahkan tugas" di Kanban. Null bila dibatalkan atau
@@ -131,12 +132,14 @@ class _MoveQuadrantBodyState extends State<_MoveQuadrantBody> {
           SizedBox(height: space.md),
           for (final Quadrant q in Quadrant.values) option(q),
           SizedBox(height: space.sm),
-          FilledButton(
-            key: const Key('move_confirm'),
-            onPressed: () =>
-                Navigator.of(context)
-                    .pop(_selected == widget.current ? null : _selected),
-            child: const Text(AppTexts.moveConfirm),
+          TapShrink(
+            child: FilledButton(
+              key: const Key('move_confirm'),
+              onPressed: () =>
+                  Navigator.of(context)
+                      .pop(_selected == widget.current ? null : _selected),
+              child: const Text(AppTexts.moveConfirm),
+            ),
           ),
           TextButton(
             key: const Key('move_cancel'),

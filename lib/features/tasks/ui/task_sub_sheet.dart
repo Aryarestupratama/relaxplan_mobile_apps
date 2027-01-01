@@ -3,6 +3,7 @@ import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
+import 'package:relaxplan/shared/widgets/tap_shrink.dart';
 
 /// Membuka sub-sheet formulir tugas (Subtugas, Estimasi, Catatan; mockup 10)
 /// di atas formulir. Panah kembali dan "Selesai" sama-sama menutupnya.
@@ -139,10 +140,12 @@ class TaskSubSheetScaffold extends StatelessWidget {
                   SizedBox(width: space.sm),
                 ],
                 Expanded(
-                  child: FilledButton(
-                    key: doneKey,
-                    onPressed: doneEnabled ? onDone : null,
-                    child: const Text(AppTexts.subSheetDone),
+                  child: TapShrink(
+                    child: FilledButton(
+                      key: doneKey,
+                      onPressed: doneEnabled ? onDone : null,
+                      child: const Text(AppTexts.subSheetDone),
+                    ),
                   ),
                 ),
               ],

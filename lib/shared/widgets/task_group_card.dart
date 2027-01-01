@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_radius.dart';
 import 'package:relaxplan/core/theme/rb_shadow.dart';
+import 'package:relaxplan/shared/widgets/animated_rows.dart';
 
 /// Satu kartu putih berisi beberapa baris tugas, dipisah garis tipis.
 class TaskGroupCard extends StatelessWidget {
@@ -22,14 +23,9 @@ class TaskGroupCard extends StatelessWidget {
         color: colors.card,
         borderRadius: RbRadius.bubble,
         clipBehavior: Clip.antiAlias,
-        child: Column(
-          children: <Widget>[
-            for (final (int i, Widget child) in children.indexed) ...<Widget>[
-              if (i > 0)
-                Divider(height: 1, thickness: 1, color: colors.hairline),
-              child,
-            ],
-          ],
+        child: AnimatedRows(
+          divider: Divider(height: 1, thickness: 1, color: colors.hairline),
+          children: children,
         ),
       ),
     );

@@ -4,6 +4,7 @@ import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/shared/widgets/surface_card.dart';
+import 'package:relaxplan/shared/widgets/tap_shrink.dart';
 
 /// Panduan penghemat baterai (FR-P011). Teks saja ditambah dua tombol ke
 /// layar pengaturan sistem publik; panduan per merek tidak membuka layar
@@ -102,10 +103,12 @@ class _BatteryGuideCardState extends State<BatteryGuideCard> {
           SizedBox(height: space.sm),
           SizedBox(
             width: double.infinity,
-            child: OutlinedButton(
-              key: const Key('battery_open_settings'),
-              onPressed: widget.onOpenBattery,
-              child: const Text(AppTexts.batteryOpenBattery),
+            child: TapShrink(
+              child: OutlinedButton(
+                key: const Key('battery_open_settings'),
+                onPressed: widget.onOpenBattery,
+                child: const Text(AppTexts.batteryOpenBattery),
+              ),
             ),
           ),
           SizedBox(height: space.sm),

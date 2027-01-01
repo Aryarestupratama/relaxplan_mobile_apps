@@ -12,6 +12,7 @@ import 'package:relaxplan/features/planner/ui/split_time_field.dart';
 import 'package:relaxplan/features/tasks/ui/task_labels.dart';
 import 'package:relaxplan/features/tasks/ui/task_reminder_options.dart';
 import 'package:relaxplan/shared/widgets/round_step_button.dart';
+import 'package:relaxplan/shared/widgets/tap_shrink.dart';
 
 /// Satu hari pada garis waktu pratinjau (CMP-P12): tanggal dan jam, judul,
 /// porsi, pengingat, penanda bentrok dan tenggat, serta tombol pensil.
@@ -322,10 +323,12 @@ class DayPlanSheet extends StatelessWidget {
                 label: const Text(AppTexts.splitRemoveDay),
               ),
             SizedBox(height: space.sm),
-            FilledButton(
-              key: const Key('split_sheet_done'),
-              onPressed: onClose,
-              child: const Text(AppTexts.splitDone),
+            TapShrink(
+              child: FilledButton(
+                key: const Key('split_sheet_done'),
+                onPressed: onClose,
+                child: const Text(AppTexts.splitDone),
+              ),
             ),
           ],
         ),

@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:relaxplan/core/router/app_routes.dart';
@@ -13,6 +14,7 @@ import 'package:relaxplan/features/onboarding/state/onboarding_slides.dart';
 import 'package:relaxplan/features/onboarding/ui/onboarding_panel.dart';
 import 'package:relaxplan/shared/widgets/page_indicator.dart';
 import 'package:relaxplan/shared/widgets/staggered.dart';
+import 'package:relaxplan/shared/widgets/tap_shrink.dart';
 
 /// Onboarding (SCR-P02): slide pengenalan untuk tamu, sekali per perangkat.
 /// Tata letak mengikuti mockup Onboarding ulang (TASK-P083): nama (teks,
@@ -136,12 +138,14 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   ? Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: <Widget>[
-                        FilledButton(
-                          key: const Key('onboarding_sign_up'),
-                          onPressed: _finishing
-                              ? null
-                              : () => _finish(AppRoutes.signUp),
-                          child: const Text(AppTexts.onboardingCreateAccount),
+                        TapShrink(
+                          child: FilledButton(
+                            key: const Key('onboarding_sign_up'),
+                            onPressed: _finishing
+                                ? null
+                                : () => _finish(AppRoutes.signUp),
+                            child: const Text(AppTexts.onboardingCreateAccount),
+                          ),
                         ),
                         SizedBox(height: space.sm),
                         TextButton(
@@ -153,10 +157,12 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                         ),
                       ],
                     )
-                  : FilledButton(
-                      key: const Key('onboarding_next'),
-                      onPressed: _next,
-                      child: const Text(AppTexts.onboardingNext),
+                  : TapShrink(
+                      child: FilledButton(
+                        key: const Key('onboarding_next'),
+                        onPressed: _next,
+                        child: const Text(AppTexts.onboardingNext),
+                      ),
                     ),
             ),
           ],

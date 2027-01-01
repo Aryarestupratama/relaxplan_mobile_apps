@@ -4,6 +4,7 @@ import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/shared/widgets/surface_card.dart';
+import 'package:relaxplan/shared/widgets/tap_shrink.dart';
 
 /// Ajakan "Bagi dengan AI" di Beranda (CMP-P11, FR-P007): ikon kilau di
 /// lingkaran putih, judul dan satu kalimat, dengan tombol di sisi kanan
@@ -45,13 +46,15 @@ class AiHintCard extends StatelessWidget {
         Text(AppTexts.aiHintMessage, style: text.small),
       ],
     );
-    final Widget button = OutlinedButton(
-      key: const Key('ai_hint_button'),
-      style: OutlinedButton.styleFrom(
-        padding: EdgeInsets.symmetric(horizontal: space.md),
+    final Widget button = TapShrink(
+      child: OutlinedButton(
+        key: const Key('ai_hint_button'),
+        style: OutlinedButton.styleFrom(
+          padding: EdgeInsets.symmetric(horizontal: space.md),
+        ),
+        onPressed: onAction,
+        child: const Text(AppTexts.splitTitle),
       ),
-      onPressed: onAction,
-      child: const Text(AppTexts.splitTitle),
     );
 
     return SurfaceCard(

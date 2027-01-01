@@ -17,6 +17,7 @@ import 'package:relaxplan/shared/widgets/error_alert.dart';
 import 'package:relaxplan/shared/widgets/land_in.dart';
 import 'package:relaxplan/shared/widgets/snack.dart';
 import 'package:relaxplan/shared/widgets/surface_card.dart';
+import 'package:relaxplan/shared/widgets/tap_shrink.dart';
 
 /// Cek email (SCR-P06). Pengguna membuka tautan verifikasi di emailnya,
 /// lalu kembali dan menekan "Saya sudah verifikasi"; aplikasi memeriksanya
@@ -140,16 +141,20 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen> {
             ),
         ],
         SizedBox(height: space.xl),
-        FilledButton(
-          key: const Key('verify_done_button'),
-          onPressed: _busy ? null : _check,
-          child: Text(_busy ? AppTexts.processing : AppTexts.verifyDone),
+        TapShrink(
+          child: FilledButton(
+            key: const Key('verify_done_button'),
+            onPressed: _busy ? null : _check,
+            child: Text(_busy ? AppTexts.processing : AppTexts.verifyDone),
+          ),
         ),
         SizedBox(height: space.sm),
-        OutlinedButton(
-          key: const Key('verify_resend_button'),
-          onPressed: _busy ? null : _resend,
-          child: const Text(AppTexts.verifyResend),
+        TapShrink(
+          child: OutlinedButton(
+            key: const Key('verify_resend_button'),
+            onPressed: _busy ? null : _resend,
+            child: const Text(AppTexts.verifyResend),
+          ),
         ),
         SizedBox(height: space.sm),
         TextButton(

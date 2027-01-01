@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:relaxplan/core/db/app_database.dart';
@@ -22,6 +23,7 @@ import 'package:relaxplan/features/tasks/state/task_providers.dart';
 import 'package:relaxplan/shared/widgets/app_confirm_dialog.dart';
 import 'package:relaxplan/shared/widgets/app_motion.dart';
 import 'package:relaxplan/shared/widgets/snack.dart';
+import 'package:relaxplan/shared/widgets/tap_shrink.dart';
 
 enum _Menu { download, openExternal, detach }
 
@@ -320,13 +322,15 @@ class _AttachmentViewerScreenState
                     horizontal: space.screenPadding,
                     vertical: space.sm,
                   ),
-                  child: FilledButton.icon(
-                    key: const Key('attachment_viewer_focus_button'),
-                    onPressed: () => unawaited(
-                      context.push(AppRoutes.focusPath(taskId: focusTask.id)),
+                  child: TapShrink(
+                    child: FilledButton.icon(
+                      key: const Key('attachment_viewer_focus_button'),
+                      onPressed: () => unawaited(
+                        context.push(AppRoutes.focusPath(taskId: focusTask.id)),
+                      ),
+                      icon: const Icon(RbIcons.play),
+                      label: const Text(AppTexts.focusStart),
                     ),
-                    icon: const Icon(RbIcons.play),
-                    label: const Text(AppTexts.focusStart),
                   ),
                 ),
               ),
@@ -616,10 +620,12 @@ class _FileBody extends StatelessWidget {
           textAlign: TextAlign.center,
         ),
         SizedBox(height: space.lg),
-        FilledButton(
-          key: const Key('attachment_viewer_open_button'),
-          onPressed: onOpen,
-          child: const Text(AppTexts.viewerOpenExternal),
+        TapShrink(
+          child: FilledButton(
+            key: const Key('attachment_viewer_open_button'),
+            onPressed: onOpen,
+            child: const Text(AppTexts.viewerOpenExternal),
+          ),
         ),
         SizedBox(height: space.xs),
         TextButton(
@@ -686,10 +692,12 @@ class _Notice extends StatelessWidget {
             textAlign: TextAlign.center,
           ),
           SizedBox(height: space.lg),
-          FilledButton(
-            key: const Key('attachment_viewer_retry'),
-            onPressed: onRetry,
-            child: const Text(AppTexts.viewerRetry),
+          TapShrink(
+            child: FilledButton(
+              key: const Key('attachment_viewer_retry'),
+              onPressed: onRetry,
+              child: const Text(AppTexts.viewerRetry),
+            ),
           ),
           SizedBox(height: space.xs),
           TextButton(

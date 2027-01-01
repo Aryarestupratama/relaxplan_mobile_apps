@@ -16,6 +16,7 @@ import 'package:relaxplan/features/tasks/ui/task_labels.dart';
 import 'package:relaxplan/features/tasks/ui/task_reminder_options.dart';
 import 'package:relaxplan/shared/widgets/app_bottom_sheet.dart';
 import 'package:relaxplan/shared/widgets/grouped_card.dart';
+import 'package:relaxplan/shared/widgets/tap_shrink.dart';
 import 'package:relaxplan/shared/widgets/time_wheel_dialog.dart';
 
 /// Hasil sheet Tenggat dan pengingat. [offsets] null berarti mengikuti
@@ -335,10 +336,12 @@ class _TaskDueSheetState extends ConsumerState<_TaskDueSheet> {
               space.screenPadding,
               space.lg,
             ),
-            child: FilledButton(
-              key: const Key('task_due_sheet_done'),
-              onPressed: _done,
-              child: const Text(AppTexts.dueSheetDone),
+            child: TapShrink(
+              child: FilledButton(
+                key: const Key('task_due_sheet_done'),
+                onPressed: _done,
+                child: const Text(AppTexts.dueSheetDone),
+              ),
             ),
           ),
         ],
@@ -392,16 +395,18 @@ class _RepeatSheetState extends State<_RepeatSheet> {
             }),
           ),
           SizedBox(height: space.lg),
-          FilledButton(
-            key: const Key('task_repeat_done'),
-            onPressed: () {
-              if (RepeatField.endsBeforeStart(_rule, widget.start)) {
-                setState(() => _error = AppTexts.repeatEndBeforeStart);
-                return;
-              }
-              Navigator.of(context).pop((rule: _rule));
-            },
-            child: const Text(AppTexts.dueSheetDone),
+          TapShrink(
+            child: FilledButton(
+              key: const Key('task_repeat_done'),
+              onPressed: () {
+                if (RepeatField.endsBeforeStart(_rule, widget.start)) {
+                  setState(() => _error = AppTexts.repeatEndBeforeStart);
+                  return;
+                }
+                Navigator.of(context).pop((rule: _rule));
+              },
+              child: const Text(AppTexts.dueSheetDone),
+            ),
           ),
         ],
       ),

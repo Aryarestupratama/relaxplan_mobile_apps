@@ -9,6 +9,7 @@ import 'package:relaxplan/features/planner/state/split_state.dart';
 import 'package:relaxplan/features/planner/ui/split_labels.dart';
 import 'package:relaxplan/features/planner/ui/split_status_icon.dart';
 import 'package:relaxplan/shared/widgets/countdown_builder.dart';
+import 'package:relaxplan/shared/widgets/tap_shrink.dart';
 
 /// "AI belum bisa" (SCR-P17, mockup 17): isian tetap tersimpan; warna
 /// netral. Ikon awan, judul dan pesan rata kiri, kartu "Tugas yang kamu
@@ -177,11 +178,13 @@ class SplitFailureView extends StatelessWidget {
               children: <Widget>[
                 if (failure.canRetry) ...<Widget>[
                   if (retryAt == null)
-                    FilledButton(
-                      key: const Key('split_retry'),
-                      style: _filled,
-                      onPressed: onRetry,
-                      child: const Text(AppTexts.retry),
+                    TapShrink(
+                      child: FilledButton(
+                        key: const Key('split_retry'),
+                        style: _filled,
+                        onPressed: onRetry,
+                        child: const Text(AppTexts.retry),
+                      ),
                     )
                   else
                     // Batas per menit: tombol menunggu `Retry-After`; tidak ada
@@ -193,30 +196,34 @@ class SplitFailureView extends StatelessWidget {
                         final bool waiting = remaining > Duration.zero;
                         final int seconds = (remaining.inMilliseconds / 1000)
                             .ceil();
-                        return FilledButton(
-                          key: const Key('split_retry'),
-                          style: _filled,
-                          onPressed: waiting ? null : onRetry,
-                          child: Text(
-                            waiting
-                                ? AppTexts.splitRetryIn(seconds)
-                                : AppTexts.retry,
+                        return TapShrink(
+                          child: FilledButton(
+                            key: const Key('split_retry'),
+                            style: _filled,
+                            onPressed: waiting ? null : onRetry,
+                            child: Text(
+                              waiting
+                                  ? AppTexts.splitRetryIn(seconds)
+                                  : AppTexts.retry,
+                            ),
                           ),
                         );
                       },
                     ),
                   SizedBox(height: space.sm),
                 ],
-                OutlinedButton(
-                  key: const Key('split_manual'),
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: const Size(0, RbSize.touchTarget),
-                    shape: const StadiumBorder(),
-                    foregroundColor: colors.primary,
-                    backgroundColor: colors.card,
+                TapShrink(
+                  child: OutlinedButton(
+                    key: const Key('split_manual'),
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size(0, RbSize.touchTarget),
+                      shape: const StadiumBorder(),
+                      foregroundColor: colors.primary,
+                      backgroundColor: colors.card,
+                    ),
+                    onPressed: onManual,
+                    child: const Text(AppTexts.splitManual),
                   ),
-                  onPressed: onManual,
-                  child: const Text(AppTexts.splitManual),
                 ),
               ],
             ),

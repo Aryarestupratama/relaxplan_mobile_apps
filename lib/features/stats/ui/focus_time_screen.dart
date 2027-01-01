@@ -1,9 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:relaxplan/features/stats/ui/stats_cards.dart';
 import 'package:relaxplan/core/db/app_database.dart';
 import 'package:relaxplan/core/db/db_providers.dart';
 import 'package:relaxplan/core/router/app_routes.dart';
@@ -16,8 +16,10 @@ import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/features/stats/state/focus_stats.dart';
 import 'package:relaxplan/features/stats/state/stats_providers.dart';
 import 'package:relaxplan/features/stats/state/week_stats.dart';
+import 'package:relaxplan/features/stats/ui/stats_cards.dart';
 import 'package:relaxplan/features/tasks/state/task_providers.dart';
 import 'package:relaxplan/shared/widgets/progress_bar.dart';
+import 'package:relaxplan/shared/widgets/tap_shrink.dart';
 
 /// Rincian Waktu fokus (mockup Waktu fokus, FR-P033): total, fokus per hari
 /// (per minggu pada tab bulan), jam paling fokus, dan fokus per tugas, dari
@@ -124,11 +126,13 @@ class _FocusTimeScreenState extends ConsumerState<FocusTimeScreen> {
         child: SafeArea(
           child: Padding(
             padding: EdgeInsets.all(space.md),
-            child: FilledButton.icon(
-              key: const Key('focus_time_start'),
-              onPressed: () => unawaited(context.push(AppRoutes.focus)),
-              icon: const Icon(RbIcons.play, size: RbSize.iconSmall),
-              label: const Text(AppTexts.focusStart),
+            child: TapShrink(
+              child: FilledButton.icon(
+                key: const Key('focus_time_start'),
+                onPressed: () => unawaited(context.push(AppRoutes.focus)),
+                icon: const Icon(RbIcons.play, size: RbSize.iconSmall),
+                label: const Text(AppTexts.focusStart),
+              ),
             ),
           ),
         ),

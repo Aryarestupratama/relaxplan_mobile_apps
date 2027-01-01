@@ -2,8 +2,8 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:relaxplan/features/stats/ui/stats_cards.dart';
 import 'package:relaxplan/core/db/app_database.dart';
 import 'package:relaxplan/core/db/db_providers.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
@@ -18,8 +18,10 @@ import 'package:relaxplan/features/settings/state/settings_providers.dart';
 import 'package:relaxplan/features/settings/ui/bedtime_picker.dart';
 import 'package:relaxplan/features/sleep/data/sleep_log_values.dart';
 import 'package:relaxplan/features/sleep/state/sleep_log_providers.dart';
+import 'package:relaxplan/features/stats/ui/stats_cards.dart';
 import 'package:relaxplan/shared/widgets/app_confirm_dialog.dart';
 import 'package:relaxplan/shared/widgets/snack.dart';
+import 'package:relaxplan/shared/widgets/tap_shrink.dart';
 
 /// Kartu "Semalam tidur jam berapa?" (FR-P035): mencatat, mengubah, dan
 /// menghapus tidur satu malam, di atas rincian Tidur & istirahat.
@@ -338,17 +340,19 @@ class _SleepLogCardState extends ConsumerState<SleepLogCard> {
         SizedBox(height: space.md),
         SizedBox(
           width: double.infinity,
-          child: FilledButton(
-            key: const Key('sleep_card_save'),
-            // Saat isian tidak valid: putih bergaris (mockup varian galat).
-            style: FilledButton.styleFrom(
-              disabledBackgroundColor: rc.surfaceAlt,
-              disabledForegroundColor: rc.textSecondary,
+          child: TapShrink(
+            child: FilledButton(
+              key: const Key('sleep_card_save'),
+              // Saat isian tidak valid: putih bergaris (mockup varian galat).
+              style: FilledButton.styleFrom(
+                disabledBackgroundColor: rc.surfaceAlt,
+                disabledForegroundColor: rc.textSecondary,
+              ),
+              onPressed: issue != null || _saving
+                  ? null
+                  : () => unawaited(_save(date, bed, wake)),
+              child: const Text(AppTexts.sleepCardSave),
             ),
-            onPressed: issue != null || _saving
-                ? null
-                : () => unawaited(_save(date, bed, wake)),
-            child: const Text(AppTexts.sleepCardSave),
           ),
         ),
         SizedBox(height: space.md),
@@ -397,16 +401,18 @@ class _SleepLogCardState extends ConsumerState<SleepLogCard> {
       Color background,
       VoidCallback onTap,
     ) => Expanded(
-      child: OutlinedButton(
-        key: key,
-        style: OutlinedButton.styleFrom(
-          backgroundColor: background,
-          foregroundColor: colors.primary,
-          side: BorderSide(color: colors.hairline),
-          minimumSize: const Size.fromHeight(RbSize.touchTarget),
+      child: TapShrink(
+        child: OutlinedButton(
+          key: key,
+          style: OutlinedButton.styleFrom(
+            backgroundColor: background,
+            foregroundColor: colors.primary,
+            side: BorderSide(color: colors.hairline),
+            minimumSize: const Size.fromHeight(RbSize.touchTarget),
+          ),
+          onPressed: onTap,
+          child: Text(label),
         ),
-        onPressed: onTap,
-        child: Text(label),
       ),
     );
 

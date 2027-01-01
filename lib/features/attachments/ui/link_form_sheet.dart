@@ -9,6 +9,7 @@ import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/features/attachments/data/attachment_staging.dart';
 import 'package:relaxplan/features/attachments/data/attachment_values.dart';
 import 'package:relaxplan/features/attachments/data/link_repository.dart';
+import 'package:relaxplan/shared/widgets/tap_shrink.dart';
 
 /// Panjang deskripsi di formulir (mockup tautan: "0/80"). Batas data tetap
 /// `AppConstants.linkDescriptionMaxChars` (OQ-P88a).
@@ -241,10 +242,12 @@ class _LinkFormSheetState extends State<_LinkFormSheet> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
-                FilledButton(
-                  key: const Key('link_form_save'),
-                  onPressed: _save,
-                  child: const Text(AppTexts.linkSaveAction),
+                TapShrink(
+                  child: FilledButton(
+                    key: const Key('link_form_save'),
+                    onPressed: _save,
+                    child: const Text(AppTexts.linkSaveAction),
+                  ),
                 ),
                 TextButton(
                   key: const Key('link_form_cancel'),

@@ -16,6 +16,7 @@ import 'package:relaxplan/features/auth/ui/password_rules.dart';
 import 'package:relaxplan/shared/widgets/error_alert.dart';
 import 'package:relaxplan/shared/widgets/input_field.dart';
 import 'package:relaxplan/shared/widgets/password_field.dart';
+import 'package:relaxplan/shared/widgets/tap_shrink.dart';
 
 /// Daftar (SCR-P03, FR-P001). Setelah berhasil, router membawa pengguna ke
 /// Cek email.
@@ -188,11 +189,13 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
             ),
           ),
         SizedBox(height: space.lg),
-        FilledButton(
-          key: const Key('sign_up_button'),
-          onPressed: _submitting ? null : _submit,
-          child: Text(
-            _submitting ? AppTexts.processing : AppTexts.signUpButton,
+        TapShrink(
+          child: FilledButton(
+            key: const Key('sign_up_button'),
+            onPressed: _submitting ? null : _submit,
+            child: Text(
+              _submitting ? AppTexts.processing : AppTexts.signUpButton,
+            ),
           ),
         ),
       ],

@@ -1,8 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:relaxplan/core/theme/rb_radius.dart';
-import 'package:relaxplan/core/theme/rb_shadow.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:relaxplan/core/db/app_database.dart';
@@ -11,6 +10,8 @@ import 'package:relaxplan/core/router/app_routes.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
+import 'package:relaxplan/core/theme/rb_radius.dart';
+import 'package:relaxplan/core/theme/rb_shadow.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/features/categories/state/category_providers.dart';
 import 'package:relaxplan/features/reminders/state/lock_screen.dart';
@@ -19,6 +20,7 @@ import 'package:relaxplan/features/reminders/ui/reminder_sheet_labels.dart';
 import 'package:relaxplan/features/settings/state/settings_providers.dart';
 import 'package:relaxplan/features/tasks/data/task_values.dart';
 import 'package:relaxplan/features/tasks/state/task_providers.dart';
+import 'package:relaxplan/shared/widgets/tap_shrink.dart';
 
 /// Pengingat layar penuh di atas layar kunci (mockup 29). "Selesai" dan
 /// "Tunda" berjalan tanpa membuka kunci; "Mulai fokus" dan "Buka tugas"
@@ -208,27 +210,31 @@ class _ReminderScreenState extends ConsumerState<ReminderScreen> {
                         children: <Widget>[
                           SizedBox(height: space.sectionGap),
                           if (task != null && open) ...<Widget>[
-                            FilledButton(
-                              key: const Key('reminder_screen_focus'),
-                              onPressed: () => _run(
-                                () => _openUnlocked(
-                                  AppRoutes.focusPath(taskId: task.id),
+                            TapShrink(
+                              child: FilledButton(
+                                key: const Key('reminder_screen_focus'),
+                                onPressed: () => _run(
+                                  () => _openUnlocked(
+                                    AppRoutes.focusPath(taskId: task.id),
+                                  ),
                                 ),
+                                child: const Text(AppTexts.focusOpen),
                               ),
-                              child: const Text(AppTexts.focusOpen),
                             ),
                             SizedBox(height: space.xs),
-                            OutlinedButton(
-                              key: const Key('reminder_screen_done'),
-                              onPressed: () => _run(() async {
-                                await ReminderSheetFlow.complete(
-                                  context,
-                                  ref,
-                                  task,
-                                );
-                                await _close();
-                              }),
-                              child: const Text(AppTexts.statusDone),
+                            TapShrink(
+                              child: OutlinedButton(
+                                key: const Key('reminder_screen_done'),
+                                onPressed: () => _run(() async {
+                                  await ReminderSheetFlow.complete(
+                                    context,
+                                    ref,
+                                    task,
+                                  );
+                                  await _close();
+                                }),
+                                child: const Text(AppTexts.statusDone),
+                              ),
                             ),
                             SizedBox(height: space.xs),
                           ],

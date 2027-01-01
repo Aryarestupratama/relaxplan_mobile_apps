@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:relaxplan/core/theme/rb_radius.dart';
 import 'package:relaxplan/core/db/app_database.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
+import 'package:relaxplan/core/theme/rb_radius.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/features/tasks/data/task_values.dart';
+import 'package:relaxplan/shared/widgets/tap_shrink.dart';
 
 /// Pilihan di sheet Pengingat.
 enum ReminderSheetAction { focus, done, snooze, openTask }
@@ -91,10 +92,12 @@ class _ReminderSheetBody extends StatelessWidget {
               ),
             ],
             SizedBox(height: space.lg),
-            FilledButton(
-              key: const Key('reminder_sheet_focus'),
-              onPressed: () => pick(ReminderSheetAction.focus),
-              child: const Text(AppTexts.focusOpen),
+            TapShrink(
+              child: FilledButton(
+                key: const Key('reminder_sheet_focus'),
+                onPressed: () => pick(ReminderSheetAction.focus),
+                child: const Text(AppTexts.focusOpen),
+              ),
             ),
             SizedBox(height: space.sm),
             IntrinsicHeight(

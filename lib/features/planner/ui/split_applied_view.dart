@@ -9,6 +9,7 @@ import 'package:relaxplan/features/planner/ui/split_success_mark.dart';
 import 'package:relaxplan/features/tasks/ui/task_labels.dart';
 import 'package:relaxplan/shared/widgets/countdown_builder.dart';
 import 'package:relaxplan/shared/widgets/staggered.dart';
+import 'package:relaxplan/shared/widgets/tap_shrink.dart';
 
 /// Sukses Terapkan (SCR-P16, mockup 16): tugas sudah dibuat. Ikon centang,
 /// judul, keterangan (rata kiri), daftar ringkasan judul dengan tanggal dan
@@ -148,14 +149,16 @@ class SplitAppliedView extends StatelessWidget {
                       );
                     },
                   ),
-                FilledButton(
-                  key: const Key('split_see_schedule'),
-                  style: FilledButton.styleFrom(
-                    minimumSize: const Size(0, RbSize.touchTarget),
-                    shape: const StadiumBorder(),
+                TapShrink(
+                  child: FilledButton(
+                    key: const Key('split_see_schedule'),
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size(0, RbSize.touchTarget),
+                      shape: const StadiumBorder(),
+                    ),
+                    onPressed: onSeeSchedule,
+                    child: const Text(AppTexts.splitSeeSchedule),
                   ),
-                  onPressed: onSeeSchedule,
-                  child: const Text(AppTexts.splitSeeSchedule),
                 ),
                 SizedBox(height: space.xs),
                 TextButton(

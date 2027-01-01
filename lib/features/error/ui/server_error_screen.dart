@@ -9,6 +9,7 @@ import 'package:relaxplan/core/theme/rb_shadow.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/shared/widgets/floating.dart';
 import 'package:relaxplan/shared/widgets/land_in.dart';
+import 'package:relaxplan/shared/widgets/tap_shrink.dart';
 
 /// Galat umum layar penuh (mockup 47): "Ada yang belum berjalan". Baru
 /// halaman; belum ada alur yang membukanya otomatis. [code] (mis. ERR-502)
@@ -133,10 +134,12 @@ class ServerErrorScreen extends StatelessWidget {
                                 borderRadius: RbRadius.pill,
                                 boxShadow: RbShadow.panel(colors),
                               ),
-                              child: FilledButton(
-                                key: const Key('server_error_retry'),
-                                onPressed: () => _retry(context),
-                                child: const Text(AppTexts.retry),
+                              child: TapShrink(
+                                child: FilledButton(
+                                  key: const Key('server_error_retry'),
+                                  onPressed: () => _retry(context),
+                                  child: const Text(AppTexts.retry),
+                                ),
                               ),
                             ),
                             SizedBox(height: space.sm),

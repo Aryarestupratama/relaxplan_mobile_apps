@@ -13,11 +13,10 @@ class GrowBar extends StatelessWidget {
     duration: RbMotion.resolve(context, RbMotion.slow),
     curve: RbMotion.appear,
     child: child,
-    builder: (BuildContext context, double t, Widget? child) =>
-        Transform.scale(
-          scaleY: t,
-          alignment: Alignment.bottomCenter,
-          child: child,
-        ),
+    builder: (BuildContext context, double t, Widget? child) => Transform.scale(
+      scaleY: t,
+      alignment: Alignment.bottomCenter,
+      child: child,
+    ),
   );
 }

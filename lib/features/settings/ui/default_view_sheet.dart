@@ -12,6 +12,7 @@ import 'package:relaxplan/features/settings/state/settings_providers.dart';
 import 'package:relaxplan/shared/widgets/app_bottom_sheet.dart';
 import 'package:relaxplan/shared/widgets/snack.dart';
 import 'package:relaxplan/shared/widgets/surface_card.dart';
+import 'package:relaxplan/shared/widgets/tap_shrink.dart';
 
 /// Nama pilihan untuk baris Pengaturan dan kartu sheet.
 String defaultViewLabel(ViewOption option) {
@@ -136,10 +137,12 @@ class _DefaultViewBodyState extends State<_DefaultViewBody> {
             ),
           ),
           SizedBox(height: space.lg),
-          FilledButton(
-            key: const Key('default_view_save'),
-            onPressed: () => Navigator.of(context).pop(_selected),
-            child: const Text(AppTexts.settingsScheduleViewSave),
+          TapShrink(
+            child: FilledButton(
+              key: const Key('default_view_save'),
+              onPressed: () => Navigator.of(context).pop(_selected),
+              child: const Text(AppTexts.settingsScheduleViewSave),
+            ),
           ),
         ],
       ),

@@ -1,10 +1,9 @@
-import 'package:relaxplan/features/stats/ui/stats_cards.dart';
-
 import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import 'package:go_router/go_router.dart';
 import 'package:relaxplan/core/db/app_database.dart';
 import 'package:relaxplan/core/db/db_providers.dart';
@@ -21,8 +20,10 @@ import 'package:relaxplan/features/sleep/state/sleep_log_providers.dart';
 import 'package:relaxplan/features/stats/state/stats_providers.dart';
 import 'package:relaxplan/features/stats/state/week_stats.dart';
 import 'package:relaxplan/features/stats/ui/donut_painter.dart';
+import 'package:relaxplan/features/stats/ui/stats_cards.dart';
 import 'package:relaxplan/features/tasks/state/task_providers.dart';
 import 'package:relaxplan/shared/widgets/count_up.dart';
+import 'package:relaxplan/shared/widgets/tap_shrink.dart';
 
 /// Rekap minggu (SCR-P42, mockup 44, FR-P033): ringkasan minggu berjalan
 /// dari data lokal, dengan nada apresiasi dan tanpa perbandingan.
@@ -227,11 +228,13 @@ class _RecapScreenState extends ConsumerState<RecapScreen> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
-                FilledButton.icon(
-                  key: const Key('recap_share'),
-                  onPressed: _openShare,
-                  icon: const Icon(RbIcons.share),
-                  label: const Text(AppTexts.recapShare),
+                TapShrink(
+                  child: FilledButton.icon(
+                    key: const Key('recap_share'),
+                    onPressed: _openShare,
+                    icon: const Icon(RbIcons.share),
+                    label: const Text(AppTexts.recapShare),
+                  ),
                 ),
               ],
             ),

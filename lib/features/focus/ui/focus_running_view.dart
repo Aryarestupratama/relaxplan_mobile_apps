@@ -101,13 +101,13 @@ class _FocusRunningViewState extends ConsumerState<FocusRunningView> {
                             });
                           }
                           return FocusTimerDial(
-                              plate: true,
-                              remaining: remaining,
-                              plannedSeconds: session.plannedSeconds,
-                              caption: AppTexts.focusRingCaption,
-                              track: colors.soft,
-                              compact: _detailOpen,
-                            );
+                            plate: true,
+                            remaining: remaining,
+                            plannedSeconds: session.plannedSeconds,
+                            caption: AppTexts.focusRingCaption,
+                            track: colors.soft,
+                            compact: _detailOpen,
+                          );
                         },
                       ),
                       if (task != null && !_detailOpen) ...<Widget>[

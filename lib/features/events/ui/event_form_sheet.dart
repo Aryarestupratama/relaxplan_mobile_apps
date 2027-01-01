@@ -21,6 +21,7 @@ import 'package:relaxplan/features/events/ui/series_scope_dialog.dart';
 import 'package:relaxplan/features/tasks/ui/repeat_field.dart';
 import 'package:relaxplan/features/tasks/ui/task_labels.dart';
 import 'package:relaxplan/shared/widgets/snack.dart';
+import 'package:relaxplan/shared/widgets/tap_shrink.dart';
 import 'package:relaxplan/shared/widgets/time_wheel_dialog.dart';
 
 /// Layar penuh tambah atau ubah acara (mockup "Acara baru").
@@ -545,14 +546,16 @@ class _EventFormState extends ConsumerState<_EventForm> {
                   horizontal: space.screenPadding,
                   vertical: space.sm,
                 ),
-                child: FilledButton(
-                  key: const Key('event_save'),
-                  style: FilledButton.styleFrom(
-                    minimumSize: const Size.fromHeight(RbSize.touchTarget),
-                    shape: const StadiumBorder(),
+                child: TapShrink(
+                  child: FilledButton(
+                    key: const Key('event_save'),
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size.fromHeight(RbSize.touchTarget),
+                      shape: const StadiumBorder(),
+                    ),
+                    onPressed: _busy ? null : _save,
+                    child: const Text(AppTexts.settingsOffsetsSave),
                   ),
-                  onPressed: _busy ? null : _save,
-                  child: const Text(AppTexts.settingsOffsetsSave),
                 ),
               ),
             ),

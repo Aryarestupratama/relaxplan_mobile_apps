@@ -9,6 +9,7 @@ import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/features/tasks/data/task_values.dart';
 import 'package:relaxplan/features/tasks/state/task_providers.dart';
 import 'package:relaxplan/shared/widgets/app_bottom_sheet.dart';
+import 'package:relaxplan/shared/widgets/tap_shrink.dart';
 
 /// Hasil sheet "Pindahkan tugas": status tujuan dan apakah semua subtugas
 /// ikut ditandai selesai.
@@ -169,18 +170,20 @@ class _MoveBodyState extends ConsumerState<_MoveBody> {
             ),
           ],
           SizedBox(height: space.lg),
-          FilledButton(
-            key: const Key('move_confirm'),
-            onPressed: () => Navigator.of(context).pop(
-              changed
-                  ? (
-                      status: _status,
-                      finishSubtasks:
-                          _status == TaskStatus.done && _finishSubtasks,
-                    )
-                  : null,
+          TapShrink(
+            child: FilledButton(
+              key: const Key('move_confirm'),
+              onPressed: () => Navigator.of(context).pop(
+                changed
+                    ? (
+                        status: _status,
+                        finishSubtasks:
+                            _status == TaskStatus.done && _finishSubtasks,
+                      )
+                    : null,
+              ),
+              child: const Text(AppTexts.moveConfirm),
             ),
-            child: const Text(AppTexts.moveConfirm),
           ),
           TextButton(
             key: const Key('move_cancel'),

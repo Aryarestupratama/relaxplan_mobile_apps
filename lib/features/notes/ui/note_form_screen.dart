@@ -31,6 +31,7 @@ import 'package:relaxplan/shared/widgets/error_alert.dart';
 import 'package:relaxplan/shared/widgets/input_field.dart';
 import 'package:relaxplan/shared/widgets/snack.dart';
 import 'package:relaxplan/shared/widgets/soft_panel.dart';
+import 'package:relaxplan/shared/widgets/tap_shrink.dart';
 
 /// Catatan baru atau ubah catatan (FR-P030, mockup 22 dan 33). Membaca dan menulis
 /// data lokal saja, jadi bekerja tanpa internet (RULE-P034).
@@ -468,10 +469,12 @@ class _NoteFormBodyState extends ConsumerState<_NoteFormBody> {
                     borderRadius: RbRadius.pill,
                     boxShadow: RbShadow.panel(context.rbColors),
                   ),
-                  child: FilledButton(
-                    key: const Key('note_save_button'),
-                    onPressed: _saving ? null : _save,
-                    child: const Text(AppTexts.noteSaveButton),
+                  child: TapShrink(
+                    child: FilledButton(
+                      key: const Key('note_save_button'),
+                      onPressed: _saving ? null : _save,
+                      child: const Text(AppTexts.noteSaveButton),
+                    ),
                   ),
                 ),
               ),

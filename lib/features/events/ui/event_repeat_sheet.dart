@@ -11,6 +11,7 @@ import 'package:relaxplan/features/tasks/ui/repeat_field.dart';
 import 'package:relaxplan/features/tasks/ui/task_labels.dart';
 import 'package:relaxplan/shared/widgets/app_bottom_sheet.dart';
 import 'package:relaxplan/shared/widgets/stepper_row.dart';
+import 'package:relaxplan/shared/widgets/tap_shrink.dart';
 
 /// Hasil sheet "Ulangi"; `rule` null berarti tidak berulang.
 typedef RepeatChoice = ({RepeatRule? rule});
@@ -221,14 +222,16 @@ class _RepeatSheetState extends State<_RepeatSheet> {
                   if (until != null)
                     Padding(
                       padding: EdgeInsets.symmetric(vertical: space.sm),
-                      child: OutlinedButton.icon(
-                        key: const Key('repeat_until'),
-                        onPressed: () => _pickUntil(current),
-                        icon: const Icon(RbIcons.calendar),
-                        label: Text(
-                          TaskLabels.formDate(
-                            FloatingTime.formatDate(until),
-                            now: widget.now,
+                      child: TapShrink(
+                        child: OutlinedButton.icon(
+                          key: const Key('repeat_until'),
+                          onPressed: () => _pickUntil(current),
+                          icon: const Icon(RbIcons.calendar),
+                          label: Text(
+                            TaskLabels.formDate(
+                              FloatingTime.formatDate(until),
+                              now: widget.now,
+                            ),
                           ),
                         ),
                       ),
@@ -261,14 +264,16 @@ class _RepeatSheetState extends State<_RepeatSheet> {
               horizontal: space.screenPadding,
               vertical: space.sm,
             ),
-            child: FilledButton(
-              key: const Key('repeat_done'),
-              style: FilledButton.styleFrom(
-                minimumSize: const Size.fromHeight(RbSize.touchTarget),
-                shape: const StadiumBorder(),
+            child: TapShrink(
+              child: FilledButton(
+                key: const Key('repeat_done'),
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size.fromHeight(RbSize.touchTarget),
+                  shape: const StadiumBorder(),
+                ),
+                onPressed: () => Navigator.of(context).pop((rule: _rule)),
+                child: const Text(AppTexts.repeatDone),
               ),
-              onPressed: () => Navigator.of(context).pop((rule: _rule)),
-              child: const Text(AppTexts.repeatDone),
             ),
           ),
         ),

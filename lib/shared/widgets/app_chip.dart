@@ -88,26 +88,26 @@ class AppChip extends StatelessWidget {
         curve: RbMotion.appear,
         alignment: Alignment.centerLeft,
         child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          if (leading != null) ...<Widget>[
-            Icon(
-              leading,
-              size: dense ? RbSize.iconTiny : RbSize.iconSmall,
-              color: ink,
-            ),
-            SizedBox(width: space.xs),
-          ],
-          Flexible(
-            child: Text(
-              label,
-              style: (dense ? text.caption : text.small).copyWith(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            if (leading != null) ...<Widget>[
+              Icon(
+                leading,
+                size: dense ? RbSize.iconTiny : RbSize.iconSmall,
                 color: ink,
-                fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+              ),
+              SizedBox(width: space.xs),
+            ],
+            Flexible(
+              child: Text(
+                label,
+                style: (dense ? text.caption : text.small).copyWith(
+                  color: ink,
+                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                ),
               ),
             ),
-          ),
-        ],
+          ],
         ),
       ),
     );

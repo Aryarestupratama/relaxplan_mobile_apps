@@ -7,6 +7,7 @@ import 'package:relaxplan/features/tasks/state/subtask_actions.dart';
 import 'package:relaxplan/features/tasks/state/subtask_validation.dart';
 import 'package:relaxplan/features/tasks/state/task_providers.dart';
 import 'package:relaxplan/shared/widgets/input_field.dart';
+import 'package:relaxplan/shared/widgets/tap_shrink.dart';
 
 /// Isian dan tombol untuk menambah subtugas ke [taskId]. Galat tampil di
 /// bawah isian dengan nada ramah; nama yang diketik tidak hilang bila gagal.
@@ -79,11 +80,13 @@ class _SubtaskAddFieldState extends ConsumerState<SubtaskAddField> {
         SizedBox(height: context.rbSpace.sm),
         Align(
           alignment: AlignmentDirectional.centerStart,
-          child: FilledButton(
-            key: const Key('subtask_add_button'),
-            onPressed: _busy ? null : _submit,
-            child: Text(
-              _busy ? AppTexts.processing : AppTexts.addSubtaskButton,
+          child: TapShrink(
+            child: FilledButton(
+              key: const Key('subtask_add_button'),
+              onPressed: _busy ? null : _submit,
+              child: Text(
+                _busy ? AppTexts.processing : AppTexts.addSubtaskButton,
+              ),
             ),
           ),
         ),

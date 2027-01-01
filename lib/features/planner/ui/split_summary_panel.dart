@@ -6,6 +6,7 @@ import 'package:relaxplan/core/theme/rb_icons.dart';
 import 'package:relaxplan/core/theme/rb_radius.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/shared/widgets/app_chip.dart';
+import 'package:relaxplan/shared/widgets/tap_shrink.dart';
 
 /// Ringkasan di atas pratinjau (mockup 15): satu kartu berisi "Tersisa n
 /// hari · rata-rata X per hari" dengan pil status "Longgar", "Padat", atau
@@ -143,14 +144,16 @@ class SplitSummaryPanel extends StatelessWidget {
                         ),
                         Text(AppTexts.splitShortfallHint, style: text.small),
                         SizedBox(height: space.sm),
-                        FilledButton(
-                          key: const Key('split_preview_add_time'),
-                          style: FilledButton.styleFrom(
-                            minimumSize: const Size(0, RbSize.touchTarget),
-                            shape: const StadiumBorder(),
+                        TapShrink(
+                          child: FilledButton(
+                            key: const Key('split_preview_add_time'),
+                            style: FilledButton.styleFrom(
+                              minimumSize: const Size(0, RbSize.touchTarget),
+                              shape: const StadiumBorder(),
+                            ),
+                            onPressed: onAddTime,
+                            child: const Text(AppTexts.splitShortfallAddTime),
                           ),
-                          onPressed: onAddTime,
-                          child: const Text(AppTexts.splitShortfallAddTime),
                         ),
                       ],
                     ),

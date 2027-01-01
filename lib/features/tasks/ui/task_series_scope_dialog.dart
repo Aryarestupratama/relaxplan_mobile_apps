@@ -6,6 +6,7 @@ import 'package:relaxplan/core/theme/rb_radius.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/features/tasks/data/task_draft.dart';
 import 'package:relaxplan/shared/widgets/app_motion.dart';
+import 'package:relaxplan/shared/widgets/tap_shrink.dart';
 
 /// Dialog "Ubah tugas berulang". Null bila dibatalkan.
 Future<TaskSeriesScope?> showTaskSeriesScopeDialog(BuildContext context) {
@@ -99,10 +100,12 @@ class _TaskSeriesScopeDialogState extends State<_TaskSeriesScopeDialog> {
             SizedBox(height: space.sm),
             _option(TaskSeriesScope.following, AppTexts.repeatScopeFollowing),
             SizedBox(height: space.lg),
-            FilledButton(
-              key: const Key('task_series_scope_continue'),
-              onPressed: () => Navigator.of(context).pop(_scope),
-              child: const Text(AppTexts.repeatScopeContinue),
+            TapShrink(
+              child: FilledButton(
+                key: const Key('task_series_scope_continue'),
+                onPressed: () => Navigator.of(context).pop(_scope),
+                child: const Text(AppTexts.repeatScopeContinue),
+              ),
             ),
             SizedBox(height: space.xs),
             TextButton(

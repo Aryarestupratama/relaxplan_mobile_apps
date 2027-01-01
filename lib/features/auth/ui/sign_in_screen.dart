@@ -14,6 +14,7 @@ import 'package:relaxplan/features/auth/ui/auth_page.dart';
 import 'package:relaxplan/shared/widgets/error_alert.dart';
 import 'package:relaxplan/shared/widgets/input_field.dart';
 import 'package:relaxplan/shared/widgets/password_field.dart';
+import 'package:relaxplan/shared/widgets/tap_shrink.dart';
 
 /// Masuk (SCR-P04, FR-P001). Setelah berhasil, router membawa pengguna ke
 /// Beranda, atau ke Cek email bila email belum terverifikasi.
@@ -132,11 +133,13 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
           ),
         ),
         SizedBox(height: space.md),
-        FilledButton(
-          key: const Key('sign_in_button'),
-          onPressed: _submitting ? null : _submit,
-          child: Text(
-            _submitting ? AppTexts.processing : AppTexts.signInButton,
+        TapShrink(
+          child: FilledButton(
+            key: const Key('sign_in_button'),
+            onPressed: _submitting ? null : _submit,
+            child: Text(
+              _submitting ? AppTexts.processing : AppTexts.signInButton,
+            ),
           ),
         ),
       ],

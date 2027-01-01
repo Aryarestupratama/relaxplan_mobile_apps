@@ -8,6 +8,7 @@ import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/features/attachments/state/link_opener.dart';
 import 'package:relaxplan/features/attachments/ui/attachment_labels.dart';
 import 'package:relaxplan/shared/widgets/app_motion.dart';
+import 'package:relaxplan/shared/widgets/tap_shrink.dart';
 
 /// Dialog "Buka tautan?" (mockup tautan). Tautan hanya dibuka setelah
 /// pengguna menekan "Buka"; hanya http dan https (OQ-P81).
@@ -155,10 +156,12 @@ class _LinkOpenDialogState extends ConsumerState<_LinkOpenDialog> {
                 ),
               ),
             SizedBox(height: space.md),
-            FilledButton(
-              key: const Key('link_open_confirm'),
-              onPressed: _opening ? null : _open,
-              child: const Text(AppTexts.linkOpenAction),
+            TapShrink(
+              child: FilledButton(
+                key: const Key('link_open_confirm'),
+                onPressed: _opening ? null : _open,
+                child: const Text(AppTexts.linkOpenAction),
+              ),
             ),
             TextButton(
               key: const Key('link_open_cancel'),

@@ -186,21 +186,23 @@ class StatisticsMonthView extends StatelessWidget {
                               height: 88,
                               child: Align(
                                 alignment: Alignment.bottomCenter,
-                                child: GrowBar(child: Container(
-                                  width: space.md,
-                                  height: future
-                                      ? space.lg
-                                      : math.max(
-                                          w.done == 0 ? 0.0 : 4.0,
-                                          88 * w.done / top,
-                                        ),
-                                  decoration: BoxDecoration(
-                                    color: future
-                                        ? colors.surfaceAlt
-                                        : colors.primary,
-                                    borderRadius: RbRadius.input,
+                                child: GrowBar(
+                                  child: Container(
+                                    width: space.md,
+                                    height: future
+                                        ? space.lg
+                                        : math.max(
+                                            w.done == 0 ? 0.0 : 4.0,
+                                            88 * w.done / top,
+                                          ),
+                                    decoration: BoxDecoration(
+                                      color: future
+                                          ? colors.surfaceAlt
+                                          : colors.primary,
+                                      borderRadius: RbRadius.input,
+                                    ),
                                   ),
-                                )),
+                                ),
                               ),
                             ),
                             SizedBox(height: space.xs),

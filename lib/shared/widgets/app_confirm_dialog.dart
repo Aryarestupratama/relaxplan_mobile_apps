@@ -3,6 +3,7 @@ import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_radius.dart';
 import 'package:relaxplan/shared/widgets/app_motion.dart';
+import 'package:relaxplan/shared/widgets/tap_shrink.dart';
 
 /// Dialog konfirmasi radius 24 (CMP-P09). Fokus awal pada aksi aman
 /// ([AppTexts.cancel]); aksi merusak berteks `danger`. Mengembalikan true
@@ -43,23 +44,27 @@ abstract final class AppConfirmDialog {
                   SizedBox(height: dialogContext.rbSpace.sm),
                   Text(message, style: dialogContext.rbText.small),
                   SizedBox(height: dialogContext.rbSpace.lg),
-                  FilledButton(
-                    autofocus: true,
-                    onPressed: () => Navigator.of(dialogContext).pop(false),
-                    child: const Text(AppTexts.cancel),
+                  TapShrink(
+                    child: FilledButton(
+                      autofocus: true,
+                      onPressed: () => Navigator.of(dialogContext).pop(false),
+                      child: const Text(AppTexts.cancel),
+                    ),
                   ),
                   SizedBox(height: dialogContext.rbSpace.sm),
-                  OutlinedButton(
-                    style: destructive
-                        ? OutlinedButton.styleFrom(
-                            foregroundColor: colors.danger,
-                            side: BorderSide(
-                              color: colors.danger.withValues(alpha: 0.5),
-                            ),
-                          )
-                        : null,
-                    onPressed: () => Navigator.of(dialogContext).pop(true),
-                    child: Text(confirmLabel),
+                  TapShrink(
+                    child: OutlinedButton(
+                      style: destructive
+                          ? OutlinedButton.styleFrom(
+                              foregroundColor: colors.danger,
+                              side: BorderSide(
+                                color: colors.danger.withValues(alpha: 0.5),
+                              ),
+                            )
+                          : null,
+                      onPressed: () => Navigator.of(dialogContext).pop(true),
+                      child: Text(confirmLabel),
+                    ),
                   ),
                 ],
               ),

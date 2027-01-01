@@ -1,11 +1,13 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+
 import 'package:flutter/services.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_radius.dart';
 import 'package:relaxplan/shared/widgets/app_motion.dart';
+import 'package:relaxplan/shared/widgets/tap_shrink.dart';
 
 /// Pemilih jam 24 jam berbentuk dua roda (jam dan menit), pengganti dial
 /// bawaan yang penanda pilihannya menimpa angka di sekitarnya.
@@ -103,11 +105,13 @@ class _TimeWheelDialogState extends State<_TimeWheelDialog> {
                 ),
               ),
               SizedBox(height: space.lg),
-              FilledButton(
-                onPressed: () =>
-                    Navigator.of(context)
-                        .pop(TimeOfDay(hour: _hour, minute: _minute)),
-                child: Text(MaterialLocalizations.of(context).okButtonLabel),
+              TapShrink(
+                child: FilledButton(
+                  onPressed: () =>
+                      Navigator.of(context)
+                          .pop(TimeOfDay(hour: _hour, minute: _minute)),
+                  child: Text(MaterialLocalizations.of(context).okButtonLabel),
+                ),
               ),
               SizedBox(height: space.xs),
               TextButton(

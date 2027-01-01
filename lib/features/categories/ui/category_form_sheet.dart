@@ -13,6 +13,7 @@ import 'package:relaxplan/features/categories/ui/category_icon_box.dart';
 import 'package:relaxplan/shared/widgets/app_bottom_sheet.dart';
 import 'package:relaxplan/shared/widgets/input_field.dart';
 import 'package:relaxplan/shared/widgets/snack.dart';
+import 'package:relaxplan/shared/widgets/tap_shrink.dart';
 
 /// Sheet kategori baru atau ubah (mockup 41, FR-P034). Kategori bawaan hanya
 /// dapat diganti ikonnya (Schema ENT-P01).
@@ -232,10 +233,12 @@ class _CategoryFormSheetState extends ConsumerState<CategoryFormSheet> {
           padding: EdgeInsets.all(space.screenPadding),
           child: SizedBox(
             width: double.infinity,
-            child: FilledButton(
-              key: const Key('category_save'),
-              onPressed: _saving ? null : _save,
-              child: const Text(AppTexts.categorySave),
+            child: TapShrink(
+              child: FilledButton(
+                key: const Key('category_save'),
+                onPressed: _saving ? null : _save,
+                child: const Text(AppTexts.categorySave),
+              ),
             ),
           ),
         ),

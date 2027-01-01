@@ -6,6 +6,7 @@ import 'package:relaxplan/core/theme/rb_radius.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/features/eisenhower/state/quadrant.dart';
 import 'package:relaxplan/shared/widgets/app_bottom_sheet.dart';
+import 'package:relaxplan/shared/widgets/tap_shrink.dart';
 
 /// Hasil sheet penilaian: jawaban Penting dan Mendesak, atau pilihan
 /// "Pakai prioritas biasa" ([useLevels]).
@@ -245,12 +246,14 @@ class _ImportanceBodyState extends State<_ImportanceBody> {
             ),
           ),
           SizedBox(height: space.lg),
-          FilledButton(
-            key: const Key('importance_done'),
-            onPressed: () => Navigator.of(context).pop(
-              ImportanceChoice.rated(important: _important, urgent: _urgent),
+          TapShrink(
+            child: FilledButton(
+              key: const Key('importance_done'),
+              onPressed: () => Navigator.of(context).pop(
+                ImportanceChoice.rated(important: _important, urgent: _urgent),
+              ),
+              child: const Text(AppTexts.importanceDone),
             ),
-            child: const Text(AppTexts.importanceDone),
           ),
         ],
       ),

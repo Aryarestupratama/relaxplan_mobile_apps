@@ -3,6 +3,7 @@ import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/features/settings/state/settings_choices.dart';
 import 'package:relaxplan/shared/widgets/app_bottom_sheet.dart';
+import 'package:relaxplan/shared/widgets/tap_shrink.dart';
 
 /// Sheet "Waktu pengingat" (FR-P010): kotak centang per selisih. Hasilnya
 /// (himpunan menit sebelum tenggat, boleh kosong) dikembalikan lewat
@@ -81,10 +82,12 @@ class _OffsetsBodyState extends State<_OffsetsBody> {
               ),
             ),
           SizedBox(height: space.md),
-          FilledButton(
-            key: const Key('offsets_save'),
-            onPressed: () => Navigator.of(context).pop(<int>{..._selected}),
-            child: const Text(AppTexts.settingsOffsetsSave),
+          TapShrink(
+            child: FilledButton(
+              key: const Key('offsets_save'),
+              onPressed: () => Navigator.of(context).pop(<int>{..._selected}),
+              child: const Text(AppTexts.settingsOffsetsSave),
+            ),
           ),
         ],
       ),

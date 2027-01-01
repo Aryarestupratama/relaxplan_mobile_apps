@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:relaxplan/core/router/app_routes.dart';
@@ -16,6 +17,7 @@ import 'package:relaxplan/features/focus/ui/focus_summary_task_card.dart';
 import 'package:relaxplan/shared/widgets/drawn_check.dart';
 import 'package:relaxplan/shared/widgets/land_in.dart';
 import 'package:relaxplan/shared/widgets/staggered.dart';
+import 'package:relaxplan/shared/widgets/tap_shrink.dart';
 
 /// Fokus: ringkasan sesi (SCR-P30). Nada hangat tanpa rasa bersalah
 /// (RULE-P046): sesi yang dihentikan lebih awal tetap disambut baik, tanpa
@@ -145,20 +147,24 @@ class FocusSummaryView extends ConsumerWidget {
               ),
             ),
             if (result.isBreak)
-              FilledButton(
-                key: const Key('focus_continue_button'),
-                onPressed: () => unawaited(
-                  ref.read(focusControllerProvider.notifier).continueFocus(),
+              TapShrink(
+                child: FilledButton(
+                  key: const Key('focus_continue_button'),
+                  onPressed: () => unawaited(
+                    ref.read(focusControllerProvider.notifier).continueFocus(),
+                  ),
+                  child: const Text(AppTexts.focusContinue),
                 ),
-                child: const Text(AppTexts.focusContinue),
               )
             else
-              FilledButton(
-                key: const Key('focus_again_button'),
-                onPressed: () => unawaited(
-                  ref.read(focusControllerProvider.notifier).continueFocus(),
+              TapShrink(
+                child: FilledButton(
+                  key: const Key('focus_again_button'),
+                  onPressed: () => unawaited(
+                    ref.read(focusControllerProvider.notifier).continueFocus(),
+                  ),
+                  child: const Text(AppTexts.focusNextSession),
                 ),
-                child: const Text(AppTexts.focusNextSession),
               ),
             SizedBox(height: space.sm),
             if (result.isBreak)
@@ -171,13 +177,15 @@ class FocusSummaryView extends ConsumerWidget {
                 child: const Text(AppTexts.focusFinish),
               )
             else
-              OutlinedButton(
-                key: const Key('focus_finish_button'),
-                onPressed: () {
-                  ref.read(focusControllerProvider.notifier).dismissSummary();
-                  context.go(AppRoutes.home);
-                },
-                child: const Text(AppTexts.focusBackHome),
+              TapShrink(
+                child: OutlinedButton(
+                  key: const Key('focus_finish_button'),
+                  onPressed: () {
+                    ref.read(focusControllerProvider.notifier).dismissSummary();
+                    context.go(AppRoutes.home);
+                  },
+                  child: const Text(AppTexts.focusBackHome),
+                ),
               ),
           ],
         ),

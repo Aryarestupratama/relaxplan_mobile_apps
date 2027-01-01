@@ -3,6 +3,7 @@ import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_radius.dart';
 import 'package:relaxplan/shared/widgets/app_motion.dart';
+import 'package:relaxplan/shared/widgets/tap_shrink.dart';
 
 /// Dialog keluar dari sesi fokus (mockup 25): "Lanjut fokus" (utama) dan
 /// "Keluar" (teks). Mengembalikan true hanya bila pengguna memilih keluar.
@@ -39,11 +40,13 @@ abstract final class FocusExitDialog {
                   style: text.small.copyWith(color: colors.textSecondary),
                 ),
                 SizedBox(height: space.lg),
-                FilledButton(
-                  key: const Key('focus_exit_continue'),
-                  autofocus: true,
-                  onPressed: () => Navigator.of(dialogContext).pop(false),
-                  child: const Text(AppTexts.focusExitContinue),
+                TapShrink(
+                  child: FilledButton(
+                    key: const Key('focus_exit_continue'),
+                    autofocus: true,
+                    onPressed: () => Navigator.of(dialogContext).pop(false),
+                    child: const Text(AppTexts.focusExitContinue),
+                  ),
                 ),
                 SizedBox(height: space.xs),
                 TextButton(

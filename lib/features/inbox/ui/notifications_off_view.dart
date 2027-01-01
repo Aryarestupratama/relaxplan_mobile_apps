@@ -5,6 +5,7 @@ import 'package:relaxplan/core/theme/rb_icons.dart';
 import 'package:relaxplan/core/theme/rb_radius.dart';
 import 'package:relaxplan/core/theme/rb_shadow.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
+import 'package:relaxplan/shared/widgets/tap_shrink.dart';
 
 /// Isi layar Notifikasi saat notifikasi aplikasi mati di sistem (mockup 46):
 /// kartu ajakan persik ("Buka pengaturan HP", "Nanti saja") dan kartu
@@ -81,10 +82,12 @@ class NotificationsOffView extends StatelessWidget {
                   borderRadius: RbRadius.pill,
                   boxShadow: RbShadow.panel(colors),
                 ),
-                child: FilledButton(
-                  key: const Key('notif_off_open_settings'),
-                  onPressed: onOpenSettings,
-                  child: const Text(AppTexts.notifOffOpenSettings),
+                child: TapShrink(
+                  child: FilledButton(
+                    key: const Key('notif_off_open_settings'),
+                    onPressed: onOpenSettings,
+                    child: const Text(AppTexts.notifOffOpenSettings),
+                  ),
                 ),
               ),
               SizedBox(height: space.sm),

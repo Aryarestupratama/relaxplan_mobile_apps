@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:relaxplan/core/db/app_database.dart';
@@ -22,6 +23,7 @@ import 'package:relaxplan/shared/widgets/app_confirm_dialog.dart';
 import 'package:relaxplan/shared/widgets/app_motion.dart';
 import 'package:relaxplan/shared/widgets/empty_state.dart';
 import 'package:relaxplan/shared/widgets/soft_panel.dart';
+import 'package:relaxplan/shared/widgets/tap_shrink.dart';
 
 /// Detail catatan (SCR-P37, FR-P030, mockup 34): kategori, topik, tanggal
 /// dan menit fokus, baris tugas terhubung, isi catatan, subtugas selesai,
@@ -362,12 +364,14 @@ class _FocusBar extends StatelessWidget {
                 borderRadius: RbRadius.pill,
                 boxShadow: RbShadow.panel(context.rbColors),
               ),
-              child: FilledButton(
-                key: const Key('note_detail_focus_button'),
-                onPressed: () => unawaited(
-                  context.push(AppRoutes.focusPath(taskId: taskId)),
+              child: TapShrink(
+                child: FilledButton(
+                  key: const Key('note_detail_focus_button'),
+                  onPressed: () => unawaited(
+                    context.push(AppRoutes.focusPath(taskId: taskId)),
+                  ),
+                  child: const Text(AppTexts.focusOpen),
                 ),
-                child: const Text(AppTexts.focusOpen),
               ),
             ),
           ),

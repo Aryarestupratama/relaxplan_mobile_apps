@@ -1,11 +1,11 @@
-import 'package:relaxplan/features/stats/ui/stats_cards.dart';
-
 import 'dart:async';
 import 'dart:typed_data';
+
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:relaxplan/core/db/app_database.dart';
@@ -26,9 +26,11 @@ import 'package:relaxplan/features/stats/state/stats_providers.dart';
 import 'package:relaxplan/features/stats/state/week_stats.dart';
 import 'package:relaxplan/features/stats/ui/donut_painter.dart';
 import 'package:relaxplan/features/stats/ui/share_permission_dialog.dart';
+import 'package:relaxplan/features/stats/ui/stats_cards.dart';
 import 'package:relaxplan/features/tasks/data/task_values.dart';
 import 'package:relaxplan/features/tasks/state/task_providers.dart';
 import 'package:relaxplan/shared/widgets/snack.dart';
+import 'package:relaxplan/shared/widgets/tap_shrink.dart';
 
 /// Bagikan rekap: pratinjau kartu rekap dan pilihannya (lanjutan SCR-P42,
 /// FR-P054). Pratinjau adalah gambar yang dibagikan: kartu yang sama direkam
@@ -223,13 +225,15 @@ class _ShareRecapScreenState extends ConsumerState<ShareRecapScreen> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
-                FilledButton.icon(
-                  key: const Key('share_send'),
-                  onPressed: _busy
-                      ? null
-                      : () => unawaited(_run(RecapShareAction.system)),
-                  icon: const Icon(RbIcons.share),
-                  label: const Text(AppTexts.shareAction),
+                TapShrink(
+                  child: FilledButton.icon(
+                    key: const Key('share_send'),
+                    onPressed: _busy
+                        ? null
+                        : () => unawaited(_run(RecapShareAction.system)),
+                    icon: const Icon(RbIcons.share),
+                    label: const Text(AppTexts.shareAction),
+                  ),
                 ),
                 SizedBox(height: space.xs),
                 TextButton(

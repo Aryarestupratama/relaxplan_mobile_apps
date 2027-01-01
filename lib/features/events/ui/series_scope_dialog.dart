@@ -4,6 +4,7 @@ import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_radius.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/shared/widgets/app_motion.dart';
+import 'package:relaxplan/shared/widgets/tap_shrink.dart';
 
 /// Cakupan ubah atau hapus acara berulang ("hanya yang ini" ditunda, TL-P45).
 enum SeriesScope { following, all }
@@ -152,19 +153,21 @@ class _SeriesScopeDialogState extends State<_SeriesScopeDialog> {
               ),
             ),
             SizedBox(height: space.lg),
-            FilledButton(
-              key: const Key('series_scope_continue'),
-              style: widget.destructive
-                  ? FilledButton.styleFrom(
-                      backgroundColor: colors.danger,
-                      foregroundColor: colors.onPrimary,
-                    )
-                  : null,
-              onPressed: () => Navigator.of(context).pop(_scope),
-              child: Text(
-                widget.destructive
-                    ? AppTexts.delete
-                    : AppTexts.repeatScopeContinue,
+            TapShrink(
+              child: FilledButton(
+                key: const Key('series_scope_continue'),
+                style: widget.destructive
+                    ? FilledButton.styleFrom(
+                        backgroundColor: colors.danger,
+                        foregroundColor: colors.onPrimary,
+                      )
+                    : null,
+                onPressed: () => Navigator.of(context).pop(_scope),
+                child: Text(
+                  widget.destructive
+                      ? AppTexts.delete
+                      : AppTexts.repeatScopeContinue,
+                ),
               ),
             ),
             SizedBox(height: space.xs),

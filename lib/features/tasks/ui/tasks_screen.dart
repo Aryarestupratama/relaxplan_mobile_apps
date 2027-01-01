@@ -1,3 +1,4 @@
+import 'package:animations/animations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -7,6 +8,7 @@ import 'package:relaxplan/core/router/app_routes.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
+import 'package:relaxplan/core/theme/rb_motion.dart';
 import 'package:relaxplan/core/theme/rb_radius.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/core/time/day_clock.dart';
@@ -18,12 +20,14 @@ import 'package:relaxplan/features/tasks/data/subtask_progress.dart';
 import 'package:relaxplan/features/tasks/data/task_values.dart';
 import 'package:relaxplan/features/tasks/state/task_list_model.dart';
 import 'package:relaxplan/features/tasks/state/task_providers.dart';
+import 'package:relaxplan/features/tasks/ui/task_detail_screen.dart';
 import 'package:relaxplan/features/tasks/ui/task_labels.dart';
 import 'package:relaxplan/features/tasks/ui/task_row.dart';
 import 'package:relaxplan/features/tasks/ui/task_screen_actions.dart';
 import 'package:relaxplan/shared/widgets/app_motion.dart';
 import 'package:relaxplan/shared/widgets/empty_state.dart';
 import 'package:relaxplan/shared/widgets/error_alert.dart';
+import 'package:relaxplan/shared/widgets/tap_shrink.dart';
 import 'package:relaxplan/shared/widgets/task_group_card.dart';
 
 /// Layar Tugas (SCR-P12, tampilan Daftar): tugas dikelompokkan menurut waktu,
@@ -269,16 +273,31 @@ class _TaskListState extends ConsumerState<_TaskList> {
             TaskGroupCard(
               children: <Widget>[
                 for (final Task t in shown.where((Task t) => group(t) == name))
-                  TaskRow(
-                    task: t,
-                    category: categories[t.categoryId],
-                    clock: clock,
-                    now: now,
-                    subtaskProgress: progress[t.id],
-                    rescheduleAtEnd: true,
-                    onToggleDone: () => toggleTaskDone(context, ref, t),
-                    onOpen: () => context.push(AppRoutes.taskDetailPath(t.id)),
-                    onReschedule: () => openTaskForm(context, task: t),
+                  OpenContainer<void>(
+                    key: ValueKey<String>(t.id),
+                    tappable: false,
+                    useRootNavigator: true,
+                    transitionDuration: RbMotion.resolve(
+                      context,
+                      RbMotion.slow,
+                    ),
+                    closedElevation: 0,
+                    closedShape: const RoundedRectangleBorder(),
+                    closedColor: context.rbColors.card,
+                    openColor: Theme.of(context).scaffoldBackgroundColor,
+                    openBuilder: (BuildContext context, VoidCallback _) =>
+                        TaskDetailScreen(taskId: t.id),
+                    closedBuilder: (_, VoidCallback open) => TaskRow(
+                      task: t,
+                      category: categories[t.categoryId],
+                      clock: clock,
+                      now: now,
+                      subtaskProgress: progress[t.id],
+                      rescheduleAtEnd: true,
+                      onToggleDone: () => toggleTaskDone(context, ref, t),
+                      onOpen: open,
+                      onReschedule: () => openTaskForm(context, task: t),
+                    ),
                   ),
               ],
             ),
@@ -374,12 +393,14 @@ class _StatusFilterDialogState extends State<_StatusFilterDialog> {
                   widget.counts[e.key],
                 ),
               SizedBox(height: space.sm),
-              FilledButton(
-                key: const Key('list_filter_apply'),
-                onPressed: _picked.isEmpty
-                    ? null
-                    : () => Navigator.of(context).pop(_picked),
-                child: const Text(AppTexts.listFilterApply),
+              TapShrink(
+                child: FilledButton(
+                  key: const Key('list_filter_apply'),
+                  onPressed: _picked.isEmpty
+                      ? null
+                      : () => Navigator.of(context).pop(_picked),
+                  child: const Text(AppTexts.listFilterApply),
+                ),
               ),
             ],
           ),

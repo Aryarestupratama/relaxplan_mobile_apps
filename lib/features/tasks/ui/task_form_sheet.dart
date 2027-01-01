@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import 'package:go_router/go_router.dart';
 import 'package:relaxplan/core/config/app_constants.dart';
 import 'package:relaxplan/core/db/app_database.dart';
@@ -17,9 +18,9 @@ import 'package:relaxplan/core/time/floating_time.dart';
 import 'package:relaxplan/core/time/sleep_window.dart';
 import 'package:relaxplan/features/attachments/data/attachment_staging.dart';
 import 'package:relaxplan/features/attachments/data/attachment_values.dart';
-import 'package:relaxplan/features/attachments/ui/attachment_labels.dart';
 import 'package:relaxplan/features/attachments/state/attachment_form_actions.dart';
 import 'package:relaxplan/features/attachments/state/attachment_providers.dart';
+import 'package:relaxplan/features/attachments/ui/attachment_labels.dart';
 import 'package:relaxplan/features/attachments/ui/task_attachments_sheet.dart';
 import 'package:relaxplan/features/categories/state/category_providers.dart';
 import 'package:relaxplan/features/eisenhower/state/assessment_actions.dart';
@@ -38,9 +39,9 @@ import 'package:relaxplan/features/sleep/state/sleep_providers.dart';
 import 'package:relaxplan/features/sleep/ui/sleep_conflict_dialog.dart';
 import 'package:relaxplan/features/tasks/data/task_draft.dart';
 import 'package:relaxplan/features/tasks/data/task_values.dart';
+import 'package:relaxplan/features/tasks/state/subtask_actions.dart';
 import 'package:relaxplan/features/tasks/state/task_actions.dart';
 import 'package:relaxplan/features/tasks/state/task_form_validation.dart';
-import 'package:relaxplan/features/tasks/state/subtask_actions.dart';
 import 'package:relaxplan/features/tasks/state/task_providers.dart';
 import 'package:relaxplan/features/tasks/ui/repeat_field.dart';
 import 'package:relaxplan/features/tasks/ui/subtask_add_field.dart';
@@ -59,7 +60,9 @@ import 'package:relaxplan/features/tasks/ui/task_subtasks_sheet.dart';
 import 'package:relaxplan/shared/widgets/app_bottom_sheet.dart';
 import 'package:relaxplan/shared/widgets/app_confirm_dialog.dart';
 import 'package:relaxplan/shared/widgets/date_time_pill.dart';
+import 'package:relaxplan/shared/widgets/drawn_check.dart';
 import 'package:relaxplan/shared/widgets/error_alert.dart';
+import 'package:relaxplan/shared/widgets/tap_shrink.dart';
 import 'package:relaxplan/shared/widgets/time_wheel_dialog.dart';
 
 /// Hasil formulir tugas yang ditutup dengan sukses.
@@ -124,6 +127,7 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
   final List<String> _subtasks = <String>[];
   TaskFormErrors _errors = const TaskFormErrors();
   bool _saving = false;
+  bool _saved = false;
   bool _failed = false;
 
   /// Dialog jam tidur sudah tampil pada formulir ini (sekali per tugas,
@@ -714,6 +718,11 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
       return;
     }
     if (ok) {
+      if (!RbMotion.reduced(context)) {
+        setState(() => _saved = true);
+        await Future<void>.delayed(const Duration(milliseconds: 500));
+        if (!mounted) return;
+      }
       final ScaffoldMessengerState? messenger = ScaffoldMessenger.maybeOf(
         context,
       );
@@ -1032,18 +1041,27 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
         savedLinks.length +
         _attachments.stagedLinks.length;
 
-    final Widget saveButton = FilledButton(
-      key: const Key('task_save_button'),
-      style: const ButtonStyle(
-        minimumSize: WidgetStatePropertyAll<Size>(
-          Size(RbSize.touchTarget * 2, RbSize.touchTarget),
+    final Widget saveButton = TapShrink(
+      child: FilledButton(
+        key: const Key('task_save_button'),
+        style: const ButtonStyle(
+          minimumSize: WidgetStatePropertyAll<Size>(
+            Size(RbSize.touchTarget * 2, RbSize.touchTarget),
+          ),
         ),
-      ),
-      onPressed: _saving ? null : _save,
-      child: Text(
-        _saving
-            ? AppTexts.processing
-            : (isEdit ? AppTexts.saveTaskChanges : AppTexts.saveTask),
+        onPressed: _saving ? null : _save,
+        child: AnimatedSwitcher(
+          duration: RbMotion.resolve(context, RbMotion.normal),
+          transitionBuilder: (Widget c, Animation<double> a) =>
+              ScaleTransition(scale: a, child: c),
+          child: _saved
+              ? DrawnCheck(color: colors.primary, semanticsLabel: 'Tersimpan')
+              : Text(
+                  _saving
+                      ? AppTexts.processing
+                      : (isEdit ? AppTexts.saveTaskChanges : AppTexts.saveTask),
+                ),
+        ),
       ),
     );
     // Tidak ditawarkan bila formulir ini dibuka dari Bagi dengan AI.
@@ -1054,22 +1072,24 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
       const Text label = Text(AppTexts.splitTitle);
       final VoidCallback? onPressed = _saving ? null : _openSplit;
       splitButton = _full
-          ? OutlinedButton.icon(
-              key: key,
-              style: ButtonStyle(
-                minimumSize: const WidgetStatePropertyAll<Size>(
-                  Size(RbSize.touchTarget, RbSize.touchTarget),
+          ? TapShrink(
+              child: OutlinedButton.icon(
+                key: key,
+                style: ButtonStyle(
+                  minimumSize: const WidgetStatePropertyAll<Size>(
+                    Size(RbSize.touchTarget, RbSize.touchTarget),
+                  ),
+                  padding: WidgetStatePropertyAll<EdgeInsetsGeometry>(
+                    EdgeInsets.symmetric(horizontal: space.md),
+                  ),
+                  side: WidgetStatePropertyAll<BorderSide>(
+                    BorderSide(color: colors.inputBorder),
+                  ),
                 ),
-                padding: WidgetStatePropertyAll<EdgeInsetsGeometry>(
-                  EdgeInsets.symmetric(horizontal: space.md),
-                ),
-                side: WidgetStatePropertyAll<BorderSide>(
-                  BorderSide(color: colors.inputBorder),
-                ),
+                onPressed: onPressed,
+                icon: icon,
+                label: label,
               ),
-              onPressed: onPressed,
-              icon: icon,
-              label: label,
             )
           : TextButton.icon(
               key: key,
@@ -1514,16 +1534,18 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
               child: isEdit
                   ? Row(
                       children: <Widget>[
-                        OutlinedButton(
-                          key: const Key('task_cancel_button'),
-                          style: OutlinedButton.styleFrom(
-                            minimumSize: const Size(
-                              RbSize.touchTarget * 2,
-                              RbSize.touchTarget,
+                        TapShrink(
+                          child: OutlinedButton(
+                            key: const Key('task_cancel_button'),
+                            style: OutlinedButton.styleFrom(
+                              minimumSize: const Size(
+                                RbSize.touchTarget * 2,
+                                RbSize.touchTarget,
+                              ),
                             ),
+                            onPressed: () => Navigator.of(context).pop(),
+                            child: const Text(AppTexts.cancel),
                           ),
-                          onPressed: () => Navigator.of(context).pop(),
-                          child: const Text(AppTexts.cancel),
                         ),
                         SizedBox(width: space.md),
                         Expanded(child: saveButton),

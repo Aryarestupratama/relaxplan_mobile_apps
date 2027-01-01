@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:relaxplan/core/db/app_database.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
@@ -18,6 +19,7 @@ import 'package:relaxplan/features/settings/ui/sleep_timing_card.dart';
 import 'package:relaxplan/shared/widgets/error_alert.dart';
 import 'package:relaxplan/shared/widgets/snack.dart';
 import 'package:relaxplan/shared/widgets/soft_panel.dart';
+import 'package:relaxplan/shared/widgets/tap_shrink.dart';
 
 /// Pengaturan tidur dan istirahat (SCR-P31, FR-P025, FR-P050): jam tidur,
 /// target tidur, serta dua pengingat yang dapat dimatikan terpisah
@@ -234,13 +236,15 @@ class SleepSettingsScreen extends ConsumerWidget {
                         borderRadius: RbRadius.pill,
                         boxShadow: RbShadow.panel(colors),
                       ),
-                      child: FilledButton(
-                        key: const Key('sleep_done_button'),
-                        onPressed: () {
-                          Snack.show(context, AppTexts.sleepSaved);
-                          unawaited(Navigator.of(context).maybePop());
-                        },
-                        child: const Text(AppTexts.sleepSaveButton),
+                      child: TapShrink(
+                        child: FilledButton(
+                          key: const Key('sleep_done_button'),
+                          onPressed: () {
+                            Snack.show(context, AppTexts.sleepSaved);
+                            unawaited(Navigator.of(context).maybePop());
+                          },
+                          child: const Text(AppTexts.sleepSaveButton),
+                        ),
                       ),
                     ),
                   ),

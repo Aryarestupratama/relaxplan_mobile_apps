@@ -7,9 +7,9 @@ import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
 import 'package:relaxplan/core/theme/rb_radius.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
+import 'package:relaxplan/features/attachments/data/attachment_quota.dart';
 import 'package:relaxplan/features/attachments/data/attachment_staging.dart';
 import 'package:relaxplan/features/attachments/data/attachment_values.dart';
-import 'package:relaxplan/features/attachments/data/attachment_quota.dart';
 import 'package:relaxplan/features/attachments/state/attachment_picker.dart';
 import 'package:relaxplan/features/attachments/state/attachment_providers.dart';
 import 'package:relaxplan/features/attachments/state/attachment_quota_provider.dart';
@@ -17,6 +17,7 @@ import 'package:relaxplan/features/attachments/ui/attachment_labels.dart';
 import 'package:relaxplan/features/attachments/ui/link_form_sheet.dart';
 import 'package:relaxplan/features/attachments/ui/link_open_dialog.dart';
 import 'package:relaxplan/shared/widgets/app_motion.dart';
+import 'package:relaxplan/shared/widgets/tap_shrink.dart';
 
 /// Membuka sheet Lampiran (mockup P101) di atas formulir tugas.
 ///
@@ -374,10 +375,12 @@ class _TaskAttachmentsSheetState extends ConsumerState<_TaskAttachmentsSheet> {
               space.screenPadding,
               space.lg,
             ),
-            child: FilledButton(
-              key: const Key('task_attachments_done'),
-              onPressed: _finish,
-              child: const Text(AppTexts.attachmentsDone),
+            child: TapShrink(
+              child: FilledButton(
+                key: const Key('task_attachments_done'),
+                onPressed: _finish,
+                child: const Text(AppTexts.attachmentsDone),
+              ),
             ),
           ),
         ],

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:relaxplan/core/router/app_routes.dart';
@@ -12,6 +13,7 @@ import 'package:relaxplan/features/focus/state/focus_controller.dart';
 import 'package:relaxplan/features/focus/state/focus_state.dart';
 import 'package:relaxplan/shared/widgets/land_in.dart';
 import 'package:relaxplan/shared/widgets/staggered.dart';
+import 'package:relaxplan/shared/widgets/tap_shrink.dart';
 
 /// Fokus: sesi dihentikan lebih awal (SCR-P30; mockup 26). Nada hangat tanpa
 /// rasa bersalah (RULE-P046): hanya menyebut menit yang sudah terpakai, tanpa
@@ -89,16 +91,18 @@ class FocusStoppedView extends ConsumerWidget {
                 ],
               ),
               SizedBox(height: space.xl),
-              FilledButton(
-                key: const Key('focus_again_button'),
-                style: FilledButton.styleFrom(
-                  elevation: 4,
-                  shadowColor: colors.primary,
+              TapShrink(
+                child: FilledButton(
+                  key: const Key('focus_again_button'),
+                  style: FilledButton.styleFrom(
+                    elevation: 4,
+                    shadowColor: colors.primary,
+                  ),
+                  onPressed: () => unawaited(
+                    ref.read(focusControllerProvider.notifier).continueFocus(),
+                  ),
+                  child: const Text(AppTexts.focusAgain),
                 ),
-                onPressed: () => unawaited(
-                  ref.read(focusControllerProvider.notifier).continueFocus(),
-                ),
-                child: const Text(AppTexts.focusAgain),
               ),
               SizedBox(height: space.sm),
               TextButton(

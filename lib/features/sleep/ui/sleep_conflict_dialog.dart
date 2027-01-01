@@ -7,6 +7,7 @@ import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/features/sleep/ui/sleep_choice_card.dart';
 import 'package:relaxplan/features/tasks/ui/task_labels.dart';
 import 'package:relaxplan/shared/widgets/app_motion.dart';
+import 'package:relaxplan/shared/widgets/tap_shrink.dart';
 
 /// Pilihan pengguna pada dialog bentrok jam tidur (FR-P026).
 enum SleepChoice {
@@ -166,10 +167,12 @@ class _SleepConflictDialogState extends State<_SleepConflictDialog> {
             ),
           ),
           SizedBox(height: space.lg),
-          FilledButton(
-            key: const Key('sleep_apply_button'),
-            onPressed: () => Navigator.of(context).pop(_selected),
-            child: const Text(AppTexts.sleepConflictApply),
+          TapShrink(
+            child: FilledButton(
+              key: const Key('sleep_apply_button'),
+              onPressed: () => Navigator.of(context).pop(_selected),
+              child: const Text(AppTexts.sleepConflictApply),
+            ),
           ),
           SizedBox(height: space.xs),
           TextButton(

@@ -1,3 +1,4 @@
+import 'package:relaxplan/shared/widgets/tap_shrink.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -333,10 +334,12 @@ class _NoteSearchScreenState extends ConsumerState<NoteSearchScreen> {
                   borderRadius: RbRadius.pill,
                   boxShadow: RbShadow.panel(colors),
                 ),
-                child: FilledButton(
-                  key: const Key('note_search_create'),
-                  onPressed: () => context.push(AppRoutes.noteNew),
-                  child: const Text(AppTexts.noteSearchCreate),
+                child: TapShrink(
+                  child: FilledButton(
+                    key: const Key('note_search_create'),
+                    onPressed: () => context.push(AppRoutes.noteNew),
+                    child: const Text(AppTexts.noteSearchCreate),
+                  ),
                 ),
               ),
             ],

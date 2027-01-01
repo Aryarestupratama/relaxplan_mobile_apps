@@ -3,6 +3,7 @@ import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_radius.dart';
 import 'package:relaxplan/shared/widgets/app_motion.dart';
+import 'package:relaxplan/shared/widgets/tap_shrink.dart';
 
 /// Dialog Keluar dari akun (mockup Dialog Keluar): ikon di lingkaran
 /// lavender, "Batal" sebagai aksi utama (fokus awal) dan "Keluar" sebagai
@@ -45,11 +46,13 @@ abstract final class SignOutDialog {
               SizedBox(height: space.lg),
               SizedBox(
                 width: double.infinity,
-                child: FilledButton(
-                  key: const Key('signout_cancel'),
-                  autofocus: true,
-                  onPressed: () => Navigator.of(dialogContext).pop(false),
-                  child: const Text(AppTexts.cancel),
+                child: TapShrink(
+                  child: FilledButton(
+                    key: const Key('signout_cancel'),
+                    autofocus: true,
+                    onPressed: () => Navigator.of(dialogContext).pop(false),
+                    child: const Text(AppTexts.cancel),
+                  ),
                 ),
               ),
               SizedBox(height: space.sm),

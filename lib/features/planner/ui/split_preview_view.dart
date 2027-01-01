@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:relaxplan/shared/widgets/staggered.dart';
 import 'package:relaxplan/core/config/app_constants.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
@@ -14,6 +13,8 @@ import 'package:relaxplan/features/planner/ui/split_rest_day_card.dart';
 import 'package:relaxplan/features/planner/ui/split_summary_panel.dart';
 import 'package:relaxplan/features/planner/ui/split_timeline_row.dart';
 import 'package:relaxplan/shared/widgets/error_alert.dart';
+import 'package:relaxplan/shared/widgets/staggered.dart';
+import 'package:relaxplan/shared/widgets/tap_shrink.dart';
 
 /// Pratinjau usulan pembagian yang dapat diedit (SCR-P15, FR-P014, mockup
 /// 11 dan 15): banner ringkasan, garis waktu hari (baris hari dengan jam,
@@ -313,31 +314,35 @@ class _SplitPreviewViewState extends State<SplitPreviewView> {
                   children: <Widget>[
                     Expanded(
                       flex: 2,
-                      child: OutlinedButton(
-                        key: const Key('split_edit'),
-                        style: OutlinedButton.styleFrom(
-                          minimumSize: const Size(0, RbSize.touchTarget),
-                          shape: const StadiumBorder(),
-                          foregroundColor: colors.primary,
-                          backgroundColor: colors.card,
+                      child: TapShrink(
+                        child: OutlinedButton(
+                          key: const Key('split_edit'),
+                          style: OutlinedButton.styleFrom(
+                            minimumSize: const Size(0, RbSize.touchTarget),
+                            shape: const StadiumBorder(),
+                            foregroundColor: colors.primary,
+                            backgroundColor: colors.card,
+                          ),
+                          onPressed: widget.applying ? null : widget.onEdit,
+                          child: const Text(AppTexts.splitRearrange),
                         ),
-                        onPressed: widget.applying ? null : widget.onEdit,
-                        child: const Text(AppTexts.splitRearrange),
                       ),
                     ),
                     SizedBox(width: space.sm),
                     Expanded(
                       flex: 3,
-                      child: FilledButton(
-                        key: const Key('split_apply'),
-                        style: FilledButton.styleFrom(
-                          minimumSize: const Size(0, RbSize.touchTarget),
-                          shape: const StadiumBorder(),
+                      child: TapShrink(
+                        child: FilledButton(
+                          key: const Key('split_apply'),
+                          style: FilledButton.styleFrom(
+                            minimumSize: const Size(0, RbSize.touchTarget),
+                            shape: const StadiumBorder(),
+                          ),
+                          onPressed: (preview.isBalanced && !widget.applying)
+                              ? widget.onApply
+                              : null,
+                          child: const Text(AppTexts.splitApply),
                         ),
-                        onPressed: (preview.isBalanced && !widget.applying)
-                            ? widget.onApply
-                            : null,
-                        child: const Text(AppTexts.splitApply),
                       ),
                     ),
                   ],

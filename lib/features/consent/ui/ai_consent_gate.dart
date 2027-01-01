@@ -7,6 +7,7 @@ import 'package:relaxplan/core/theme/rb_icons.dart';
 import 'package:relaxplan/features/consent/data/ai_consent_snapshot.dart';
 import 'package:relaxplan/features/consent/state/ai_consent_controller.dart';
 import 'package:relaxplan/shared/widgets/error_alert.dart';
+import 'package:relaxplan/shared/widgets/tap_shrink.dart';
 
 /// Gerbang consent AI (ADR-P12, FR-P002): membungkus hanya alur Bagi dengan
 /// AI. Menampilkan [child] bila consent versi terbaru sudah disetujui;
@@ -126,10 +127,12 @@ class _ConsentPrompt extends StatelessWidget {
           ErrorAlert(icon: RbIcons.errorField, message: message),
           SizedBox(height: space.lg),
         ],
-        FilledButton(
-          key: const Key('consent_accept'),
-          onPressed: saving ? null : onAccept,
-          child: Text(saving ? AppTexts.processing : AppTexts.consentAccept),
+        TapShrink(
+          child: FilledButton(
+            key: const Key('consent_accept'),
+            onPressed: saving ? null : onAccept,
+            child: Text(saving ? AppTexts.processing : AppTexts.consentAccept),
+          ),
         ),
         SizedBox(height: space.sm),
         TextButton(

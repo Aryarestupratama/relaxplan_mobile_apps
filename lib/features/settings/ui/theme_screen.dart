@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_colors.dart';
@@ -16,6 +17,7 @@ import 'package:relaxplan/features/settings/state/theme_providers.dart';
 import 'package:relaxplan/shared/widgets/app_chip.dart';
 import 'package:relaxplan/shared/widgets/snack.dart';
 import 'package:relaxplan/shared/widgets/soft_panel.dart';
+import 'package:relaxplan/shared/widgets/tap_shrink.dart';
 
 /// Tema (SCR-P48, mockup 37): pratinjau dan enam pilihan warna. Memilih hanya
 /// mengubah kartu pratinjau; "Terapkan tema" menyimpan dan menyinkronkan
@@ -114,12 +116,14 @@ class _ThemeScreenState extends ConsumerState<ThemeScreen> {
                     borderRadius: RbRadius.pill,
                     boxShadow: RbShadow.panel(context.rbColors),
                   ),
-                  child: FilledButton(
-                    key: const Key('theme_apply'),
-                    onPressed: _saving
-                        ? null
-                        : () => unawaited(_apply(selected)),
-                    child: const Text(AppTexts.themeApply),
+                  child: TapShrink(
+                    child: FilledButton(
+                      key: const Key('theme_apply'),
+                      onPressed: _saving
+                          ? null
+                          : () => unawaited(_apply(selected)),
+                      child: const Text(AppTexts.themeApply),
+                    ),
                   ),
                 ),
               ),
@@ -189,14 +193,16 @@ class _Preview extends StatelessWidget {
           ],
         ),
         SizedBox(height: space.md),
-        FilledButton(
-          key: const Key('theme_preview_button'),
-          style: FilledButton.styleFrom(
-            backgroundColor: palette.primary,
-            foregroundColor: palette.onPrimary,
+        TapShrink(
+          child: FilledButton(
+            key: const Key('theme_preview_button'),
+            style: FilledButton.styleFrom(
+              backgroundColor: palette.primary,
+              foregroundColor: palette.onPrimary,
+            ),
+            onPressed: () {},
+            child: const Text(AppTexts.themePreviewButton),
           ),
-          onPressed: () {},
-          child: const Text(AppTexts.themePreviewButton),
         ),
       ],
     );

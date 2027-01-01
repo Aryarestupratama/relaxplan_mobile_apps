@@ -46,17 +46,31 @@ class _TaskCheckboxState extends State<TaskCheckbox>
     ],
   ).animate(CurvedAnimation(parent: _pop, curve: RbMotion.curve));
 
-  void _tap() {
-    if (!widget.checked) {
-      HapticFeedback.lightImpact();
-    }
-    widget.onChanged();
+  /// Tampil tercentang dulu, baru disimpan, agar animasinya terlihat
+  /// sebelum barisnya pindah.
+  bool _pending = false;
+
+  Future<void> _tap() async {
+    if (_pending) return;
+    final VoidCallback onChanged = widget.onChanged;
+    if (widget.checked) return onChanged();
+    HapticFeedback.lightImpact();
+    if (RbMotion.reduced(context)) return onChanged();
+    setState(() => _pending = true);
+    _pop.forward(from: 0);
+    await Future<void>.delayed(RbMotion.slow);
+    onChanged();
+    await Future<void>.delayed(RbMotion.slow);
+    if (mounted) setState(() => _pending = false);
   }
 
   @override
   void didUpdateWidget(TaskCheckbox oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.checked && !oldWidget.checked && !RbMotion.reduced(context)) {
+    if (widget.checked &&
+        !oldWidget.checked &&
+        !_pending &&
+        !RbMotion.reduced(context)) {
       _pop.forward(from: 0);
     }
   }
@@ -70,7 +84,7 @@ class _TaskCheckboxState extends State<TaskCheckbox>
   @override
   Widget build(BuildContext context) {
     final colors = context.rbColors;
-    final bool checked = widget.checked;
+    final bool checked = widget.checked || _pending;
 
     // `container: true` menjadikannya node semantik sendiri; tanpa itu label
     // dan aksinya melebur ke kartu yang dapat diketuk di sekitarnya.

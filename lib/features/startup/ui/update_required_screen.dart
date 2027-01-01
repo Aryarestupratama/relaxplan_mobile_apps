@@ -5,6 +5,7 @@ import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
 import 'package:relaxplan/features/startup/state/update_gate_controller.dart';
 import 'package:relaxplan/shared/widgets/empty_state.dart';
+import 'package:relaxplan/shared/widgets/tap_shrink.dart';
 
 /// SCR-P22 "Perbarui aplikasi". Menutup seluruh aplikasi; data lokal tidak
 /// disentuh.
@@ -53,11 +54,15 @@ class _UpdateRequiredScreenState extends ConsumerState<UpdateRequiredScreen> {
                   title: AppTexts.updateTitle,
                   message: AppTexts.updateMessage,
                 ),
-                FilledButton(
-                  key: const Key('update_check_again'),
-                  onPressed: _checking ? null : _checkAgain,
-                  child: Text(
-                    _checking ? AppTexts.processing : AppTexts.updateCheckAgain,
+                TapShrink(
+                  child: FilledButton(
+                    key: const Key('update_check_again'),
+                    onPressed: _checking ? null : _checkAgain,
+                    child: Text(
+                      _checking
+                          ? AppTexts.processing
+                          : AppTexts.updateCheckAgain,
+                    ),
                   ),
                 ),
                 if (_stillRequired) ...<Widget>[

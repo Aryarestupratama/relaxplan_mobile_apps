@@ -37,42 +37,42 @@ class ProgressRing extends StatelessWidget {
       duration: RbMotion.resolve(context, RbMotion.slow),
       curve: RbMotion.appear,
       builder: (BuildContext context, double t, Widget? _) {
-    return Semantics(
-      container: true,
-      label: semanticsLabel,
-      excludeSemantics: true,
-      child: SizedBox(
-        width: RbSize.progressRing,
-        height: RbSize.progressRing,
-        child: Stack(
-          alignment: Alignment.center,
-          children: <Widget>[
-            SizedBox.expand(
-              child: CircularProgressIndicator(
-                value: t,
-                strokeWidth: RbSize.progressRingStroke,
-                backgroundColor: trackColor ?? colors.border,
-                color: colors.primary,
-              ),
-            ),
-            Padding(
-              padding: EdgeInsets.all(context.rbSpace.md),
-              // Persentase tetap muat saat teks sistem diperbesar.
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  '${t == target ? percent : (t * 100).round()}%',
-                  style: text.small.copyWith(
+        return Semantics(
+          container: true,
+          label: semanticsLabel,
+          excludeSemantics: true,
+          child: SizedBox(
+            width: RbSize.progressRing,
+            height: RbSize.progressRing,
+            child: Stack(
+              alignment: Alignment.center,
+              children: <Widget>[
+                SizedBox.expand(
+                  child: CircularProgressIndicator(
+                    value: t,
+                    strokeWidth: RbSize.progressRingStroke,
+                    backgroundColor: trackColor ?? colors.border,
                     color: colors.primary,
-                    fontWeight: FontWeight.w700,
                   ),
                 ),
-              ),
+                Padding(
+                  padding: EdgeInsets.all(context.rbSpace.md),
+                  // Persentase tetap muat saat teks sistem diperbesar.
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      '${t == target ? percent : (t * 100).round()}%',
+                      style: text.small.copyWith(
+                        color: colors.primary,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ),
-          ],
-        ),
-      ),
-    );
+          ),
+        );
       },
     );
   }

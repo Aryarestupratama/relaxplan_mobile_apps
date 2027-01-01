@@ -5,6 +5,7 @@ import 'package:relaxplan/features/settings/state/pomodoro_values.dart';
 import 'package:relaxplan/features/settings/state/settings_choices.dart';
 import 'package:relaxplan/shared/widgets/app_bottom_sheet.dart';
 import 'package:relaxplan/shared/widgets/stepper_row.dart';
+import 'package:relaxplan/shared/widgets/tap_shrink.dart';
 
 /// Sheet "Fokus dan jeda" (FR-P023: dapat diatur): empat nilai dengan
 /// tombol kurang dan tambah. Hasilnya dikembalikan lewat `Navigator.pop`
@@ -143,17 +144,19 @@ class _PomodoroBodyState extends State<_PomodoroBody> {
             ),
           ),
           SizedBox(height: space.md),
-          FilledButton(
-            key: const Key('pomodoro_save_button'),
-            onPressed: () => Navigator.of(context).pop(
-              PomodoroValues(
-                focusMinutes: _focus,
-                shortBreakMinutes: _short,
-                longBreakMinutes: _long,
-                cycles: _cycles,
+          TapShrink(
+            child: FilledButton(
+              key: const Key('pomodoro_save_button'),
+              onPressed: () => Navigator.of(context).pop(
+                PomodoroValues(
+                  focusMinutes: _focus,
+                  shortBreakMinutes: _short,
+                  longBreakMinutes: _long,
+                  cycles: _cycles,
+                ),
               ),
+              child: const Text(AppTexts.settingsFocusSave),
             ),
-            child: const Text(AppTexts.settingsFocusSave),
           ),
         ],
       ),

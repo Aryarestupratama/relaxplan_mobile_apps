@@ -4,6 +4,7 @@ import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
 import 'package:relaxplan/core/theme/rb_radius.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
+import 'package:relaxplan/shared/widgets/tap_shrink.dart';
 
 /// Keadaan kosong "Tugas hari ini" (SCR-P09, mockup 9): ikon tambah dalam
 /// lingkaran, pesan hangat, "Tambah tugas", dan "Bagi dengan AI".
@@ -62,10 +63,12 @@ class HomeEmptyView extends StatelessWidget {
             textAlign: TextAlign.center,
           ),
           SizedBox(height: space.lg),
-          FilledButton(
-            key: const Key('home_empty_add_button'),
-            onPressed: onAddTask,
-            child: const Text(AppTexts.addTask),
+          TapShrink(
+            child: FilledButton(
+              key: const Key('home_empty_add_button'),
+              onPressed: onAddTask,
+              child: const Text(AppTexts.addTask),
+            ),
           ),
           SizedBox(height: space.sm),
           TextButton(

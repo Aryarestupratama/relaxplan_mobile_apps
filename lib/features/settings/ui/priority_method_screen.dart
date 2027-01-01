@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:relaxplan/core/db/app_database.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
@@ -12,6 +13,7 @@ import 'package:relaxplan/features/settings/state/settings_choices.dart';
 import 'package:relaxplan/features/settings/state/settings_providers.dart';
 import 'package:relaxplan/features/tasks/data/task_values.dart';
 import 'package:relaxplan/shared/widgets/snack.dart';
+import 'package:relaxplan/shared/widgets/tap_shrink.dart';
 
 /// Cara menilai prioritas (FR-P040a, TASK-P132). Pilihan awal dari
 /// `settings.priority_method`; Simpan menyimpannya dan menyinkronkannya.
@@ -220,10 +222,12 @@ class _PriorityMethodScreenState extends ConsumerState<PriorityMethodScreen> {
               color: colors.card,
               child: Padding(
                 padding: EdgeInsets.all(space.screenPadding),
-                child: FilledButton(
-                  key: const Key('priority_method_save'),
-                  onPressed: _saving ? null : _save,
-                  child: const Text(AppTexts.priorityMethodSave),
+                child: TapShrink(
+                  child: FilledButton(
+                    key: const Key('priority_method_save'),
+                    onPressed: _saving ? null : _save,
+                    child: const Text(AppTexts.priorityMethodSave),
+                  ),
                 ),
               ),
             ),

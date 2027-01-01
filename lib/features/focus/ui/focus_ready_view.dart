@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
@@ -11,6 +12,7 @@ import 'package:relaxplan/features/focus/ui/focus_task_card.dart';
 import 'package:relaxplan/features/focus/ui/focus_task_picker.dart';
 import 'package:relaxplan/features/focus/ui/focus_timer_dial.dart';
 import 'package:relaxplan/shared/widgets/snack.dart';
+import 'package:relaxplan/shared/widgets/tap_shrink.dart';
 
 /// Fokus: siap mulai (SCR-P27, mockup 22). Hanya cincin timer, tugas
 /// opsional, urutan sesi, dan tombol mulai. Istirahat tidak dipilih di sini:
@@ -107,16 +109,18 @@ class _FocusReadyViewState extends ConsumerState<FocusReadyView> {
               ),
             ),
             SizedBox(height: space.md),
-            FilledButton(
-              key: const Key('focus_start_button'),
-              onPressed: _starting
-                  ? null
-                  : () => unawaited(_start(withTask: true)),
-              style: FilledButton.styleFrom(
-                elevation: 4,
-                shadowColor: colors.primary,
+            TapShrink(
+              child: FilledButton(
+                key: const Key('focus_start_button'),
+                onPressed: _starting
+                    ? null
+                    : () => unawaited(_start(withTask: true)),
+                style: FilledButton.styleFrom(
+                  elevation: 4,
+                  shadowColor: colors.primary,
+                ),
+                child: const Text(AppTexts.focusStart),
               ),
-              child: const Text(AppTexts.focusStart),
             ),
             if (_taskId != null)
               Center(

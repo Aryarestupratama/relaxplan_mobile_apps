@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:relaxplan/core/theme/rb_motion.dart';
-import 'package:relaxplan/shared/widgets/staggered.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
+import 'package:relaxplan/core/theme/rb_motion.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/shared/widgets/land_in.dart';
+import 'package:relaxplan/shared/widgets/staggered.dart';
+import 'package:relaxplan/shared/widgets/tap_shrink.dart';
 
 /// Keadaan kosong: ikon di lingkaran pastel, pesan hangat, dan satu aksi
 /// opsional (Design bagian 4). [icon] diberikan pemanggil.
@@ -75,7 +76,9 @@ class EmptyState extends StatelessWidget {
           Text(message, style: text.small, textAlign: TextAlign.center),
           if (label != null && onTap != null) ...<Widget>[
             SizedBox(height: space.xl),
-            FilledButton(onPressed: onTap, child: Text(label)),
+            TapShrink(
+              child: FilledButton(onPressed: onTap, child: Text(label)),
+            ),
           ],
         ],
       ),

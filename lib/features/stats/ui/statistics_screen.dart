@@ -374,18 +374,20 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
                           height: 88,
                           child: Align(
                             alignment: Alignment.bottomCenter,
-                            child: GrowBar(child: Container(
-                              width: space.md,
-                              height: i > today
-                                  ? space.lg
-                                  : 88 * stats.perDay[i] / top,
-                              decoration: BoxDecoration(
-                                color: i > today
-                                    ? colors.surfaceAlt
-                                    : colors.primary,
-                                borderRadius: RbRadius.input,
+                            child: GrowBar(
+                              child: Container(
+                                width: space.md,
+                                height: i > today
+                                    ? space.lg
+                                    : 88 * stats.perDay[i] / top,
+                                decoration: BoxDecoration(
+                                  color: i > today
+                                      ? colors.surfaceAlt
+                                      : colors.primary,
+                                  borderRadius: RbRadius.input,
+                                ),
                               ),
-                            )),
+                            ),
                           ),
                         ),
                         SizedBox(height: space.xs),

@@ -31,26 +31,29 @@ class ErrorAlert extends StatelessWidget {
       duration: RbMotion.normal,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-            Semantics(
-      liveRegion: true,
-      container: true,
-      child: Container(
-        padding: EdgeInsets.all(space.cardPadding),
-        decoration: BoxDecoration(
-          color: colors.surfaceAlt,
-          borderRadius: RbRadius.card,
+        Semantics(
+          liveRegion: true,
+          container: true,
+          child: Container(
+            padding: EdgeInsets.all(space.cardPadding),
+            decoration: BoxDecoration(
+              color: colors.surfaceAlt,
+              borderRadius: RbRadius.card,
+            ),
+            child: Row(
+              children: <Widget>[
+                Icon(icon, size: RbSize.icon, color: colors.primary),
+                SizedBox(width: space.md),
+                Expanded(child: Text(message, style: context.rbText.body)),
+                if (retry != null)
+                  TextButton(
+                    onPressed: retry,
+                    child: const Text(AppTexts.retry),
+                  ),
+              ],
+            ),
+          ),
         ),
-        child: Row(
-          children: <Widget>[
-            Icon(icon, size: RbSize.icon, color: colors.primary),
-            SizedBox(width: space.md),
-            Expanded(child: Text(message, style: context.rbText.body)),
-            if (retry != null)
-              TextButton(onPressed: retry, child: const Text(AppTexts.retry)),
-          ],
-        ),
-      ),
-    ),
       ],
     );
   }

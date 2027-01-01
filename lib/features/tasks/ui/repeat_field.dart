@@ -8,6 +8,7 @@ import 'package:relaxplan/core/time/floating_time.dart';
 import 'package:relaxplan/features/tasks/ui/task_labels.dart';
 import 'package:relaxplan/shared/widgets/app_chip.dart';
 import 'package:relaxplan/shared/widgets/stepper_row.dart';
+import 'package:relaxplan/shared/widgets/tap_shrink.dart';
 
 /// Isian "Ulangi" pada formulir tugas dan acara (FR-P056): frekuensi, hari
 /// (mingguan), dan akhir. Tampilan fungsional; desain final menunggu mockup.
@@ -182,12 +183,14 @@ class RepeatField extends StatelessWidget {
             ),
           ]),
           if (until != null)
-            OutlinedButton.icon(
-              key: const Key('repeat_until'),
-              onPressed: () => _pickUntil(context, current),
-              icon: const Icon(RbIcons.calendar),
-              label: Text(
-                TaskLabels.formDate(FloatingTime.formatDate(until), now: now),
+            TapShrink(
+              child: OutlinedButton.icon(
+                key: const Key('repeat_until'),
+                onPressed: () => _pickUntil(context, current),
+                icon: const Icon(RbIcons.calendar),
+                label: Text(
+                  TaskLabels.formDate(FloatingTime.formatDate(until), now: now),
+                ),
               ),
             )
           else if (count != null)
