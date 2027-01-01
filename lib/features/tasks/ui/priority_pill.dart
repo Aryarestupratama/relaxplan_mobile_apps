@@ -9,9 +9,12 @@ import 'package:relaxplan/features/tasks/ui/task_labels.dart';
 /// Pil prioritas berbendera (Eisenhower dan Kanban). Prioritas selalu
 /// ditulis, bukan hanya warna (RULE-P052).
 class PriorityPill extends StatelessWidget {
-  const PriorityPill({super.key, required this.priority});
+  const PriorityPill({super.key, required this.priority, this.filled = false});
 
   final int priority;
+
+  /// Latar abu tanpa garis (Eisenhower, Kanban, Daftar).
+  final bool filled;
 
   @override
   Widget build(BuildContext context) {
@@ -24,7 +27,8 @@ class PriorityPill extends StatelessWidget {
       child: Container(
         padding: EdgeInsets.symmetric(horizontal: space.sm, vertical: space.xs),
         decoration: BoxDecoration(
-          border: Border.all(color: colors.hairline),
+          color: filled ? colors.surfaceAlt : null,
+          border: filled ? null : Border.all(color: colors.hairline),
           borderRadius: RbRadius.pill,
         ),
         child: Row(

@@ -85,7 +85,7 @@ Future<void> _dragToChip(WidgetTester tester, String taskId, int status) async {
     find.byKey(Key('kanban_handle_$taskId')),
   );
   final TestGesture gesture = await tester.startGesture(start);
-  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 600));
   await gesture.moveBy(const Offset(0, -40));
   await tester.pump();
   await gesture.moveTo(
@@ -151,7 +151,7 @@ void main() {
   ) async {
     await pump(tester);
 
-    await tester.tap(find.byKey(const Key('kanban_handle_t2')));
+    await tester.longPress(find.byKey(const Key('kanban_handle_t2')));
     await tester.pumpAndSettle();
 
     expect(find.text(AppTexts.moveTaskTitle), findsOneWidget);

@@ -7,22 +7,24 @@ import 'package:relaxplan/core/router/app_routes.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
+import 'package:relaxplan/core/theme/rb_radius.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/core/time/day_clock.dart';
 import 'package:relaxplan/features/categories/state/category_providers.dart';
+import 'package:relaxplan/features/inbox/ui/inbox_bell_button.dart';
+import 'package:relaxplan/features/schedule/ui/search_action_button.dart';
 import 'package:relaxplan/features/settings/state/settings_providers.dart';
 import 'package:relaxplan/features/tasks/data/subtask_progress.dart';
+import 'package:relaxplan/features/tasks/data/task_values.dart';
 import 'package:relaxplan/features/tasks/state/task_list_model.dart';
 import 'package:relaxplan/features/tasks/state/task_providers.dart';
-import 'package:relaxplan/features/inbox/ui/inbox_bell_button.dart';
-import 'package:relaxplan/features/schedule/ui/schedule_search_field.dart';
-import 'package:relaxplan/features/tasks/data/task_values.dart';
 import 'package:relaxplan/features/tasks/ui/task_labels.dart';
 import 'package:relaxplan/features/tasks/ui/task_row.dart';
 import 'package:relaxplan/features/tasks/ui/task_screen_actions.dart';
 import 'package:relaxplan/shared/widgets/app_motion.dart';
 import 'package:relaxplan/shared/widgets/empty_state.dart';
 import 'package:relaxplan/shared/widgets/error_alert.dart';
+import 'package:relaxplan/shared/widgets/task_group_card.dart';
 
 /// Layar Tugas (SCR-P12, tampilan Daftar): tugas dikelompokkan menurut waktu,
 /// dengan filter kategori dan status (Selesai disembunyikan bawaannya). Mengetuk kartu membuka Detail tugas
@@ -72,7 +74,11 @@ class TasksScreen extends ConsumerWidget {
           header: true,
           child: Text(filter?.name ?? AppTexts.listTitle),
         ),
-        actions: <Widget>[...extraActions, const InboxBellButton()],
+        actions: <Widget>[
+          const SearchActionButton(),
+          ...extraActions,
+          const InboxBellButton(),
+        ],
       ),
       body: list.when(
         // Data lokal tampil seketika; tidak ada spinner penuh layar
@@ -190,16 +196,23 @@ class _TaskListState extends ConsumerState<_TaskList> {
 
     Widget chip(String label, String? id) {
       final bool selected = _categoryId == id;
-      return ChoiceChip(
-        key: Key('list_category_${id ?? 'all'}'),
-        label: Text(label),
-        selected: selected,
-        showCheckmark: false,
-        shape: const StadiumBorder(),
-        selectedColor: colors.softLavender,
-        backgroundColor: colors.card,
-        side: BorderSide(color: selected ? colors.primary : colors.hairline),
-        onSelected: (_) => setState(() => _categoryId = id),
+      return Padding(
+        padding: EdgeInsets.only(right: space.sm),
+        child: ChoiceChip(
+          key: Key('list_category_${id ?? 'all'}'),
+          label: Text(label),
+          labelStyle: text.small.copyWith(
+            color: selected ? colors.onPrimary : colors.text,
+            fontWeight: FontWeight.w600,
+          ),
+          selected: selected,
+          showCheckmark: false,
+          shape: const StadiumBorder(),
+          selectedColor: colors.primary,
+          backgroundColor: colors.surfaceAlt,
+          side: BorderSide.none,
+          onSelected: (_) => setState(() => _categoryId = id),
+        ),
       );
     }
 
@@ -213,29 +226,28 @@ class _TaskListState extends ConsumerState<_TaskList> {
       children: <Widget>[
         Row(
           children: <Widget>[
-            const Expanded(child: ScheduleSearchField()),
-            SizedBox(width: space.sm),
+            Expanded(
+              child: widget.showCategories
+                  ? SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(
+                        children: <Widget>[
+                          chip(AppTexts.homeCategoryAll, null),
+                          for (final Category c in categories.values)
+                            chip(c.name, c.id),
+                        ],
+                      ),
+                    )
+                  : const SizedBox.shrink(),
+            ),
             IconButton(
               key: const Key('list_status_filter'),
               tooltip: AppTexts.listFilterOpen,
-              style: IconButton.styleFrom(
-                side: BorderSide(color: colors.hairline),
-              ),
               onPressed: () => _openFilter(scoped),
-              icon: const Icon(RbIcons.more, size: RbSize.iconSmall),
+              icon: const Icon(RbIcons.filter, size: RbSize.iconSmall),
             ),
           ],
         ),
-        if (widget.showCategories) ...<Widget>[
-          SizedBox(height: space.md),
-          Wrap(
-            spacing: space.sm,
-            children: <Widget>[
-              chip(AppTexts.homeCategoryAll, null),
-              for (final Category c in categories.values) chip(c.name, c.id),
-            ],
-          ),
-        ],
         if (shown.isEmpty)
           Padding(
             padding: EdgeInsets.only(top: space.xl),
@@ -248,24 +260,28 @@ class _TaskListState extends ConsumerState<_TaskList> {
         for (final String name in order)
           if (shown.any((Task t) => group(t) == name)) ...<Widget>[
             Padding(
-              padding: EdgeInsets.only(top: space.lg),
+              padding: EdgeInsets.only(top: space.md, bottom: space.sm),
               child: Semantics(
                 header: true,
-                child: Text(name, style: text.small),
+                child: Text(name, style: text.caption),
               ),
             ),
-            for (final Task t in shown.where((Task t) => group(t) == name))
-              TaskRow(
-                task: t,
-                category: categories[t.categoryId],
-                clock: clock,
-                now: now,
-                subtaskProgress: progress[t.id],
-                rescheduleAtEnd: true,
-                onToggleDone: () => toggleTaskDone(context, ref, t),
-                onOpen: () => context.push(AppRoutes.taskDetailPath(t.id)),
-                onReschedule: () => openTaskForm(context, task: t),
-              ),
+            TaskGroupCard(
+              children: <Widget>[
+                for (final Task t in shown.where((Task t) => group(t) == name))
+                  TaskRow(
+                    task: t,
+                    category: categories[t.categoryId],
+                    clock: clock,
+                    now: now,
+                    subtaskProgress: progress[t.id],
+                    rescheduleAtEnd: true,
+                    onToggleDone: () => toggleTaskDone(context, ref, t),
+                    onOpen: () => context.push(AppRoutes.taskDetailPath(t.id)),
+                    onReschedule: () => openTaskForm(context, task: t),
+                  ),
+              ],
+            ),
           ],
       ],
     );
@@ -308,13 +324,23 @@ class _StatusFilterDialogState extends State<_StatusFilterDialog> {
       contentPadding: EdgeInsets.zero,
       controlAffinity: ListTileControlAffinity.leading,
       tristate: value == null,
+      activeColor: context.rbColors.primary,
+      checkboxShape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.all(Radius.circular(4)),
+      ),
       value: value,
-      title: Text(label, style: text.small),
+      title: Text(
+        label,
+        style: text.small.copyWith(color: context.rbColors.text),
+      ),
       secondary: count == null ? null : Text('$count', style: text.caption),
       onChanged: (_) => setState(onTap),
     );
 
     return Dialog(
+      backgroundColor: context.rbColors.card,
+      elevation: 0,
+      shape: const RoundedRectangleBorder(borderRadius: RbRadius.bubble),
       alignment: Alignment.topRight,
       insetPadding: EdgeInsets.fromLTRB(
         space.screenPadding,

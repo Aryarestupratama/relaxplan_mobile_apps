@@ -9,32 +9,33 @@ import 'package:relaxplan/core/router/app_routes.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
-import 'package:relaxplan/core/theme/rb_radius.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/features/categories/state/category_providers.dart';
 import 'package:relaxplan/features/eisenhower/state/assessment_actions.dart';
 import 'package:relaxplan/features/eisenhower/state/quadrant.dart';
-import 'package:relaxplan/features/eisenhower/ui/move_quadrant_sheet.dart';
 import 'package:relaxplan/features/eisenhower/ui/importance_sheet.dart';
+import 'package:relaxplan/features/eisenhower/ui/move_quadrant_sheet.dart';
+import 'package:relaxplan/features/inbox/ui/inbox_bell_button.dart';
 import 'package:relaxplan/features/schedule/state/schedule_view.dart';
 import 'package:relaxplan/features/schedule/state/view_option.dart';
+import 'package:relaxplan/features/schedule/ui/search_action_button.dart';
 import 'package:relaxplan/features/schedule/ui/view_picker_button.dart';
 import 'package:relaxplan/features/settings/state/settings_providers.dart';
 import 'package:relaxplan/features/tasks/data/task_draft.dart';
 import 'package:relaxplan/features/tasks/data/task_values.dart';
 import 'package:relaxplan/features/tasks/state/task_providers.dart';
-import 'package:relaxplan/features/inbox/ui/inbox_bell_button.dart';
-import 'package:relaxplan/features/schedule/ui/schedule_search_field.dart';
 import 'package:relaxplan/features/tasks/ui/task_row.dart';
 import 'package:relaxplan/features/tasks/ui/task_screen_actions.dart';
+import 'package:relaxplan/shared/widgets/hold_to_drag.dart';
 import 'package:relaxplan/shared/widgets/snack.dart';
 import 'package:relaxplan/shared/widgets/surface_card.dart';
+import 'package:relaxplan/shared/widgets/task_group_card.dart';
 
 /// Tampilan Eisenhower (mockup 29): peta mini empat kuadran dan satu kuadran
-/// per halaman. Kartu dipindah dengan menyeret ikon pegangan ke kartu kuadran
-/// tujuan di peta mini, atau mengetuk pegangan untuk sheet "Pindahkan tugas"
-/// sebagai alternatif (FR-P040b, TASK-P133). Memindah menyimpan penilaian dan
-/// prioritas turunan, bukan tenggat.
+/// per halaman. Baris dipindah dengan tekan lama lalu seret ke kartu kuadran,
+/// atau tekan lama lalu lepas untuk sheet "Pindahkan tugas" (FR-P040b,
+/// TASK-P133). Memindah menyimpan penilaian dan prioritas turunan, bukan
+/// tenggat.
 class EisenhowerScreen extends ConsumerStatefulWidget {
   const EisenhowerScreen({super.key});
 
@@ -45,8 +46,6 @@ class EisenhowerScreen extends ConsumerStatefulWidget {
 class _EisenhowerScreenState extends ConsumerState<EisenhowerScreen> {
   final PageController _pages = PageController();
   int _index = 0;
-
-  static const double _feedbackWidth = 220;
 
   @override
   void dispose() {
@@ -124,9 +123,10 @@ class _EisenhowerScreenState extends ConsumerState<EisenhowerScreen> {
                 selected: q == current,
                 child: SurfaceCard(
                   key: Key('quadrant_${q.name}'),
+                  color: tint[q],
                   borderColor: candidates.isNotEmpty || q == current
                       ? colors.primary
-                      : colors.hairline,
+                      : tint[q],
                   padding: EdgeInsets.all(space.md),
                   onTap: () => _pages.animateToPage(
                     q.index,
@@ -138,23 +138,12 @@ class _EisenhowerScreenState extends ConsumerState<EisenhowerScreen> {
                     children: <Widget>[
                       Row(
                         children: <Widget>[
-                          Container(
-                            padding: EdgeInsets.all(space.xs + 2),
-                            decoration: BoxDecoration(
-                              color: tint[q],
-                              borderRadius: RbRadius.input,
-                            ),
-                            child: Icon(_icon(q), size: RbSize.iconSmall),
-                          ),
+                          Icon(_icon(q), size: RbSize.iconSmall),
                           const Spacer(),
-                          if (q == current) ...<Widget>[
-                            const Icon(RbIcons.check, size: RbSize.iconStatus),
-                            SizedBox(width: space.sm),
-                          ],
                           Text('${groups[q]!.length}', style: text.h3),
                         ],
                       ),
-                      SizedBox(height: space.xs),
+                      SizedBox(height: space.sm),
                       Text(
                         q == Quadrant.quick
                             ? AppTexts.quadrantQuickCard
@@ -175,28 +164,24 @@ class _EisenhowerScreenState extends ConsumerState<EisenhowerScreen> {
       ),
     );
 
-    Widget row(Task t) => TaskRow(
+    Widget row(Task t) => HoldToDrag(
+      key: Key('eisenhower_handle_${t.id}'),
       task: t,
-      category: categories[t.categoryId],
-      clock: clock,
-      now: now,
-      onToggleDone: () => toggleTaskDone(context, ref, t),
-      onOpen: () => context.push(AppRoutes.taskDetailPath(t.id)),
-      onReschedule: () => openTaskForm(context, task: t),
-      handle: Draggable<Task>(
-        data: t,
-        dragAnchorStrategy: (_, _, _) => Offset(_feedbackWidth / 2, 24),
-        feedback: _DragFeedback(title: t.title),
-        child: IconButton(
-          key: Key('eisenhower_handle_${t.id}'),
-          tooltip: AppTexts.quadrantMove(t.title),
-          onPressed: () => _move(
-            t,
-            quadrantOf(t, clock: clock, now: now),
-            categories[t.categoryId],
-          ),
-          icon: const Icon(RbIcons.dragHandle, size: RbSize.iconSmall),
-        ),
+      actionLabel: AppTexts.quadrantMove(t.title),
+      onHold: () => _move(
+        t,
+        quadrantOf(t, clock: clock, now: now),
+        categories[t.categoryId],
+      ),
+      child: TaskRow(
+        task: t,
+        category: categories[t.categoryId],
+        clock: clock,
+        now: now,
+        rescheduleAtEnd: true,
+        onToggleDone: () => toggleTaskDone(context, ref, t),
+        onOpen: () => context.push(AppRoutes.taskDetailPath(t.id)),
+        onReschedule: () => openTaskForm(context, task: t),
       ),
     );
 
@@ -211,7 +196,11 @@ class _EisenhowerScreenState extends ConsumerState<EisenhowerScreen> {
           space.xxxl,
         ),
         children: <Widget>[
-          for (final Task t in tasks) row(t),
+          if (tasks.isNotEmpty)
+            TaskGroupCard(
+              children: <Widget>[for (final Task t in tasks) row(t)],
+            ),
+          SizedBox(height: space.sm),
           TextButton.icon(
             onPressed: () => openTaskForm(
               context,
@@ -239,6 +228,7 @@ class _EisenhowerScreenState extends ConsumerState<EisenhowerScreen> {
         centerTitle: false,
         title: const Text(AppTexts.eisenhowerTitle),
         actions: const <Widget>[
+          SearchActionButton(),
           ViewPickerButton(
             current: ScheduleView.week,
             highlight: ViewOption.eisenhower,
@@ -254,8 +244,6 @@ class _EisenhowerScreenState extends ConsumerState<EisenhowerScreen> {
               padding: EdgeInsets.symmetric(horizontal: space.screenPadding),
               child: Column(
                 children: <Widget>[
-                  const ScheduleSearchField(),
-                  SizedBox(height: space.md),
                   IntrinsicHeight(
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -275,40 +263,19 @@ class _EisenhowerScreenState extends ConsumerState<EisenhowerScreen> {
                     ),
                   ),
                   SizedBox(height: space.md),
-                  Row(
-                    children: <Widget>[
-                      Expanded(
-                        child: Semantics(
-                          header: true,
-                          liveRegion: true,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: <Widget>[
-                              Text(_name(current), style: text.h2),
-                              Text(_hint(current), style: text.small),
-                            ],
-                          ),
-                        ),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: Semantics(
+                      header: true,
+                      liveRegion: true,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Text(_name(current), style: text.h3),
+                          Text(_hint(current), style: text.caption),
+                        ],
                       ),
-                      ExcludeSemantics(
-                        child: Row(
-                          children: <Widget>[
-                            for (final Quadrant q in Quadrant.values)
-                              Container(
-                                width: q == current ? space.lg : space.sm,
-                                height: space.sm,
-                                margin: EdgeInsets.only(left: space.sm / 2),
-                                decoration: BoxDecoration(
-                                  color: q == current
-                                      ? colors.primary
-                                      : colors.border,
-                                  borderRadius: BorderRadius.circular(space.sm),
-                                ),
-                              ),
-                          ],
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
                   SizedBox(height: space.md),
                 ],
@@ -324,31 +291,6 @@ class _EisenhowerScreenState extends ConsumerState<EisenhowerScreen> {
               ),
             ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-/// Kartu kecil yang mengikuti jari saat seret (hanya judul tugas).
-class _DragFeedback extends StatelessWidget {
-  const _DragFeedback({required this.title});
-
-  final String title;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: Colors.transparent,
-      child: SizedBox(
-        width: _EisenhowerScreenState._feedbackWidth,
-        child: SurfaceCard(
-          child: Text(
-            title,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: context.rbText.h3,
-          ),
         ),
       ),
     );

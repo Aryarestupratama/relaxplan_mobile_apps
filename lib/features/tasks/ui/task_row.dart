@@ -11,7 +11,7 @@ import 'package:relaxplan/features/tasks/ui/priority_pill.dart';
 import 'package:relaxplan/features/tasks/ui/task_checkbox.dart';
 import 'package:relaxplan/features/tasks/ui/task_labels.dart';
 
-/// Baris tugas datar (Daftar dan Eisenhower): judul dan pil prioritas, lalu
+/// Baris tugas di dalam kartu (Daftar dan Eisenhower): judul dan pil prioritas, lalu
 /// waktu, kategori, dan "Geser" untuk tugas terlambat.
 class TaskRow extends StatelessWidget {
   const TaskRow({
@@ -100,18 +100,16 @@ class TaskRow extends StatelessWidget {
               child: const Text(AppTexts.homeReschedule),
             ),
           );
-    final Widget priority = PriorityPill(priority: task.priority);
+    final Widget priority = PriorityPill(priority: task.priority, filled: true);
     // Teks besar: pil turun ke bawah judul agar judul tidak menyempit.
     final bool stack = MediaQuery.textScalerOf(context).scale(16) >= 24;
 
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        border: Border(bottom: BorderSide(color: colors.hairline)),
-      ),
+    return Material(
+      type: MaterialType.transparency,
       child: InkWell(
         onTap: onOpen,
         child: Padding(
-          padding: EdgeInsets.symmetric(vertical: space.sm),
+          padding: EdgeInsets.fromLTRB(space.xs, space.xs, space.md, space.xs),
           child: Row(
             children: <Widget>[
               Expanded(

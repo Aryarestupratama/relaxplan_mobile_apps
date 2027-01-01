@@ -115,7 +115,7 @@ void main() {
       find.byKey(const Key('eisenhower_handle_t1')),
     );
     final TestGesture gesture = await tester.startGesture(start);
-    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
     await gesture.moveBy(const Offset(0, -40));
     await tester.pump();
     await gesture.moveTo(
@@ -141,7 +141,7 @@ void main() {
       find.byKey(const Key('eisenhower_handle_t1')),
     );
     final TestGesture gesture = await tester.startGesture(start);
-    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
     await gesture.moveBy(const Offset(0, -40));
     await tester.pump();
     await gesture.moveTo(
@@ -157,7 +157,7 @@ void main() {
   testWidgets('sheet Pindahkan tugas memindah kuadran', (tester) async {
     final _FakeAssessment actions = await pump(tester);
 
-    await tester.tap(find.byKey(const Key('eisenhower_handle_t1')));
+    await tester.longPress(find.byKey(const Key('eisenhower_handle_t1')));
     await tester.pumpAndSettle();
     expect(find.text(AppTexts.moveTaskTitle), findsOneWidget);
     expect(find.text(AppTexts.quadrantMoveNote), findsOneWidget);
@@ -173,7 +173,7 @@ void main() {
   testWidgets('sheet tanpa perubahan tidak menyimpan', (tester) async {
     final _FakeAssessment actions = await pump(tester);
 
-    await tester.tap(find.byKey(const Key('eisenhower_handle_t1')));
+    await tester.longPress(find.byKey(const Key('eisenhower_handle_t1')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('move_confirm')));
     await tester.pumpAndSettle();
