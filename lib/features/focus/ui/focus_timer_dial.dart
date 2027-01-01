@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_motion.dart';
+import 'package:relaxplan/core/theme/rb_shadow.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/features/focus/ui/focus_labels.dart';
 
@@ -23,7 +24,11 @@ class FocusTimerDial extends StatelessWidget {
     this.depleting = false,
     this.track,
     this.compact = false,
+    this.plate = false,
   });
+
+  /// Cakram putih berbayang di belakang cincin (siap mulai dan berjalan).
+  final bool plate;
 
   final Duration remaining;
   final int plannedSeconds;
@@ -60,7 +65,7 @@ class FocusTimerDial extends StatelessWidget {
     final Widget? extra = footer;
     final String? note = caption;
 
-    final Widget dial = SizedBox(
+    final Widget ring = SizedBox(
       width: compact ? RbSize.focusDialCompact : RbSize.focusDial,
       height: compact ? RbSize.focusDialCompact : RbSize.focusDial,
       child: Stack(
@@ -118,6 +123,20 @@ class FocusTimerDial extends StatelessWidget {
         ],
       ),
     );
+
+    final Widget dial = plate
+        ? DecoratedBox(
+            decoration: BoxDecoration(
+              color: colors.card,
+              shape: BoxShape.circle,
+              boxShadow: RbShadow.panel(colors),
+            ),
+            child: Padding(
+              padding: EdgeInsets.all(context.rbSpace.md),
+              child: ring,
+            ),
+          )
+        : ring;
 
     // Dengan footer ada kontrol di dalam cincin, jadi cincin tidak dijadikan
     // satu teks semantik agar kontrolnya tetap dapat dijangkau pembaca layar.

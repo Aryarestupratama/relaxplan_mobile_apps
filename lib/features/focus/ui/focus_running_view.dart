@@ -20,7 +20,7 @@ import 'package:relaxplan/shared/widgets/countdown_builder.dart';
 /// Fokus: timer berjalan (SCR-P28, mockup 23). Sisa waktu dihitung dari cap
 /// waktu mulai dan jam sistem (RULE-P075). Cincin berisi "Fokus", judul tugas
 /// dan rencananya di bawahnya, serta tombol "Detail tugas" (mockup 24) bila
-/// sesi terikat tugas. Layar bersih tanpa bar; keluar lewat tombol kembali (dialog, mockup 25);
+/// sesi terikat tugas. Tanpa bar; keluar lewat tombol X atau kembali (dialog, mockup 25);
 /// sesi yang waktunya habis dicatat otomatis begitu layar melihatnya.
 class FocusRunningView extends ConsumerStatefulWidget {
   const FocusRunningView({super.key, required this.session});
@@ -72,9 +72,19 @@ class _FocusRunningViewState extends ConsumerState<FocusRunningView> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
+            // Sama dengan tombol kembali: dialog keluar (lihat FocusScreen).
+            Align(
+              alignment: Alignment.centerLeft,
+              child: IconButton(
+                key: const Key('focus_exit_button'),
+                tooltip: AppTexts.close,
+                onPressed: () => Navigator.of(context).maybePop(),
+                icon: Icon(RbIcons.close, color: colors.primary),
+              ),
+            ),
             Expanded(
               child: Align(
-                alignment: _detailOpen ? Alignment.topCenter : Alignment.center,
+                alignment: Alignment.topCenter,
                 child: SingleChildScrollView(
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
@@ -94,10 +104,10 @@ class _FocusRunningViewState extends ConsumerState<FocusRunningView> {
                           // Cincin bernapas pelan = loop tak hingga ke-2.
                           return Breathing(
                             child: FocusTimerDial(
+                              plate: true,
                               remaining: remaining,
                               plannedSeconds: session.plannedSeconds,
                               caption: AppTexts.focusRingCaption,
-                              showKnob: true,
                               track: colors.soft,
                               compact: _detailOpen,
                             ),

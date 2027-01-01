@@ -83,8 +83,10 @@ class _FocusReadyViewState extends ConsumerState<FocusReadyView> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
+                    SizedBox(height: space.sm),
                     Center(
                       child: FocusTimerDial(
+                        plate: true,
                         remaining: Duration(minutes: minutes),
                         plannedSeconds: minutes * Duration.secondsPerMinute,
                         fullRing: true,
@@ -110,6 +112,10 @@ class _FocusReadyViewState extends ConsumerState<FocusReadyView> {
               onPressed: _starting
                   ? null
                   : () => unawaited(_start(withTask: true)),
+              style: FilledButton.styleFrom(
+                elevation: 4,
+                shadowColor: colors.primary,
+              ),
               child: const Text(AppTexts.focusStart),
             ),
             if (_taskId != null)

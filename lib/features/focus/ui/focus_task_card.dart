@@ -3,11 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:relaxplan/core/db/app_database.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
-import 'package:relaxplan/core/theme/rb_size.dart';
+import 'package:relaxplan/core/theme/rb_radius.dart';
+import 'package:relaxplan/core/theme/rb_shadow.dart';
 import 'package:relaxplan/features/planner/state/plan_title_provider.dart';
 import 'package:relaxplan/features/tasks/state/task_providers.dart';
 
-/// Tugas yang diikat ke sesi fokus (FR-P023, opsional; mockup 22): judul,
+/// Tugas yang diikat ke sesi fokus (FR-P023, opsional; mockup 22) dalam kartu putih: judul,
 /// judul rencana AI bila ada, dan "Ganti" tebal di kanan. Bila [onPick] ada,
 /// baris ini dapat memilih atau mengganti tugas (layar siap mulai); tanpa itu
 /// baris tersembunyi bila tidak ada tugas. Tugas yang sudah dihapus dianggap
@@ -55,38 +56,38 @@ class FocusTaskCard extends ConsumerWidget {
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
           ),
-        if (pick != null && stacked) _pickButton(task, pick),
+        if (pick != null && stacked) _pickButton(context, task, pick),
       ],
     );
 
-    // Tanpa kartu: cukup dibatasi garis tipis atas dan bawah (mockup 22).
-    final BorderSide line = BorderSide(
-      color: colors.hairline,
-      width: RbSize.borderWidth,
-    );
-    return DecoratedBox(
+    return Container(
       decoration: BoxDecoration(
-        border: Border(top: line, bottom: line),
+        color: colors.card,
+        borderRadius: RbRadius.group,
+        boxShadow: RbShadow.card(colors),
       ),
-      child: Padding(
-        padding: EdgeInsets.symmetric(vertical: space.sm),
-        child: Row(
-          children: <Widget>[
-            Expanded(child: details),
-            if (pick != null && !stacked) ...<Widget>[
-              SizedBox(width: space.sm),
-              _pickButton(task, pick),
-            ],
+      padding: EdgeInsets.symmetric(horizontal: space.lg, vertical: space.md),
+      child: Row(
+        children: <Widget>[
+          Expanded(child: details),
+          if (pick != null && !stacked) ...<Widget>[
+            SizedBox(width: space.sm),
+            _pickButton(context, task, pick),
           ],
-        ),
+        ],
       ),
     );
   }
 }
 
-Widget _pickButton(Task? task, VoidCallback pick) {
+Widget _pickButton(BuildContext context, Task? task, VoidCallback pick) {
   return TextButton(
     key: const Key('focus_pick_task_button'),
+    style: TextButton.styleFrom(
+      backgroundColor: context.rbColors.surfaceAlt,
+      foregroundColor: context.rbColors.primary,
+      shape: const StadiumBorder(),
+    ),
     onPressed: pick,
     child: Text(
       task == null ? AppTexts.focusPickTask : AppTexts.focusSwapTask,
