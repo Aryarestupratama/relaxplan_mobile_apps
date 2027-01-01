@@ -142,29 +142,45 @@ class _TaskNoteSheetState extends ConsumerState<_TaskNoteSheet> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          TextField(
-            key: const Key('task_note_field'),
-            controller: _controller,
-            minLines: 5,
-            maxLines: 8,
-            keyboardType: TextInputType.multiline,
-            maxLength: AppConstants.fallbackDescriptionMaxChars,
-            buildCounter:
-                (
-                  _, {
-                  required int currentLength,
-                  required bool isFocused,
-                  required int? maxLength,
-                }) => Text(
-                  AppTexts.noteCounter(currentLength, maxLength ?? 0),
-                  style: text.caption,
+          DecoratedBox(
+            decoration: BoxDecoration(
+              color: colors.surfaceAlt,
+              borderRadius: RbRadius.card,
+            ),
+            child: Padding(
+              padding: EdgeInsets.all(space.md),
+              child: TextField(
+                key: const Key('task_note_field'),
+                controller: _controller,
+                minLines: 5,
+                maxLines: 8,
+                keyboardType: TextInputType.multiline,
+                maxLength: AppConstants.fallbackDescriptionMaxChars,
+                buildCounter:
+                    (
+                      _, {
+                      required int currentLength,
+                      required bool isFocused,
+                      required int? maxLength,
+                    }) => Text(
+                      AppTexts.noteCounter(currentLength, maxLength ?? 0),
+                      style: text.caption,
+                    ),
+                style: text.small.copyWith(color: colors.text),
+                decoration: InputDecoration(
+                  hintText: AppTexts.noteSheetFieldHint,
+                  hintStyle: text.small.copyWith(color: colors.textMuted),
+                  hintMaxLines: 3,
+                  filled: false,
+                  contentPadding: EdgeInsets.zero,
+                  border: InputBorder.none,
+                  enabledBorder: InputBorder.none,
+                  focusedBorder: InputBorder.none,
                 ),
-            decoration: const InputDecoration(
-              hintText: AppTexts.noteSheetFieldHint,
+              ),
             ),
           ),
           SizedBox(height: space.sm),
-          Divider(height: 1, color: colors.hairline),
           _ActionRow(
             key: const Key('task_note_attach'),
             icon: RbIcons.attachment,
@@ -172,7 +188,6 @@ class _TaskNoteSheetState extends ConsumerState<_TaskNoteSheet> {
             trailing: RbIcons.add,
             onTap: _openAttachments,
           ),
-          Divider(height: 1, color: colors.hairline),
           for (final Attachment a in widget.savedAttachments)
             if (!_attachments.removedIds.contains(a.id))
               _FileRow(
@@ -192,6 +207,7 @@ class _TaskNoteSheetState extends ConsumerState<_TaskNoteSheet> {
                 staged: <StagedAttachment>[..._attachments.staged]..removeAt(i),
               ),
             ),
+          SizedBox(height: space.sm),
           _ActionRow(
             key: const Key('task_note_link_notes'),
             icon: RbIcons.noteLink,
@@ -200,9 +216,9 @@ class _TaskNoteSheetState extends ConsumerState<_TaskNoteSheet> {
                 : AppTexts.noteLinkedLabel,
             value: linked.isEmpty ? null : linked,
             trailing: RbIcons.chevronRight,
+            highlighted: linked.isNotEmpty,
             onTap: _openLinks,
           ),
-          Divider(height: 1, color: colors.hairline),
         ],
       ),
     );
@@ -218,7 +234,11 @@ class _ActionRow extends StatelessWidget {
     this.value,
     required this.trailing,
     required this.onTap,
+    this.highlighted = false,
   });
+
+  /// Kotak ikon lavender saat sudah tertaut.
+  final bool highlighted;
 
   final IconData icon;
   final String label;
@@ -232,36 +252,62 @@ class _ActionRow extends StatelessWidget {
     final text = context.rbText;
     final space = context.rbSpace;
 
+    final TextStyle strong = text.small.copyWith(
+      color: colors.text,
+      fontWeight: FontWeight.w600,
+    );
+
     return Semantics(
       button: true,
-      child: InkWell(
-        onTap: onTap,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: RbSize.touchTarget),
-          child: Padding(
-            padding: EdgeInsets.symmetric(vertical: space.sm),
-            child: Row(
-              children: <Widget>[
-                Icon(icon, color: colors.primary),
-                SizedBox(width: space.md),
-                Expanded(
-                  child: value == null
-                      ? Text(label, style: text.button)
-                      : Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: <Widget>[
-                            Text(label, style: text.caption),
-                            Text(
-                              value!,
-                              style: text.button,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ],
-                        ),
-                ),
-                Icon(trailing, color: colors.textSecondary),
-              ],
+      child: Material(
+        color: colors.surfaceAlt,
+        borderRadius: RbRadius.card,
+        child: InkWell(
+          borderRadius: RbRadius.card,
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: RbSize.touchTarget),
+            child: Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: space.md,
+                vertical: space.sm,
+              ),
+              child: Row(
+                children: <Widget>[
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: highlighted ? colors.soft : colors.card,
+                      borderRadius: RbRadius.input,
+                    ),
+                    child: SizedBox.square(
+                      dimension: RbSize.chipHeight,
+                      child: Icon(
+                        icon,
+                        size: RbSize.iconStatus,
+                        color: colors.primary,
+                      ),
+                    ),
+                  ),
+                  SizedBox(width: space.md),
+                  Expanded(
+                    child: value == null
+                        ? Text(label, style: strong)
+                        : Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: <Widget>[
+                              Text(label, style: text.caption),
+                              Text(
+                                value!,
+                                style: strong,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ],
+                          ),
+                  ),
+                  Icon(trailing, size: RbSize.iconSmall, color: colors.primary),
+                ],
+              ),
             ),
           ),
         ),

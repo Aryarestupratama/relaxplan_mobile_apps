@@ -3,6 +3,7 @@ import 'package:relaxplan/core/config/app_constants.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
+import 'package:relaxplan/core/theme/rb_radius.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/features/tasks/ui/task_labels.dart';
 import 'package:relaxplan/features/tasks/ui/task_sub_sheet.dart';
@@ -58,14 +59,6 @@ class _TaskEstimateSheet extends StatefulWidget {
 
 class _TaskEstimateSheetState extends State<_TaskEstimateSheet> {
   late int? _minutes = widget.initialMinutes;
-  final ScrollController _quickScroll = ScrollController();
-
-  @override
-  void dispose() {
-    _quickScroll.dispose();
-    super.dispose();
-  }
-
   void _done() => Navigator.of(context).pop(TaskEstimateResult(_minutes));
 
   void _more() {
@@ -106,112 +99,113 @@ class _TaskEstimateSheetState extends State<_TaskEstimateSheet> {
     final bool canMore =
         minutes == null || minutes < AppConstants.estimateMaxMinutes;
 
+    final ButtonStyle round = IconButton.styleFrom(
+      backgroundColor: colors.card,
+      disabledBackgroundColor: colors.card,
+      foregroundColor: colors.primary,
+    );
+
     return TaskSubSheetScaffold(
       title: AppTexts.estimateSheetTitle,
       onDone: _done,
       backKey: const Key('task_estimate_back'),
       doneKey: const Key('task_estimate_done'),
+      footerDivider: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: <Widget>[
-              IconButton.outlined(
-                key: const Key('task_estimate_less'),
-                tooltip: AppTexts.estimateLess,
-                constraints: const BoxConstraints(
-                  minWidth: RbSize.touchTarget,
-                  minHeight: RbSize.touchTarget,
-                ),
-                onPressed: canLess ? _less : null,
-                icon: const Icon(RbIcons.minus),
+          DecoratedBox(
+            decoration: BoxDecoration(
+              color: colors.surfaceAlt,
+              borderRadius: RbRadius.group,
+            ),
+            child: Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: space.xl,
+                vertical: space.lg,
               ),
-              Expanded(
-                child: Semantics(
-                  liveRegion: true,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: <Widget>[
-                      Text(
-                        minutes == null
-                            ? AppTexts.estimateUnset
-                            : TaskLabels.estimate(minutes),
-                        key: const Key('task_estimate_value'),
-                        style: text.h1,
-                        textAlign: TextAlign.center,
-                      ),
-                      if (minutes != null) ...<Widget>[
-                        Text(
-                          AppTexts.estimateEquals(minutes),
-                          style: text.caption,
-                          textAlign: TextAlign.center,
-                        ),
-                        // FR-P023a: dibulatkan ke atas.
-                        Text(
-                          AppTexts.estimatePomodoro(
-                            (minutes / widget.focusMinutes).ceil(),
-                          ),
-                          key: const Key('task_estimate_pomodoro'),
-                          style: text.caption,
-                          textAlign: TextAlign.center,
-                        ),
-                      ],
-                    ],
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: <Widget>[
+                  IconButton(
+                    style: round,
+                    key: const Key('task_estimate_less'),
+                    tooltip: AppTexts.estimateLess,
+                    constraints: const BoxConstraints(
+                      minWidth: RbSize.touchTarget,
+                      minHeight: RbSize.touchTarget,
+                    ),
+                    onPressed: canLess ? _less : null,
+                    icon: const Icon(RbIcons.minus),
                   ),
-                ),
-              ),
-              IconButton.outlined(
-                key: const Key('task_estimate_more'),
-                tooltip: AppTexts.estimateMore,
-                constraints: const BoxConstraints(
-                  minWidth: RbSize.touchTarget,
-                  minHeight: RbSize.touchTarget,
-                ),
-                onPressed: canMore ? _more : null,
-                icon: const Icon(RbIcons.add),
-              ),
-            ],
-          ),
-          SizedBox(height: space.lg),
-          Row(
-            children: <Widget>[
-              Expanded(
-                child: SingleChildScrollView(
-                  controller: _quickScroll,
-                  scrollDirection: Axis.horizontal,
-                  child: Row(
-                    children: <Widget>[
-                      for (final int option in TaskEstimateOptions.quick)
-                        Padding(
-                          padding: EdgeInsets.only(right: space.sm),
-                          // Mengetuk pilihan yang aktif melepas estimasi.
-                          child: ChoiceChip(
-                            key: Key('task_estimate_quick_$option'),
-                            label: Text(TaskEstimateOptions.quickLabel(option)),
-                            shape: const StadiumBorder(),
-                            selected: minutes == option,
-                            showCheckmark: true,
-                            materialTapTargetSize: MaterialTapTargetSize.padded,
-                            onSelected: (_) => setState(
-                              () =>
-                                  _minutes = minutes == option ? null : option,
+                  Expanded(
+                    child: Semantics(
+                      liveRegion: true,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          Text(
+                            minutes == null
+                                ? AppTexts.estimateUnset
+                                : TaskLabels.estimate(minutes),
+                            key: const Key('task_estimate_value'),
+                            style: text.h1.copyWith(color: colors.text),
+                            textAlign: TextAlign.center,
+                          ),
+                          if (minutes != null) ...<Widget>[
+                            Text(
+                              AppTexts.estimateEquals(minutes),
+                              style: text.caption,
+                              textAlign: TextAlign.center,
                             ),
-                          ),
-                        ),
-                    ],
+                            // FR-P023a: dibulatkan ke atas.
+                            Text(
+                              AppTexts.estimatePomodoro(
+                                (minutes / widget.focusMinutes).ceil(),
+                              ),
+                              key: const Key('task_estimate_pomodoro'),
+                              style: text.caption,
+                              textAlign: TextAlign.center,
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    style: round,
+                    key: const Key('task_estimate_more'),
+                    tooltip: AppTexts.estimateMore,
+                    constraints: const BoxConstraints(
+                      minWidth: RbSize.touchTarget,
+                      minHeight: RbSize.touchTarget,
+                    ),
+                    onPressed: canMore ? _more : null,
+                    icon: const Icon(RbIcons.add),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          SizedBox(height: space.md),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              for (final (int i, int option)
+                  in TaskEstimateOptions.quick.indexed) ...<Widget>[
+                if (i > 0) SizedBox(width: space.sm),
+                Expanded(
+                  // Mengetuk pilihan yang aktif melepas estimasi.
+                  child: _QuickChip(
+                    key: Key('task_estimate_quick_$option'),
+                    label: TaskEstimateOptions.quickLabel(option),
+                    selected: minutes == option,
+                    onTap: () => setState(
+                      () => _minutes = minutes == option ? null : option,
+                    ),
                   ),
                 ),
-              ),
-              IconButton(
-                tooltip: AppTexts.estimateQuickTitle,
-                onPressed: () {
-                  if (_quickScroll.hasClients) {
-                    _quickScroll.jumpTo(_quickScroll.position.maxScrollExtent);
-                  }
-                },
-                icon: Icon(RbIcons.chevronRight, color: colors.primary),
-              ),
+              ],
             ],
           ),
           SizedBox(height: space.md),
@@ -222,6 +216,54 @@ class _TaskEstimateSheetState extends State<_TaskEstimateSheet> {
             textAlign: TextAlign.center,
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Pilihan cepat berbentuk pil; terpilih berwarna `primary`.
+class _QuickChip extends StatelessWidget {
+  const _QuickChip({
+    super.key,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.rbColors;
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: Material(
+        color: selected ? colors.primary : colors.surfaceAlt,
+        borderRadius: RbRadius.pill,
+        child: InkWell(
+          borderRadius: RbRadius.pill,
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: RbSize.touchTarget),
+            child: Center(
+              heightFactor: 1,
+              child: Padding(
+                padding: EdgeInsets.all(context.rbSpace.xs),
+                child: Text(
+                  label,
+                  style: context.rbText.caption.copyWith(
+                    color: selected ? colors.onPrimary : colors.text,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }
