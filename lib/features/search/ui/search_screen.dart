@@ -4,21 +4,22 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:relaxplan/core/config/app_constants.dart';
 import 'package:relaxplan/core/router/app_routes.dart';
-import 'package:relaxplan/features/tasks/data/task_draft.dart';
-import 'package:relaxplan/features/tasks/ui/task_screen_actions.dart';
-import 'package:relaxplan/shared/widgets/surface_card.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
+import 'package:relaxplan/core/theme/rb_radius.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/features/search/data/task_search.dart';
 import 'package:relaxplan/features/search/state/search_providers.dart';
 import 'package:relaxplan/features/search/ui/search_result_list.dart';
 import 'package:relaxplan/features/search/ui/search_widgets.dart';
+import 'package:relaxplan/features/tasks/data/task_draft.dart';
 import 'package:relaxplan/features/tasks/state/task_list_model.dart';
 import 'package:relaxplan/features/tasks/state/task_providers.dart';
+import 'package:relaxplan/features/tasks/ui/task_screen_actions.dart';
 import 'package:relaxplan/shared/widgets/empty_state.dart';
 import 'package:relaxplan/shared/widgets/error_alert.dart';
+import 'package:relaxplan/shared/widgets/surface_card.dart';
 
 /// Pencarian dari Beranda (SCR-P34, FR-P027): isian di atas, hasil di bawahnya
 /// langsung saat mengetik. Sepenuhnya lokal, jadi bekerja tanpa internet.
@@ -56,6 +57,11 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       _filter = filter;
     });
   }
+
+  OutlineInputBorder _fieldBorder(Color color) => OutlineInputBorder(
+    borderRadius: RbRadius.pill,
+    borderSide: BorderSide(color: color, width: RbSize.borderWidth),
+  );
 
   void _remember() => ref.read(recentSearchesProvider.notifier).add(_query);
 
@@ -102,6 +108,11 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                         onSubmitted: (_) => _remember(),
                         decoration: InputDecoration(
                           hintText: AppTexts.searchFieldHint,
+                          filled: true,
+                          fillColor: context.rbColors.surfaceAlt,
+                          border: _fieldBorder(Colors.transparent),
+                          enabledBorder: _fieldBorder(Colors.transparent),
+                          focusedBorder: _fieldBorder(context.rbColors.border),
                           prefixIcon: const Icon(
                             RbIcons.search,
                             size: RbSize.iconSmall,
@@ -154,15 +165,20 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     final text = context.rbText;
     final List<String> recent = ref.watch(recentSearchesProvider);
 
-    Widget shortcut(IconData icon, String label, VoidCallback onTap) => Padding(
-      padding: EdgeInsets.only(top: space.sm),
-      child: SurfaceCard(
-        onTap: onTap,
+    Widget shortcut(IconData icon, String label, VoidCallback onTap) => InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: EdgeInsets.all(space.md),
         child: Row(
           children: <Widget>[
             SearchIconBox(icon),
             SizedBox(width: space.md),
-            Expanded(child: Text(label, style: text.h3)),
+            Expanded(
+              child: Text(
+                label,
+                style: text.body.copyWith(fontWeight: FontWeight.w700),
+              ),
+            ),
             const Icon(RbIcons.chevronRight, size: RbSize.iconSmall),
           ],
         ),
@@ -195,20 +211,34 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           header: true,
           child: Text(AppTexts.searchTry, style: text.h3),
         ),
-        shortcut(
-          RbIcons.calendar,
-          AppTexts.searchTryToday,
-          () => context.go(AppRoutes.tasksPath(view: AppRoutes.viewList)),
-        ),
-        shortcut(
-          RbIcons.navNotes,
-          AppTexts.searchTryNotes,
-          () => context.go(AppRoutes.notes),
-        ),
-        shortcut(
-          RbIcons.terms,
-          AppTexts.searchTryPdf,
-          () => _use('pdf', SearchFilter.attachments),
+        SizedBox(height: space.sm),
+        SurfaceCard(
+          padding: EdgeInsets.zero,
+          child: Material(
+            type: MaterialType.transparency,
+            child: Column(
+              children: <Widget>[
+                shortcut(
+                  RbIcons.calendar,
+                  AppTexts.searchTryToday,
+                  () =>
+                      context.go(AppRoutes.tasksPath(view: AppRoutes.viewList)),
+                ),
+                Divider(height: 1, color: context.rbColors.border),
+                shortcut(
+                  RbIcons.navNotes,
+                  AppTexts.searchTryNotes,
+                  () => context.go(AppRoutes.notes),
+                ),
+                Divider(height: 1, color: context.rbColors.border),
+                shortcut(
+                  RbIcons.terms,
+                  AppTexts.searchTryPdf,
+                  () => _use('pdf', SearchFilter.attachments),
+                ),
+              ],
+            ),
+          ),
         ),
       ],
     );
@@ -251,8 +281,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               EmptyState(
                 icon: RbIcons.search,
                 animateIcon: true,
-                title: AppTexts.searchEmptyTitle,
-                message: AppTexts.searchEmptyMessage,
+                title: AppTexts.searchAllEmptyTitle,
+                message: AppTexts.searchAllEmptyMessage,
                 actionLabel: AppTexts.searchAddTask,
                 onAction: () => openTaskForm(
                   context,

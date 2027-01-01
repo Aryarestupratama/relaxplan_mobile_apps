@@ -170,7 +170,7 @@ void main() {
     await tester.pumpAndSettle();
 
     await _type(tester, 'zzz');
-    expect(find.text('Belum ada yang cocok'), findsOneWidget);
+    expect(find.text(AppTexts.searchAllEmptyTitle), findsOneWidget);
 
     await tester.tap(find.widgetWithText(TextButton, 'Hapus pencarian'));
     await tester.pumpAndSettle();

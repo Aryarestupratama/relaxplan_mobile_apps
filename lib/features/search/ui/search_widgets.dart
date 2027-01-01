@@ -49,12 +49,8 @@ class SearchPill extends StatelessWidget {
                 vertical: space.xs,
               ),
               decoration: BoxDecoration(
-                color: selected ? colors.soft : colors.card,
+                color: selected ? colors.primary : colors.surfaceAlt,
                 borderRadius: RbRadius.pill,
-                border: Border.all(
-                  color: selected ? colors.primary : colors.border,
-                  width: RbSize.borderWidth,
-                ),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -63,7 +59,7 @@ class SearchPill extends StatelessWidget {
                     Icon(
                       leading,
                       size: RbSize.iconSmall,
-                      color: colors.primary,
+                      color: selected ? colors.onPrimary : colors.primary,
                     ),
                     SizedBox(width: space.xs),
                   ],
@@ -71,7 +67,7 @@ class SearchPill extends StatelessWidget {
                     child: Text(
                       label,
                       style: context.rbText.small.copyWith(
-                        color: colors.primary,
+                        color: selected ? colors.onPrimary : colors.primary,
                         fontWeight: selected
                             ? FontWeight.w700
                             : FontWeight.w500,

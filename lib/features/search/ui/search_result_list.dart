@@ -12,16 +12,17 @@ import 'package:relaxplan/core/theme/rb_icons.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/core/time/day_clock.dart';
 import 'package:relaxplan/core/time/floating_time.dart';
-import 'package:relaxplan/features/search/ui/search_widgets.dart';
 import 'package:relaxplan/features/attachments/ui/attachment_labels.dart';
 import 'package:relaxplan/features/categories/state/category_providers.dart';
 import 'package:relaxplan/features/notes/state/note_providers.dart';
 import 'package:relaxplan/features/search/data/task_search.dart';
 import 'package:relaxplan/features/search/state/search_providers.dart';
+import 'package:relaxplan/features/search/ui/search_widgets.dart';
 import 'package:relaxplan/features/settings/state/settings_providers.dart';
+import 'package:relaxplan/features/tasks/data/task_values.dart';
 import 'package:relaxplan/features/tasks/state/task_list_model.dart';
 import 'package:relaxplan/features/tasks/state/task_providers.dart';
-import 'package:relaxplan/features/tasks/data/task_values.dart';
+import 'package:relaxplan/features/tasks/ui/priority_pill.dart';
 import 'package:relaxplan/features/tasks/ui/task_checkbox.dart';
 import 'package:relaxplan/features/tasks/ui/task_labels.dart';
 import 'package:relaxplan/features/tasks/ui/task_screen_actions.dart';
@@ -99,18 +100,37 @@ class SearchResultList extends ConsumerWidget {
       return empty;
     }
 
-    Widget card(String route, List<Widget> children) => Padding(
-      padding: EdgeInsets.only(bottom: space.cardGap),
-      child: SurfaceCard(
-        onTap: () {
-          onOpen();
-          context.push(route);
-        },
+    Widget row(String route, List<Widget> children) => InkWell(
+      onTap: () {
+        onOpen();
+        context.push(route);
+      },
+      child: Padding(
+        padding: EdgeInsets.all(space.md),
         child: SizedBox(
           width: double.infinity,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: children,
+          ),
+        ),
+      ),
+    );
+
+    // Satu kartu per bagian, antarbaris dipisah garis.
+    Widget group(List<Widget> items) => Padding(
+      padding: EdgeInsets.only(bottom: space.cardGap),
+      child: SurfaceCard(
+        padding: EdgeInsets.zero,
+        child: Material(
+          type: MaterialType.transparency,
+          child: Column(
+            children: <Widget>[
+              for (int i = 0; i < items.length; i++) ...<Widget>[
+                if (i > 0) Divider(height: 1, color: context.rbColors.border),
+                items[i],
+              ],
+            ],
           ),
         ),
       ),
@@ -126,54 +146,74 @@ class SearchResultList extends ConsumerWidget {
 
     final List<Widget Function()> rows = <Widget Function()>[
       if (tasks.isNotEmpty) () => section(AppTexts.tasksTitle, tasks.length),
-      for (final Task t in tasks)
-        () => card(AppRoutes.taskDetailPath(t.id), <Widget>[
-          _TaskRow(
-            task: t,
-            category: categories[t.categoryId],
-            terms: terms,
-            clock: clock,
-            now: now,
-            onToggleDone: () => unawaited(toggleTaskDone(context, ref, t)),
-          ),
+      if (tasks.isNotEmpty)
+        () => group(<Widget>[
+          for (final Task t in tasks)
+            row(AppRoutes.taskDetailPath(t.id), <Widget>[
+              _TaskRow(
+                task: t,
+                category: categories[t.categoryId],
+                terms: terms,
+                clock: clock,
+                now: now,
+                onToggleDone: () => unawaited(toggleTaskDone(context, ref, t)),
+              ),
+            ]),
         ]),
       if (notes.isNotEmpty)
         () => section(AppTexts.searchFilterNotes, notes.length),
-      for (final Note n in notes)
-        () => card(AppRoutes.notePath(n.id), <Widget>[
-          HighlightedText(n.topic, terms, text.h3),
-          if ((n.body ?? '').isNotEmpty)
-            HighlightedText(n.body!, terms, text.small, maxLines: 1),
-          SizedBox(height: space.xs),
-          Wrap(
-            spacing: space.md,
-            runSpacing: space.xs,
-            children: <Widget>[
-              if (categories[n.categoryId] case final Category cat)
-                _CategoryLabel(cat),
-              Text(TaskLabels.dayMonth(n.noteDate), style: text.small),
-            ],
-          ),
+      if (notes.isNotEmpty)
+        () => group(<Widget>[
+          for (final Note n in notes)
+            row(AppRoutes.notePath(n.id), <Widget>[
+              HighlightedText(
+                n.topic,
+                terms,
+                text.body.copyWith(fontWeight: FontWeight.w700),
+              ),
+              if ((n.body ?? '').isNotEmpty)
+                HighlightedText(n.body!, terms, text.small, maxLines: 1),
+              SizedBox(height: space.xs),
+              Wrap(
+                spacing: space.md,
+                runSpacing: space.xs,
+                children: <Widget>[
+                  if (categories[n.categoryId] case final Category cat)
+                    _CategoryLabel(cat),
+                  Text(TaskLabels.dayMonth(n.noteDate), style: text.small),
+                ],
+              ),
+            ]),
         ]),
       if (files.isNotEmpty)
         () => section(AppTexts.searchFilterAttachments, files.length),
-      for (final Attachment a in files)
-        () => card(AppRoutes.attachmentPath(a.id), <Widget>[
-          Row(
-            children: <Widget>[
-              const SearchIconBox(RbIcons.attachment),
-              SizedBox(width: space.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    HighlightedText(a.originalName, terms, text.h3),
-                    Text(AttachmentLabels.size(a.sizeBytes), style: text.small),
-                  ],
-                ),
+      if (files.isNotEmpty)
+        () => group(<Widget>[
+          for (final Attachment a in files)
+            row(AppRoutes.attachmentPath(a.id), <Widget>[
+              Row(
+                children: <Widget>[
+                  const SearchIconBox(RbIcons.attachment),
+                  SizedBox(width: space.md),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        HighlightedText(
+                          a.originalName,
+                          terms,
+                          text.body.copyWith(fontWeight: FontWeight.w700),
+                        ),
+                        Text(
+                          AttachmentLabels.size(a.sizeBytes),
+                          style: text.small,
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
-            ],
-          ),
+            ]),
         ]),
     ];
 
@@ -238,33 +278,20 @@ class _TaskRow extends StatelessWidget {
                 TaskLabels.dayShort(dueDate),
                 if (dueTime != null) TaskLabels.time(dueTime),
               ].join(', '));
+    final TextStyle titleStyle = text.body.copyWith(
+      fontWeight: FontWeight.w700,
+    );
     final Widget title = HighlightedText(
       task.title,
       terms,
       isDone
-          ? text.h3.copyWith(
+          ? titleStyle.copyWith(
               decoration: TextDecoration.lineThrough,
               color: colors.textSecondary,
             )
-          : text.h3,
+          : titleStyle,
     );
-    final Widget priority = Semantics(
-      label: AppTexts.homePriorityLabel(TaskLabels.priority(task.priority)),
-      excludeSemantics: true,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          Icon(
-            RbIcons.flag,
-            size: RbSize.iconSmall,
-            color: colors.priorityStrip(task.priority),
-          ),
-          SizedBox(width: space.xs),
-          Text(TaskLabels.priority(task.priority), style: text.caption),
-        ],
-      ),
-    );
-    // Pada teks besar prioritas turun ke bawah agar judul tidak menyempit.
+    final Widget priority = PriorityPill(priority: task.priority);
     final bool stack = MediaQuery.textScalerOf(context).scale(16) >= 24;
 
     return Row(
@@ -378,7 +405,10 @@ class HighlightedText extends StatelessWidget {
         spans.add(
           TextSpan(
             text: m[0],
-            style: const TextStyle(fontWeight: FontWeight.w800),
+            style: TextStyle(
+              fontWeight: FontWeight.w800,
+              backgroundColor: context.rbColors.soft,
+            ),
           ),
         );
         return '';

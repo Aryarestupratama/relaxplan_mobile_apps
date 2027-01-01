@@ -29,6 +29,9 @@ abstract final class AppTexts {
   static const String searchEmptyTitle = 'Belum ada yang cocok';
   static const String searchEmptyMessage =
       'Coba kata kunci lain, atau tambahkan sebagai tugas baru.';
+  static const String searchAllEmptyTitle = 'Belum ketemu';
+  static const String searchAllEmptyMessage =
+      'Coba kata lain atau pilih filter Semua.';
   static const String searchAddTask = 'Tambah sebagai tugas';
 
   // Tentang Relaxplan.
