@@ -207,7 +207,11 @@ class _AttachmentViewerScreenState
     }
 
     return Scaffold(
+      backgroundColor: colors.surfaceAlt,
       appBar: AppBar(
+        backgroundColor: colors.card,
+        surfaceTintColor: Colors.transparent,
+        scrolledUnderElevation: 0,
         leading: IconButton(
           tooltip: AppTexts.back,
           onPressed: () => Navigator.of(context).maybePop(),
@@ -221,7 +225,7 @@ class _AttachmentViewerScreenState
                 children: <Widget>[
                   Text(
                     attachment.originalName,
-                    style: text.h3,
+                    style: text.body.copyWith(fontWeight: FontWeight.w700),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -241,7 +245,7 @@ class _AttachmentViewerScreenState
               tooltip: AppTexts.viewerMenu,
               position: PopupMenuPosition.under,
               color: colors.card,
-              shape: const RoundedRectangleBorder(borderRadius: RbRadius.card),
+              shape: const RoundedRectangleBorder(borderRadius: RbRadius.group),
               icon: DecoratedBox(
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
@@ -272,10 +276,6 @@ class _AttachmentViewerScreenState
                   RbIcons.download,
                   AppTexts.viewerDownload,
                 ),
-                PopupMenuDivider(
-                  height: RbSize.borderWidth,
-                  color: colors.hairline,
-                ),
                 _menuItem(
                   const Key('attachment_menu_open_external'),
                   _Menu.openExternal,
@@ -291,6 +291,7 @@ class _AttachmentViewerScreenState
                   _Menu.detach,
                   RbIcons.unlink,
                   AppTexts.viewerDetach,
+                  color: colors.danger,
                 ),
               ],
             ),
@@ -304,16 +305,23 @@ class _AttachmentViewerScreenState
               _phase == _Phase.opening ||
               _phase == _Phase.failed
           ? null
-          : SafeArea(
-              child: Padding(
-                padding: EdgeInsets.all(space.screenPadding),
-                child: FilledButton.icon(
-                  key: const Key('attachment_viewer_focus_button'),
-                  onPressed: () => unawaited(
-                    context.push(AppRoutes.focusPath(taskId: focusTask.id)),
+          : Material(
+              color: colors.card,
+              child: SafeArea(
+                top: false,
+                child: Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: space.screenPadding,
+                    vertical: space.sm,
                   ),
-                  icon: const Icon(RbIcons.play),
-                  label: const Text(AppTexts.focusStart),
+                  child: FilledButton.icon(
+                    key: const Key('attachment_viewer_focus_button'),
+                    onPressed: () => unawaited(
+                      context.push(AppRoutes.focusPath(taskId: focusTask.id)),
+                    ),
+                    icon: const Icon(RbIcons.play),
+                    label: const Text(AppTexts.focusStart),
+                  ),
                 ),
               ),
             ),
@@ -325,7 +333,7 @@ class _AttachmentViewerScreenState
               ),
             )
           : ColoredBox(
-              color: colors.tint,
+              color: colors.surfaceAlt,
               child: Stack(
                 fit: StackFit.expand,
                 children: <Widget>[
@@ -377,16 +385,28 @@ class _AttachmentViewerScreenState
     Key key,
     _Menu value,
     IconData icon,
-    String label,
-  ) {
+    String label, {
+    Color? color,
+  }) {
     return PopupMenuItem<_Menu>(
       key: key,
       value: value,
       child: Row(
         children: <Widget>[
-          Icon(icon, size: RbSize.iconSmall, color: context.rbColors.primary),
+          Icon(
+            icon,
+            size: RbSize.iconSmall,
+            color: color ?? context.rbColors.primary,
+          ),
           SizedBox(width: context.rbSpace.sm),
-          Flexible(child: Text(label)),
+          Flexible(
+            child: Text(
+              label,
+              style: context.rbText.small.copyWith(
+                color: color ?? context.rbColors.text,
+              ),
+            ),
+          ),
         ],
       ),
     );
@@ -413,14 +433,23 @@ class _ImageBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // Gulir dan cubit untuk memperbesar (mockup: zoom cubit).
-    return InteractiveViewer(
-      key: const Key('attachment_viewer_image'),
-      maxScale: 5,
-      child: Center(
-        child: Image.file(
-          file,
-          fit: BoxFit.contain,
-          errorBuilder: (context, error, stack) => _Notice(onRetry: onRetry),
+    return Padding(
+      padding: EdgeInsets.all(context.rbSpace.md),
+      child: Material(
+        color: context.rbColors.card,
+        borderRadius: RbRadius.group,
+        clipBehavior: Clip.antiAlias,
+        child: InteractiveViewer(
+          key: const Key('attachment_viewer_image'),
+          maxScale: 5,
+          child: Center(
+            child: Image.file(
+              file,
+              fit: BoxFit.contain,
+              errorBuilder: (context, error, stack) =>
+                  _Notice(onRetry: onRetry),
+            ),
+          ),
         ),
       ),
     );
@@ -457,55 +486,63 @@ class _FileBody extends StatelessWidget {
 
     return Center(
       child: SingleChildScrollView(
-        padding: EdgeInsets.all(space.xl),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            DecoratedBox(
-              decoration: BoxDecoration(
-                color: colors.card,
-                shape: BoxShape.circle,
-              ),
-              child: SizedBox.square(
-                dimension: RbSize.illustration,
-                child: Icon(_icon, size: RbSize.icon, color: colors.primary),
-              ),
-            ),
-            SizedBox(height: space.md),
-            Text(
-              attachment.originalName,
-              style: text.h3,
-              textAlign: TextAlign.center,
-            ),
-            SizedBox(height: space.xs),
-            Text(
-              AttachmentLabels.size(attachment.sizeBytes),
-              style: text.small,
-              textAlign: TextAlign.center,
-            ),
-            SizedBox(height: space.lg),
-            FilledButton(
-              key: const Key('attachment_viewer_open_button'),
-              onPressed: onOpen,
-              child: const Text(AppTexts.viewerOpenExternal),
-            ),
-            SizedBox(height: space.xs),
-            TextButton(
-              key: const Key('attachment_viewer_download_button'),
-              onPressed: onDownload,
-              child: const Text(AppTexts.viewerDownload),
-            ),
-            if (phase == _Phase.noApp)
-              Padding(
-                padding: EdgeInsets.only(top: space.md),
-                child: Text(
-                  AppTexts.viewerNoApp,
-                  key: const Key('attachment_viewer_notice'),
-                  style: text.small.copyWith(color: colors.warning),
-                  textAlign: TextAlign.center,
+        padding: EdgeInsets.all(space.md),
+        child: Container(
+          width: double.infinity,
+          padding: EdgeInsets.all(space.xl),
+          decoration: BoxDecoration(
+            color: colors.card,
+            borderRadius: RbRadius.group,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  color: colors.soft,
+                  shape: BoxShape.circle,
+                ),
+                child: SizedBox.square(
+                  dimension: RbSize.illustration,
+                  child: Icon(_icon, size: RbSize.icon, color: colors.primary),
                 ),
               ),
-          ],
+              SizedBox(height: space.md),
+              Text(
+                attachment.originalName,
+                style: text.h3,
+                textAlign: TextAlign.center,
+              ),
+              SizedBox(height: space.xs),
+              Text(
+                AttachmentLabels.size(attachment.sizeBytes),
+                style: text.small,
+                textAlign: TextAlign.center,
+              ),
+              SizedBox(height: space.lg),
+              FilledButton(
+                key: const Key('attachment_viewer_open_button'),
+                onPressed: onOpen,
+                child: const Text(AppTexts.viewerOpenExternal),
+              ),
+              SizedBox(height: space.xs),
+              TextButton(
+                key: const Key('attachment_viewer_download_button'),
+                onPressed: onDownload,
+                child: const Text(AppTexts.viewerDownload),
+              ),
+              if (phase == _Phase.noApp)
+                Padding(
+                  padding: EdgeInsets.only(top: space.md),
+                  child: Text(
+                    AppTexts.viewerNoApp,
+                    key: const Key('attachment_viewer_notice'),
+                    style: text.small.copyWith(color: colors.warning),
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
     );

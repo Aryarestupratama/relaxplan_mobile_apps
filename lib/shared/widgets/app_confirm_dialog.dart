@@ -38,7 +38,7 @@ abstract final class AppConfirmDialog {
                 children: <Widget>[
                   Semantics(
                     header: true,
-                    child: Text(title, style: dialogContext.rbText.h2),
+                    child: Text(title, style: dialogContext.rbText.h3),
                   ),
                   SizedBox(height: dialogContext.rbSpace.sm),
                   Text(message, style: dialogContext.rbText.small),
@@ -53,7 +53,9 @@ abstract final class AppConfirmDialog {
                     style: destructive
                         ? OutlinedButton.styleFrom(
                             foregroundColor: colors.danger,
-                            side: BorderSide(color: colors.danger),
+                            side: BorderSide(
+                              color: colors.danger.withValues(alpha: 0.5),
+                            ),
                           )
                         : null,
                     onPressed: () => Navigator.of(dialogContext).pop(true),

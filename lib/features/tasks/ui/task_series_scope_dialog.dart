@@ -36,7 +36,7 @@ class _TaskSeriesScopeDialogState extends State<_TaskSeriesScopeDialog> {
       selected: selected,
       inMutuallyExclusiveGroup: true,
       child: Material(
-        color: selected ? colors.soft : colors.card,
+        color: selected ? colors.soft : colors.surfaceAlt,
         borderRadius: RbRadius.card,
         child: InkWell(
           key: Key('task_series_scope_${scope.name}'),
@@ -51,7 +51,12 @@ class _TaskSeriesScopeDialogState extends State<_TaskSeriesScopeDialog> {
               ),
               child: Row(
                 children: <Widget>[
-                  Expanded(child: Text(label, style: context.rbText.body)),
+                  Expanded(
+                    child: Text(
+                      label,
+                      style: context.rbText.small.copyWith(color: colors.text),
+                    ),
+                  ),
                   if (selected)
                     Icon(
                       RbIcons.check,
@@ -84,13 +89,14 @@ class _TaskSeriesScopeDialogState extends State<_TaskSeriesScopeDialog> {
               header: true,
               child: Text(
                 AppTexts.editRepeatingTaskTitle,
-                style: context.rbText.h2,
+                style: context.rbText.h3,
               ),
             ),
             SizedBox(height: space.sm),
             Text(AppTexts.editRepeatingTaskBody, style: context.rbText.small),
             SizedBox(height: space.md),
             _option(TaskSeriesScope.all, AppTexts.repeatScopeAll),
+            SizedBox(height: space.sm),
             _option(TaskSeriesScope.following, AppTexts.repeatScopeFollowing),
             SizedBox(height: space.lg),
             FilledButton(
@@ -98,6 +104,7 @@ class _TaskSeriesScopeDialogState extends State<_TaskSeriesScopeDialog> {
               onPressed: () => Navigator.of(context).pop(_scope),
               child: const Text(AppTexts.repeatScopeContinue),
             ),
+            SizedBox(height: space.xs),
             TextButton(
               onPressed: () => Navigator.of(context).pop(),
               child: const Text(AppTexts.cancel),
