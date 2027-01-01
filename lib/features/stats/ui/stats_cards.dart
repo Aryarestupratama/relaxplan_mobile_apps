@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
+import 'package:relaxplan/core/theme/rb_icons.dart';
 import 'package:relaxplan/core/theme/rb_radius.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/shared/widgets/surface_card.dart';
@@ -26,12 +27,22 @@ class StatsPill extends StatelessWidget {
     required this.label,
     required this.selected,
     required this.onTap,
+    this.check = false,
     super.key,
   });
 
   final String label;
   final bool selected;
   final VoidCallback onTap;
+
+  /// Tanda centang pada pilihan terpilih (chip tanggal tidur).
+  final bool check;
+
+  Widget _text(BuildContext context) => Text(
+    label,
+    textAlign: TextAlign.center,
+    style: context.rbText.small.copyWith(color: context.rbColors.primary),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -52,11 +63,24 @@ class StatsPill extends StatelessWidget {
           onTap: onTap,
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: RbSize.touchTarget),
-            child: Center(
-              child: Text(
-                label,
-                textAlign: TextAlign.center,
-                style: context.rbText.small.copyWith(color: colors.primary),
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: context.rbSpace.md),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
+                spacing: context.rbSpace.xs,
+                children: <Widget>[
+                  if (check && selected)
+                    Icon(
+                      RbIcons.check,
+                      size: RbSize.iconStatus,
+                      color: colors.primary,
+                    ),
+                  if (check)
+                    _text(context)
+                  else
+                    Flexible(child: _text(context)),
+                ],
               ),
             ),
           ),

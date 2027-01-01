@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:relaxplan/features/stats/ui/stats_cards.dart';
 import 'package:relaxplan/core/db/app_database.dart';
 import 'package:relaxplan/core/db/db_providers.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
@@ -17,7 +18,6 @@ import 'package:relaxplan/features/settings/state/settings_providers.dart';
 import 'package:relaxplan/features/settings/ui/bedtime_picker.dart';
 import 'package:relaxplan/features/sleep/data/sleep_log_values.dart';
 import 'package:relaxplan/features/sleep/state/sleep_log_providers.dart';
-import 'package:relaxplan/shared/widgets/app_chip.dart';
 import 'package:relaxplan/shared/widgets/app_confirm_dialog.dart';
 import 'package:relaxplan/shared/widgets/snack.dart';
 
@@ -180,7 +180,28 @@ class _SleepLogCardState extends ConsumerState<SleepLogCard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Semantics(header: true, child: Text(title, style: text.h3)),
+          Row(
+            children: <Widget>[
+              Expanded(
+                child: Semantics(
+                  header: true,
+                  child: Text(title, style: text.h3),
+                ),
+              ),
+              if (shown != null)
+                ExcludeSemantics(
+                  child: CircleAvatar(
+                    radius: space.md * 0.875,
+                    backgroundColor: context.rbColors.soft,
+                    child: Icon(
+                      RbIcons.check,
+                      size: RbSize.iconStatus,
+                      color: context.rbColors.primary,
+                    ),
+                  ),
+                ),
+            ],
+          ),
           SizedBox(height: space.md),
           Row(
             children: <Widget>[
@@ -192,11 +213,11 @@ class _SleepLogCardState extends ConsumerState<SleepLogCard> {
                     children: <Widget>[
                       for (int i = 0; i < dates.length; i++) ...<Widget>[
                         if (i > 0) SizedBox(width: space.sm),
-                        AppChip(
+                        StatsPill(
                           key: Key('sleep_card_chip_$i'),
                           label: _label(dates[i], today),
                           selected: dates[i] == date,
-                          outlined: true,
+                          check: true,
                           onTap: () => _select(dates[i]),
                         ),
                       ],
@@ -320,17 +341,10 @@ class _SleepLogCardState extends ConsumerState<SleepLogCard> {
           child: FilledButton(
             key: const Key('sleep_card_save'),
             // Saat isian tidak valid: putih bergaris (mockup varian galat).
-            style:
-                FilledButton.styleFrom(
-                  disabledBackgroundColor: rc.card,
-                  disabledForegroundColor: rc.textSecondary,
-                ).copyWith(
-                  side: WidgetStateProperty.resolveWith(
-                    (states) => states.contains(WidgetState.disabled)
-                        ? BorderSide(color: rc.inputBorder)
-                        : null,
-                  ),
-                ),
+            style: FilledButton.styleFrom(
+              disabledBackgroundColor: rc.surfaceAlt,
+              disabledForegroundColor: rc.textSecondary,
+            ),
             onPressed: issue != null || _saving
                 ? null
                 : () => unawaited(_save(date, bed, wake)),
@@ -377,56 +391,63 @@ class _SleepLogCardState extends ConsumerState<SleepLogCard> {
         ],
       ),
     );
-    Widget action(Key key, IconData icon, String label, VoidCallback onTap) =>
-        Expanded(
-          child: TextButton.icon(
-            key: key,
-            onPressed: onTap,
-            icon: Icon(icon, size: RbSize.iconSmall),
-            label: Text(label),
-          ),
-        );
-    Widget divider() => VerticalDivider(width: space.lg, color: colors.border);
+    Widget action(
+      Key key,
+      String label,
+      Color background,
+      VoidCallback onTap,
+    ) => Expanded(
+      child: OutlinedButton(
+        key: key,
+        style: OutlinedButton.styleFrom(
+          backgroundColor: background,
+          foregroundColor: colors.primary,
+          side: BorderSide(color: colors.hairline),
+          minimumSize: const Size.fromHeight(RbSize.touchTarget),
+        ),
+        onPressed: onTap,
+        child: Text(label),
+      ),
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Divider(height: 1, color: colors.border),
-        Padding(
-          padding: EdgeInsets.symmetric(vertical: space.md),
-          child: IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: <Widget>[
-                cell(
-                  AppTexts.sleepCardBed,
-                  AppTexts.clockText(log.bedtime),
-                  const Key('sleep_card_recorded_bed'),
-                ),
-                divider(),
-                cell(
-                  AppTexts.sleepCardWake,
-                  AppTexts.clockText(log.wakeTime),
-                  const Key('sleep_card_recorded_wake'),
-                ),
-                divider(),
-                cell(
-                  AppTexts.sleepCardDurationLabel,
-                  AppTexts.sleepCardDuration(minutes),
-                  const Key('sleep_card_recorded_duration'),
-                ),
-              ],
-            ),
+        Container(
+          padding: EdgeInsets.all(space.md),
+          decoration: BoxDecoration(
+            color: colors.surfaceAlt,
+            borderRadius: RbRadius.card,
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              cell(
+                AppTexts.sleepCardBed,
+                AppTexts.clockText(log.bedtime),
+                const Key('sleep_card_recorded_bed'),
+              ),
+              cell(
+                AppTexts.sleepCardWake,
+                AppTexts.clockText(log.wakeTime),
+                const Key('sleep_card_recorded_wake'),
+              ),
+              cell(
+                AppTexts.sleepCardDurationLabel,
+                AppTexts.sleepCardDuration(minutes),
+                const Key('sleep_card_recorded_duration'),
+              ),
+            ],
           ),
         ),
-        Divider(height: 1, color: colors.border),
-        SizedBox(height: space.sm),
+        SizedBox(height: space.md),
         Row(
+          spacing: space.sm,
           children: <Widget>[
             action(
               const Key('sleep_card_edit'),
-              RbIcons.edit,
               AppTexts.sleepCardEdit,
+              colors.surfaceAlt,
               () => setState(() {
                 _editing = true;
                 _bed = log.bedtime;
@@ -435,8 +456,8 @@ class _SleepLogCardState extends ConsumerState<SleepLogCard> {
             ),
             action(
               const Key('sleep_card_delete'),
-              RbIcons.delete,
               AppTexts.sleepCardDelete,
+              colors.card,
               () => unawaited(_delete(log.sleepDate, label)),
             ),
           ],
@@ -446,8 +467,6 @@ class _SleepLogCardState extends ConsumerState<SleepLogCard> {
   }
 }
 
-/// Kolom jam dengan label di atas dan kotak bertepi berisi ikon, jam, dan
-/// panah bawah (mockup Kartu catat tidur). Ketukan membuka pemilih jam.
 class _TimeField extends StatelessWidget {
   const _TimeField({
     required this.fieldKey,
@@ -498,10 +517,14 @@ class _TimeField extends StatelessWidget {
               constraints: const BoxConstraints(minHeight: RbSize.touchTarget),
               padding: EdgeInsets.symmetric(horizontal: space.md),
               decoration: BoxDecoration(
-                color: colors.card,
-                borderRadius: RbRadius.input,
+                color: invalid
+                    ? colors.warning.withValues(alpha: 0.06)
+                    : colors.card,
+                borderRadius: RbRadius.card,
                 border: Border.all(
-                  color: invalid ? colors.warning : colors.inputBorder,
+                  color: invalid
+                      ? colors.warning.withValues(alpha: 0.5)
+                      : colors.border,
                 ),
               ),
               child: Row(
