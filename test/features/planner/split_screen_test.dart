@@ -116,7 +116,7 @@ class _Planner implements PlannerRepository {
 String _undoHint() {
   final Text hint =
       find.byKey(const Key('split_undo_hint')).evaluate().single.widget as Text;
-  return hint.textSpan?.toPlainText() ?? '';
+  return hint.data ?? '';
 }
 
 class _Plans implements PlanRepository {
@@ -281,8 +281,19 @@ Future<void> _pump(
   await tester.pumpAndSettle();
 }
 
-/// Membuka kartu hari ke-[index] di pratinjau (tombol ubah).
+/// Menutup lembar ubah hari bila terbuka.
+Future<void> _close(WidgetTester tester) async {
+  final Finder close = find.byKey(const Key('split_sheet_close'));
+  if (close.evaluate().isNotEmpty) {
+    await tester.ensureVisible(close);
+    await tester.tap(close);
+    await tester.pumpAndSettle();
+  }
+}
+
+/// Membuka lembar hari ke-[index] di pratinjau (tombol ubah).
 Future<void> _open(WidgetTester tester, int index) async {
+  await _close(tester);
   await tester.tap(find.byKey(Key('split_edit_$index')));
   await tester.pumpAndSettle();
 }
@@ -470,10 +481,11 @@ void main() {
     expect(find.text(AppTexts.splitTotalOff(105, 5)), findsOneWidget);
     expect(find.text(AppTexts.splitTotalHint), findsOneWidget);
 
+    await _close(tester);
     await tester.tap(find.byKey(const Key('split_even')));
     await tester.pumpAndSettle();
     expect(
-      tester.widget<Text>(find.byKey(const Key('split_portion_0'))).data,
+      tester.widget<Text>(find.byKey(const Key('split_percent_0'))).data,
       '34%',
     );
     expect(find.text(AppTexts.splitTotalOk), findsNothing);
@@ -519,6 +531,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(apply().onPressed, isNull);
 
+      await _close(tester);
       await tester.tap(find.byKey(const Key('split_even')));
       await tester.pumpAndSettle();
       expect(apply().onPressed, isNotNull);
@@ -569,8 +582,10 @@ void main() {
       await _open(tester, 0);
       await tester.tap(find.byKey(const Key('split_remove_0')));
       await tester.pumpAndSettle();
+      await _close(tester);
       await tester.tap(find.byKey(const Key('split_even')));
       await tester.pumpAndSettle();
+      await _close(tester);
       await tester.tap(find.byKey(const Key('split_apply')));
       await tester.pumpAndSettle();
       expect(find.text(AppTexts.splitAppliedMessage(2)), findsOneWidget);
@@ -761,7 +776,7 @@ void main() {
       );
       expect(find.text('Kembali ke Beranda'), findsOneWidget);
       expect(find.text('Batalkan'), findsOneWidget);
-      expect(_undoHint(), 'Kamu bisa membatalkan dalam 10 detik.');
+      expect(_undoHint(), 'Bisa dibatalkan dalam 10 detik');
       expect(find.text('Lihat tugas'), findsNothing);
     });
 
@@ -974,19 +989,16 @@ void main() {
       await tester.pump();
     }
 
-    testWidgets('panel, judul, keterangan, tiga kerangka, dan Batal', (
-      tester,
-    ) async {
+    testWidgets('ilustrasi, judul, keterangan, dan Batal', (tester) async {
       final _Planner planner = _Planner()..gate = Completer<SplitResult>();
       await _pump(tester, planner, _Consent());
       await submitAndWait(tester);
 
       expect(find.text(AppTexts.splitLoadingTitle), findsOneWidget);
       expect(find.text(AppTexts.splitLoadingSteps.first), findsOneWidget);
-      for (int i = 1; i <= 3; i++) {
-        expect(find.byKey(Key('split_skeleton_$i')), findsOneWidget);
+      for (int i = 0; i < 3; i++) {
+        expect(find.byKey(Key('split_part_$i')), findsOneWidget);
       }
-      expect(find.byKey(const Key('split_skeleton_4')), findsNothing);
       expect(find.byKey(const Key('split_loading_cancel')), findsOneWidget);
       expect(
         find.descendant(
@@ -1128,7 +1140,7 @@ void main() {
       expect(
         find.descendant(
           of: panel,
-          matching: find.text('Tersisa 5 hari · rata-rata 2 jam per hari'),
+          matching: find.text('Tersisa 5 hari, rata-rata 120 menit per hari'),
         ),
         findsOneWidget,
       );
@@ -1140,7 +1152,7 @@ void main() {
       expect(find.text(AppTexts.splitPreviewIntro), findsOneWidget);
     });
 
-    testWidgets('berjam dan bentrok: hari bentrok terbuka, jam bisa diubah', (
+    testWidgets('berjam dan bentrok: penanda di baris, jam berubah', (
       tester,
     ) async {
       const SplitResult timed = SplitResult(
@@ -1186,18 +1198,17 @@ void main() {
       );
       await _fillAndSubmit(tester);
 
-      expect(find.text('Min, 6 Des · 08.00 - 10.00'), findsOneWidget);
-      expect(find.text('Sen, 7 Des · 08.00 - 10.00'), findsOneWidget);
-      expect(find.text('Bentrok dengan Rapat Himpunan 09.00'), findsOneWidget);
-      // Hari bentrok terbuka sendiri; hari lain tertutup.
+      expect(find.text('Min, 6 Des, 08.00 - 10.00'), findsOneWidget);
+      expect(find.text('Sen, 7 Des, 08.00 - 10.00'), findsOneWidget);
+      expect(find.text('Bentrok dengan Rapat Himpunan 09.00.'), findsOneWidget);
+      expect(find.byKey(const Key('split_panel_1')), findsNothing);
+      await _open(tester, 1);
       expect(find.byKey(const Key('split_panel_1')), findsOneWidget);
-      expect(find.byKey(const Key('split_panel_0')), findsNothing);
-      expect(find.text(AppTexts.splitAdjust), findsOneWidget);
 
       // Ubah porsi: jam selesai mengikuti menit (55% dari 240 = 132 menit).
       await tester.tap(find.byKey(const Key('split_step_up_1')));
       await tester.pumpAndSettle();
-      expect(find.text('Sen, 7 Des · 08.00 - 10.12'), findsOneWidget);
+      expect(find.text('Sen, 7 Des, 08.00 - 10.12'), findsOneWidget);
     });
 
     testWidgets('rata-rata di bawah batas: tanpa penanda Padat', (
@@ -1206,11 +1217,11 @@ void main() {
       await preview(tester, result: _threeDays);
 
       expect(
-        find.text('Tersisa 3 hari · rata-rata 1 jam per hari'),
+        find.text('Tersisa 3 hari, rata-rata 60 menit per hari'),
         findsOneWidget,
       );
       expect(find.text(AppTexts.splitDense), findsNothing);
-      expect(find.text(AppTexts.splitRelaxed), findsOneWidget);
+      expect(find.text(AppTexts.splitRelaxed), findsNothing);
     });
 
     testWidgets('teks cadangan: tanpa chip Saran AI, ada catatan cadangan', (
@@ -1244,12 +1255,11 @@ void main() {
     ) async {
       await preview(tester);
 
-      expect(find.text('Kam, 3 Des · ± 2 jam'), findsOneWidget);
-      expect(find.text('Sab, 5 Des · ± 2,5 jam'), findsOneWidget);
-      // Hari tenggat (8 Des): chip Deadline; teks tanggal tidak diulang.
-      expect(find.text('Deadline · Sel, 8 Des'), findsOneWidget);
-      expect(find.text('± 1,5 jam'), findsOneWidget);
-      expect(find.text('Sel, 8 Des · ± 1,5 jam'), findsNothing);
+      expect(find.text('Kam, 3 Des, ± 2 jam'), findsOneWidget);
+      expect(find.text('Sab, 5 Des, ± 2,5 jam'), findsOneWidget);
+      // Hari tenggat (8 Des): chip Tenggat di atas tanggal.
+      expect(find.text('Tenggat'), findsOneWidget);
+      expect(find.text('Sel, 8 Des, ± 1,5 jam'), findsOneWidget);
       expect(
         find.descendant(
           of: find.byKey(const Key('split_day_0')),
@@ -1319,7 +1329,7 @@ void main() {
       expect(find.byKey(const Key('split_step_up_1')), findsNothing);
       expect(find.byKey(const Key('split_step_up_2')), findsOneWidget);
 
-      await _open(tester, 2);
+      await _close(tester);
       expect(find.byKey(const Key('split_step_up_2')), findsNothing);
     });
 
@@ -1351,7 +1361,7 @@ void main() {
         tester.widget<Text>(find.byKey(const Key('split_percent_2'))).data,
         '30%',
       );
-      expect(find.text('Sab, 5 Des · ± 3 jam'), findsOneWidget);
+      expect(find.text('Sab, 5 Des, ± 3 jam'), findsOneWidget);
       expect(find.text(AppTexts.splitTotalOff(105, 5)), findsOneWidget);
     });
 
@@ -1407,6 +1417,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text(AppTexts.splitTotalOk), findsNothing);
 
+      await _close(tester);
       await tester.tap(find.byKey(const Key('split_apply')));
       await tester.pumpAndSettle();
 
@@ -1445,7 +1456,7 @@ void main() {
   group('selaras mockup 16 dan 17', () {
     final DateTime start = DateTime(2026, 12, 6, 10);
 
-    testWidgets('sukses: baris berjam "Min, 6 Des · 08.00 - 10.00"', (
+    testWidgets('sukses: baris berjam "Min, 6 Des, 08.00 - 10.00"', (
       tester,
     ) async {
       final _Planner planner = _Planner()
@@ -1478,10 +1489,10 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Bagian pertama'), findsOneWidget);
-      expect(find.text('Min, 6 Des · 08.00 - 10.00'), findsOneWidget);
+      expect(find.text('Min, 6 Des, 08.00 - 10.00'), findsOneWidget);
     });
 
-    testWidgets('gagal: langkah 2 dari 3, tombol kembali, tanpa judul kepala', (
+    testWidgets('gagal: langkah 1 dari 3, tombol kembali, tanpa judul kepala', (
       tester,
     ) async {
       final _Planner planner = _Planner()
@@ -1492,7 +1503,7 @@ void main() {
       await _pump(tester, planner, _Consent(), clock: () => start);
       await _fillAndSubmit(tester);
 
-      expect(find.text('Langkah 2 dari 3'), findsOneWidget);
+      expect(find.text('Langkah 1 dari 3'), findsOneWidget);
       expect(find.byKey(const Key('split_back')), findsOneWidget);
       expect(find.text(AppTexts.splitTitle), findsNothing);
     });
@@ -1509,7 +1520,8 @@ void main() {
       await _fillAndSubmit(tester);
 
       expect(find.text(AppTexts.splitInputTitle), findsOneWidget);
-      expect(find.text('Laporan · 6–8 Des · 1 jam per hari'), findsOneWidget);
+      expect(find.text('Laporan'), findsOneWidget);
+      expect(find.text('6–8 Des, 1 jam per hari'), findsOneWidget);
       expect(
         find.descendant(
           of: find.byKey(const Key('split_edit')),
