@@ -27,21 +27,22 @@ abstract final class SignOutDialog {
           backgroundColor: colors.card,
           elevation: 0,
           shape: const RoundedRectangleBorder(borderRadius: RbRadius.panel),
-          contentPadding: EdgeInsets.all(space.xl),
+          insetPadding: EdgeInsets.all(space.xl),
+          contentPadding: EdgeInsets.all(space.lg),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
               Semantics(
                 header: true,
-                child: Text(AppTexts.signOutTitle, style: text.h2),
+                child: Text(AppTexts.signOutTitle, style: text.h3),
               ),
               SizedBox(height: space.sm),
               Text(
                 unsynced ? AppTexts.signOutUnsyncedBody : AppTexts.signOutBody,
-                style: text.small,
+                style: text.small.copyWith(color: colors.textSecondary),
               ),
-              SizedBox(height: space.xl),
+              SizedBox(height: space.lg),
               SizedBox(
                 width: double.infinity,
                 child: FilledButton(
@@ -51,7 +52,7 @@ abstract final class SignOutDialog {
                   child: const Text(AppTexts.cancel),
                 ),
               ),
-              SizedBox(height: space.md),
+              SizedBox(height: space.sm),
               SizedBox(
                 width: double.infinity,
                 child: TextButton(

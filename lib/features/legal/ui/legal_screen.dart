@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:relaxplan/core/theme/rb_radius.dart';
+import 'package:relaxplan/shared/widgets/surface_card.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
@@ -24,7 +26,8 @@ class LegalScreen extends ConsumerWidget {
     final space = context.rbSpace;
 
     return Scaffold(
-      appBar: AppBar(),
+      backgroundColor: context.rbColors.surfaceAlt,
+      appBar: AppBar(backgroundColor: context.rbColors.surfaceAlt),
       body: SafeArea(
         child: document.when(
           // Aset lokal tampil seketika; tanpa spinner penuh layar.
@@ -58,11 +61,16 @@ class _LegalBody extends StatelessWidget {
     final colors = context.rbColors;
     final space = context.rbSpace;
 
+    LegalBlock? firstInCard;
+
     Widget block(LegalBlock item) {
       switch (item) {
         case LegalHeading():
           return Padding(
-            padding: EdgeInsets.only(top: space.lg, bottom: space.sm),
+            padding: EdgeInsets.only(
+              top: identical(item, firstInCard) ? 0 : space.md,
+              bottom: space.sm,
+            ),
             child: Semantics(
               header: true,
               child: Text(item.text, style: text.h3),
@@ -71,7 +79,7 @@ class _LegalBody extends StatelessWidget {
         case LegalParagraph():
           return Padding(
             padding: EdgeInsets.only(bottom: space.md),
-            child: Text(item.text, style: text.body),
+            child: Text(item.text, style: text.small),
           );
         case LegalBullet():
           return Padding(
@@ -84,11 +92,11 @@ class _LegalBody extends StatelessWidget {
                   child: ExcludeSemantics(
                     child: Text(
                       '\u2022',
-                      style: text.body.copyWith(color: colors.primary),
+                      style: text.small.copyWith(color: colors.primary),
                     ),
                   ),
                 ),
-                Expanded(child: Text(item.text, style: text.body)),
+                Expanded(child: Text(item.text, style: text.small)),
               ],
             ),
           );
@@ -105,49 +113,57 @@ class _LegalBody extends StatelessWidget {
       updated = blocks.first.text.substring(_updatedPrefix.length).trim();
     }
     final Iterable<LegalBlock> rest = updated == null ? blocks : blocks.skip(1);
+    firstInCard = rest.isEmpty ? null : rest.first;
 
     return ListView(
       padding: EdgeInsets.fromLTRB(
-        space.guestPadding,
+        space.screenPadding,
         space.sm,
-        space.guestPadding,
+        space.screenPadding,
         space.xxxl,
       ),
       children: <Widget>[
         Semantics(header: true, child: Text(document.title, style: text.h1)),
         if (updated != null)
           Padding(
-            padding: EdgeInsets.only(top: space.sm),
+            padding: EdgeInsets.only(top: space.xs),
             child: Text(
               AppTexts.legalUpdated(updated),
               key: const Key('legal_updated'),
-              style: text.small,
+              style: text.small.copyWith(color: colors.textSecondary),
             ),
           ),
         if (kind == LegalKind.privacy)
           Padding(
             padding: EdgeInsets.only(top: space.lg),
-            child: Column(
+            child: Container(
               key: const Key('legal_summary'),
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: <Widget>[
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Text(AppTexts.privacySummaryLabel, style: text.small),
-                    SizedBox(height: space.xs),
-                    Text(
-                      AppTexts.privacySummary,
-                      style: text.body.copyWith(fontWeight: FontWeight.w600),
-                    ),
-                  ],
-                ),
-                SizedBox(height: space.md),
-                Divider(height: 1, color: colors.hairline),
-              ],
+              padding: EdgeInsets.all(space.md),
+              decoration: BoxDecoration(
+                color: colors.soft,
+                borderRadius: RbRadius.card,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(AppTexts.privacySummaryLabel, style: text.small),
+                  SizedBox(height: space.xs),
+                  Text(
+                    AppTexts.privacySummary,
+                    style: text.body.copyWith(fontWeight: FontWeight.w600),
+                  ),
+                ],
+              ),
             ),
           ),
-        ...rest.map(block),
+        SizedBox(height: space.md),
+        SurfaceCard(
+          borderColor: Colors.transparent,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: rest.map(block).toList(),
+          ),
+        ),
       ],
     );
   }
