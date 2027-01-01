@@ -4,6 +4,7 @@ import 'package:relaxplan/core/db/app_database.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
+import 'package:relaxplan/core/theme/rb_radius.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/features/tasks/state/task_providers.dart';
 import 'package:relaxplan/features/tasks/ui/task_checkbox.dart';
@@ -135,46 +136,48 @@ class _Body extends ConsumerWidget {
               ),
             ],
           ),
-        SizedBox(height: space.sm),
-        for (final (int i, Subtask subtask) in subtasks.indexed) ...<Widget>[
-          if (i > 0)
-            Divider(
-              height: RbSize.borderWidth,
-              thickness: RbSize.borderWidth,
-              color: colors.hairline,
-            ),
-          Padding(
-            padding: EdgeInsets.symmetric(vertical: space.xs),
-            child: Row(
-              children: <Widget>[
-                TaskCheckbox(
-                  checked: subtask.done,
-                  label: AppTexts.focusSubtaskToggle(subtask.title),
-                  onChanged: () async {
-                    final bool ok = await ref
-                        .read(subtaskActionsProvider)
-                        .setDone(subtask.id, done: !subtask.done);
-                    if (!ok && context.mounted) {
-                      Snack.show(context, AppTexts.errorGeneric);
-                    }
-                  },
-                ),
-                SizedBox(width: space.sm),
-                Expanded(
-                  child: Text(
-                    subtask.title,
-                    style: subtask.done
-                        ? text.body.copyWith(
-                            decoration: TextDecoration.lineThrough,
-                            color: colors.textSecondary,
-                          )
-                        : text.body,
-                  ),
-                ),
-              ],
+        SizedBox(height: space.md),
+        if (subtasks.isNotEmpty)
+          Material(
+            color: colors.surfaceAlt,
+            borderRadius: RbRadius.group,
+            child: Padding(
+              padding: EdgeInsets.all(space.xs),
+              child: Column(
+                children: <Widget>[
+                  for (final Subtask subtask in subtasks)
+                    Row(
+                      children: <Widget>[
+                        TaskCheckbox(
+                          checked: subtask.done,
+                          label: AppTexts.focusSubtaskToggle(subtask.title),
+                          onChanged: () async {
+                            final bool ok = await ref
+                                .read(subtaskActionsProvider)
+                                .setDone(subtask.id, done: !subtask.done);
+                            if (!ok && context.mounted) {
+                              Snack.show(context, AppTexts.errorGeneric);
+                            }
+                          },
+                        ),
+                        SizedBox(width: space.xs),
+                        Expanded(
+                          child: Text(
+                            subtask.title,
+                            style: subtask.done
+                                ? text.small.copyWith(
+                                    decoration: TextDecoration.lineThrough,
+                                    color: colors.textSecondary,
+                                  )
+                                : text.small.copyWith(color: colors.text),
+                          ),
+                        ),
+                      ],
+                    ),
+                ],
+              ),
             ),
           ),
-        ],
       ],
     );
   }

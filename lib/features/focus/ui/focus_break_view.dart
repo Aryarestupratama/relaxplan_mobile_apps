@@ -6,6 +6,8 @@ import 'package:relaxplan/core/db/db_providers.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
+import 'package:relaxplan/core/theme/rb_radius.dart';
+import 'package:relaxplan/core/theme/rb_shadow.dart';
 import 'package:relaxplan/features/focus/data/active_focus.dart';
 import 'package:relaxplan/features/focus/state/focus_controller.dart';
 import 'package:relaxplan/features/focus/state/focus_state.dart';
@@ -94,12 +96,12 @@ class _FocusBreakViewState extends ConsumerState<FocusBreakView> {
                             });
                           }
                           return FocusTimerDial(
+                            plate: true,
                             remaining: remaining,
                             plannedSeconds: session.plannedSeconds,
                             caption: AppTexts.focusBreakCaption,
                             depleting: true,
-                            showKnob: true,
-                            track: colors.soft,
+                            track: colors.softMint,
                           );
                         },
                       ),
@@ -133,27 +135,42 @@ class _FocusBreakViewState extends ConsumerState<FocusBreakView> {
                             ),
                           ),
                         ),
-                        BreakReminderCard(
-                          key: const Key('break_card_water'),
-                          icon: RbIcons.water,
-                          title: AppTexts.focusBreakWaterTitle,
-                          checked: _marked.contains('water'),
-                          onChanged: () => _toggle('water'),
-                        ),
-                        BreakReminderCard(
-                          key: const Key('break_card_stretch'),
-                          icon: RbIcons.stretch,
-                          title: AppTexts.focusBreakStretchTitle,
-                          checked: _marked.contains('stretch'),
-                          onChanged: () => _toggle('stretch'),
-                        ),
-                        BreakReminderCard(
-                          key: const Key('break_card_eyes'),
-                          icon: RbIcons.eyeRest,
-                          title: AppTexts.focusBreakEyesTitle,
-                          checked: _marked.contains('eyes'),
-                          onChanged: () => _toggle('eyes'),
-                          divider: false,
+                        Container(
+                          decoration: BoxDecoration(
+                            color: colors.card,
+                            borderRadius: RbRadius.group,
+                            boxShadow: RbShadow.card(colors),
+                          ),
+                          padding: EdgeInsets.symmetric(horizontal: space.md),
+                          child: Material(
+                            type: MaterialType.transparency,
+                            child: Column(
+                              children: <Widget>[
+                                BreakReminderCard(
+                                  key: const Key('break_card_water'),
+                                  icon: RbIcons.water,
+                                  title: AppTexts.focusBreakWaterTitle,
+                                  checked: _marked.contains('water'),
+                                  onChanged: () => _toggle('water'),
+                                ),
+                                BreakReminderCard(
+                                  key: const Key('break_card_stretch'),
+                                  icon: RbIcons.stretch,
+                                  title: AppTexts.focusBreakStretchTitle,
+                                  checked: _marked.contains('stretch'),
+                                  onChanged: () => _toggle('stretch'),
+                                ),
+                                BreakReminderCard(
+                                  key: const Key('break_card_eyes'),
+                                  icon: RbIcons.eyeRest,
+                                  title: AppTexts.focusBreakEyesTitle,
+                                  checked: _marked.contains('eyes'),
+                                  onChanged: () => _toggle('eyes'),
+                                  divider: false,
+                                ),
+                              ],
+                            ),
+                          ),
                         ),
                       ],
                     ),
@@ -174,6 +191,10 @@ class _FocusBreakViewState extends ConsumerState<FocusBreakView> {
               children: <Widget>[
                 FilledButton(
                   key: const Key('focus_continue_button'),
+                  style: FilledButton.styleFrom(
+                    elevation: 4,
+                    shadowColor: colors.primary,
+                  ),
                   onPressed: _continue,
                   child: const Text(AppTexts.focusContinue),
                 ),

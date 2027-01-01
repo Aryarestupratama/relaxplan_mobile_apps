@@ -81,10 +81,15 @@ class FocusScreen extends ConsumerWidget {
         state is FocusSummary &&
         !state.result.isBreak &&
         !state.result.completed;
-    // Siap mulai, timer berjalan, istirahat, dan sesi dihentikan berlatar
-    // `tint` tema (mockup 22, 23, 26, 27).
-    final Color? background = (ready || focusing != null || onBreak || stopped)
+    // Siap mulai dan timer berjalan berlatar `tint` tema (mockup 22, 23);
+    // istirahat berlatar mint muda (mockup 27); selebihnya putih.
+    final Color? background = (ready || focusing != null)
         ? context.rbColors.tint
+        : onBreak
+        ? Color.alphaBlend(
+            context.rbColors.softMint.withValues(alpha: 0.35),
+            context.rbColors.card,
+          )
         : null;
 
     return FocusWakelockGuard(

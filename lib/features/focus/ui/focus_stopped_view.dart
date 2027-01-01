@@ -38,67 +38,63 @@ class FocusStoppedView extends ConsumerWidget {
     final space = context.rbSpace;
 
     return SafeArea(
-      child: Padding(
-        padding: EdgeInsets.fromLTRB(
-          space.screenPadding,
-          space.xl,
-          space.screenPadding,
-          space.screenPadding,
-        ),
+      // Isi di tengah layar (mockup 26); tetap bisa digulir pada teks besar.
+      child: Center(
         child: SingleChildScrollView(
+          padding: EdgeInsets.all(space.screenPadding),
           child: Column(
+            mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              Align(
-                alignment: Alignment.centerLeft,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    LandIn(
-                      child: Container(
-                        width: RbSize.stoppedIconCircle,
-                        height: RbSize.stoppedIconCircle,
-                        decoration: BoxDecoration(
-                          color: colors.soft,
-                          shape: BoxShape.circle,
-                        ),
-                        child: Icon(
-                          RbIcons.breakTime,
-                          color: colors.primary,
-                          size: RbSize.stoppedIconCircle / 2,
-                        ),
-                      ),
+              Center(
+                child: LandIn(
+                  child: Container(
+                    width: RbSize.stoppedIconCircle,
+                    height: RbSize.stoppedIconCircle,
+                    decoration: BoxDecoration(
+                      color: colors.soft,
+                      shape: BoxShape.circle,
                     ),
-                    Staggered(
-                      children: <Widget>[
-                        Padding(
-                          padding: EdgeInsets.only(top: space.sectionGap),
-                          child: Semantics(
-                            header: true,
-                            child: Text(
-                              AppTexts.focusStoppedTitle,
-                              style: text.h2,
-                            ),
-                          ),
-                        ),
-                        Padding(
-                          padding: EdgeInsets.only(top: space.sm),
-                          child: Text(
-                            bodyFor(result),
-                            key: const Key('focus_stopped_body'),
-                            style: text.small.copyWith(
-                              color: colors.textSecondary,
-                            ),
-                          ),
-                        ),
-                      ],
+                    child: Icon(
+                      RbIcons.breakTime,
+                      color: colors.primary,
+                      size: RbSize.stoppedIconCircle / 2,
                     ),
-                  ],
+                  ),
                 ),
               ),
-              SizedBox(height: space.lg),
+              Staggered(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  Padding(
+                    padding: EdgeInsets.only(top: space.sectionGap),
+                    child: Semantics(
+                      header: true,
+                      child: Text(
+                        AppTexts.focusStoppedTitle,
+                        style: text.h2,
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                  ),
+                  Padding(
+                    padding: EdgeInsets.only(top: space.sm),
+                    child: Text(
+                      bodyFor(result),
+                      key: const Key('focus_stopped_body'),
+                      style: text.small.copyWith(color: colors.textSecondary),
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                ],
+              ),
+              SizedBox(height: space.xl),
               FilledButton(
                 key: const Key('focus_again_button'),
+                style: FilledButton.styleFrom(
+                  elevation: 4,
+                  shadowColor: colors.primary,
+                ),
                 onPressed: () => unawaited(
                   ref.read(focusControllerProvider.notifier).continueFocus(),
                 ),
