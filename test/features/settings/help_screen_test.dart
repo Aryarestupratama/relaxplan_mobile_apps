@@ -26,5 +26,4 @@ void main() {
     await tester.pump();
     expect(find.text(AppTexts.faqThemeA), findsNothing);
   });
-
 }

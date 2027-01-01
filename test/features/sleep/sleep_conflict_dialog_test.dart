@@ -65,10 +65,7 @@ void main() {
   ) async {
     await _open(tester);
     expect(find.text(AppTexts.sleepConflictTitle), findsOneWidget);
-    expect(
-      find.text(AppTexts.sleepConflictBody('22.30')),
-      findsOneWidget,
-    );
+    expect(find.text(AppTexts.sleepConflictBody('22.30')), findsOneWidget);
   });
 
   testWidgets('tiga kartu pilihan, tombol Terapkan, dan Kembali tampil', (

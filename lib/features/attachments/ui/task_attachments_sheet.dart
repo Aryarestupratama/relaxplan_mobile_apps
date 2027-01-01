@@ -245,10 +245,18 @@ class _TaskAttachmentsSheetState extends ConsumerState<_TaskAttachmentsSheet> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
-                  _PickZone(
-                    key: const Key('task_attachments_zone'),
-                    storageFull: storageFull,
-                    onTap: (full || _picking) ? null : _pick,
+                  _Group(
+                    children: <Widget>[
+                      _PickRow(
+                        key: const Key('task_attachments_zone'),
+                        storageFull: storageFull,
+                        onTap: (full || _picking) ? null : _pick,
+                      ),
+                      if (linkLimit)
+                        const _LinkLimitRow(key: Key('link_limit_banner'))
+                      else
+                        _SaveLinkRow(onTap: () => _addLink(linkCount)),
+                    ],
                   ),
                   if (problem != null)
                     Semantics(
@@ -278,97 +286,91 @@ class _TaskAttachmentsSheetState extends ConsumerState<_TaskAttachmentsSheet> {
                         ),
                       ),
                     ),
-                  SizedBox(height: space.md),
-                  _StorageBar(quota: usageKnown ? quota : null),
-                  SizedBox(height: space.md),
-                  if (linkLimit)
-                    const _LinkLimitBanner(key: Key('link_limit_banner'))
-                  else
-                    _SaveLinkRow(onTap: () => _addLink(linkCount)),
                   if (_count > 0) ...<Widget>[
-                    SizedBox(height: space.lg),
-                    Semantics(
-                      header: true,
-                      child: Text(
-                        AppTexts.attachmentsListTitle(_count),
-                        style: text.h3,
-                      ),
-                    ),
-                    SizedBox(height: space.xs),
-                    for (final Attachment a in kept)
-                      _FileRow(
-                        key: Key('task_attachment_saved_${a.id}'),
-                        name: a.originalName,
-                        sizeBytes: a.sizeBytes,
-                        onRemove: () => setState(() {
-                          _removed = <String>{..._removed, a.id};
-                          _problem = null;
-                        }),
-                      ),
-                    for (int i = 0; i < _staged.length; i++)
-                      _FileRow(
-                        key: Key('task_attachment_staged_$i'),
-                        name: _staged[i].name,
-                        sizeBytes: _staged[i].sizeBytes,
-                        onRemove: () => setState(() {
-                          _staged = <StagedAttachment>[
-                            for (int j = 0; j < _staged.length; j++)
-                              if (j != i) _staged[j],
-                          ];
-                          _problem = null;
-                        }),
-                      ),
-                  ],
-                  if (linkCount > 0) ...<Widget>[
-                    SizedBox(height: space.lg),
-                    Row(
+                    _ListTitle(AppTexts.attachmentsListTitle(_count)),
+                    _Group(
                       children: <Widget>[
-                        Expanded(
-                          child: Semantics(
-                            header: true,
-                            child: Text(
-                              AppTexts.linksListTitle(
-                                linkCount,
-                                AppConstants.linksPerItem,
-                              ),
-                              style: text.h3,
-                            ),
+                        for (final Attachment a in kept)
+                          _FileRow(
+                            key: Key('task_attachment_saved_${a.id}'),
+                            name: a.originalName,
+                            sizeBytes: a.sizeBytes,
+                            onRemove: () => setState(() {
+                              _removed = <String>{..._removed, a.id};
+                              _problem = null;
+                            }),
                           ),
-                        ),
+                        for (int i = 0; i < _staged.length; i++)
+                          _FileRow(
+                            key: Key('task_attachment_staged_$i'),
+                            name: _staged[i].name,
+                            sizeBytes: _staged[i].sizeBytes,
+                            onRemove: () => setState(() {
+                              _staged = <StagedAttachment>[
+                                for (int j = 0; j < _staged.length; j++)
+                                  if (j != i) _staged[j],
+                              ];
+                              _problem = null;
+                            }),
+                          ),
                       ],
                     ),
-                    for (final AttachmentLink l in savedLinks)
-                      _LinkRow(
-                        key: Key('task_link_saved_${l.id}'),
-                        description: l.description,
-                        url: l.url,
-                        onRemove: () => setState(
-                          () =>
-                              _removedLinks = <String>{..._removedLinks, l.id},
-                        ),
-                      ),
-                    for (int i = 0; i < _stagedLinks.length; i++)
-                      _LinkRow(
-                        key: Key('task_link_staged_$i'),
-                        description: _stagedLinks[i].description,
-                        url: _stagedLinks[i].url,
-                        onRemove: () => setState(() {
-                          _stagedLinks = <StagedLink>[
-                            for (int j = 0; j < _stagedLinks.length; j++)
-                              if (j != i) _stagedLinks[j],
-                          ];
-                        }),
-                      ),
                   ],
+                  if (linkCount > 0) ...<Widget>[
+                    _ListTitle(
+                      linkLimit
+                          ? AppTexts.linksListTitle(
+                              linkCount,
+                              AppConstants.linksPerItem,
+                            )
+                          : AppTexts.linksListCount(linkCount),
+                    ),
+                    _Group(
+                      children: <Widget>[
+                        for (final AttachmentLink l in savedLinks)
+                          _LinkRow(
+                            key: Key('task_link_saved_${l.id}'),
+                            description: l.description,
+                            url: l.url,
+                            onRemove: () => setState(
+                              () => _removedLinks = <String>{
+                                ..._removedLinks,
+                                l.id,
+                              },
+                            ),
+                          ),
+                        for (int i = 0; i < _stagedLinks.length; i++)
+                          _LinkRow(
+                            key: Key('task_link_staged_$i'),
+                            description: _stagedLinks[i].description,
+                            url: _stagedLinks[i].url,
+                            onRemove: () => setState(() {
+                              _stagedLinks = <StagedLink>[
+                                for (int j = 0; j < _stagedLinks.length; j++)
+                                  if (j != i) _stagedLinks[j],
+                              ];
+                            }),
+                          ),
+                      ],
+                    ),
+                  ],
+                  // Sheet kosong diberi ruang agar tidak terlalu pendek.
+                  SizedBox(
+                    height: _count == 0 && linkCount == 0
+                        ? space.xxxl * 2
+                        : space.lg,
+                  ),
+                  _StorageBar(quota: usageKnown ? quota : null),
                 ],
               ),
             ),
           ),
           // Menempel di bawah, di luar area gulir (mockup).
+          Divider(height: 1, color: colors.hairline),
           Padding(
             padding: EdgeInsets.fromLTRB(
               space.screenPadding,
-              0,
+              space.md,
               space.screenPadding,
               space.lg,
             ),
@@ -379,6 +381,149 @@ class _TaskAttachmentsSheetState extends ConsumerState<_TaskAttachmentsSheet> {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Kelompok baris berlatar abu muda dengan pemisah putih.
+class _Group extends StatelessWidget {
+  const _Group({required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.rbColors;
+    return Material(
+      color: colors.surfaceAlt,
+      borderRadius: RbRadius.card,
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          for (int i = 0; i < children.length; i++) ...<Widget>[
+            if (i > 0) Divider(height: 1, color: colors.card),
+            children[i],
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _ListTitle extends StatelessWidget {
+  const _ListTitle(this.title);
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    final space = context.rbSpace;
+    return Padding(
+      padding: EdgeInsets.only(top: space.lg, bottom: space.sm),
+      child: Semantics(
+        header: true,
+        child: Text(
+          title,
+          style: context.rbText.small.copyWith(
+            color: context.rbColors.text,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Isi satu baris: kotak ikon, judul, keterangan, dan ujung kanan.
+class _RowContent extends StatelessWidget {
+  const _RowContent({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    this.enabled = true,
+    this.trailing,
+    this.semanticsLabel,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final bool enabled;
+  final Widget? trailing;
+
+  /// Mengganti bacaan judul dan keterangan bagi pembaca layar.
+  final String? semanticsLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.rbColors;
+    final text = context.rbText;
+    final space = context.rbSpace;
+    final Widget? end = trailing;
+
+    return Padding(
+      padding: EdgeInsets.fromLTRB(space.md, space.sm, space.xs, space.sm),
+      child: Row(
+        children: <Widget>[
+          DecoratedBox(
+            decoration: BoxDecoration(
+              color: enabled ? colors.soft : colors.border,
+              borderRadius: RbRadius.input,
+            ),
+            child: SizedBox.square(
+              dimension: RbSize.circleButton,
+              child: Icon(
+                icon,
+                size: RbSize.iconSmall,
+                color: enabled ? colors.primary : colors.textSecondary,
+              ),
+            ),
+          ),
+          SizedBox(width: space.md),
+          Expanded(
+            child: Semantics(
+              label: semanticsLabel,
+              excludeSemantics: semanticsLabel != null,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(
+                    title,
+                    style: text.small.copyWith(
+                      color: enabled ? colors.text : colors.textSecondary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  Text(
+                    subtitle,
+                    style: text.caption.copyWith(color: colors.textSecondary),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          ?end,
+        ],
+      ),
+    );
+  }
+}
+
+class _Chevron extends StatelessWidget {
+  const _Chevron();
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: context.rbSpace.sm),
+      child: Icon(
+        RbIcons.chevronRight,
+        size: RbSize.iconSmall,
+        color: context.rbColors.primary,
       ),
     );
   }
@@ -398,75 +543,36 @@ class _FileRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.rbColors;
-    final text = context.rbText;
-    final space = context.rbSpace;
-
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        border: Border(bottom: BorderSide(color: colors.hairline)),
-      ),
-      child: Padding(
-        padding: EdgeInsets.symmetric(vertical: space.xs),
-        child: Row(
-          children: <Widget>[
-            DecoratedBox(
-              decoration: BoxDecoration(
-                color: colors.soft,
-                borderRadius: RbRadius.input,
-              ),
-              child: SizedBox(
-                width: RbSize.touchTarget,
-                height: RbSize.touchTarget,
-                child: Icon(RbIcons.file, color: colors.primary),
-              ),
-            ),
-            SizedBox(width: space.md),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(
-                    name,
-                    style: text.body,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  Text(
-                    AttachmentLabels.size(sizeBytes),
-                    style: text.caption.copyWith(color: colors.textSecondary),
-                  ),
-                ],
-              ),
-            ),
-            IconButton(
-              tooltip: AppTexts.attachmentsRemove(name),
-              constraints: const BoxConstraints(
-                minWidth: RbSize.touchTarget,
-                minHeight: RbSize.touchTarget,
-              ),
-              onPressed: onRemove,
-              icon: Icon(RbIcons.close, color: colors.primary),
-            ),
-          ],
+    return _RowContent(
+      icon: RbIcons.fileText,
+      title: name,
+      subtitle: AttachmentLabels.size(sizeBytes),
+      trailing: IconButton(
+        tooltip: AppTexts.attachmentsRemove(name),
+        constraints: const BoxConstraints(
+          minWidth: RbSize.touchTarget,
+          minHeight: RbSize.touchTarget,
+        ),
+        onPressed: onRemove,
+        icon: Icon(
+          RbIcons.close,
+          size: RbSize.iconSmall,
+          color: context.rbColors.primary,
         ),
       ),
     );
   }
 }
 
-/// Area pilih berkas bertepi putus-putus; berubah saat kuota habis.
-class _PickZone extends StatelessWidget {
-  const _PickZone({super.key, required this.storageFull, required this.onTap});
+/// Baris pilih berkas; berubah saat kuota habis.
+class _PickRow extends StatelessWidget {
+  const _PickRow({super.key, required this.storageFull, required this.onTap});
 
   final bool storageFull;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.rbColors;
-    final text = context.rbText;
-    final space = context.rbSpace;
     final String title = storageFull
         ? AppTexts.storageFullTitle
         : AppTexts.attachmentsPickZone;
@@ -480,57 +586,18 @@ class _PickZone extends StatelessWidget {
       label: '$title. $note',
       excludeSemantics: true,
       onTap: onTap,
-      child: CustomPaint(
-        foregroundPainter: _DashedBorder(colors.border),
-        child: Material(
-          color: colors.tint,
-          borderRadius: RbRadius.card,
-          child: InkWell(
-            borderRadius: RbRadius.card,
-            onTap: onTap,
-            child: Padding(
-              padding: EdgeInsets.all(space.lg),
-              child: Column(
-                children: <Widget>[
-                  Icon(RbIcons.attachment, color: colors.primary),
-                  SizedBox(height: space.xs),
-                  Text(title, style: text.button, textAlign: TextAlign.center),
-                  SizedBox(height: space.xs),
-                  Text(note, style: text.caption, textAlign: TextAlign.center),
-                ],
-              ),
-            ),
-          ),
+      child: InkWell(
+        onTap: onTap,
+        child: _RowContent(
+          icon: RbIcons.attachment,
+          title: title,
+          subtitle: note,
+          enabled: !storageFull,
+          trailing: storageFull ? null : const _Chevron(),
         ),
       ),
     );
   }
-}
-
-class _DashedBorder extends CustomPainter {
-  const _DashedBorder(this.color);
-
-  final Color color;
-
-  static const double _dash = 4;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final Paint paint = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1;
-    final Path path = Path()
-      ..addRRect(RbRadius.card.toRRect(Offset.zero & size));
-    for (final metric in path.computeMetrics()) {
-      for (double d = 0; d < metric.length; d += _dash * 2) {
-        canvas.drawPath(metric.extractPath(d, d + _dash), paint);
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(_DashedBorder oldDelegate) => oldDelegate.color != color;
 }
 
 /// Pemakaian penyimpanan: satu baris teks dan garis tipis.
@@ -567,8 +634,8 @@ class _StorageBar extends StatelessWidget {
           child: LinearProgressIndicator(
             value: value,
             minHeight: 4,
-            color: colors.primary,
-            backgroundColor: colors.soft,
+            color: value >= 1 ? colors.warning : colors.primary,
+            backgroundColor: colors.surfaceAlt,
           ),
         ),
       ],
@@ -576,7 +643,7 @@ class _StorageBar extends StatelessWidget {
   }
 }
 
-/// Baris "Simpan tautan > Tanpa memakai kuota." (mockup tautan).
+/// Baris "Simpan tautan > Tanpa memakai kuota."
 class _SaveLinkRow extends StatelessWidget {
   const _SaveLinkRow({required this.onTap});
 
@@ -592,9 +659,11 @@ class _SaveLinkRow extends StatelessWidget {
       child: InkWell(
         key: const Key('task_attachments_save_link'),
         onTap: onTap,
-        child: const _LinkActionContent(
+        child: const _RowContent(
+          icon: RbIcons.noteLink,
+          title: AppTexts.linkSaveTitle,
           subtitle: AppTexts.linkSaveSubtitle,
-          enabled: true,
+          trailing: _Chevron(),
         ),
       ),
     );
@@ -602,69 +671,18 @@ class _SaveLinkRow extends StatelessWidget {
 }
 
 /// Pengganti baris "Simpan tautan" saat batas tautan tercapai.
-class _LinkLimitBanner extends StatelessWidget {
-  const _LinkLimitBanner({super.key});
+class _LinkLimitRow extends StatelessWidget {
+  const _LinkLimitRow({super.key});
 
   @override
   Widget build(BuildContext context) {
     return Semantics(
       container: true,
-      child: _LinkActionContent(
+      child: _RowContent(
+        icon: RbIcons.noteLink,
+        title: AppTexts.linkSaveTitle,
         subtitle: AppTexts.linkLimitReached(AppConstants.linksPerItem),
         enabled: false,
-      ),
-    );
-  }
-}
-
-/// Isi baris tautan: ikon, judul, keterangan; panah hanya bila aktif.
-class _LinkActionContent extends StatelessWidget {
-  const _LinkActionContent({required this.subtitle, required this.enabled});
-
-  final String subtitle;
-  final bool enabled;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.rbColors;
-    final text = context.rbText;
-    final space = context.rbSpace;
-
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        border: Border(bottom: BorderSide(color: colors.hairline)),
-      ),
-      child: Padding(
-        padding: EdgeInsets.symmetric(vertical: space.xs),
-        child: Row(
-          children: <Widget>[
-            DecoratedBox(
-              decoration: BoxDecoration(
-                color: enabled ? null : colors.tint,
-                borderRadius: RbRadius.input,
-              ),
-              child: SizedBox.square(
-                dimension: RbSize.touchTarget,
-                child: Icon(
-                  RbIcons.noteLink,
-                  color: enabled ? colors.primary : colors.textSecondary,
-                ),
-              ),
-            ),
-            SizedBox(width: space.md),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(AppTexts.linkSaveTitle, style: text.body),
-                  Text(subtitle, style: text.caption),
-                ],
-              ),
-            ),
-            if (enabled)
-              Icon(RbIcons.chevronRight, color: colors.textSecondary),
-          ],
-        ),
       ),
     );
   }
@@ -686,76 +704,29 @@ class _LinkRow extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final colors = context.rbColors;
-    final text = context.rbText;
-    final space = context.rbSpace;
     final String shown = AttachmentLabels.linkDisplay(url);
 
     return InkWell(
       onTap: () =>
           showLinkOpenDialog(context, url: url, description: description),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          border: Border(bottom: BorderSide(color: colors.hairline)),
-        ),
-        child: Padding(
-          padding: EdgeInsets.symmetric(vertical: space.xs),
-          child: Row(
-            children: <Widget>[
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  color: colors.soft,
-                  borderRadius: RbRadius.input,
-                ),
-                child: SizedBox(
-                  width: RbSize.touchTarget,
-                  height: RbSize.touchTarget,
-                  child: Icon(RbIcons.noteLink, color: colors.primary),
-                ),
-              ),
-              SizedBox(width: space.md),
-              Expanded(
-                child: Semantics(
-                  label: AppTexts.linkRowLabel(description, shown),
-                  excludeSemantics: true,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Text(
-                        description,
-                        style: text.body,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      Text(
-                        shown,
-                        style: text.caption.copyWith(
-                          color: colors.textSecondary,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              PopupMenuButton<String>(
-                popUpAnimationStyle: appMenuMotion(context),
-                shape: const RoundedRectangleBorder(
-                  borderRadius: RbRadius.card,
-                ),
-                tooltip: AppTexts.linkMenu,
-                icon: Icon(RbIcons.more, color: colors.primary),
-                constraints: const BoxConstraints(minWidth: RbSize.touchTarget),
-                onSelected: (_) => onRemove(),
-                itemBuilder: (_) => const <PopupMenuEntry<String>>[
-                  PopupMenuItem<String>(
-                    value: 'delete',
-                    child: Text(AppTexts.linkDelete),
-                  ),
-                ],
-              ),
-            ],
-          ),
+      child: _RowContent(
+        semanticsLabel: AppTexts.linkRowLabel(description, shown),
+        icon: RbIcons.noteLink,
+        title: description,
+        subtitle: shown,
+        trailing: PopupMenuButton<String>(
+          popUpAnimationStyle: appMenuMotion(context),
+          shape: const RoundedRectangleBorder(borderRadius: RbRadius.card),
+          tooltip: AppTexts.linkMenu,
+          icon: Icon(RbIcons.more, color: colors.primary),
+          constraints: const BoxConstraints(minWidth: RbSize.touchTarget),
+          onSelected: (_) => onRemove(),
+          itemBuilder: (_) => const <PopupMenuEntry<String>>[
+            PopupMenuItem<String>(
+              value: 'delete',
+              child: Text(AppTexts.linkDelete),
+            ),
+          ],
         ),
       ),
     );

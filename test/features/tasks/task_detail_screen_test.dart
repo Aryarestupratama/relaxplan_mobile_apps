@@ -516,9 +516,7 @@ void main() {
     expect(find.text('Hapus tugas ini?'), findsOneWidget);
     expect(taskActions.calls, isEmpty);
 
-    await tester.tap(
-      find.widgetWithText(OutlinedButton, AppTexts.deleteTask),
-    );
+    await tester.tap(find.widgetWithText(OutlinedButton, AppTexts.deleteTask));
     await tester.pumpAndSettle();
 
     expect(taskActions.calls, <String>['delete:t1']);

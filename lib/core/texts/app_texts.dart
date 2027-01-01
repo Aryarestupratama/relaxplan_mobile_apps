@@ -838,7 +838,8 @@ abstract final class AppTexts {
   static const String linkSaveTitle = 'Simpan tautan';
   static const String linkSaveSubtitle = 'Tanpa memakai kuota.';
   static String linkLimitReached(int max) =>
-      'Batas $max tautan tercapai. Hapus satu tautan untuk menambah.';
+      'Sudah $max tautan. Hapus satu dulu.';
+  static String linksListCount(int count) => 'Tautan ($count)';
   static String linksListTitle(int count, int max) =>
       'Tautan ($count dari $max)';
   static const String linkMenu = 'Menu tautan';

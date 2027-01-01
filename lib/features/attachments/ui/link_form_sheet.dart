@@ -4,6 +4,7 @@ import 'package:relaxplan/core/config/app_constants.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
+import 'package:relaxplan/core/theme/rb_radius.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/features/attachments/data/attachment_staging.dart';
 import 'package:relaxplan/features/attachments/data/attachment_values.dart';
@@ -90,6 +91,27 @@ class _LinkFormSheetState extends State<_LinkFormSheet> {
     final space = context.rbSpace;
     final String? problemText = _problemText;
     final int max = AppConstants.linksPerItem;
+    final TextStyle label = text.small.copyWith(
+      color: colors.text,
+      fontWeight: FontWeight.w700,
+    );
+    final TextStyle input = text.small.copyWith(color: colors.text);
+    OutlineInputBorder line(Color color) => OutlineInputBorder(
+      borderRadius: RbRadius.card,
+      borderSide: BorderSide(color: color),
+    );
+    final InputDecoration field = InputDecoration(
+      filled: true,
+      fillColor: colors.surfaceAlt,
+      hintStyle: input.copyWith(color: colors.textMuted),
+      contentPadding: EdgeInsets.symmetric(
+        horizontal: space.md,
+        vertical: space.md,
+      ),
+      border: line(Colors.transparent),
+      enabledBorder: line(Colors.transparent),
+      focusedBorder: line(colors.primary),
+    );
 
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
@@ -134,7 +156,7 @@ class _LinkFormSheetState extends State<_LinkFormSheet> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
-                  Text(AppTexts.linkFieldLabel, style: text.small),
+                  Text(AppTexts.linkFieldLabel, style: label),
                   SizedBox(height: space.xs),
                   TextField(
                     key: const Key('link_form_url'),
@@ -144,10 +166,10 @@ class _LinkFormSheetState extends State<_LinkFormSheet> {
                     autocorrect: false,
                     maxLength: AppConstants.linkUrlMaxChars,
                     onChanged: (_) => setState(() => _problem = null),
-                    decoration: InputDecoration(
+                    style: input,
+                    decoration: field.copyWith(
                       counterText: '',
                       hintText: AppTexts.linkFieldHint,
-                      prefixIcon: Icon(RbIcons.noteLink, color: colors.primary),
                       suffixIcon: TextButton(
                         key: const Key('link_form_paste'),
                         style: TextButton.styleFrom(
@@ -162,7 +184,7 @@ class _LinkFormSheetState extends State<_LinkFormSheet> {
                     ),
                   ),
                   SizedBox(height: space.md),
-                  Text(AppTexts.linkDescriptionLabel, style: text.small),
+                  Text(AppTexts.linkDescriptionLabel, style: label),
                   SizedBox(height: space.xs),
                   TextField(
                     key: const Key('link_form_description'),
@@ -170,7 +192,8 @@ class _LinkFormSheetState extends State<_LinkFormSheet> {
                     textInputAction: TextInputAction.done,
                     maxLength: linkFormDescriptionMax,
                     onChanged: (_) => setState(() => _problem = null),
-                    decoration: const InputDecoration(
+                    style: input,
+                    decoration: field.copyWith(
                       hintText: AppTexts.linkDescriptionHint,
                     ),
                   ),
@@ -207,10 +230,11 @@ class _LinkFormSheetState extends State<_LinkFormSheet> {
               ),
             ),
           ),
+          Divider(height: 1, color: colors.hairline),
           Padding(
             padding: EdgeInsets.fromLTRB(
               space.screenPadding,
-              space.sm,
+              space.md,
               space.screenPadding,
               space.md,
             ),

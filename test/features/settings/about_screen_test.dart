@@ -45,5 +45,4 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('layar:${AppRoutes.privacy}'), findsOneWidget);
   });
-
 }

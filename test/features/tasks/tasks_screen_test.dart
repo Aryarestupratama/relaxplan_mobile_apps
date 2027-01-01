@@ -486,7 +486,6 @@ void main() {
       await _openForm(tester, task: task);
       expect(find.textContaining('· 09.00 - 10.30'), findsOneWidget);
 
-
       await _tapVisible(tester, find.byKey(const Key('task_save_button')));
 
       expect(actions.calls, <String>['update:a']);
@@ -681,9 +680,7 @@ void main() {
       );
     });
 
-    testWidgets('formulir ubah menawarkan tambah subtugas', (
-      tester,
-    ) async {
+    testWidgets('formulir ubah menawarkan tambah subtugas', (tester) async {
       final Task task = makeTask(id: 'a', title: 'Tugas aktif');
       await tester.pumpWidget(_app(_FakeActions(), tasks: <Task>[task]));
       await tester.pumpAndSettle();

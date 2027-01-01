@@ -112,7 +112,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('task_link_staged_0')), findsOneWidget);
-    expect(find.text('Tautan (1 dari 10)'), findsOneWidget);
+    expect(find.text('Tautan (1)'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('task_attachments_done')));
     await tester.pumpAndSettle();

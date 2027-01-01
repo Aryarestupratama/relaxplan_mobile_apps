@@ -520,10 +520,7 @@ void main() {
     await tester.tap(find.byKey(const Key('view_apply')));
     await tester.pumpAndSettle();
     // Tampilan Daftar: judul Tugas, pemilih tetap ada.
-    expect(
-      find.widgetWithText(AppBar, AppTexts.listTitle),
-      findsOneWidget,
-    );
+    expect(find.widgetWithText(AppBar, AppTexts.listTitle), findsOneWidget);
     expect(find.text('Belum ada tugas'), findsOneWidget);
     expect(find.byKey(const Key('view_picker_button')), findsOneWidget);
     expect(find.byKey(const Key('week_day_0')), findsNothing);
@@ -534,10 +531,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('view_apply')));
     await tester.pumpAndSettle();
-    expect(
-      find.widgetWithText(AppBar, AppTexts.scheduleTitle),
-      findsOneWidget,
-    );
+    expect(find.widgetWithText(AppBar, AppTexts.scheduleTitle), findsOneWidget);
     expect(find.byKey(const Key('week_day_0')), findsOneWidget);
   });
 
@@ -580,10 +574,7 @@ void main() {
     await tester.pumpWidget(_app(_FakeActions(), initial: '/tasks?view=list'));
     await tester.pumpAndSettle();
 
-    expect(
-      find.widgetWithText(AppBar, AppTexts.listTitle),
-      findsOneWidget,
-    );
+    expect(find.widgetWithText(AppBar, AppTexts.listTitle), findsOneWidget);
     expect(find.byKey(const Key('week_day_0')), findsNothing);
   });
 
