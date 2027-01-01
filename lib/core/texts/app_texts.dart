@@ -1622,7 +1622,8 @@ abstract final class AppTexts {
   static const String viewerOpenExternal = 'Buka dengan aplikasi lain';
   static const String viewerDetach = 'Lepas dari tugas';
   static const String viewerOpening = 'Membuka dokumen...';
-  static const String viewerFailed = 'Dokumen belum bisa dibuka. Coba lagi ya.';
+  static const String viewerFailed = 'Dokumen belum bisa dibuka.';
+  static const String viewerFailedHint = 'Coba lagi ya.';
   static const String viewerNoApp =
       'Belum ada aplikasi di perangkat ini yang bisa membuka file ini.';
   static const String viewerRetry = 'Coba lagi';

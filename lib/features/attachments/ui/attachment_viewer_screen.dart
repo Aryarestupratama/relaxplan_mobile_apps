@@ -146,7 +146,13 @@ class _AttachmentViewerScreenState
     if (!mounted) {
       return;
     }
-    setState(() => _phase = opened ? _Phase.idle : _Phase.noApp);
+    setState(() {
+      // Gambar yang tadinya gagal dimuat kini punya berkas lokal.
+      if (attachment.mime.startsWith('image/')) {
+        _image ??= file;
+      }
+      _phase = opened ? _Phase.idle : _Phase.noApp;
+    });
   }
 
   Future<void> _detach(Attachment attachment) async {
@@ -359,6 +365,7 @@ class _AttachmentViewerScreenState
   Widget _body(Attachment attachment, bool isImage) {
     if (_phase == _Phase.failed) {
       return _Notice(
+        onOpen: () => _openExternal(attachment),
         onRetry: isImage && _image == null
             ? _loadImage
             : () => _retry(attachment),
@@ -368,7 +375,11 @@ class _AttachmentViewerScreenState
       final File? image = _image;
       return image == null
           ? const _Loading()
-          : _ImageBody(file: image, onRetry: _loadImage);
+          : _ImageBody(
+              file: image,
+              onRetry: _loadImage,
+              onOpen: () => _openExternal(attachment),
+            );
     }
     if (_phase == _Phase.opening) {
       return const _Loading();
@@ -413,22 +424,116 @@ class _AttachmentViewerScreenState
   }
 }
 
+/// Memuat: kerangka halaman di kartu putih dengan keterangan di bawahnya.
 class _Loading extends StatelessWidget {
   const _Loading();
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.rbColors;
+    final space = context.rbSpace;
+
+    Widget bar(double width, [double height = 8]) => Padding(
+      padding: EdgeInsets.only(bottom: space.sm),
+      child: FractionallySizedBox(
+        alignment: AlignmentDirectional.centerStart,
+        widthFactor: width,
+        child: Container(
+          height: height,
+          decoration: BoxDecoration(
+            color: colors.surfaceAlt,
+            borderRadius: RbRadius.input,
+          ),
+        ),
+      ),
+    );
+
+    return Padding(
+      padding: EdgeInsets.all(space.md),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Expanded(
+            child: ExcludeSemantics(
+              child: Container(
+                decoration: BoxDecoration(
+                  color: colors.card,
+                  borderRadius: RbRadius.group,
+                ),
+                child: SingleChildScrollView(
+                  physics: const NeverScrollableScrollPhysics(),
+                  padding: EdgeInsets.all(space.lg),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: <Widget>[
+                      bar(0.65, 12),
+                      SizedBox(height: space.sm),
+                      bar(1),
+                      bar(0.92),
+                      bar(0.8),
+                      SizedBox(height: space.sm),
+                      bar(1, 96),
+                      SizedBox(height: space.sm),
+                      bar(1),
+                      bar(0.84),
+                      bar(0.75),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+          SizedBox(height: space.md),
+          Text(
+            AppTexts.viewerOpening,
+            style: context.rbText.small,
+            textAlign: TextAlign.center,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Kartu putih di tengah layar untuk berkas dan kegagalan.
+class _CenterCard extends StatelessWidget {
+  const _CenterCard({super.key, required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final space = context.rbSpace;
     return Center(
-      child: Text(AppTexts.viewerOpening, style: context.rbText.small),
+      child: SingleChildScrollView(
+        padding: EdgeInsets.all(space.md),
+        child: Container(
+          padding: EdgeInsets.all(space.lg),
+          decoration: BoxDecoration(
+            color: context.rbColors.card,
+            borderRadius: RbRadius.group,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: children,
+          ),
+        ),
+      ),
     );
   }
 }
 
 class _ImageBody extends StatelessWidget {
-  const _ImageBody({required this.file, required this.onRetry});
+  const _ImageBody({
+    required this.file,
+    required this.onRetry,
+    required this.onOpen,
+  });
 
   final File file;
   final VoidCallback onRetry;
+  final VoidCallback onOpen;
 
   @override
   Widget build(BuildContext context) {
@@ -447,7 +552,7 @@ class _ImageBody extends StatelessWidget {
               file,
               fit: BoxFit.contain,
               errorBuilder: (context, error, stack) =>
-                  _Notice(onRetry: onRetry),
+                  _Notice(onRetry: onRetry, onOpen: onOpen),
             ),
           ),
         ),
@@ -484,112 +589,115 @@ class _FileBody extends StatelessWidget {
     final text = context.rbText;
     final space = context.rbSpace;
 
-    return Center(
-      child: SingleChildScrollView(
-        padding: EdgeInsets.all(space.md),
-        child: Container(
-          width: double.infinity,
-          padding: EdgeInsets.all(space.xl),
-          decoration: BoxDecoration(
-            color: colors.card,
-            borderRadius: RbRadius.group,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  color: colors.soft,
-                  shape: BoxShape.circle,
-                ),
-                child: SizedBox.square(
-                  dimension: RbSize.illustration,
-                  child: Icon(_icon, size: RbSize.icon, color: colors.primary),
-                ),
-              ),
-              SizedBox(height: space.md),
-              Text(
-                attachment.originalName,
-                style: text.h3,
-                textAlign: TextAlign.center,
-              ),
-              SizedBox(height: space.xs),
-              Text(
-                AttachmentLabels.size(attachment.sizeBytes),
-                style: text.small,
-                textAlign: TextAlign.center,
-              ),
-              SizedBox(height: space.lg),
-              FilledButton(
-                key: const Key('attachment_viewer_open_button'),
-                onPressed: onOpen,
-                child: const Text(AppTexts.viewerOpenExternal),
-              ),
-              SizedBox(height: space.xs),
-              TextButton(
-                key: const Key('attachment_viewer_download_button'),
-                onPressed: onDownload,
-                child: const Text(AppTexts.viewerDownload),
-              ),
-              if (phase == _Phase.noApp)
-                Padding(
-                  padding: EdgeInsets.only(top: space.md),
-                  child: Text(
-                    AppTexts.viewerNoApp,
-                    key: const Key('attachment_viewer_notice'),
-                    style: text.small.copyWith(color: colors.warning),
-                    textAlign: TextAlign.center,
-                  ),
-                ),
-            ],
+    return _CenterCard(
+      children: <Widget>[
+        Center(
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: colors.soft,
+              borderRadius: RbRadius.card,
+            ),
+            child: SizedBox.square(
+              dimension: RbSize.touchTarget,
+              child: Icon(_icon, color: colors.primary),
+            ),
           ),
         ),
-      ),
+        SizedBox(height: space.md),
+        Text(
+          attachment.originalName,
+          style: text.body.copyWith(fontWeight: FontWeight.w600),
+          textAlign: TextAlign.center,
+        ),
+        SizedBox(height: space.xs),
+        Text(
+          AttachmentLabels.size(attachment.sizeBytes),
+          style: text.caption,
+          textAlign: TextAlign.center,
+        ),
+        SizedBox(height: space.lg),
+        FilledButton(
+          key: const Key('attachment_viewer_open_button'),
+          onPressed: onOpen,
+          child: const Text(AppTexts.viewerOpenExternal),
+        ),
+        SizedBox(height: space.xs),
+        TextButton(
+          key: const Key('attachment_viewer_download_button'),
+          onPressed: onDownload,
+          child: const Text(AppTexts.viewerDownload),
+        ),
+        if (phase == _Phase.noApp)
+          Padding(
+            padding: EdgeInsets.only(top: space.md),
+            child: Text(
+              AppTexts.viewerNoApp,
+              key: const Key('attachment_viewer_notice'),
+              style: text.small.copyWith(color: colors.warning),
+              textAlign: TextAlign.center,
+            ),
+          ),
+      ],
     );
   }
 }
 
-/// Layar gagal: ikon peringatan, pesan, dan "Coba lagi" di tengah.
+/// Gagal: ikon peringatan, pesan, "Coba lagi", dan buka dengan aplikasi lain.
 class _Notice extends StatelessWidget {
-  const _Notice({required this.onRetry});
+  const _Notice({required this.onRetry, required this.onOpen});
 
   final VoidCallback onRetry;
+  final VoidCallback onOpen;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.rbColors;
+    final text = context.rbText;
     final space = context.rbSpace;
 
-    return Center(
-      child: SingleChildScrollView(
-        padding: EdgeInsets.all(space.xl),
-        child: Semantics(
-          liveRegion: true,
-          container: true,
-          child: Column(
-            key: const Key('attachment_viewer_notice'),
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              Icon(
-                RbIcons.errorCircle,
-                size: RbSize.icon,
-                color: colors.warning,
+    return Semantics(
+      liveRegion: true,
+      container: true,
+      child: _CenterCard(
+        key: const Key('attachment_viewer_notice'),
+        children: <Widget>[
+          Center(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: colors.softPeach,
+                shape: BoxShape.circle,
               ),
-              SizedBox(height: space.md),
-              Text(
-                AppTexts.viewerFailed,
-                style: context.rbText.h3,
-                textAlign: TextAlign.center,
+              child: SizedBox.square(
+                dimension: RbSize.touchTarget,
+                child: Icon(RbIcons.errorCircle, color: colors.warning),
               ),
-              SizedBox(height: space.sm),
-              TextButton(
-                key: const Key('attachment_viewer_retry'),
-                onPressed: onRetry,
-                child: const Text(AppTexts.viewerRetry),
-              ),
-            ],
+            ),
           ),
-        ),
+          SizedBox(height: space.md),
+          Text(
+            AppTexts.viewerFailed,
+            style: text.body.copyWith(fontWeight: FontWeight.w600),
+            textAlign: TextAlign.center,
+          ),
+          SizedBox(height: space.xs),
+          Text(
+            AppTexts.viewerFailedHint,
+            style: text.caption,
+            textAlign: TextAlign.center,
+          ),
+          SizedBox(height: space.lg),
+          FilledButton(
+            key: const Key('attachment_viewer_retry'),
+            onPressed: onRetry,
+            child: const Text(AppTexts.viewerRetry),
+          ),
+          SizedBox(height: space.xs),
+          TextButton(
+            key: const Key('attachment_viewer_open_button'),
+            onPressed: onOpen,
+            child: const Text(AppTexts.viewerOpenExternal),
+          ),
+        ],
       ),
     );
   }
