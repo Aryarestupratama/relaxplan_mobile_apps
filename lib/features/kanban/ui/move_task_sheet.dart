@@ -57,7 +57,7 @@ class _MoveBodyState extends ConsumerState<_MoveBody> {
       fontWeight: FontWeight.w600,
     );
 
-    Widget option(int status, IconData icon, String title) {
+    Widget option(int status, String title) {
       final bool selected = _status == status;
       final bool current = widget.task.status == status;
       return Semantics(
@@ -66,23 +66,18 @@ class _MoveBodyState extends ConsumerState<_MoveBody> {
         selected: selected,
         child: Material(
           key: Key('move_option_$status'),
-          color: selected ? colors.softLavender : Colors.transparent,
-          borderRadius: RbRadius.input,
+          color: selected ? colors.soft : colors.surfaceAlt,
           child: InkWell(
-            borderRadius: RbRadius.input,
             onTap: () => setState(() => _status = status),
             child: ConstrainedBox(
               constraints: const BoxConstraints(minHeight: RbSize.touchTarget),
               child: Padding(
-                padding: EdgeInsets.all(space.sm),
+                padding: EdgeInsets.symmetric(
+                  horizontal: space.md,
+                  vertical: space.sm,
+                ),
                 child: Row(
                   children: <Widget>[
-                    Icon(
-                      selected ? RbIcons.check : icon,
-                      size: RbSize.iconSmall,
-                      color: colors.primary,
-                    ),
-                    SizedBox(width: space.md),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -108,7 +103,7 @@ class _MoveBodyState extends ConsumerState<_MoveBody> {
       );
     }
 
-    final Widget line = Divider(height: space.sm, color: colors.hairline);
+    final Widget line = Divider(height: 1, color: colors.border);
 
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(
@@ -139,29 +134,41 @@ class _MoveBodyState extends ConsumerState<_MoveBody> {
             ],
           ),
           SizedBox(height: space.md),
-          option(TaskStatus.todo, RbIcons.radioOff, AppTexts.kanbanTodoLong),
-          line,
-          option(TaskStatus.doing, RbIcons.play, AppTexts.kanbanDoingLong),
-          line,
-          option(TaskStatus.done, RbIcons.ruleMet, AppTexts.kanbanDone),
+          ClipRRect(
+            borderRadius: RbRadius.card,
+            child: Column(
+              children: <Widget>[
+                option(TaskStatus.todo, AppTexts.kanbanTodoLong),
+                line,
+                option(TaskStatus.doing, AppTexts.kanbanDoingLong),
+                line,
+                option(TaskStatus.done, AppTexts.kanbanDone),
+              ],
+            ),
+          ),
           if (_status == TaskStatus.done && subtasks.isNotEmpty) ...<Widget>[
-            line,
-            CheckboxListTile(
-              key: const Key('move_finish_subtasks'),
-              contentPadding: EdgeInsets.zero,
-              controlAffinity: ListTileControlAffinity.leading,
-              value: _finishSubtasks,
-              onChanged: (bool? v) =>
-                  setState(() => _finishSubtasks = v ?? false),
-              title: Text(AppTexts.moveFinishSubtasks, style: label),
-              subtitle: Text(
-                AppTexts.moveSubtaskCount(doneCount, subtasks.length),
-                style: text.caption,
+            SizedBox(height: space.sm),
+            Material(
+              color: colors.surfaceAlt,
+              borderRadius: RbRadius.card,
+              clipBehavior: Clip.antiAlias,
+              child: CheckboxListTile(
+                key: const Key('move_finish_subtasks'),
+                contentPadding: EdgeInsets.symmetric(horizontal: space.xs),
+                controlAffinity: ListTileControlAffinity.leading,
+                activeColor: colors.primary,
+                value: _finishSubtasks,
+                onChanged: (bool? v) =>
+                    setState(() => _finishSubtasks = v ?? false),
+                title: Text(AppTexts.moveFinishSubtasks, style: label),
+                subtitle: Text(
+                  AppTexts.moveSubtaskCount(doneCount, subtasks.length),
+                  style: text.caption,
+                ),
               ),
             ),
           ],
-          line,
-          SizedBox(height: space.sm),
+          SizedBox(height: space.lg),
           FilledButton(
             key: const Key('move_confirm'),
             onPressed: () => Navigator.of(context).pop(

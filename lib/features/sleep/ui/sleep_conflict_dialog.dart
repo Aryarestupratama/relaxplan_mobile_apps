@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
+import 'package:relaxplan/core/theme/rb_icons.dart';
 import 'package:relaxplan/core/theme/rb_radius.dart';
+import 'package:relaxplan/core/theme/rb_size.dart';
 import 'package:relaxplan/features/sleep/ui/sleep_choice_card.dart';
 import 'package:relaxplan/features/tasks/ui/task_labels.dart';
 import 'package:relaxplan/shared/widgets/app_motion.dart';
@@ -96,6 +98,19 @@ class _SleepConflictDialogState extends State<_SleepConflictDialog> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Container(
+              width: RbSize.sleepDialogIconTile,
+              height: RbSize.sleepDialogIconTile,
+              decoration: BoxDecoration(
+                color: colors.soft,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(RbIcons.sleep, color: colors.primary),
+            ),
+          ),
+          SizedBox(height: space.md),
           Semantics(
             header: true,
             child: Text(AppTexts.sleepConflictTitle, style: text.h3),
@@ -103,42 +118,52 @@ class _SleepConflictDialogState extends State<_SleepConflictDialog> {
           SizedBox(height: space.sm),
           Text(AppTexts.sleepConflictBody(start), style: text.small),
           SizedBox(height: space.md),
-          if (shifted != null) ...<Widget>[
-            SleepChoiceCard(
-              key: const Key('sleep_shift_option'),
-              title: AppTexts.sleepConflictShift(
-                TaskLabels.time(shifted),
-                morning: widget.shiftedIsMorning,
-              ),
-              hint: AppTexts.sleepConflictRecommended,
-              selected: _selected == SleepChoice.shift,
-              semanticsLabel: _shiftSemantics(shifted),
-              onTap: () => setState(() => _selected = SleepChoice.shift),
+          ClipRRect(
+            borderRadius: RbRadius.card,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                if (shifted != null) ...<Widget>[
+                  SleepChoiceCard(
+                    key: const Key('sleep_shift_option'),
+                    title: AppTexts.sleepConflictShift(
+                      TaskLabels.time(shifted),
+                      morning: widget.shiftedIsMorning,
+                    ),
+                    hint: AppTexts.sleepConflictRecommended,
+                    selected: _selected == SleepChoice.shift,
+                    semanticsLabel: _shiftSemantics(shifted),
+                    onTap: () => setState(() => _selected = SleepChoice.shift),
+                  ),
+                  Divider(height: 1, color: colors.border),
+                ],
+                SleepChoiceCard(
+                  key: const Key('sleep_pick_option'),
+                  title: AppTexts.sleepConflictPick,
+                  hint: AppTexts.sleepConflictPickHint,
+                  selected: _selected == SleepChoice.pickAnother,
+                  semanticsLabel: _withHint(
+                    AppTexts.sleepConflictPick,
+                    AppTexts.sleepConflictPickHint,
+                  ),
+                  onTap: () =>
+                      setState(() => _selected = SleepChoice.pickAnother),
+                ),
+                Divider(height: 1, color: colors.border),
+                SleepChoiceCard(
+                  key: const Key('sleep_keep_option'),
+                  title: keepTitle,
+                  hint: AppTexts.sleepConflictKeepHint,
+                  selected: _selected == SleepChoice.keep,
+                  semanticsLabel: _withHint(
+                    keepTitle,
+                    AppTexts.sleepConflictKeepHint,
+                  ),
+                  onTap: () => setState(() => _selected = SleepChoice.keep),
+                ),
+              ],
             ),
-            Divider(height: 1, color: colors.hairline),
-          ],
-          SleepChoiceCard(
-            key: const Key('sleep_pick_option'),
-            title: AppTexts.sleepConflictPick,
-            hint: AppTexts.sleepConflictPickHint,
-            selected: _selected == SleepChoice.pickAnother,
-            semanticsLabel: _withHint(
-              AppTexts.sleepConflictPick,
-              AppTexts.sleepConflictPickHint,
-            ),
-            onTap: () => setState(() => _selected = SleepChoice.pickAnother),
-          ),
-          Divider(height: 1, color: colors.hairline),
-          SleepChoiceCard(
-            key: const Key('sleep_keep_option'),
-            title: keepTitle,
-            hint: AppTexts.sleepConflictKeepHint,
-            selected: _selected == SleepChoice.keep,
-            semanticsLabel: _withHint(
-              keepTitle,
-              AppTexts.sleepConflictKeepHint,
-            ),
-            onTap: () => setState(() => _selected = SleepChoice.keep),
           ),
           SizedBox(height: space.lg),
           FilledButton(

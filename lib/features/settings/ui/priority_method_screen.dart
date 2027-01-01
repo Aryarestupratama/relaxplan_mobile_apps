@@ -81,13 +81,18 @@ class _PriorityMethodScreenState extends ConsumerState<PriorityMethodScreen> {
         selected: selected,
         child: Material(
           key: key,
-          color: selected ? colors.softLavender : Colors.transparent,
-          borderRadius: RbRadius.card,
+          color: selected ? colors.soft : colors.card,
+          shape: RoundedRectangleBorder(
+            borderRadius: RbRadius.group,
+            side: BorderSide(
+              color: selected ? colors.primary : colors.hairline,
+            ),
+          ),
           child: InkWell(
-            borderRadius: RbRadius.card,
+            borderRadius: RbRadius.group,
             onTap: () => setState(() => _choice = value),
             child: Padding(
-              padding: EdgeInsets.all(space.md),
+              padding: EdgeInsets.all(space.lg),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
@@ -96,15 +101,30 @@ class _PriorityMethodScreenState extends ConsumerState<PriorityMethodScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
                         Text(title, style: text.h3.copyWith(fontSize: 16)),
-                        SizedBox(height: space.xs),
+                        SizedBox(height: space.sm),
                         detail,
                       ],
                     ),
                   ),
-                  if (selected) ...<Widget>[
-                    SizedBox(width: space.sm),
-                    Icon(RbIcons.check, color: colors.primary),
-                  ],
+                  SizedBox(width: space.sm),
+                  Container(
+                    width: RbSize.checkbox,
+                    height: RbSize.checkbox,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: selected ? colors.primary : colors.card,
+                      border: Border.all(
+                        color: selected ? colors.primary : colors.inputBorder,
+                      ),
+                    ),
+                    child: selected
+                        ? Icon(
+                            RbIcons.check,
+                            size: RbSize.iconStatus,
+                            color: colors.onPrimary,
+                          )
+                        : null,
+                  ),
                 ],
               ),
             ),
@@ -113,21 +133,33 @@ class _PriorityMethodScreenState extends ConsumerState<PriorityMethodScreen> {
       );
     }
 
-    Widget level(int priority, String label) => Row(
-      mainAxisSize: MainAxisSize.min,
-      children: <Widget>[
-        Icon(
-          RbIcons.flagFilled,
-          size: RbSize.iconStatus,
-          color: colors.priorityStrip(priority),
-        ),
-        SizedBox(width: space.xs),
-        Text(label, style: text.small),
-      ],
+    Widget level(int priority, String label) => Container(
+      padding: EdgeInsets.symmetric(horizontal: space.md, vertical: space.xs),
+      decoration: BoxDecoration(
+        color: colors.card,
+        borderRadius: RbRadius.pill,
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Icon(
+            RbIcons.flagFilled,
+            size: RbSize.iconStatus,
+            color: colors.priorityStrip(priority),
+          ),
+          SizedBox(width: space.xs),
+          Text(label, style: text.caption.copyWith(color: colors.text)),
+        ],
+      ),
     );
 
     return Scaffold(
-      appBar: AppBar(),
+      backgroundColor: colors.surfaceAlt,
+      appBar: AppBar(
+        backgroundColor: colors.surfaceAlt,
+        surfaceTintColor: Colors.transparent,
+        scrolledUnderElevation: 0,
+      ),
       body: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -138,7 +170,7 @@ class _PriorityMethodScreenState extends ConsumerState<PriorityMethodScreen> {
                 children: <Widget>[
                   Semantics(
                     header: true,
-                    child: Text(AppTexts.priorityMethodTitle, style: text.h1),
+                    child: Text(AppTexts.priorityMethodTitle, style: text.h2),
                   ),
                   SizedBox(height: space.sm),
                   Text(AppTexts.priorityMethodIntro, style: text.small),
@@ -148,7 +180,8 @@ class _PriorityMethodScreenState extends ConsumerState<PriorityMethodScreen> {
                     value: false,
                     title: AppTexts.priorityMethodLevel,
                     detail: Wrap(
-                      spacing: space.md,
+                      spacing: space.sm,
+                      runSpacing: space.sm,
                       children: <Widget>[
                         level(TaskPriority.high, AppTexts.priorityHigh),
                         level(TaskPriority.medium, AppTexts.priorityMedium),
@@ -156,7 +189,7 @@ class _PriorityMethodScreenState extends ConsumerState<PriorityMethodScreen> {
                       ],
                     ),
                   ),
-                  SizedBox(height: space.sm),
+                  SizedBox(height: space.md),
                   option(
                     key: const Key('priority_method_matrix'),
                     value: true,
@@ -166,8 +199,7 @@ class _PriorityMethodScreenState extends ConsumerState<PriorityMethodScreen> {
                       style: text.small,
                     ),
                   ),
-                  Divider(color: colors.hairline),
-                  SizedBox(height: space.sm),
+                  SizedBox(height: space.lg),
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
@@ -184,13 +216,15 @@ class _PriorityMethodScreenState extends ConsumerState<PriorityMethodScreen> {
                 ],
               ),
             ),
-            Divider(height: 1, color: colors.hairline),
-            Padding(
-              padding: EdgeInsets.all(space.screenPadding),
-              child: FilledButton(
-                key: const Key('priority_method_save'),
-                onPressed: _saving ? null : _save,
-                child: const Text(AppTexts.priorityMethodSave),
+            ColoredBox(
+              color: colors.card,
+              child: Padding(
+                padding: EdgeInsets.all(space.screenPadding),
+                child: FilledButton(
+                  key: const Key('priority_method_save'),
+                  onPressed: _saving ? null : _save,
+                  child: const Text(AppTexts.priorityMethodSave),
+                ),
               ),
             ),
           ],
