@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:relaxplan/features/stats/ui/stats_cards.dart';
 import 'package:relaxplan/core/db/app_database.dart';
 import 'package:relaxplan/core/db/db_providers.dart';
 import 'package:relaxplan/core/router/app_routes.dart';
@@ -16,7 +17,6 @@ import 'package:relaxplan/features/stats/state/focus_stats.dart';
 import 'package:relaxplan/features/stats/state/stats_providers.dart';
 import 'package:relaxplan/features/stats/state/week_stats.dart';
 import 'package:relaxplan/features/tasks/state/task_providers.dart';
-import 'package:relaxplan/shared/widgets/app_segmented_control.dart';
 import 'package:relaxplan/shared/widgets/progress_bar.dart';
 
 /// Rincian Waktu fokus (mockup Waktu fokus, FR-P033): total, fokus per hari
@@ -81,8 +81,8 @@ class _FocusTimeScreenState extends ConsumerState<FocusTimeScreen> {
     final int selectedWindow = _window ?? stats.bestWindow;
 
     return Scaffold(
-      backgroundColor: colors.pageBg,
-      appBar: AppBar(backgroundColor: colors.pageBg),
+      backgroundColor: colors.surfaceAlt,
+      appBar: AppBar(backgroundColor: colors.surfaceAlt),
       body: SafeArea(
         child: ListView(
           padding: EdgeInsets.all(space.screenPadding),
@@ -92,14 +92,13 @@ class _FocusTimeScreenState extends ConsumerState<FocusTimeScreen> {
               child: Text(AppTexts.statsFocus, style: text.h1),
             ),
             SizedBox(height: space.md),
-            _rangeRow(monday, monthDate),
+            StatsPanel(
+              padding: EdgeInsets.zero,
+              child: _rangeRow(monday, monthDate),
+            ),
             SizedBox(height: space.sm),
-            AppSegmentedControl<bool>(
-              segments: const <AppSegment<bool>>[
-                AppSegment<bool>(value: false, label: AppTexts.statsThisWeek),
-                AppSegment<bool>(value: true, label: AppTexts.statsThisMonth),
-              ],
-              selected: _month,
+            StatsPeriodSwitch(
+              month: _month,
               onChanged: (bool month) => setState(() {
                 _month = month;
                 _offset = 0;
@@ -107,37 +106,31 @@ class _FocusTimeScreenState extends ConsumerState<FocusTimeScreen> {
               }),
             ),
             SizedBox(height: space.lg),
-            _totalCard(stats),
+            StatsPanel(child: _totalCard(stats)),
             if (stats.sessionCount > 0) ...<Widget>[
-              SizedBox(height: space.lg),
-              _chartCard(stats, anchor, step, today),
+              SizedBox(height: space.md),
+              StatsPanel(child: _chartCard(stats, anchor, step, today)),
               if (stats.bestWindow >= 0) ...<Widget>[
-                SizedBox(height: space.lg),
-                _hoursCard(stats, selectedWindow),
+                SizedBox(height: space.md),
+                StatsPanel(child: _hoursCard(stats, selectedWindow)),
               ],
               ..._taskCards(stats, tasks),
             ],
-            SizedBox(height: space.lg),
-            Divider(height: 1, color: colors.border),
-            InkWell(
-              key: const Key('focus_time_start'),
-              onTap: () => unawaited(context.push(AppRoutes.focus)),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(
-                  minHeight: RbSize.settingsRowHeight,
-                ),
-                child: Row(
-                  children: <Widget>[
-                    const Icon(RbIcons.play, size: RbSize.iconSmall),
-                    SizedBox(width: space.md),
-                    Expanded(
-                      child: Text(AppTexts.focusStart, style: text.body),
-                    ),
-                  ],
-                ),
-              ),
-            ),
           ],
+        ),
+      ),
+      bottomNavigationBar: Material(
+        color: colors.card,
+        child: SafeArea(
+          child: Padding(
+            padding: EdgeInsets.all(space.md),
+            child: FilledButton.icon(
+              key: const Key('focus_time_start'),
+              onPressed: () => unawaited(context.push(AppRoutes.focus)),
+              icon: const Icon(RbIcons.play, size: RbSize.iconSmall),
+              label: const Text(AppTexts.focusStart),
+            ),
+          ),
         ),
       ),
     );
@@ -336,7 +329,7 @@ class _FocusTimeScreenState extends ConsumerState<FocusTimeScreen> {
                         width: space.md,
                         height: space.lg,
                         decoration: BoxDecoration(
-                          border: Border.all(color: rb.border),
+                          color: rb.surfaceAlt,
                           borderRadius: RbRadius.input,
                         ),
                       )
@@ -491,8 +484,7 @@ class _FocusTimeScreenState extends ConsumerState<FocusTimeScreen> {
       return const <Widget>[];
     }
     final int top = rows.first.value;
-    return <Widget>[
-      SizedBox(height: space.lg),
+    final List<Widget> children = <Widget>[
       Semantics(
         header: true,
         child: Text(AppTexts.focusTimePerTask, style: text.h3),
@@ -537,6 +529,15 @@ class _FocusTimeScreenState extends ConsumerState<FocusTimeScreen> {
           ),
         ),
       ],
+    ];
+    return <Widget>[
+      SizedBox(height: space.md),
+      StatsPanel(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: children,
+        ),
+      ),
     ];
   }
 }

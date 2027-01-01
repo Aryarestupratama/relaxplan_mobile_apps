@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:relaxplan/features/stats/ui/stats_cards.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_icons.dart';
@@ -71,13 +72,13 @@ class StatisticsMonthView extends StatelessWidget {
             ),
           ],
         ),
-        SizedBox(height: space.xl),
-        _perWeek(context),
-        SizedBox(height: space.xl),
-        _calendar(context),
+        SizedBox(height: space.md),
+        StatsPanel(child: _perWeek(context)),
+        SizedBox(height: space.md),
+        StatsPanel(child: _calendar(context)),
         if (stats.byCategory.isNotEmpty) ...<Widget>[
-          SizedBox(height: space.xl),
-          StatsCategoryCard(entries: stats.byCategory),
+          SizedBox(height: space.md),
+          StatsPanel(child: StatsCategoryCard(entries: stats.byCategory)),
         ],
       ],
     );
@@ -193,10 +194,9 @@ class StatisticsMonthView extends StatelessWidget {
                                           88 * w.done / top,
                                         ),
                                   decoration: BoxDecoration(
-                                    color: future ? null : colors.primary,
-                                    border: future
-                                        ? Border.all(color: colors.border)
-                                        : null,
+                                    color: future
+                                        ? colors.surfaceAlt
+                                        : colors.primary,
                                     borderRadius: RbRadius.input,
                                   ),
                                 ),

@@ -159,7 +159,7 @@ void main() {
     await tester.pumpWidget(_app(sessions: _sessions, tasks: _tasks));
     await tester.pump();
 
-    await tester.tap(find.text(AppTexts.statsThisMonth));
+    await tester.tap(find.text(AppTexts.statsMonthly));
     await tester.pump();
 
     expect(find.text('Desember 2026'), findsOneWidget);

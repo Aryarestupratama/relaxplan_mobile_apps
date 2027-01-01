@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:relaxplan/features/stats/ui/stats_cards.dart';
 import 'package:relaxplan/core/db/app_database.dart';
 import 'package:relaxplan/core/db/db_providers.dart';
 import 'package:relaxplan/core/texts/app_texts.dart';
@@ -93,8 +94,8 @@ class _SleepStatsScreenState extends ConsumerState<SleepStatsScreen> {
         : SleepStats.summarizeWeek(logs, monday);
 
     return Scaffold(
-      backgroundColor: colors.pageBg,
-      appBar: AppBar(backgroundColor: colors.pageBg),
+      backgroundColor: colors.surfaceAlt,
+      appBar: AppBar(backgroundColor: colors.surfaceAlt),
       body: SafeArea(
         child: ListView(
           padding: EdgeInsets.all(space.screenPadding),
@@ -104,19 +105,20 @@ class _SleepStatsScreenState extends ConsumerState<SleepStatsScreen> {
               child: Text(AppTexts.sleepStatsTitle, style: text.h1),
             ),
             SizedBox(height: space.md),
-            const SleepLogCard(),
-            SizedBox(height: space.lg),
-            Divider(height: 1, color: colors.border),
-            SizedBox(height: space.lg),
-            _average(target, summary, monday, monthDate),
-            SizedBox(height: space.xl),
-            _chart(target, monthDate, monday, now, logs, summary),
-            SizedBox(height: space.xl),
-            _habits(summary, conflicts),
-            SizedBox(height: space.sm),
-            Divider(height: 1, color: colors.border),
-            _reminderRow(reminder),
-            Divider(height: 1, color: colors.border),
+            const StatsPanel(child: SleepLogCard()),
+            SizedBox(height: space.md),
+            StatsPanel(child: _average(target, summary, monday, monthDate)),
+            SizedBox(height: space.md),
+            StatsPanel(
+              child: _chart(target, monthDate, monday, now, logs, summary),
+            ),
+            SizedBox(height: space.md),
+            StatsPanel(child: _habits(summary, conflicts)),
+            SizedBox(height: space.md),
+            StatsPanel(
+              padding: EdgeInsets.symmetric(horizontal: space.md),
+              child: _reminderRow(reminder),
+            ),
           ],
         ),
       ),
@@ -150,46 +152,53 @@ class _SleepStatsScreenState extends ConsumerState<SleepStatsScreen> {
                     DateTime(monday.year, monday.month, monday.day + 6),
                   ),
           );
-    return Column(
+    return Row(
       key: const Key('sleep_stats_average'),
-      crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Text(
-          _duration(summary.averageMinutes),
-          key: const Key('sleep_stats_average_value'),
-          style: text.h1,
-        ),
-        SizedBox(height: space.xs),
-        Text(caption, style: text.small),
-        SizedBox(height: space.sm),
-        Container(
-          padding: EdgeInsets.symmetric(
-            horizontal: space.md,
-            vertical: space.xs,
-          ),
-          decoration: BoxDecoration(
-            color: colors.soft,
-            borderRadius: RbRadius.pill,
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              ExcludeSemantics(
-                child: Icon(
-                  RbIcons.sleep,
-                  size: RbSize.iconTiny,
-                  color: colors.primary,
-                ),
+              Text(
+                _duration(summary.averageMinutes),
+                key: const Key('sleep_stats_average_value'),
+                style: text.h1,
               ),
-              SizedBox(width: space.xs),
-              Flexible(
-                child: Text(
-                  AppTexts.sleepStatsTarget(target),
-                  key: const Key('sleep_stats_target'),
-                  style: text.caption.copyWith(color: colors.primary),
-                ),
-              ),
+              Text(caption, style: text.small),
             ],
+          ),
+        ),
+        SizedBox(width: space.sm),
+        Flexible(
+          child: Container(
+            padding: EdgeInsets.symmetric(
+              horizontal: space.md,
+              vertical: space.xs,
+            ),
+            decoration: BoxDecoration(
+              color: colors.soft,
+              borderRadius: RbRadius.pill,
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                ExcludeSemantics(
+                  child: Icon(
+                    RbIcons.sleep,
+                    size: RbSize.iconTiny,
+                    color: colors.primary,
+                  ),
+                ),
+                SizedBox(width: space.xs),
+                Flexible(
+                  child: Text(
+                    AppTexts.sleepStatsTarget(target),
+                    key: const Key('sleep_stats_target'),
+                    style: text.caption.copyWith(color: colors.primary),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ],
@@ -261,7 +270,7 @@ class _SleepStatsScreenState extends ConsumerState<SleepStatsScreen> {
                       width: space.md,
                       height: space.lg,
                       decoration: BoxDecoration(
-                        border: Border.all(color: colors.border),
+                        color: colors.surfaceAlt,
                         borderRadius: RbRadius.input,
                       ),
                     )

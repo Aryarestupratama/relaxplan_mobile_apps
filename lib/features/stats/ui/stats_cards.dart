@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:relaxplan/core/texts/app_texts.dart';
 import 'package:relaxplan/core/theme/rb_context.dart';
 import 'package:relaxplan/core/theme/rb_radius.dart';
 import 'package:relaxplan/core/theme/rb_size.dart';
@@ -60,6 +61,47 @@ class StatsPill extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Pil Mingguan atau Bulanan (mockup Statistik dan Waktu fokus).
+class StatsPeriodSwitch extends StatelessWidget {
+  const StatsPeriodSwitch({
+    required this.month,
+    required this.onChanged,
+    super.key,
+  });
+
+  final bool month;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget segment(bool value, String label) => Expanded(
+      child: Semantics(
+        selected: month == value,
+        child: month == value
+            ? FilledButton(
+                onPressed: () => onChanged(value),
+                child: Text(label),
+              )
+            : TextButton(onPressed: () => onChanged(value), child: Text(label)),
+      ),
+    );
+
+    return Container(
+      padding: EdgeInsets.all(context.rbSpace.xs),
+      decoration: BoxDecoration(
+        color: context.rbColors.card,
+        borderRadius: RbRadius.pill,
+      ),
+      child: Row(
+        children: <Widget>[
+          segment(false, AppTexts.statsWeekly),
+          segment(true, AppTexts.statsMonthly),
+        ],
       ),
     );
   }
